@@ -1,0 +1,4 @@
+{
+    "*.{ts,tsx}": ["prettier --write .", "eslint . --ext .ts,.tsx"],
+    "*.{json,rc}": ["prettier --write"]
+}

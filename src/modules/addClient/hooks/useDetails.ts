@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { labelWithValue, Nullable } from 'src/utilities'
+
 export enum ESmokingStatus {
     nonSmoker = 'non-smoker',
     smoker = 'smoker',

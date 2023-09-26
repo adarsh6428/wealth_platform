@@ -47,7 +47,7 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         []
     )
 
-    const [isAddClientOpen, setIsAddClientOpen] = useState(true)
+    const [isAddClientOpen, setIsAddClientOpen] = useState(false)
     const activeStep = (searchParams.get('addClientStep') ??
         EAddClientSteps.kyc) as EAddClientSteps
     const setActiveStep = useCallback(

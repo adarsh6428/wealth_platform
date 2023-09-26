@@ -6,10 +6,10 @@ import {
     styled,
 } from '@mui/material'
 import { forwardRef } from 'react'
-import { labelWithValue } from 'src/utilities'
+import { LabelWithValue } from 'src/utilities'
 
 interface Props extends RadioGroupProps {
-    options?: Array<labelWithValue>
+    options?: Array<LabelWithValue>
 }
 
 export const RadioButtons = forwardRef(

@@ -34,6 +34,9 @@ module.exports = {
         'react/destructuring-assignment': 'off',
         'import/no-cycle': 'off',
         'no-shadow': 'off',
+        'no-nested-ternary': 'off',
+        'react-refresh/only-export-components': 'off',
+        'react/no-unstable-nested-components': 'off',
     },
     settings: {
         'import/resolver': {

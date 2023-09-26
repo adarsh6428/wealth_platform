@@ -1,11 +1,8 @@
 import { useForm } from 'react-hook-form'
-import { labelWithValue, Nullable } from 'src/utilities'
+import { EAddClientSteps } from 'src/providers'
+import { ESmokingStatus, IAddDetailForm, LabelWithValue } from 'src/utilities'
 
-export enum ESmokingStatus {
-    nonSmoker = 'non-smoker',
-    smoker = 'smoker',
-}
-export const SmokingStatusOption: Array<labelWithValue<ESmokingStatus>> = [
+export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
     {
         label: 'Non-smoker',
         value: ESmokingStatus.nonSmoker,
@@ -15,18 +12,25 @@ export const SmokingStatusOption: Array<labelWithValue<ESmokingStatus>> = [
         value: ESmokingStatus.smoker,
     },
 ]
-interface IAddDetailForm {
-    smokingStatus: Nullable<ESmokingStatus>
-    phone: string
-    email: string
-}
-export const useDetails = () => {
+export const useDetails = ({
+    setActiveStep,
+}: {
+    setActiveStep: React.Dispatch<EAddClientSteps>
+}) => {
+    const { handleSubmit } = useForm<IAddDetailForm>()
+    const onAddDetailsSubmit = (data: IAddDetailForm) => {
+        setActiveStep(EAddClientSteps.addDoc)
+        console.log('data is submitted')
+    }
     const form = useForm<IAddDetailForm>({
         defaultValues: {
             smokingStatus: null,
             email: '',
             phone: '',
+            bankAccountHolder: '',
+            bankAccountNumber: '',
+            bankIfscCode: '',
         },
     })
-    return { form }
+    return { form, handleSubmit, onAddDetailsSubmit }
 }

@@ -1,437 +1,300 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
 import {
-    Box,
     Button,
     Card,
     Checkbox,
-    Dialog,
-    DialogTitle,
+    Divider,
     FormControlLabel,
+    FormHelperText,
     IconButton,
     Stack,
     Switch,
-    TextField,
     Typography,
     styled,
-    useMediaQuery,
-    useTheme,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
-import OtpInput from 'react-otp-input'
-import { InputWrapper, TextInput } from 'src/components'
-import { useKyc } from '../hooks'
-import { EAddClientSteps } from '../useAddClient'
+import { MuiOtpInput } from 'mui-one-time-password-input'
+import { useCallback, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
+import { InputWrapper, PasswordInput } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import {
+    EAddClientSteps,
+    useAddClientContext,
+    useGlobalContext,
+} from 'src/providers'
+import { IKYCForm, maskString, regEx, yup } from 'src/utilities'
+import { KycSummaryDetails } from './kycSummaryDetails'
 
-export function AddKyc({
-    setActiveSteps,
-}: {
-    setActiveSteps: React.Dispatch<EAddClientSteps>
-}) {
-    const {
-        register,
-        watch,
-        openSkipKyc,
-        setOpenSkipKyc,
-        openSendOtp,
-        setOpenSendOtp,
-    } = useKyc()
-    const [otp, setOtp] = useState('')
-    const [isEditable, setIsEditable] = useState(false)
-    const theme = useTheme()
-    const fullScreen = useMediaQuery(theme.breakpoints.up('md'))
-
-    const handleNoKyc = () => {
-        // console.log('no kyc')
-        setOpenSkipKyc(true)
-    }
-
-    const handleSendOtp = () => {
-        // console.log('send otp');
-        setOpenSendOtp(true)
-    }
-
-    const handleSkipKyc = () => {
-        setOpenSkipKyc(false)
-        setActiveSteps(EAddClientSteps.addDetail)
-    }
-
-    const handleOtpChange = (otpValue: SetStateAction<string>) => {
-        setOtp(otpValue)
-    }
-
-    const NoKycDialog = () => (
-        <NoKycDialogStyled className="noKyc-dialog" open={openSkipKyc}>
-            <Box className="content-container">
-                <DialogTitle className="text-content" variant="h5">
-                    Are you sure your client wants to skip KYC?
-                </DialogTitle>
-                <Stack className="button-container">
-                    <Button
-                        onClick={() => handleSkipKyc()}
-                        variant="outlined"
-                        color="secondary"
-                    >
-                        Skip KYC
-                    </Button>
-                    <Button
-                        className="button"
-                        onClick={() => setOpenSkipKyc(false)}
-                        variant="contained"
-                    >
-                        Cancel
-                    </Button>
-                </Stack>
-            </Box>
-        </NoKycDialogStyled>
-    )
-
-    const OtpVerification = () => (
-        <AddKycContainer sx={{ width: '100%' }}>
-            <Card className="form-container">
-                <Box>
-                    <Box
-                        display="flex"
-                        justifyContent="space-between"
-                        alignItems="center"
-                    >
-                        <Stack className="otpNumber-details">
-                            <Typography variant="h6">XXXXXXDumyNum</Typography>
-                            <Box className="phoneNum-container">
-                                <Typography variant="body2">
-                                    Otp Sent to{' '}
-                                </Typography>
-                                {!isEditable ? (
-                                    <Typography
-                                        variant="body2"
-                                        fontWeight={700}
-                                    >
-                                        XXXXXXDumyNum
-                                    </Typography>
-                                ) : (
-                                    <input
-                                        style={{
-                                            backgroundColor: 'transparent',
-                                            border: '0px',
-                                        }}
-                                        value="XXXXXXDumyNum"
-                                    />
-                                )}
-                            </Box>
-                        </Stack>
-                        <IconButton onClick={() => setOpenSendOtp(false)}>
-                            <BorderColorOutlined sx={{ color: 'white' }} />
-                        </IconButton>
-                    </Box>
-
-                    <Box mt={2}>
-                        <Typography variant="overline">OTP</Typography>
-                        <OtpInput
-                            value={otp}
-                            onChange={() => console.log('some work here')}
-                            numInputs={6}
-                            renderInput={(props) => (
-                                <TextField
-                                    sx={{ flex: 1, padding: '4px' }}
-                                    {...props}
-                                />
-                            )}
-                        />
-                    </Box>
-                    <Box
-                        mt={4}
-                        mb={1}
-                        width="100%"
-                        justifyContent="center"
-                        display="flex"
-                    >
-                        <Button className="button" variant="contained">
-                            FETCH DATA
-                        </Button>
-                    </Box>
-                </Box>
-            </Card>
-        </AddKycContainer>
-    )
-
+export function AddKyc() {
+    const { clientData } = useAddClientContext()
     return (
-        <AddKycContainer>
-            <Typography className="dialog-label" variant="h5">
-                Let&apos;s take PAN and Aadhaar first for quicker
-                personalisation.
-            </Typography>
-
-            {fullScreen ? (
-                <Card className="form-container">
-                    <>
-                        <Stack
-                            className="form"
-                            onSubmit={() => console.log('form submitted')}
-                        >
-                            <Stack
-                                gap={2}
-                                sx={{
-                                    flexDirection: { xs: 'column', md: 'row' },
-                                }}
-                            >
-                                <Box flex={1}>
-                                    <InputWrapper label="PAN">
-                                        <TextInput
-                                            fullWidth
-                                            {...register('panNumber')}
-                                        />
-                                    </InputWrapper>
-                                    <Box className="switch-container">
-                                        <FormControlLabel
-                                            label="NOT AVAILABLE?"
-                                            control={<Switch />}
-                                            {...register('panNotAvaibale')}
-                                        />
-                                    </Box>
-                                </Box>
-                                <Box
-                                    // sx={{ marginTop: { xs: 3, md: 0 } }}
-                                    flex={1}
-                                >
-                                    <InputWrapper label="Aadhar Number">
-                                        <TextInput
-                                            fullWidth
-                                            {...register('aadharNumber')}
-                                        />
-                                    </InputWrapper>
-                                    <Box className="aadhar-subtext">
-                                        <InfoOutlined fontSize="small" />
-                                        <Typography
-                                            variant="body1"
-                                            sx={{
-                                                fontSize: { xs: 11, md: 16 },
-                                            }}
-                                        >
-                                            Re-confirm if Aadhaar is linked with
-                                            phone / email.
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                            </Stack>
-
-                            <Box className="consent">
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            {...register('consentForKyc')}
-                                        />
-                                    }
-                                    label={
-                                        <Typography
-                                            lineHeight="24px !important"
-                                            variant="overline"
-                                        >
-                                            I CONSENT SUMMIT-ADVISORS TO FETCH
-                                            MY DATA FROM GIVEN DETAILS
-                                        </Typography>
-                                    }
-                                />
-                            </Box>
-                        </Stack>
-                        <NoKycDialog />
-                    </>
-                </Card>
-            ) : null}
-            {/* {!openSendOtp ? (
-                <Card className="form-container">
-                    <>
-                        <Stack
-                            className="form"
-                            onSubmit={() => console.log('form submitted')}
-                        >
-                            <Stack
-                                gap={2}
-                                sx={{
-                                    flexDirection: { xs: 'column', md: 'row' },
-                                }}
-                            >
-                                <Box flex={1}>
-                                    <InputWrapper label="PAN">
-                                        <TextInput
-                                            fullWidth
-                                            {...register('panNumber')}
-                                        />
-                                    </InputWrapper>
-                                    <Box className="switch-container">
-                                        <FormControlLabel
-                                            label="NOT AVAILABLE?"
-                                            control={<Switch />}
-                                            {...register('panNotAvaibale')}
-                                        />
-                                    </Box>
-                                </Box>
-                                <Box
-                                    // sx={{ marginTop: { xs: 3, md: 0 } }}
-                                    flex={1}
-                                >
-                                    <InputWrapper label="Aadhar Number">
-                                        <TextInput
-                                            fullWidth
-                                            {...register('aadharNumber')}
-                                        />
-                                    </InputWrapper>
-                                    <Box className="aadhar-subtext">
-                                        <InfoOutlined fontSize="small" />
-                                        <Typography
-                                            variant="body1"
-                                            sx={{
-                                                fontSize: { xs: 11, md: 16 },
-                                            }}
-                                        >
-                                            Re-confirm if Aadhaar is linked with
-                                            phone / email.
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                            </Stack>
-
-                            <Box className="consent">
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            {...register('consentForKyc')}
-                                        />
-                                    }
-                                    label={
-                                        <Typography
-                                            lineHeight="24px !important"
-                                            variant="overline"
-                                        >
-                                            I CONSENT SUMMIT-ADVISORS TO FETCH
-                                            MY DATA FROM GIVEN DETAILS
-                                        </Typography>
-                                    }
-                                />
-                            </Box>
-                        </Stack>
-                        <NoKycDialog />
-                    </>
-                </Card>
+        <StyledKYCFormStep>
+            {!clientData ? (
+                <>
+                    <KYCForm />
+                    <Typography className="dialog-label" variant="h5">
+                        Let&apos;s take PAN and Aadhaar first for quicker
+                        personalisation.
+                    </Typography>
+                </>
             ) : (
-                <OtpVerification />
-            )} */}
-
-            {!openSendOtp ? (
-                <Box className="button-container">
-                    <Button
-                        onClick={
-                            watch('consentForKyc') ? handleSendOtp : handleNoKyc
-                        }
-                        className="button"
-                        variant="contained"
-                    >
-                        {watch('consentForKyc') ? 'Send OTP' : 'Skip KYC'}
-                    </Button>
-                </Box>
-            ) : null}
-        </AddKycContainer>
+                <KycSummaryDetails />
+            )}
+        </StyledKYCFormStep>
     )
 }
 
-const NoKycDialogStyled = styled(Dialog)(({ theme }) => ({
-    '.MuiPaper-root ': {
-        borderRadius: theme.spacing(3),
-    },
-    borderRadius: theme.spacing(3),
-    // padding: theme.spacing(3),
-    // '.noKyc-dialog': {
-    padding: theme.spacing(3),
-    '.content-container': {
-        gap: theme.spacing(3),
-        '.text-content': {
-            fontWeight: 800,
-        },
-        '.button-container': {
-            gap: theme.spacing(1),
-            padding: theme.spacing(2),
-            '.button': {
-                borderRadius: theme.spacing(3),
-            },
-        },
-    },
-    // },
-}))
+const KYCForm = () => {
+    const { setActiveStep, setClientData } = useAddClientContext()
+    const { confirmBeforeAction } = useGlobalContext()
+    const { isDesktop } = useViewPort()
+    const [searchParam, setSearchParam] = useSearchParams()
+    const [otp, setOtp] = useState('')
+    const [otpError, setOtpError] = useState('')
+    const [sendOtpResponse, setSendOtpResponse] = useState<{
+        phoneNumber: string
+        aadhaarNumber: string
+    }>()
+    const isOtpSent = searchParam.get('otpSent') && sendOtpResponse?.phoneNumber
 
-const AddKycContainer = styled(Stack)(({ theme }) => ({
-    marginTop: theme.spacing(2),
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: theme.spacing(2),
+    const handleSkipKyc = useCallback(
+        () =>
+            confirmBeforeAction(
+                () => {
+                    setActiveStep(EAddClientSteps.addDetail)
+                },
+                {
+                    title: 'Are you sure your client wants to skip KYC?',
+                    confirmText: 'Skip KYC',
+                }
+            ),
+        [confirmBeforeAction, setActiveStep]
+    )
+
+    const {
+        register,
+        handleSubmit,
+        watch,
+        control,
+        formState: { isValid },
+    } = useForm<IKYCForm>({
+        defaultValues: {
+            panNumber: '',
+            aadhaarNumber: '',
+            consentForKyc: false,
+            panNotAvailable: false,
+        },
+        mode: 'all',
+        resolver: yupResolver(
+            yup.object().shape({
+                panNumber: yup
+                    .string()
+                    .when('panNotAvailable', ([panNotAvailable], schema) =>
+                        panNotAvailable
+                            ? schema.notRequired()
+                            : schema
+                                  .required('PAN is required')
+                                  .matches(regEx.pan, 'Enter valid PAN Number')
+                    ),
+                aadhaarNumber: yup
+                    .string()
+                    .required('Aadhaar is required')
+                    .matches(regEx.aadhaar, 'Enter valid Aadhaar Number'),
+                consentForKyc: yup.boolean().required('Consent is required'),
+                panNotAvailable: yup.boolean().required(),
+            })
+        ),
+    })
+
+    const requestOtpForKyc = handleSubmit(({ aadhaarNumber }) => {
+        // api call to send otp
+        const newSearchParams = new URLSearchParams(searchParam)
+        newSearchParams.set('otpSent', 'true')
+        setSearchParam(newSearchParams)
+        setSendOtpResponse({
+            phoneNumber: '9650674431',
+            aadhaarNumber,
+        })
+    })
+
+    const handleOtpSubmit = useCallback(() => {
+        if (otp.length !== 6) {
+            setOtpError('Enter valid otp')
+            return
+        }
+        // api call to verify otp
+        if (otp !== '123456') {
+            setOtpError('Invalid otp')
+            return
+        }
+        setClientData({
+            aadhaarNo: '123456789012',
+            panNo: 'ABCDE1234F',
+            addresses: [],
+            docs: [],
+            emailId: 'kev@za.ls',
+            firstName: 'Kevin',
+            lastName: 'Zals',
+            middleName: '',
+            mobileNo: 9650674431,
+            fullName: 'Kevin Zals',
+            PermanentCommAddressSame: true,
+        })
+    }, [otp, setClientData])
+    return (
+        <Stack
+            className="form-container"
+            component="form"
+            onSubmit={requestOtpForKyc}
+        >
+            <Card className="kyc-form">
+                {!isOtpSent || isDesktop ? (
+                    <>
+                        <Stack>
+                            <PasswordInput
+                                label="PAN"
+                                control={control}
+                                placeholder="DCFRXXXXXX"
+                                fullWidth
+                                {...register('panNumber', {
+                                    setValueAs: (value) => value.toUpperCase(),
+                                })}
+                            />
+                            <FormControlLabel
+                                label="NOT AVAILABLE?"
+                                control={<Switch />}
+                                {...register('panNotAvailable')}
+                            />
+                        </Stack>
+                        <Stack gap={2}>
+                            <PasswordInput
+                                label="Aadhar Number"
+                                control={control}
+                                placeholder="88888888XXXXXXXX"
+                                fullWidth
+                                {...register('aadhaarNumber')}
+                            />
+
+                            <Stack direction="row" gap={2} alignItems="center">
+                                <InfoOutlined fontSize="small" />
+                                <Typography variant="caption">
+                                    Re-confirm if Aadhaar is linked with phone /
+                                    email.
+                                </Typography>
+                            </Stack>
+                        </Stack>
+                        <FormControlLabel
+                            componentsProps={{
+                                typography: {
+                                    variant: 'caption',
+                                },
+                            }}
+                            control={
+                                <Checkbox {...register('consentForKyc')} />
+                            }
+                            label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
+                        />
+                    </>
+                ) : null}
+                {isOtpSent ? (
+                    <Stack className="otp-container">
+                        {isDesktop ? <Divider /> : null}
+                        <Stack direction="row">
+                            <Stack flex={1} gap={1}>
+                                <Typography variant="h6">
+                                    {maskString(
+                                        sendOtpResponse.aadhaarNumber,
+                                        7
+                                    )}
+                                </Typography>
+                                <Typography variant="body2" fontWeight={700}>
+                                    <Typography
+                                        variant="body2"
+                                        component="span"
+                                    >
+                                        Otp Sent to{' '}
+                                    </Typography>
+                                    {maskString(sendOtpResponse.phoneNumber, 6)}
+                                </Typography>
+                            </Stack>
+                            <IconButton>
+                                <BorderColorOutlined sx={{ color: 'white' }} />
+                            </IconButton>
+                        </Stack>
+                        <InputWrapper error={Boolean(otpError)} label="OTP">
+                            <MuiOtpInput
+                                TextFieldsProps={{
+                                    type: 'number',
+                                    error: !!otpError,
+                                }}
+                                length={6}
+                                value={otp}
+                                onChange={setOtp}
+                                gap={1}
+                            />
+                            {otpError ? (
+                                <FormHelperText error={Boolean(otpError)}>
+                                    {otpError}
+                                </FormHelperText>
+                            ) : null}
+                        </InputWrapper>
+                        <Button
+                            onClick={handleOtpSubmit}
+                            color="info"
+                            className="button"
+                            variant="contained"
+                        >
+                            FETCH DATA
+                        </Button>
+                    </Stack>
+                ) : null}
+            </Card>
+            {isOtpSent ? null : watch('consentForKyc') && isValid ? (
+                <Button type="submit" className="button" variant="contained">
+                    Send Otp
+                </Button>
+            ) : (
+                <Button
+                    className="button"
+                    variant="contained"
+                    onClick={handleSkipKyc}
+                >
+                    Skip Kyc
+                </Button>
+            )}
+        </Stack>
+    )
+}
+
+const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
+    flex: 1,
     gap: theme.spacing(2),
-    // position:'relative',
-    [theme.breakpoints.up('md')]: {
-        alignItems: 'start',
-        padding: theme.spacing(4),
-    },
-    '.dialog-label': {},
+    padding: theme.spacing(2),
     '.form-container': {
-        width: '100%',
-        borderRadius: 18,
-        padding: theme.spacing(1.5),
-
-        '.otpNumber-details': {
+        flex: 1,
+        justifyContent: 'space-between',
+        gap: theme.spacing(2),
+        '.kyc-form': {
             display: 'flex',
             flexDirection: 'column',
-            gap: theme.spacing(1),
-            '.phoneNum-container': {
-                display: 'flex',
-                gap: theme.spacing(0.5),
-            },
-        },
-        '.form': {
-            display: 'flex',
-
+            gap: theme.spacing(2),
+            borderRadius: theme.spacing(2.5),
+            padding: theme.spacing(2),
             [theme.breakpoints.up('md')]: {
-                gap: theme.spacing(2),
-                // flexDirection: 'row',
-            },
-
-            '.switch-container': {
-                display: 'flex',
-            },
-            '.aadhar-subtext': {
-                display: 'flex',
-                alignItems: 'center',
-                gap: theme.spacing(1),
-                marginTop: theme.spacing(2),
-            },
-            '.consent': {
-                display: 'flex',
-                alignItems: 'center',
-                gap: theme.spacing(1),
-                // marginTop: theme.spacing(4),
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, 1fr)',
             },
         },
-    },
-    '.button': {
-        flex: 1,
-        borderRadius: 24,
-    },
+        '.otp-container': {
+            gridColumn: '1 / 3',
+            gap: theme.spacing(2),
+        },
 
-    '.button-container': {
-        // backgroundColor: 'black',
-        height: 50,
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        padding: theme.spacing(4),
-        justifyContent: 'center',
-        position: 'absolute',
-        bottom: 0,
         '.button': {
-            flex: 1,
-            borderRadius: 24,
-        },
-        [theme.breakpoints.up('md')]: {
-            justifyContent: 'flex-end',
-            '.button': {
-                flex: 0.2,
-                borderRadius: 0,
-                // padding: '5px 150px',
+            [theme.breakpoints.up('md')]: {
+                alignSelf: 'flex-end',
             },
         },
     },

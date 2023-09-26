@@ -2,45 +2,29 @@ import { Close } from '@mui/icons-material'
 import {
     Box,
     Dialog,
-    Divider,
-    Step,
-    Stepper,
+    DialogTitle,
+    IconButton,
+    Stack,
     Typography,
-    styled,
     useMediaQuery,
     useTheme,
 } from '@mui/material'
-import clsx from 'clsx'
-import { Dispatch, SetStateAction } from 'react'
-import { DarkPaper } from 'src/components'
-import { AddDetail, AddKyc } from './components'
-import { EAddClientSteps, addClinetSteps, useAddClient } from './useAddClient'
+import { DarkPaper, FormStepper } from 'src/components'
 
-interface IProps {
-    setOpenDialogs: Dispatch<SetStateAction<boolean>>
-}
-
-function AddClientHeader({ setOpenDialogs }: IProps) {
-    return (
-        <AddLeadHeaderStyled>
-            <Box className="icon-container">
-                <Box component="img" src="/assets/images/addLead.png" />
-                <Typography variant="h6" className="text-content">
-                    Add New Client
-                </Typography>
-            </Box>
-
-            <Close onClick={() => setOpenDialogs(false)} />
-        </AddLeadHeaderStyled>
-    )
-}
+import { EAddClientSteps, useAddClientContext } from 'src/providers'
+import { AddKyc } from './components'
 
 export function AddClientDialog() {
     const theme = useTheme()
     const fullScreen = useMediaQuery(theme.breakpoints.down('md'))
 
-    const { activeStep, openDialog, setOpenDialog, setActiveStep } =
-        useAddClient()
+    const {
+        activeStep,
+        formSteps,
+        setIsAddClientOpen,
+        isAddClientOpen,
+        setActiveStep,
+    } = useAddClientContext()
     return (
         // <Box>
         <Dialog
@@ -48,65 +32,39 @@ export function AddClientDialog() {
             PaperComponent={DarkPaper}
             maxWidth="md"
             fullScreen={fullScreen}
-            open={openDialog}
+            open={isAddClientOpen}
         >
-            <Box
-                sx={{
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 1,
-                    backgroundColor: 'background.default',
-                }}
+            <DialogTitle
+                component={Stack}
+                direction="row"
+                alignItems="center"
+                gap={2}
+                sx={{ p: 1 }}
             >
-                <AddClientHeader setOpenDialogs={setOpenDialog} />
+                <Box component="img" src="/assets/icons/addUserIcon.svg" />
+                <Typography flex={1} variant="h6" className="text-content">
+                    Add New Client
+                </Typography>
 
-                <StyledStepper alternativeLabel connector={null}>
-                    {addClinetSteps.map((item) => (
-                        <Step active={item.id === activeStep} key={item.id}>
-                            <Divider
-                                className={clsx('step-indicator', {
-                                    active: item.id === activeStep,
-                                })}
-                            />
-                            <Typography
-                                paddingTop={2}
-                                fontSize={11}
-                                fontWeight={700}
-                            >
-                                {item.label}
-                            </Typography>
-                        </Step>
-                    ))}
-                </StyledStepper>
-                {activeStep === EAddClientSteps.kyc && (
-                    <AddKyc setActiveSteps={setActiveStep} />
-                )}
-            </Box>
-            {activeStep === EAddClientSteps.addDetail && <AddDetail />}
+                <IconButton onClick={() => setIsAddClientOpen(false)}>
+                    <Close />
+                </IconButton>
+            </DialogTitle>
+            <FormStepper
+                onChange={(step) => setActiveStep(step)}
+                steps={formSteps}
+                activeStep={activeStep}
+            />
+
+            {activeStep === EAddClientSteps.kyc && <AddKyc />}
+            {/* {activeStep === EAddClientSteps.addDetail && (
+                <AddDetail setActiveStep={setActiveStep} />
+            )}
+            {activeStep === EAddClientSteps.addDoc && (
+                <AddDocuments setActiveStep={setActiveStep} />
+            )}
+            {activeStep === EAddClientSteps.declaration && <Declaration />} */}
         </Dialog>
         // </Box>
     )
 }
-
-const StyledStepper = styled(Stepper)(({ theme }) => ({
-    '.step-indicator': {
-        borderWidth: 4,
-        borderRadius: 4,
-        '&.active': {
-            borderColor: theme.palette.success.main,
-        },
-    },
-}))
-const AddLeadHeaderStyled = styled(Box)(({ theme }) => ({
-    // backgroundColor:'black',
-    height: 50,
-    alignItems: 'center',
-    padding: theme.spacing(4),
-    display: 'flex',
-    justifyContent: 'space-between',
-    '.icon-container': {
-        display: 'flex',
-        gap: theme.spacing(4),
-        '.text-content': {},
-    },
-}))

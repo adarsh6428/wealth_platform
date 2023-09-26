@@ -11,6 +11,9 @@ export const getTheme = () => {
             secondary: {
                 main: '#FFFFFF',
             },
+            info: {
+                main: '#009CC5',
+            },
             text: {
                 primary: config.primaryTxt,
                 secondary: config.bannerTxt,
@@ -20,11 +23,20 @@ export const getTheme = () => {
                 paper: '#003A4A',
             },
             divider: '#CBD5E1',
+            common: {
+                black: '#000000',
+                white: '#FFFFFF',
+            },
         },
     })
     return createTheme(baseTheme, {
         typography: typography(baseTheme),
         components: {
+            MuiPaper: {
+                defaultProps: {
+                    elevation: 0,
+                },
+            },
             MuiSwitch: {
                 defaultProps: {
                     color: 'secondary',
@@ -57,6 +69,9 @@ export const getTheme = () => {
                 },
             },
             MuiButton: {
+                defaultProps: {
+                    disableElevation: true,
+                },
                 styleOverrides: {
                     root: { borderRadius: 48 },
                 },
@@ -67,6 +82,11 @@ export const getTheme = () => {
                 },
             },
             MuiIconButton: {
+                defaultProps: {
+                    color: 'secondary',
+                },
+            },
+            MuiCheckbox: {
                 defaultProps: {
                     color: 'secondary',
                 },

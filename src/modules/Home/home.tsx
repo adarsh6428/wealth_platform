@@ -1,18 +1,31 @@
 import {
+    CalendarToday,
     CurrencyRupeeOutlined,
+    MoreVert,
     NotificationsNoneOutlined,
     Person,
+    School,
+    Storefront,
+    UnfoldMore,
 } from '@mui/icons-material'
 import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    BottomNavigation,
+    BottomNavigationAction,
     Box,
     Card,
     Container,
     Divider,
     IconButton,
     Stack,
+    Theme,
     Typography,
     styled,
+    useMediaQuery,
 } from '@mui/material'
+import { useEffect, useState } from 'react'
 
 const HomeHeader = () => (
     <HomeHeaderStyle direction="row">
@@ -70,56 +83,65 @@ const quickLinks = [
     { label: 'Newly Assigned', value: '00' },
 ]
 
-const QuickLinks = () => (
-    <QuickLinksStyled direction="column">
-        <Box display="flex" gap={1} padding={2}>
-            <Box component="img" src="/public/assets/icons/cubes.svg" />
-            <Typography variant="h5" fontWeight={800}>
-                Quick Links (20)
-            </Typography>
-        </Box>
+const QuickLinks = () => {
+    let sum = 0
 
-        <Box className="quickLinks" display="flex" gap={4} width="100%">
-            {quickLinks.map((item) => (
-                <Box className="quicklinks-container">
-                    <Box
-                        className="quantity"
-                        backgroundColor={
-                            item.value === '00' ? 'transparent' : 'primary.main'
-                        }
-                        border={
-                            item.value === '00'
-                                ? '1px solid rgba(255, 255, 255, 0.60)'
-                                : 'none'
-                        }
-                    >
-                        <Typography
-                            color={
+    for (let i = 0; i < quickLinks.length; i += 1) {
+        sum += parseInt(quickLinks[i].value, 10)
+    }
+    return (
+        <QuickLinksStyled direction="column">
+            <Box display="flex" gap={1} padding={2}>
+                <Box component="img" src="/public/assets/icons/cubes.svg" />
+                <Typography variant="h5" fontWeight={800}>
+                    Quick Links ({sum})
+                </Typography>
+            </Box>
+
+            <Box className="quickLinks" display="flex" gap={4} width="100%">
+                {quickLinks.map((item) => (
+                    <Box key={item.label} className="quicklinks-container">
+                        <Box
+                            className="quantity"
+                            bgcolor={
                                 item.value === '00'
-                                    ? 'rgba(255, 255, 255, 0.60)'
-                                    : 'common.white'
+                                    ? 'transparent'
+                                    : 'primary.main'
+                            }
+                            border={
+                                item.value === '00'
+                                    ? '1px solid rgba(255, 255, 255, 0.60)'
+                                    : 'none'
                             }
                         >
-                            {item.value}
+                            <Typography
+                                color={
+                                    item.value === '00'
+                                        ? 'rgba(255, 255, 255, 0.60)'
+                                        : 'common.white'
+                                }
+                            >
+                                {item.value}
+                            </Typography>
+                        </Box>
+                        <Typography
+                            textAlign="center"
+                            fontSize={11}
+                            color={
+                                item.value === '00'
+                                    ? ' rgba(255, 255, 255, 0.60)'
+                                    : 'common.white'
+                            }
+                            fontWeight={400}
+                        >
+                            {item.label}
                         </Typography>
                     </Box>
-                    <Typography
-                        textAlign="center"
-                        fontSize={11}
-                        color={
-                            item.value === '00'
-                                ? ' rgba(255, 255, 255, 0.60)'
-                                : 'common.white'
-                        }
-                        fontWeight={400}
-                    >
-                        {item.label}
-                    </Typography>
-                </Box>
-            ))}
-        </Box>
-    </QuickLinksStyled>
-)
+                ))}
+            </Box>
+        </QuickLinksStyled>
+    )
+}
 
 const activities = [
     {
@@ -155,7 +177,7 @@ const activities = [
     },
 ]
 
-const pendingActivites = [
+const pendingActivities = [
     {
         label: 'Policy Renewal',
         value: 'Arjun Sengupata | ReAssure 2.0 ₹14,000',
@@ -173,11 +195,145 @@ const pendingActivites = [
     },
 ]
 
+interface DateInfo {
+    day: string
+    date: string
+    isToday: boolean
+}
+
+const Calender = () => {
+    const [dateInfo, setDateInfo] = useState<DateInfo[]>([])
+    const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
+    const isDesktop = useMediaQuery((theme: Theme) =>
+        theme.breakpoints.up('md')
+    )
+
+    useEffect(() => {
+        const today = new Date()
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+
+        const dateInfoArray: DateInfo[] = []
+
+        for (let i = -1; i < 15; i += 1) {
+            const currentDate = new Date(today)
+            currentDate.setDate(today.getDate() + i)
+            const dayOfWeek = days[currentDate.getDay()]
+            const formattedDate = currentDate.toLocaleDateString('en-US', {
+                day: 'numeric',
+            })
+
+            dateInfoArray.push({
+                day: dayOfWeek,
+                date: formattedDate,
+                isToday: currentDate.toDateString() === today.toDateString(),
+            })
+        }
+
+        setDateInfo(dateInfoArray)
+    }, [])
+    return (
+        <Accordion
+            onClick={
+                isDesktop ? undefined : () => setsDetailsExpanded((p) => !p)
+            }
+            elevation={0}
+            expanded={isDesktop || isDetailsExpanded}
+            variant="elevation"
+        >
+            <AccordionSummary
+                sx={{
+                    backgroundColor: 'background.default',
+                    padding: 0,
+                }}
+                expandIcon={
+                    !isDesktop ? (
+                        <UnfoldMore sx={{ color: 'common.white' }} />
+                    ) : null
+                }
+            >
+                <Box display="flex" gap={1}>
+                    <CalendarToday />
+                    <Typography variant="h5" fontWeight={800}>
+                        Today&apos;s activities({activities.length})
+                    </Typography>
+                </Box>
+            </AccordionSummary>
+
+            <AccordionDetails
+                sx={{
+                    backgroundColor: 'background.default',
+                }}
+            >
+                <Box
+                    display="flex"
+                    width="100%"
+                    sx={{
+                        overflowX: 'scroll',
+                        '::-webkit-scrollbar': {
+                            display: 'none',
+                        },
+                        '-ms-overflow-style': 'none',
+                        'scrollbar-width': 'none',
+                    }}
+                >
+                    {dateInfo.map((date) => (
+                        <Stack
+                            padding="5px 12px"
+                            key={date.date + date.day}
+                            direction="column"
+                            bgcolor={date.isToday ? '#004B30' : 'transparent'}
+                            borderRadius={2}
+                        >
+                            <Typography
+                                textAlign="center"
+                                variant="h6"
+                                fontSize={11}
+                            >
+                                {date.day}
+                            </Typography>
+                            <Typography textAlign="center" variant="h6">
+                                {date.date}
+                            </Typography>
+                        </Stack>
+                    ))}
+                </Box>
+            </AccordionDetails>
+        </Accordion>
+    )
+}
+
 const Activities = () => (
-    <ActivitesStyled direction="column">
+    <ActivitiesStyled direction="column">
         <Container sx={{ gap: 2, display: 'grid' }}>
+            {/* <Calender /> */}
             {activities.map((item) => (
-                <Card className="card">
+                <Card key={item.label} className="card">
+                    <Divider
+                        sx={{
+                            border: '2px solid',
+                            borderColor: 'common.white',
+                        }}
+                    />
+                    <Stack width="100%">
+                        <Box display="flex" justifyContent="space-between">
+                            <Typography variant="overline">
+                                {item.label}
+                            </Typography>
+                            <Box component="img" src={item.icon} />
+                        </Box>
+                        <Typography variant="body2">{item.value}</Typography>
+                    </Stack>
+                </Card>
+            ))}
+
+            <Box display="flex">
+                <MoreVert />
+                <Typography variant="h5" fontWeight={800}>
+                    Pending ({pendingActivities.length})
+                </Typography>
+            </Box>
+            {pendingActivities.map((item, index) => (
+                <Card key={item.label} className="card">
                     <Divider
                         sx={{
                             border: '2px solid',
@@ -196,16 +352,70 @@ const Activities = () => (
                 </Card>
             ))}
         </Container>
-    </ActivitesStyled>
+    </ActivitiesStyled>
 )
 export function HomePage() {
+    const [selectedTab, setSelectedTab] = useState(0)
     return (
         <Stack direction="column">
             <HomeHeader />
             <SubHeader />
-            <QuickLinks />
-            <Activities />
-            <Typography>home</Typography>
+            <Container
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    flexDirection: { xs: 'column', md: 'row-reverse' },
+                    padding: { xs: 0, md: 2 },
+                    gap: 2,
+                    overflowX: 'scroll',
+                }}
+            >
+                <QuickLinks />
+                <Stack direction="column">
+                    <Calender />
+                    <Activities />
+                </Stack>
+            </Container>
+            <BottomNavigation
+                showLabels
+                sx={{
+                    backgroundColor: 'common.black',
+                    color: 'common.white',
+                    position: 'sticky',
+                    bottom: 0,
+                }}
+                value={selectedTab}
+                onChange={(event, newValue) => {
+                    setSelectedTab(newValue)
+                }}
+            >
+                <BottomNavigationAction
+                    label="Home"
+                    icon={
+                        <Box component="img" src="/assets/icons/homeIcon.svg" />
+                    }
+                />
+                <BottomNavigationAction label="Sell" icon={<Storefront />} />
+                <BottomNavigationAction
+                    label="Add Client"
+                    icon={
+                        <Box
+                            component="img"
+                            src="/assets/icons/addClientIcon.svg"
+                        />
+                    }
+                />
+                <BottomNavigationAction
+                    label="Service"
+                    icon={
+                        <Box
+                            component="img"
+                            src="/assets/icons/serviceIcon.svg"
+                        />
+                    }
+                />
+                <BottomNavigationAction label="Learn" icon={<School />} />
+            </BottomNavigation>
         </Stack>
     )
 }
@@ -214,10 +424,11 @@ const HomeHeaderStyle = styled(Stack)(({ theme }) => ({
     backgroundColor: theme.palette.common.black,
     height: 55,
     position: 'sticky',
-    zIndex: 10,
+    zIndex: 100,
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: theme.spacing(2),
+    top: 0,
     '.logo-container': {
         display: 'flex',
         gap: theme.spacing(1),
@@ -248,10 +459,32 @@ const SubHeaderStyled = styled(Stack)(({ theme }) => ({
 
 const QuickLinksStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
+
     '.quickLinks': {
+        // position: 'absolute',
+        // top: 20,
+        // left: 0,
+        // bottom: '-20px',
+        // right: '-20px',
+        overflow: 'scroll',
+        '::-webkit-scrollbar': {
+            display: 'none',
+        },
+        '-ms-overflow-style': 'none',
+        'scrollbar-width': 'none',
         width: '100%',
-        overflowX: 'scroll',
+        overflowX: 'auto',
+        [theme.breakpoints.up('md')]: {
+            gridTemplateColumns: '0.7fr 0.7fr 0.7fr',
+            gridTemplateRows: '0.7fr 0.7fr',
+            display: 'grid',
+        },
+
         '.quicklinks-container': {
+            display: 'flex',
+            flexDirection: 'column',
+            // justifyContent: 'center',
+            alignItems: 'center',
             '.quantity': {
                 display: 'flex',
                 height: 65,
@@ -259,14 +492,16 @@ const QuickLinksStyled = styled(Stack)(({ theme }) => ({
                 borderRadius: '100%',
                 justifyContent: 'center',
                 alignItems: 'center',
+                textAlign: 'center',
             },
         },
     },
 }))
 
-const ActivitesStyled = styled(Stack)(({ theme }) => ({
+const ActivitiesStyled = styled(Stack)(({ theme }) => ({
     marginTop: theme.spacing(2),
     gap: theme.spacing(1),
+    paddingBottom: theme.spacing(5),
     '.card': {
         padding: theme.spacing(2),
         display: 'flex',

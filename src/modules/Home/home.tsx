@@ -16,16 +16,19 @@ import {
     BottomNavigationAction,
     Box,
     Card,
+    CircularProgress,
     Container,
     Divider,
     IconButton,
     Stack,
     Theme,
     Typography,
+    alpha,
     styled,
     useMediaQuery,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { addDays, format, isSameDay, subDays } from 'date-fns'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 const HomeHeader = () => (
     <HomeHeaderStyle direction="row">
@@ -91,7 +94,7 @@ const QuickLinks = () => {
     }
     return (
         <QuickLinksStyled direction="column">
-            <Box display="flex" gap={1} padding={2}>
+            <Box display="flex" gap={1}>
                 <Box component="img" src="/public/assets/icons/cubes.svg" />
                 <Typography variant="h5" fontWeight={800}>
                     Quick Links ({sum})
@@ -110,14 +113,14 @@ const QuickLinks = () => {
                             }
                             border={
                                 item.value === '00'
-                                    ? '1px solid rgba(255, 255, 255, 0.60)'
+                                    ? `1px solid ${alpha('#fff', 0.6)}`
                                     : 'none'
                             }
                         >
                             <Typography
                                 color={
                                     item.value === '00'
-                                        ? 'rgba(255, 255, 255, 0.60)'
+                                        ? alpha('#fff', 0.6)
                                         : 'common.white'
                                 }
                             >
@@ -129,7 +132,7 @@ const QuickLinks = () => {
                             fontSize={11}
                             color={
                                 item.value === '00'
-                                    ? ' rgba(255, 255, 255, 0.60)'
+                                    ? alpha('#fff', 0.6)
                                     : 'common.white'
                             }
                             fontWeight={400}
@@ -200,41 +203,66 @@ interface DateInfo {
     date: string
     isToday: boolean
 }
-
 const Calender = () => {
     const [dateInfo, setDateInfo] = useState<DateInfo[]>([])
-    const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
+    const [isDetailsExpanded, setIsDetailsExpanded] = useState(false)
+    const scrollableContainerRef = useRef<HTMLDivElement | null>(null)
+    const isLoadingMore = useRef(false)
+
+    const [selectedDate, setSelectedDate] = useState(new Date())
+    const [dateRange, setDateRange] = useState({
+        startDate: subDays(new Date(), 1),
+        endDate: addDays(new Date(), 10),
+    })
+
+    const myCalender = useMemo(() => {
+        let date = dateRange.startDate
+        const dateArray = []
+        while (date <= dateRange.endDate) {
+            dateArray.push(date)
+            date = addDays(date, 1)
+        }
+        return dateArray
+    }, [dateRange.endDate, dateRange.startDate])
+
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
 
-    useEffect(() => {
-        const today = new Date()
-        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+    const observeEndOfScroll = () => {
+        if (scrollableContainerRef.current && !isLoadingMore.current) {
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[entries.length - 1].isIntersecting) {
+                    isLoadingMore.current = true
 
-        const dateInfoArray: DateInfo[] = []
+                    isLoadingMore.current = false
+                    setDateRange((p) => ({
+                        ...p,
+                        endDate: addDays(p.endDate, 10),
+                    }))
+                } else if (entries[0].isIntersecting) {
+                    isLoadingMore.current = true
 
-        for (let i = -1; i < 15; i += 1) {
-            const currentDate = new Date(today)
-            currentDate.setDate(today.getDate() + i)
-            const dayOfWeek = days[currentDate.getDay()]
-            const formattedDate = currentDate.toLocaleDateString('en-US', {
-                day: 'numeric',
+                    isLoadingMore.current = false
+                    setDateRange((p) => ({
+                        ...p,
+                        endDate: addDays(p.endDate, 10),
+                    }))
+                }
             })
-
-            dateInfoArray.push({
-                day: dayOfWeek,
-                date: formattedDate,
-                isToday: currentDate.toDateString() === today.toDateString(),
-            })
+            observer.observe(scrollableContainerRef.current)
         }
+    }
+    console.log(dateRange.endDate)
 
-        setDateInfo(dateInfoArray)
+    useEffect(() => {
+        observeEndOfScroll()
     }, [])
+
     return (
         <Accordion
             onClick={
-                isDesktop ? undefined : () => setsDetailsExpanded((p) => !p)
+                isDesktop ? undefined : () => setIsDetailsExpanded((p) => !p)
             }
             elevation={0}
             expanded={isDesktop || isDetailsExpanded}
@@ -264,11 +292,10 @@ const Calender = () => {
                     backgroundColor: 'background.default',
                 }}
             >
-                <Box
-                    display="flex"
-                    width="100%"
+                <Stack
                     sx={{
-                        overflowX: 'scroll',
+                        flexDirection: 'row',
+                        overflowX: 'auto',
                         '::-webkit-scrollbar': {
                             display: 'none',
                         },
@@ -276,12 +303,20 @@ const Calender = () => {
                         'scrollbar-width': 'none',
                     }}
                 >
-                    {dateInfo.map((date) => (
+                    <CircularProgress
+                        sx={{ width: 40, height: 40 }}
+                        color="info"
+                    />
+                    {myCalender.map((date) => (
                         <Stack
                             padding="5px 12px"
-                            key={date.date + date.day}
+                            key={String(date)}
                             direction="column"
-                            bgcolor={date.isToday ? '#004B30' : 'transparent'}
+                            bgcolor={
+                                isSameDay(selectedDate, date)
+                                    ? 'success.dark'
+                                    : 'transparent'
+                            }
                             borderRadius={2}
                         >
                             <Typography
@@ -289,14 +324,15 @@ const Calender = () => {
                                 variant="h6"
                                 fontSize={11}
                             >
-                                {date.day}
+                                {format(date, 'EEE').toUpperCase()}
                             </Typography>
                             <Typography textAlign="center" variant="h6">
-                                {date.date}
+                                {format(date, 'd')}
                             </Typography>
                         </Stack>
                     ))}
-                </Box>
+                    <CircularProgress color="info" />
+                </Stack>
             </AccordionDetails>
         </Accordion>
     )
@@ -304,7 +340,7 @@ const Calender = () => {
 
 const Activities = () => (
     <ActivitiesStyled direction="column">
-        <Container sx={{ gap: 2, display: 'grid' }}>
+        <Box sx={{ gap: 2, display: 'grid' }}>
             {/* <Calender /> */}
             {activities.map((item) => (
                 <Card key={item.label} className="card">
@@ -351,7 +387,7 @@ const Activities = () => (
                     </Stack>
                 </Card>
             ))}
-        </Container>
+        </Box>
     </ActivitiesStyled>
 )
 export function HomePage() {
@@ -365,7 +401,6 @@ export function HomePage() {
                     display: 'flex',
                     justifyContent: 'center',
                     flexDirection: { xs: 'column', md: 'row-reverse' },
-                    padding: { xs: 0, md: 2 },
                     gap: 2,
                     overflowX: 'scroll',
                 }}
@@ -444,7 +479,7 @@ const HomeHeaderStyle = styled(Stack)(({ theme }) => ({
 }))
 
 const SubHeaderStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: '#004B30',
+    backgroundColor: theme.palette.success.dark,
     height: 65,
     position: 'sticky',
     zIndex: 10,
@@ -459,6 +494,7 @@ const SubHeaderStyled = styled(Stack)(({ theme }) => ({
 
 const QuickLinksStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
+    paddingTop: theme.spacing(2),
 
     '.quickLinks': {
         // position: 'absolute',

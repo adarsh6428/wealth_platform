@@ -4,6 +4,7 @@ import {
     BrowserRouter as Router,
     Routes,
 } from 'react-router-dom'
+import { HomePage } from './modules/Home/home'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
 import ComponentDashboard from './pages/componentDashboard'
@@ -43,6 +44,7 @@ function App() {
                             <Routes>
                                 <Route path="/login" element={<Login />} />
                                 <Route path="/" element={<Home />} />
+                                <Route path="/home" element={<HomePage />} />
                                 <Route
                                     path="/insurance"
                                     element={<InsuraceWrapper />}

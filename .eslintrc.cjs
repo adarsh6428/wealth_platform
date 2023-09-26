@@ -37,6 +37,7 @@ module.exports = {
         'no-nested-ternary': 'off',
         'react-refresh/only-export-components': 'off',
         'react/no-unstable-nested-components': 'off',
+        'consistent-return': 'off',
     },
     settings: {
         'import/resolver': {

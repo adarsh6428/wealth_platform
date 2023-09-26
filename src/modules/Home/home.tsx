@@ -10,25 +10,26 @@ import {
 } from '@mui/icons-material'
 import {
     Accordion,
-    AccordionDetails,
     AccordionSummary,
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Button,
     Card,
-    CircularProgress,
+    Collapse,
     Container,
     Divider,
     IconButton,
     Stack,
-    Theme,
     Typography,
     alpha,
     styled,
-    useMediaQuery,
 } from '@mui/material'
 import { addDays, format, isSameDay, subDays } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { DarkPaper } from 'src/components'
+import { Carousel } from 'src/components/carousel'
+import { useInView, useViewPort } from 'src/hooks'
 
 const HomeHeader = () => (
     <HomeHeaderStyle direction="row">
@@ -204,6 +205,14 @@ interface DateInfo {
     isToday: boolean
 }
 const Calender = () => {
+    const { isDesktop } = useViewPort()
+    const calenderFactor = isDesktop ? 15 : 7
+    const startRef = useRef(null)
+    const endRef = useRef(null)
+    const selectedDateRef = useRef<HTMLButtonElement>(null)
+    const isStartLoaderInView = useInView(startRef, '0px')
+    const isEndLoaderInView = useInView(endRef, '0px')
+
     const [dateInfo, setDateInfo] = useState<DateInfo[]>([])
     const [isDetailsExpanded, setIsDetailsExpanded] = useState(false)
     const scrollableContainerRef = useRef<HTMLDivElement | null>(null)
@@ -211,8 +220,8 @@ const Calender = () => {
 
     const [selectedDate, setSelectedDate] = useState(new Date())
     const [dateRange, setDateRange] = useState({
-        startDate: subDays(new Date(), 1),
-        endDate: addDays(new Date(), 10),
+        startDate: subDays(new Date(), calenderFactor + 1),
+        endDate: addDays(new Date(), calenderFactor * 2 - 2),
     })
 
     const myCalender = useMemo(() => {
@@ -225,9 +234,20 @@ const Calender = () => {
         return dateArray
     }, [dateRange.endDate, dateRange.startDate])
 
-    const isDesktop = useMediaQuery((theme: Theme) =>
-        theme.breakpoints.up('md')
-    )
+    useEffect(() => {
+        if (isStartLoaderInView) {
+            setDateRange((p) => ({
+                ...p,
+                startDate: subDays(p.startDate, calenderFactor),
+            }))
+        }
+        if (isEndLoaderInView) {
+            setDateRange((p) => ({
+                ...p,
+                endDate: addDays(p.startDate, calenderFactor),
+            }))
+        }
+    }, [calenderFactor, isEndLoaderInView, isStartLoaderInView])
 
     const observeEndOfScroll = () => {
         if (scrollableContainerRef.current && !isLoadingMore.current) {
@@ -262,7 +282,7 @@ const Calender = () => {
     return (
         <Accordion
             onClick={
-                isDesktop ? undefined : () => setIsDetailsExpanded((p) => !p)
+                isDesktop ? undefined : () => setIsDetailsExpanded((p) => true)
             }
             elevation={0}
             expanded={isDesktop || isDetailsExpanded}
@@ -287,53 +307,78 @@ const Calender = () => {
                 </Box>
             </AccordionSummary>
 
-            <AccordionDetails
-                sx={{
-                    backgroundColor: 'background.default',
-                }}
-            >
-                <Stack
-                    sx={{
-                        flexDirection: 'row',
-                        overflowX: 'auto',
-                        '::-webkit-scrollbar': {
-                            display: 'none',
-                        },
-                        '-ms-overflow-style': 'none',
-                        'scrollbar-width': 'none',
-                    }}
-                >
-                    <CircularProgress
-                        sx={{ width: 40, height: 40 }}
-                        color="info"
-                    />
-                    {myCalender.map((date) => (
-                        <Stack
-                            padding="5px 12px"
-                            key={String(date)}
-                            direction="column"
-                            bgcolor={
-                                isSameDay(selectedDate, date)
-                                    ? 'success.dark'
-                                    : 'transparent'
+            <Collapse component={DarkPaper} in={isDetailsExpanded}>
+                <Carousel
+                    showControls={isDesktop}
+                    carouselOptions={{
+                        slideChanged: (slider) => {
+                            // if (slider.track.details.rel === 5) {
+                            //     console.log('decrementing')
+
+                            //     setDateRange((p) => ({
+                            //         ...p,
+                            //         startDate: subDays(
+                            //             p.startDate,
+                            //             calenderFactor
+                            //         ),
+                            //     }))
+                            // }
+
+                            if (
+                                slider.track.details.rel + calenderFactor ===
+                                slider.track.details.slides.length
+                            ) {
+                                console.log('incrementing')
+
+                                setDateRange((p) => ({
+                                    ...p,
+                                    endDate: addDays(p.endDate, calenderFactor),
+                                }))
                             }
-                            borderRadius={2}
-                        >
-                            <Typography
-                                textAlign="center"
-                                variant="h6"
-                                fontSize={11}
+                        },
+                        mode: 'free-snap',
+                        initial: 7,
+                        slides: {
+                            perView: 7,
+                            spacing: 8,
+                        },
+                    }}
+                    data={myCalender}
+                    renderItem={({ item: date, props }) => {
+                        const isSelected = isSameDay(selectedDate, date)
+
+                        return (
+                            <Button
+                                className={props.className}
+                                sx={{
+                                    flexDirection: 'column',
+                                    color: 'white',
+                                    origin: 'center',
+                                    borderRadius: 2,
+                                }}
+                                variant={isSelected ? 'contained' : 'text'}
+                                color={isSelected ? 'success' : 'primary'}
+                                onClick={(e) => {
+                                    setSelectedDate(date)
+                                }}
+                                ref={isSelected ? selectedDateRef : null}
+                                key={String(date)}
                             >
-                                {format(date, 'EEE').toUpperCase()}
-                            </Typography>
-                            <Typography textAlign="center" variant="h6">
-                                {format(date, 'd')}
-                            </Typography>
-                        </Stack>
-                    ))}
-                    <CircularProgress color="info" />
-                </Stack>
-            </AccordionDetails>
+                                <Typography
+                                    textAlign="center"
+                                    variant="h6"
+                                    fontSize={11}
+                                >
+                                    {format(date, 'EEE').toUpperCase()}
+                                </Typography>
+                                <Typography textAlign="center" variant="h6">
+                                    {format(date, 'd')}
+                                </Typography>
+                            </Button>
+                        )
+                    }}
+                />
+            </Collapse>
         </Accordion>
     )
 }

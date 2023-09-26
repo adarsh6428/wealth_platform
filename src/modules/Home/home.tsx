@@ -315,11 +315,7 @@ const Activities = () => (
                         }}
                     />
                     <Stack width="100%">
-                        <Box
-                            display="flex"
-                            justifyContent="space-between"
-                            backgroundColor="red"
-                        >
+                        <Box display="flex" justifyContent="space-between">
                             <Typography variant="overline">
                                 {item.label}
                             </Typography>

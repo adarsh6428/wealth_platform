@@ -14,18 +14,24 @@ import {
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
-import { InputWrapper, RadioButtons } from 'src/components'
+import { CurrencyInput, InputWrapper, RadioButtons } from 'src/components'
+import { EAddClientSteps } from '..'
 import { SmokingStatusOption, useDetails } from '../hooks'
 
-export function AddDetail() {
-    const { form } = useDetails()
-    const { register, getValues } = form
+export function AddDetail({
+    setActiveStep,
+}: {
+    setActiveStep: React.Dispatch<EAddClientSteps>
+}) {
+    const { form, handleSubmit, onAddDetailsSubmit } = useDetails({
+        setActiveStep,
+    })
+    const { register } = form
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    console.log(getValues())
-
+    // console.log(getValues())
     return (
         <StyleContainer>
             <Stack className="detail-container">
@@ -96,19 +102,47 @@ export function AddDetail() {
                             />
                         </InputWrapper>
                         <InputWrapper label="Email Address">
-                            <OutlinedInput
+                            <CurrencyInput
                                 placeholder="Enter Email Address"
                                 {...register('email')}
                             />
                         </InputWrapper>
                     </Stack>
                     <Divider variant="fullWidth" />
+                    <Stack sx={{ paddingBottom: { xs: 8, md: 0 } }}>
+                        <Typography variant="h5">Bank Details</Typography>
+                        <InputWrapper label="Account Holder Name">
+                            <OutlinedInput
+                                placeholder="Enter Account Holder Name"
+                                {...register('bankAccountHolder')}
+                            />
+                        </InputWrapper>
+                        <InputWrapper label="Bank Account Number">
+                            <CurrencyInput
+                                placeholder="Enter Bank Account Number"
+                                {...register('bankAccountNumber')}
+                            />
+                        </InputWrapper>
+                        <InputWrapper label="IFSC Code">
+                            <CurrencyInput
+                                placeholder="Enter IFSC Code"
+                                {...register('bankIfscCode')}
+                            />
+                        </InputWrapper>
+                    </Stack>
+                    {/* <input type="submit" /> */}
                 </Paper>
                 <Stack className="button-container">
                     <Button color="secondary" variant="outlined">
                         SAVE AND EXIT
                     </Button>
-                    <Button variant="contained">NEXT STEP</Button>
+                    <Button
+                        type="submit"
+                        onClick={handleSubmit(onAddDetailsSubmit)}
+                        variant="contained"
+                    >
+                        NEXT STEP
+                    </Button>
                 </Stack>
             </Stack>
         </StyleContainer>
@@ -138,21 +172,20 @@ const StyleContainer = styled(Stack)(({ theme }) => ({
             paddingBottom: theme.spacing(10),
         },
         '.button-container': {
-            position: 'absolute',
+            marginTop: 'auto',
             padding: theme.spacing(2),
-            flexDirection: 'row',
-            gap: theme.spacing(2),
             bottom: 0,
-            width: '100%',
+            left: 0,
             backgroundColor: theme.palette.background.default,
-            '> button': {
-                flex: 1,
-            },
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'row',
+            position: 'absolute',
+            gap: theme.spacing(2),
+            '> button': { flex: 1 },
             [theme.breakpoints.up('md')]: {
-                justifyContent: 'flex-end',
-                '> button': {
-                    flex: 'none',
-                },
+                '> button': { flex: 'none' },
+                justifyContent: 'space-between',
             },
         },
     },

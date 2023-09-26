@@ -1,8 +1,8 @@
 import { InputLabelProps, Stack, Typography } from '@mui/material'
-import { FC, PropsWithChildren } from 'react'
+import { FC, PropsWithChildren, ReactNode } from 'react'
 
 export interface InputWrapperProps extends Omit<InputLabelProps, 'children'> {
-    label?: string
+    label?: ReactNode
     fullWidth?: boolean
 }
 

@@ -44,10 +44,7 @@ function App() {
                             <Routes>
                                 <Route path="/login" element={<Login />} />
                                 <Route path="/" element={<Layout />}>
-                                    <Route
-                                        path="/home"
-                                        element={<HomePage />}
-                                    />{' '}
+                                    <Route path="/" element={<HomePage />} />{' '}
                                     <Route
                                         path="/insurance"
                                         element={<InsuraceWrapper />}

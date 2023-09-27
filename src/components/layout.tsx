@@ -26,29 +26,17 @@ import {
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
+import { useAddClientContext } from 'src/providers'
 
-const sidebarContents = [
-    {
-        value: '',
-        icon: (
-            <Box
-                height={45}
-                width={44}
-                justifyContent="center"
-                component="img"
-                src="/public/assets/images/logo.svg"
-            />
-        ),
-    },
-    { value: 'Home', icon: <DashboardOutlined /> },
-    { value: 'Sell', icon: <Storefront /> },
-    {
-        value: 'Add Client',
-        icon: <Add sx={{ border: '1px solid white', borderRadius: '100%' }} />,
-    },
-    { value: 'Service', icon: <Handyman /> },
-    { value: 'Learn', icon: <School /> },
-]
+interface IProps {
+    selectedTab: number
+    setSelectedTab: React.Dispatch<React.SetStateAction<number>>
+    sidebarContents: {
+        value: string
+        icon: JSX.Element
+        onClick: () => void
+    }[]
+}
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
@@ -82,7 +70,7 @@ const HomeHeader = () => {
     )
 }
 
-function SideBar() {
+function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     return (
         <Drawer
             sx={{
@@ -99,9 +87,15 @@ function SideBar() {
             anchor="left"
         >
             <List sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                {sidebarContents.map((item) => (
+                {sidebarContents.map((item, index) => (
                     <ListItem disablePadding key={item.value}>
                         <ListItemButton
+                            onClick={() => {
+                                setSelectedTab(index)
+                                if (item.onClick) {
+                                    item.onClick()
+                                }
+                            }}
                             sx={{
                                 display: 'grid',
                                 justifyContent: 'center',
@@ -110,14 +104,23 @@ function SideBar() {
                         >
                             <ListItemIcon
                                 sx={{
-                                    color: 'common.white',
+                                    color:
+                                        index === selectedTab
+                                            ? 'primary.main'
+                                            : 'common.white',
                                     justifyContent: 'center',
                                 }}
                             >
                                 {item.icon}
                             </ListItemIcon>
                             <ListItemText
-                                sx={{ textAlign: 'center' }}
+                                sx={{
+                                    textAlign: 'center',
+                                    color:
+                                        index === selectedTab
+                                            ? 'primary.main'
+                                            : 'common.white',
+                                }}
                                 primary={item.value}
                             />
                         </ListItemButton>
@@ -128,48 +131,108 @@ function SideBar() {
     )
 }
 
-const BottomBar = () => {
-    const [selectedTab, setSelectedTab] = useState(0)
-    return (
-        <BottomNavigation
-            showLabels
-            sx={{
-                backgroundColor: 'common.black',
-                color: 'common.white',
-                position: 'sticky',
-                bottom: 0,
-            }}
-            value={selectedTab}
-            onChange={(event, newValue) => {
-                setSelectedTab(newValue)
-            }}
-        >
-            {sidebarContents.map((item) => {
-                if (item.value === '') {
-                    return null
-                }
-                return (
-                    <BottomNavigationAction
-                        label={item.value}
-                        icon={
-                            item.value === 'Add Client' ? (
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/addClientIcon.svg"
-                                />
-                            ) : (
-                                item.icon
-                            )
-                        }
-                    />
-                )
-            })}
-        </BottomNavigation>
-    )
-}
+const BottomBar = ({
+    selectedTab,
+    setSelectedTab,
+    sidebarContents,
+}: IProps) => (
+    <BottomNavigation
+        showLabels
+        sx={{
+            backgroundColor: 'common.black',
+            color: 'common.white',
+            position: 'sticky',
+            bottom: 0,
+        }}
+        value={selectedTab}
+        onChange={(event, newValue) => {
+            setSelectedTab(newValue)
+        }}
+    >
+        {sidebarContents.map((item) => {
+            if (item.value === '') {
+                return null
+            }
+            return (
+                <BottomNavigationAction
+                    key={item.value}
+                    label={item.value}
+                    icon={
+                        item.value === 'Add Client' ? (
+                            <Box
+                                component="img"
+                                src="/assets/icons/addClientIcon.svg"
+                            />
+                        ) : (
+                            item.icon
+                        )
+                    }
+                />
+            )
+        })}
+    </BottomNavigation>
+)
 
 export function Layout() {
     const { isDesktop } = useViewPort()
+    const [selectedTab, setSelectedTab] = useState(0)
+    const { setIsAddClientOpen } = useAddClientContext()
+
+    const sidebarContents = [
+        {
+            value: '',
+            icon: (
+                <Box
+                    height={45}
+                    width={44}
+                    justifyContent="center"
+                    component="img"
+                    src="/public/assets/images/logo.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('image clicked')
+            },
+        },
+        {
+            value: 'Home',
+            icon: <DashboardOutlined />,
+            onClick: () => {
+                console.log('home clicked')
+            },
+        },
+        {
+            value: 'Sell',
+            icon: <Storefront />,
+            onClick: () => {
+                console.log('sell clicked')
+            },
+        },
+        {
+            value: 'Add Client',
+            icon: (
+                <Add sx={{ border: '1px solid white', borderRadius: '100%' }} />
+            ),
+            onClick: () => {
+                setIsAddClientOpen(true)
+                console.log('add client clicked')
+            },
+        },
+        {
+            value: 'Service',
+            icon: <Handyman />,
+            onClick: () => {
+                console.log('service clicked')
+            },
+        },
+        {
+            value: 'Learn',
+            icon: <School />,
+            onClick: () => {
+                console.log('learn clicked')
+            },
+        },
+    ]
 
     return (
         <Stack direction="column">
@@ -181,7 +244,19 @@ export function Layout() {
             >
                 <Outlet />
             </Box>
-            {isDesktop ? <SideBar /> : <BottomBar />}
+            {isDesktop ? (
+                <SideBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            ) : (
+                <BottomBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            )}
         </Stack>
     )
 }

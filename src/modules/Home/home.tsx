@@ -1,17 +1,13 @@
-import { useTheme } from '@emotion/react'
-import { CalendarToday, MoreVert, UnfoldMore } from '@mui/icons-material'
+import { CalendarToday, UnfoldMore } from '@mui/icons-material'
 import {
     Accordion,
     AccordionSummary,
     Box,
     Button,
-    Card,
     Collapse,
     Container,
-    Divider,
     Stack,
     Typography,
-    alpha,
     styled,
 } from '@mui/material'
 import { addDays, format, isSameDay, subDays } from 'date-fns'
@@ -19,9 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { DarkPaper } from 'src/components'
 import { Carousel } from 'src/components/carousel'
 import { useInView, useViewPort } from 'src/hooks'
-import { quickLinks, activities, pendingActivities } from './dummyData'
-import { Activities } from './activities'
-import { QuickLinks } from './quickLinks'
+import { activities, QuickLinks, Activities } from '.'
 
 const SubHeader = () => (
     <SubHeaderStyled direction="row">

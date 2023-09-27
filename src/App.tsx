@@ -5,7 +5,6 @@ import {
     Routes,
 } from 'react-router-dom'
 import { Layout } from './components/layout'
-import { HomePage } from './modules/Home/home'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
 import ComponentDashboard from './pages/componentDashboard'
@@ -15,6 +14,7 @@ import {
     CountryProvider,
     GlobalProvider,
 } from './providers'
+import { HomePage } from './modules/Home'
 
 const router = createBrowserRouter([
     {

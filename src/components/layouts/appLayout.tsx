@@ -1,5 +1,5 @@
 import {
-    Add,
+    AddCircleOutline,
     CurrencyRupeeOutlined,
     DashboardOutlined,
     Handyman,
@@ -19,12 +19,13 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Paper,
     Stack,
     Typography,
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useAddClientContext } from 'src/providers'
 
@@ -137,13 +138,15 @@ const BottomBar = ({
     sidebarContents,
 }: IProps) => (
     <BottomNavigation
-        showLabels
         sx={{
             backgroundColor: 'common.black',
-            color: 'common.white',
-            position: 'sticky',
+            position: 'fixed',
             bottom: 0,
+            left: 0,
+            right: 0,
         }}
+        component={Paper}
+        showLabels
         value={selectedTab}
         onChange={(event, newValue) => {
             setSelectedTab(newValue)
@@ -156,24 +159,17 @@ const BottomBar = ({
             return (
                 <BottomNavigationAction
                     key={item.value}
+                    onClick={item.onClick}
+                    LinkComponent={Link}
                     label={item.value}
-                    icon={
-                        item.value === 'Add Client' ? (
-                            <Box
-                                component="img"
-                                src="/assets/icons/addClientIcon.svg"
-                            />
-                        ) : (
-                            item.icon
-                        )
-                    }
+                    icon={item.icon}
                 />
             )
         })}
     </BottomNavigation>
 )
 
-export function Layout() {
+export function AppLayout() {
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
@@ -210,9 +206,7 @@ export function Layout() {
         },
         {
             value: 'Add Client',
-            icon: (
-                <Add sx={{ border: '1px solid white', borderRadius: '100%' }} />
-            ),
+            icon: <AddCircleOutline />,
             onClick: () => {
                 setIsAddClientOpen(true)
                 console.log('add client clicked')

@@ -1,25 +1,28 @@
+import { LocalizationProvider } from '@mui/x-date-pickers'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+
 import {
     createBrowserRouter,
     Route,
     BrowserRouter as Router,
     Routes,
 } from 'react-router-dom'
-import { Layout } from './components/layout'
+import { AppLayout } from './components'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
 import ComponentDashboard from './pages/componentDashboard'
+import Home from './pages/home'
 import {
     AddClientProvider,
     AppThemeProvider,
     CountryProvider,
     GlobalProvider,
 } from './providers'
-import { HomePage } from './modules/Home'
 
 const router = createBrowserRouter([
     {
         path: '/',
-        element: <Layout />,
+        element: <Home />,
     },
     {
         path: '/component-dashboard',
@@ -36,30 +39,38 @@ const router = createBrowserRouter([
 ])
 function App() {
     return (
-        <AppThemeProvider>
-            <GlobalProvider>
-                <CountryProvider>
-                    <Router>
-                        <AddClientProvider>
-                            <Routes>
-                                <Route path="/login" element={<Login />} />
-                                <Route path="/" element={<Layout />}>
-                                    <Route path="/" element={<HomePage />} />{' '}
-                                    <Route
-                                        path="/insurance"
-                                        element={<InsuraceWrapper />}
-                                    />
-                                    <Route
-                                        path="/component-dashboard"
-                                        element={<ComponentDashboard />}
-                                    />
-                                </Route>
-                            </Routes>
-                        </AddClientProvider>
-                    </Router>
-                </CountryProvider>
-            </GlobalProvider>
-        </AppThemeProvider>
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <AppThemeProvider>
+                <GlobalProvider>
+                    <CountryProvider>
+                        <Router>
+                            <AddClientProvider>
+                                <Routes>
+                                    <Route path="/" element={<AppLayout />}>
+                                        <Route
+                                            path="/login"
+                                            element={<Login />}
+                                        />
+                                        {/* <Route
+                                            path="/"
+                                            element={<HomePage />}
+                                        /> */}
+                                        <Route
+                                            path="/insurance"
+                                            element={<InsuraceWrapper />}
+                                        />
+                                        <Route
+                                            path="/component-dashboard"
+                                            element={<ComponentDashboard />}
+                                        />
+                                    </Route>
+                                </Routes>
+                            </AddClientProvider>
+                        </Router>
+                    </CountryProvider>
+                </GlobalProvider>
+            </AppThemeProvider>
+        </LocalizationProvider>
     )
 }
 

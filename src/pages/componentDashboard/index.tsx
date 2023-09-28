@@ -8,24 +8,22 @@ export default function ComponentDashboard() {
             <Card
                 sx={{ p: 4, gap: 4, flexDirection: 'column', display: 'flex' }}
             >
-                <InputWrapper label="InputWrapper row">
-                    <RadioButtons
-                        row
-                        options={[
-                            { label: 'hi', value: 'hello' },
-                            { label: 'hey', value: 'hey' },
-                        ]}
-                    />
-                </InputWrapper>
+                <RadioButtons
+                    label="InputWrapper row"
+                    row
+                    options={[
+                        { label: 'hi', value: 'hello' },
+                        { label: 'hey', value: 'hey' },
+                    ]}
+                />
 
-                <InputWrapper label="InputWrapper  vertical">
-                    <RadioButtons
-                        options={[
-                            { label: 'hi', value: 'hello' },
-                            { label: 'hey', value: 'hey' },
-                        ]}
-                    />
-                </InputWrapper>
+                <RadioButtons
+                    label="InputWrapper  vertical"
+                    options={[
+                        { label: 'hi', value: 'hello' },
+                        { label: 'hey', value: 'hey' },
+                    ]}
+                />
             </Card>
             <Card sx={{ padding: 4 }}>
                 <DarkPaper>DarkPaper</DarkPaper>

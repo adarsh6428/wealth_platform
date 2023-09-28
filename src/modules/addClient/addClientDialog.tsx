@@ -6,18 +6,17 @@ import {
     IconButton,
     Stack,
     Typography,
-    useMediaQuery,
     useTheme,
 } from '@mui/material'
 import { DarkPaper, FormStepper } from 'src/components'
 
+import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { AddKyc } from './components'
 
 export function AddClientDialog() {
     const theme = useTheme()
-    const fullScreen = useMediaQuery(theme.breakpoints.down('md'))
-
+    const { isMobile } = useViewPort()
     const {
         activeStep,
         formSteps,
@@ -25,14 +24,16 @@ export function AddClientDialog() {
         isAddClientOpen,
         setActiveStep,
     } = useAddClientContext()
+
     return (
         // <Box>
         <Dialog
             fullWidth
             PaperComponent={DarkPaper}
             maxWidth="md"
-            fullScreen={fullScreen}
+            fullScreen={isMobile}
             open={isAddClientOpen}
+            onClose={() => setIsAddClientOpen(false)}
         >
             <DialogTitle
                 component={Stack}

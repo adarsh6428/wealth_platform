@@ -18,6 +18,8 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             mobileNo: 9650674431,
             fullName: 'Kevin Zals',
             PermanentCommAddressSame: true,
+            dateOfBirth: new Date('1999-07-02T00:00:00.000Z'),
+            gender: 'M',
         }
     )
 

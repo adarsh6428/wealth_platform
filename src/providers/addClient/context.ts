@@ -11,7 +11,9 @@ export interface IClientInfo {
     fullName: string
     emailId: string
     mobileNo: number
+    gender: string
     PermanentCommAddressSame: boolean
+    dateOfBirth: Date
     addresses: {
         id: string
         type: 'permanent' | 'communication'

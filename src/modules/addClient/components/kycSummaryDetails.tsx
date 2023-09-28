@@ -1,30 +1,54 @@
 import { BorderColorOutlined } from '@mui/icons-material'
 import { Box, Card, IconButton, Stack, Typography, styled } from '@mui/material'
-import { useForm } from 'react-hook-form'
-import { TextInput } from 'src/components'
+import { FormProvider, useForm } from 'react-hook-form'
+import { DateInput, DropDown, TextInput } from 'src/components'
 import { useAddClientContext } from 'src/providers'
 
 export const KycSummaryDetails = () => {
     const { clientData } = useAddClientContext()
-    const { control, register } = useForm<{ hello: string }>()
+    const form = useForm<{ hello: string }>({})
 
     return (
         <KycSummaryDetailsStyled>
-            <Stack className="success-header">
-                <Box component="img" src="/assets/images/success.png" />
-                <Typography variant="h4">Data fetched successfully!</Typography>
-            </Stack>
-            <Card className="kyc-detail-card">
-                <IconButton className="edit-kyc-info">
-                    <BorderColorOutlined />
-                </IconButton>
-                <TextInput
+            <FormProvider {...form}>
+                <Stack className="success-header">
+                    <Box component="img" src="/assets/images/success.png" />
+                    <Typography variant="h4">
+                        Data fetched successfully!
+                    </Typography>
+                </Stack>
+                <Card className="kyc-detail-card">
+                    <IconButton className="edit-kyc-info">
+                        <BorderColorOutlined />
+                    </IconButton>
+                    <TextInput fullWidth label="Client's Aadhar" name="hello" />
+                    <TextInput fullWidth name="hello" label="Client's pan" />
+                </Card>
+                <Card className="personal-info-card">
+                    <TextInput
+                        fullWidth
+                        label="Full Name"
+                        {...form.register('hello')}
+                    />
+                    <DateInput fullWidth label="Date Of Birth" />
+                    <DropDown
+                        name="hello"
+                        options={[
+                            {
+                                label: 'Male',
+                                value: 'M',
+                            },
+                        ]}
+                    />
+                    {/* <TextInput
                     fullWidth
                     control={control}
-                    label="Client's Aadhar"
+                    label="Client's pan"
                     {...register('hello')}
-                />
-            </Card>
+                /> */}
+                </Card>
+            </FormProvider>
+
             {/* <Box className="form-container">
                 <Stack>
                     <Card className="summary-creds">
@@ -186,12 +210,23 @@ const KycSummaryDetailsStyled = styled(Stack)(({ theme }) => ({
     },
     '.kyc-detail-card': {
         padding: theme.spacing(2),
+        paddingTop: theme.spacing(3),
         position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
+
         '.edit-kyc-info': {
             position: 'absolute',
             right: 0,
             top: 0,
         },
+    },
+    '.personal-info-card': {
+        padding: theme.spacing(2),
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
     },
     // '.header': {
     //     display: 'flex',

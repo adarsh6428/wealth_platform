@@ -15,7 +15,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { CurrencyInput, InputWrapper, RadioButtons } from 'src/components'
-import { EAddClientSteps } from '..'
+import { EAddClientSteps } from 'src/providers'
 import { SmokingStatusOption, useDetails } from '../hooks'
 
 export function AddDetail({
@@ -68,13 +68,12 @@ export function AddDetail({
                 <Paper component="form">
                     <Stack>
                         <Typography variant="h5">Additional Details</Typography>
-                        <InputWrapper label="Smoking Status">
-                            <RadioButtons
-                                row
-                                {...register('smokingStatus')}
-                                options={SmokingStatusOption}
-                            />
-                        </InputWrapper>
+                        <RadioButtons
+                            label="Smoking Status"
+                            name="smokingStatus"
+                            row
+                            options={SmokingStatusOption}
+                        />
                     </Stack>
                     <Divider variant="fullWidth" />
                     <Stack>
@@ -103,8 +102,8 @@ export function AddDetail({
                         </InputWrapper>
                         <InputWrapper label="Email Address">
                             <CurrencyInput
+                                name="email"
                                 placeholder="Enter Email Address"
-                                {...register('email')}
                             />
                         </InputWrapper>
                     </Stack>

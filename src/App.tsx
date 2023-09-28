@@ -1,3 +1,6 @@
+import { LocalizationProvider } from '@mui/x-date-pickers'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+
 import {
     createBrowserRouter,
     Route,
@@ -35,28 +38,30 @@ const router = createBrowserRouter([
 ])
 function App() {
     return (
-        <AppThemeProvider>
-            <GlobalProvider>
-                <CountryProvider>
-                    <Router>
-                        <AddClientProvider>
-                            <Routes>
-                                <Route path="/login" element={<Login />} />
-                                <Route path="/" element={<Home />} />
-                                <Route
-                                    path="/insurance"
-                                    element={<InsuraceWrapper />}
-                                />
-                                <Route
-                                    path="/component-dashboard"
-                                    element={<ComponentDashboard />}
-                                />
-                            </Routes>
-                        </AddClientProvider>
-                    </Router>
-                </CountryProvider>
-            </GlobalProvider>
-        </AppThemeProvider>
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <AppThemeProvider>
+                <GlobalProvider>
+                    <CountryProvider>
+                        <Router>
+                            <AddClientProvider>
+                                <Routes>
+                                    <Route path="/login" element={<Login />} />
+                                    <Route path="/" element={<Home />} />
+                                    <Route
+                                        path="/insurance"
+                                        element={<InsuraceWrapper />}
+                                    />
+                                    <Route
+                                        path="/component-dashboard"
+                                        element={<ComponentDashboard />}
+                                    />
+                                </Routes>
+                            </AddClientProvider>
+                        </Router>
+                    </CountryProvider>
+                </GlobalProvider>
+            </AppThemeProvider>
+        </LocalizationProvider>
     )
 }
 

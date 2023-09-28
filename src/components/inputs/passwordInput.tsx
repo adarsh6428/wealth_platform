@@ -1,39 +1,26 @@
 import { VisibilityOffOutlined, VisibilityOutlined } from '@mui/icons-material'
-import {
-    FormControl,
-    FormHelperText,
-    IconButton,
-    OutlinedInput,
-    OutlinedInputProps,
-    Typography,
-} from '@mui/material'
+import { IconButton, OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, forwardRef, useState } from 'react'
-import { UseControllerProps, useController } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
+import { InputWrapper } from '.'
 
-type IPasswordInputProps = OutlinedInputProps &
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Pick<UseControllerProps<any>, 'control'>
+type IPasswordInputProps = OutlinedInputProps
+
 export const PasswordInput: FC<IPasswordInputProps> = forwardRef(
-    ({ control, label, ...props }, ref) => {
+    ({ label, name = '', ...props }, ref) => {
+        const { control } = useFormContext()
         const [showPassword, setShowPassword] = useState(false)
         const {
             field,
             fieldState: { error },
-        } = useController({ name: props?.name ?? '', control })
+        } = useController({ name, control })
 
         return (
-            <FormControl fullWidth={props?.fullWidth} error={!!error}>
-                <Typography
-                    color={error ? 'error.main' : props?.color}
-                    className="label"
-                    textTransform="initial"
-                    variant="overline"
-                    lineHeight={1.5}
-                    component="label"
-                >
-                    {label}
-                </Typography>
-
+            <InputWrapper
+                label={label}
+                error={!!error}
+                helperText={error?.message}
+            >
                 <OutlinedInput
                     ref={ref}
                     type={showPassword ? 'password' : 'text'}
@@ -53,8 +40,7 @@ export const PasswordInput: FC<IPasswordInputProps> = forwardRef(
                     value={field?.value ?? ''}
                     {...props}
                 />
-                <FormHelperText>{error?.message}</FormHelperText>
-            </FormControl>
+            </InputWrapper>
         )
     }
 )

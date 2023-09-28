@@ -1,44 +1,33 @@
-import {
-    FormControl,
-    FormHelperText,
-    OutlinedInput,
-    OutlinedInputProps,
-    Typography,
-} from '@mui/material'
+import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, forwardRef, useState } from 'react'
-import { UseControllerProps, useController } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 import { maskString } from 'src/utilities'
+import { InputWrapper } from '.'
 
-type ITextInputProps = OutlinedInputProps &
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Pick<UseControllerProps<any>, 'control'> & {
-        masked?: boolean
-        maskChar?: Parameters<typeof maskString>[2]
-    }
+type ITextInputProps = OutlinedInputProps & {
+    masked?: boolean
+    maskChar?: Parameters<typeof maskString>[2]
+}
 export const TextInput: FC<ITextInputProps> = forwardRef(
-    ({ control, label, onBlur, ...props }, ref) => {
+    ({ label, name = '', ...props }, ref) => {
         const [isInputFocused, setIsInputFocused] = useState(false)
+        const { control, register } = useFormContext()
+
         const {
             field,
             fieldState: { error },
-        } = useController({ name: props?.name ?? '', control })
+        } = useController({ name, control })
 
         return (
-            <FormControl fullWidth={props?.fullWidth} error={!!error}>
-                <Typography
-                    color={error ? 'error.main' : props?.color}
-                    className="label"
-                    textTransform="initial"
-                    variant="overline"
-                    lineHeight={1.5}
-                    component="label"
-                >
-                    {label}
-                </Typography>
-
+            <InputWrapper
+                label={label}
+                error={!!error}
+                helperText={error?.message}
+            >
                 <OutlinedInput
+                    {...register(name)}
                     onBlur={(e) => {
-                        onBlur?.(e)
+                        register(name).onBlur?.(e)
                         setIsInputFocused(false)
                     }}
                     onFocus={() => setIsInputFocused(true)}
@@ -50,8 +39,7 @@ export const TextInput: FC<ITextInputProps> = forwardRef(
                     }
                     {...props}
                 />
-                <FormHelperText>{error?.message}</FormHelperText>
-            </FormControl>
+            </InputWrapper>
         )
     }
 )

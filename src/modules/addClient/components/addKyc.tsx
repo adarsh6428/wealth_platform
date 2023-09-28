@@ -155,7 +155,6 @@ const KYCForm = () => {
                         <Stack>
                             <PasswordInput
                                 label="PAN"
-                                control={control}
                                 placeholder="DCFRXXXXXX"
                                 fullWidth
                                 {...register('panNumber', {
@@ -171,7 +170,6 @@ const KYCForm = () => {
                         <Stack gap={2}>
                             <PasswordInput
                                 label="Aadhar Number"
-                                control={control}
                                 placeholder="88888888XXXXXXXX"
                                 fullWidth
                                 {...register('aadhaarNumber')}

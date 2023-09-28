@@ -15,7 +15,7 @@ import {
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
-import { EAddClientSteps, useAddClient } from '..'
+import { EAddClientSteps } from 'src/providers'
 
 const fetchCardData = [
     {

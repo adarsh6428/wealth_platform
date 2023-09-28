@@ -154,12 +154,10 @@ const KYCForm = () => {
                     <>
                         <Stack>
                             <PasswordInput
+                                name="panNumber"
                                 label="PAN"
                                 placeholder="DCFRXXXXXX"
                                 fullWidth
-                                {...register('panNumber', {
-                                    setValueAs: (value) => value.toUpperCase(),
-                                })}
                             />
                             <FormControlLabel
                                 label="NOT AVAILABLE?"
@@ -169,10 +167,10 @@ const KYCForm = () => {
                         </Stack>
                         <Stack gap={2}>
                             <PasswordInput
+                                name="aadhaarNumber"
                                 label="Aadhar Number"
                                 placeholder="88888888XXXXXXXX"
                                 fullWidth
-                                {...register('aadhaarNumber')}
                             />
 
                             <Stack direction="row" gap={2} alignItems="center">
@@ -184,14 +182,13 @@ const KYCForm = () => {
                             </Stack>
                         </Stack>
                         <FormControlLabel
+                            {...register('consentForKyc')}
                             componentsProps={{
                                 typography: {
                                     variant: 'caption',
                                 },
                             }}
-                            control={
-                                <Checkbox {...register('consentForKyc')} />
-                            }
+                            control={<Checkbox />}
                             label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
                         />
                     </>

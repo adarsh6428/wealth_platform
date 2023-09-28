@@ -6,7 +6,11 @@ import { useAddClientContext } from 'src/providers'
 
 export const KycSummaryDetails = () => {
     const { clientData } = useAddClientContext()
-    const form = useForm<{ hello: string }>({})
+    const form = useForm<{ hello: string }>({
+        defaultValues: {
+            hello: '',
+        },
+    })
 
     return (
         <KycSummaryDetailsStyled>
@@ -21,16 +25,12 @@ export const KycSummaryDetails = () => {
                     <IconButton className="edit-kyc-info">
                         <BorderColorOutlined />
                     </IconButton>
-                    <TextInput fullWidth label="Client's Aadhar" name="hello" />
-                    <TextInput fullWidth name="hello" label="Client's pan" />
+                    <TextInput name="hello" fullWidth label="Client's Aadhar" />
+                    <TextInput name="hello" fullWidth label="Client's pan" />
                 </Card>
                 <Card className="personal-info-card">
-                    <TextInput
-                        fullWidth
-                        label="Full Name"
-                        {...form.register('hello')}
-                    />
-                    <DateInput fullWidth label="Date Of Birth" />
+                    <TextInput name="hello" fullWidth label="Full Name" />
+                    <DateInput name="hello" fullWidth label="Date Of Birth" />
                     <DropDown
                         name="hello"
                         options={[

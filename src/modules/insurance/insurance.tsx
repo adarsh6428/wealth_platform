@@ -1,6 +1,5 @@
-import { Box, IconButton, Stack, Typography, styled } from '@mui/material'
-import { RadioButtons } from 'src/components'
 import { ArrowBack } from '@mui/icons-material'
+import { Box, IconButton, Stack, Typography, styled } from '@mui/material'
 import { MoreDetails } from './moreDetails'
 
 const InsuranceHeader = () => (

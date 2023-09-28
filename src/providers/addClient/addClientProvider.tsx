@@ -5,21 +5,21 @@ import { AddClientDialog } from 'src/modules/addClient'
 import { AddClientContext, EAddClientSteps, IAddLeadContext } from './context'
 
 export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
-    const [clientData, setClientData] =
-        useState<IAddLeadContext['clientData']>(null)
-    // {
-    //     aadhaarNo: '123456789012',
-    //     panNo: 'ABCDE1234F',
-    //     addresses: [],
-    //     docs: [],
-    //     emailId: 'kev@za.ls',
-    //     firstName: 'Kevin',
-    //     lastName: 'Zals',
-    //     middleName: '',
-    //     mobileNo: 9650674431,
-    //     fullName: 'Kevin Zals',
-    //     PermanentCommAddressSame: true,
-    // }
+    const [clientData, setClientData] = useState<IAddLeadContext['clientData']>(
+        {
+            aadhaarNo: '123456789012',
+            panNo: 'ABCDE1234F',
+            addresses: [],
+            docs: [],
+            emailId: 'kev@za.ls',
+            firstName: 'Kevin',
+            lastName: 'Zals',
+            middleName: '',
+            mobileNo: 9650674431,
+            fullName: 'Kevin Zals',
+            PermanentCommAddressSame: true,
+        }
+    )
 
     const [searchParams, setSearchParams] = useSearchParams()
     const [formSteps, setFormSteps] = useState<

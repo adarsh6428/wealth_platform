@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { CountrySelect, InputWrapper } from 'src/components'
 import { useLogin } from './useLogin'
 
@@ -42,74 +43,86 @@ export default function Login() {
 
     // startTimer()
     return (
-        <Container>
-            <LoginContainerStyled>
-                <CountrySelect />
-                <Box className="login-container">
-                    <Box
-                        className="brand-logo"
-                        component="img"
-                        src="/assets/images/logo.png"
-                    />
-                    <Typography variant="h3" className="title">
-                        Login to WealthRight
-                    </Typography>
-                    <Card className="card">
-                        {!showOtp ? (
-                            <>
-                                <InputWrapper label="Phone">
-                                    <OutlinedInput
-                                        {...register('phoneNumber')}
-                                        placeholder="Enter Phone Number"
-                                    />
-                                </InputWrapper>
-                                <Button
-                                    onClick={() => setShowOtp(true)}
-                                    color="info"
-                                    variant="contained"
-                                >
-                                    Send OTP
-                                </Button>
-                            </>
-                        ) : (
-                            <>
-                                <InputWrapper label="Phone">
-                                    <MuiOtpInput
-                                        length={6}
-                                        value={watch('otpValue')}
-                                        onChange={(values) => {
-                                            setValue('otpValue', values)
-                                        }}
-                                        gap={1}
-                                    />
-                                </InputWrapper>
-                                {/* <Typography>
+        <FormProvider {...loginForm}>
+            <Container>
+                <LoginContainerStyled>
+                    <CountrySelect />
+                    <Box className="login-container">
+                        <Box
+                            className="brand-logo"
+                            component="img"
+                            src="/assets/images/logo.png"
+                        />
+                        <Typography variant="h3" className="title">
+                            Login to WealthRight
+                        </Typography>
+                        <Card className="card">
+                            {!showOtp ? (
+                                <>
+                                    <InputWrapper label="Phone">
+                                        <OutlinedInput
+                                            {...register('phoneNumber')}
+                                            placeholder="Enter Phone Number"
+                                        />
+                                    </InputWrapper>
+                                    <Button
+                                        onClick={() => setShowOtp(true)}
+                                        color="info"
+                                        variant="contained"
+                                    >
+                                        Send OTP
+                                    </Button>
+                                </>
+                            ) : (
+                                <>
+                                    <InputWrapper label="Phone">
+                                        <MuiOtpInput
+                                            length={6}
+                                            value={watch('otpValue')}
+                                            onChange={(values) => {
+                                                setValue('otpValue', values)
+                                            }}
+                                            gap={1}
+                                        />
+                                    </InputWrapper>
+                                    {/* <Typography>
                                     Resend available in {timeRemaining}
                                 </Typography> */}
-                                <Button color="info" variant="contained">
-                                    Login
-                                </Button>
-                            </>
+                                    <Button color="info" variant="contained">
+                                        Login
+                                    </Button>
+                                </>
+                            )}
+                        </Card>
+                        {showOtp && (
+                            <Typography>
+                                Resend available in 30 seconds
+                            </Typography>
                         )}
-                    </Card>
-                    {showOtp && (
-                        <Typography>Resend available in 30 seconds</Typography>
-                    )}
-                    {showOtp && showResendOtp && (
-                        <Button variant="contained" color="info">
-                            Resend Otp
-                        </Button>
-                    )}
-                </Box>
-                <Box className="biometric">
-                    <Box className="biometric-options">
-                        <Box component="img" src="/assets/images/faceID.png" />
-                        <Box component="img" src="/assets/images/touchID.png" />
+                        {showOtp && showResendOtp && (
+                            <Button variant="contained" color="info">
+                                Resend Otp
+                            </Button>
+                        )}
                     </Box>
-                    <Typography variant="h6">USE FACE ID / TOUCH ID</Typography>
-                </Box>
-            </LoginContainerStyled>
-        </Container>
+                    <Box className="biometric">
+                        <Box className="biometric-options">
+                            <Box
+                                component="img"
+                                src="/assets/images/faceID.png"
+                            />
+                            <Box
+                                component="img"
+                                src="/assets/images/touchID.png"
+                            />
+                        </Box>
+                        <Typography variant="h6">
+                            USE FACE ID / TOUCH ID
+                        </Typography>
+                    </Box>
+                </LoginContainerStyled>
+            </Container>
+        </FormProvider>
     )
 }
 

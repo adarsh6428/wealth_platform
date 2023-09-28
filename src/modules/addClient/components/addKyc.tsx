@@ -15,7 +15,7 @@ import {
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useCallback, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -33,11 +33,11 @@ export function AddKyc() {
         <StyledKYCFormStep>
             {!clientData ? (
                 <>
-                    <KYCForm />
                     <Typography className="dialog-label" variant="h5">
                         Let&apos;s take PAN and Aadhaar first for quicker
                         personalisation.
                     </Typography>
+                    <KYCForm />
                 </>
             ) : (
                 <KycSummaryDetails />
@@ -73,13 +73,7 @@ const KYCForm = () => {
         [confirmBeforeAction, setActiveStep]
     )
 
-    const {
-        register,
-        handleSubmit,
-        watch,
-        control,
-        formState: { isValid },
-    } = useForm<IKYCForm>({
+    const form = useForm<IKYCForm>({
         defaultValues: {
             panNumber: '',
             aadhaarNumber: '',
@@ -107,6 +101,12 @@ const KYCForm = () => {
             })
         ),
     })
+    const {
+        register,
+        handleSubmit,
+        watch,
+        formState: { isValid },
+    } = form
 
     const requestOtpForKyc = handleSubmit(({ aadhaarNumber }) => {
         // api call to send otp
@@ -144,122 +144,140 @@ const KYCForm = () => {
         })
     }, [otp, setClientData])
     return (
-        <Stack
-            className="form-container"
-            component="form"
-            onSubmit={requestOtpForKyc}
-        >
-            <Card className="kyc-form">
-                {!isOtpSent || isDesktop ? (
-                    <>
-                        <Stack>
-                            <PasswordInput
-                                name="panNumber"
-                                label="PAN"
-                                placeholder="DCFRXXXXXX"
-                                fullWidth
-                            />
-                            <FormControlLabel
-                                label="NOT AVAILABLE?"
-                                control={<Switch />}
-                                {...register('panNotAvailable')}
-                            />
-                        </Stack>
-                        <Stack gap={2}>
-                            <PasswordInput
-                                name="aadhaarNumber"
-                                label="Aadhar Number"
-                                placeholder="88888888XXXXXXXX"
-                                fullWidth
-                            />
-
-                            <Stack direction="row" gap={2} alignItems="center">
-                                <InfoOutlined fontSize="small" />
-                                <Typography variant="caption">
-                                    Re-confirm if Aadhaar is linked with phone /
-                                    email.
-                                </Typography>
+        <FormProvider {...form}>
+            <Stack
+                className="form-container"
+                component="form"
+                onSubmit={requestOtpForKyc}
+            >
+                <Card className="kyc-form">
+                    {!isOtpSent || isDesktop ? (
+                        <>
+                            <Stack>
+                                <PasswordInput
+                                    name="panNumber"
+                                    label="PAN"
+                                    placeholder="DCFRXXXXXX"
+                                    fullWidth
+                                />
+                                <FormControlLabel
+                                    label="NOT AVAILABLE?"
+                                    control={<Switch />}
+                                    {...register('panNotAvailable')}
+                                />
                             </Stack>
-                        </Stack>
-                        <FormControlLabel
-                            {...register('consentForKyc')}
-                            componentsProps={{
-                                typography: {
-                                    variant: 'caption',
-                                },
-                            }}
-                            control={<Checkbox />}
-                            label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
-                        />
-                    </>
-                ) : null}
-                {isOtpSent ? (
-                    <Stack className="otp-container">
-                        {isDesktop ? <Divider /> : null}
-                        <Stack direction="row">
-                            <Stack flex={1} gap={1}>
-                                <Typography variant="h6">
-                                    {maskString(
-                                        sendOtpResponse.aadhaarNumber,
-                                        7
-                                    )}
-                                </Typography>
-                                <Typography variant="body2" fontWeight={700}>
+                            <Stack gap={2}>
+                                <PasswordInput
+                                    name="aadhaarNumber"
+                                    label="Aadhar Number"
+                                    placeholder="88888888XXXXXXXX"
+                                    fullWidth
+                                />
+
+                                <Stack
+                                    direction="row"
+                                    gap={2}
+                                    alignItems="center"
+                                >
+                                    <InfoOutlined fontSize="small" />
+                                    <Typography variant="caption">
+                                        Re-confirm if Aadhaar is linked with
+                                        phone / email.
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                            <FormControlLabel
+                                {...register('consentForKyc')}
+                                componentsProps={{
+                                    typography: {
+                                        variant: 'caption',
+                                    },
+                                }}
+                                control={<Checkbox />}
+                                label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
+                            />
+                        </>
+                    ) : null}
+                    {isOtpSent ? (
+                        <Stack className="otp-container">
+                            {isDesktop ? <Divider /> : null}
+                            <Stack direction="row">
+                                <Stack flex={1} gap={1}>
+                                    <Typography variant="h6">
+                                        {maskString(
+                                            sendOtpResponse.aadhaarNumber,
+                                            7
+                                        )}
+                                    </Typography>
                                     <Typography
                                         variant="body2"
-                                        component="span"
+                                        fontWeight={700}
                                     >
-                                        Otp Sent to{' '}
+                                        <Typography
+                                            variant="body2"
+                                            component="span"
+                                        >
+                                            Otp Sent to{' '}
+                                        </Typography>
+                                        {maskString(
+                                            sendOtpResponse.phoneNumber,
+                                            6
+                                        )}
                                     </Typography>
-                                    {maskString(sendOtpResponse.phoneNumber, 6)}
-                                </Typography>
+                                </Stack>
+                                <IconButton>
+                                    <BorderColorOutlined
+                                        sx={{ color: 'white' }}
+                                    />
+                                </IconButton>
                             </Stack>
-                            <IconButton>
-                                <BorderColorOutlined sx={{ color: 'white' }} />
-                            </IconButton>
+                            <InputWrapper error={Boolean(otpError)} label="OTP">
+                                <MuiOtpInput
+                                    TextFieldsProps={{
+                                        type: 'number',
+                                        error: !!otpError,
+                                    }}
+                                    length={6}
+                                    value={otp}
+                                    onChange={setOtp}
+                                    gap={1}
+                                />
+                                {otpError ? (
+                                    <FormHelperText error={Boolean(otpError)}>
+                                        {otpError}
+                                    </FormHelperText>
+                                ) : null}
+                            </InputWrapper>
+                            <Button
+                                onClick={handleOtpSubmit}
+                                color="info"
+                                className="button"
+                                variant="contained"
+                            >
+                                FETCH DATA
+                            </Button>
                         </Stack>
-                        <InputWrapper error={Boolean(otpError)} label="OTP">
-                            <MuiOtpInput
-                                TextFieldsProps={{
-                                    type: 'number',
-                                    error: !!otpError,
-                                }}
-                                length={6}
-                                value={otp}
-                                onChange={setOtp}
-                                gap={1}
-                            />
-                            {otpError ? (
-                                <FormHelperText error={Boolean(otpError)}>
-                                    {otpError}
-                                </FormHelperText>
-                            ) : null}
-                        </InputWrapper>
-                        <Button
-                            onClick={handleOtpSubmit}
-                            color="info"
-                            className="button"
-                            variant="contained"
-                        >
-                            FETCH DATA
-                        </Button>
-                    </Stack>
-                ) : null}
-            </Card>
-            {isOtpSent ? null : watch('consentForKyc') && isValid ? (
-                <Button type="submit" className="button" variant="contained">
-                    Send Otp
-                </Button>
-            ) : (
-                <Button
-                    className="button"
-                    variant="contained"
-                    onClick={handleSkipKyc}
-                >
-                    Skip Kyc
-                </Button>
-            )}
-        </Stack>
+                    ) : null}
+                </Card>
+                {isOtpSent ? null : watch('consentForKyc') && isValid ? (
+                    <Button
+                        type="submit"
+                        className="button"
+                        variant="contained"
+                    >
+                        Send Otp
+                    </Button>
+                ) : (
+                    <Button
+                        className="button"
+                        variant="contained"
+                        onClick={handleSkipKyc}
+                    >
+                        Skip Kyc
+                    </Button>
+                )}
+            </Stack>
+        </FormProvider>
     )
 }
 

@@ -25,7 +25,7 @@ import {
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useAddClientContext } from 'src/providers'
 
@@ -41,13 +41,18 @@ interface IProps {
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
+    const location = useLocation()
+    const { pathname } = location
     return (
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
                 {!isDesktop && (
                     <Box component="img" src="/assets/images/logo.svg" />
                 )}
-                <Typography variant="h6">Home</Typography>
+                <Typography variant="h6">
+                    {pathname === '/' && 'Home'}
+                    {pathname === '/goals' && 'Goal Planning'}
+                </Typography>
             </Box>
             <Box className="icon-container">
                 <IconButton
@@ -208,7 +213,7 @@ export function AppLayout() {
             value: 'Add Client',
             icon: <AddCircleOutline />,
             onClick: () => {
-                setIsAddClientOpen(true)
+                // setIsAddClientOpen(true)
                 console.log('add client clicked')
             },
         },

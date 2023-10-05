@@ -145,14 +145,20 @@ export const AddLifeDialog: React.FC = () => {
             PaperComponent={DarkPaper}
             maxWidth="md"
             open={openDialog}
+            sx={{
+                marginTop: isDesktop ? '56px' : '',
+            }}
         >
-            <AddClientHeader setOpenDialogs={setOpenDialog} />
-
+            {isDesktop ? (
+                ''
+            ) : (
+                <AddClientHeader setOpenDialogs={setOpenDialog} />
+            )}
             <Box
                 sx={(theme) => ({
                     backgroundColor: alpha(theme.palette.success.main, 0.5),
                     paddingTop: 2,
-                    marginTop: '52px',
+                    marginTop: isDesktop ? '' : '52px',
                 })}
             >
                 <StyledStepper

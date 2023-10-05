@@ -28,8 +28,9 @@ const NextButton: React.FC<NextButtonProps> = ({
             color="primary"
             fullWidth={!isDesktop}
             sx={{
-                marginLeft: '16px',
-                marginRight: '16px',
+                marginLeft: '24px',
+                marginRight: '24px',
+                borderRadius: isDesktop ? '0' : '',
             }}
         >
             Next

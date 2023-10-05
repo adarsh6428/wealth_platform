@@ -38,8 +38,13 @@ export const GoalToIntiatePlaning = () => {
         theme.breakpoints.up('md')
     )
     const [openDialog, setOpenDialog] = useState(false)
+    const [showUpdateValue, setShowUpdateValue] = useState(false)
+
     const handleDialogToggle = () => {
-        setOpenDialog(!openDialog)
+        setShowUpdateValue(!showUpdateValue)
+        if (showUpdateValue) {
+            setOpenDialog(!openDialog)
+        }
         console.log('selectedLifeStage:', setSelectedLifeStage)
         console.log('selectedGoalValues:', selectedGoalValues)
         console.log('selectedOption:', selectedOption)
@@ -83,10 +88,9 @@ export const GoalToIntiatePlaning = () => {
             </AddLeadHeaderStyled>
 
             <Container
-                sx={{
-                    marginBottom: isDesktop ? '' : '85px',
-                    marginTop: '65px',
-                }}
+            // sx={{
+            //     marginBottom: isDesktop ? '' : '85px',
+            // }}
             >
                 <Card sx={{ borderRadius: '20px', marginTop: '16px' }}>
                     <CardContent>
@@ -467,6 +471,22 @@ export const GoalToIntiatePlaning = () => {
                     openDialog={openDialog}
                     handleDialogToggle={handleDialogToggle}
                 />
+
+                {showUpdateValue ? (
+                    <Typography
+                        sx={{
+                            textAlign: 'center',
+                            marginTop: '10px',
+                            backgroundColor: '#004B30',
+                            padding: '8px 0',
+                            borderRadius: '10px',
+                        }}
+                    >
+                        Investment of ~ ₹65 to ₹70K / M starting immediately
+                    </Typography>
+                ) : (
+                    ''
+                )}
             </Container>
 
             <SaveAndProceedBtn

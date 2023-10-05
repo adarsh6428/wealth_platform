@@ -19,6 +19,7 @@ import {
     CountryProvider,
     GlobalProvider,
 } from './providers'
+import { AppLayout } from './components'
 
 const router = createBrowserRouter([
     {
@@ -56,21 +57,29 @@ function App() {
                         <Router>
                             <AddClientProvider>
                                 <Routes>
-                                    <Route path="/login" element={<Login />} />
-                                    <Route path="/" element={<Home />} />
-                                    <Route
-                                        path="/insurance"
-                                        element={<InsuraceWrapper />}
-                                    />
-                                    <Route
-                                        path="/component-dashboard"
-                                        element={<ComponentDashboard />}
-                                    />
-                                    <Route path="/goals" element={<Goals />} />
-                                    <Route
-                                        path="/intiateplaning"
-                                        element={<GoalToIntiatePlaning />}
-                                    />
+                                    <Route path="/" element={<AppLayout />}>
+                                        <Route
+                                            path="/login"
+                                            element={<Login />}
+                                        />
+                                        <Route path="/" element={<Home />} />
+                                        <Route
+                                            path="/insurance"
+                                            element={<InsuraceWrapper />}
+                                        />
+                                        <Route
+                                            path="/component-dashboard"
+                                            element={<ComponentDashboard />}
+                                        />
+                                        <Route
+                                            path="/goals"
+                                            element={<Goals />}
+                                        />
+                                        <Route
+                                            path="/intiateplaning"
+                                            element={<GoalToIntiatePlaning />}
+                                        />
+                                    </Route>
                                 </Routes>
                             </AddClientProvider>
                         </Router>

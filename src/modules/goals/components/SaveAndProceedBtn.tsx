@@ -11,14 +11,10 @@ export const SaveAndProceedBtn: React.FC<SaveAndProceedBtnProps> = ({
 }) => (
     <Box
         sx={{
-            position: isDesktop ? '' : 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: isDesktop ? '' : '#000',
             padding: '16px 0',
             display: 'flex',
-            justifyContent: isDesktop ? 'flex-end' : 'center',
+            marginLeft: isDesktop ? 'calc(80% - 64px)' : '',
+            // justifyContent: isDesktop ? 'flex-end' : 'center',
             alignItems: 'center',
         }}
     >
@@ -30,6 +26,8 @@ export const SaveAndProceedBtn: React.FC<SaveAndProceedBtnProps> = ({
             sx={{
                 marginLeft: '16px',
                 marginRight: '16px',
+                marginBottom: isDesktop ? '' : '3.4em',
+                borderRadius: isDesktop ? '0' : '',
             }}
         >
             Save AND PROCEED

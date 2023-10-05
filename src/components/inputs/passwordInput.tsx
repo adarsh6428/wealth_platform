@@ -21,6 +21,11 @@ export const PasswordInput: FC<IPasswordInputProps> = ({
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
             <OutlinedInput
+                {...register(name)}
+                onBlur={(e) => {
+                    register(name).onBlur?.(e)
+                    setShowPassword(true)
+                }}
                 type={showPassword ? 'password' : 'text'}
                 endAdornment={
                     <IconButton
@@ -35,7 +40,6 @@ export const PasswordInput: FC<IPasswordInputProps> = ({
                         )}
                     </IconButton>
                 }
-                {...register(name)}
                 value={field?.value ?? ''}
                 {...props}
             />

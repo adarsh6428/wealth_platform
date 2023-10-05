@@ -31,7 +31,23 @@ export const getTheme = () => {
     })
     return createTheme(baseTheme, {
         typography: typography(baseTheme),
+
         components: {
+            MuiCssBaseline: {
+                styleOverrides(theme) {
+                    return {
+                        'input::-webkit-outer-spin-button,input::-webkit-inner-spin-button':
+                            {
+                                '-webkit-appearance': 'none',
+                                margin: 0,
+                            },
+
+                        'input[type=number]': {
+                            '-moz-appearance': 'textfield',
+                        },
+                    }
+                },
+            },
             MuiPaper: {
                 defaultProps: {
                     elevation: 0,

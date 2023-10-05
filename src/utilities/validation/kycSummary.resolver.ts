@@ -1,0 +1,36 @@
+import { aadhaarRegex, nameRegex, panRegex, regEx, yup } from '..'
+
+const addressResolver = yup.object().shape({
+    line1: yup.string().required('Required field'),
+    line2: yup.string().required('Required field'),
+    state: yup.string().required('Required field'),
+    city: yup.string().required('Required field'),
+    pinCode: yup.string().required('Required field'),
+})
+
+const documentResolver = yup.object().shape({
+    id: yup.string().required('Required field'),
+    type: yup.string().required('Required field'),
+    subtype: yup.string(),
+})
+
+export const PersonalDetailFormSchema = yup.object().shape({
+    aadhaarNo: yup
+        .string()
+        .required('Required field')
+        .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
+    panNo: yup
+        .string()
+        .required('Required field')
+        .matches(panRegex, 'Invalid PAN number'),
+    dateOfBirth: yup.date().required('Required field'),
+    gender: yup.string().required('Required field'),
+    PermanentCommAddressSame: yup.boolean().required('Required field'),
+    addresses: yup.array().of(addressResolver),
+    docs: yup.array().of(documentResolver),
+    fullName: yup.string().matches(nameRegex, 'Enter valid name'),
+})
+
+export type TPersonalDetailFormSchema = yup.InferType<
+    typeof PersonalDetailFormSchema
+>

@@ -6,7 +6,7 @@ export enum ESmokingStatus {
 }
 
 export interface IAddDetailForm {
-    smokingStatus: Nullable<ESmokingStatus>
+    smokingStatus: string
     phone: string
     email: string
     bankAccountHolder: string

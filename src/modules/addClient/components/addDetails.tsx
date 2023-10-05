@@ -1,191 +1,175 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { ExpandMore } from '@mui/icons-material'
 import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
+    Box,
     Button,
     Divider,
-    OutlinedInput,
     Paper,
     Stack,
     Theme,
     Typography,
-    styled,
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
-import { CurrencyInput, InputWrapper, RadioButtons } from 'src/components'
-import { EAddClientSteps } from 'src/providers'
-import { SmokingStatusOption, useDetails } from '../hooks'
+import { FormProvider, useForm } from 'react-hook-form'
+import { ButtonContainer, RadioButtons, TextInput } from 'src/components'
+import { EAddClientSteps, useAddClientContext } from 'src/providers'
+import { addDetailSchema } from 'src/utilities'
+import { SmokingStatusOption } from '../hooks'
+import { KycSummaryDetails } from './kycSummaryDetails'
 
-export function AddDetail({
-    setActiveStep,
-}: {
-    setActiveStep: React.Dispatch<EAddClientSteps>
-}) {
-    const { form, handleSubmit, onAddDetailsSubmit } = useDetails({
-        setActiveStep,
-    })
-    const { register } = form
+export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    // console.log(getValues())
+    const { setActiveStep, setIsAddClientOpen } = useAddClientContext()
+
+    const form = useForm({
+        resolver: yupResolver(addDetailSchema),
+        defaultValues: {
+            phone: '',
+            email: '',
+            bankAccountHolder: '',
+            bankAccountNumber: '',
+            bankIfscCode: '',
+            smokingStatus: '',
+        },
+    })
+
+    const onDetailsSubmit = form.handleSubmit((value) => {
+        console.log(value)
+        setActiveStep(EAddClientSteps.addDoc)
+    })
+
+    const onSaveAndExit = () => {
+        console.log(form.getValues())
+        setIsAddClientOpen(false)
+    }
     return (
-        <StyleContainer>
-            <Stack className="detail-container">
-                <Accordion
-                    onClick={
-                        isDesktop
-                            ? undefined
-                            : () => setsDetailsExpanded((p) => !p)
-                    }
-                    elevation={0}
-                    expanded={isDesktop || isDetailsExpanded}
+        <Stack>
+            <Stack>
+                <FormProvider {...form}>
+                    <Box
+                        display="flex"
+                        sx={{ flexDirection: { xs: 'column', md: 'row' } }}
+                    >
+                        <Stack flex={1}>
+                            <Accordion
+                                sx={{ backgroundColor: 'background.default' }}
+                                onClick={
+                                    isDesktop
+                                        ? undefined
+                                        : () => setsDetailsExpanded((p) => !p)
+                                }
+                                elevation={0}
+                                expanded={isDesktop || isDetailsExpanded}
+                            >
+                                <AccordionSummary
+                                    expandIcon={
+                                        !isDesktop ? (
+                                            <ExpandMore color="secondary" />
+                                        ) : null
+                                    }
+                                >
+                                    <Typography variant="h5">
+                                        Fetched Details
+                                    </Typography>
+                                </AccordionSummary>
+                                <AccordionDetails>
+                                    <KycSummaryDetails />
+                                </AccordionDetails>
+                            </Accordion>
+                        </Stack>
+
+                        <Box
+                            flex={1}
+                            padding={2}
+                            display="flex"
+                            flexDirection="column"
+                            gap={3}
+                            component={Paper}
+                        >
+                            <Stack gap={1}>
+                                <Typography variant="h5">
+                                    Additional Details
+                                </Typography>
+                                <RadioButtons
+                                    label="Smoking Status*"
+                                    name="smokingStatus"
+                                    row
+                                    options={SmokingStatusOption}
+                                />
+                            </Stack>
+                            <Divider variant="fullWidth" />
+
+                            <Stack gap={1}>
+                                <Typography variant="h5">
+                                    Contact Details
+                                </Typography>
+                                <TextInput
+                                    label="Phone*"
+                                    fullWidth
+                                    name="phone"
+                                    placeholder="Enter phone number"
+                                />
+                                <TextInput
+                                    label="Email Address"
+                                    fullWidth
+                                    name="email"
+                                    placeholder="Enter email address"
+                                />
+                            </Stack>
+                            <Divider variant="fullWidth" />
+                            <Stack gap={1}>
+                                <Typography variant="h5">
+                                    Bank Details
+                                </Typography>
+                                <TextInput
+                                    label="Account Holder Name"
+                                    fullWidth
+                                    name="bankAccountHolder"
+                                    placeholder="Enter Account Holder Name"
+                                />
+                                <TextInput
+                                    label="Bank Account Number"
+                                    fullWidth
+                                    name="bankAccountNumber"
+                                    placeholder="Enter Bank Account Number"
+                                />
+                                <TextInput
+                                    uppercaseOnly
+                                    label="IFSC Code"
+                                    fullWidth
+                                    name="bankIfscCode"
+                                    placeholder="Enter IFSC Code"
+                                />
+                            </Stack>
+                        </Box>
+                    </Box>
+                </FormProvider>
+            </Stack>
+            <ButtonContainer>
+                <Button
+                    onClick={() => onSaveAndExit()}
+                    sx={{ flex: { xs: 1, md: 'none' } }}
+                    variant="outlined"
+                    color="secondary"
                 >
-                    <AccordionSummary
-                        expandIcon={
-                            !isDesktop ? <ExpandMore color="secondary" /> : null
-                        }
-                    >
-                        <Typography variant="h5">Fetched Details</Typography>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                        <Typography>
-                            Lorem ipsum dolor sit amet consectetur, adipisicing
-                            elit. Saepe eveniet sit earum. Cupiditate quam
-                            dolorem consequuntur debitis laboriosam voluptatibus
-                            aperiam. Accusantium provident excepturi nemo neque
-                            fuga laudantium tempora natus non delectus
-                            repellendus expedita explicabo, soluta sequi unde
-                            omnis fugit
-                        </Typography>
-                    </AccordionDetails>
-                </Accordion>
-            </Stack>
-            <Stack className="form-container">
-                <Paper component="form">
-                    <Stack>
-                        <Typography variant="h5">Additional Details</Typography>
-                        <RadioButtons
-                            label="Smoking Status"
-                            name="smokingStatus"
-                            row
-                            options={SmokingStatusOption}
-                        />
-                    </Stack>
-                    <Divider variant="fullWidth" />
-                    <Stack>
-                        <Typography variant="h5">Contact Details</Typography>
-                        <InputWrapper label="Phone*">
-                            <OutlinedInput
-                                placeholder="Enter Phone Number"
-                                {...register('phone')}
-                            />
-                        </InputWrapper>
-                        <InputWrapper label="Email Address">
-                            <OutlinedInput
-                                placeholder="Enter Email Address"
-                                {...register('email')}
-                            />
-                        </InputWrapper>
-                    </Stack>
-                    <Divider variant="fullWidth" />
-                    <Stack>
-                        <Typography variant="h5">Contact Details</Typography>
-                        <InputWrapper label="Phone*">
-                            <OutlinedInput
-                                placeholder="Enter Phone Number"
-                                {...register('phone')}
-                            />
-                        </InputWrapper>
-                        <InputWrapper label="Email Address">
-                            <CurrencyInput
-                                name="email"
-                                placeholder="Enter Email Address"
-                            />
-                        </InputWrapper>
-                    </Stack>
-                    <Divider variant="fullWidth" />
-                    <Stack sx={{ paddingBottom: { xs: 8, md: 0 } }}>
-                        <Typography variant="h5">Bank Details</Typography>
-                        <InputWrapper label="Account Holder Name">
-                            <OutlinedInput
-                                placeholder="Enter Account Holder Name"
-                                {...register('bankAccountHolder')}
-                            />
-                        </InputWrapper>
-                        <InputWrapper label="Bank Account Number">
-                            <CurrencyInput
-                                placeholder="Enter Bank Account Number"
-                                {...register('bankAccountNumber')}
-                            />
-                        </InputWrapper>
-                        <InputWrapper label="IFSC Code">
-                            <CurrencyInput
-                                placeholder="Enter IFSC Code"
-                                {...register('bankIfscCode')}
-                            />
-                        </InputWrapper>
-                    </Stack>
-                    {/* <input type="submit" /> */}
-                </Paper>
-                <Stack className="button-container">
-                    <Button color="secondary" variant="outlined">
-                        SAVE AND EXIT
-                    </Button>
-                    <Button
-                        type="submit"
-                        onClick={handleSubmit(onAddDetailsSubmit)}
-                        variant="contained"
-                    >
-                        NEXT STEP
-                    </Button>
-                </Stack>
-            </Stack>
-        </StyleContainer>
+                    Save and Exit
+                </Button>
+                <Button
+                    onClick={onDetailsSubmit}
+                    sx={{ flex: { xs: 1, md: 'none' } }}
+                    variant="contained"
+                    color="info"
+                >
+                    Next Step
+                </Button>
+            </ButtonContainer>
+        </Stack>
     )
 }
-
-const StyleContainer = styled(Stack)(({ theme }) => ({
-    padding: theme.spacing(2, 0),
-    position: 'relative',
-    [theme.breakpoints.up('md')]: {
-        flexDirection: 'row',
-    },
-    '.detail-container': {
-        flex: 1,
-        color: theme.palette.primary.contrastText,
-        backgroundColor: theme.palette.background.default,
-        borderRadius: 0,
-    },
-    '.form-container': {
-        flex: 1,
-        form: {
-            display: 'flex',
-            flexDirection: 'column',
-            padding: theme.spacing(2),
-            gap: theme.spacing(3),
-            borderRadius: 0,
-            paddingBottom: theme.spacing(10),
-        },
-        '.button-container': {
-            marginTop: 'auto',
-            padding: theme.spacing(2),
-            bottom: 0,
-            left: 0,
-            backgroundColor: theme.palette.background.default,
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            position: 'absolute',
-            gap: theme.spacing(2),
-            '> button': { flex: 1 },
-            [theme.breakpoints.up('md')]: {
-                '> button': { flex: 'none' },
-                justifyContent: 'space-between',
-            },
-        },
-    },
-}))

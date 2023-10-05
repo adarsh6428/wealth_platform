@@ -4,7 +4,7 @@ import { Activities, Calender, QuickLinks } from '.'
 const SubHeader = () => (
     <SubHeaderStyled direction="row">
         <Box className="userName-container">
-            <Box component="img" src="/public/assets/icons/thumbsUp.svg" />
+            <Box component="img" src="/assets/icons/thumbsUp.svg" />
             <Stack direction="column">
                 <Typography
                     display="flex"

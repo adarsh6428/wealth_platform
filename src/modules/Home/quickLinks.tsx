@@ -1,4 +1,4 @@
-import { Box, Typography, alpha, styled, Stack } from '@mui/material'
+import { Box, Stack, Typography, alpha, styled } from '@mui/material'
 import { quickLinks } from './dummyData'
 
 export const QuickLinks = () => {
@@ -10,7 +10,7 @@ export const QuickLinks = () => {
     return (
         <QuickLinksStyled direction="column">
             <Box display="flex" gap={1}>
-                <Box component="img" src="/public/assets/icons/cubes.svg" />
+                <Box component="img" src="/assets/icons/cubes.svg" />
                 <Typography variant="h5" fontWeight={800}>
                     Quick Links ({sum})
                 </Typography>

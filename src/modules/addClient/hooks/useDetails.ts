@@ -24,7 +24,7 @@ export const useDetails = ({
     }
     const form = useForm<IAddDetailForm>({
         defaultValues: {
-            smokingStatus: null,
+            smokingStatus: '',
             email: '',
             phone: '',
             bankAccountHolder: '',

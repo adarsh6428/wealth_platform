@@ -10,33 +10,33 @@ export const activities = [
     {
         label: 'Policy Renewal',
         value: 'Arjun Sengupata | ReAssure 2.0 ₹14,000',
-        icon: '/public/assets/icons/rupeeRenewal.svg',
+        icon: '/assets/icons/rupeeRenewal.svg',
     },
     {
         label: 'Client’s Birthday',
         value: 'Ishika Deshmukh | 26F',
-        icon: '/public/assets/icons/gift.svg',
+        icon: '/assets/icons/gift.svg',
     },
     {
         label: 'NEW LEARNING MATERIAL',
         value: 'Motor Sales Mastery Course.',
-        icon: '/public/assets/icons/cap.svg',
+        icon: '/assets/icons/cap.svg',
     },
 
     {
         label: 'Policy Renewal',
         value: 'Arjun Sengupata | ReAssure 2.0 ₹14,000',
-        icon: '/public/assets/icons/rupeeRenewal.svg',
+        icon: '/assets/icons/rupeeRenewal.svg',
     },
     {
         label: 'Client’s Birthday',
         value: 'Ishika Deshmukh | 26F',
-        icon: '/public/assets/icons/gift.svg',
+        icon: '/assets/icons/gift.svg',
     },
     {
         label: 'NEW LEARNING MATERIAL',
         value: 'Motor Sales Mastery Course.',
-        icon: '/public/assets/icons/cap.svg',
+        icon: '/assets/icons/cap.svg',
     },
 ]
 
@@ -44,16 +44,16 @@ export const pendingActivities = [
     {
         label: 'Policy Renewal',
         value: 'Arjun Sengupata | ReAssure 2.0 ₹14,000',
-        icon: '/public/assets/icons/rupeeRenewal.svg',
+        icon: '/assets/icons/rupeeRenewal.svg',
     },
     {
         label: 'Client’s Birthday',
         value: 'Ishika Deshmukh | 26F',
-        icon: '/public/assets/icons/gift.svg',
+        icon: '/assets/icons/gift.svg',
     },
     {
         label: 'NEW LEARNING MATERIAL',
         value: 'Motor Sales Mastery Course.',
-        icon: '/public/assets/icons/cap.svg',
+        icon: '/assets/icons/cap.svg',
     },
 ]

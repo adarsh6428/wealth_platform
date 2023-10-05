@@ -15,11 +15,12 @@ export const DropDown: FC<IDropDownProps> = ({
 }) => {
     const { control, register } = useFormContext()
     const {
+        field,
         fieldState: { error },
     } = useController({ name, control })
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
-            <Select {...register(name)} {...props}>
+            <Select {...register(name)} {...props} value={field.value}>
                 {options?.map((option) => (
                     <MenuItem key={option.value} value={option.value}>
                         {option.label}

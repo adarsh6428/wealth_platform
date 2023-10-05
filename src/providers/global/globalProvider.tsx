@@ -1,5 +1,10 @@
 import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
-import { ConfirmationDialog, IConfirmationDialogProps } from 'src/components'
+import {
+    ConfirmationDialog,
+    DocumentPreviewDialog,
+    IConfirmationDialogProps,
+    IDocumentDialogProps,
+} from 'src/components'
 import { GlobalContext, IGlobalContext } from './context'
 
 const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
@@ -10,10 +15,20 @@ const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
         cancelText: 'Cancel',
         confirmText: 'Confirm',
     }
+
+const initialDocumentDialogState: Omit<IDocumentDialogProps, 'onClose'> = {
+    open: false,
+    files: [],
+}
 export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
     const [ConfirmationDialogProps, setConfirmationDialogProps] = useState<
         Omit<IConfirmationDialogProps, 'onClose'>
     >(initialConfirmationModalState)
+
+    const [documentDialogPreviewProps, setDocumentDialogPreviewProps] =
+        useState<Omit<IDocumentDialogProps, 'onClose'>>(
+            initialDocumentDialogState
+        )
 
     const confirmBeforeAction: IGlobalContext['confirmBeforeAction'] =
         useCallback((onConfirm, options) => {
@@ -25,8 +40,25 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
             })
         }, [])
 
+    const openFilePreview: IGlobalContext['openFilePreview'] = useCallback(
+        (options) => {
+            setDocumentDialogPreviewProps((prev) => ({
+                ...prev,
+                ...options,
+                open: true,
+            }))
+        },
+        []
+    )
+
     const onClose = useCallback(() => {
         setConfirmationDialogProps((prev) => ({
+            ...prev,
+            open: false,
+        }))
+    }, [])
+    const onDocumentDialogClose = useCallback(() => {
+        setDocumentDialogPreviewProps((prev) => ({
             ...prev,
             open: false,
         }))
@@ -34,8 +66,9 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
     const value: IGlobalContext = useMemo(
         () => ({
             confirmBeforeAction,
+            openFilePreview,
         }),
-        [confirmBeforeAction]
+        [confirmBeforeAction, openFilePreview]
     )
 
     return (
@@ -44,6 +77,10 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
             <ConfirmationDialog
                 {...ConfirmationDialogProps}
                 onClose={onClose}
+            />
+            <DocumentPreviewDialog
+                {...documentDialogPreviewProps}
+                onClose={onDocumentDialogClose}
             />
         </GlobalContext.Provider>
     )

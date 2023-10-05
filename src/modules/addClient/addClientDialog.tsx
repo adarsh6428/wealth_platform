@@ -13,9 +13,12 @@ import { DarkPaper, FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { AddKyc } from './components'
+import { AddDetail } from './components/addDetails'
+import { AddDocuments } from './components/addDocs'
+import { Declaration } from './components/declarations'
+import { UserCreated } from './components/clientCreated'
 
 export function AddClientDialog() {
-    const theme = useTheme()
     const { isMobile } = useViewPort()
     const {
         activeStep,
@@ -40,31 +43,37 @@ export function AddClientDialog() {
                 direction="row"
                 alignItems="center"
                 gap={2}
+                justifyContent="flex-end"
                 sx={{ p: 1 }}
             >
-                <Box component="img" src="/assets/icons/addUserIcon.svg" />
-                <Typography flex={1} variant="h6" className="text-content">
-                    Add New Client
-                </Typography>
+                {activeStep !== EAddClientSteps.userCreated && (
+                    <Box component="img" src="/assets/icons/addUserIcon.svg" />
+                )}
+                {activeStep !== EAddClientSteps.userCreated && (
+                    <Typography flex={1} variant="h6" className="text-content">
+                        Add New Client
+                    </Typography>
+                )}
 
                 <IconButton onClick={() => setIsAddClientOpen(false)}>
                     <Close />
                 </IconButton>
             </DialogTitle>
-            <FormStepper
-                onChange={(step) => setActiveStep(step)}
-                steps={formSteps}
-                activeStep={activeStep}
-            />
+            {activeStep !== EAddClientSteps.userCreated && (
+                <FormStepper
+                    onChange={(step) => setActiveStep(step)}
+                    steps={formSteps}
+                    activeStep={activeStep}
+                />
+            )}
 
             {activeStep === EAddClientSteps.kyc && <AddKyc />}
-            {/* {activeStep === EAddClientSteps.addDetail && (
-                <AddDetail setActiveStep={setActiveStep} />
-            )}
+            {activeStep === EAddClientSteps.addDetail && <AddDetail />}
             {activeStep === EAddClientSteps.addDoc && (
                 <AddDocuments setActiveStep={setActiveStep} />
             )}
-            {activeStep === EAddClientSteps.declaration && <Declaration />} */}
+            {activeStep === EAddClientSteps.declaration && <Declaration />}
+            {activeStep === EAddClientSteps.userCreated && <UserCreated />}
         </Dialog>
         // </Box>
     )

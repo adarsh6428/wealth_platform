@@ -45,7 +45,7 @@ const HomeHeader = () => {
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
                 {!isDesktop && (
-                    <Box component="img" src="/public/assets/images/logo.svg" />
+                    <Box component="img" src="/assets/images/logo.svg" />
                 )}
                 <Typography variant="h6">Home</Typography>
             </Box>
@@ -183,7 +183,7 @@ export function AppLayout() {
                     width={44}
                     justifyContent="center"
                     component="img"
-                    src="/public/assets/images/logo.svg"
+                    src="/assets/images/logo.svg"
                 />
             ),
             onClick: () => {

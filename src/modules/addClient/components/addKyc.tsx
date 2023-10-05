@@ -17,14 +17,14 @@ import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useCallback, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { InputWrapper, PasswordInput } from 'src/components'
+import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
     EAddClientSteps,
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
-import { IKYCForm, maskString, regEx, yup } from 'src/utilities'
+import { IKYCForm, aadhaarRegex, maskString, regEx, yup } from 'src/utilities'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
 export function AddKyc() {
@@ -33,7 +33,11 @@ export function AddKyc() {
         <StyledKYCFormStep>
             {!clientData ? (
                 <>
-                    <Typography className="dialog-label" variant="h5">
+                    <Typography
+                        padding={2}
+                        className="dialog-label"
+                        variant="h5"
+                    >
                         Let&apos;s take PAN and Aadhaar first for quicker
                         personalisation.
                     </Typography>
@@ -47,6 +51,8 @@ export function AddKyc() {
 }
 
 const KYCForm = () => {
+    const { documentUrl } = useAddClientContext()
+
     const { setActiveStep, setClientData } = useAddClientContext()
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
@@ -130,20 +136,92 @@ const KYCForm = () => {
             return
         }
         setClientData({
-            aadhaarNo: '123456789012',
+            aadhaarNo: '888888888888',
             panNo: 'ABCDE1234F',
-            addresses: [],
-            docs: [],
+            addresses: [
+                {
+                    id: '123',
+                    type: 'permanent',
+                    label: '',
+                    line1: '123, Mittal Tower, C Wing, 12th Floor',
+                    line2: 'Nariman Point',
+                    line3: '',
+                    line4: '',
+                    line5: '',
+                    city: 'Mumbai',
+                    state: 'Maharashtra',
+                    pinCode: '400021',
+                    isactive: true,
+                    isdeleted: false,
+                    deletedon: 0,
+                    addedon: 0,
+                    updatedon: 0,
+                },
+                {
+                    id: '321',
+                    type: 'communication',
+                    label: '',
+                    line1: '133, Mitali Tower, A Wing, 2nd Floor',
+                    line2: 'Marinan Point',
+                    line3: '',
+                    line4: '',
+                    line5: '',
+                    city: 'Mumbai',
+                    state: 'Maharashtra',
+                    pinCode: '400021',
+                    isactive: true,
+                    isdeleted: false,
+                    deletedon: 0,
+                    addedon: 0,
+                    updatedon: 0,
+                },
+            ],
             emailId: 'kev@za.ls',
             firstName: 'Kevin',
             lastName: 'Zals',
             middleName: '',
             mobileNo: 9650674431,
             fullName: 'Kevin Zals',
-            PermanentCommAddressSame: true,
+            PermanentCommAddressSame: false,
             dateOfBirth: new Date('1999-07-02T00:00:00.000Z'),
             gender: 'M',
-            x,
+            docs: [
+                {
+                    id: '12333212',
+                    type: 'aadhaar',
+                    subtype: 'front',
+                    isactive: true,
+                    isdeleted: false,
+                    deletedOn: 0,
+                    addedon: 0,
+                    updatedon: 0,
+                    metadata: {
+                        additionalProp1: 'm1',
+                        additionalProp2: 'm2',
+                        additionalProp3: 'm3',
+                    },
+                    artifacts: [
+                        {
+                            id: '12333212',
+                            path: 'https://i.imgur.com/fiy400x.png',
+                            label: 'aadhaar',
+                            isOcrchecked: false,
+                            isdeleted: false,
+                            deletedon: 0,
+                            addedon: 1,
+                        },
+                        {
+                            id: 'acac3212',
+                            path: 'https://i.imgur.com/xA9xZKF.jpeg',
+                            label: 'pan-card',
+                            isOcrchecked: false,
+                            isdeleted: false,
+                            deletedon: 0,
+                            addedon: 1,
+                        },
+                    ],
+                },
+            ],
         })
     }, [otp, setClientData])
     return (
@@ -172,7 +250,7 @@ const KYCForm = () => {
                             <Stack gap={2}>
                                 <PasswordInput
                                     name="aadhaarNumber"
-                                    label="Aadhar Number"
+                                    label="Aadhaar Number"
                                     placeholder="88888888XXXXXXXX"
                                     fullWidth
                                 />
@@ -228,7 +306,7 @@ const KYCForm = () => {
                                         )}
                                     </Typography>
                                 </Stack>
-                                <IconButton>
+                                <IconButton href="/..">
                                     <BorderColorOutlined
                                         sx={{ color: 'white' }}
                                     />
@@ -262,24 +340,33 @@ const KYCForm = () => {
                         </Stack>
                     ) : null}
                 </Card>
-                {isOtpSent ? null : watch('consentForKyc') && isValid ? (
+            </Stack>
+            {isOtpSent ? null : watch('consentForKyc') && isValid ? (
+                <ButtonContainer>
                     <Button
                         type="submit"
                         className="button"
                         variant="contained"
+                        onClick={requestOtpForKyc}
+                        sx={{ flex: { xs: 1, md: 'none' } }}
                     >
                         Send Otp
                     </Button>
-                ) : (
+                </ButtonContainer>
+            ) : (
+                <ButtonContainer>
                     <Button
                         className="button"
                         variant="contained"
                         onClick={handleSkipKyc}
+                        sx={{
+                            flex: { xs: 1, md: 'none' },
+                        }}
                     >
                         Skip Kyc
                     </Button>
-                )}
-            </Stack>
+                </ButtonContainer>
+            )}
         </FormProvider>
     )
 }
@@ -287,11 +374,12 @@ const KYCForm = () => {
 const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
     flex: 1,
     gap: theme.spacing(2),
-    padding: theme.spacing(2),
+    // padding: theme.spacing(2),
     '.form-container': {
         flex: 1,
         justifyContent: 'space-between',
         gap: theme.spacing(2),
+        padding: theme.spacing(2),
         '.kyc-form': {
             display: 'flex',
             flexDirection: 'column',

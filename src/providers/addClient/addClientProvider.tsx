@@ -5,23 +5,8 @@ import { AddClientDialog } from 'src/modules/addClient'
 import { AddClientContext, EAddClientSteps, IAddLeadContext } from './context'
 
 export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
-    const [clientData, setClientData] = useState<IAddLeadContext['clientData']>(
-        {
-            aadhaarNo: '123456789012',
-            panNo: 'ABCDE1234F',
-            addresses: [],
-            docs: [],
-            emailId: 'kev@za.ls',
-            firstName: 'Kevin',
-            lastName: 'Zals',
-            middleName: '',
-            mobileNo: 9650674431,
-            fullName: 'Kevin Zals',
-            PermanentCommAddressSame: true,
-            dateOfBirth: new Date('1999-07-02T00:00:00.000Z'),
-            gender: 'M',
-        }
-    )
+    const [clientData, setClientData] =
+        useState<IAddLeadContext['clientData']>(null)
 
     const [searchParams, setSearchParams] = useSearchParams()
     const [formSteps, setFormSteps] = useState<
@@ -31,7 +16,9 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         { value: EAddClientSteps.addDetail, label: 'Add. Details' },
         { value: EAddClientSteps.addDoc, label: 'Add. Docs' },
         { value: EAddClientSteps.declaration, label: 'Declarations' },
+        { value: EAddClientSteps.userCreated, label: 'User Created' },
     ])
+
     const updateFormStepState = useCallback(
         (
             step: EAddClientSteps,
@@ -56,6 +43,12 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         (step: EAddClientSteps) => setSearchParams({ addClientStep: step }),
         [setSearchParams]
     )
+    const [documentUrl, setDocumentUrl] = useState([{}])
+    console.log(documentUrl)
+
+    const setUploadedDocuments = useCallback((doc: string, label: string) => {
+        setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
+    }, [])
 
     const value = useMemo(
         () => ({
@@ -67,14 +60,18 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             updateFormStepState,
             clientData,
             setClientData,
+            setUploadedDocuments,
+            documentUrl,
         }),
         [
-            activeStep,
-            clientData,
-            formSteps,
             isAddClientOpen,
+            activeStep,
             setActiveStep,
+            formSteps,
             updateFormStepState,
+            clientData,
+            setUploadedDocuments,
+            documentUrl,
         ]
     )
     return (

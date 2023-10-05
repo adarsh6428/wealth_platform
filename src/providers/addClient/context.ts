@@ -62,6 +62,7 @@ export enum EAddClientSteps {
     addDetail = 'addDetail',
     addDoc = 'addDoc',
     declaration = 'declaration',
+    userCreated = 'userCreated',
 }
 export interface IAddLeadContext {
     isAddClientOpen: boolean
@@ -74,7 +75,9 @@ export interface IAddLeadContext {
         step: EAddClientSteps,
         state: IFormStepperProps<EAddClientSteps>['steps'][number]['state']
     ) => void
+    setUploadedDocuments: (label: string, doc: string) => void
     formSteps: IFormStepperProps<EAddClientSteps>['steps']
+    documentUrl: object[]
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     activeStep: EAddClientSteps.kyc,
@@ -85,5 +88,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     formSteps: [],
     clientData: null,
     setClientData: () => {},
+    setUploadedDocuments: () => {},
+    documentUrl: [{}],
 })
 export const useAddClientContext = () => useContext(AddClientContext)

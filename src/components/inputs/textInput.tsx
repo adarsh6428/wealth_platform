@@ -6,11 +6,13 @@ import { InputWrapper } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
     masked?: boolean
+    uppercaseOnly?: boolean
     maskChar?: Parameters<typeof maskString>[2]
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
     name = '',
+    uppercaseOnly,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -24,7 +26,10 @@ export const TextInput: FC<ITextInputProps> = ({
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
             <OutlinedInput
-                {...register(name)}
+                {...register(name, {
+                    setValueAs: (value) =>
+                        uppercaseOnly ? value.toUpperCase() : value,
+                })}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
                     setIsInputFocused(false)

@@ -27,57 +27,61 @@ export const FormStepper = <T,>({
     activeStep,
     onChange,
     showControls,
-}: IFormStepperProps<T>) => (
-    <StyledStepper alternativeLabel connector={null}>
-        {showControls && (
-            <IconButton
-                disabled={activeStep === steps[0].value}
-                sx={{ p: 0 }}
-                onClick={() => {
-                    if (onChange) {
-                        const stepIndex = steps.findIndex(
-                            ({ value }) => value === activeStep
-                        )
-                        const prevStep = steps[stepIndex - 1]
-                        onChange(prevStep.value)
-                    }
-                }}
-            >
-                <ArrowCircleLeftOutlined />
-            </IconButton>
-        )}
-        {steps.map(({ label, value, state }) => (
-            <Step active={value === activeStep} key={String(value)}>
-                <Divider
-                    className={clsx('step-indicator', {
-                        active: value === activeStep,
-                    })}
-                />
-                <Typography paddingTop={2} fontSize={11} fontWeight={700}>
-                    {label}
-                </Typography>
-            </Step>
-        ))}
-        {showControls && (
-            <IconButton
-                disabled={activeStep === steps[steps.length - 1].value}
-                sx={{ p: 0 }}
-                onClick={() => {
-                    if (onChange) {
-                        const stepIndex = steps.findIndex(
-                            ({ value }) => value === activeStep
-                        )
+}: IFormStepperProps<T>) => {
+    const filteredSteps = steps.filter(({ label }) => label !== 'User Created')
 
-                        const nextStep = steps[stepIndex + 1]
-                        onChange(nextStep.value)
-                    }
-                }}
-            >
-                <ArrowCircleRightOutlined />
-            </IconButton>
-        )}
-    </StyledStepper>
-)
+    return (
+        <StyledStepper alternativeLabel connector={null}>
+            {showControls && (
+                <IconButton
+                    disabled={activeStep === steps[0].value}
+                    sx={{ p: 0 }}
+                    onClick={() => {
+                        if (onChange) {
+                            const stepIndex = steps.findIndex(
+                                ({ value }) => value === activeStep
+                            )
+                            const prevStep = steps[stepIndex - 1]
+                            onChange(prevStep.value)
+                        }
+                    }}
+                >
+                    <ArrowCircleLeftOutlined />
+                </IconButton>
+            )}
+            {filteredSteps.map(({ label, value, state }) => (
+                <Step active={value === activeStep} key={String(value)}>
+                    <Divider
+                        className={clsx('step-indicator', {
+                            active: value === activeStep,
+                        })}
+                    />
+                    <Typography paddingTop={2} fontSize={11} fontWeight={700}>
+                        {label}
+                    </Typography>
+                </Step>
+            ))}
+            {showControls && (
+                <IconButton
+                    disabled={activeStep === steps[steps.length - 1].value}
+                    sx={{ p: 0 }}
+                    onClick={() => {
+                        if (onChange) {
+                            const stepIndex = steps.findIndex(
+                                ({ value }) => value === activeStep
+                            )
+
+                            const nextStep = steps[stepIndex + 1]
+                            onChange(nextStep.value)
+                        }
+                    }}
+                >
+                    <ArrowCircleRightOutlined />
+                </IconButton>
+            )}
+        </StyledStepper>
+    )
+}
 const StyledStepper = styled(Stepper)(({ theme }) => ({
     backgroundColor: alpha(theme.palette.success.main, 0.5),
     padding: theme.spacing(2, 1),

@@ -22,15 +22,19 @@ export const RadioButtons: FC<Props> = ({
     options = [],
     ...rest
 }) => {
-    const { control, register } = useFormContext()
+    const { control, register, setValue } = useFormContext()
     const {
+        field,
         fieldState: { error },
     } = useController({ name, control })
+    // console.log({ error, field })
+
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
-            <StyledRadioGroup {...register(name)} {...rest}>
+            <StyledRadioGroup value={field.value} {...rest}>
                 {options.map((item) => (
                     <FormControlLabel
+                        {...register(name)}
                         className="radio-button"
                         key={String(item.value)}
                         value={item.value}

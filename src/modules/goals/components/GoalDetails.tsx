@@ -91,7 +91,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Dream_Car_ICON.png"
+                                src="/assets/images/Dream_Car_ICON.png"
                                 alt="Dream Car"
                                 style={{
                                     maxWidth: '100px',
@@ -248,7 +248,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Dream_House_ICON.png"
+                                src="/assets/images/Dream_House_ICON.png"
                                 alt="Dream Car"
                                 style={{
                                     maxWidth: '100px',
@@ -383,7 +383,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/CustomGoal_ICON.png"
+                                src="/assets/images/CustomGoal_ICON.png"
                                 alt="Dream Car"
                                 style={{
                                     maxWidth: '100px',
@@ -558,7 +558,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Childs_Education_ICON.png"
+                                src="/assets/images/Childs_Education_ICON.png"
                                 alt="Children Education"
                                 style={{
                                     maxWidth: '100px',
@@ -875,7 +875,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Retirement_ICON.png"
+                                src="/assets/images/Retirement_ICON.png"
                                 alt="Retirement Plan"
                                 style={{
                                     maxWidth: '100px',
@@ -1096,7 +1096,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Travel_Abroad_ICON.png"
+                                src="/assets/images/Travel_Abroad_ICON.png"
                                 alt="Dream Vacation"
                                 style={{
                                     maxWidth: '100px',
@@ -1230,7 +1230,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Secure_Family_Futu_ICON.png"
+                                src="/assets/images/Secure_Family_Futu_ICON.png"
                                 alt="Secure Family's Future"
                                 style={{
                                     maxWidth: '100px',
@@ -1386,7 +1386,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Destination_Wedding_ICON.png"
+                                src="/assets/images/Destination_Wedding_ICON.png"
                                 alt="Children Marriage"
                                 style={{
                                     maxWidth: '100px',
@@ -1705,7 +1705,7 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
                             }}
                         >
                             <img
-                                src="/public/assets/images/Childs_Education_ICON.png"
+                                src="/assets/images/Childs_Education_ICON.png"
                                 alt="Self Education"
                                 style={{
                                     maxWidth: '100px',

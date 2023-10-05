@@ -202,27 +202,27 @@ const LifeStage: React.FC<NextButtonProps> = ({ isDesktop, onNextStep }) => {
         {
             label: 'Young and single',
             value: 'YS',
-            imageUrl: '/public/assets/images/Young_Single 1.png',
+            imageUrl: '/assets/images/Young_Single 1.png',
         },
         {
             label: 'Just married',
             value: 'JM',
-            imageUrl: '/public/assets/images/Just Married 1.png',
+            imageUrl: '/assets/images/Just Married 1.png',
         },
         {
             label: 'Married with kids',
             value: 'MK',
-            imageUrl: '/public/assets/images/Married With Kids 1.png',
+            imageUrl: '/assets/images/Married With Kids 1.png',
         },
         {
             label: 'Married with grown up children',
             value: 'MG',
-            imageUrl: '/public/assets/images/Young_Single 1.png',
+            imageUrl: '/assets/images/Young_Single 1.png',
         },
         {
             label: 'Elderly',
             value: 'EL',
-            imageUrl: '/public/assets/images/Elderly 1.png',
+            imageUrl: '/assets/images/Elderly 1.png',
         },
     ]
 

@@ -93,7 +93,7 @@ export const GoalToIntiatePlaning = () => {
                         <Grid container alignItems="center">
                             <Grid item xs={4}>
                                 <img
-                                    src="/public/assets/images/Married With Kids 1.png"
+                                    src="/assets/images/Married With Kids 1.png"
                                     alt="Married With Kids"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />
@@ -228,7 +228,7 @@ export const GoalToIntiatePlaning = () => {
 
                             <Grid item xs={3}>
                                 <img
-                                    src="/public/assets/images/Childs_Education_ICON.png"
+                                    src="/assets/images/Childs_Education_ICON.png"
                                     alt="Childs_Education"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />
@@ -279,7 +279,7 @@ export const GoalToIntiatePlaning = () => {
 
                             <Grid item xs={3}>
                                 <img
-                                    src="/public/assets/images/Travel_Abroad_ICON.png"
+                                    src="/assets/images/Travel_Abroad_ICON.png"
                                     alt="Travel_Abroad"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />
@@ -330,7 +330,7 @@ export const GoalToIntiatePlaning = () => {
 
                             <Grid item xs={3}>
                                 <img
-                                    src="/public/assets/images/Dream_Car_ICON.png"
+                                    src="/assets/images/Dream_Car_ICON.png"
                                     alt="Dream_Car"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />
@@ -381,7 +381,7 @@ export const GoalToIntiatePlaning = () => {
 
                             <Grid item xs={3}>
                                 <img
-                                    src="/public/assets/images/StartUp 1.png"
+                                    src="/assets/images/StartUp 1.png"
                                     alt="StartUp"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />
@@ -429,7 +429,7 @@ export const GoalToIntiatePlaning = () => {
 
                             <Grid item xs={3}>
                                 <img
-                                    src="/public/assets/images/Destination_Wedding_ICON.png"
+                                    src="/assets/images/Destination_Wedding_ICON.png"
                                     alt="Destination_Wedding"
                                     style={{ maxWidth: '100%', height: 'auto' }}
                                 />

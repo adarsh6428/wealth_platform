@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { EmergencyFundResult, IEmergencyFundResultProps } from '.'
 import { FnaFormContainer } from '..'
@@ -41,6 +41,8 @@ const stability = [
 ]
 
 export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
+    const { updateScoreForStep } = useFNAContext()
+    const { stepName } = useParams()
     const [result, setResult] = useState<IEmergencyFundResultProps['result']>()
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
@@ -111,6 +113,7 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             },
             { replace: true }
         )
+        updateScoreForStep(stepName ?? '', netEmergencyFundScore)
         setResult({
             ideal,
             gap,

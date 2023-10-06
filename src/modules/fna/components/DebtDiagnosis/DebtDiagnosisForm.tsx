@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '../FnaFormContainer'
 import {
@@ -31,6 +31,8 @@ const totalSavings = [
     { label: 'Above ₹20L', value: 2650000 },
 ]
 export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
+    const { updateScoreForStep } = useFNAContext()
+    const { stepName } = useParams()
     const [result, setResult] = useState<IDebtDiagnosisResultProps['result']>()
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
@@ -100,6 +102,8 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
             },
             { replace: true }
         )
+        updateScoreForStep(stepName ?? '', netDebtDiagnosisScore)
+
         setResult({
             netDebtDiagnosisScore,
             EMILoad,

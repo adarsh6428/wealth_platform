@@ -2,16 +2,16 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
+import { FnaFormContainer } from '..'
 import {
     ILifeInsuranceResultProps,
     LifeInsuranceResult,
 } from './LifeInsuranceResult'
-import { FnaFormContainer } from '..'
 
 interface Props {}
 
@@ -32,6 +32,8 @@ const bankBalance = [
 ]
 
 export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
+    const { updateScoreForStep } = useFNAContext()
+    const { stepName } = useParams()
     const [result, setResult] = useState<ILifeInsuranceResultProps['result']>()
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
@@ -119,7 +121,7 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
             },
             { replace: true }
         )
-
+        updateScoreForStep(stepName ?? '', netLifeInsuranceScore)
         setResult({
             income,
             LCIdeal,

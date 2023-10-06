@@ -129,6 +129,7 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
                     <StyledForm
                         component="form"
                         onSubmit={analyzeEmergencyFund}
+                        className="hide-scrollbars"
                     >
                         <RadioButtons
                             sx={{

@@ -93,7 +93,6 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
             criticalIllnessCover = 0,
             accidentalCover = 0,
         } = data
-        console.log('data', data)
         const income = annualIncome
         const LCIdeal = income * 15
         const healthIdeal = income * 0.5
@@ -142,6 +141,7 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
                     <StyledForm
                         component="form"
                         onSubmit={analyzeLifeInsurance}
+                        className="hide-scrollbars"
                     >
                         <RadioButtons
                             sx={{

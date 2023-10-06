@@ -28,8 +28,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
 
     const { customerId } = useParams()
     const mapScoreAngle = mapRange(totalScore ?? 0, 80, 370, 0, 180)
-    const isDesktop = useViewPort()
-    console.log({ result, mapScoreAngle })
+    const { isDesktop } = useViewPort()
 
     if (!result)
         return (

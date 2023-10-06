@@ -1,0 +1,218 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { Box, Button, Stack, styled } from '@mui/material'
+import { FC, PropsWithChildren, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
+import { CurrencyInput, RadioButtons } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import { useCountryContext } from 'src/providers'
+import { yup } from 'src/utilities'
+import {
+    ILifeInsuranceResultProps,
+    LifeInsuranceResult,
+} from './LifeInsuranceResult'
+import { FnaFormContainer } from '..'
+
+interface Props {}
+
+const annualIncome = [
+    { label: 'Up to ₹5L', value: 300000 },
+    { label: '₹5L to ₹10L', value: 750000 },
+    { label: '₹10L to ₹15L', value: 1250000 },
+    { label: '₹15L to ₹20L', value: 1750000 },
+    { label: 'Above ₹20L', value: 2000000 },
+]
+
+const bankBalance = [
+    { label: 'Up to ₹1L', value: 50000 },
+    { label: '₹1L to ₹5L', value: 300000 },
+    { label: '₹5L to ₹10L', value: 750000 },
+    { label: '₹10L to ₹20L', value: 1500000 },
+    { label: 'Above ₹20L', value: 2650000 },
+]
+
+export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
+    const [result, setResult] = useState<ILifeInsuranceResultProps['result']>()
+    const { isDesktop } = useViewPort()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { formatCurrency } = useCountryContext()
+    const form = useForm({
+        defaultValues: {
+            annualIncome: 0,
+            bankBalance: 0,
+            PendingLoanRepayment: 0,
+            lifeCover: 0,
+            healthCover: 0,
+            criticalIllnessCover: 0,
+            accidentalCover: 0,
+        },
+        resolver: yupResolver(
+            yup.object({
+                annualIncome: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                bankBalance: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                PendingLoanRepayment: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                lifeCover: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                healthCover: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                criticalIllnessCover: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                accidentalCover: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+            })
+        ),
+    })
+    const activeStep = searchParams?.get('LifeInsuranceStep')
+    const totalSpendPerMonth = 0
+    const analyzeLifeInsurance = form.handleSubmit((data) => {
+        const {
+            annualIncome = 0,
+            bankBalance = 0,
+            PendingLoanRepayment = 0,
+            lifeCover = 0,
+            healthCover = 0,
+            criticalIllnessCover = 0,
+            accidentalCover = 0,
+        } = data
+        console.log('data', data)
+        const income = annualIncome
+        const LCIdeal = income * 15
+        const healthIdeal = income * 0.5
+        const CIIdeal = income * 3
+        const AccidentalCoverIdeal = income * 0.75
+        const LCCurrent = lifeCover
+        const healthCurrent = healthCover
+        const CICurrent = criticalIllnessCover
+        const AccidentalCoverCurrent = accidentalCover
+        const netLifeCoverScore = Math.round(
+            10 - (LCIdeal - LCCurrent) / LCCurrent < 0
+                ? 0
+                : 10 - (LCIdeal - LCCurrent) / LCCurrent
+        )
+        const netHeathScore = Math.round(
+            10 - (healthIdeal - healthCurrent) / healthCurrent < 0
+                ? 0
+                : 10 - (healthIdeal - healthCurrent) / healthCurrent
+        )
+        const netLifeInsuranceScore = netLifeCoverScore + netHeathScore
+
+        setSearchParams(
+            {
+                LifeInsuranceStep: 'result',
+            },
+            { replace: true }
+        )
+
+        setResult({
+            income,
+            LCIdeal,
+            LCCurrent,
+            healthIdeal,
+            healthCurrent,
+            CIIdeal,
+            CICurrent,
+            AccidentalCoverIdeal,
+            AccidentalCoverCurrent,
+            netLifeInsuranceScore,
+        })
+    })
+    return (
+        <Stack direction={isDesktop ? 'row' : 'column'}>
+            {(isDesktop || activeStep !== 'result') && (
+                <FormProvider {...form}>
+                    <StyledForm
+                        component="form"
+                        onSubmit={analyzeLifeInsurance}
+                    >
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Annual Income"
+                            name="annualIncome"
+                            options={annualIncome}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Bank Balance + FD"
+                            name="bankBalance"
+                            options={bankBalance}
+                        />
+                        <CurrencyInput
+                            variant="light"
+                            color="info"
+                            label="Pending Loan Repayment"
+                            name="PendingLoanRepayment"
+                        />
+                        <CurrencyInput
+                            variant="light"
+                            color="info"
+                            label="Life Cover"
+                            name="lifeCover"
+                        />
+                        <CurrencyInput
+                            variant="light"
+                            color="info"
+                            label="Health Cover"
+                            name="healthCover"
+                        />
+                        <CurrencyInput
+                            variant="light"
+                            color="info"
+                            label="Critical Illness Cover"
+                            name="criticalIllnessCover"
+                        />
+                        <CurrencyInput
+                            variant="light"
+                            color="info"
+                            label="Accidental Cover"
+                            name="accidentalCover"
+                        />
+                        <Stack className="button-container">
+                            <Button type="submit" variant="contained">
+                                CALCULATE RIGHT COVER AMOUNT
+                            </Button>
+                        </Stack>
+                    </StyledForm>
+                </FormProvider>
+            )}
+            {(isDesktop || activeStep === 'result') && (
+                <LifeInsuranceResult result={result} />
+            )}
+        </Stack>
+    )
+}
+
+const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2),
+    paddingBottom: theme.spacing(10),
+}))

@@ -7,6 +7,7 @@ import {
     Routes,
     createBrowserRouter,
 } from 'react-router-dom'
+import { AppLayout } from './components'
 import { GoalToIntiatePlaning } from './modules/goals/components'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
@@ -19,7 +20,6 @@ import {
     CountryProvider,
     GlobalProvider,
 } from './providers'
-import { AppLayout } from './components'
 
 const router = createBrowserRouter([
     {

@@ -1,0 +1,197 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { Box, Button, Stack, styled } from '@mui/material'
+import { FC, PropsWithChildren, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
+import { RadioButtons } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import { useCountryContext } from 'src/providers'
+import { yup } from 'src/utilities'
+import { EmergencyFundResult, IEmergencyFundResultProps } from '.'
+import { FnaFormContainer } from '..'
+
+interface Props {}
+const monthlyIncome = [
+    { label: '₹Up to ₹25K', value: 12500 },
+    { label: '₹25K to ₹50K', value: 37500 },
+    { label: '₹50K to ₹1L', value: 75000 },
+    { label: '₹1L to ₹2L', value: 150000 },
+    { label: 'Above ₹1L', value: 300000 },
+]
+const monthlySpend = [
+    { label: '₹Up to ₹25K', value: 12500 },
+    { label: '₹25K to ₹50K', value: 37500 },
+    { label: '₹50K to ₹1L', value: 75000 },
+    { label: '₹1L to ₹2L', value: 150000 },
+    { label: 'Above ₹1L', value: 300000 },
+]
+const bankBalance = [
+    { label: '₹Up to ₹1L', value: 50000 },
+    { label: '₹1L to ₹5L', value: 300000 },
+    { label: '₹5L to ₹10L', value: 750000 },
+    { label: '₹10L to ₹20L', value: 1500000 },
+    { label: 'Above ₹20L', value: 2650000 },
+]
+const stability = [
+    { label: 'Very Unstable', value: 1 },
+    { label: 'Unstable', value: 2 },
+    { label: 'Somewhat Stable', value: 3 },
+    { label: 'Stable', value: 4 },
+    { label: 'Very Stable', value: 5 },
+]
+
+export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
+    const [result, setResult] = useState<IEmergencyFundResultProps['result']>()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { formatCurrency } = useCountryContext()
+    const form = useForm({
+        defaultValues: {
+            monthlyIncome: 0,
+            monthlySpend: 0,
+            bankBalance: 0,
+            incomeStability: 0,
+        },
+        resolver: yupResolver(
+            yup.object({
+                monthlyIncome: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                monthlySpend: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                bankBalance: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                incomeStability: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+            })
+        ),
+    })
+    const activeStep = searchParams?.get('EmergencyFundStep')
+    const analyzeEmergencyFund = form.handleSubmit((data) => {
+        const {
+            monthlyIncome = 0,
+            monthlySpend = 0,
+            bankBalance = 0,
+            incomeStability = 0,
+        } = data
+        let multiplier = 0
+        switch (incomeStability) {
+            case 1:
+            case 2:
+                multiplier = 12
+                break
+            case 3:
+                multiplier = 9
+                break
+            case 4:
+                multiplier = 6
+                break
+            case 5:
+                multiplier = 3
+                break
+            default:
+                break
+        }
+        const ideal = multiplier * monthlySpend
+        const gap = ideal - bankBalance
+        const netEmergencyFundScore =
+            20 - Math.abs(Math.round((gap / ideal / 5) * 100)) < 0
+                ? 0
+                : 20 - Math.abs(Math.round((gap / ideal / 5) * 100))
+        const current = bankBalance
+        setSearchParams(
+            {
+                EmergencyFundStep: 'result',
+            },
+            { replace: true }
+        )
+        setResult({
+            ideal,
+            gap,
+            netEmergencyFundScore,
+            current,
+        })
+    })
+    const { isDesktop } = useViewPort()
+    return (
+        <Stack direction={isDesktop ? 'row' : 'column'}>
+            {(isDesktop || activeStep !== 'result') && (
+                <FormProvider {...form}>
+                    <StyledForm
+                        component="form"
+                        onSubmit={analyzeEmergencyFund}
+                    >
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Monthly Income"
+                            name="monthlyIncome"
+                            options={monthlyIncome}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Monthly Spend"
+                            name="monthlySpend"
+                            options={monthlySpend}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Bank Balance + FD"
+                            name="bankBalance"
+                            options={bankBalance}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Income Stability"
+                            name="incomeStability"
+                            options={stability}
+                        />
+
+                        <Stack className="button-container">
+                            <Button type="submit" variant="contained">
+                                CHECK NEED FOR EMERGENCY FUND
+                            </Button>
+                        </Stack>
+                    </StyledForm>
+                </FormProvider>
+            )}
+            {(isDesktop || activeStep === 'result') && (
+                <EmergencyFundResult result={result} />
+            )}
+        </Stack>
+    )
+}
+
+const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2),
+    paddingBottom: theme.spacing(10),
+}))

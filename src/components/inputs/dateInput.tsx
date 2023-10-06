@@ -6,10 +6,12 @@ import { InputWrapper } from '.'
 type TDateInputProps = DatePickerProps<Date> & {
     name?: string
     fullWidth?: boolean
+    variant?: 'light' | 'dark'
 }
 export const DateInput: FC<TDateInputProps> = ({
     label,
     fullWidth,
+    variant = 'dark',
     name = '',
     ...props
 }) => {
@@ -32,6 +34,18 @@ export const DateInput: FC<TDateInputProps> = ({
                 {...register(name)}
                 onChange={(date) => {
                     field.onChange(date)
+                }}
+                slotProps={{
+                    textField: {
+                        InputProps: {
+                            sx: (theme) => ({
+                                backgroundColor:
+                                    variant === 'light'
+                                        ? theme.palette.background.paper
+                                        : theme.palette.background.default,
+                            }),
+                        },
+                    },
                 }}
                 {...props}
             />

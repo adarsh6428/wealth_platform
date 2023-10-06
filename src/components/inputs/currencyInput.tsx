@@ -4,13 +4,14 @@ import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
 import { InputWrapper } from '.'
 
-export const CurrencyInput: FC<OutlinedInputProps> = ({
-    label,
-    name = '',
-    ...props
-}) => {
+export const CurrencyInput: FC<
+    OutlinedInputProps & {
+        variant?: 'light' | 'dark'
+    }
+> = ({ label, name = '', variant = 'dark', ...props }) => {
     const { control, register } = useFormContext()
     const {
+        field,
         fieldState: { error },
     } = useController({ name, control })
     const { Icon } = useCountryContext()
@@ -18,8 +19,22 @@ export const CurrencyInput: FC<OutlinedInputProps> = ({
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
             <OutlinedInput
+                sx={{
+                    backgroundColor:
+                        variant === 'dark'
+                            ? 'background.default'
+                            : 'background.paper',
+                }}
                 type="number"
-                {...register(name)}
+                {...register(name, {
+                    setValueAs: (value) => {
+                        if (value === '') {
+                            return 0
+                        }
+                        return Number(value)
+                    },
+                })}
+                value={field.value === 0 ? '' : field.value}
                 startAdornment={Icon || null}
                 {...props}
             />

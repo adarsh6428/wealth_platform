@@ -44,7 +44,6 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         [setSearchParams]
     )
     const [documentUrl, setDocumentUrl] = useState([{}])
-    console.log(documentUrl)
 
     const setUploadedDocuments = useCallback((doc: string, label: string) => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])

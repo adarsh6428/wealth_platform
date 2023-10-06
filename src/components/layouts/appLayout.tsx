@@ -173,8 +173,10 @@ const BottomBar = ({
         })}
     </BottomNavigation>
 )
-
+const modulesWithNoAppBarInMobile = ['/fna']
 export function AppLayout() {
+    const { pathname } = useLocation()
+
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
@@ -235,7 +237,11 @@ export function AppLayout() {
 
     return (
         <Stack direction="column">
-            <HomeHeader />
+            {modulesWithNoAppBarInMobile?.some(
+                (item) => pathname?.includes(item)
+            ) ? null : (
+                <HomeHeader />
+            )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
@@ -249,7 +255,9 @@ export function AppLayout() {
                     setSelectedTab={setSelectedTab}
                     sidebarContents={sidebarContents}
                 />
-            ) : (
+            ) : modulesWithNoAppBarInMobile?.some(
+                  (item) => pathname?.includes(item)
+              ) ? null : (
                 <BottomBar
                     selectedTab={selectedTab}
                     setSelectedTab={setSelectedTab}

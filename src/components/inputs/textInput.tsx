@@ -8,11 +8,13 @@ type ITextInputProps = OutlinedInputProps & {
     masked?: boolean
     uppercaseOnly?: boolean
     maskChar?: Parameters<typeof maskString>[2]
+    variant?: 'light' | 'dark'
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
     name = '',
     uppercaseOnly,
+    variant = 'dark',
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -30,6 +32,12 @@ export const TextInput: FC<ITextInputProps> = ({
                     setValueAs: (value) =>
                         uppercaseOnly ? value.toUpperCase() : value,
                 })}
+                sx={{
+                    backgroundColor:
+                        variant === 'dark'
+                            ? 'background.default'
+                            : 'background.paper',
+                }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
                     setIsInputFocused(false)

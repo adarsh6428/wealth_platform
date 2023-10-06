@@ -26,7 +26,6 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
             className="label"
             textTransform="initial"
             variant="overline"
-            lineHeight={1.5}
             component="label"
         >
             {label}

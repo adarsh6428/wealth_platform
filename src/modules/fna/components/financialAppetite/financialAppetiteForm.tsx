@@ -1,0 +1,293 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { Box, Button, Stack, styled } from '@mui/material'
+import { differenceInYears } from 'date-fns'
+import { FC, PropsWithChildren, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
+import { DateInput, RadioButtons } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import {
+    getAgeScore,
+    getTotalScore,
+    useAddClientContext,
+    useCountryContext,
+} from 'src/providers'
+import { yup } from 'src/utilities'
+import {
+    FinancialAppetiteResult,
+    IFinancialAppetiteResultProps,
+} from './financialAppetiteResult'
+import { FnaFormContainer } from '..'
+
+interface Props {}
+const financialDependentsOptions = [
+    {
+        label: 'No Dependents',
+        value: 40,
+    },
+    {
+        label: '1-2',
+        value: 30,
+    },
+    {
+        label: '3-4',
+        value: 20,
+    },
+    {
+        label: 'More than 4',
+        value: 1,
+    },
+]
+const financialStabilityOptions = [
+    { label: 'Very Unstable', value: 10 },
+    { label: 'Unstable', value: 20 },
+    { label: 'Somewhat Stable', value: 30 },
+    { label: 'Stable', value: 40 },
+    { label: 'Very Stable', value: 50 },
+]
+
+const emiAgainstIncomeOptions = [
+    { label: 'None', value: 50 },
+    { label: 'Less than 10%', value: 40 },
+    { label: '10% to 20%', value: 30 },
+    { label: '20% to `30%', value: 20 },
+    { label: 'More than 30%', value: 10 },
+]
+
+const ownedStockOptions = [
+    { label: 'Buy More', value: 40 },
+    { label: 'Hold onto the investment', value: 30 },
+    { label: 'Sell a Portion', value: 20 },
+    { label: 'Sell all investment', value: 10 },
+]
+
+const expectedInvestmentHorizonOptions = [
+    { label: 'Less than 1 year', value: 10 },
+    { label: '1 to 3 years', value: 20 },
+    { label: '3 to 7 years', value: 30 },
+    { label: '7 to 10 years', value: 40 },
+    { label: 'More than 10 years', value: 50 },
+]
+
+const riskOnReturnsOptions = [
+    { label: 'Strongly Disagree', value: 10 },
+    { label: 'Disagree', value: 20 },
+    { label: 'Neutral', value: 30 },
+    { label: 'Agree', value: 40 },
+    { label: 'Strongly Agree', value: 50 },
+]
+
+const locationOfMaxMoney = [
+    { label: 'Savings and FDs', value: 10 },
+    { label: 'Bonds', value: 20 },
+    { label: 'Equities or  MFs', value: 40 },
+    { label: 'Real Estate', value: 30 },
+]
+
+export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
+    const { isDesktop } = useViewPort()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { formatCurrency } = useCountryContext()
+    const { clientData } = useAddClientContext()
+    const [financialAppetiteResult, setFinancialAppetiteResult] =
+        useState<IFinancialAppetiteResultProps['result']>()
+
+    const form = useForm({
+        defaultValues: {
+            dob: clientData?.dateOfBirth,
+            financialDependents: 0,
+            incomeStability: 0,
+            emiAgainstIncome: 0,
+            ownedStockScenario: 0,
+            expectedInvestmentHorizon: 0,
+            riskOnReturns: 0,
+            locationOfMaxMoney: 0,
+        },
+        resolver: yupResolver(
+            yup.object({
+                dob: yup.date().required('Required Field'),
+
+                financialDependents: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                incomeStability: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                emiAgainstIncome: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                ownedStockScenario: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                expectedInvestmentHorizon: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                riskOnReturns: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                locationOfMaxMoney: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+            })
+        ),
+    })
+
+    const activeStep = searchParams?.get('FinancialAppetiteStep')
+    const onFinancialAppetiteSubmit = form.handleSubmit((values) => {
+        const { dob, ...rest } = values
+
+        const clientAge = differenceInYears(new Date(), values.dob)
+        const { dobScoreValue } = getAgeScore(clientAge)
+
+        const netScore = Object.values(rest).reduce(
+            (acc, curr) => acc + curr,
+            0
+        )
+        const totalScore = netScore + dobScoreValue
+        const { finalScore, categoryType } = getTotalScore(totalScore)
+
+        setFinancialAppetiteResult({ totalScore, finalScore, categoryType })
+
+        return { finalScore }
+    })
+
+    return (
+        <Stack direction={isDesktop ? 'row' : 'column'}>
+            {(isDesktop || activeStep !== 'result') && (
+                <FormProvider {...form}>
+                    <StyledForm className="hide-scrollbars">
+                        <DateInput
+                            variant="light"
+                            name="dob"
+                            label="Date of Birth"
+                        />
+
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Financial Dependents"
+                            name="financialDependents"
+                            options={financialDependentsOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Income Stability"
+                            name="incomeStability"
+                            options={financialStabilityOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="% of EMIs Against Monthly Income"
+                            name="emiAgainstIncome"
+                            options={emiAgainstIncomeOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Owned stock looses 30% in 3 months.."
+                            name="ownedStockScenario"
+                            options={ownedStockOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Expected Investment Horizon"
+                            name="expectedInvestmentHorizon"
+                            options={expectedInvestmentHorizonOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Willing to take on high risk to get high returns?"
+                            name="riskOnReturns"
+                            options={riskOnReturnsOptions}
+                        />
+                        <RadioButtons
+                            sx={{
+                                p: 2,
+                                gap: 0.5,
+                            }}
+                            divider
+                            variant="light"
+                            label="Location of maximum money in current portfolio "
+                            name="locationOfMaxMoney"
+                            options={locationOfMaxMoney}
+                        />
+
+                        <Stack className="button-container">
+                            <Button
+                                onClick={onFinancialAppetiteSubmit}
+                                variant="contained"
+                            >
+                                CHECK FINANCIAL APPETITE
+                            </Button>
+                        </Stack>
+                    </StyledForm>
+                </FormProvider>
+            )}
+            {(isDesktop || activeStep === 'result') && (
+                <FinancialAppetiteResult result={financialAppetiteResult} />
+            )}
+        </Stack>
+    )
+}
+
+const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
+    height: 'calc(100vh - 50px)',
+    overflowY: 'auto',
+    display: 'flex',
+    flex: 1,
+    flexDirection: 'column',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2),
+    paddingBottom: theme.spacing(10),
+    [theme.breakpoints.up('md')]: {
+        borderLeft: `1px solid ${theme.palette.divider}`,
+    },
+    '.button-container': {
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        zIndex: 1,
+        width: '100%',
+        padding: theme.spacing(2, 1.5),
+        background: 'black',
+        [theme.breakpoints.up('md')]: {
+            position: 'relative',
+            background: 'transparent',
+        },
+    },
+}))

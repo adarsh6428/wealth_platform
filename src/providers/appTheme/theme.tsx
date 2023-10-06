@@ -1,5 +1,20 @@
 import { ThemeOptions, createTheme } from '@mui/material'
+import { LinkProps } from '@mui/material/Link'
+import React from 'react'
+import {
+    Link as RouterLink,
+    LinkProps as RouterLinkProps,
+} from 'react-router-dom'
 import { typography } from './typography'
+
+const LinkBehavior = React.forwardRef<
+    HTMLAnchorElement,
+    Omit<RouterLinkProps, 'to'> & { href: RouterLinkProps['to'] }
+>((props, ref) => {
+    const { href, ...other } = props
+    // Map href (Material UI) -> to (react-router)
+    return <RouterLink ref={ref} to={href} {...other} role="link" />
+})
 
 export const getTheme = () => {
     const baseTheme = createTheme({
@@ -13,6 +28,13 @@ export const getTheme = () => {
             },
             info: {
                 main: '#009CC5',
+            },
+            warning: {
+                main: '#C7BA26',
+                contrastText: 'black',
+            },
+            success: {
+                main: '#004B30',
             },
             text: {
                 primary: config.primaryTxt,
@@ -38,12 +60,21 @@ export const getTheme = () => {
                     return {
                         'input::-webkit-outer-spin-button,input::-webkit-inner-spin-button':
                             {
-                                '-webkit-appearance': 'none',
+                                WebkitAppearance: 'none',
                                 margin: 0,
                             },
 
                         'input[type=number]': {
-                            '-moz-appearance': 'textfield',
+                            MozAppearance: 'textfield',
+                        },
+                        '.hide-scrollbars': {
+                            '&::-webkit-scrollbar': {
+                                width: 0,
+                                background: 'transparent',
+                            },
+                            '&::-webkit-scrollbar-thumb': {
+                                background: 'transparent',
+                            },
                         },
                     }
                 },
@@ -52,6 +83,11 @@ export const getTheme = () => {
                 defaultProps: {
                     elevation: 0,
                 },
+            },
+            MuiLink: {
+                defaultProps: {
+                    component: LinkBehavior,
+                } as LinkProps,
             },
             MuiSwitch: {
                 defaultProps: {
@@ -90,6 +126,11 @@ export const getTheme = () => {
                 },
                 styleOverrides: {
                     root: { borderRadius: 48 },
+                },
+            },
+            MuiButtonBase: {
+                defaultProps: {
+                    LinkComponent: LinkBehavior,
                 },
             },
             MuiDialog: {

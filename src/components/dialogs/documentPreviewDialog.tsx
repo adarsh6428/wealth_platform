@@ -20,8 +20,6 @@ export function DocumentPreviewDialog({
 
     files: docs,
 }: IDocumentDialogProps) {
-    console.log(docs)
-
     return (
         <Dialog open={open}>
             <Stack direction="column" padding={2}>

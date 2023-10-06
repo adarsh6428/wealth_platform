@@ -1,11 +1,13 @@
 import {
+    Divider,
     FormControlLabel,
     Radio,
     RadioGroup,
     RadioGroupProps,
     styled,
 } from '@mui/material'
-import { FC } from 'react'
+import { clsx } from 'clsx'
+import { FC, Fragment } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
@@ -13,34 +15,40 @@ import { InputWrapper, InputWrapperProps } from '.'
 interface Props extends RadioGroupProps {
     options?: Array<LabelWithValue>
     name?: string
+    variant?: 'light' | 'dark'
+    divider?: boolean
     label: InputWrapperProps['label']
 }
 
 export const RadioButtons: FC<Props> = ({
     label,
     name = '',
+    divider,
+    variant = 'dark',
     options = [],
     ...rest
 }) => {
-    const { control, register, setValue } = useFormContext()
+    const { control, register } = useFormContext()
     const {
         field,
         fieldState: { error },
     } = useController({ name, control })
-    // console.log({ error, field })
-
     return (
         <InputWrapper label={label} error={!!error} helperText={error?.message}>
             <StyledRadioGroup value={field.value} {...rest}>
-                {options.map((item) => (
-                    <FormControlLabel
-                        {...register(name)}
-                        className="radio-button"
-                        key={String(item.value)}
-                        value={item.value}
-                        label={item.label}
-                        control={<Radio />}
-                    />
+                {options.map((item, index) => (
+                    <Fragment key={String(item.value)}>
+                        {index !== 0 && divider && <Divider />}
+                        <FormControlLabel
+                            {...register(name)}
+                            className={clsx('radio-button', {
+                                dark: variant === 'light',
+                            })}
+                            value={item.value}
+                            label={item.label}
+                            control={<Radio />}
+                        />
+                    </Fragment>
                 ))}
             </StyledRadioGroup>
         </InputWrapper>
@@ -49,9 +57,14 @@ export const RadioButtons: FC<Props> = ({
 
 const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(({ theme }) => ({
     gap: theme.spacing(2),
+    backgroundColor: theme.palette.background.paper,
+    borderRadius: theme.spacing(3),
     '.radio-button': {
         flex: 1,
         backgroundColor: theme.palette.background.default,
+        '&.dark': {
+            backgroundColor: 'transparent',
+        },
         margin: 0,
         padding: theme.spacing(0, 2, 0, 0),
         borderRadius: 2,

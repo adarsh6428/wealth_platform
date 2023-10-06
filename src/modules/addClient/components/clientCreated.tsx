@@ -24,32 +24,38 @@ const fnaBenefits = [
         icon: <Box component="img" src="/assets/icons/jump_to_element.svg" />,
     },
 ]
-const FnaRecommendedDialog = () => (
-    <FnaRecommendedStyled>
-        <Box display="flex" justifyContent="space-between">
-            <Typography variant="h6">Financial Need Analysis</Typography>
-            <Chip label="Recommended" color="success" />
-        </Box>
-        <Typography
-            textAlign="start"
-            textTransform="inherit"
-            variant="overline"
-            fontWeight={400}
-            lineHeight="24px"
-        >
-            Provide individuals with a comprehensive assessment of their
-            financial situation and offer personalized recommendations to
-            achieve their financial goals.
-        </Typography>
-        <Button href="/ch123UsEr1d/fna" variant="contained" color="info">
-            Start FNA
-        </Button>
-    </FnaRecommendedStyled>
-)
 export function UserCreated() {
     const [isSkippingFna, setIsSkippingFna] = useState(false)
     const { setIsAddClientOpen } = useAddClientContext()
     const { clientData } = useAddClientContext()
+
+    const FnaRecommendedDialog = () => (
+        <FnaRecommendedStyled>
+            <Box display="flex" justifyContent="space-between">
+                <Typography variant="h6">Financial Need Analysis</Typography>
+                <Chip label="Recommended" color="success" />
+            </Box>
+            <Typography
+                textAlign="start"
+                textTransform="inherit"
+                variant="overline"
+                fontWeight={400}
+                lineHeight="24px"
+            >
+                Provide individuals with a comprehensive assessment of their
+                financial situation and offer personalized recommendations to
+                achieve their financial goals.
+            </Typography>
+            <Button
+                href="/ch123UsEr1d/fna"
+                onClick={() => setIsAddClientOpen(false)}
+                variant="contained"
+                color="info"
+            >
+                Start FNA
+            </Button>
+        </FnaRecommendedStyled>
+    )
 
     const SkipFNA = () => (
         <SkipFnaStyled open={isSkippingFna}>

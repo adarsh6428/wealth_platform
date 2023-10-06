@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Box, Button, Stack, styled } from '@mui/material'
+import { Button, Stack, styled } from '@mui/material'
 import { differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -13,11 +13,11 @@ import {
     useCountryContext,
 } from 'src/providers'
 import { yup } from 'src/utilities'
+import { FnaFormContainer } from '..'
 import {
     FinancialAppetiteResult,
     IFinancialAppetiteResultProps,
 } from './financialAppetiteResult'
-import { FnaFormContainer } from '..'
 
 interface Props {}
 const financialDependentsOptions = [
@@ -142,7 +142,12 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
     const activeStep = searchParams?.get('FinancialAppetiteStep')
     const onFinancialAppetiteSubmit = form.handleSubmit((values) => {
         const { dob, ...rest } = values
-
+        setSearchParams(
+            {
+                FinancialAppetiteStep: 'result',
+            },
+            { replace: true }
+        )
         const clientAge = differenceInYears(new Date(), values.dob)
         const { dobScoreValue } = getAgeScore(clientAge)
 

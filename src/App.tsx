@@ -21,6 +21,7 @@ import {
     CountryProvider,
     FNAProvider,
     GlobalProvider,
+    useAddClientContext,
 } from './providers'
 
 const router = createBrowserRouter([
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
 ])
 
 function App() {
+    const { setIsAddClientOpen } = useAddClientContext()
     return (
         <AppThemeProvider>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -61,6 +63,10 @@ function App() {
                                 <FNAProvider>
                                     <Routes>
                                         <Route path="/" element={<AppLayout />}>
+                                            <Route
+                                                path="/"
+                                                element={<Home />}
+                                            />
                                             <Route
                                                 path="/login"
                                                 element={<Login />}

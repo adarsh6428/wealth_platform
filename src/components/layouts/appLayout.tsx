@@ -9,6 +9,7 @@ import {
     Storefront,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -65,9 +66,11 @@ const HomeHeader = () => {
                 >
                     <CurrencyRupeeOutlined sx={{ color: 'common.black' }} />
                 </IconButton>
-                <IconButton className="icon-button">
-                    <NotificationsNoneOutlined />
-                </IconButton>
+                <Badge max={99} color="error">
+                    <IconButton className="icon-button">
+                        <NotificationsNoneOutlined />
+                    </IconButton>
+                </Badge>
                 <IconButton className="icon-button">
                     <Person />
                 </IconButton>

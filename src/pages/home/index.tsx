@@ -1,5 +1,31 @@
-import { AddClientDialog } from 'src/modules/addClient/addClientDialog'
+import { Button, Stack } from '@mui/material'
+import { useAddClientContext } from 'src/providers'
 
 export default function Home() {
-    return <AddClientDialog />
+    const { setIsAddClientOpen } = useAddClientContext()
+    return (
+        <Stack
+            padding={2}
+            gap={2}
+            height="100%"
+            width="100%"
+            direction="column"
+        >
+            <Button
+                variant="contained"
+                color="info"
+                onClick={() => {
+                    setIsAddClientOpen(true)
+                }}
+            >
+                Add Client
+            </Button>
+            <Button href="/cee32/fna" variant="contained" color="info">
+                FNA
+            </Button>
+            <Button href="/goals" variant="contained" color="info">
+                Goals
+            </Button>
+        </Stack>
+    )
 }

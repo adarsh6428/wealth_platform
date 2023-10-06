@@ -3,13 +3,13 @@ import {
     ArrowCircleRightOutlined,
 } from '@mui/icons-material'
 import {
+    alpha,
     Divider,
     IconButton,
     Step,
     Stepper,
-    Typography,
-    alpha,
     styled,
+    Typography,
 } from '@mui/material'
 import clsx from 'clsx'
 import { LabelWithValue } from 'src/utilities'

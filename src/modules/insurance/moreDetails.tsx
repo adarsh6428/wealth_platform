@@ -5,8 +5,8 @@ import {
     Divider,
     FormControlLabel,
     Radio,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { ButtonContainer } from 'src/components/inputs/buttonContainer'
 

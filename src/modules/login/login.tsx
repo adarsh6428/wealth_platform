@@ -4,8 +4,8 @@ import {
     Card,
     Container,
     OutlinedInput,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'

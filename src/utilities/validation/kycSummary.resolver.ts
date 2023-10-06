@@ -1,4 +1,4 @@
-import { aadhaarRegex, nameRegex, panRegex, regEx, yup } from '..'
+import { nameRegex, panRegex, regEx, yup } from '..'
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),

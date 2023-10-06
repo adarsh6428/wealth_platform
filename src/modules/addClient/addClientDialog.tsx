@@ -6,7 +6,6 @@ import {
     IconButton,
     Stack,
     Typography,
-    useTheme,
 } from '@mui/material'
 import { DarkPaper, FormStepper } from 'src/components'
 

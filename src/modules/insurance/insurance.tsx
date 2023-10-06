@@ -1,5 +1,5 @@
 import { ArrowBack } from '@mui/icons-material'
-import { Box, IconButton, Stack, Typography, styled } from '@mui/material'
+import { Box, IconButton, Stack, styled, Typography } from '@mui/material'
 import { MoreDetails } from './moreDetails'
 
 const InsuranceHeader = () => (

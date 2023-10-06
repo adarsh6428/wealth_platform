@@ -3,8 +3,8 @@ import {
     Box,
     Card,
     CardContent,
-    Typography,
     styled,
+    Typography,
     useMediaQuery,
     useTheme,
 } from '@mui/material'

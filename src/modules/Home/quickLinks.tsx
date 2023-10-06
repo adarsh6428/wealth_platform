@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, alpha, styled } from '@mui/material'
+import { alpha, Box, Stack, styled, Typography } from '@mui/material'
 import { quickLinks } from './dummyData'
 
 export const QuickLinks = () => {

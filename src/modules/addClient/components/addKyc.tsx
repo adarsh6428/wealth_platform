@@ -9,9 +9,9 @@ import {
     FormHelperText,
     IconButton,
     Stack,
+    styled,
     Switch,
     Typography,
-    styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useCallback, useState } from 'react'
@@ -24,7 +24,7 @@ import {
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
-import { IKYCForm, aadhaarRegex, maskString, regEx, yup } from 'src/utilities'
+import { IKYCForm, maskString, regEx, yup } from 'src/utilities'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
 export function AddKyc() {

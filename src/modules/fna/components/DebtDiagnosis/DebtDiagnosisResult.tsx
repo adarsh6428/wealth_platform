@@ -6,8 +6,8 @@ import {
     Card,
     Divider,
     Stack,
-    Typography,
     styled,
+    Typography,
     useTheme,
 } from '@mui/material'
 import {

@@ -9,8 +9,8 @@ import {
     Card,
     Divider,
     Stack,
-    Typography,
     styled,
+    Typography,
     useTheme,
 } from '@mui/material'
 import { Chart as ChartJS, registerables } from 'chart.js'

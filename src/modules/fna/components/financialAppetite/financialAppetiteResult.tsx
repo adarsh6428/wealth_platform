@@ -5,8 +5,8 @@ import {
     Card,
     Divider,
     Stack,
-    Typography,
     styled,
+    Typography,
 } from '@mui/material'
 import { FC } from 'react'
 import { useParams } from 'react-router-dom'

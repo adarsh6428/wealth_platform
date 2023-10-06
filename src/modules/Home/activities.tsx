@@ -1,5 +1,5 @@
 import { MoreVert } from '@mui/icons-material'
-import { Box, Card, Divider, Stack, Typography, styled } from '@mui/material'
+import { Box, Card, Divider, Stack, styled, Typography } from '@mui/material'
 import { activities, pendingActivities } from './dummyData'
 
 export const Activities = () => (

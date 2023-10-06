@@ -2,10 +2,10 @@ import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 
 import {
-    Route,
     BrowserRouter as Router,
-    Routes,
     createBrowserRouter,
+    Route,
+    Routes,
 } from 'react-router-dom'
 import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'

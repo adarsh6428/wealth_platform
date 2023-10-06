@@ -1,4 +1,4 @@
-import { Box, Container, Stack, Typography, styled } from '@mui/material'
+import { Box, Container, Stack, styled, Typography } from '@mui/material'
 import { Activities, Calender, QuickLinks } from '.'
 
 const SubHeader = () => (

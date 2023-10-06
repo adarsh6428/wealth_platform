@@ -8,6 +8,7 @@ import {
     createBrowserRouter,
 } from 'react-router-dom'
 import { AppLayout } from './components'
+import { Fna, StepController } from './modules/fna'
 import { GoalToIntiatePlaning } from './modules/goals/components'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
@@ -62,15 +63,22 @@ function App() {
                                             path="/login"
                                             element={<Login />}
                                         />
-                                        <Route path="/" element={<Home />} />
+
                                         <Route
                                             path="/insurance"
                                             element={<InsuraceWrapper />}
                                         />
                                         <Route
-                                            path="/component-dashboard"
-                                            element={<ComponentDashboard />}
-                                        />
+                                            path="/:customerId/fna"
+                                            element={<Fna />}
+                                            // element={<Fna />}
+                                        >
+                                            <Route
+                                                path=":stepName"
+                                                element={<StepController />}
+                                            />
+                                        </Route>
+
                                         <Route
                                             path="/goals"
                                             element={<Goals />}
@@ -78,6 +86,10 @@ function App() {
                                         <Route
                                             path="/intiateplaning"
                                             element={<GoalToIntiatePlaning />}
+                                        />
+                                        <Route
+                                            path="/goals"
+                                            element={<Goals />}
                                         />
                                     </Route>
                                 </Routes>

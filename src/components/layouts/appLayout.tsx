@@ -215,7 +215,7 @@ export function AppLayout() {
             value: 'Add Client',
             icon: <AddCircleOutline />,
             onClick: () => {
-                // setIsAddClientOpen(true)
+                setIsAddClientOpen(true)
                 console.log('add client clicked')
             },
         },

@@ -26,6 +26,7 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
         <>
             <FnaHeader />
             <Container
+                disableGutters
                 sx={(theme) => ({
                     display: 'flex',
                     flexDirection: 'column',

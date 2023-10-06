@@ -2,10 +2,10 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Alert, Button, Stack, styled, Typography } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '..'
 import {
@@ -38,6 +38,8 @@ const arr = [
 ]
 
 export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
+    const { updateScoreForStep } = useFNAContext()
+    const { stepName } = useParams()
     const [result, setResult] = useState<ISpendingHabitResultProps['result']>()
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
@@ -101,6 +103,7 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
             },
             { replace: true }
         )
+
         const income = monthlyIncome
         const other = spendOnEmi + spendOnInsurancePremiums
         const need = spendOnNeed
@@ -138,6 +141,8 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                 : 10 / 2
         )
         const netSpendingHabitScore = savingScore + needScore + wantScore
+        updateScoreForStep(stepName ?? '', netSpendingHabitScore)
+
         setResult({
             income,
             need,

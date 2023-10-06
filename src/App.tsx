@@ -2,10 +2,10 @@ import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 
 import {
-    BrowserRouter as Router,
-    createBrowserRouter,
     Route,
+    BrowserRouter as Router,
     Routes,
+    createBrowserRouter,
 } from 'react-router-dom'
 import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
@@ -19,6 +19,7 @@ import {
     AddClientProvider,
     AppThemeProvider,
     CountryProvider,
+    FNAProvider,
     GlobalProvider,
 } from './providers'
 
@@ -57,42 +58,46 @@ function App() {
                     <CountryProvider>
                         <Router>
                             <AddClientProvider>
-                                <Routes>
-                                    <Route path="/" element={<AppLayout />}>
-                                        <Route
-                                            path="/login"
-                                            element={<Login />}
-                                        />
-
-                                        <Route
-                                            path="/insurance"
-                                            element={<InsuraceWrapper />}
-                                        />
-                                        <Route
-                                            path="/:customerId/fna"
-                                            element={<Fna />}
-                                            // element={<Fna />}
-                                        >
+                                <FNAProvider>
+                                    <Routes>
+                                        <Route path="/" element={<AppLayout />}>
                                             <Route
-                                                path=":stepName"
-                                                element={<StepController />}
+                                                path="/login"
+                                                element={<Login />}
+                                            />
+
+                                            <Route
+                                                path="/insurance"
+                                                element={<InsuraceWrapper />}
+                                            />
+                                            <Route
+                                                path="/:customerId/fna"
+                                                element={<Fna />}
+                                                // element={<Fna />}
+                                            >
+                                                <Route
+                                                    path=":stepName"
+                                                    element={<StepController />}
+                                                />
+                                            </Route>
+
+                                            <Route
+                                                path="/goals"
+                                                element={<Goals />}
+                                            />
+                                            <Route
+                                                path="/intiateplaning"
+                                                element={
+                                                    <GoalToIntiatePlaning />
+                                                }
+                                            />
+                                            <Route
+                                                path="/goals"
+                                                element={<Goals />}
                                             />
                                         </Route>
-
-                                        <Route
-                                            path="/goals"
-                                            element={<Goals />}
-                                        />
-                                        <Route
-                                            path="/intiateplaning"
-                                            element={<GoalToIntiatePlaning />}
-                                        />
-                                        <Route
-                                            path="/goals"
-                                            element={<Goals />}
-                                        />
-                                    </Route>
-                                </Routes>
+                                    </Routes>
+                                </FNAProvider>
                             </AddClientProvider>
                         </Router>
                     </CountryProvider>

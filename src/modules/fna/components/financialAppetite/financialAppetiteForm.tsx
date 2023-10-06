@@ -3,7 +3,7 @@ import { Button, Stack, styled } from '@mui/material'
 import { differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { DateInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -11,6 +11,7 @@ import {
     getTotalScore,
     useAddClientContext,
     useCountryContext,
+    useFNAContext,
 } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '..'
@@ -85,6 +86,9 @@ const locationOfMaxMoney = [
 ]
 
 export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
+    const { stepName } = useParams()
+    const { updateScoreForStep } = useFNAContext()
+
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
@@ -157,6 +161,7 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
         )
         const totalScore = netScore + dobScoreValue
         const { finalScore, categoryType } = getTotalScore(totalScore)
+        updateScoreForStep(stepName ?? '', finalScore)
 
         setFinancialAppetiteResult({ totalScore, finalScore, categoryType })
 

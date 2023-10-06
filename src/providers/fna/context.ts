@@ -5,11 +5,13 @@ export interface IFNADataContext {
     fnaScore: number
     fnaCompletionPercentage: number
     fnaIdMap: Record<string, { fnaId: string; score: number }>
+    updateScoreForStep: (stepName: string, score: number) => void
 }
 export const FNAContext = createContext<IFNADataContext>({
     fnaScoreDetail: [],
     fnaScore: 0,
     fnaCompletionPercentage: 0,
     fnaIdMap: {},
+    updateScoreForStep: () => {},
 })
 export const useFNAContext = () => useContext(FNAContext)

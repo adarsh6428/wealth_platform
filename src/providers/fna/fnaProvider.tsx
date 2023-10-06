@@ -1,5 +1,13 @@
-import { FC, PropsWithChildren, useEffect, useMemo, useState } from 'react'
+import {
+    FC,
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react'
 import { useParams } from 'react-router-dom'
+import { FnaSteps } from '.'
 import { FNAContext, IFNADataContext } from './context'
 
 export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
@@ -23,6 +31,26 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
             fnaCompletionPercentage,
         }
     }, [fnaScoreDetail])
+
+    const updateScoreForStep = useCallback(
+        (stepName: string, score: number) => {
+            console.log('here')
+
+            const fnaId = FnaSteps?.find((item) => item.key === stepName)?.id
+            console.log({ fnaId })
+
+            if (!fnaId) return
+            setFnaScoreDetail(
+                (prev) =>
+                    prev?.map((item) => {
+                        if (item.fnaId === fnaId) return { ...item, score }
+
+                        return item
+                    })
+            )
+        },
+        []
+    )
 
     useEffect(() => {
         const getFnaDetailForUser = () => {
@@ -70,8 +98,15 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
             fnaScore,
             fnaCompletionPercentage,
             fnaIdMap,
+            updateScoreForStep,
         }),
-        [fnaCompletionPercentage, fnaIdMap, fnaScore, fnaScoreDetail]
+        [
+            fnaCompletionPercentage,
+            fnaIdMap,
+            fnaScore,
+            fnaScoreDetail,
+            updateScoreForStep,
+        ]
     )
     return <FNAContext.Provider value={value}>{children}</FNAContext.Provider>
 }

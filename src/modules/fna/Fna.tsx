@@ -90,6 +90,7 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                                 />
                                                 <Box>
                                                     <Chip
+                                                        size="small"
                                                         className={clsx(
                                                             'score-chip',
                                                             {

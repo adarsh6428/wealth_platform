@@ -18,6 +18,9 @@ const LinkBehavior = React.forwardRef<
 
 export const getTheme = () => {
     const baseTheme = createTheme({
+        typography: {
+            fontFamily: ['Inter', 'sans-serif'].join(','),
+        },
         palette: {
             primary: {
                 main: '#003A4A',

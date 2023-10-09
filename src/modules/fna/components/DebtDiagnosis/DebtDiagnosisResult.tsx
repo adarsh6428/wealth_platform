@@ -63,11 +63,29 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
         legend: {
             display: false,
         },
+        plugins: {
+            legend: {
+                display: false,
+            },
+        },
+        scales: {
+            x: {
+                ticks: {
+                    color: theme.palette.common.white,
+                    maxRotation: 0,
+                    minRotation: 0,
+                },
+            },
+            y: {
+                display: false,
+            },
+        },
     }
     const labels = ['Income/m', 'EMIs', 'Loan', 'Total Savings']
 
     const data = {
         labels,
+
         datasets: [
             {
                 data: [income, emi, loan, savings],

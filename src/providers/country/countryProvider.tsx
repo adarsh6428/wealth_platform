@@ -8,11 +8,14 @@ export const countryConfig = [
         label: 'INDIA (IN)',
         value: 'in',
         symbol: '₹',
+        dialCode: '+91',
         icon: <CurrencyRupeeSharp />,
         formatCurrency: (value: number) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'INR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
             })
             return USDollar.format(value)
         },
@@ -22,10 +25,13 @@ export const countryConfig = [
         value: 'us',
         symbol: '$',
         icon: <AttachMoney />,
+        dialCode: '+1',
         formatCurrency: (value: number) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
             })
             return USDollar.format(value)
         },
@@ -50,12 +56,14 @@ export const CountryProvider: FC<PropsWithChildren> = ({ children }) => {
             Icon: selectedCountry.icon ?? null,
             symbol: selectedCountry.symbol ?? '',
             formatCurrency: selectedCountry.formatCurrency,
+            dialCode: selectedCountry?.dialCode,
         }),
         [
             country,
             selectedCountry?.formatCurrency,
             selectedCountry?.icon,
             selectedCountry?.symbol,
+            selectedCountry?.dialCode,
         ]
     )
 

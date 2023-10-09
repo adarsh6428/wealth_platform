@@ -7,6 +7,7 @@ export interface ICountryContext {
     Icon: Nullable<JSX.Element>
     symbol: string
     formatCurrency: (value: number) => string
+    dialCode: string
 }
 export const CountryContext = createContext<ICountryContext>({
     country: 'in',
@@ -14,5 +15,6 @@ export const CountryContext = createContext<ICountryContext>({
     Icon: null,
     symbol: '',
     formatCurrency: () => '',
+    dialCode: '',
 })
 export const useCountryContext = () => useContext(CountryContext)

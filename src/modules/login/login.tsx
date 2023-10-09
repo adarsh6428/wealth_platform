@@ -10,7 +10,7 @@ import {
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { CountrySelect, InputWrapper } from 'src/components'
+import { CountrySelect, InputWrapper, PhoneInput } from 'src/components'
 import { useLogin } from './useLogin'
 
 export default function Login() {
@@ -59,12 +59,11 @@ export default function Login() {
                         <Card className="card">
                             {!showOtp ? (
                                 <>
-                                    <InputWrapper label="Phone">
-                                        <OutlinedInput
-                                            {...register('phoneNumber')}
-                                            placeholder="Enter Phone Number"
-                                        />
-                                    </InputWrapper>
+                                    <PhoneInput
+                                        name="phoneNumber"
+                                        label="Phone"
+                                    />
+
                                     <Button
                                         onClick={() => setShowOtp(true)}
                                         color="info"

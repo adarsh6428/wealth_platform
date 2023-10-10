@@ -16,32 +16,23 @@ import { useLogin } from './useLogin'
 export default function Login() {
     const [showOtp, setShowOtp] = useState(false)
     const { loginForm } = useLogin()
-    const [showResendOtp, setShowResendOtp] = useState(false)
     const [timeRemaining, setTimeRemaining] = useState(30)
     const { register, watch, setValue } = loginForm
     useEffect(() => {
         if (showOtp) {
-            const timer = setTimeout(() => {
-                setShowResendOtp(true)
-            }, 30000)
+            const remainingTimeTimer = setTimeout(() => {
+                if (timeRemaining > 0) {
+                    setTimeRemaining((prevTime) => prevTime - 1)
+                }
+            }, 1000)
 
             return () => {
-                clearTimeout(timer)
+                clearTimeout(remainingTimeTimer)
             }
         }
         return () => {}
-    }, [showOtp])
-    // const startTimer = () => {
-    //     const timer = setInterval(() => {
-    //         setSeconds((prevSeconds) => prevSeconds - 1)
-    //     }, 1000)
+    }, [showOtp, timeRemaining])
 
-    //     return () => {
-    //         clearInterval(timer)
-    //     }
-    // }
-
-    // startTimer()
     return (
         <FormProvider {...loginForm}>
             <Container>
@@ -84,9 +75,7 @@ export default function Login() {
                                             gap={1}
                                         />
                                     </InputWrapper>
-                                    {/* <Typography>
-                                    Resend available in {timeRemaining}
-                                </Typography> */}
+
                                     <Button color="info" variant="contained">
                                         Login
                                     </Button>
@@ -95,10 +84,10 @@ export default function Login() {
                         </Card>
                         {showOtp && (
                             <Typography>
-                                Resend available in 30 seconds
+                                Resend available in {timeRemaining} seconds
                             </Typography>
                         )}
-                        {showOtp && showResendOtp && (
+                        {showOtp && timeRemaining === 0 && (
                             <Button variant="contained" color="info">
                                 Resend Otp
                             </Button>

@@ -6,6 +6,10 @@ import {
     Button,
     Collapse,
     Typography,
+    AccordionDetails,
+    useTheme,
+    CircularProgress,
+    Stack,
 } from '@mui/material'
 import { addDays, format, isSameDay, subDays } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -22,17 +26,18 @@ interface DateInfo {
 
 export const Calender = () => {
     const { isDesktop } = useViewPort()
-    const calenderFactor = isDesktop ? 15 : 7
+    const calenderFactor = isDesktop ? 7 : 7
     const startRef = useRef(null)
     const endRef = useRef(null)
     const selectedDateRef = useRef<HTMLButtonElement>(null)
     const isStartLoaderInView = useInView(startRef, '0px')
     const isEndLoaderInView = useInView(endRef, '0px')
+    const theme = useTheme()
 
-    const [dateInfo, setDateInfo] = useState<DateInfo[]>([])
+    // const [dateInfo, setDateInfo] = useState<DateInfo[]>([])
     const [isDetailsExpanded, setIsDetailsExpanded] = useState(false)
-    const scrollableContainerRef = useRef<HTMLDivElement | null>(null)
-    const isLoadingMore = useRef(false)
+    // const scrollableContainerRef = useRef<HTMLDivElement | null>(null)
+    // const isLoadingMore = useRef(false)
 
     const [selectedDate, setSelectedDate] = useState(new Date())
     const [dateRange, setDateRange] = useState({
@@ -65,44 +70,17 @@ export const Calender = () => {
         }
     }, [calenderFactor, isEndLoaderInView, isStartLoaderInView])
 
-    const observeEndOfScroll = () => {
-        if (scrollableContainerRef.current && !isLoadingMore.current) {
-            const observer = new IntersectionObserver((entries) => {
-                if (entries[entries.length - 1].isIntersecting) {
-                    isLoadingMore.current = true
-
-                    isLoadingMore.current = false
-                    setDateRange((p) => ({
-                        ...p,
-                        endDate: addDays(p.endDate, 10),
-                    }))
-                } else if (entries[0].isIntersecting) {
-                    isLoadingMore.current = true
-
-                    isLoadingMore.current = false
-                    setDateRange((p) => ({
-                        ...p,
-                        endDate: addDays(p.endDate, 10),
-                    }))
-                }
-            })
-            observer.observe(scrollableContainerRef.current)
-        }
-    }
-    console.log(dateRange.endDate)
-
-    useEffect(() => {
-        observeEndOfScroll()
-    }, [])
+    // console.log(dateRange.endDate)
 
     return (
         <Accordion
             onClick={
-                isDesktop ? undefined : () => setIsDetailsExpanded((p) => true)
+                isDesktop ? undefined : () => setIsDetailsExpanded((p) => !p)
             }
             elevation={0}
             expanded={isDesktop || isDetailsExpanded}
             variant="elevation"
+            // expanded
         >
             <AccordionSummary
                 sx={{
@@ -122,29 +100,34 @@ export const Calender = () => {
                     </Typography>
                 </Box>
             </AccordionSummary>
-
-            <Collapse component={DarkPaper} in={isDetailsExpanded}>
+            <AccordionDetails
+                sx={{
+                    width: { xs: '100%', md: '50vw' },
+                    backgroundColor: theme.palette.background.default,
+                }}
+            >
+                {/* <Collapse component={DarkPaper} in={isDetailsExpanded}> */}
                 <Carousel
-                    showControls={isDesktop}
+                    // showControls={isDesktop}
                     carouselOptions={{
                         slideChanged: (slider) => {
-                            // if (slider.track.details.rel === 5) {
-                            //     console.log('decrementing')
+                            if (slider.track.details.rel === 5) {
+                                // console.log('decrementing')
 
-                            //     setDateRange((p) => ({
-                            //         ...p,
-                            //         startDate: subDays(
-                            //             p.startDate,
-                            //             calenderFactor
-                            //         ),
-                            //     }))
-                            // }
+                                setDateRange((p) => ({
+                                    ...p,
+                                    startDate: subDays(
+                                        p.startDate,
+                                        calenderFactor
+                                    ),
+                                }))
+                            }
 
                             if (
                                 slider.track.details.rel + calenderFactor ===
                                 slider.track.details.slides.length
                             ) {
-                                console.log('incrementing')
+                                // console.log('incrementing')
 
                                 setDateRange((p) => ({
                                     ...p,
@@ -167,10 +150,10 @@ export const Calender = () => {
                             <Button
                                 className={props.className}
                                 sx={{
-                                    flexDirection: 'column',
+                                    // flexDirection: 'column   ',
                                     color: 'common.white',
-                                    origin: 'center',
                                     borderRadius: 2,
+                                    display: 'flex',
                                 }}
                                 variant={isSelected ? 'contained' : 'text'}
                                 color={isSelected ? 'success' : 'primary'}
@@ -180,21 +163,35 @@ export const Calender = () => {
                                 ref={isSelected ? selectedDateRef : null}
                                 key={String(date)}
                             >
-                                <Typography
-                                    textAlign="center"
-                                    variant="h6"
-                                    fontSize={11}
-                                >
-                                    {format(date, 'EEE').toUpperCase()}
-                                </Typography>
-                                <Typography textAlign="center" variant="h6">
-                                    {format(date, 'd')}
-                                </Typography>
+                                <Box>
+                                    {date === myCalender[0] && (
+                                        <CircularProgress color="error" />
+                                    )}
+                                </Box>
+                                <Stack direction="column">
+                                    <Typography
+                                        textAlign="center"
+                                        variant="h6"
+                                        fontSize={11}
+                                    >
+                                        {format(date, 'EEE').toUpperCase()}
+                                    </Typography>
+                                    <Typography textAlign="center" variant="h6">
+                                        {format(date, 'd')}
+                                    </Typography>
+                                </Stack>
+                                <Box>
+                                    {date ===
+                                        myCalender[myCalender.length - 1] && (
+                                        <CircularProgress color="error" />
+                                    )}
+                                </Box>
                             </Button>
                         )
                     }}
                 />
-            </Collapse>
+                {/* </Collapse> */}
+            </AccordionDetails>
         </Accordion>
     )
 }

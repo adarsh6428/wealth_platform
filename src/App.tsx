@@ -23,6 +23,7 @@ import {
     GlobalProvider,
     useAddClientContext,
 } from './providers'
+import { HomePage } from './modules/Home'
 
 const router = createBrowserRouter([
     {
@@ -65,8 +66,9 @@ function App() {
                                         <Route path="/" element={<AppLayout />}>
                                             <Route
                                                 path="/"
-                                                element={<Home />}
+                                                element={<HomePage />}
                                             />
+
                                             <Route
                                                 path="/login"
                                                 element={<Login />}

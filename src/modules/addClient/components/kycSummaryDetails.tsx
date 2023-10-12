@@ -278,6 +278,7 @@ export const KycSummaryDetails = () => {
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
                         <TextInput
+                            type="number"
                             fullWidth
                             name="addresses[0].pinCode"
                             label="Pin Code"
@@ -427,6 +428,7 @@ export const KycSummaryDetails = () => {
                                 />
                                 <TextInput
                                     fullWidth
+                                    type="number"
                                     // name="addresses[1].pinCode"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
@@ -440,7 +442,7 @@ export const KycSummaryDetails = () => {
                             </>
                         )}
                     </Card>
-                    {activeStep !== EAddClientSteps.addDetail && (
+                    {activeStep !== EAddClientSteps.addDetail && clientData && (
                         <Card sx={{ padding: 1 }}>
                             {clientData?.docs.map((card, cardIndex) => (
                                 <Card

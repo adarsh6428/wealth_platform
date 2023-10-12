@@ -256,6 +256,7 @@ const KYCForm = () => {
                                                 label="Aadhaar Number"
                                                 placeholder="8888 8888 XXXX"
                                                 fullWidth
+                                                type="number"
                                             />
 
                                             <Stack

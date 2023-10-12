@@ -8,8 +8,8 @@ import {
     FormControlLabel,
     IconButton,
     Stack,
-    styled,
     Typography,
+    styled,
 } from '@mui/material'
 import { FormProvider, useForm } from 'react-hook-form'
 import {
@@ -25,10 +25,11 @@ import {
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
-import { PersonalDetailFormSchema } from 'src/utilities'
+import { kycSummaryResolver } from 'src/utilities'
 
 export const KycSummaryDetails = () => {
-    const { clientData, activeStep } = useAddClientContext()
+    const { clientData, activeStep, isSkippingKyc } = useAddClientContext()
+    const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
 
     const form = useForm({
         resolver: yupResolver(PersonalDetailFormSchema),
@@ -73,6 +74,7 @@ export const KycSummaryDetails = () => {
 
     const { setActiveStep, setIsAddClientOpen, setClientData } =
         useAddClientContext()
+
     function handleSummarySubmit() {
         console.log(form.getValues())
         setActiveStep(EAddClientSteps.addDetail)
@@ -185,43 +187,39 @@ export const KycSummaryDetails = () => {
         console.log(form.getValues())
         setIsAddClientOpen(false)
     }
-    console.log('address boolean', form.getValues('PermanentCommAddressSame'))
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>
                 <FormProvider {...form}>
-                    {activeStep !== EAddClientSteps.addDetail && (
-                        <>
-                            <Stack className="success-header">
-                                <Box
-                                    component="img"
-                                    src="/assets/images/success.png"
-                                />
-                                <Typography variant="h4">
-                                    Data fetched successfully!
-                                </Typography>
-                            </Stack>
-                            <Card className="kyc-detail-card">
-                                <IconButton
-                                    href="/.."
-                                    className="edit-kyc-info"
-                                >
-                                    <BorderColorOutlined />
-                                </IconButton>
-                                <TextInput
-                                    name="aadhaarNo"
-                                    fullWidth
-                                    label="Client's Aadhaar"
-                                />
-                                <TextInput
-                                    name="panNo"
-                                    fullWidth
-                                    label="Client's pan"
-                                />
-                            </Card>
-                        </>
+                    {activeStep !== EAddClientSteps.addDetail && clientData && (
+                        <Stack className="success-header">
+                            <Box
+                                component="img"
+                                src="/assets/images/success.png"
+                            />
+                            <Typography variant="h4">
+                                Data fetched successfully!
+                            </Typography>
+                        </Stack>
                     )}
+                    {activeStep !== EAddClientSteps.addDetail && (
+                        <Card className="kyc-detail-card">
+                            <IconButton href="/.." className="edit-kyc-info">
+                                <BorderColorOutlined />
+                            </IconButton>
+                            <TextInput
+                                name="aadhaarNo"
+                                fullWidth
+                                label="Client's Aadhaar"
+                            />
+                            <TextInput
+                                name="panNo"
+                                fullWidth
+                                label="Client's pan"
+                            />
+                        </Card>
+                    )}
+
                     <Card className="personal-info-card">
                         <TextInput
                             name="fullName"
@@ -490,9 +488,9 @@ export const KycSummaryDetails = () => {
                     </Button>
                     <Button
                         onClick={form.handleSubmit(handleSummarySubmit)}
+                        // onClick={() => handleSummarySubmit()}
                         sx={{ flex: { xs: 1, md: 'none' } }}
                         variant="contained"
-                        color="info"
                     >
                         Next Step
                     </Button>

@@ -23,7 +23,7 @@ export const getTheme = () => {
         },
         palette: {
             primary: {
-                main: '#003A4A',
+                main: '#006681',
                 contrastText: config.primaryTxt,
             },
             secondary: {
@@ -124,6 +124,15 @@ export const getTheme = () => {
                 },
             },
             MuiButton: {
+                variants: [
+                    {
+                        props: { variant: 'darkOutlined' },
+                        style: {
+                            background: '#09161C',
+                            border: '1px solid white',
+                        },
+                    },
+                ],
                 defaultProps: {
                     disableElevation: true,
                 },
@@ -154,7 +163,11 @@ export const getTheme = () => {
         } as ThemeOptions['components'],
     })
 }
-
+declare module '@mui/material/Button' {
+    interface ButtonPropsVariantOverrides {
+        darkOutlined: true
+    }
+}
 const config = {
     bodyBackground: '#09161C',
     'primary-bg': '#09161C',

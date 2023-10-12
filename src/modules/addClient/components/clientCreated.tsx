@@ -7,6 +7,7 @@ import {
     Stack,
     styled,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer } from 'src/components'
@@ -28,12 +29,23 @@ export function UserCreated() {
     const [isSkippingFna, setIsSkippingFna] = useState(false)
     const { setIsAddClientOpen } = useAddClientContext()
     const { clientData } = useAddClientContext()
+    const theme = useTheme()
 
     const FnaRecommendedDialog = () => (
         <FnaRecommendedStyled>
             <Box display="flex" justifyContent="space-between">
                 <Typography variant="h6">Financial Need Analysis</Typography>
-                <Chip label="Recommended" color="success" />
+                <Chip
+                    label="Recommended"
+                    sx={{
+                        backgroundColor: '#00BF4D',
+                        textTransform: 'uppercase',
+                        color: 'common.black',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: 0,
+                    }}
+                />
             </Box>
             <Typography
                 textAlign="start"
@@ -50,7 +62,7 @@ export function UserCreated() {
                 href="/ch123UsEr1d/fna"
                 onClick={() => setIsAddClientOpen(false)}
                 variant="contained"
-                color="info"
+                sx={{ backgroundColor: '#006681' }}
             >
                 Start FNA
             </Button>
@@ -84,15 +96,17 @@ export function UserCreated() {
                     <Button
                         onClick={() => setIsAddClientOpen(false)}
                         variant="contained"
-                        color="info"
                     >
                         {' '}
                         SKIP FNA
                     </Button>
                     <Button
                         onClick={() => setIsSkippingFna(false)}
-                        variant="outlined"
-                        color="secondary"
+                        variant="darkOutlined"
+                        sx={{
+                            backgroundColor: theme.palette.common.black,
+                            color: theme.palette.common.white,
+                        }}
                     >
                         CANCEL
                     </Button>
@@ -102,27 +116,33 @@ export function UserCreated() {
     )
 
     return (
-        <Stack height="100%">
+        <Stack height="100%" bgcolor="#1A2A30">
             <UserCreatedStyled direction="column">
                 <Typography textAlign="center" variant="h4" fontWeight={800}>
                     Client ID Created!
                 </Typography>
-                <Box
-                    className="user-image"
-                    component="img"
-                    src={
-                        clientData?.docs.find(
-                            (item) => item.type === 'Client Profile Photo'
-                        )?.artifacts[0].path
-                    }
-                />
-                <Typography fontSize={18} fontWeight={800}>
-                    {clientData?.fullName ?? 'Kevin Peterson'}
-                </Typography>
-                <Typography variant="h6">userId</Typography>
+                <Stack gap={1}>
+                    <Box
+                        className="user-image"
+                        component="img"
+                        src={
+                            clientData?.docs.find(
+                                (item) => item.type === 'Client Profile Photo'
+                            )?.artifacts[0].path
+                        }
+                    />
+                    <Typography
+                        textTransform="uppercase"
+                        fontSize={18}
+                        fontWeight={800}
+                    >
+                        {clientData?.fullName ?? 'Kevin Peterson'}
+                    </Typography>
+                    <Typography variant="h6">#USER123</Typography>
+                </Stack>
                 {!isSkippingFna ? <FnaRecommendedDialog /> : <SkipFNA />}
             </UserCreatedStyled>
-            <ButtonContainer>
+            <ButtonContainer noBackground>
                 <Button
                     onClick={() => setIsSkippingFna(true)}
                     variant="text"
@@ -138,10 +158,10 @@ export function UserCreated() {
 }
 
 const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.primary.main,
+    backgroundColor: theme.palette.primary.dark,
     padding: theme.spacing(2),
     borderRadius: 18,
-    gap: theme.spacing(2),
+    gap: theme.spacing(1),
     [theme.breakpoints.up('md')]: {
         width: '60%',
         alignSelf: 'center',
@@ -152,7 +172,7 @@ const UserCreatedStyled = styled(Stack)(({ theme }) => ({
     justifyContent: 'center',
     display: 'flex',
     flexDirection: 'column',
-    gap: theme.spacing(2),
+    gap: theme.spacing(3),
     padding: theme.spacing(2),
     textAlign: 'center',
     position: 'relative',
@@ -163,16 +183,16 @@ const UserCreatedStyled = styled(Stack)(({ theme }) => ({
         width: 150,
         borderRadius: '100%',
         backgroundColor: theme.palette.common.black,
+        boxSizing: 'border-box',
     },
 }))
 
 const SkipFnaStyled = styled(Dialog)(({ theme }) => ({
-    borderRadius: 5,
     '.dialog-content': {
         padding: theme.spacing(2),
         gap: theme.spacing(2),
         '.benefits': {
-            gap: theme.spacing(2),
+            gap: theme.spacing(1),
         },
     },
 }))

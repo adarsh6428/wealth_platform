@@ -49,18 +49,36 @@ export const FormStepper = <T,>({
                     <ArrowCircleLeftOutlined />
                 </IconButton>
             )}
-            {filteredSteps.map(({ label, value, state }) => (
-                <Step active={value === activeStep} key={String(value)}>
-                    <Divider
-                        className={clsx('step-indicator', {
-                            active: value === activeStep,
-                        })}
-                    />
-                    <Typography paddingTop={2} fontSize={11} fontWeight={700}>
-                        {label}
-                    </Typography>
-                </Step>
-            ))}
+            {filteredSteps.map(({ label, value, state }) => {
+                if (
+                    filteredSteps.findIndex((entry) => entry.value === value) <
+                    filteredSteps.findIndex(
+                        (entry) => entry.value === activeStep
+                    )
+                ) {
+                    // eslint-disable-next-line no-param-reassign
+                    state = 'done'
+                }
+
+                return (
+                    <Step active={value === activeStep} key={String(value)}>
+                        <Divider
+                            className={clsx('step-indicator', {
+                                active: value === activeStep,
+                                done: state === 'done',
+                                inProgress: state === 'in-progress',
+                            })}
+                        />
+                        <Typography
+                            paddingTop={1.5}
+                            fontSize={11}
+                            fontWeight={value === activeStep ? 700 : 400}
+                        >
+                            {label}
+                        </Typography>
+                    </Step>
+                )
+            })}
             {showControls && (
                 <IconButton
                     disabled={activeStep === steps[steps.length - 1].value}
@@ -87,16 +105,16 @@ const StyledStepper = styled(Stepper)(({ theme }) => ({
     padding: theme.spacing(2, 1),
     alignItems: 'center',
     '.step-indicator': {
-        borderWidth: 4,
-        borderRadius: 4,
+        borderWidth: 3,
+        borderRadius: 3,
         '&.active': {
-            borderColor: theme.palette.success.main,
+            borderColor: '#FFF500',
         },
         '&.done': {
-            borderColor: theme.palette.success.main,
+            borderColor: '#00FF38',
         },
-        '&.in-progress': {
-            borderColor: theme.palette.warning.main,
+        '&.inProgress': {
+            borderColor: '#FFF500',
         },
     },
 }))

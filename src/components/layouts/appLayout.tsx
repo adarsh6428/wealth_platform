@@ -22,8 +22,8 @@ import {
     ListItemText,
     Paper,
     Stack,
-    styled,
     Typography,
+    styled,
 } from '@mui/material'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -56,22 +56,15 @@ const HomeHeader = () => {
                 </Typography>
             </Box>
             <Box className="icon-container">
-                <IconButton
-                    className="icon-button"
-                    sx={{
-                        backgroundColor: 'common.white',
-                        height: 25,
-                        width: 25,
-                    }}
-                >
-                    <CurrencyRupeeOutlined sx={{ color: 'common.black' }} />
+                <IconButton>
+                    <CurrencyRupeeOutlined />
                 </IconButton>
                 <Badge max={99} color="error">
-                    <IconButton className="icon-button">
+                    <IconButton>
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge>
-                <IconButton className="icon-button">
+                <IconButton>
                     <Person />
                 </IconButton>
             </Box>
@@ -290,9 +283,5 @@ const HomeHeaderStyle = styled(Stack)(({ theme }) => ({
     '.icon-container': {
         display: 'flex',
         gap: theme.spacing(1),
-        '.icon-button': {
-            height: 25,
-            width: 25,
-        },
     },
 }))

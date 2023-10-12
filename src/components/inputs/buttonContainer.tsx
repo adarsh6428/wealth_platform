@@ -1,13 +1,21 @@
 import { Box, styled } from '@mui/material'
 import { Children, FC, PropsWithChildren } from 'react'
 
-export const ButtonContainer: FC<PropsWithChildren> = ({ children }) => (
+interface IButtonContainerProps {
+    noBackground?: boolean
+}
+
+export const ButtonContainer: FC<PropsWithChildren<IButtonContainerProps>> = ({
+    children,
+    noBackground = false,
+}) => (
     <ButtonWrapperStyled
         style={{
             justifyContent:
                 Children.toArray(children).length > 1
                     ? 'space-between'
                     : 'flex-end',
+            backgroundColor: noBackground ? 'transparent' : 'common.black',
         }}
     >
         {children}

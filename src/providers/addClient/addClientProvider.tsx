@@ -7,6 +7,7 @@ import { AddClientContext, EAddClientSteps, IAddLeadContext } from './context'
 export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
+    const [isSkippingKyc, setIsSkippingKyc] = useState(false)
 
     const [searchParams, setSearchParams] = useSearchParams()
     const [formSteps, setFormSteps] = useState<
@@ -61,6 +62,8 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             setClientData,
             setUploadedDocuments,
             documentUrl,
+            isSkippingKyc,
+            setIsSkippingKyc,
         }),
         [
             isAddClientOpen,
@@ -71,6 +74,7 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             clientData,
             setUploadedDocuments,
             documentUrl,
+            isSkippingKyc,
         ]
     )
     return (

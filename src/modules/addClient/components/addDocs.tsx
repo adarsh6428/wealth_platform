@@ -207,7 +207,11 @@ export function AddDocuments({
                                                             chip.isSelected
                                                         }
                                                         clickable
-                                                        sx={{ marginTop: 1 }}
+                                                        sx={{
+                                                            marginTop: 1,
+                                                            backgroundColor:
+                                                                '#006681',
+                                                        }}
                                                         // variant={
                                                         //     chip.isSelected
                                                         //         ? 'filled'
@@ -215,7 +219,8 @@ export function AddDocuments({
                                                         // }
                                                         variant="filled"
                                                         label={chip.title}
-                                                        color="info"
+                                                        // color="info"
+
                                                         onClick={() => {
                                                             const updatedCardData =
                                                                 [
@@ -376,7 +381,7 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
             '.card': {
                 flex: 1,
                 display: 'flex',
-                padding: theme.spacing(2),
+                padding: theme.spacing(1),
                 justifyContent: 'space-between',
                 alignItems: 'center',
             },
@@ -392,7 +397,8 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
             gap: theme.spacing(2),
             '.card': {
                 display: 'flex',
-                padding: theme.spacing(2),
+                padding: theme.spacing(1),
+                paddingLeft: theme.spacing(2),
                 justifyContent: 'space-between',
                 alignItems: 'center',
             },

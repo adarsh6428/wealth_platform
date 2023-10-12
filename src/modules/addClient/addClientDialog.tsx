@@ -43,7 +43,17 @@ export function AddClientDialog() {
                 alignItems="center"
                 gap={2}
                 justifyContent="flex-end"
-                sx={{ p: 1 }}
+                position="sticky"
+                top={0}
+                zIndex={100}
+                sx={{
+                    p: 1,
+                    backgroundColor:
+                        activeStep === EAddClientSteps.userCreated
+                            ? '#1A2A30'
+                            : 'common.black',
+                }}
+                border={0}
             >
                 {activeStep !== EAddClientSteps.userCreated && (
                     <Box component="img" src="/assets/icons/addUserIcon.svg" />

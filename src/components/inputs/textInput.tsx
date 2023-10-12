@@ -1,4 +1,4 @@
-import { OutlinedInput, OutlinedInputProps } from '@mui/material'
+import { OutlinedInput, OutlinedInputProps, alpha } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { maskString } from 'src/utilities'
@@ -37,6 +37,9 @@ export const TextInput: FC<ITextInputProps> = ({
                         variant === 'dark'
                             ? 'background.default'
                             : 'background.paper',
+                    fontSize: 16,
+                    fontWeight: 400,
+                    height: 50,
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)

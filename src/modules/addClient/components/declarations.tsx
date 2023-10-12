@@ -107,7 +107,7 @@ const CustomButtonContainerStyled = styled(Box)(({ theme }) => ({
     padding: theme.spacing(2),
     bottom: 0,
     left: 0,
-    position: 'absolute',
+    position: 'sticky',
     backgroundColor: theme.palette.common.black,
     width: '100%',
     gap: theme.spacing(2),

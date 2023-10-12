@@ -31,8 +31,7 @@ export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
             <Typography variant="body2">{description}</Typography>
             <Stack gap={2}>
                 <Button
-                    variant="outlined"
-                    color="secondary"
+                    variant="darkOutlined"
                     onClick={() => {
                         onClose()
                         onConfirm()

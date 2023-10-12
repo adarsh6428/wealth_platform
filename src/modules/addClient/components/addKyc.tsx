@@ -9,9 +9,9 @@ import {
     FormHelperText,
     IconButton,
     Stack,
-    styled,
     Switch,
     Typography,
+    styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useCallback, useState } from 'react'
@@ -19,22 +19,19 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import {
-    EAddClientSteps,
-    useAddClientContext,
-    useGlobalContext,
-} from 'src/providers'
+import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { IKYCForm, maskString, regEx, yup } from 'src/utilities'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
 export function AddKyc() {
     const { clientData } = useAddClientContext()
+
     return (
         <StyledKYCFormStep>
             {!clientData ? (
                 <>
                     <Typography
-                        padding={2}
+                        padding="16px 0px 0px 16px"
                         className="dialog-label"
                         variant="h5"
                     >
@@ -64,19 +61,14 @@ const KYCForm = () => {
         aadhaarNumber: string
     }>()
     const isOtpSent = searchParam.get('otpSent') && sendOtpResponse?.phoneNumber
-
+    const { isSkippingKyc, setIsSkippingKyc } = useAddClientContext()
     const handleSkipKyc = useCallback(
         () =>
-            confirmBeforeAction(
-                () => {
-                    setActiveStep(EAddClientSteps.addDetail)
-                },
-                {
-                    title: 'Are you sure your client wants to skip KYC?',
-                    confirmText: 'Skip KYC',
-                }
-            ),
-        [confirmBeforeAction, setActiveStep]
+            confirmBeforeAction(() => setIsSkippingKyc(true), {
+                title: 'Are you sure your client wants to skip KYC?',
+                confirmText: 'Skip KYC',
+            }),
+        [confirmBeforeAction, setIsSkippingKyc]
     )
 
     const form = useForm<IKYCForm>({
@@ -225,156 +217,175 @@ const KYCForm = () => {
         })
     }, [otp, setClientData])
     return (
-        <FormProvider {...form}>
-            <Stack
-                className="form-container"
-                component="form"
-                onSubmit={requestOtpForKyc}
-            >
-                <Card className="kyc-form">
-                    {!isOtpSent || isDesktop ? (
-                        <>
-                            <Stack>
-                                <PasswordInput
-                                    name="panNumber"
-                                    label="PAN"
-                                    placeholder="DCFRXXXXXX"
-                                    fullWidth
-                                />
-                                <FormControlLabel
-                                    label="NOT AVAILABLE?"
-                                    control={<Switch />}
-                                    {...register('panNotAvailable')}
-                                />
-                            </Stack>
-                            <Stack gap={2}>
-                                <PasswordInput
-                                    name="aadhaarNumber"
-                                    label="Aadhaar Number"
-                                    placeholder="88888888XXXXXXXX"
-                                    fullWidth
-                                />
-
-                                <Stack
-                                    direction="row"
-                                    gap={2}
-                                    alignItems="center"
-                                >
-                                    <InfoOutlined fontSize="small" />
-                                    <Typography variant="caption">
-                                        Re-confirm if Aadhaar is linked with
-                                        phone / email.
-                                    </Typography>
-                                </Stack>
-                            </Stack>
-                            <FormControlLabel
-                                {...register('consentForKyc')}
-                                componentsProps={{
-                                    typography: {
-                                        variant: 'caption',
-                                    },
-                                }}
-                                control={<Checkbox />}
-                                label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
-                            />
-                        </>
-                    ) : null}
-                    {isOtpSent ? (
-                        <Stack className="otp-container">
-                            {isDesktop ? <Divider /> : null}
-                            <Stack direction="row">
-                                <Stack flex={1} gap={1}>
-                                    <Typography variant="h6">
-                                        {maskString(
-                                            sendOtpResponse.aadhaarNumber,
-                                            7
-                                        )}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        fontWeight={700}
-                                    >
-                                        <Typography
-                                            variant="body2"
-                                            component="span"
-                                        >
-                                            Otp Sent to{' '}
-                                        </Typography>
-                                        {maskString(
-                                            sendOtpResponse.phoneNumber,
-                                            6
-                                        )}
-                                    </Typography>
-                                </Stack>
-                                <IconButton href="/..">
-                                    <BorderColorOutlined
-                                        sx={{ color: 'white' }}
-                                    />
-                                </IconButton>
-                            </Stack>
-                            <InputWrapper error={Boolean(otpError)} label="OTP">
-                                <MuiOtpInput
-                                    TextFieldsProps={{
-                                        type: 'number',
-                                        error: !!otpError,
-                                    }}
-                                    length={6}
-                                    value={otp}
-                                    onChange={setOtp}
-                                    gap={1}
-                                />
-                                {otpError ? (
-                                    <FormHelperText error={Boolean(otpError)}>
-                                        {otpError}
-                                    </FormHelperText>
-                                ) : null}
-                            </InputWrapper>
-                            <Button
-                                onClick={handleOtpSubmit}
-                                color="info"
-                                className="button"
-                                variant="contained"
-                            >
-                                FETCH DATA
-                            </Button>
-                        </Stack>
-                    ) : null}
-                </Card>
-            </Stack>
-            {isOtpSent ? null : watch('consentForKyc') && isValid ? (
-                <ButtonContainer>
-                    <Button
-                        type="submit"
-                        className="button"
-                        variant="contained"
-                        onClick={requestOtpForKyc}
-                        sx={{ flex: { xs: 1, md: 'none' } }}
-                    >
-                        Send Otp
-                    </Button>
-                </ButtonContainer>
+        <Stack>
+            {isSkippingKyc ? (
+                <KycSummaryDetails />
             ) : (
-                <ButtonContainer>
-                    <Button
-                        className="button"
-                        variant="contained"
-                        onClick={handleSkipKyc}
-                        sx={{
-                            flex: { xs: 1, md: 'none' },
-                        }}
-                    >
-                        Skip Kyc
-                    </Button>
-                </ButtonContainer>
+                <FormProvider {...form}>
+                    <>
+                        <Stack
+                            className="form-container"
+                            component="form"
+                            onSubmit={requestOtpForKyc}
+                        >
+                            <Card className="kyc-form">
+                                {!isOtpSent || isDesktop ? (
+                                    <>
+                                        <Stack>
+                                            <PasswordInput
+                                                name="panNumber"
+                                                label="PAN"
+                                                placeholder="DCFRXXXXXX"
+                                                fullWidth
+                                            />
+                                            <FormControlLabel
+                                                label="NOT AVAILABLE?"
+                                                control={<Switch />}
+                                                componentsProps={{
+                                                    typography: {
+                                                        variant: 'body2',
+                                                        fontWeight: 700,
+                                                    },
+                                                }}
+                                                {...register('panNotAvailable')}
+                                            />
+                                        </Stack>
+                                        <Stack gap={2}>
+                                            <PasswordInput
+                                                name="aadhaarNumber"
+                                                label="Aadhaar Number"
+                                                placeholder="8888 8888 XXXX"
+                                                fullWidth
+                                            />
+
+                                            <Stack
+                                                direction="row"
+                                                gap={2}
+                                                alignItems="center"
+                                            >
+                                                <InfoOutlined fontSize="small" />
+                                                <Typography variant="caption">
+                                                    Re-confirm if Aadhaar is
+                                                    linked with phone / email.
+                                                </Typography>
+                                            </Stack>
+                                        </Stack>
+                                        <FormControlLabel
+                                            {...register('consentForKyc')}
+                                            componentsProps={{
+                                                typography: {
+                                                    variant: 'body2',
+                                                    fontWeight: 700,
+                                                },
+                                            }}
+                                            control={<Checkbox />}
+                                            label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
+                                        />
+                                    </>
+                                ) : null}
+                                {isOtpSent ? (
+                                    <Stack className="otp-container">
+                                        {isDesktop ? <Divider /> : null}
+                                        <Stack direction="row">
+                                            <Stack flex={1} gap={0.5}>
+                                                <Typography variant="h6">
+                                                    {maskString(
+                                                        sendOtpResponse.aadhaarNumber,
+                                                        7
+                                                    )}
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    fontWeight={700}
+                                                >
+                                                    <Typography
+                                                        variant="body2"
+                                                        component="span"
+                                                    >
+                                                        OTP Sent to{' '}
+                                                    </Typography>
+                                                    {maskString(
+                                                        sendOtpResponse.phoneNumber,
+                                                        6
+                                                    )}
+                                                </Typography>
+                                            </Stack>
+                                            <IconButton href="/..">
+                                                <BorderColorOutlined
+                                                    sx={{ color: 'white' }}
+                                                />
+                                            </IconButton>
+                                        </Stack>
+                                        <InputWrapper
+                                            error={Boolean(otpError)}
+                                            label="OTP"
+                                        >
+                                            <MuiOtpInput
+                                                TextFieldsProps={{
+                                                    type: 'number',
+                                                    error: !!otpError,
+                                                }}
+                                                length={6}
+                                                value={otp}
+                                                onChange={setOtp}
+                                                gap={1}
+                                            />
+                                            {otpError ? (
+                                                <FormHelperText
+                                                    error={Boolean(otpError)}
+                                                >
+                                                    {otpError}
+                                                </FormHelperText>
+                                            ) : null}
+                                        </InputWrapper>
+                                        <Button
+                                            onClick={handleOtpSubmit}
+                                            className="button"
+                                            variant="contained"
+                                            color="info"
+                                        >
+                                            FETCH DATA
+                                        </Button>
+                                    </Stack>
+                                ) : null}
+                            </Card>
+                        </Stack>
+                        {isOtpSent ? null : watch('consentForKyc') &&
+                          isValid ? (
+                            <ButtonContainer>
+                                <Button
+                                    type="submit"
+                                    className="button"
+                                    variant="contained"
+                                    onClick={requestOtpForKyc}
+                                    sx={{ flex: { xs: 1, md: 'none' } }}
+                                >
+                                    Send Otp
+                                </Button>
+                            </ButtonContainer>
+                        ) : (
+                            <ButtonContainer>
+                                <Button
+                                    className="button"
+                                    variant="contained"
+                                    onClick={handleSkipKyc}
+                                    sx={{
+                                        flex: { xs: 1, md: 'none' },
+                                    }}
+                                >
+                                    Skip Kyc
+                                </Button>
+                            </ButtonContainer>
+                        )}
+                    </>
+                </FormProvider>
             )}
-        </FormProvider>
+        </Stack>
     )
 }
 
 const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
     flex: 1,
-    gap: theme.spacing(2),
-    // padding: theme.spacing(2),
     '.form-container': {
         flex: 1,
         justifyContent: 'space-between',
@@ -383,7 +394,7 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
         '.kyc-form': {
             display: 'flex',
             flexDirection: 'column',
-            gap: theme.spacing(2),
+            gap: theme.spacing(3),
             borderRadius: theme.spacing(2.5),
             padding: theme.spacing(2),
             [theme.breakpoints.up('md')]: {

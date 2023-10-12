@@ -1,13 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { ExpandMore } from '@mui/icons-material'
+import { CheckBox, Delete, ExpandMore } from '@mui/icons-material'
 import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
     Box,
     Button,
+    Checkbox,
     Divider,
+    FormControlLabel,
+    IconButton,
     Paper,
+    Radio,
+    RadioGroup,
     Stack,
     Theme,
     Typography,
@@ -17,7 +22,11 @@ import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { ButtonContainer, RadioButtons, TextInput } from 'src/components'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { addDetailSchema } from 'src/utilities'
+import {
+    TAddDetailFormSchema,
+    TBankAccountSchema,
+    addDetailSchema,
+} from 'src/utilities'
 import { SmokingStatusOption } from '../hooks'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
@@ -28,15 +37,15 @@ export function AddDetail() {
     )
     const { setActiveStep, setIsAddClientOpen } = useAddClientContext()
 
-    const form = useForm({
+    const form = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
             phone: '',
             email: '',
-            bankAccountHolder: '',
-            bankAccountNumber: '',
-            bankIfscCode: '',
-            smokingStatus: '',
+            bankAccounts: [
+                { bankAccountHolder: '', bankAccountNumber: '', ifscCode: '' },
+            ] as TBankAccountSchema[],
+            primaryBankAccount: '',
         },
     })
 
@@ -48,6 +57,21 @@ export function AddDetail() {
     const onSaveAndExit = () => {
         console.log(form.getValues())
         setIsAddClientOpen(false)
+    }
+
+    const onAddBankAccount = () => {
+        const currentValues = form.getValues()
+        const newBankAccount = {
+            bankAccountHolder: '',
+            bankAccountNumber: '',
+            ifscCode: '',
+            isPrimary: false,
+        }
+        const updatedBankAccounts = [
+            ...(currentValues.bankAccounts || []),
+            newBankAccount,
+        ]
+        form.setValue('bankAccounts', updatedBankAccounts)
     }
     return (
         <Stack>
@@ -128,25 +152,115 @@ export function AddDetail() {
                                 <Typography variant="h5">
                                     Bank Details
                                 </Typography>
-                                <TextInput
-                                    label="Account Holder Name"
-                                    fullWidth
-                                    name="bankAccountHolder"
-                                    placeholder="Enter Account Holder Name"
-                                />
-                                <TextInput
-                                    label="Bank Account Number"
-                                    fullWidth
-                                    name="bankAccountNumber"
-                                    placeholder="Enter Bank Account Number"
-                                />
-                                <TextInput
-                                    uppercaseOnly
-                                    label="IFSC Code"
-                                    fullWidth
-                                    name="bankIfscCode"
-                                    placeholder="Enter IFSC Code"
-                                />
+                                <RadioGroup
+                                    value={form
+                                        .watch('bankAccounts')
+                                        ?.findIndex(
+                                            (account) => account.isPrimary
+                                        )
+                                        .toString()}
+                                    {...form.register('primaryBankAccount')}
+                                >
+                                    {form
+                                        .watch('bankAccounts')
+                                        ?.map((bank, index) => (
+                                            <Stack
+                                                key={
+                                                    bank.ifscCode +
+                                                    bank.bankAccountNumber
+                                                }
+                                                paddingTop={1.5}
+                                            >
+                                                <Box
+                                                    display="flex"
+                                                    justifyContent="space-between"
+                                                >
+                                                    <FormControlLabel
+                                                        label="Is this your primary account"
+                                                        control={
+                                                            <Checkbox
+                                                                name={`bankAccounts[${index}].isPrimary`}
+                                                                checked={
+                                                                    bank.isPrimary
+                                                                }
+                                                                onChange={(
+                                                                    event
+                                                                ) => {
+                                                                    const updatedBankAccounts =
+                                                                        form
+                                                                            .watch(
+                                                                                'bankAccounts'
+                                                                            )
+                                                                            ?.map(
+                                                                                (
+                                                                                    account,
+                                                                                    i
+                                                                                ) => ({
+                                                                                    ...account,
+                                                                                    isPrimary:
+                                                                                        i ===
+                                                                                        index,
+                                                                                })
+                                                                            )
+                                                                    form.setValue(
+                                                                        'bankAccounts',
+                                                                        updatedBankAccounts
+                                                                    )
+                                                                }}
+                                                            />
+                                                        }
+                                                    />
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            const updatedBankAccounts =
+                                                                form
+                                                                    .getValues()
+                                                                    .bankAccounts?.filter(
+                                                                        (
+                                                                            account,
+                                                                            i
+                                                                        ) =>
+                                                                            i !==
+                                                                            index
+                                                                    )
+                                                            form.setValue(
+                                                                'bankAccounts',
+                                                                updatedBankAccounts
+                                                            )
+                                                        }}
+                                                    >
+                                                        <Delete />
+                                                    </IconButton>
+                                                </Box>
+                                                <TextInput
+                                                    label="Account Holder Name"
+                                                    fullWidth
+                                                    name={`bankAccounts[${index}].bankAccountHolder`}
+                                                    placeholder="Enter Account Holder Name"
+                                                />
+                                                <TextInput
+                                                    label="Bank Account Number"
+                                                    fullWidth
+                                                    name={`bankAccounts[${index}].bankAccountNumber`}
+                                                    placeholder="Enter Bank Account Number"
+                                                />
+                                                <TextInput
+                                                    uppercaseOnly
+                                                    label="IFSC Code"
+                                                    fullWidth
+                                                    name={`bankAccounts[${index}].ifscCode`}
+                                                    placeholder="Enter IFSC Code"
+                                                />
+                                            </Stack>
+                                        ))}
+                                </RadioGroup>
+                                <Button
+                                    onClick={() => onAddBankAccount()}
+                                    variant="text"
+                                    color="info"
+                                >
+                                    Add Account
+                                </Button>
                             </Stack>
                         </Box>
                     </Box>

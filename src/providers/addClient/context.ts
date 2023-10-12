@@ -78,6 +78,8 @@ export interface IAddLeadContext {
     setUploadedDocuments: (label: string, doc: string) => void
     formSteps: IFormStepperProps<EAddClientSteps>['steps']
     documentUrl: object[]
+    isSkippingKyc: boolean
+    setIsSkippingKyc: React.Dispatch<React.SetStateAction<boolean>>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     activeStep: EAddClientSteps.kyc,
@@ -90,5 +92,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     setClientData: () => {},
     setUploadedDocuments: () => {},
     documentUrl: [{}],
+    isSkippingKyc: false,
+    setIsSkippingKyc: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

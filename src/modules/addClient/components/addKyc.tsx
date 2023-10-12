@@ -217,7 +217,7 @@ const KYCForm = () => {
         })
     }, [otp, setClientData])
     return (
-        <Stack>
+        <Stack height="100%">
             {isSkippingKyc ? (
                 <KycSummaryDetails />
             ) : (

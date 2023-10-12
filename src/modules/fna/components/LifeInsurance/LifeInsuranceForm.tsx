@@ -20,7 +20,7 @@ const annualIncome = [
     { label: '₹5L to ₹10L', value: 750000 },
     { label: '₹10L to ₹15L', value: 1250000 },
     { label: '₹15L to ₹20L', value: 1750000 },
-    { label: 'Above ₹20L', value: 2000000 },
+    { label: 'Above ₹20L', value: 2650000 },
 ]
 
 const bankBalance = [
@@ -196,7 +196,11 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
                             name="accidentalCover"
                         />
                         <Stack className="button-container">
-                            <Button type="submit" variant="contained">
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                className="submit-btn"
+                            >
                                 CALCULATE RIGHT COVER AMOUNT
                             </Button>
                         </Stack>
@@ -216,5 +220,12 @@ const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
+    // paddingBottom: theme.spacing(10),
+    '.button-container': {
+        marginTop: theme.spacing(4),
+        '.submit-btn': {
+            backgroundColor: theme.palette.common.primaryThemeLight,
+            padding: '6px 16px',
+        },
+    },
 }))

@@ -165,7 +165,11 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
                             options={totalSavings}
                         />
                         <Stack className="button-container">
-                            <Button type="submit" variant="contained">
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                className="submit-btn"
+                            >
                                 DIAGNOSE DEBT SCORE
                             </Button>
                         </Stack>
@@ -185,5 +189,12 @@ const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
+    // paddingBottom: theme.spacing(10),
+    '.button-container': {
+        marginTop: theme.spacing(4),
+        '.submit-btn': {
+            backgroundColor: theme.palette.common.primaryThemeLight,
+            padding: '6px 16px',
+        },
+    },
 }))

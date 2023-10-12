@@ -12,21 +12,21 @@ import { FnaFormContainer } from '..'
 
 interface Props {}
 const monthlyIncome = [
-    { label: '₹Up to ₹25K', value: 12500 },
+    { label: 'Up to ₹25K', value: 12500 },
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
     { label: 'Above ₹1L', value: 300000 },
 ]
 const monthlySpend = [
-    { label: '₹Up to ₹25K', value: 12500 },
+    { label: 'Up to ₹25K', value: 12500 },
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
     { label: 'Above ₹1L', value: 300000 },
 ]
 const bankBalance = [
-    { label: '₹Up to ₹1L', value: 50000 },
+    { label: 'Up to ₹1L', value: 50000 },
     { label: '₹1L to ₹5L', value: 300000 },
     { label: '₹5L to ₹10L', value: 750000 },
     { label: '₹10L to ₹20L', value: 1500000 },
@@ -101,12 +101,16 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
                 break
         }
         const ideal = multiplier * monthlySpend
-        const gap = ideal - bankBalance
+        const gap = ideal - bankBalance < 0 ? 0 : ideal - bankBalance
         const netEmergencyFundScore =
             20 - Math.abs(Math.round((gap / ideal / 5) * 100)) < 0
                 ? 0
                 : 20 - Math.abs(Math.round((gap / ideal / 5) * 100))
         const current = bankBalance
+        const total = monthlyIncome + monthlySpend + bankBalance
+        const income = (monthlyIncome * 100) / total
+        const spend = (monthlySpend * 100) / total
+        const savings = (bankBalance * 100) / total
         setSearchParams(
             {
                 EmergencyFundStep: 'result',
@@ -119,6 +123,9 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             gap,
             netEmergencyFundScore,
             current,
+            income,
+            spend,
+            savings,
         })
     })
     const { isDesktop } = useViewPort()
@@ -177,7 +184,11 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
                         />
 
                         <Stack className="button-container">
-                            <Button type="submit" variant="contained">
+                            <Button
+                                type="submit"
+                                variant="contained"
+                                className="submit-btn"
+                            >
                                 CHECK NEED FOR EMERGENCY FUND
                             </Button>
                         </Stack>
@@ -197,5 +208,12 @@ const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
+    // paddingBottom: theme.spacing(10),
+    '.button-container': {
+        marginTop: theme.spacing(4),
+        '.submit-btn': {
+            backgroundColor: theme.palette.common.primaryThemeLight,
+            padding: '6px 16px',
+        },
+    },
 }))

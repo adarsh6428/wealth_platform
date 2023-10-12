@@ -17,8 +17,7 @@ export function FnaIntro({ setShowFnaIntro }: IProps) {
             <FnaIntroStyled>
                 <Box
                     alignSelf="center"
-                    height={65}
-                    width={87}
+                    height={71}
                     component="img"
                     border={0}
                     src={`/assets/images/${matchingStep?.key}.svg`}
@@ -27,7 +26,7 @@ export function FnaIntro({ setShowFnaIntro }: IProps) {
                     {matchingStep?.heading}
                     {matchingStep?.description}
                 </Card>
-                <Stack gap={2}>
+                <Stack className="analysis-btn" gap={2}>
                     <Typography variant="h5" fontWeight={800}>
                         Let&apos;s check your readiness in few easy steps!
                     </Typography>
@@ -51,11 +50,10 @@ const FnaIntroStyled = styled(FnaFormContainer)(({ theme }) => ({
     flexDirection: 'column',
     flex: 1,
     padding: theme.spacing(2),
-    paddingTop: theme.spacing(10),
+    paddingTop: theme.spacing(5),
     gap: theme.spacing(6),
     height: '100%',
     justifyContent: 'space-between',
-    textAlign: 'center',
     overflowY: 'scroll',
     [theme.breakpoints.up('md')]: {
         justifyContent: 'flex-start',
@@ -65,10 +63,15 @@ const FnaIntroStyled = styled(FnaFormContainer)(({ theme }) => ({
         display: 'flex',
         flexDirection: 'column',
         padding: theme.spacing(2),
-        paddingBottom: theme.spacing(10),
+        paddingBottom: theme.spacing(2),
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: theme.spacing(3),
         gap: theme.spacing(2),
+    },
+    '.analysis-btn': {
+        position: 'fixed',
+        bottom: '3%',
+        paddingRight: 'inherit',
     },
 }))

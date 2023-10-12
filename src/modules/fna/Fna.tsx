@@ -1,3 +1,4 @@
+import MoreVertIcon from '@mui/icons-material/MoreVert'
 import {
     Box,
     Card,
@@ -105,9 +106,15 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                                                 : 'pending'
                                                         }
                                                     />
-                                                    <Typography variant="h4">
+                                                    <Typography
+                                                        variant="h4"
+                                                        className="card-heading"
+                                                    >
                                                         {step.title}
                                                     </Typography>
+                                                </Box>
+                                                <Box className="threeDot">
+                                                    <MoreVertIcon />
                                                 </Box>
                                             </CardContent>
                                         </CardActionArea>
@@ -163,9 +170,9 @@ const StyledFnaContainer = styled(Box)(({ theme }) => ({
                 display: 'flex',
                 flexDirection: 'row',
                 gap: theme.spacing(2),
-
+                justifyContent: 'space-around',
                 img: {
-                    width: theme.spacing(6),
+                    height: theme.spacing(6),
                     objectFit: 'contain',
                 },
 
@@ -175,8 +182,10 @@ const StyledFnaContainer = styled(Box)(({ theme }) => ({
                     gap: theme.spacing(1),
                     '.score-chip': {
                         textTransform: 'uppercase',
-                        borderRadius: theme.spacing(1),
-                        minWidth: theme.spacing(15),
+                        borderRadius: '0.38rem',
+                        fontSize: '0.70rem',
+                        fontWeight: '600',
+                        letterSpacing: '0.02rem !important',
                         width: 'max-content',
                         backgroundColor: theme.palette.grey['700'],
                         color: theme.palette.grey['100'],
@@ -184,6 +193,17 @@ const StyledFnaContainer = styled(Box)(({ theme }) => ({
                             backgroundColor: theme.palette.primary.light,
                         },
                     },
+                    '.MuiChip-label': {
+                        paddingLeft: '0.8rem',
+                        paddingRight: '0.8rem',
+                    },
+                },
+                '.card-heading': {
+                    fontSize: '1rem',
+                },
+                '.threeDot': {
+                    height: '1rem',
+                    color: theme.palette.common.lightgrey,
                 },
             },
         },

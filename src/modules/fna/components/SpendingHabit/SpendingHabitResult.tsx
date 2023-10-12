@@ -9,8 +9,8 @@ import {
     Card,
     Divider,
     Stack,
-    styled,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { Chart as ChartJS, registerables } from 'chart.js'
@@ -59,11 +59,15 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
     const scoreChart = useMemo(
         () => [
             { label: 'Need', color: theme.palette.common.white, value: need },
-            { label: 'Wants', color: theme.palette.warning.main, value: want },
-            { label: 'Others', color: theme.palette.error.main, value: other },
+            { label: 'Wants', color: theme.palette.common.wants, value: want },
+            {
+                label: 'Others',
+                color: theme.palette.common.others,
+                value: other,
+            },
             {
                 label: 'Income Left',
-                color: theme.palette.success.light,
+                color: theme.palette.common.incomeLeft,
                 value: income - (need + want + other),
             },
         ],
@@ -72,9 +76,9 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
             need,
             other,
             theme.palette.common.white,
-            theme.palette.error.main,
-            theme.palette.success.light,
-            theme.palette.warning.main,
+            theme.palette.common.wants,
+            theme.palette.common.others,
+            theme.palette.common.incomeLeft,
             want,
         ]
     )
@@ -96,7 +100,7 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
         )
 
     return (
-        <Stack height="85vh" flex={1}>
+        <Stack height="92vh" flex={1}>
             <StyledResult>
                 <Card className="score-card">
                     <Stack
@@ -123,9 +127,10 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                 </Card>
                 <Card className="chart-card">
                     <Box className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -163,7 +168,7 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
-                                            fontSize="small"
+                                            className="fiberManualRecord"
                                             sx={{
                                                 color: item.color,
                                             }}
@@ -172,6 +177,9 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                                             variant="body2"
                                             fontSize={11}
                                             alignItems="center"
+                                            sx={{
+                                                pl: 0.625,
+                                            }}
                                         >
                                             {item.label}
                                         </Typography>
@@ -185,14 +193,16 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                     </Box>
                     <Divider />
                     <Stack direction="row" alignItems="center" gap={2}>
-                        <TryOutlined fontSize="large" />
+                        <TryOutlined fontSize="medium" />
                         <Typography>
                             Your spending habits are high, you can look into
                             reducing your spending to around ₹65,000
                         </Typography>
                     </Stack>
                 </Card>
-                {!isDesktop && (
+            </StyledResult>
+            {!isDesktop && (
+                <CustomButtonContainer>
                     <Button
                         href={`/${customerId}/fna`}
                         variant="text"
@@ -200,11 +210,17 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                     >
                         BACK HOME
                     </Button>
-                )}
-            </StyledResult>
+                </CustomButtonContainer>
+            )}
         </Stack>
     )
 }
+
+const CustomButtonContainer = styled(Stack)(({ theme }) => ({
+    position: 'relative',
+    bottom: '-286px', // will change this later - utkarsh
+    textDecoration: 'underline',
+}))
 
 const StyledResult = styled(FnaFormContainer)(({ theme }) => ({
     flex: 1,
@@ -234,10 +250,10 @@ const StyledResult = styled(FnaFormContainer)(({ theme }) => ({
             alignItems: 'center',
         },
     },
-    '.button-container': {
-        position: 'sticky',
-        bottom: 0,
-        width: '100%',
-        justifyContent: 'center',
+    '.fiberManualRecord': {
+        fontSize: '17px',
+    },
+    '.MuiContainer-root': {
+        height: '92vh !important',
     },
 }))

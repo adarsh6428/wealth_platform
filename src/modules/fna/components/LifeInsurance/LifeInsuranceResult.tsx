@@ -9,15 +9,15 @@ import {
     Card,
     Divider,
     Stack,
-    styled,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { Chart as ChartJS, registerables } from 'chart.js'
 import { FC, useId, useMemo } from 'react'
-import { useViewPort } from 'src/hooks'
 import { Doughnut } from 'react-chartjs-2'
 import { useParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { FnaFormContainer } from '..'
 
@@ -133,7 +133,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
             </FnaFormContainer>
         )
     return (
-        <Stack height="85vh">
+        <Stack height="92vh">
             <StyledResult>
                 <Card className="score-card">
                     <Stack
@@ -162,9 +162,10 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                 <Card className="chart-card">
                     <Typography variant="body1">Life Cover</Typography>
                     <Stack direction="row" className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -192,7 +193,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 }}
                             />
                         </Box>
-                        <Stack flex={1}>
+                        <Stack flex={1} sx={{ px: 1.88 }}>
                             <Stack
                                 key="LCIdeal"
                                 flex={1}
@@ -209,7 +210,10 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                         Ideal
                                     </Typography>
                                 </Stack>
-                                <Typography className="fund-val">
+                                <Typography
+                                    className="fund-val"
+                                    paddingLeft="5px"
+                                >
                                     {formatCurrency(LCIdeal)}
                                 </Typography>
                             </Stack>
@@ -222,6 +226,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
+                                            className="fiberManualRecord"
                                             fontSize="small"
                                             sx={{
                                                 color: item.color,
@@ -232,6 +237,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                             fontSize={11}
                                             alignItems="center"
                                             className="fund-type"
+                                            paddingLeft="5px"
                                         >
                                             {item.label}
                                         </Typography>
@@ -245,11 +251,15 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                     </Stack>
                     <Divider />
                     <Stack direction="row" alignItems="center" gap={2}>
-                        <TryOutlined fontSize="large" />
+                        <TryOutlined fontSize="medium" />
                         <Typography>
                             You need to increase your life cover by{' '}
                             <strong>
-                                {formatCurrency(LCIdeal - LCCurrent)}
+                                {formatCurrency(
+                                    LCIdeal - LCCurrent < 0
+                                        ? 0
+                                        : LCIdeal - LCCurrent
+                                )}
                             </strong>
                         </Typography>
                     </Stack>
@@ -257,9 +267,10 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                 <Card className="chart-card">
                     <Typography variant="body1">Health Cover</Typography>
                     <Stack direction="row" className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -288,7 +299,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 }}
                             />
                         </Box>
-                        <Stack flex={1}>
+                        <Stack flex={1} sx={{ px: 1.88 }}>
                             <Stack
                                 key="healthIdeal"
                                 flex={1}
@@ -318,7 +329,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
-                                            fontSize="small"
+                                            className="fiberManualRecord"
                                             sx={{
                                                 color: item.color,
                                             }}
@@ -344,9 +355,10 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                         Critical Illness Cover
                     </Typography>
                     <Stack direction="row" className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -374,7 +386,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 }}
                             />
                         </Box>
-                        <Stack flex={1}>
+                        <Stack flex={1} sx={{ px: 1.88 }}>
                             <Stack
                                 key="CIideal"
                                 flex={1}
@@ -404,7 +416,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
-                                            fontSize="small"
+                                            className="fiberManualRecord"
                                             sx={{
                                                 color: item.color,
                                             }}
@@ -430,9 +442,10 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                         Accidental Health Cover
                     </Typography>
                     <Stack direction="row" className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -461,7 +474,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 }}
                             />
                         </Box>
-                        <Stack flex={1}>
+                        <Stack flex={1} sx={{ px: 1.88 }}>
                             <Stack
                                 key="tik"
                                 flex={1}
@@ -491,7 +504,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
-                                            fontSize="small"
+                                            className="fiberManualRecord"
                                             sx={{
                                                 color: item.color,
                                             }}
@@ -514,7 +527,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                     </Stack>
                     <Divider />
                     <Stack direction="row" alignItems="center" gap={2}>
-                        <TryOutlined fontSize="large" />
+                        <TryOutlined fontSize="medium" />
                         <Typography>
                             You need to increase your life cover by{' '}
                             <strong>
@@ -524,7 +537,15 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                                         AccidentalCoverIdeal -
                                         healthCurrent -
                                         CICurrent -
-                                        AccidentalCoverCurrent
+                                        AccidentalCoverCurrent <
+                                        0
+                                        ? 0
+                                        : healthIdeal +
+                                              CIIdeal +
+                                              AccidentalCoverIdeal -
+                                              healthCurrent -
+                                              CICurrent -
+                                              AccidentalCoverCurrent
                                 )}{' '}
                                 /-
                             </strong>
@@ -548,19 +569,21 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
 }
 
 const CustomButtonContainer = styled(Stack)(({ theme }) => ({
-    position: 'sticky',
-    bottom: '-100%',
-    width: '100%',
+    // position: 'relative',
+    // bottom: '-8%',
+    textDecoration: 'underline',
+    // borderBottom: '1px solid',
     justifyContent: 'center',
     margin: 'auto',
 }))
+
 const StyledResult = styled(Box)(({ theme }) => ({
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
+    // paddingBottom: theme.spacing(10),
     '.score-card': {
         display: 'flex',
         flexDirection: 'column',
@@ -610,13 +633,7 @@ const StyledResult = styled(Box)(({ theme }) => ({
         height: '100%',
         transition: 'width 0.3s ease-in-out',
     },
-}))
-
-const FnaStyled = styled(Box)(({ theme }) => ({
-    '.fixBtn': {
-        backgroundColor: '#ED4D46',
-        color: '#FFFFFF',
-        padding: '6px 6px',
-        width: '100%',
+    '.fiberManualRecord': {
+        fontSize: '17px',
     },
 }))

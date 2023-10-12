@@ -46,87 +46,121 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
         )
 
     return (
-        <StyledResult className="hide-scrollbar">
-            <Card className="score-card">
-                <Box display="flex" justifyContent="space-between">
-                    <Stack direction="column">
-                        <Typography variant="body2">
-                            Financial Appetite
-                        </Typography>
-                        <Typography fontSize={18} fontWeight={800}>
-                            Score
-                        </Typography>
-                    </Stack>
-                    <Box display="flex" alignItems="center">
-                        <Typography variant="h4" fontWeight={800}>
-                            {finalScore}
-                        </Typography>
-                        <Typography variant="body2"> / 20</Typography>
-                    </Box>
-                </Box>
-                <Divider />
-                <Stack
-                    direction="column"
-                    justifyContent="center"
-                    alignItems="center"
-                >
-                    <Stack position="relative">
-                        <Box
-                            width="100%"
-                            component="img"
-                            src="/assets/images/scoreMeterDial.svg"
-                        />
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                left: '50%',
-                                bottom: 0,
-                                transformOrigin: '0% 100%',
-
-                                transform: `rotate(${
-                                    mapScoreAngle - 90
-                                }deg) translate(-50%, 0%)`,
-                                transition: 'transform 0.5s ease-in-out',
-                            }}
-                            zIndex={10}
-                            height={92}
-                            component="img"
-                            src="/assets/images/scoreNeedle.svg"
-                        />
-                    </Stack>
-                    <Typography textAlign="center" variant="body1">
-                        Your risk profile is moderately aggressive.
-                    </Typography>
-                </Stack>
-            </Card>
-            <Card className="score-card">
-                <Stack direction="column">
-                    <Typography fontSize={18} fontWeight={800}>
-                        Strategic Allocation
-                    </Typography>
+        <Stack height="92vh">
+            <StyledResult className="hide-scrollbar">
+                <Card className="score-card">
                     <Box display="flex" justifyContent="space-between">
-                        <Typography variant="body2">Equity</Typography>
-                        <Typography variant="overline">60%</Typography>
+                        <Stack direction="column">
+                            <Typography variant="body2">
+                                Financial Appetite
+                            </Typography>
+                            <Typography fontSize={18} fontWeight={800}>
+                                Score
+                            </Typography>
+                        </Stack>
+                        <Box display="flex" alignItems="center">
+                            <Typography variant="h4" fontWeight={800}>
+                                {finalScore}
+                            </Typography>
+                            <Typography variant="body2"> / 20</Typography>
+                        </Box>
                     </Box>
                     <Divider />
-                    <Box display="flex" justifyContent="space-between">
-                        <Typography variant="body2">Fixed Income</Typography>
-                        <Typography variant="overline">40%</Typography>
-                    </Box>
-                </Stack>
-            </Card>
+                    <Stack
+                        direction="column"
+                        justifyContent="center"
+                        alignItems="center"
+                    >
+                        <Stack position="relative">
+                            <Box
+                                width="100%"
+                                height="92px"
+                                component="img"
+                                src="/assets/images/scoreMeterDial.svg"
+                            />
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    left: '50%',
+                                    bottom: 0,
+                                    transformOrigin: '0% 100%',
+
+                                    transform: `rotate(${
+                                        mapScoreAngle - 90
+                                    }deg) translate(-50%, 0%)`,
+                                    transition: 'transform 0.5s ease-in-out',
+                                }}
+                                zIndex={10}
+                                height={92}
+                                component="img"
+                                src="/assets/images/scoreNeedle.svg"
+                            />
+                        </Stack>
+                        <Typography
+                            textAlign="center"
+                            variant="body1"
+                            paddingTop={2}
+                        >
+                            Your risk profile is moderately aggressive.
+                        </Typography>
+                    </Stack>
+                </Card>
+                <Card className="score-card">
+                    <Stack direction="column">
+                        <Typography
+                            fontSize={18}
+                            fontWeight={800}
+                            paddingBottom={2}
+                        >
+                            Strategic Allocation
+                        </Typography>
+                        <Box
+                            display="flex"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            paddingBottom={1}
+                        >
+                            <Typography variant="body2">Equity</Typography>
+                            <Typography variant="overline">60%</Typography>
+                        </Box>
+                        <Divider />
+                        <Box
+                            display="flex"
+                            justifyContent="space-between"
+                            paddingTop={1}
+                            alignItems="center"
+                        >
+                            <Typography variant="body2">
+                                Fixed Income
+                            </Typography>
+                            <Typography variant="overline">40%</Typography>
+                        </Box>
+                    </Stack>
+                </Card>
+            </StyledResult>
             {!isDesktop && (
-                <Button
-                    href={`/${customerId}/fna`}
-                    variant="text"
-                    color="secondary"
-                >
-                    Back to Home
-                </Button>
+                <CustomButtonContainer>
+                    <Button
+                        href={`/${customerId}/fna`}
+                        variant="text"
+                        color="secondary"
+                    >
+                        BACK HOME
+                    </Button>
+                </CustomButtonContainer>
             )}
-        </StyledResult>
+        </Stack>
     )
 }
+
+const CustomButtonContainer = styled(Stack)(({ theme }) => ({
+    // position: 'relative',
+    // bottom: '-8%',
+    textDecoration: 'underline',
+    // borderBottom: '1px solid',
+    justifyContent: 'center',
+    margin: 'auto',
+}))
 
 const StyledResult = styled(Box)(({ theme }) => ({
     height: 'calc(100vh - 50px)',

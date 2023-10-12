@@ -9,17 +9,16 @@ import {
     Card,
     Divider,
     Stack,
-    styled,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { Chart as ChartJS, registerables } from 'chart.js'
 import { FC, useId, useMemo } from 'react'
-import { useViewPort } from 'src/hooks'
 import { Doughnut } from 'react-chartjs-2'
 import { useParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import ProgressBar from '../EmergencyGraph/progressBar'
 import { FnaFormContainer } from '..'
 
 ChartJS.register(...registerables)
@@ -30,9 +29,9 @@ export interface IEmergencyFundResultProps {
               ideal: number
               current: number
               netEmergencyFundScore: number
-              //   income: number
-              //   spend: number
-              //   savings: number
+              income: number
+              spend: number
+              savings: number
               gap: number
           }
 }
@@ -45,8 +44,10 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
         ideal = 0,
         netEmergencyFundScore = 0,
         gap = 0,
+        income = 0,
+        spend = 0,
+        savings = 0,
     } = result ?? {}
-    console.log('result', result)
     const { customerId } = useParams()
     const { isDesktop } = useViewPort()
     const theme = useTheme()
@@ -56,16 +57,16 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
         () => [
             {
                 label: 'Current',
-                color: 'rgba(0, 156, 197, 1)',
+                color: theme.palette.common.income,
                 value: current,
             },
             {
                 label: 'Gap',
-                color: 'rgba(231, 97, 91, 1)',
+                color: theme.palette.common.spend,
                 value: gap,
             },
         ],
-        [current, gap]
+        [current, gap, theme.palette.common.spend, theme.palette.common.income]
     )
     if (!result)
         return (
@@ -82,7 +83,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
             </FnaFormContainer>
         )
     return (
-        <Stack height="85vh">
+        <Stack height="92vh">
             <StyledResult>
                 <Card className="score-card">
                     <Stack
@@ -111,12 +112,23 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                     <Stack>
                         <Typography>Financial Breakdown</Typography>
 
-                        <ProgressBar
-                            bgcolor="orange"
-                            progress={60}
-                            height={20}
-                        />
-
+                        <Stack flexDirection="row" padding="20px 0px 15px">
+                            <Box
+                                className="bg-income"
+                                width={income.toString().concat('%')}
+                                height="10px"
+                            />
+                            <Box
+                                className="bg-spend"
+                                width={spend.toString().concat('%')}
+                                height="10px"
+                            />
+                            <Box
+                                className="bg-saving"
+                                width={savings.toString().concat('%')}
+                                height="10px"
+                            />
+                        </Stack>
                         <Box
                             style={{
                                 display: 'flex',
@@ -125,9 +137,9 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                         >
                             <Stack direction="row" alignItems="center">
                                 <FiberManualRecord
-                                    fontSize="small"
+                                    className="fiberManualRecord"
                                     sx={{
-                                        color: 'rgba(0, 156, 197, 1)',
+                                        color: theme.palette.common.income,
                                     }}
                                 />
                                 <Box style={{ paddingLeft: '5px' }}>
@@ -136,9 +148,9 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                             </Stack>
                             <Stack direction="row" alignItems="center">
                                 <FiberManualRecord
-                                    fontSize="small"
+                                    className="fiberManualRecord"
                                     sx={{
-                                        color: 'rgba(231, 97, 91, 1)',
+                                        color: theme.palette.common.spend,
                                     }}
                                 />
                                 <Box style={{ paddingLeft: '5px' }}>
@@ -147,9 +159,9 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                             </Stack>
                             <Stack direction="row" alignItems="center">
                                 <FiberManualRecord
-                                    fontSize="small"
+                                    className="fiberManualRecord"
                                     sx={{
-                                        color: 'rgba(28, 199, 244, 1)',
+                                        color: theme.palette.common.saving,
                                     }}
                                 />
                                 <Box style={{ paddingLeft: '5px' }}>
@@ -163,9 +175,10 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                 <Card className="chart-card">
                     <Typography variant="body1">Emergency Fund</Typography>
                     <Stack direction="row" className="chart-grid">
-                        <Box sx={{ width: 120, aspectRatio: 1 }}>
+                        <Box sx={{ width: '76px', aspectRatio: 1 }}>
                             <Doughnut
                                 options={{
+                                    cutout: 22,
                                     aspectRatio: 1,
                                     plugins: {
                                         legend: {
@@ -193,7 +206,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                 }}
                             />
                         </Box>
-                        <Stack flex={1}>
+                        <Stack flex={1} sx={{ px: 1.88 }}>
                             <Stack
                                 key="ideal"
                                 flex={1}
@@ -210,7 +223,10 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                         Ideal
                                     </Typography>
                                 </Stack>
-                                <Typography className="fund-val">
+                                <Typography
+                                    className="fund-val"
+                                    paddingLeft="5px"
+                                >
                                     {formatCurrency(ideal)}
                                 </Typography>
                             </Stack>
@@ -223,7 +239,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                 >
                                     <Stack direction="row" alignItems="center">
                                         <FiberManualRecord
-                                            fontSize="small"
+                                            className="fiberManualRecord"
                                             sx={{
                                                 color: item.color,
                                             }}
@@ -233,6 +249,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                             fontSize={11}
                                             alignItems="center"
                                             className="fund-type"
+                                            paddingLeft="5px"
                                         >
                                             {item.label}
                                         </Typography>
@@ -246,7 +263,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                     </Stack>
                     <Divider />
                     <Stack direction="row" alignItems="center" gap={2}>
-                        <TryOutlined fontSize="large" />
+                        <TryOutlined fontSize="medium" />
                         <Typography>
                             You need to increase your monthly savings by{' '}
                             <strong>{formatCurrency(gap)} /-</strong>
@@ -270,9 +287,10 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
 }
 
 const CustomButtonContainer = styled(Stack)(({ theme }) => ({
-    position: 'sticky',
-    bottom: '-100%',
-    width: '100%',
+    // position: 'relative',
+    // bottom: '-8%',
+    textDecoration: 'underline',
+    // borderBottom: '1px solid',
     justifyContent: 'center',
     margin: 'auto',
 }))
@@ -297,6 +315,7 @@ const StyledResult = styled(Box)(({ theme }) => ({
         padding: theme.spacing(2),
         borderRadius: theme.spacing(3),
         '.chart-grid': {
+            paddingTop: theme.spacing(1),
             '.fund-type': {
                 fontSize: '14px',
                 fontWeight: '400',
@@ -308,11 +327,23 @@ const StyledResult = styled(Box)(({ theme }) => ({
                 fontWeight: '700',
             },
         },
+        '.bg-income': {
+            background: theme.palette.common.income,
+        },
+        '.bg-spend': {
+            background: theme.palette.common.spend,
+        },
+        '.bg-saving': {
+            background: theme.palette.common.saving,
+        },
     },
     '.progress': {
         backgroundColor: '#007bff',
         height: '100%',
         transition: 'width 0.3s ease-in-out',
+    },
+    '.fiberManualRecord': {
+        fontSize: '17px',
     },
 }))
 

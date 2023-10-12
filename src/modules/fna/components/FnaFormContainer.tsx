@@ -1,7 +1,7 @@
 import { Box, styled } from '@mui/material'
 
 export const FnaFormContainer = styled(Box)(({ theme }) => ({
-    height: 'calc(100vh - 50px)',
+    height: '92vh',
     overflowY: 'auto',
     flex: 1,
     [theme.breakpoints.up('md')]: {

@@ -13,7 +13,7 @@ export const FnaSteps = [
         ),
         description: (
             <Stack>
-                <Typography>
+                <Typography paddingBottom={3}>
                     Emergency funds create a <strong>financial buffer</strong>{' '}
                     that can{' '}
                     <strong>
@@ -42,7 +42,7 @@ export const FnaSteps = [
         ),
         description: (
             <Stack>
-                <Typography>
+                <Typography paddingBottom={3}>
                     The life insurance coverage amount should be{' '}
                     <strong>enough to support your family</strong> financially{' '}
                     <strong>after you.</strong>

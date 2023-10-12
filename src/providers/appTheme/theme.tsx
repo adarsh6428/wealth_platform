@@ -1,4 +1,4 @@
-import { createTheme, ThemeOptions } from '@mui/material'
+import { ThemeOptions, createTheme } from '@mui/material'
 import { LinkProps } from '@mui/material/Link'
 import React from 'react'
 import {
@@ -20,6 +20,8 @@ export const getTheme = () => {
     const baseTheme = createTheme({
         typography: {
             fontFamily: ['Inter', 'sans-serif'].join(','),
+
+            allVariants: { letterSpacing: '0.038rem' },
         },
         palette: {
             primary: {
@@ -36,6 +38,9 @@ export const getTheme = () => {
                 main: '#C7BA26',
                 contrastText: 'black',
             },
+            error: {
+                main: '#FFCCCC',
+            },
             success: {
                 main: '#004B30',
             },
@@ -47,10 +52,21 @@ export const getTheme = () => {
                 default: config.bodyBackground,
                 paper: '#003A4A',
             },
-            divider: '#CBD5E1',
+            grey: {
+                300: '#475569',
+            },
+            divider: 'rgba(255, 255, 255, 0.30)', // '#CBD5E1',
             common: {
                 black: '#000000',
                 white: '#FFFFFF',
+                lightgrey: '#94A3B8',
+                primaryThemeLight: '#006681',
+                income: 'rgba(0, 156, 197, 1)',
+                spend: 'rgba(231, 97, 91, 1)',
+                saving: 'rgba(28, 199, 244, 1)',
+                wants: '#FF9652',
+                others: '#E7615B',
+                incomeLeft: '#3BB273',
             },
         },
     })

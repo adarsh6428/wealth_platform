@@ -6,8 +6,8 @@ import {
     Card,
     Divider,
     Stack,
-    styled,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import {
@@ -19,10 +19,10 @@ import {
     Title,
     Tooltip,
 } from 'chart.js'
-import { useViewPort } from 'src/hooks'
 import { FC, useId } from 'react'
 import { Bar } from 'react-chartjs-2'
 import { useParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { FnaFormContainer } from '..'
 
@@ -114,7 +114,7 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
         )
 
     return (
-        <Stack height="85vh">
+        <Stack height="92vh">
             <StyledResult>
                 <Card className="score-card">
                     <Stack
@@ -152,7 +152,7 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
                                 EMI Load
                             </Typography>
                             <Typography className="card-details-val">
-                                {EMILoad}%
+                                {Math.round(EMILoad)}%
                             </Typography>
                         </Stack>
                         <Stack direction="row" justifyContent="space-between">
@@ -204,9 +204,10 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
 }
 
 const CustomButtonContainer = styled(Stack)(({ theme }) => ({
-    position: 'sticky',
-    bottom: '-100%',
-    width: '100%',
+    // position: 'relative',
+    // bottom: '-8%',
+    textDecoration: 'underline',
+    // borderBottom: '1px solid',
     justifyContent: 'center',
     margin: 'auto',
 }))

@@ -46,7 +46,7 @@ export const RadioButtons: FC<Props> = ({
                             })}
                             value={item.value}
                             label={item.label}
-                            control={<Radio />}
+                            control={<Radio color="info" />}
                         />
                     </Fragment>
                 ))}
@@ -58,6 +58,7 @@ export const RadioButtons: FC<Props> = ({
 const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(({ theme }) => ({
     gap: theme.spacing(2),
     backgroundColor: theme.palette.background.paper,
+    padding: '9px 13px !important',
     borderRadius: theme.spacing(3),
     '.radio-button': {
         flex: 1,
@@ -68,5 +69,8 @@ const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(({ theme }) => ({
         margin: 0,
         padding: theme.spacing(0, 2, 0, 0),
         borderRadius: 2,
+        '& checked': {
+            color: '#1CC7F4',
+        },
     },
 }))

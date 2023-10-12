@@ -108,11 +108,11 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
         const other = spendOnEmi + spendOnInsurancePremiums
         const need = spendOnNeed
         const want = spendOnWant
-        const totalSpend = need + want
+        const totalSpend = need + want + other
         const incomePercentage =
             ((monthlyIncome - totalSpend) / monthlyIncome) * 100
         const needPercentage = ((need + other) / income) * 100
-        const wantPercentage = (income / want) * 100
+        const wantPercentage = (want / income) * 100
         const savingScore = Math.round(
             incomePercentage >= 60
                 ? 10
@@ -165,6 +165,7 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                     <StyledForm
                         component="form"
                         onSubmit={analyzeSpendingHabit}
+                        className="hide-scrollbars"
                     >
                         <RadioButtons
                             sx={{
@@ -242,25 +243,28 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
 }
 
 const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
-    height: 'calc(100vh - 50px)',
-    overflowY: 'auto',
     display: 'flex',
     flex: 1,
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
+    // paddingBottom: theme.spacing(10),
+    '.MuiTypography-root': {
+        lineHeight: theme.spacing(3),
+        // paddingBottom: '10px',
+    },
     '.button-container': {
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        zIndex: 1,
-        width: '100%',
-        padding: theme.spacing(2, 1.5),
-        background: 'black',
-        [theme.breakpoints.up('md')]: {
-            position: 'relative',
-            background: 'transparent',
+        marginTop: theme.spacing(4),
+        '.submit-btn': {
+            backgroundColor: theme.palette.common.primaryThemeLight,
+            padding: '6px 16px',
         },
     },
+    // height: 'calc(100vh - 50px)',
+    // overflowY: 'auto',
+    // display: 'flex',
+    // flex: 1,
+    // flexDirection: 'column',
+    // gap: theme.spacing(2),
+    // padding: theme.spacing(2),
 }))

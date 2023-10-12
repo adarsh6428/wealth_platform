@@ -261,6 +261,7 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
                             <Button
                                 onClick={onFinancialAppetiteSubmit}
                                 variant="contained"
+                                className="submit-btn"
                             >
                                 CHECK FINANCIAL APPETITE
                             </Button>
@@ -276,28 +277,33 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
 }
 
 const StyledForm = styled(FnaFormContainer)(({ theme }) => ({
-    height: 'calc(100vh - 50px)',
-    overflowY: 'auto',
     display: 'flex',
     flex: 1,
     flexDirection: 'column',
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    paddingBottom: theme.spacing(10),
-    [theme.breakpoints.up('md')]: {
-        borderLeft: `1px solid ${theme.palette.divider}`,
+    // paddingBottom: theme.spacing(10),
+    '.MuiTypography-root': {
+        lineHeight: theme.spacing(3),
+        // paddingBottom: '10px',
     },
     '.button-container': {
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        zIndex: 1,
-        width: '100%',
-        padding: theme.spacing(2, 1.5),
-        background: 'black',
-        [theme.breakpoints.up('md')]: {
-            position: 'relative',
-            background: 'transparent',
+        marginTop: theme.spacing(4),
+        '.submit-btn': {
+            backgroundColor: theme.palette.common.primaryThemeLight,
+            padding: '6px 16px',
         },
     },
+
+    // height: 'calc(100vh - 50px)',
+    // overflowY: 'auto',
+    // display: 'flex',
+    // flex: 1,
+    // flexDirection: 'column',
+    // gap: theme.spacing(2),
+    // padding: theme.spacing(2),
+    // paddingBottom: theme.spacing(10),
+    // [theme.breakpoints.up('md')]: {
+    //     borderLeft: `1px solid ${theme.palette.divider}`,
+    // },
 }))

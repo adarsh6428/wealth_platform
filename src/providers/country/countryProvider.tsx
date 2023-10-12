@@ -10,12 +10,13 @@ export const countryConfig = [
         symbol: '₹',
         dialCode: '+91',
         icon: <CurrencyRupeeSharp />,
-        formatCurrency: (value: number) => {
+        formatCurrency: (value: number, options?: Intl.NumberFormatOptions) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'INR',
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0,
+                ...options,
             })
             return USDollar.format(value)
         },
@@ -26,12 +27,13 @@ export const countryConfig = [
         symbol: '$',
         icon: <AttachMoney />,
         dialCode: '+1',
-        formatCurrency: (value: number) => {
+        formatCurrency: (value: number, options?: Intl.NumberFormatOptions) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
                 currency: 'USD',
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 0,
+                ...options,
             })
             return USDollar.format(value)
         },

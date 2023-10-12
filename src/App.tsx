@@ -8,6 +8,7 @@ import {
     createBrowserRouter,
 } from 'react-router-dom'
 import { AppLayout } from './components'
+import { HomePage } from './modules/Home'
 import { Fna, StepController } from './modules/fna'
 import { GoalToIntiatePlaning } from './modules/goals/components'
 import { InsuraceWrapper } from './modules/insurance/insurance'
@@ -23,7 +24,7 @@ import {
     GlobalProvider,
     useAddClientContext,
 } from './providers'
-import { HomePage } from './modules/Home'
+import { GoalsProvider } from './providers/goalsV2'
 
 const router = createBrowserRouter([
     {
@@ -66,7 +67,7 @@ function App() {
                                         <Route path="/" element={<AppLayout />}>
                                             <Route
                                                 path="/"
-                                                element={<HomePage />}
+                                                element={<Home />}
                                             />
 
                                             <Route
@@ -88,21 +89,12 @@ function App() {
                                                     element={<StepController />}
                                                 />
                                             </Route>
-
-                                            <Route
-                                                path="/goals"
-                                                element={<Goals />}
-                                            />
-                                            <Route
-                                                path="/intiateplaning"
-                                                element={
-                                                    <GoalToIntiatePlaning />
-                                                }
-                                            />
-                                            <Route
-                                                path="/goals"
-                                                element={<Goals />}
-                                            />
+                                            <Route element={<GoalsProvider />}>
+                                                <Route
+                                                    path="/goals"
+                                                    element={<Goals />}
+                                                />
+                                            </Route>
                                         </Route>
                                     </Routes>
                                 </FNAProvider>

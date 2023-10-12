@@ -58,7 +58,7 @@ export const RadioButtons: FC<Props> = ({
 const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(({ theme }) => ({
     gap: theme.spacing(2),
     backgroundColor: theme.palette.background.paper,
-    padding: '9px 13px !important',
+    padding: theme.spacing(1, 1.5),
     borderRadius: theme.spacing(3),
     '.radio-button': {
         flex: 1,

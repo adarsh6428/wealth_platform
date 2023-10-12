@@ -5,6 +5,7 @@ import {
     Link as RouterLink,
     LinkProps as RouterLinkProps,
 } from 'react-router-dom'
+import { RadioCheckedIcon } from 'src/components'
 import { typography } from './typography'
 
 const LinkBehavior = React.forwardRef<
@@ -39,10 +40,10 @@ export const getTheme = () => {
                 contrastText: 'black',
             },
             error: {
-                main: '#FFCCCC',
+                main: '#FF7777',
             },
             success: {
-                main: '#004B30',
+                main: '#00FF38',
             },
             text: {
                 primary: config.primaryTxt,
@@ -128,7 +129,10 @@ export const getTheme = () => {
             },
             MuiRadio: {
                 defaultProps: {
-                    color: 'secondary',
+                    color: 'info',
+                    checkedIcon: (
+                        <RadioCheckedIcon color={baseTheme.palette.info.main} />
+                    ),
                 },
             },
             MuiOutlinedInput: {

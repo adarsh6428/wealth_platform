@@ -1,0 +1,843 @@
+import { yup } from 'src/utilities'
+
+export const GoalsSchema = {
+    DH: {
+        title: 'Dream House',
+        image: '/assets/images/Dream_House_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'I have savings worth',
+                placeHolder: 'Enter Savings Amount',
+                name: 'DH.investments',
+                type: 'currency',
+            },
+            {
+                label: 'I want to buy a house worth',
+                placeHolder: 'Enter House Price',
+                name: 'DH.goalAmount',
+                type: 'currency',
+            },
+            {
+                label: 'By the year',
+                placeHolder: 'Select Purchase Year',
+                name: 'DH.futureYear',
+                type: 'date',
+            },
+        ],
+    },
+
+    CE: {
+        title: "Children's Education",
+        image: '/assets/images/Childs_Education_ICON.png',
+        isDynamicFields: true as const,
+        fields: [],
+    },
+
+    RE: {
+        title: 'Retirement',
+        image: '/assets/images/Retirement_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'My age is',
+                placeHolder: 'Enter Age',
+                type: 'number',
+                name: 'RE.age',
+            },
+            {
+                label: 'I am a Regular / Irregular Investor',
+                type: 'radio',
+                name: 'RE.investorType',
+                options: [
+                    { label: 'Regular', value: 'regular' },
+                    { label: 'Irregular', value: 'Irregular' },
+                ],
+            },
+            {
+                label: 'I wish to retire when I’m',
+                placeHolder: 'Enter retirement age',
+                type: 'number',
+                name: 'RE.retireAge',
+            },
+            {
+                label: 'My annual expenses are',
+                placeHolder: 'Enter annual expenses',
+                type: 'currency',
+                name: 'RE.annualExpenses',
+            },
+            {
+                label: 'I save in PF (monthly)',
+                placeHolder: 'Enter monthly PF',
+                type: 'currency',
+                name: 'RE.PFMonthly',
+            },
+            {
+                label: 'I have in PF (till date)',
+                placeHolder: 'Enter PF till date',
+                type: 'currency',
+                name: 'RE.PFTillDate',
+            },
+            {
+                label: 'And other investments worth',
+                placeHolder: 'Enter other investments',
+                type: 'currency',
+                name: 'RE.otherInvestments',
+            },
+        ],
+    },
+
+    DC: {
+        title: 'Dream Car',
+        image: '/assets/images/Dream_Car_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'I have savings worth',
+                placeHolder: 'Enter Savings Amount',
+                name: 'DC.investments',
+                type: 'currency',
+            },
+            {
+                label: 'I want to buy a car worth',
+                placeHolder: 'Enter Car Price',
+                name: 'DC.goalAmount',
+                type: 'currency',
+            },
+            {
+                label: 'By the year',
+                placeHolder: 'Select Purchase Year',
+                name: 'DC.futureYear',
+                type: 'date',
+            },
+        ],
+    },
+
+    VP: {
+        title: 'Vacation Planning',
+        image: '/assets/images/Travel_Abroad_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'Money I have kept aside',
+                placeHolder: 'Enter Savings Amount',
+                name: 'VP.investments',
+                type: 'currency',
+            },
+            {
+                label: "I'm planning a vacation in year",
+                placeHolder: 'Select Vacation Year',
+                name: 'VP.futureYear',
+                type: 'date',
+            },
+            {
+                label: 'Which will cost me',
+                placeHolder: 'Enter Vacation Cost',
+                name: 'VP.goalAmount',
+                type: 'currency',
+            },
+        ],
+    },
+
+    CM: {
+        title: 'Children Marriage',
+        image: '/assets/images/Destination_Wedding_ICON.png',
+        isDynamicFields: true as const,
+        fields: [],
+    },
+
+    DW: {
+        title: 'Wealth Creation',
+        image: '/assets/images/Destination_Wedding_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'I have',
+                placeHolder: 'Enter Savings Amount',
+                name: 'DW.investments',
+                type: 'currency',
+            },
+            {
+                label: 'I wish to have',
+                placeHolder: 'Enter Goal Amount',
+                name: 'DW.goalAmount',
+                type: 'currency',
+            },
+            {
+                label: 'By investing for (years)',
+                placeHolder: 'Enter number of years',
+                name: 'DW.timeToGoal',
+                type: 'number',
+            },
+        ],
+    },
+
+    SE: {
+        title: 'Self Education',
+        image: '/assets/images/Childs_Education_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: "I've already saved",
+                placeHolder: 'Enter Savings Amount',
+                name: 'SE.investments',
+                type: 'currency',
+            },
+            {
+                label: 'My college fee will be',
+                placeHolder: 'Enter Fees',
+                name: 'SE.goalAmount',
+                type: 'currency',
+            },
+            {
+                label: 'Which I have to pay after (yrs)',
+                placeHolder: 'Enter number of years',
+                name: 'SE.timeToGoal',
+                type: 'number',
+            },
+        ],
+    },
+
+    CG: {
+        title: 'Custom Goal',
+        image: '/assets/images/CustomGoal_ICON.png',
+        isDynamicFields: false as const,
+        fields: [
+            {
+                label: 'My goal is to',
+                placeHolder: 'Enter Goal Name',
+                name: 'CG.goalName',
+                type: 'text',
+            },
+            {
+                label: 'In the next (years)',
+                placeHolder: 'Enter number of years',
+                name: 'CG.timeToGoal',
+                type: 'number',
+            },
+            {
+                label: 'For which I need',
+                placeHolder: 'Enter Gaol Amount',
+                name: 'CG.goalAmount',
+                type: 'currency',
+            },
+            {
+                label: 'And I already have',
+                placeHolder: 'Enter Savings Amount',
+                name: 'CG.investments',
+                type: 'currency',
+            },
+            {
+                label: 'Note to myself',
+                placeHolder: 'Enter Note',
+                name: 'CG.noteToSelf',
+                type: 'text',
+            },
+        ],
+    },
+}
+export const LifeStageOptions: Array<{
+    label: string
+    value: string
+    imageUrl: string
+    goalOptions: Array<keyof typeof GoalsSchema>
+}> = [
+    {
+        label: 'Young and single',
+        value: 'YS',
+        imageUrl: '/assets/images/Young_Single 1.png',
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+    },
+    {
+        label: 'Just married',
+        value: 'JM',
+        imageUrl: '/assets/images/Just Married 1.png',
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+    },
+    {
+        label: 'Married with kids',
+        value: 'MK',
+        imageUrl: '/assets/images/Married With Kids 1.png',
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+    },
+    {
+        label: 'Married with grown up children',
+        value: 'MG',
+        imageUrl: '/assets/images/Young_Single 1.png',
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+    },
+    {
+        label: 'Elderly',
+        value: 'EL',
+        imageUrl: '/assets/images/Elderly 1.png',
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+    },
+]
+
+const goalItems = [
+    {
+        title: 'Dream House',
+        image: '/assets/images/Dream_House_ICON.png',
+        value: 'DH',
+    },
+    {
+        title: "Children's Education",
+        image: '/assets/images/Childs_Education_ICON.png',
+        value: 'CE',
+    },
+    {
+        title: 'Retirement',
+        image: '/assets/images/Retirement_ICON.png',
+        value: 'RE',
+    },
+    {
+        title: 'Dream Car',
+        image: '/assets/images/Dream_Car_ICON.png',
+        value: 'DC',
+    },
+    {
+        title: 'Vacation Planning',
+        image: '/assets/images/Travel_Abroad_ICON.png',
+        value: 'VP',
+    },
+    {
+        title: 'Children Marriage',
+        image: '/assets/images/Destination_Wedding_ICON.png',
+        value: 'CM',
+    },
+    {
+        title: 'Wealth Creation',
+        image: '/assets/images/Destination_Wedding_ICON.png',
+        value: 'DW',
+    },
+    {
+        title: 'Self Education',
+        image: '/assets/images/Childs_Education_ICON.png',
+        value: 'SE',
+    },
+    {
+        title: 'Custom Goal',
+        image: '/assets/images/CustomGoal_ICON.png',
+        value: 'CG',
+    },
+]
+
+export const BaseChildFields = [
+    {
+        label: 'I have',
+        type: 'dropDown',
+        name: 'CE.count',
+        placeHolder: 'Choose an option',
+        options: [
+            { label: '1 Child', value: 1 },
+            { label: '2 Children', value: 2 },
+        ],
+    },
+]
+
+export const BaseChildMarriageFields = [
+    {
+        label: 'I have',
+        type: 'dropDown',
+        name: 'CM.count',
+        options: [
+            { label: '1 Child', value: 1 },
+            { label: '2 Children', value: 2 },
+        ],
+    },
+]
+
+export const SingleChildEducationFields = [
+    {
+        label: 'Child of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.elderAge',
+    },
+    {
+        label: 'Will go to college at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.elderCollegeAge',
+    },
+    {
+        label: 'Whose college fee is',
+        placeHolder: 'Enter Fee',
+        type: 'number',
+        name: 'CE.elderCollegeFee',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CE.elderSavings',
+    },
+]
+
+export const ChildrenEducationFields = [
+    {
+        label: 'Elder one of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.elderAge',
+    },
+    {
+        label: 'Will go to college at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.elderCollegeAge',
+    },
+    {
+        label: 'Whose college fee is',
+        placeHolder: 'Enter Fee',
+        type: 'number',
+        name: 'CE.elderCollegeFee',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CE.elderSavings',
+    },
+    {
+        label: 'Younger one of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.youngerAge',
+    },
+    {
+        label: 'Will go to college at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CE.youngerCollegeAge',
+    },
+    {
+        label: 'Whose college fee is',
+        placeHolder: 'Enter Fee',
+        type: 'number',
+        name: 'CE.youngerCollegeFee',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CE.youngerSavings',
+    },
+]
+
+export const SingleChildMarriageFields = [
+    {
+        label: 'Child of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.elderAge',
+    },
+    {
+        label: 'Will get married at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.elderMarriageAge',
+    },
+    {
+        label: 'Whose marriage expense will be',
+        placeHolder: 'Enter Marriage Expense',
+        type: 'number',
+        name: 'CM.elderMarriageExpense',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CM.elderSavings',
+    },
+]
+
+export const ChildrenMarriageFields = [
+    {
+        label: 'Elder one of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.elderAge',
+    },
+    {
+        label: 'Will get married at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.elderMarriageAge',
+    },
+    {
+        label: 'Whose marriage expense will be',
+        placeHolder: 'Enter Marriage Expense',
+        type: 'number',
+        name: 'CM.elderMarriageExpense',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CM.elderSavings',
+    },
+    {
+        label: 'Younger one of age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.youngerAge',
+    },
+    {
+        label: 'Will get married at age',
+        placeHolder: 'Enter Age',
+        type: 'number',
+        name: 'CM.youngerMarriageAge',
+    },
+    {
+        label: 'Whose marriage expense will be',
+        placeHolder: 'Enter Marriage Expense',
+        type: 'number',
+        name: 'CM.youngerMarriageExpense',
+    },
+    {
+        label: 'I have already saved',
+        placeHolder: 'Enter Savings',
+        type: 'number',
+        name: 'CM.youngerSavings',
+    },
+]
+
+export const getFormValidationSchema = (
+    goalsWithValues: Array<keyof typeof GoalsSchema>
+) =>
+    yup.object().shape({
+        DH: yup.object().shape({
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DH')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DH')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            futureYear: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DH')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        CE: yup.object().shape({
+            count: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderCollegeAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderCollegeFee: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderSavings: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerCollegeAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerCollegeFee: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerSavings: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        RE: yup.object().shape({
+            age: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            invertorType: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            retireAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            annualExpenses: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            PFMonthly: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            PFTillDate: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            otherInvestments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('RE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        DC: yup.object().shape({
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DC')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DC')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            futureYear: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DC')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        VP: yup.object().shape({
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('VP')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            futureYear: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('VP')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('VP')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        DW: yup.object().shape({
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DW')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DW')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            timeToGoal: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('DW')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        SE: yup.object().shape({
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('SE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('SE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            timeToGoal: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('SE')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        CG: yup.object().shape({
+            goalName: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CG')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            timeToGoal: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CG')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            goalAmount: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CG')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            investments: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CG')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            noteToSelf: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CG')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+        CM: yup.object().shape({
+            count: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderMarriageAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderMarriageExpense: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            elderSavings: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerMarriageAge: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerMarriageExpense: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+            youngerSavings: yup
+                .string()
+                .when([], (_, schema) =>
+                    goalsWithValues.includes('CM')
+                        ? schema.required('Required')
+                        : schema
+                ),
+        }),
+    })

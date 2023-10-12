@@ -169,7 +169,7 @@ const BottomBar = ({
         })}
     </BottomNavigation>
 )
-const modulesWithNoAppBarInMobile = ['/fna']
+const modulesWithNoAppBarInMobile = ['/fna', '/goals']
 export function AppLayout() {
     const { pathname } = useLocation()
 

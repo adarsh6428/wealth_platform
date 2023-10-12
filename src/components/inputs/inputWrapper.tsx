@@ -20,7 +20,7 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
     fullWidth,
     color,
 }) => (
-    <FormControl fullWidth={!!fullWidth}>
+    <FormControl error={error} fullWidth={!!fullWidth}>
         <Typography
             color={error ? 'error.main' : color}
             className="label"

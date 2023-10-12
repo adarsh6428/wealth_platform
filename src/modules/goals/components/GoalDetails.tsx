@@ -55,8 +55,6 @@ export const GoalDetails: React.FC<GoalDetailsProps> = ({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
 
-        console.log('Input Value:', car)
-
         onNextStep()
     }
 

@@ -5,7 +5,7 @@ import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
 type IDropDownProps = Omit<SelectProps, 'children'> & {
-    options?: LabelWithValue<string>[]
+    options?: LabelWithValue<string | number>[]
 }
 export const DropDown: FC<IDropDownProps> = ({
     label,

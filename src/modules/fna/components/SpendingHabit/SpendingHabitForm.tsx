@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Alert, Button, Stack, styled, Typography } from '@mui/material'
+import { Alert, alpha, Button, Stack, styled, Typography } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -209,13 +209,13 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                             name="spendOnLifeCover"
                         />
                         <Alert
-                            sx={{
+                            sx={(theme) => ({
                                 '.MuiAlert-message': {
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     flex: 1,
                                 },
-                            }}
+                            })}
                             icon={false}
                             variant="filled"
                             color="success"

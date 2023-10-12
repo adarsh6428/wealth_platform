@@ -64,7 +64,8 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                     'in-progress':
                                         fnaCompletionPercentage > 0 &&
                                         fnaCompletionPercentage < 100,
-                                    complete: fnaCompletionPercentage === 100,
+                                    'fna-complete':
+                                        fnaCompletionPercentage === 100,
                                 })}
                             >
                                 <Typography fontWeight="bold" variant="body2">
@@ -156,7 +157,11 @@ const StyledFnaContainer = styled(Box)(({ theme }) => ({
             },
             '&.complete': {
                 backgroundColor: theme.palette.success.main,
-                color: theme.palette.success.contrastText,
+                color: theme.palette.common.white,
+            },
+            '&.fna-complete': {
+                backgroundColor: '#00BF4D',
+                color: theme.palette.common.white,
             },
         },
     },

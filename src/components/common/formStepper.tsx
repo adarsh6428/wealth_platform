@@ -130,14 +130,14 @@ export const FormStepper = <T,>({
     )
 }
 const StyledStepper = styled(Stepper)(({ theme }) => ({
-    backgroundColor: alpha(theme.palette.success.main, 0.1),
+    backgroundColor: theme.palette.success.main,
     padding: theme.spacing(2, 1),
     alignItems: 'center',
     '.step-indicator': {
         borderWidth: 4,
         borderRadius: 4,
         '&.active': {
-            borderColor: theme.palette.success.main,
+            borderColor: '#00FF38',
         },
         '&.done': {
             borderColor: theme.palette.success.main,

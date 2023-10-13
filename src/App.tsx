@@ -1,19 +1,10 @@
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 
-import {
-    Route,
-    BrowserRouter as Router,
-    Routes,
-    createBrowserRouter,
-} from 'react-router-dom'
+import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { AppLayout } from './components'
-import { HomePage } from './modules/Home'
 import { Fna, StepController } from './modules/fna'
-import { GoalToIntiatePlaning } from './modules/goals/components'
-import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
-import ComponentDashboard from './pages/componentDashboard'
 import Goals from './pages/goals'
 import Home from './pages/home'
 import {
@@ -22,39 +13,10 @@ import {
     CountryProvider,
     FNAProvider,
     GlobalProvider,
-    useAddClientContext,
+    GoalsProvider,
 } from './providers'
-import { GoalsProvider } from './providers/goalsV2'
-
-const router = createBrowserRouter([
-    {
-        path: '/',
-        element: <Home />,
-    },
-    {
-        path: '/component-dashboard',
-        element: <ComponentDashboard />,
-    },
-    {
-        path: '/login',
-        element: <Login />,
-    },
-    {
-        path: '/insurance',
-        element: <InsuraceWrapper />,
-    },
-    {
-        path: '/goals',
-        element: <Goals />,
-    },
-    {
-        path: '/intiateplaning',
-        element: <GoalToIntiatePlaning />,
-    },
-])
 
 function App() {
-    const { setIsAddClientOpen } = useAddClientContext()
     return (
         <AppThemeProvider>
             <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -69,20 +31,14 @@ function App() {
                                                 path="/"
                                                 element={<Home />}
                                             />
-
                                             <Route
                                                 path="/login"
                                                 element={<Login />}
                                             />
 
                                             <Route
-                                                path="/insurance"
-                                                element={<InsuraceWrapper />}
-                                            />
-                                            <Route
                                                 path="/:customerId/fna"
                                                 element={<Fna />}
-                                                // element={<Fna />}
                                             >
                                                 <Route
                                                     path=":stepName"

@@ -6,12 +6,21 @@ import {
     Typography,
 } from '@mui/material'
 import { useCallback, useState } from 'react'
+import { useMutation, useQuery } from 'react-query'
 import { useViewPort } from 'src/hooks'
+import { authAxios, getApiUrl } from 'src/http'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
 import { GoalsSchema, LifeStageOptions } from '../goals.constants'
 import { NextButton } from './NextButton'
 
 export const GoalSelection: React.FC = () => {
+    const moackApiQuery = useQuery('goals', () =>
+        authAxios.get(getApiUrl('mockApi', { id: '1' }))
+    )
+    const moackApiMutation = useMutation(() =>
+        authAxios.post(getApiUrl('mockApi'), { id: '1', name: 'test' })
+    )
+
     const { isDesktop } = useViewPort()
     const {
         selectedLifeStage,

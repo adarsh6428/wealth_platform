@@ -9,7 +9,6 @@ import {
     Step,
     Stepper,
     Typography,
-    alpha,
     styled,
 } from '@mui/material'
 import clsx from 'clsx'
@@ -140,7 +139,7 @@ const StyledStepper = styled(Stepper)(({ theme }) => ({
             borderColor: '#00FF38',
         },
         '&.done': {
-            borderColor: theme.palette.success.main,
+            borderColor: '#00FF38',
         },
         '&.in-progress': {
             borderColor: theme.palette.warning.main,

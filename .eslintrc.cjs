@@ -38,6 +38,7 @@ module.exports = {
         'react-refresh/only-export-components': 'off',
         'react/no-unstable-nested-components': 'off',
         'consistent-return': 'off',
+        'react/jsx-key': 'error',
     },
     settings: {
         'import/resolver': {

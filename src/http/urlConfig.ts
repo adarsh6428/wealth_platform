@@ -1,6 +1,6 @@
 type ApiArgs = Record<string, string>
 const routes = (apiArgs?: ApiArgs) => ({
-    mockApi: `https://jsonplaceholder.typicode.com/todos/${apiArgs?.id}`,
+    mockApi: `/todos/${apiArgs?.id}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

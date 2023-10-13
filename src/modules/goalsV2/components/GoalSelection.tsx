@@ -6,36 +6,12 @@ import {
     Typography,
 } from '@mui/material'
 import { useCallback, useState } from 'react'
-import { useMutation, useQuery } from 'react-query'
 import { useViewPort } from 'src/hooks'
-import { authAxios, getApiUrl } from 'src/http'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
 import { GoalsSchema, LifeStageOptions } from '../goals.constants'
 import { NextButton } from './NextButton'
 
 export const GoalSelection: React.FC = () => {
-    const [data, setData] = useState({})
-    const mockApiQuery = useQuery(
-        ['mockApi'],
-        () => authAxios.get(getApiUrl('mockGetApi', { id: '1' })),
-        {
-            onSuccess: () => {
-                setData({})
-            },
-            onError: () => {},
-        }
-    )
-    const moackApiMutation = useMutation(
-        () =>
-            authAxios.post(getApiUrl('mockPostApi'), { id: '1', name: 'test' }),
-        {
-            onSuccess: () => {
-                mockApiQuery.refetch()
-            },
-            onError: () => {},
-        }
-    )
-
     const { isDesktop } = useViewPort()
     const {
         selectedLifeStage,
@@ -52,6 +28,7 @@ export const GoalSelection: React.FC = () => {
             setError('Please select at least one goal.')
             return
         }
+
         setActiveStep(EGoalSteps.goalDetails)
     }
     const toggleSelectedGoal = useCallback(

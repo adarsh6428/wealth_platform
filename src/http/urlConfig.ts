@@ -2,6 +2,8 @@ type ApiArgs = Record<string, string>
 const routes = (apiArgs?: ApiArgs) => ({
     mockGetApi: `/todos/${apiArgs?.id}`,
     mockPostApi: `/todos/${apiArgs?.id}`,
+    getGoalForCustomer: `/${apiArgs?.customerId}/goals`,
+    postGoalsForCustomer: `/${apiArgs?.customerId}/goals`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

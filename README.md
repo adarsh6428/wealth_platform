@@ -1,27 +1,44 @@
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
--   [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
--   [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
--   Configure the top-level `parserOptions` property like this:
+# React + TypeScript
 
 ```js
-   parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-   },
-```
 
--   Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
--   Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
--   Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+// Query for get => because we are fetching data from server
+    const [data, setData] = useState({})
+    const mockApiMutation = useQuery(
+        [],
+        () =>
+            authAxios.get<{
+                inputJson: { hi: string }
+                outputJson: { hi: string }
+            }>(getApiUrl('postGoalsForCustomer', { customerId }), data),
+        {
+            onSuccess: ({ data }) => {},
+            onError: () => {},
+        }
+    )
+
+    mockApiQuery.isLoading = true // on first api call
+    mockApiQuery.isFetching = true // on every api call
+
+    mockApiQuery.refetch()
+    mockApiQuery.isRefetching = true // on every refetch api call
+
+    // Mutation for post, put, delete => because we are mutating data on server
+    const mockApiMutation = useMutation(
+        (data: { abc: string }) =>
+            authAxios.post<{
+                inputJson: { hi: string }
+                outputJson: { hi: string }
+            }>(getApiUrl('postGoalsForCustomer', { customerId }), data),
+        {
+            onSuccess: ({ data }) => {},
+            onError: () => {},
+        }
+    )
+   const handelSubmit = () => {
+        mockApiMutation.mutate({
+            hi: 'hello',
+        })
+    }
+
+```

@@ -14,11 +14,26 @@ import { GoalsSchema, LifeStageOptions } from '../goals.constants'
 import { NextButton } from './NextButton'
 
 export const GoalSelection: React.FC = () => {
-    const moackApiQuery = useQuery('goals', () =>
-        authAxios.get(getApiUrl('mockApi', { id: '1' }))
+    const [data, setData] = useState({})
+    const mockApiQuery = useQuery(
+        ['mockApi'],
+        () => authAxios.get(getApiUrl('mockGetApi', { id: '1' })),
+        {
+            onSuccess: () => {
+                setData({})
+            },
+            onError: () => {},
+        }
     )
-    const moackApiMutation = useMutation(() =>
-        authAxios.post(getApiUrl('mockApi'), { id: '1', name: 'test' })
+    const moackApiMutation = useMutation(
+        () =>
+            authAxios.post(getApiUrl('mockPostApi'), { id: '1', name: 'test' }),
+        {
+            onSuccess: () => {
+                mockApiQuery.refetch()
+            },
+            onError: () => {},
+        }
     )
 
     const { isDesktop } = useViewPort()

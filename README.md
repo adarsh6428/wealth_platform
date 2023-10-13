@@ -25,6 +25,7 @@
 
     // Mutation for post, put, delete => because we are mutating data on server
     const mockApiMutation = useMutation(
+        ['postGoalsForCustomer'],
         (data: { abc: string }) =>
             authAxios.post<{
                 inputJson: { hi: string }

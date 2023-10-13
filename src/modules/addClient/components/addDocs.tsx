@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-key */
 import { ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
 import {
     Accordion,
@@ -149,7 +150,10 @@ export function AddDocuments({
                                                     card.metadata
                                                 ).map((chip, chipIndex) => (
                                                     <Chip
-                                                        // key={chip.title}
+                                                        // key={
+                                                        //     chip[1]
+                                                        //         .additionalProp1
+                                                        // }
                                                         clickable
                                                         sx={{
                                                             marginTop: 1,

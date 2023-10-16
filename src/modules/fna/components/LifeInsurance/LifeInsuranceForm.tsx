@@ -94,10 +94,10 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
             accidentalCover = 0,
         } = data
         const income = annualIncome
-        const LCIdeal = income * 15
+        const LCIdeal = income * 15 + PendingLoanRepayment - bankBalance
         const healthIdeal = income * 0.5
-        const CIIdeal = income * 3
-        const AccidentalCoverIdeal = income * 0.75
+        const CIIdeal = LCIdeal / 5
+        const AccidentalCoverIdeal = LCIdeal / 2
         const LCCurrent = lifeCover
         const healthCurrent = healthCover
         const CICurrent = criticalIllnessCover

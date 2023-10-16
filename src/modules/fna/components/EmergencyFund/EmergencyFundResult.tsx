@@ -105,7 +105,10 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                         </Typography>
                     </Stack>
                     <Typography variant="body2">
-                        Emergency Fund is <b>Adequate</b>
+                        Emergency Fund is{' '}
+                        <b>
+                            {ideal - current <= 0 ? 'Adequate' : 'Inadequate'}
+                        </b>
                     </Typography>
                 </Card>
                 <Card className="chart-card">

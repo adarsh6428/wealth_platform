@@ -134,7 +134,16 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
                         </Typography>
                     </Stack>
                     <Typography variant="body2">
-                        Total Debt is <b>High</b>
+                        Total Debt is{' '}
+                        <b>
+                            {netDebtDiagnosisScore >= 0 &&
+                            netDebtDiagnosisScore <= 6
+                                ? 'High'
+                                : netDebtDiagnosisScore >= 7 &&
+                                  netDebtDiagnosisScore <= 13
+                                ? 'Moderate'
+                                : 'Low'}
+                        </b>
                     </Typography>
                 </Card>
 

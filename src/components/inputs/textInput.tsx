@@ -1,20 +1,22 @@
-import { OutlinedInput, OutlinedInputProps, alpha } from '@mui/material'
+import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { maskString } from 'src/utilities'
-import { InputWrapper } from '.'
+import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
     masked?: boolean
     uppercaseOnly?: boolean
     maskChar?: Parameters<typeof maskString>[2]
     variant?: 'light' | 'dark'
+    tooltip?: InputWrapperProps['tooltip']
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
     name = '',
     uppercaseOnly,
     variant = 'dark',
+    tooltip,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -26,7 +28,12 @@ export const TextInput: FC<ITextInputProps> = ({
     } = useController({ name, control })
 
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <OutlinedInput
                 {...register(name, {
                     setValueAs: (value) =>

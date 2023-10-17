@@ -5,18 +5,18 @@ export const authAxios: AxiosInstance = axios.create({
 })
 
 const onSuccessfulResponse = (response: AxiosResponse) => {
-    console.log(response.data?.response)
-
     if (response.data?.response !== null) {
         response.data.response = JSON.parse(response.data?.response)
         return response
     }
-    console.log(response.data)
 
     if (response.data.statusCode !== 200 && response.data.statusCode !== 201) {
-        console.log('here')
-
-        throw new AxiosError(response.data.errorMsg)
+        throw new AxiosError(
+            response.data.errorMsg,
+            response.data.statusCode,
+            undefined,
+            response
+        )
     }
 
     return response

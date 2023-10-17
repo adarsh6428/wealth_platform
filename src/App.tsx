@@ -13,8 +13,8 @@ import {
     CountryProvider,
     FNAProvider,
     GlobalProvider,
-    GoalsProvider,
 } from './providers'
+import { GoalsProvider } from './providers/goalsV2'
 
 function App() {
     return (

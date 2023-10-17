@@ -65,7 +65,7 @@ export default function Login() {
                                 </>
                             ) : (
                                 <>
-                                    <InputWrapper label="Phone">
+                                    <InputWrapper label="OTP">
                                         <MuiOtpInput
                                             length={6}
                                             value={watch('otpValue')}

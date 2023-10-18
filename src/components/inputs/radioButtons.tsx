@@ -18,6 +18,7 @@ interface Props extends RadioGroupProps {
     variant?: 'light' | 'dark'
     divider?: boolean
     label: InputWrapperProps['label']
+    tooltip?: string
 }
 
 export const RadioButtons: FC<Props> = ({
@@ -26,6 +27,7 @@ export const RadioButtons: FC<Props> = ({
     divider,
     variant = 'dark',
     options = [],
+    tooltip,
     ...rest
 }) => {
     const { control, register } = useFormContext()
@@ -34,7 +36,12 @@ export const RadioButtons: FC<Props> = ({
         fieldState: { error },
     } = useController({ name, control })
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <StyledRadioGroup value={field.value} {...rest}>
                 {options.map((item, index) => (
                     <Fragment key={String(item.value)}>

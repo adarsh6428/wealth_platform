@@ -7,8 +7,9 @@ import { InputWrapper } from '.'
 export const CurrencyInput: FC<
     OutlinedInputProps & {
         variant?: 'light' | 'dark'
+        tooltip?: string
     }
-> = ({ label, name = '', variant = 'dark', ...props }) => {
+> = ({ label, name = '', variant = 'dark', tooltip, ...props }) => {
     const { control, register } = useFormContext()
     const {
         field,
@@ -17,7 +18,12 @@ export const CurrencyInput: FC<
     const { Icon } = useCountryContext()
 
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <OutlinedInput
                 sx={{
                     backgroundColor:

@@ -6,8 +6,9 @@ import { InputWrapper } from '.'
 interface IPhoneInputProps {
     label: string
     name: string
+    tooltip?: string
 }
-export function PhoneInput({ label, name }: IPhoneInputProps) {
+export function PhoneInput({ label, name, tooltip }: IPhoneInputProps) {
     const { control, register } = useFormContext()
     const { dialCode } = useCountryContext()
 
@@ -17,7 +18,12 @@ export function PhoneInput({ label, name }: IPhoneInputProps) {
     } = useController({ name, control })
 
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <OutlinedInput
                 type="number"
                 {...register(name)}

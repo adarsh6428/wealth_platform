@@ -155,7 +155,16 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                         </Typography>
                     </Stack>
                     <Typography variant="body2">
-                        Total Insurance Cover is <b>Adequate</b>
+                        Total Insurance Cover is{' '}
+                        <b>
+                            {netLifeInsuranceScore >= 0 &&
+                            netLifeInsuranceScore <= 6
+                                ? 'Inadequate'
+                                : netLifeInsuranceScore >= 7 &&
+                                  netLifeInsuranceScore <= 13
+                                ? 'Adequate'
+                                : 'Excellent'}
+                        </b>
                     </Typography>
                 </Card>
 

@@ -7,10 +7,11 @@ import { InputWrapper } from '.'
 type IDropDownProps = Omit<SelectProps, 'children'> & {
     options?: LabelWithValue<string | number>[]
 }
-export const DropDown: FC<IDropDownProps> = ({
+export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     label,
     name = '',
     options,
+    tooltip,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -19,7 +20,12 @@ export const DropDown: FC<IDropDownProps> = ({
         fieldState: { error },
     } = useController({ name, control })
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <Select {...register(name)} {...props} value={field.value}>
                 {options?.map((option) => (
                     <MenuItem key={option.value} value={option.value}>

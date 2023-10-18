@@ -26,7 +26,11 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
     tooltip,
 }) => (
     <FormControl error={error} fullWidth={!!fullWidth}>
-        <Stack direction="row">
+        <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+        >
             <Typography
                 color={error ? 'error.main' : color}
                 className="label"

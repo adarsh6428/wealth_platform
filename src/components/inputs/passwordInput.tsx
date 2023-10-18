@@ -6,9 +6,10 @@ import { InputWrapper } from '.'
 
 type IPasswordInputProps = OutlinedInputProps
 
-export const PasswordInput: FC<IPasswordInputProps> = ({
+export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
     name = '',
+    tooltip,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -19,7 +20,12 @@ export const PasswordInput: FC<IPasswordInputProps> = ({
     } = useController({ name, control })
 
     return (
-        <InputWrapper label={label} error={!!error} helperText={error?.message}>
+        <InputWrapper
+            tooltip={tooltip}
+            label={label}
+            error={!!error}
+            helperText={error?.message}
+        >
             <OutlinedInput
                 {...register(name)}
                 onBlur={(e) => {

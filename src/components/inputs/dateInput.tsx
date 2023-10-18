@@ -8,6 +8,7 @@ type TDateInputProps = DatePickerProps<Date> & {
     fullWidth?: boolean
     placeholder?: string
     variant?: 'light' | 'dark'
+    tooltip?: string
 }
 export const DateInput: FC<TDateInputProps> = ({
     label,
@@ -15,6 +16,7 @@ export const DateInput: FC<TDateInputProps> = ({
     placeholder,
     variant = 'dark',
     name = '',
+    tooltip,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -25,6 +27,7 @@ export const DateInput: FC<TDateInputProps> = ({
 
     return (
         <InputWrapper
+            tooltip={tooltip}
             fullWidth={!!fullWidth}
             label={label}
             error={!!error}

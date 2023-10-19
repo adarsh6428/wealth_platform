@@ -1,5 +1,6 @@
 import { InfoOutlined } from '@mui/icons-material'
 import {
+    ClickAwayListener,
     FormControl,
     FormHelperText,
     InputLabelProps,
@@ -7,7 +8,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material'
-import { FC, PropsWithChildren, ReactNode } from 'react'
+import { FC, PropsWithChildren, ReactNode, useState } from 'react'
 
 export interface InputWrapperProps extends Omit<InputLabelProps, 'children'> {
     label?: ReactNode
@@ -24,30 +25,45 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
     fullWidth,
     color,
     tooltip,
-}) => (
-    <FormControl error={error} fullWidth={!!fullWidth}>
-        <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-        >
-            <Typography
-                color={error ? 'error.main' : color}
-                className="label"
-                textTransform="initial"
-                variant="overline"
-                style={{ fontSize: '1rem' }}
-                component="label"
+}) => {
+    const [openTooltip, setOpenTooltip] = useState(false)
+    return (
+        <FormControl error={error} fullWidth={!!fullWidth}>
+            <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
             >
-                {label}
-            </Typography>
-            {tooltip ? (
-                <Tooltip title={tooltip}>
-                    <InfoOutlined />
-                </Tooltip>
-            ) : null}
-        </Stack>
-        {children}
-        <FormHelperText error={error}>{helperText}</FormHelperText>
-    </FormControl>
-)
+                <Typography
+                    color={error ? 'error.main' : color}
+                    className="label"
+                    textTransform="initial"
+                    variant="overline"
+                    style={{ fontSize: '1rem' }}
+                    component="label"
+                >
+                    {label}
+                </Typography>
+                {tooltip ? (
+                    <ClickAwayListener
+                        onClickAway={() => setOpenTooltip(false)}
+                    >
+                        <Tooltip
+                            onClose={() => setOpenTooltip(false)}
+                            open={openTooltip}
+                            title={tooltip}
+                        >
+                            <InfoOutlined
+                                onClick={() => setOpenTooltip(true)}
+                                onMouseOver={() => setOpenTooltip(true)}
+                                onMouseLeave={() => setOpenTooltip(false)}
+                            />
+                        </Tooltip>
+                    </ClickAwayListener>
+                ) : null}
+            </Stack>
+            {children}
+            <FormHelperText error={error}>{helperText}</FormHelperText>
+        </FormControl>
+    )
+}

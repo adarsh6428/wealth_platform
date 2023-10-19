@@ -37,10 +37,11 @@ export const CurrencyInput: FC<
                         if (value === '') {
                             return 0
                         }
+                        if (!!value && value[0] === '0') return value.slice(1)
                         return Number(value)
                     },
                 })}
-                value={field.value === 0 ? '' : field.value}
+                value={field.value < 0 ? '' : field.value}
                 startAdornment={Icon || null}
                 {...props}
             />

@@ -170,30 +170,35 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
                             color="info"
                             label="Pending Loan Repayment"
                             name="PendingLoanRepayment"
+                            tooltip="A11111"
                         />
                         <CurrencyInput
                             variant="light"
                             color="info"
                             label="Life Cover"
                             name="lifeCover"
+                            tooltip="B2222"
                         />
                         <CurrencyInput
                             variant="light"
                             color="info"
                             label="Health Cover"
                             name="healthCover"
+                            tooltip="C33333"
                         />
                         <CurrencyInput
                             variant="light"
                             color="info"
                             label="Critical Illness Cover"
                             name="criticalIllnessCover"
+                            tooltip="D4444"
                         />
                         <CurrencyInput
                             variant="light"
                             color="info"
                             label="Accidental Cover"
                             name="accidentalCover"
+                            tooltip="E5555"
                         />
                         <Stack className="button-container">
                             <Button

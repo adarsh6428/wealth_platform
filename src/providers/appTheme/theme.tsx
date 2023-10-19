@@ -158,7 +158,13 @@ export const getTheme = () => {
                     disableElevation: true,
                 },
                 styleOverrides: {
-                    root: { borderRadius: 48 },
+                    root: {
+                        borderRadius: 48,
+                        ':disabled': {
+                            color: baseTheme.palette.grey[400],
+                            backgroundColor: baseTheme.palette.grey[600],
+                        },
+                    },
                 },
             },
             MuiButtonBase: {

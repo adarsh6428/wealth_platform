@@ -1,14 +1,23 @@
-import { InputAdornment, OutlinedInput } from '@mui/material'
+import {
+    InputAdornment,
+    OutlinedInput,
+    OutlinedInputProps,
+} from '@mui/material'
 import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
 import { InputWrapper } from '.'
 
-interface IPhoneInputProps {
+interface IPhoneInputProps extends OutlinedInputProps {
     label: string
     name: string
     tooltip?: string
 }
-export function PhoneInput({ label, name, tooltip }: IPhoneInputProps) {
+export function PhoneInput({
+    label,
+    name,
+    tooltip,
+    ...props
+}: IPhoneInputProps) {
     const { control, register } = useFormContext()
     const { dialCode } = useCountryContext()
 
@@ -31,6 +40,7 @@ export function PhoneInput({ label, name, tooltip }: IPhoneInputProps) {
                 startAdornment={
                     <InputAdornment position="start">{dialCode}</InputAdornment>
                 }
+                {...props}
             />
         </InputWrapper>
     )

@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Alert, alpha, Button, Stack, styled, Typography } from '@mui/material'
+import { Alert, Button, Stack, styled, Typography } from '@mui/material'
 import { FC, PropsWithChildren, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -41,6 +41,7 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
     const { updateScoreForStep } = useFNAContext()
     const { stepName } = useParams()
     const [result, setResult] = useState<ISpendingHabitResultProps['result']>()
+    const [showSpendValidation, setShowSpendValidation] = useState(false)
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
@@ -62,32 +63,32 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                 spendOnNeed: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 spendOnWant: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 spendOnEmi: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 spendOnInsurancePremiums: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 spendOnLifeCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
             })
         ),
     })
     const activeStep = searchParams?.get('SpendingHabitStep')
     const totalSpendPerMonth =
-        (form.watch('spendOnNeed') ?? 0) +
-        (form.watch('spendOnEmi') ?? 0) +
-        (form.watch('spendOnInsurancePremiums') ?? 0) +
-        (form.watch('spendOnWant') ?? 0)
+        (Number(form.watch('spendOnNeed')) ?? 0) +
+        (Number(form.watch('spendOnEmi')) ?? 0) +
+        (Number(form.watch('spendOnInsurancePremiums')) ?? 0) +
+        (Number(form.watch('spendOnWant')) ?? 0)
 
     const analyzeSpendingHabit = form.handleSubmit((data) => {
         const {
@@ -97,12 +98,6 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
             spendOnNeed = 0,
             spendOnWant = 0,
         } = data
-        setSearchParams(
-            {
-                SpendingHabitStep: 'result',
-            },
-            { replace: true }
-        )
 
         const income = monthlyIncome
         const other = spendOnEmi + spendOnInsurancePremiums
@@ -140,23 +135,35 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                 ? 5 / 2
                 : 10 / 2
         )
-        const netSpendingHabitScore = savingScore + needScore + wantScore
-        updateScoreForStep(stepName ?? '', netSpendingHabitScore)
 
-        setResult({
-            income,
-            need,
-            want,
-            totalSpend,
-            incomePercentage,
-            needPercentage,
-            wantPercentage,
-            savingScore,
-            needScore,
-            wantScore,
-            netSpendingHabitScore,
-            other,
-        })
+        const netSpendingHabitScore = savingScore + needScore + wantScore
+
+        if (totalSpend > income) {
+            setShowSpendValidation(true)
+        } else {
+            setSearchParams(
+                {
+                    SpendingHabitStep: 'result',
+                },
+                { replace: true }
+            )
+            setShowSpendValidation(false)
+            setResult({
+                income,
+                need,
+                want,
+                totalSpend,
+                incomePercentage,
+                needPercentage,
+                wantPercentage,
+                savingScore,
+                needScore,
+                wantScore,
+                netSpendingHabitScore,
+                other,
+            })
+            updateScoreForStep(stepName ?? '', netSpendingHabitScore)
+        }
     })
     return (
         <Stack direction={isDesktop ? 'row' : 'column'}>
@@ -183,12 +190,14 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                             color="info"
                             label="Spends on Needs"
                             name="spendOnNeed"
+                            tooltip="Needs includes Food, Clothing,  Rent, Bills, Tax, Travelling, Groceries"
                         />
                         <CurrencyInput
                             variant="light"
                             color="info"
                             label="Spends on Wants"
                             name="spendOnWant"
+                            tooltip="Wants includes Luxury Items, Vacations, Outings, Gym membership, Gifts, Entertainment"
                         />
                         <CurrencyInput
                             variant="light"
@@ -201,6 +210,7 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                             color="info"
                             label="Monthly Insurance Premiums"
                             name="spendOnInsurancePremiums"
+                            tooltip="Only Term and Health Insurance Premium to be specified"
                         />
                         <CurrencyInput
                             variant="light"
@@ -227,6 +237,14 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                                 {formatCurrency(totalSpendPerMonth)}
                             </Typography>
                         </Alert>
+                        {showSpendValidation && (
+                            <Alert sx={{ padding: '0px 5px' }} severity="error">
+                                <Typography component="span">
+                                    Spend cannot be Greater than Income
+                                </Typography>
+                            </Alert>
+                        )}
+
                         <Stack className="button-container">
                             <Button type="submit" variant="contained">
                                 ANALYZE SPENDING HABITS

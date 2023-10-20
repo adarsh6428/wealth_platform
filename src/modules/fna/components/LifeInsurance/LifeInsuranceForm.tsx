@@ -61,23 +61,23 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
                 PendingLoanRepayment: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 lifeCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 healthCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 criticalIllnessCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 accidentalCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
             })
         ),
     })
@@ -94,10 +94,10 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
             accidentalCover = 0,
         } = data
         const income = annualIncome
-        const LCIdeal = income * 15
+        const LCIdeal = income * 15 + PendingLoanRepayment - bankBalance
         const healthIdeal = income * 0.5
-        const CIIdeal = income * 3
-        const AccidentalCoverIdeal = income * 0.75
+        const CIIdeal = LCIdeal / 5
+        const AccidentalCoverIdeal = LCIdeal / 2
         const LCCurrent = lifeCover
         const healthCurrent = healthCover
         const CICurrent = criticalIllnessCover

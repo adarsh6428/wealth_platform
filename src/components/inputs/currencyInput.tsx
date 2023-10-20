@@ -10,7 +10,7 @@ export const CurrencyInput: FC<
         tooltip?: string
     }
 > = ({ label, name = '', variant = 'dark', tooltip, ...props }) => {
-    const { control, register } = useFormContext()
+    const { control, register, setValue } = useFormContext()
     const {
         field,
         fieldState: { error },
@@ -32,15 +32,15 @@ export const CurrencyInput: FC<
                             : 'background.paper',
                 }}
                 type="number"
-                {...register(name, {
-                    setValueAs: (value) => {
-                        if (value === '') {
-                            return 0
-                        }
-                        return Number(value)
-                    },
-                })}
-                value={field.value === 0 ? '' : field.value}
+                {...register(name)}
+                onChange={(e) => {
+                    if (e.target.value !== '') {
+                        setValue(name, Math.abs(Number(e.target.value)))
+                        return
+                    }
+                    setValue(name, e.target.value)
+                }}
+                value={field.value}
                 startAdornment={Icon || null}
                 {...props}
             />

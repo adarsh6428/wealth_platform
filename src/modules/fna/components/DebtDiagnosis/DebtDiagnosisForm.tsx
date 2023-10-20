@@ -54,15 +54,15 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
                 PendingLoanRepayment: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 monthlyEMI: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 lifeCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 totalSavings: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))

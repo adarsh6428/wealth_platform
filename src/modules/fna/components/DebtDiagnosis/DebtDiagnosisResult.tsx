@@ -98,6 +98,17 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
             },
         ],
     }
+    const getDebtStatus = (Score: number) => {
+        let status = ''
+        if (Score >= 0 && Score <= 6) {
+            status = 'High'
+        } else if (Score >= 7 && Score <= 13) {
+            status = 'Moderate'
+        } else {
+            status = 'Low'
+        }
+        return status
+    }
     if (!result)
         return (
             <FnaFormContainer
@@ -134,7 +145,8 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
                         </Typography>
                     </Stack>
                     <Typography variant="body2">
-                        Total Debt is <b>High</b>
+                        Total Debt is{' '}
+                        <b>{getDebtStatus(netDebtDiagnosisScore)}</b>
                     </Typography>
                 </Card>
 

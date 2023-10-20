@@ -118,6 +118,17 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
         ],
         [AccidentalCoverIdeal, AccidentalCoverCurrent]
     )
+    const getLIStatus = (Score: number) => {
+        let status = ''
+        if (Score >= 0 && Score <= 6) {
+            status = 'Inadequate'
+        } else if (Score >= 7 && Score <= 13) {
+            status = 'Adequate'
+        } else {
+            status = 'Excellent'
+        }
+        return status
+    }
     if (!result)
         return (
             <FnaFormContainer
@@ -155,7 +166,8 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                         </Typography>
                     </Stack>
                     <Typography variant="body2">
-                        Total Insurance Cover is <b>Adequate</b>
+                        Total Insurance Cover is{' '}
+                        <b>{getLIStatus(netLifeInsuranceScore)}</b>
                     </Typography>
                 </Card>
 

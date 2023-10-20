@@ -5,7 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext, useFNAContext } from 'src/providers'
+import { useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { EmergencyFundResult, IEmergencyFundResultProps } from '.'
 import { FnaFormContainer } from '..'
@@ -45,7 +45,6 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
     const { stepName } = useParams()
     const [result, setResult] = useState<IEmergencyFundResultProps['result']>()
     const [searchParams, setSearchParams] = useSearchParams()
-    const { formatCurrency } = useCountryContext()
     const form = useForm({
         defaultValues: {
             monthlyIncome: 0,
@@ -74,6 +73,10 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             })
         ),
     })
+    const getLabelforCurrent = (currentValue: number) => {
+        const found = bankBalance.find((item) => item.value === currentValue)
+        return found?.label
+    }
     const activeStep = searchParams?.get('EmergencyFundStep')
     const analyzeEmergencyFund = form.handleSubmit((data) => {
         const {
@@ -107,6 +110,8 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
                 ? 0
                 : 20 - Math.abs(Math.round((gap / ideal / 5) * 100))
         const current = bankBalance
+        const label = getLabelforCurrent(current)
+        const currentLabel = typeof label === 'string' ? label : ''
         const total = monthlyIncome + monthlySpend + bankBalance
         const income = (monthlyIncome * 100) / total
         const spend = (monthlySpend * 100) / total
@@ -123,6 +128,7 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             gap,
             netEmergencyFundScore,
             current,
+            currentLabel,
             income,
             spend,
             savings,

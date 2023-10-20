@@ -53,31 +53,31 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
                 annualIncome: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 bankBalance: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 PendingLoanRepayment: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 lifeCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 healthCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 criticalIllnessCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
                 accidentalCover: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(1, 'Required Field'),
+                    .min(0, 'Required Field'),
             })
         ),
     })

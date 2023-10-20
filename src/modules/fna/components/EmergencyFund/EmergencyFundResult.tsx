@@ -28,6 +28,7 @@ export interface IEmergencyFundResultProps {
         | {
               ideal: number
               current: number
+              currentLabel: string
               netEmergencyFundScore: number
               income: number
               spend: number
@@ -42,6 +43,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
     const {
         current = 0,
         ideal = 0,
+        currentLabel = '',
         netEmergencyFundScore = 0,
         gap = 0,
         income = 0,
@@ -58,15 +60,21 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
             {
                 label: 'Current',
                 color: theme.palette.common.income,
-                value: current,
+                value: currentLabel,
             },
             {
                 label: 'Gap',
                 color: theme.palette.common.spend,
-                value: gap,
+                value: formatCurrency(gap),
             },
         ],
-        [current, gap, theme.palette.common.spend, theme.palette.common.income]
+        [
+            currentLabel,
+            formatCurrency,
+            gap,
+            theme.palette.common.spend,
+            theme.palette.common.income,
+        ]
     )
     if (!result)
         return (
@@ -197,9 +205,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                     datasets: [
                                         {
                                             label: '# of Votes',
-                                            data: scoreChart?.map(
-                                                (item) => item.value
-                                            ),
+                                            data: [current, gap],
                                             backgroundColor: scoreChart?.map(
                                                 (item) => item.color
                                             ),
@@ -258,7 +264,7 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                                         </Typography>
                                     </Stack>
                                     <Typography className="fund-val">
-                                        {formatCurrency(item.value)}
+                                        {item.value}
                                     </Typography>
                                 </Stack>
                             ))}

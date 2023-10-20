@@ -34,10 +34,8 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const updateScoreForStep = useCallback(
         (stepName: string, score: number) => {
-            console.log('here')
-
             const fnaId = FnaSteps?.find((item) => item.key === stepName)?.id
-            console.log({ fnaId })
+            // console.log({ fnaId })
 
             if (!fnaId) return
             setFnaScoreDetail(

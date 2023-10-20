@@ -114,31 +114,31 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
                 financialDependents: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 incomeStability: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 emiAgainstIncome: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 ownedStockScenario: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 expectedInvestmentHorizon: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 riskOnReturns: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 locationOfMaxMoney: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
             })
         ),
     })

@@ -57,19 +57,19 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
                 monthlyIncome: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 monthlySpend: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 bankBalance: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
                 incomeStability: yup
                     .number()
                     .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
+                    .min(1, 'Required Field'),
             })
         ),
     })

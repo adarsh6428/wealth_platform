@@ -4,12 +4,15 @@ import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { InputWrapper } from '.'
 
-type IPasswordInputProps = OutlinedInputProps
+interface IPasswordInputProps extends OutlinedInputProps {
+    maxDigits?: number
+}
 
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
     name = '',
     tooltip,
+    maxDigits = 0,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -46,6 +49,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                         )}
                     </IconButton>
                 }
+                inputProps={{ maxLength: maxDigits }}
                 value={field?.value ?? ''}
                 {...props}
             />

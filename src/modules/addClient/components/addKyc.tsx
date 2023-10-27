@@ -128,20 +128,21 @@ const KYCForm = () => {
             return
         }
         setClientData({
-            aadhaarNo: '888888888888',
-            panNo: 'ABCDE1234F',
+            title: 'mr',
+            aadhaarCardNumber: '888888888888',
+            panCardNumber: 'ABCDE1234F',
             addresses: [
                 {
                     id: '123',
                     type: 'permanent',
                     label: '',
-                    line1: '123, Mittal Tower, C Wing, 12th Floor',
-                    line2: 'Nariman Point',
-                    line3: '',
-                    line4: '',
-                    line5: '',
-                    city: 'Mumbai',
-                    state: 'Maharashtra',
+                    addressline1: '123, Mittal Tower, C Wing, 12th Floor',
+                    addressline2: 'Nariman Point',
+                    addressline3: '',
+                    addressline4: '',
+                    addressline5: '',
+                    cityname: 'Mumbai',
+                    statename: 'Maharashtra',
                     pinCode: '400021',
                     isactive: true,
                     isdeleted: false,
@@ -153,13 +154,13 @@ const KYCForm = () => {
                     id: '321',
                     type: 'communication',
                     label: '',
-                    line1: '133, Mitali Tower, A Wing, 2nd Floor',
-                    line2: 'Marinan Point',
-                    line3: '',
-                    line4: '',
-                    line5: '',
-                    city: 'Mumbai',
-                    state: 'Maharashtra',
+                    addressline1: '133, Mitali Tower, A Wing, 2nd Floor',
+                    addressline2: 'Marinan Point',
+                    addressline3: '',
+                    addressline4: '',
+                    addressline5: '',
+                    cityname: 'Mumbai',
+                    statename: 'Maharashtra',
                     pinCode: '400021',
                     isactive: true,
                     isdeleted: false,
@@ -174,8 +175,8 @@ const KYCForm = () => {
             middleName: '',
             mobileNo: 9650674431,
             fullName: 'Kevin Zals',
-            PermanentCommAddressSame: false,
-            dateOfBirth: new Date('1999-07-02T00:00:00.000Z'),
+            permanentCommonAddressSame: false,
+            dob: new Date('1999-07-02T00:00:00.000Z'),
             gender: 'M',
             docs: [
                 {
@@ -237,6 +238,7 @@ const KYCForm = () => {
                                                 label="PAN"
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
+                                                maxDigits={10}
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"
@@ -257,6 +259,7 @@ const KYCForm = () => {
                                                 placeholder="8888 8888 XXXX"
                                                 fullWidth
                                                 type="number"
+                                                maxDigits={12}
                                             />
 
                                             <Stack

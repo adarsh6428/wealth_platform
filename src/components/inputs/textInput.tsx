@@ -47,6 +47,12 @@ export const TextInput: FC<ITextInputProps> = ({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
+                    // input: {
+                    //     '&.Mui-disabled': {
+                    //         color: 'white !important',
+                    //         backgroundColor: 'red !important',
+                    //     },
+                    // },
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)

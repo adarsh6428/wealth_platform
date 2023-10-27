@@ -3,8 +3,9 @@ import { IFormStepperProps } from 'src/components'
 import { Nullable } from 'src/utilities'
 
 export interface IClientInfo {
-    aadhaarNo: string
-    panNo: string
+    title: string
+    aadhaarCardNumber: string
+    panCardNumber: string
     firstName: string
     middleName: string
     lastName: string
@@ -12,19 +13,19 @@ export interface IClientInfo {
     emailId: string
     mobileNo: number
     gender: string
-    PermanentCommAddressSame: boolean
-    dateOfBirth: Date
+    permanentCommonAddressSame: boolean
+    dob: Date
     addresses: {
         id: string
         type: 'permanent' | 'communication'
         label: string
-        line1: string
-        line2: string
-        line3: string
-        line4: string
-        line5: string
-        city: string
-        state: string
+        addressline1: string
+        addressline2: string
+        addressline3: string
+        addressline4: string
+        addressline5: string
+        cityname: string
+        statename: string
         pinCode: string
         isactive: boolean
         isdeleted: boolean

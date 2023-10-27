@@ -16,6 +16,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     })
 
     const PersonalDetailFormSchema = yup.object().shape({
+        title: yup.string(),
         aadhaarNo: yup.string().when([], {
             is: () => !isSkippingKyc,
             then: (schema) =>
@@ -29,12 +30,12 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             then: (schema) =>
                 schema
                     .required('Required field')
-                    .matches(regEx.pan, 'Invalid Aadhaar number'),
+                    .matches(regEx.pan, 'Invalid PAN number'),
             otherwise: (schema) => schema,
         }),
         dateOfBirth: yup.date().required('Required field'),
         gender: yup.string().required('Required field'),
-        PermanentCommAddressSame: yup.boolean().required('Required field'),
+        permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
         fullName: yup.string().matches(nameRegex, 'Enter valid name'),

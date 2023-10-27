@@ -98,7 +98,7 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
 
     const form = useForm({
         defaultValues: {
-            dob: clientData?.dateOfBirth,
+            dob: clientData?.dob,
             financialDependents: 0,
             incomeStability: 0,
             emiAgainstIncome: 0,

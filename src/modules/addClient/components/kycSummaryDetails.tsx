@@ -26,171 +26,173 @@ import {
     useGlobalContext,
 } from 'src/providers'
 import { kycSummaryResolver } from 'src/utilities'
+import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc } = useAddClientContext()
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
 
-    const form = useForm({
-        resolver: yupResolver(PersonalDetailFormSchema),
-        defaultValues: {
-            aadhaarNo: clientData?.aadhaarNo,
-            dateOfBirth: clientData?.dateOfBirth,
-            fullName: clientData?.fullName,
-            panNo: clientData?.panNo,
-            gender: clientData?.gender,
-            PermanentCommAddressSame: clientData?.PermanentCommAddressSame,
-            addresses: [
-                {
-                    line1: clientData?.addresses[0]?.line1,
-                    line2: clientData?.addresses[0]?.line2,
-                    state: clientData?.addresses[0]?.state,
-                    city: clientData?.addresses[0]?.city,
-                    pinCode: clientData?.addresses[0]?.pinCode,
-                },
-                {
-                    line1: clientData?.addresses[
-                        clientData.PermanentCommAddressSame ? 0 : 1
-                    ]?.line1,
-                    line2: clientData?.addresses[
-                        clientData.PermanentCommAddressSame ? 0 : 1
-                    ]?.line2,
-                    state: clientData?.addresses[
-                        clientData.PermanentCommAddressSame ? 0 : 1
-                    ]?.state,
-                    city: clientData?.addresses[
-                        clientData.PermanentCommAddressSame ? 0 : 1
-                    ]?.city,
-                    pinCode:
-                        clientData?.addresses[
-                            clientData.PermanentCommAddressSame ? 0 : 1
-                        ]?.pinCode,
-                },
-            ],
-        },
-    })
+    // const form = useForm({
+    //     resolver: yupResolver(PersonalDetailFormSchema),
+    //     defaultValues: {
+    //         aadhaarNo: clientData?.aadhaarCardNumber,
+    //         dateOfBirth: clientData?.dob,
+    //         fullName: clientData?.fullName,
+    //         panNo: clientData?.panCardNumber,
+    //         gender: clientData?.gender,
+    //         PermanentCommAddressSame: clientData?.PermanentCommAddressSame,
+    //         addresses: [
+    //             {
+    //                 line1: clientData?.addresses[0]?.addressline1,
+    //                 line2: clientData?.addresses[0]?.addressline2,
+    //                 state: clientData?.addresses[0]?.statename,
+    //                 city: clientData?.addresses[0]?.cityname,
+    //                 pinCode: clientData?.addresses[0]?.pinCode,
+    //             },
+    //             {
+    //                 line1: clientData?.addresses[
+    //                     clientData.PermanentCommAddressSame ? 0 : 1
+    //                 ]?.addressline1,
+    //                 line2: clientData?.addresses[
+    //                     clientData.PermanentCommAddressSame ? 0 : 1
+    //                 ]?.addressline2,
+    //                 state: clientData?.addresses[
+    //                     clientData.PermanentCommAddressSame ? 0 : 1
+    //                 ]?.statename,
+    //                 city: clientData?.addresses[
+    //                     clientData.PermanentCommAddressSame ? 0 : 1
+    //                 ]?.cityname,
+    //                 pinCode:
+    //                     clientData?.addresses[
+    //                         clientData.PermanentCommAddressSame ? 0 : 1
+    //                     ]?.pinCode,
+    //             },
+    //         ],
+    //     },
+    // })
 
     const { openFilePreview } = useGlobalContext()
 
     const { setActiveStep, setIsAddClientOpen, setClientData } =
         useAddClientContext()
 
-    function handleSummarySubmit() {
-        console.log(form.getValues())
-        setActiveStep(EAddClientSteps.addDetail)
-        const formValues = form.getValues()
+    // function handleSummarySubmit() {
+    //     console.log(form.getValues())
+    //     setActiveStep(EAddClientSteps.addDetail)
+    //     const formValues = form.getValues()
 
-        setClientData((prevClientData) => {
-            const updatedClientData: IClientInfo = {
-                ...prevClientData,
-                aadhaarNo: formValues.aadhaarNo || '',
-                dateOfBirth: formValues.dateOfBirth || new Date(),
-                fullName: formValues.fullName || '',
-                firstName: clientData?.fullName ?? '',
-                middleName: clientData?.middleName ?? '',
-                lastName: clientData?.lastName ?? '',
-                emailId: clientData?.emailId ?? '',
-                mobileNo: prevClientData?.mobileNo ?? 0,
-                panNo: formValues.panNo || '',
-                gender: formValues.gender || '',
-                PermanentCommAddressSame:
-                    formValues.PermanentCommAddressSame || false,
-                addresses: [
-                    {
-                        id: '1', // Provide an appropriate ID
-                        type: 'permanent',
-                        label: 'Permanent Address',
-                        line1:
-                            formValues.addresses && formValues.addresses[0]
-                                ? formValues.addresses[0].line1 || ''
-                                : '',
-                        line2:
-                            formValues.addresses && formValues.addresses[0]
-                                ? formValues.addresses[0].line2 || ''
-                                : '',
-                        line3: '',
-                        line4: '',
-                        line5: '',
-                        city:
-                            formValues.addresses && formValues.addresses[0]
-                                ? formValues.addresses[0].city ||
-                                  prevClientData?.addresses[0].city ||
-                                  ''
-                                : '',
-                        state:
-                            formValues.addresses && formValues.addresses[0]
-                                ? formValues.addresses[0].state ||
-                                  prevClientData?.addresses[0].state ||
-                                  ''
-                                : '',
-                        pinCode:
-                            formValues.addresses && formValues.addresses[0]
-                                ? formValues.addresses[0].pinCode ||
-                                  prevClientData?.addresses[0].pinCode ||
-                                  ''
-                                : '',
-                        isactive: false,
-                        isdeleted: false,
-                        deletedon: 0,
-                        addedon: 0,
-                        updatedon: 0,
-                    },
-                    {
-                        id: '2',
-                        type: 'communication',
-                        label: 'Communication Address',
-                        line1:
-                            formValues.addresses && formValues.addresses[1]
-                                ? formValues.addresses[1].line1 || ''
-                                : '',
-                        line2:
-                            formValues.addresses && formValues.addresses[1]
-                                ? formValues.addresses[1].line2 || ''
-                                : '',
-                        line3: '',
-                        line4: '',
-                        line5: '',
-                        city:
-                            formValues.addresses && formValues.addresses[1]
-                                ? formValues.addresses[1].city ||
-                                  prevClientData?.addresses[1].city ||
-                                  ''
-                                : '',
-                        state:
-                            formValues.addresses && formValues.addresses[1]
-                                ? formValues.addresses[1].state ||
-                                  prevClientData?.addresses[1].state ||
-                                  ''
-                                : '',
-                        pinCode:
-                            formValues.addresses && formValues.addresses[1]
-                                ? formValues.addresses[1].pinCode ||
-                                  prevClientData?.addresses[1].pinCode ||
-                                  ''
-                                : '',
-                        isactive: false,
-                        isdeleted: false,
-                        deletedon: 0,
-                        addedon: 0,
-                        updatedon: 0,
-                    },
-                ],
-                docs: prevClientData?.docs || [],
-            }
+    //     setClientData((prevClientData) => {
+    //         const updatedClientData: IClientInfo = {
+    //             ...prevClientData,
+    //             aadhaarCardNumber: formValues.aadhaarNo || '',
+    //             dob: formValues.dateOfBirth || new Date(),
+    //             fullName: formValues.fullName || '',
+    //             firstName: clientData?.fullName ?? '',
+    //             middleName: clientData?.middleName ?? '',
+    //             lastName: clientData?.lastName ?? '',
+    //             emailId: clientData?.emailId ?? '',
+    //             mobileNo: prevClientData?.mobileNo ?? 0,
+    //             panCardNumber: formValues.panNo || '',
+    //             gender: formValues.gender || '',
+    //             permanentCommonAddressSame:
+    //                 formValues.permanentCommonAddressSame || false,
+    //             addresses: [
+    //                 {
+    //                     id: '1', // Provide an appropriate ID
+    //                     type: 'permanent',
+    //                     label: 'Permanent Address',
+    //                     addressline1:
+    //                         formValues.addresses && formValues.addresses[0]
+    //                             ? formValues.addresses[0].line1 || ''
+    //                             : '',
+    //                     addressline2:
+    //                         formValues.addresses && formValues.addresses[0]
+    //                             ? formValues.addresses[0].line2 || ''
+    //                             : '',
+    //                     addressline3: '',
+    //                     addressline4: '',
+    //                     addressline5: '',
+    //                     cityname:
+    //                         formValues.addresses && formValues.addresses[0]
+    //                             ? formValues.addresses[0].city ||
+    //                               prevClientData?.addresses[0].cityname ||
+    //                               ''
+    //                             : '',
+    //                     statename:
+    //                         formValues.addresses && formValues.addresses[0]
+    //                             ? formValues.addresses[0].state ||
+    //                               prevClientData?.addresses[0].statename ||
+    //                               ''
+    //                             : '',
+    //                     pinCode:
+    //                         formValues.addresses && formValues.addresses[0]
+    //                             ? formValues.addresses[0].pinCode ||
+    //                               prevClientData?.addresses[0].pinCode ||
+    //                               ''
+    //                             : '',
+    //                     isactive: false,
+    //                     isdeleted: false,
+    //                     deletedon: 0,
+    //                     addedon: 0,
+    //                     updatedon: 0,
+    //                 },
+    //                 {
+    //                     id: '2',
+    //                     type: 'communication',
+    //                     label: 'Communication Address',
+    //                     addressline1:
+    //                         formValues.addresses && formValues.addresses[1]
+    //                             ? formValues.addresses[1].line1 || ''
+    //                             : '',
+    //                     addressline2:
+    //                         formValues.addresses && formValues.addresses[1]
+    //                             ? formValues.addresses[1].line2 || ''
+    //                             : '',
+    //                     addressline3: '',
+    //                     addressline4: '',
+    //                     addressline5: '',
+    //                     cityname:
+    //                         formValues.addresses && formValues.addresses[1]
+    //                             ? formValues.addresses[1].city ||
+    //                               prevClientData?.addresses[1].cityname ||
+    //                               ''
+    //                             : '',
+    //                     statename:
+    //                         formValues.addresses && formValues.addresses[1]
+    //                             ? formValues.addresses[1].state ||
+    //                               prevClientData?.addresses[1].statename ||
+    //                               ''
+    //                             : '',
+    //                     pinCode:
+    //                         formValues.addresses && formValues.addresses[1]
+    //                             ? formValues.addresses[1].pinCode ||
+    //                               prevClientData?.addresses[1].pinCode ||
+    //                               ''
+    //                             : '',
+    //                     isactive: false,
+    //                     isdeleted: false,
+    //                     deletedon: 0,
+    //                     addedon: 0,
+    //                     updatedon: 0,
+    //                 },
+    //             ],
+    //             docs: prevClientData?.docs || [],
+    //         }
 
-            return updatedClientData
-        })
-        console.log(clientData)
-    }
+    //         return updatedClientData
+    //     })
+    //     console.log(clientData)
+    // }
 
     function handleSaveAndExit() {
-        console.log(form.getValues())
+        // console.log(form.getValues())
         setIsAddClientOpen(false)
     }
+    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
     return (
         <Stack>
             <KycSummaryDetailsStyled>
-                <FormProvider {...form}>
+                <FormProvider {...kycSummaryForm}>
                     {activeStep !== EAddClientSteps.addDetail && clientData && (
                         <Stack className="success-header">
                             <Box
@@ -211,6 +213,7 @@ export const KycSummaryDetails = () => {
                                 name="aadhaarNo"
                                 fullWidth
                                 label="Client's Aadhaar"
+                                type="number"
                             />
                             <TextInput
                                 name="panNo"
@@ -221,17 +224,44 @@ export const KycSummaryDetails = () => {
                     )}
 
                     <Card className="personal-info-card">
-                        <TextInput
-                            name="fullName"
-                            fullWidth
-                            label="Full Name"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
+                        <Stack direction="row" gap={2}>
+                            <DropDown
+                                name="title"
+                                label="Title"
+                                disabled={
+                                    activeStep === EAddClientSteps.addDetail
+                                }
+                                options={[
+                                    {
+                                        label: 'Mr',
+                                        value: 'mr',
+                                    },
+                                    {
+                                        label: 'Mrs',
+                                        value: 'mrs',
+                                    },
+                                    {
+                                        label: 'Miss',
+                                        value: 'miss',
+                                    },
+                                ]}
+                            />
+
+                            <TextInput
+                                name="fullName"
+                                fullWidth
+                                label="Full Name"
+                                disabled={
+                                    activeStep === EAddClientSteps.addDetail
+                                }
+                            />
+                        </Stack>
                         <DateInput
                             name="dateOfBirth"
                             fullWidth
                             label="Date Of Birth"
                             disabled={activeStep === EAddClientSteps.addDetail}
+                            disableFuture
                         />
                         <DropDown
                             name="gender"
@@ -245,6 +275,10 @@ export const KycSummaryDetails = () => {
                                 {
                                     label: 'Female',
                                     value: 'F',
+                                },
+                                {
+                                    label: 'Transgender',
+                                    value: 'T',
                                 },
                             ]}
                         />
@@ -288,69 +322,69 @@ export const KycSummaryDetails = () => {
                         {activeStep !== EAddClientSteps.addDetail && (
                             <Box component={DarkPaper} padding={2}>
                                 <FormControlLabel
-                                    {...form.register(
-                                        'PermanentCommAddressSame',
+                                    {...kycSummaryForm.register(
+                                        'permanentCommonAddressSame',
                                         {
                                             onChange(event) {
                                                 const value =
                                                     event.target.checked
-                                                form.setValue(
-                                                    'PermanentCommAddressSame',
+                                                kycSummaryForm.setValue(
+                                                    'permanentCommonAddressSame',
                                                     value
                                                 )
                                                 if (value) {
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.line1',
-                                                        form.watch(
+                                                        kycSummaryForm.watch(
                                                             'addresses.0.line1'
                                                         )
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.line2',
-                                                        form.watch(
+                                                        kycSummaryForm.watch(
                                                             'addresses.0.line2'
                                                         )
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.state',
-                                                        form.watch(
+                                                        kycSummaryForm.watch(
                                                             'addresses.0.state'
                                                         )
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.city',
-                                                        form.watch(
+                                                        kycSummaryForm.watch(
                                                             'addresses.0.city'
                                                         )
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.pinCode',
-                                                        form.watch(
+                                                        kycSummaryForm.watch(
                                                             'addresses.0.pinCode'
                                                         )
                                                     )
                                                 } else {
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.line1',
                                                         clientData?.addresses[1]
-                                                            .line1 ?? ''
+                                                            .addressline1 ?? ''
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.line2',
                                                         clientData?.addresses[1]
-                                                            .line2 ?? ''
+                                                            .addressline2 ?? ''
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.state',
                                                         clientData?.addresses[1]
-                                                            .state ?? ''
+                                                            .statename ?? ''
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.city',
                                                         clientData?.addresses[1]
-                                                            .city ?? ''
+                                                            .cityname ?? ''
                                                     )
-                                                    form.setValue(
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.pinCode',
                                                         clientData?.addresses[1]
                                                             .pinCode ?? ''
@@ -361,8 +395,8 @@ export const KycSummaryDetails = () => {
                                     )}
                                     control={
                                         <Checkbox
-                                            checked={form.watch(
-                                                'PermanentCommAddressSame'
+                                            checked={kycSummaryForm.watch(
+                                                'permanentCommonAddressSame'
                                             )}
                                         />
                                     }
@@ -371,7 +405,7 @@ export const KycSummaryDetails = () => {
                             </Box>
                         )}
                         {((activeStep === EAddClientSteps.addDetail &&
-                            clientData?.PermanentCommAddressSame === false) ||
+                            clientData?.permanentCommonAddressSame === false) ||
                             activeStep === EAddClientSteps.kyc) && (
                             <>
                                 <Typography variant="overline" fontSize={11}>
@@ -385,10 +419,12 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Line 1"
-                                    defaultValue={form.watch(
+                                    defaultValue={kycSummaryForm.watch(
                                         'addresses.1.line1'
                                     )}
-                                    {...form.register('addresses.1.line1')}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.line1'
+                                    )}
                                 />
                                 <TextInput
                                     fullWidth
@@ -397,10 +433,12 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Line 2"
-                                    defaultValue={form.watch(
+                                    defaultValue={kycSummaryForm.watch(
                                         'addresses.1.line2'
                                     )}
-                                    {...form.register('addresses.1.line2')}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.line2'
+                                    )}
                                 />
                                 <TextInput
                                     fullWidth
@@ -409,10 +447,12 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="State"
-                                    defaultValue={form.watch(
+                                    defaultValue={kycSummaryForm.watch(
                                         'addresses.1.state'
                                     )}
-                                    {...form.register('addresses.1.state')}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.state'
+                                    )}
                                 />
                                 <TextInput
                                     fullWidth
@@ -421,10 +461,12 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="City"
-                                    defaultValue={form.watch(
+                                    defaultValue={kycSummaryForm.watch(
                                         'addresses.1.city'
                                     )}
-                                    {...form.register('addresses.1.city')}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.city'
+                                    )}
                                 />
                                 <TextInput
                                     fullWidth
@@ -434,10 +476,12 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Pin Code"
-                                    defaultValue={form.watch(
+                                    defaultValue={kycSummaryForm.watch(
                                         'addresses.1.pinCode'
                                     )}
-                                    {...form.register('addresses.1.pinCode')}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.pinCode'
+                                    )}
                                 />
                             </>
                         )}
@@ -489,7 +533,7 @@ export const KycSummaryDetails = () => {
                         Save and Exit
                     </Button>
                     <Button
-                        onClick={form.handleSubmit(handleSummarySubmit)}
+                        onClick={onSummaryDetailsSubmit}
                         // onClick={() => handleSummarySubmit()}
                         sx={{ flex: { xs: 1, md: 'none' } }}
                         variant="contained"

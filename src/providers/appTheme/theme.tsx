@@ -142,6 +142,34 @@ export const getTheme = () => {
                         backgroundColor: baseTheme.palette.background.default,
                         textTransform: 'initial',
                     },
+                    // input: {
+                    //     ':disabled': {
+                    //         '-webkit-text-fill-color':
+                    //             baseTheme.palette.common.white,
+                    //     },
+                    // },
+                },
+            },
+            MuiSelect: {
+                styleOverrides: {
+                    // root: {
+                    //     '&.Mui-disabled': {
+                    //         color: baseTheme.palette.common.white,
+                    //         '-webkit-text-fill-color':
+                    //             baseTheme.palette.common.white,
+                    //     },
+                    // },
+                },
+            },
+            MuiInputBase: {
+                styleOverrides: {
+                    input: {
+                        '&.Mui-disabled': {
+                            color: baseTheme.palette.grey[700],
+                            '-webkit-text-fill-color':
+                                baseTheme.palette.grey[700],
+                        },
+                    },
                 },
             },
             MuiButton: {

@@ -139,6 +139,7 @@ export function AddDetail() {
                                     fullWidth
                                     name="phone"
                                     placeholder="Enter phone number"
+                                    type="number"
                                 />
                                 <TextInput
                                     label="Email Address"

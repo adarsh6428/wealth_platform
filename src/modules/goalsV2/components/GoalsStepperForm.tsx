@@ -15,12 +15,15 @@ export const goalSteps = [
 ] as EGoalSteps[]
 
 export const GoalsStepperForm = () => {
-    const { activeStep, setActiveStep } = useGoalsContext()
+    const { activeStep, setActiveStep, selectedGoalValues } = useGoalsContext()
     const { isDesktop } = useViewPort()
     return (
         <Box mb={isDesktop ? 0 : 10}>
             <FormStepper
-                disableNext
+                disableNext={
+                    activeStep !== EGoalSteps.goalSelection ||
+                    !selectedGoalValues.length
+                }
                 showControls
                 variant="secondary"
                 onChange={(step) => setActiveStep(step)}

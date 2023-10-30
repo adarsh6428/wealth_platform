@@ -97,6 +97,10 @@ export const getTheme = () => {
                                 background: 'transparent',
                             },
                         },
+                        '.MuiPickersYear-yearButton': {
+                            lineHeight: '1.5rem !important',
+                            fontSize: '24px !important',
+                        },
                     }
                 },
             },

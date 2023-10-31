@@ -18,11 +18,11 @@ import { GoalsProvider } from './providers/goalsV2'
 
 function App() {
     return (
-        <AppThemeProvider>
-            <LocalizationProvider dateAdapter={AdapterDateFns}>
-                <GlobalProvider>
-                    <CountryProvider>
-                        <Router>
+        <Router>
+            <AppThemeProvider>
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                    <GlobalProvider>
+                        <CountryProvider>
                             <AddClientProvider>
                                 <FNAProvider>
                                     <Routes>
@@ -55,11 +55,11 @@ function App() {
                                     </Routes>
                                 </FNAProvider>
                             </AddClientProvider>
-                        </Router>
-                    </CountryProvider>
-                </GlobalProvider>
-            </LocalizationProvider>
-        </AppThemeProvider>
+                        </CountryProvider>
+                    </GlobalProvider>
+                </LocalizationProvider>
+            </AppThemeProvider>
+        </Router>
     )
 }
 export default App

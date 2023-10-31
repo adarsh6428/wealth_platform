@@ -1,4 +1,12 @@
-import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import {
+    FC,
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
     ConfirmationDialog,
     DocumentPreviewDialog,
@@ -20,7 +28,20 @@ const initialDocumentDialogState: Omit<IDocumentDialogProps, 'onClose'> = {
     open: false,
     files: [],
 }
+declare global {
+    interface Window {
+        goBack: () => void
+        flutter_inappwebview: {
+            postMessage: (message: string) => void
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            callHandler: any
+        }
+    }
+}
+
 export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
+    const navigate = useNavigate()
+    const location = useLocation()
     const [ConfirmationDialogProps, setConfirmationDialogProps] = useState<
         Omit<IConfirmationDialogProps, 'onClose'>
     >(initialConfirmationModalState)
@@ -39,6 +60,18 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
                 ...options,
             })
         }, [])
+
+    useEffect(() => {
+        window.goBack = (NotQuit = true) => {
+            navigate(-1)
+            console.log({ 'location.key': location.key })
+
+            if (location.key === 'default') {
+                return false
+            }
+            return NotQuit
+        }
+    }, [location.key, navigate])
 
     const openFilePreview: IGlobalContext['openFilePreview'] = useCallback(
         (options) => {

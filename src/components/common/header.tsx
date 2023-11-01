@@ -7,7 +7,7 @@ interface IHeaderProps {
     centerAligned?: boolean
     options?: {
         icon?: {
-            primary: React.ReactNode
+            primary?: React.ReactNode
             secondary: React.ReactNode
         }
 

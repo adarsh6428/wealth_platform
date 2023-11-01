@@ -6,11 +6,14 @@ interface IHeaderProps {
     disableBack?: boolean
     centerAligned?: boolean
     options?: {
-        icon?: React.ReactNode
+        icon?: {
+            primary: React.ReactNode
+            secondary: React.ReactNode
+        }
 
         iconAction: {
-            back?: () => void
-            info?: () => void
+            primary?: () => void
+            secondary?: () => void
         }
         text: {
             title: string
@@ -35,8 +38,8 @@ export const Header: React.FC<IHeaderProps> = ({
         zIndex={100}
     >
         {!disableBack && (
-            <IconButton onClick={options?.iconAction?.back}>
-                <ArrowBack />
+            <IconButton onClick={options?.iconAction?.primary}>
+                {options?.icon?.primary ?? <ArrowBack />}
             </IconButton>
         )}
         <Stack padding={1}>
@@ -46,8 +49,8 @@ export const Header: React.FC<IHeaderProps> = ({
             </Typography>
         </Stack>
         {options?.icon ? (
-            <IconButton onClick={options?.iconAction?.info}>
-                {options?.icon}
+            <IconButton onClick={options?.iconAction?.secondary}>
+                {options?.icon.secondary}
             </IconButton>
         ) : (
             <Box width="10%" />

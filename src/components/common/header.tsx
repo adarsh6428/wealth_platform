@@ -11,7 +11,7 @@ interface IHeaderProps {
             secondary: React.ReactNode
         }
 
-        iconAction: {
+        iconAction?: {
             primary?: () => void
             secondary?: () => void
         }

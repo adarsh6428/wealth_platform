@@ -10,7 +10,7 @@ const onError = (error: AxiosError) => {
     return Promise.reject(error)
 }
 const onSuccessfulResponse = (response: AxiosResponse) => {
-    if (response.data.status !== 200 && response.data.status !== 201) {
+    if (response.data.statusCode !== 200 && response.data.statusCode !== 201) {
         toast(response.data.errorMsg)
 
         throw new AxiosError(

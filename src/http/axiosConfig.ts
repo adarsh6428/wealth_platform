@@ -5,9 +5,13 @@ export const authAxios: AxiosInstance = axios.create({
     baseURL: 'http://13.234.16.249:45689/api',
 })
 
+const onError = (error: AxiosError) => {
+    toast(error.message)
+    return Promise.reject(error)
+}
 const onSuccessfulResponse = (response: AxiosResponse) => {
-    if (response.data.statusCode !== 200 && response.data.statusCode !== 201) {
-        toast.error(response.data.errorMsg)
+    if (response.data.status !== 200 && response.data.status !== 201) {
+        toast(response.data.errorMsg)
 
         throw new AxiosError(
             response.data.errorMsg,
@@ -20,4 +24,4 @@ const onSuccessfulResponse = (response: AxiosResponse) => {
     return response
 }
 
-authAxios.interceptors.response.use(onSuccessfulResponse)
+authAxios.interceptors.response.use(onSuccessfulResponse, onError)

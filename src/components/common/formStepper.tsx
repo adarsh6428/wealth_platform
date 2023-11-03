@@ -30,7 +30,7 @@ export const FormStepper = <T,>({
     activeStep,
     onChange,
     showControls,
-    variant = 'primary',
+    variant = 'secondary',
     disableNext,
     disablePrev,
 }: IFormStepperProps<T>) => {
@@ -74,8 +74,12 @@ export const FormStepper = <T,>({
                             <Step
                                 active={value === activeStep}
                                 key={String(value)}
+                                sx={{
+                                    flex: index === activeStepIndex ? 2 : 1,
+                                }}
                             >
                                 <Divider
+                                    sx={{ flex: 1 }}
                                     className={clsx('step-indicator', {
                                         active: isHighlighted,
                                         done: state === 'done',

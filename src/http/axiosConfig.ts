@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios'
+import { toast } from 'react-toastify'
 
 export const authAxios: AxiosInstance = axios.create({
     baseURL: 'http://13.234.16.249:45689/api',
@@ -6,6 +7,8 @@ export const authAxios: AxiosInstance = axios.create({
 
 const onSuccessfulResponse = (response: AxiosResponse) => {
     if (response.data.statusCode !== 200 && response.data.statusCode !== 201) {
+        toast.error(response.data.errorMsg)
+
         throw new AxiosError(
             response.data.errorMsg,
             response.data.statusCode,

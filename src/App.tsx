@@ -1,7 +1,8 @@
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
-
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
 import Login from './modules/login/login'
@@ -22,6 +23,17 @@ function App() {
             <AppThemeProvider>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <GlobalProvider>
+                        <ToastContainer
+                            position="top-right"
+                            autoClose={5000}
+                            newestOnTop={false}
+                            closeOnClick
+                            rtl={false}
+                            pauseOnFocusLoss
+                            pauseOnHover
+                            theme="dark"
+                        />
+
                         <CountryProvider>
                             <AddClientProvider>
                                 <FNAProvider>

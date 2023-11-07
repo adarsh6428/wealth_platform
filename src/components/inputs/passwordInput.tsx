@@ -5,14 +5,15 @@ import { useController, useFormContext } from 'react-hook-form'
 import { InputWrapper } from '.'
 
 interface IPasswordInputProps extends OutlinedInputProps {
-    maxDigits?: number
+    maxLength?: number
 }
 
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
     name = '',
     tooltip,
-    maxDigits = 0,
+    maxLength = 0,
+    type,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -35,7 +36,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                     register(name).onBlur?.(e)
                     setShowPassword(true)
                 }}
-                type={showPassword ? 'password' : 'text'}
+                type={showPassword ? 'password' : type ?? 'text'}
                 endAdornment={
                     <IconButton
                         onClick={() =>
@@ -49,9 +50,9 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                         )}
                     </IconButton>
                 }
-                inputProps={{ maxLength: maxDigits }}
                 value={field?.value ?? ''}
                 {...props}
+                inputProps={{ maxLength }}
             />
         </InputWrapper>
     )

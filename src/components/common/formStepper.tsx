@@ -34,12 +34,8 @@ export const FormStepper = <T,>({
     disableNext,
     disablePrev,
 }: IFormStepperProps<T>) => {
-    const filteredSteps = steps.filter(({ label }) => label !== 'User Created')
-    const activeLabel = filteredSteps.find((step) => step.value === activeStep)
-        ?.label
-    const activeStepIndex = filteredSteps.findIndex(
-        ({ value }) => value === activeStep
-    )
+    const activeLabel = steps.find((step) => step.value === activeStep)?.label
+    const activeStepIndex = steps.findIndex(({ value }) => value === activeStep)
     return (
         <StyledStepper alternativeLabel connector={null}>
             {showControls && (
@@ -61,7 +57,7 @@ export const FormStepper = <T,>({
             )}
             <Stack flex={1}>
                 <Stack direction="row">
-                    {filteredSteps.map(({ label, value, state }, index) => {
+                    {steps.map(({ label, value, state }, index) => {
                         if (index < activeStepIndex) {
                             // eslint-disable-next-line no-param-reassign
                             state = 'done'

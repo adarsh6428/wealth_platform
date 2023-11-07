@@ -14,8 +14,8 @@ import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { AddKyc } from './components'
 import { AddDetail } from './components/addDetails'
 import { AddDocuments } from './components/addDocs'
-import { Declaration } from './components/declarations'
 import { UserCreated } from './components/clientCreated'
+import { Declaration } from './components/declarations'
 
 export function AddClientDialog() {
     const { isMobile } = useViewPort()
@@ -71,8 +71,11 @@ export function AddClientDialog() {
             {activeStep !== EAddClientSteps.userCreated && (
                 <FormStepper
                     onChange={(step) => setActiveStep(step)}
-                    steps={formSteps}
+                    steps={formSteps.filter(
+                        ({ label }) => label !== 'User Created'
+                    )}
                     activeStep={activeStep}
+                    // showControls
                 />
             )}
 

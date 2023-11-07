@@ -238,7 +238,10 @@ const KYCForm = () => {
                                                 label="PAN"
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
-                                                maxDigits={10}
+                                                maxLength={10}
+                                                readOnly={watch(
+                                                    'panNotAvailable'
+                                                )}
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"
@@ -259,7 +262,7 @@ const KYCForm = () => {
                                                 placeholder="8888 8888 XXXX"
                                                 fullWidth
                                                 type="number"
-                                                maxDigits={12}
+                                                maxLength={12}
                                             />
 
                                             <Stack

@@ -10,9 +10,9 @@ import {
     Chip,
     IconButton,
     Stack,
-    styled,
     Theme,
     Typography,
+    styled,
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
@@ -150,11 +150,12 @@ export function AddDocuments({
                                                     card.metadata
                                                 ).map((chip, chipIndex) => (
                                                     <Chip
+                                                        disabled
                                                         // key={
                                                         //     chip[1]
                                                         //         .additionalProp1
                                                         // }
-                                                        clickable
+
                                                         sx={{
                                                             marginTop: 1,
                                                         }}
@@ -206,15 +207,16 @@ export function AddDocuments({
                                             {card.chips.map(
                                                 (chip, chipIndex) => (
                                                     <Chip
+                                                        disabled
                                                         key={
                                                             chip.title +
                                                             chip.isSelected
                                                         }
-                                                        clickable
                                                         sx={{
                                                             marginTop: 1,
                                                             backgroundColor:
-                                                                '#006681',
+                                                                'common.white',
+                                                            color: 'common.black',
                                                         }}
                                                         // variant={
                                                         //     chip.isSelected

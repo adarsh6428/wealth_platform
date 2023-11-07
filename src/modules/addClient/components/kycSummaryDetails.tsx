@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { BorderColorOutlined, OpenInFullOutlined } from '@mui/icons-material'
 import {
     Box,
@@ -11,7 +10,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider } from 'react-hook-form'
 import {
     ButtonContainer,
     DarkPaper,
@@ -21,7 +20,6 @@ import {
 } from 'src/components'
 import {
     EAddClientSteps,
-    IClientInfo,
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
@@ -214,12 +212,13 @@ export const KycSummaryDetails = () => {
                                 fullWidth
                                 label="Client's Aadhaar"
                                 type="number"
+                                maxLength={12}
                             />
                             <TextInput
                                 name="panNo"
                                 fullWidth
                                 label="Client's pan"
-                                inputProps={{ maxLength: 10 }}
+                                maxLength={12}
                             />
                         </Card>
                     )}

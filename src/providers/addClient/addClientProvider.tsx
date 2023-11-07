@@ -1,4 +1,11 @@
-import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import {
+    FC,
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { AddClientDialog } from 'src/modules/addClient'
@@ -49,6 +56,12 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
     const setUploadedDocuments = useCallback((doc: string, label: string) => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
     }, [])
+
+    useEffect(() => {
+        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+            setActiveStep(EAddClientSteps.kyc)
+        }
+    }, [activeStep, clientData, setActiveStep])
 
     const value = useMemo(
         () => ({

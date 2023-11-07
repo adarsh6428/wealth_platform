@@ -10,6 +10,7 @@ type ITextInputProps = OutlinedInputProps & {
     maskChar?: Parameters<typeof maskString>[2]
     variant?: 'light' | 'dark'
     tooltip?: InputWrapperProps['tooltip']
+    maxLength?: number
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -17,6 +18,7 @@ export const TextInput: FC<ITextInputProps> = ({
     uppercaseOnly,
     variant = 'dark',
     tooltip,
+    maxLength,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -64,7 +66,16 @@ export const TextInput: FC<ITextInputProps> = ({
                         ? maskString(field.value)
                         : field?.value ?? ''
                 }
+                // TODO: Fix this
+
+                onChange={(e) => {
+                    if (maxLength && e.target.value.length <= maxLength) {
+                        return field.onChange(e)
+                    }
+                    field.onChange(e)
+                }}
                 {...props}
+                inputProps={{ maxLength }}
             />
         </InputWrapper>
     )

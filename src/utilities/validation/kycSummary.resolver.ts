@@ -1,4 +1,4 @@
-import { nameRegex, panRegex, regEx, yup } from '..'
+import { nameRegex, regEx, yup } from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     const addressResolver = yup.object().shape({
@@ -17,22 +17,15 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
 
     const PersonalDetailFormSchema = yup.object().shape({
         title: yup.string(),
-        aadhaarNo: yup.string().when([], {
-            is: () => !isSkippingKyc,
-            then: (schema) =>
-                schema
-                    .required('Required field')
-                    .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
-            otherwise: (schema) => schema,
-        }),
-        panNo: yup.string().when([], {
-            is: () => !isSkippingKyc,
-            then: (schema) =>
-                schema
-                    .required('Required field')
-                    .matches(regEx.pan, 'Invalid PAN number'),
-            otherwise: (schema) => schema,
-        }),
+        aadhaarNo: yup
+            .string()
+            .required('Required field')
+            .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
+        panNo: yup
+            .string()
+            .required('Required field')
+            .matches(regEx.pan, 'Invalid PAN number'),
+
         dateOfBirth: yup.date().required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),

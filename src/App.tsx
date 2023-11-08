@@ -5,7 +5,11 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
-import { InsuranceDisplay } from './modules/healthInsurance'
+import {
+    HealthInsuranceFilters,
+    HealthInsuranceOffers,
+    InsuranceDisplay,
+} from './modules/healthInsurance'
 import Login from './modules/login/login'
 import Goals from './pages/goals'
 import Home from './pages/home'
@@ -67,6 +71,18 @@ function App() {
                                             <Route
                                                 path="/:customerId/healthInsurance"
                                                 element={<InsuranceDisplay />}
+                                            />
+                                            <Route
+                                                path="/healthInsuranceFilters"
+                                                element={
+                                                    <HealthInsuranceFilters />
+                                                }
+                                            />
+                                            <Route
+                                                path="/healthInsuranceOffers"
+                                                element={
+                                                    <HealthInsuranceOffers />
+                                                }
                                             />
                                         </Route>
                                     </Routes>

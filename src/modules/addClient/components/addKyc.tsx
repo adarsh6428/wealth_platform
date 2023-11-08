@@ -239,9 +239,9 @@ const KYCForm = () => {
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
                                                 maxLength={10}
-                                                readOnly={watch(
-                                                    'panNotAvailable'
-                                                )}
+                                                readOnly={
+                                                    !!watch('panNotAvailable')
+                                                }
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"

@@ -49,12 +49,6 @@ export const TextInput: FC<ITextInputProps> = ({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
-                    // input: {
-                    //     '&.Mui-disabled': {
-                    //         color: 'white !important',
-                    //         backgroundColor: 'red !important',
-                    //     },
-                    // },
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
@@ -69,13 +63,14 @@ export const TextInput: FC<ITextInputProps> = ({
                 // TODO: Fix this
 
                 onChange={(e) => {
-                    if (maxLength && e.target.value.length <= maxLength) {
+                    if (maxLength && e.target.value.length <= 10) {
                         return field.onChange(e)
                     }
-                    field.onChange(e)
+
+                    return field.onChange(e)
                 }}
-                {...props}
                 inputProps={{ maxLength }}
+                {...props}
             />
         </InputWrapper>
     )

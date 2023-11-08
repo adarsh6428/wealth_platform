@@ -8,6 +8,8 @@ interface IPasswordInputProps extends OutlinedInputProps {
     maxLength?: number
 }
 
+const numberRegex = /^[\s\d]*$/
+
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
     name = '',
@@ -51,8 +53,17 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                     </IconButton>
                 }
                 value={field?.value ?? ''}
-                {...props}
+                onChange={(e) => {
+                    if (type === 'number') {
+                        if (numberRegex.test(e.target.value)) {
+                            return field.onChange(e.target.value)
+                        }
+                        return field.value
+                    }
+                    field.onChange(e.target.value)
+                }}
                 inputProps={{ maxLength }}
+                {...props}
             />
         </InputWrapper>
     )

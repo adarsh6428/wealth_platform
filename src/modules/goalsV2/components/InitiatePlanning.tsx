@@ -55,7 +55,7 @@ export const InitiatePlanning = () => {
     }
     const navigate = useNavigate()
     const handleToggleLifeSageDialog = () => {
-        // setOpenLifeStageDialog((p) => !p)
+        // setOpenLifeStageDialog((p) => !p) // uncomment this after update goals api integration
         navigate('/')
     }
 

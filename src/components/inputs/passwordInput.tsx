@@ -56,9 +56,18 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                 onChange={(e) => {
                     if (type === 'number') {
                         if (numberRegex.test(e.target.value)) {
+                            if (
+                                maxLength &&
+                                e.target.value.length >= maxLength
+                            ) {
+                                return field.onChange(
+                                    e.target.value.slice(0, maxLength)
+                                )
+                            }
                             return field.onChange(e.target.value)
                         }
-                        return field.value
+                        e.preventDefault()
+                        return
                     }
                     field.onChange(e.target.value)
                 }}

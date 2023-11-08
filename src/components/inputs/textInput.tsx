@@ -19,6 +19,7 @@ export const TextInput: FC<ITextInputProps> = ({
     variant = 'dark',
     tooltip,
     maxLength,
+
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -60,14 +61,14 @@ export const TextInput: FC<ITextInputProps> = ({
                         ? maskString(field.value)
                         : field?.value ?? ''
                 }
-                // TODO: Fix this
-
                 onChange={(e) => {
-                    if (maxLength && e.target.value.length <= 10) {
-                        return field.onChange(e)
+                    if (maxLength && e.target.value.length >= maxLength) {
+                        return field.onChange(
+                            e.target.value.slice(0, maxLength)
+                        )
                     }
 
-                    return field.onChange(e)
+                    field.onChange(e)
                 }}
                 inputProps={{ maxLength }}
                 {...props}

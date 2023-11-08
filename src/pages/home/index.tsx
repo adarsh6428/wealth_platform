@@ -26,6 +26,13 @@ export default function Home() {
             <Button href="/goals" variant="contained" color="info">
                 Goals
             </Button>
+            <Button
+                href="1234/healthInsurance"
+                variant="contained"
+                color="info"
+            >
+                Health Insurance
+            </Button>
         </Stack>
     )
 }

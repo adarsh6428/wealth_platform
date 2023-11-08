@@ -1,20 +1,26 @@
+import { InfoOutlined } from '@mui/icons-material'
 import {
-    InfoOutlined
-} from '@mui/icons-material'
-import { Box, Button, Card, Container, Divider, Stack, Typography, useTheme } from "@mui/material"
+    Box,
+    Button,
+    Card,
+    Container,
+    Divider,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import { Header } from "src/components"
+import { Header } from 'src/components'
 
-const InsuranceDisplay = () => {
+export const InsuranceDisplay = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     return (
-    <>
-    <Container
+        <Container
             sx={{ backgroundColor: theme.palette.background.default }}
             disableGutters
         >
-            <Header 
+            <Header
                 options={{
                     icon: {
                         secondary: <InfoOutlined />,
@@ -29,33 +35,54 @@ const InsuranceDisplay = () => {
             />
             <Box p={2}>
                 <Card
-                sx={{
-                    p: 2,
-                    gap: 2,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    borderRadius: 3.51,
-                }}
+                    sx={{
+                        p: 2,
+                        gap: 2,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        borderRadius: 3.51,
+                    }}
                 >
                     <Box display="flex">
                         <Box flexGrow={1}>
                             <Typography>Life Insurance</Typography>
-                            <Typography fontWeight="fontWeightBold">Score</Typography>
+                            <Typography fontWeight="fontWeightBold">
+                                Score
+                            </Typography>
                         </Box>
-                        <Box flexShrink={1} p={1} alignItems="center" >
-                            <Stack gap={1} display="flex" direction="row" alignContent="center" alignItems="center">
-                                <Typography fontSize={20} fontWeight="fontWeightBold">140</Typography>
+                        <Box flexShrink={1} p={1} alignItems="center">
+                            <Stack
+                                gap={1}
+                                display="flex"
+                                direction="row"
+                                alignContent="center"
+                                alignItems="center"
+                            >
+                                <Typography
+                                    fontSize={20}
+                                    fontWeight="fontWeightBold"
+                                >
+                                    140
+                                </Typography>
                                 <Typography>/200</Typography>
                             </Stack>
                         </Box>
                     </Box>
-                    <Stack display="flex" direction="row" gap={1} p={1} fontSize={12}>
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        gap={1}
+                        p={1}
+                        fontSize={12}
+                    >
                         <Typography>Total Insurance cover is </Typography>
-                        <Typography fontWeight="fontWeightBold">Adequate</Typography>
+                        <Typography fontWeight="fontWeightBold">
+                            Adequate
+                        </Typography>
                     </Stack>
                 </Card>
             </Box>
-            
+
             <Box p={2}>
                 <Card
                     sx={{
@@ -66,11 +93,23 @@ const InsuranceDisplay = () => {
                         borderRadius: 3.51,
                     }}
                 >
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight="fontWeightBold" fontSize={20}>Life Cover</Typography>
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
+                        <Typography fontWeight="fontWeightBold" fontSize={20}>
+                            Life Cover
+                        </Typography>
                         <Typography>Insured</Typography>
                     </Stack>
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
                         <Stack>
                             <Typography>Ideal</Typography>
                             <Typography>Current</Typography>
@@ -84,29 +123,41 @@ const InsuranceDisplay = () => {
                     </Stack>
                     <Divider />
                     <Stack>
-                        <Button
-                        fullWidth
-                        variant="contained"
-                        >FIX THIS!!!</Button>
+                        <Button fullWidth variant="contained">
+                            FIX THIS!!!
+                        </Button>
                     </Stack>
                 </Card>
             </Box>
 
             <Box p={2}>
                 <Card
-                sx={{
-                    p: 2,
-                    gap: 2,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    borderRadius: 3.51,
-                    mb:2
-                }}>
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight="fontWeightBold" fontSize={20}>Health Cover</Typography>
+                    sx={{
+                        p: 2,
+                        gap: 2,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        borderRadius: 3.51,
+                        mb: 2,
+                    }}
+                >
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
+                        <Typography fontWeight="fontWeightBold" fontSize={20}>
+                            Health Cover
+                        </Typography>
                         <Typography>Insured</Typography>
                     </Stack>
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
                         <Stack>
                             <Typography>Ideal</Typography>
                             <Typography>Current</Typography>
@@ -119,11 +170,23 @@ const InsuranceDisplay = () => {
                         </Stack>
                     </Stack>
                     <Divider />
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight="fontWeightBold" fontSize={20}>Critical Illiness Cover</Typography>
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
+                        <Typography fontWeight="fontWeightBold" fontSize={20}>
+                            Critical Illiness Cover
+                        </Typography>
                         <Typography>Insured</Typography>
                     </Stack>
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
                         <Stack>
                             <Typography>Ideal</Typography>
                             <Typography>Current</Typography>
@@ -136,11 +199,23 @@ const InsuranceDisplay = () => {
                         </Stack>
                     </Stack>
                     <Divider />
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
-                        <Typography fontWeight="fontWeightBold" fontSize={20}>Accidental Health Cover</Typography>
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
+                        <Typography fontWeight="fontWeightBold" fontSize={20}>
+                            Accidental Health Cover
+                        </Typography>
                         <Typography>Insured</Typography>
                     </Stack>
-                    <Stack display="flex" direction="row" justifyContent="space-between" alignItems="center">
+                    <Stack
+                        display="flex"
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
                         <Stack>
                             <Typography>Ideal</Typography>
                             <Typography>Current</Typography>
@@ -154,22 +229,21 @@ const InsuranceDisplay = () => {
                     </Stack>
                     <Divider />
                     <Stack direction="row" gap={1} display="inline-flex">
-                        <Typography>You need to increase your health cover by</Typography>
-                        <Typography fontWeight="fontWeightBold"> 12,75,000</Typography></Stack>
+                        <Typography>
+                            You need to increase your health cover by
+                        </Typography>
+                        <Typography fontWeight="fontWeightBold">
+                            {' '}
+                            12,75,000
+                        </Typography>
+                    </Stack>
                     <Stack>
-                        <Button
-                        fullWidth
-                        variant="contained"
-                        color="error"
-                        >FIX THIS!!!</Button>
+                        <Button fullWidth variant="contained" color="error">
+                            FIX THIS!!!
+                        </Button>
                     </Stack>
                 </Card>
             </Box>
-                      
-            
         </Container>
-    </>
     )
 }
-
-export default InsuranceDisplay

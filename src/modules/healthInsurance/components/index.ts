@@ -1,1 +1,1 @@
-export * from './insuranceDisplay';
+export * from './insuranceDisplay'

@@ -1,7 +1,6 @@
 import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
-    Button,
     Card,
     Container,
     Divider,
@@ -11,13 +10,16 @@ import {
 } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import InsuranceFix2Display from './insuranceFix2Display'
+import { InsuranceFixDialog } from './insuranceFixDialog'
 
 export const InsuranceDisplay = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+
     return (
         <Container
-            sx={{ backgroundColor: theme.palette.background.default }}
+            sx={{ backgroundColor: theme.palette.background.default, mb: 5 }}
             disableGutters
         >
             <Header
@@ -123,9 +125,7 @@ export const InsuranceDisplay = () => {
                     </Stack>
                     <Divider />
                     <Stack>
-                        <Button fullWidth variant="contained">
-                            FIX THIS!!!
-                        </Button>
+                        <InsuranceFixDialog modalBtnCaption="FIX THIS!!!" />
                     </Stack>
                 </Card>
             </Box>
@@ -238,12 +238,12 @@ export const InsuranceDisplay = () => {
                         </Typography>
                     </Stack>
                     <Stack>
-                        <Button fullWidth variant="contained" color="error">
-                            FIX THIS!!!
-                        </Button>
+                        <InsuranceFix2Display modalBtnCaption="FIX THIS!!!" />
                     </Stack>
                 </Card>
             </Box>
         </Container>
     )
 }
+
+// export default InsuranceDisplay

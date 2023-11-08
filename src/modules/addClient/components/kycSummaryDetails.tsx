@@ -218,7 +218,7 @@ export const KycSummaryDetails = () => {
                                 name="panNo"
                                 fullWidth
                                 label="Client's pan"
-                                maxLength={12}
+                                maxLength={10}
                             />
                         </Card>
                     )}

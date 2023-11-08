@@ -58,7 +58,12 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
     }, [])
 
     useEffect(() => {
-        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+        if (
+            (activeStep === EAddClientSteps.addDetail ||
+                activeStep === EAddClientSteps.declaration ||
+                activeStep === EAddClientSteps.addDoc) &&
+            !clientData
+        ) {
             setActiveStep(EAddClientSteps.kyc)
         }
     }, [activeStep, clientData, setActiveStep])

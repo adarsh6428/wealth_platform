@@ -104,6 +104,7 @@ const KYCForm = () => {
         handleSubmit,
         watch,
         formState: { isValid },
+        trigger,
     } = form
 
     const requestOtpForKyc = handleSubmit(({ aadhaarNumber }) => {
@@ -253,6 +254,12 @@ const KYCForm = () => {
                                                     },
                                                 }}
                                                 {...register('panNotAvailable')}
+                                                onChange={(e) => {
+                                                    register(
+                                                        'panNotAvailable'
+                                                    ).onChange(e)
+                                                    trigger('panNumber')
+                                                }}
                                             />
                                         </Stack>
                                         <Stack gap={2}>

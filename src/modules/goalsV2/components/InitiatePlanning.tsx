@@ -10,6 +10,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
@@ -52,9 +53,10 @@ export const InitiatePlanning = () => {
         setIsReadyToInitiate(false)
         setActiveStep(step)
     }
-
+    const navigate = useNavigate()
     const handleToggleLifeSageDialog = () => {
-        setOpenLifeStageDialog((p) => !p)
+        // setOpenLifeStageDialog((p) => !p) // uncomment this after update goals api integration
+        navigate('/')
     }
 
     return (

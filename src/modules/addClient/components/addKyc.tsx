@@ -104,6 +104,7 @@ const KYCForm = () => {
         handleSubmit,
         watch,
         formState: { isValid },
+        trigger,
     } = form
 
     const requestOtpForKyc = handleSubmit(({ aadhaarNumber }) => {
@@ -238,7 +239,10 @@ const KYCForm = () => {
                                                 label="PAN"
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
-                                                maxDigits={10}
+                                                maxLength={10}
+                                                disabled={
+                                                    !!watch('panNotAvailable')
+                                                }
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"
@@ -250,6 +254,12 @@ const KYCForm = () => {
                                                     },
                                                 }}
                                                 {...register('panNotAvailable')}
+                                                onChange={(e) => {
+                                                    register(
+                                                        'panNotAvailable'
+                                                    ).onChange(e)
+                                                    trigger('panNumber')
+                                                }}
                                             />
                                         </Stack>
                                         <Stack gap={2}>
@@ -259,7 +269,7 @@ const KYCForm = () => {
                                                 placeholder="8888 8888 XXXX"
                                                 fullWidth
                                                 type="number"
-                                                maxDigits={12}
+                                                maxLength={12}
                                             />
 
                                             <Stack

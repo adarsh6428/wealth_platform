@@ -10,6 +10,7 @@ type ITextInputProps = OutlinedInputProps & {
     maskChar?: Parameters<typeof maskString>[2]
     variant?: 'light' | 'dark'
     tooltip?: InputWrapperProps['tooltip']
+    maxLength?: number
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -17,6 +18,8 @@ export const TextInput: FC<ITextInputProps> = ({
     uppercaseOnly,
     variant = 'dark',
     tooltip,
+    maxLength,
+
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -47,12 +50,6 @@ export const TextInput: FC<ITextInputProps> = ({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
-                    // input: {
-                    //     '&.Mui-disabled': {
-                    //         color: 'white !important',
-                    //         backgroundColor: 'red !important',
-                    //     },
-                    // },
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
@@ -64,6 +61,16 @@ export const TextInput: FC<ITextInputProps> = ({
                         ? maskString(field.value)
                         : field?.value ?? ''
                 }
+                onChange={(e) => {
+                    if (maxLength && e.target.value.length >= maxLength) {
+                        return field.onChange(
+                            e.target.value.slice(0, maxLength)
+                        )
+                    }
+
+                    field.onChange(e)
+                }}
+                inputProps={{ maxLength }}
                 {...props}
             />
         </InputWrapper>

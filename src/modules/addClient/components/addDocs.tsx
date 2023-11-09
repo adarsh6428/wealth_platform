@@ -10,9 +10,9 @@ import {
     Chip,
     IconButton,
     Stack,
-    styled,
     Theme,
     Typography,
+    styled,
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
@@ -148,25 +148,16 @@ export function AddDocuments({
                                             <Box display="flex" gap={1}>
                                                 {Object.entries(
                                                     card.metadata
-                                                ).map((chip, chipIndex) => (
+                                                ).map((chip) => (
                                                     <Chip
-                                                        // key={
-                                                        //     chip[1]
-                                                        //         .additionalProp1
-                                                        // }
-                                                        clickable
+                                                        disabled
+                                                        key={chip[1]}
                                                         sx={{
                                                             marginTop: 1,
                                                         }}
                                                         variant="filled"
                                                         label={chip[1]}
                                                         color="info"
-                                                        onClick={() => {
-                                                            console.log(
-                                                                chip,
-                                                                'Chip'
-                                                            )
-                                                        }}
                                                     />
                                                 ))}
                                             </Box>
@@ -206,15 +197,16 @@ export function AddDocuments({
                                             {card.chips.map(
                                                 (chip, chipIndex) => (
                                                     <Chip
+                                                        disabled
                                                         key={
                                                             chip.title +
                                                             chip.isSelected
                                                         }
-                                                        clickable
                                                         sx={{
                                                             marginTop: 1,
                                                             backgroundColor:
-                                                                '#006681',
+                                                                'common.white',
+                                                            color: 'common.black',
                                                         }}
                                                         // variant={
                                                         //     chip.isSelected

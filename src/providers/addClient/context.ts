@@ -45,7 +45,6 @@ export interface IClientInfo {
         metadata: {
             additionalProp1: string
             additionalProp2: string
-            additionalProp3: string
         }
         artifacts: {
             id: string

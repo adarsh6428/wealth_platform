@@ -73,10 +73,6 @@ const cardData = [
                 title: 'POI',
                 isSelected: false,
             },
-            {
-                title: 'POA',
-                isSelected: false,
-            },
         ],
     },
 ]
@@ -294,8 +290,6 @@ export function AddDocuments({
                                                                             'POA',
                                                                         additionalProp2:
                                                                             'POI',
-                                                                        additionalProp3:
-                                                                            '',
                                                                     },
                                                                     artifacts: [
                                                                         {

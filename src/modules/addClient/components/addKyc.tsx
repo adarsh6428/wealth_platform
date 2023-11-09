@@ -190,9 +190,8 @@ const KYCForm = () => {
                     addedon: 0,
                     updatedon: 0,
                     metadata: {
-                        additionalProp1: 'm1',
-                        additionalProp2: 'm2',
-                        additionalProp3: 'm3',
+                        additionalProp1: 'POI',
+                        additionalProp2: 'POA',
                     },
                     artifacts: [
                         {

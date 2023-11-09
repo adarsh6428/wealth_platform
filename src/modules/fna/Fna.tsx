@@ -1,4 +1,3 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import {
     Box,
     Card,
@@ -115,7 +114,7 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                                     </Typography>
                                                 </Box>
                                                 <Box className="threeDot">
-                                                    <MoreVertIcon />
+                                                    {/* <MoreVertIcon /> */}
                                                 </Box>
                                             </CardContent>
                                         </CardActionArea>

@@ -103,17 +103,16 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
         const CICurrent = criticalIllnessCover
         const AccidentalCoverCurrent = accidentalCover
         const netLifeCoverScore = Math.round(
-            10 - (LCIdeal - LCCurrent) / LCCurrent < 0
+            10 - Math.abs(LCIdeal - LCCurrent) / LCCurrent < 0
                 ? 0
-                : 10 - (LCIdeal - LCCurrent) / LCCurrent
+                : 10 - Math.abs(LCIdeal - LCCurrent) / LCCurrent
         )
         const netHeathScore = Math.round(
-            10 - (healthIdeal - healthCurrent) / healthCurrent < 0
+            10 - Math.abs(healthIdeal - healthCurrent) / healthCurrent < 0
                 ? 0
-                : 10 - (healthIdeal - healthCurrent) / healthCurrent
+                : 10 - Math.abs(healthIdeal - healthCurrent) / healthCurrent
         )
         const netLifeInsuranceScore = netLifeCoverScore + netHeathScore
-
         setSearchParams(
             {
                 LifeInsuranceStep: 'result',

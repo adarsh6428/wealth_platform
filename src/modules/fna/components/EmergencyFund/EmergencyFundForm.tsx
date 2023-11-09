@@ -16,7 +16,7 @@ const monthlyIncome = [
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
-    { label: 'Above ₹1L', value: 300000 },
+    { label: 'Above ₹2L', value: 300000 },
 ]
 const monthlySpend = [
     { label: 'Up to ₹25K', value: 12500 },

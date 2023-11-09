@@ -72,10 +72,9 @@ export function AddClientDialog() {
                 <FormStepper
                     onChange={(step) => setActiveStep(step)}
                     steps={formSteps.filter(
-                        ({ label }) => label !== 'User Created'
+                        ({ value }) => value !== EAddClientSteps.userCreated
                     )}
                     activeStep={activeStep}
-                    // showControls
                 />
             )}
 

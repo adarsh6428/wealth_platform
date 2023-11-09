@@ -240,7 +240,7 @@ const KYCForm = () => {
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
                                                 maxLength={10}
-                                                readOnly={
+                                                disabled={
                                                     !!watch('panNotAvailable')
                                                 }
                                             />

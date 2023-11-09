@@ -148,26 +148,16 @@ export function AddDocuments({
                                             <Box display="flex" gap={1}>
                                                 {Object.entries(
                                                     card.metadata
-                                                ).map((chip, chipIndex) => (
+                                                ).map((chip) => (
                                                     <Chip
                                                         disabled
-                                                        // key={
-                                                        //     chip[1]
-                                                        //         .additionalProp1
-                                                        // }
-
+                                                        key={chip[1]}
                                                         sx={{
                                                             marginTop: 1,
                                                         }}
                                                         variant="filled"
                                                         label={chip[1]}
                                                         color="info"
-                                                        onClick={() => {
-                                                            console.log(
-                                                                chip,
-                                                                'Chip'
-                                                            )
-                                                        }}
                                                     />
                                                 ))}
                                             </Box>

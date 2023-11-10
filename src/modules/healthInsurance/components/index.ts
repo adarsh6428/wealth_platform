@@ -1,4 +1,5 @@
 export * from './HealthCoverage'
+export * from './HealthFeaturePreferences'
 export * from './HealthInsuranceFilters'
 export * from './HealthInsuranceOffers'
 export * from './insuranceDisplay'

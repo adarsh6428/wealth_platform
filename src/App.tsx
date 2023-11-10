@@ -7,6 +7,7 @@ import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
 import {
     HealthCoverage,
+    HealthFeaturePreferences,
     HealthInsuranceFilters,
     HealthInsuranceOffers,
     InsuranceDisplay,
@@ -88,6 +89,12 @@ function App() {
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
+                                            />
+                                            <Route
+                                                path="/health-feature-prefences"
+                                                element={
+                                                    <HealthFeaturePreferences />
+                                                }
                                             />
                                         </Route>
                                     </Routes>

@@ -1,27 +1,47 @@
+import { Close } from '@mui/icons-material'
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
 import EditNoteIcon from '@mui/icons-material/EditNote'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
 import OpenInFullIcon from '@mui/icons-material/OpenInFull'
 import SearchIcon from '@mui/icons-material/Search'
 import ShareIcon from '@mui/icons-material/Share'
 import {
     Box,
     Button,
-    Card,
+    Collapse,
     Container,
-    Grid,
+    Divider,
+    Drawer,
+    FormControlLabel,
+    IconButton,
+    InputAdornment,
+    Radio,
+    RadioGroup,
     Stack,
+    TextField,
     Typography,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
+
+    const [isSearchExpanded, setIsSearchExpanded] = useState(false)
+    const [isSortDialogOpen, setIsSortDialogOpen] = useState(false)
+
+    const handleSearchIconClick = () => {
+        setIsSearchExpanded(!isSearchExpanded)
+    }
+
+    const handleSortDialog = () => {
+        setIsSortDialogOpen(!isSortDialogOpen)
+    }
 
     return (
         <Container sx={{ backgroundColor: theme.palette.background.default }}>
@@ -84,7 +104,6 @@ export const HealthInsuranceOffers = () => {
 
             <Stack
                 sx={{
-                    gap: 2,
                     marginTop: 3,
                     display: 'flex',
                     flexDirection: 'row',
@@ -98,169 +117,48 @@ export const HealthInsuranceOffers = () => {
                         fontSize: '24',
                         fontWeight: 700,
                         lineHeight: 1.5,
+                        flex: 1,
                     }}
                 >
                     23 offers found!
                 </Typography>
 
-                <Stack
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        gap: 2,
-                    }}
+                <IconButton
+                    type="button"
+                    sx={{ p: '10px' }}
+                    onClick={handleSearchIconClick}
                 >
                     <SearchIcon />
+                </IconButton>
+                <IconButton type="button" sx={{ p: '10px' }}>
                     <ShareIcon />
-                </Stack>
+                </IconButton>
             </Stack>
 
-            <Card
-                sx={{
-                    borderRadius: 4,
-                    padding: 1.5,
-                    marginTop: 2,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    background: theme.palette.primary.main,
-                }}
-            >
-                <Stack
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        flexDirection: 'row',
-                        gap: 2,
-                    }}
-                >
-                    <Box
+            <Collapse in={isSearchExpanded}>
+                <Stack>
+                    <TextField
                         sx={{
-                            width: 100,
-                            height: 50,
-                            background: theme.palette.common.black,
+                            '& .MuiInputBase-root': {
+                                backgroundColor: '#006681',
+                                color: theme.palette.common.white,
+                            },
                         }}
-                    />
-
-                    <Typography
-                        variant="body1"
-                        fontSize={16}
-                        lineHeight={1.5}
-                        fontWeight={700}
-                        flex={1}
-                    >
-                        Family Health Protector
-                    </Typography>
-
-                    <MoreVertIcon />
-                </Stack>
-
-                <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                    <Grid item xs={6}>
-                        <Typography
-                            fontSize={14}
-                            sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                display: '-webkit-box',
-                                WebkitLineClamp: '1',
-                                WebkitBoxOrient: 'vertical',
-                            }}
-                        >
-                            Single Private A/C Room
-                        </Typography>
-                    </Grid>
-                    <Grid item xs={6}>
-                        <Typography
-                            fontSize={14}
-                            sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                display: '-webkit-box',
-                                WebkitLineClamp: '1',
-                                WebkitBoxOrient: 'vertical',
-                            }}
-                        >
-                            10% Co-Pay
-                        </Typography>
-                    </Grid>
-                    <Grid item xs={6}>
-                        <Typography
-                            fontSize={14}
-                            sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                display: '-webkit-box',
-                                WebkitLineClamp: '1',
-                                WebkitBoxOrient: 'vertical',
-                            }}
-                        >
-                            3Y Waiting Period
-                        </Typography>
-                    </Grid>
-                    <Grid item xs={6}>
-                        <Typography
-                            fontSize={14}
-                            sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                display: '-webkit-box',
-                                WebkitLineClamp: '1',
-                                WebkitBoxOrient: 'vertical',
-                            }}
-                        >
-                            25% No Claim Bonus
-                        </Typography>
-                    </Grid>
-                </Grid>
-
-                <Stack
-                    sx={{
-                        display: 'flex',
-                        gap: 2,
-                        marginTop: 3,
-                    }}
-                >
-                    <Button
-                        variant="contained"
-                        color="info"
-                        sx={{
-                            borderRadius: 2,
-                        }}
-                    >
-                        Sum Assured - 5L
-                    </Button>
-                    <Button
                         variant="outlined"
                         color="info"
-                        sx={{
-                            borderRadius: 2,
+                        label="Search"
+                        InputProps={{
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <SearchIcon color="secondary" />
+                                </InputAdornment>
+                            ),
                         }}
-                    >
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flexDirection: 'coloum',
-                            }}
-                        >
-                            <Typography
-                                sx={{
-                                    fontSize: 14,
-                                }}
-                            >
-                                ₹6,550 / M
-                            </Typography>
-                            <Typography
-                                sx={{
-                                    fontSize: 11,
-                                }}
-                            >
-                                ₹12,400 / Y
-                            </Typography>
-                        </Stack>
-                    </Button>
+                    />
                 </Stack>
-            </Card>
+            </Collapse>
+
+            <HealthOffersList />
 
             {/* Filter Buttons */}
             <Stack
@@ -285,13 +183,70 @@ export const HealthInsuranceOffers = () => {
                     }}
                     variant="text"
                     color="secondary"
+                    href="/health-insurance-filters"
                 >
-                    Reset Filters
+                    Filters
                 </Button>
-                <Button sx={{ flex: 1 }} variant="contained" color="info">
-                    Next Step
+                <Button
+                    sx={{ flex: 1 }}
+                    variant="contained"
+                    color="info"
+                    onClick={handleSortDialog}
+                >
+                    Sort
                 </Button>
             </Stack>
+
+            <Drawer
+                open={isSortDialogOpen}
+                onClose={handleSortDialog}
+                anchor="bottom"
+                PaperProps={{
+                    style: {
+                        borderRadius: '20px',
+                        padding: '12px',
+                        margin: '16px',
+                        background: '#006681',
+                    },
+                }}
+            >
+                <Stack
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        gap: 2,
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                    }}
+                >
+                    <Typography
+                        variant="h4"
+                        sx={{ flex: 1, fontWeight: '700' }}
+                    >
+                        Sort By
+                    </Typography>
+                    <IconButton onClick={handleSortDialog} type="button">
+                        <Close />
+                    </IconButton>
+                </Stack>
+
+                <RadioGroup name="sort-group">
+                    <FormControlLabel
+                        value="Sum Assured - High to Low"
+                        control={<Radio color="info" />}
+                        sx={{ padding: '8px 0' }}
+                        label="Sum Assured - High to Low"
+                    />
+
+                    <Divider />
+
+                    <FormControlLabel
+                        value="Premium - Low to High"
+                        control={<Radio color="info" />}
+                        label="Premium - Low to High"
+                    />
+                </RadioGroup>
+            </Drawer>
         </Container>
     )
 }

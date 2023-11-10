@@ -1,5 +1,6 @@
 import { ExpandLess, ExpandMore } from '@mui/icons-material'
 import CloseIcon from '@mui/icons-material/Close'
+import SearchIcon from '@mui/icons-material/Search'
 import {
     Box,
     Button,
@@ -252,11 +253,7 @@ export const HealthInsuranceFilters = () => {
                                         }))
                                     }}
                                 >
-                                    {isLabelExpanded.isInsurerExpanded ? (
-                                        <ExpandLess />
-                                    ) : (
-                                        <ExpandMore />
-                                    )}
+                                    <SearchIcon />
                                 </IconButton>
                             </Stack>
                         </Stack>
@@ -315,7 +312,7 @@ export const HealthInsuranceFilters = () => {
                     Reset Filters
                 </Button>
                 <Button sx={{ flex: 1 }} variant="contained" color="info">
-                    Next Step
+                    See Results
                 </Button>
             </Stack>
         </Container>

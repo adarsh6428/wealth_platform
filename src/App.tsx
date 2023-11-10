@@ -6,6 +6,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
 import {
+    HealthCoverage,
     HealthInsuranceFilters,
     HealthInsuranceOffers,
     InsuranceDisplay,
@@ -69,20 +70,24 @@ function App() {
                                                 />
                                             </Route>
                                             <Route
-                                                path="/:customerId/healthInsurance"
+                                                path="/:customerId/health-insurance"
                                                 element={<InsuranceDisplay />}
                                             />
                                             <Route
-                                                path="/healthInsuranceFilters"
+                                                path="/health-insurance-filters"
                                                 element={
                                                     <HealthInsuranceFilters />
                                                 }
                                             />
                                             <Route
-                                                path="/healthInsuranceOffers"
+                                                path="/health-insurance-Offers"
                                                 element={
                                                     <HealthInsuranceOffers />
                                                 }
+                                            />
+                                            <Route
+                                                path="/health-coverage"
+                                                element={<HealthCoverage />}
                                             />
                                         </Route>
                                     </Routes>

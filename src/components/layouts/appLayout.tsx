@@ -25,6 +25,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { ToastContainer, toast } from 'react-toastify'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
@@ -169,7 +170,12 @@ const BottomBar = ({
         })}
     </BottomNavigation>
 )
-const modulesWithNoAppBarInMobile = ['/fna', '/goals']
+const modulesWithNoAppBarInMobile = [
+    '/fna',
+    '/goals',
+    '/mutual-funds',
+    '/recommendations',
+]
 export function AppLayout() {
     const { pathname } = useLocation()
 
@@ -235,13 +241,15 @@ export function AppLayout() {
         <Stack direction="column">
             {modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) ? null : (
+            ) && !isDesktop ? null : (
                 <HomeHeader />
             )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
                 minHeight="100vh"
+                // justifyContent="center"
+                // display="flex"
             >
                 <Outlet />
             </Box>

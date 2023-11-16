@@ -6,6 +6,7 @@ import { InputWrapper } from '.'
 
 interface IPasswordInputProps extends OutlinedInputProps {
     maxLength?: number
+    tooltip?: string
 }
 
 const numberRegex = /^[\s\d]*$/
@@ -13,8 +14,8 @@ const numberRegex = /^[\s\d]*$/
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
     name = '',
-    tooltip,
     maxLength = 0,
+    tooltip,
     type,
     ...props
 }) => {

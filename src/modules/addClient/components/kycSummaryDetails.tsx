@@ -1,14 +1,14 @@
-import { BorderColorOutlined, OpenInFullOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
     Checkbox,
     FormControlLabel,
-    IconButton,
     Stack,
     Typography,
+    alpha,
     styled,
+    useTheme,
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import {
@@ -23,170 +23,22 @@ import {
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
-import { kycSummaryResolver } from 'src/utilities'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc } = useAddClientContext()
-    const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-
-    // const form = useForm({
-    //     resolver: yupResolver(PersonalDetailFormSchema),
-    //     defaultValues: {
-    //         aadhaarNo: clientData?.aadhaarCardNumber,
-    //         dateOfBirth: clientData?.dob,
-    //         fullName: clientData?.fullName,
-    //         panNo: clientData?.panCardNumber,
-    //         gender: clientData?.gender,
-    //         PermanentCommAddressSame: clientData?.PermanentCommAddressSame,
-    //         addresses: [
-    //             {
-    //                 line1: clientData?.addresses[0]?.addressline1,
-    //                 line2: clientData?.addresses[0]?.addressline2,
-    //                 state: clientData?.addresses[0]?.statename,
-    //                 city: clientData?.addresses[0]?.cityname,
-    //                 pinCode: clientData?.addresses[0]?.pinCode,
-    //             },
-    //             {
-    //                 line1: clientData?.addresses[
-    //                     clientData.PermanentCommAddressSame ? 0 : 1
-    //                 ]?.addressline1,
-    //                 line2: clientData?.addresses[
-    //                     clientData.PermanentCommAddressSame ? 0 : 1
-    //                 ]?.addressline2,
-    //                 state: clientData?.addresses[
-    //                     clientData.PermanentCommAddressSame ? 0 : 1
-    //                 ]?.statename,
-    //                 city: clientData?.addresses[
-    //                     clientData.PermanentCommAddressSame ? 0 : 1
-    //                 ]?.cityname,
-    //                 pinCode:
-    //                     clientData?.addresses[
-    //                         clientData.PermanentCommAddressSame ? 0 : 1
-    //                     ]?.pinCode,
-    //             },
-    //         ],
-    //     },
-    // })
+    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
 
     const { openFilePreview } = useGlobalContext()
 
     const { setActiveStep, setIsAddClientOpen, setClientData } =
         useAddClientContext()
 
-    // function handleSummarySubmit() {
-    //     console.log(form.getValues())
-    //     setActiveStep(EAddClientSteps.addDetail)
-    //     const formValues = form.getValues()
-
-    //     setClientData((prevClientData) => {
-    //         const updatedClientData: IClientInfo = {
-    //             ...prevClientData,
-    //             aadhaarCardNumber: formValues.aadhaarNo || '',
-    //             dob: formValues.dateOfBirth || new Date(),
-    //             fullName: formValues.fullName || '',
-    //             firstName: clientData?.fullName ?? '',
-    //             middleName: clientData?.middleName ?? '',
-    //             lastName: clientData?.lastName ?? '',
-    //             emailId: clientData?.emailId ?? '',
-    //             mobileNo: prevClientData?.mobileNo ?? 0,
-    //             panCardNumber: formValues.panNo || '',
-    //             gender: formValues.gender || '',
-    //             permanentCommonAddressSame:
-    //                 formValues.permanentCommonAddressSame || false,
-    //             addresses: [
-    //                 {
-    //                     id: '1', // Provide an appropriate ID
-    //                     type: 'permanent',
-    //                     label: 'Permanent Address',
-    //                     addressline1:
-    //                         formValues.addresses && formValues.addresses[0]
-    //                             ? formValues.addresses[0].line1 || ''
-    //                             : '',
-    //                     addressline2:
-    //                         formValues.addresses && formValues.addresses[0]
-    //                             ? formValues.addresses[0].line2 || ''
-    //                             : '',
-    //                     addressline3: '',
-    //                     addressline4: '',
-    //                     addressline5: '',
-    //                     cityname:
-    //                         formValues.addresses && formValues.addresses[0]
-    //                             ? formValues.addresses[0].city ||
-    //                               prevClientData?.addresses[0].cityname ||
-    //                               ''
-    //                             : '',
-    //                     statename:
-    //                         formValues.addresses && formValues.addresses[0]
-    //                             ? formValues.addresses[0].state ||
-    //                               prevClientData?.addresses[0].statename ||
-    //                               ''
-    //                             : '',
-    //                     pinCode:
-    //                         formValues.addresses && formValues.addresses[0]
-    //                             ? formValues.addresses[0].pinCode ||
-    //                               prevClientData?.addresses[0].pinCode ||
-    //                               ''
-    //                             : '',
-    //                     isactive: false,
-    //                     isdeleted: false,
-    //                     deletedon: 0,
-    //                     addedon: 0,
-    //                     updatedon: 0,
-    //                 },
-    //                 {
-    //                     id: '2',
-    //                     type: 'communication',
-    //                     label: 'Communication Address',
-    //                     addressline1:
-    //                         formValues.addresses && formValues.addresses[1]
-    //                             ? formValues.addresses[1].line1 || ''
-    //                             : '',
-    //                     addressline2:
-    //                         formValues.addresses && formValues.addresses[1]
-    //                             ? formValues.addresses[1].line2 || ''
-    //                             : '',
-    //                     addressline3: '',
-    //                     addressline4: '',
-    //                     addressline5: '',
-    //                     cityname:
-    //                         formValues.addresses && formValues.addresses[1]
-    //                             ? formValues.addresses[1].city ||
-    //                               prevClientData?.addresses[1].cityname ||
-    //                               ''
-    //                             : '',
-    //                     statename:
-    //                         formValues.addresses && formValues.addresses[1]
-    //                             ? formValues.addresses[1].state ||
-    //                               prevClientData?.addresses[1].statename ||
-    //                               ''
-    //                             : '',
-    //                     pinCode:
-    //                         formValues.addresses && formValues.addresses[1]
-    //                             ? formValues.addresses[1].pinCode ||
-    //                               prevClientData?.addresses[1].pinCode ||
-    //                               ''
-    //                             : '',
-    //                     isactive: false,
-    //                     isdeleted: false,
-    //                     deletedon: 0,
-    //                     addedon: 0,
-    //                     updatedon: 0,
-    //                 },
-    //             ],
-    //             docs: prevClientData?.docs || [],
-    //         }
-
-    //         return updatedClientData
-    //     })
-    //     console.log(clientData)
-    // }
-
     function handleSaveAndExit() {
         // console.log(form.getValues())
         setIsAddClientOpen(false)
     }
-    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
+    const theme = useTheme()
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -204,10 +56,8 @@ export const KycSummaryDetails = () => {
                     )}
                     {activeStep !== EAddClientSteps.addDetail && (
                         <Card className="kyc-detail-card">
-                            <IconButton href="/.." className="edit-kyc-info">
-                                <BorderColorOutlined />
-                            </IconButton>
                             <TextInput
+                                readOnly={!isSkippingKyc}
                                 name="aadhaarNo"
                                 fullWidth
                                 label="Client's Aadhaar"
@@ -215,6 +65,7 @@ export const KycSummaryDetails = () => {
                                 maxLength={12}
                             />
                             <TextInput
+                                readOnly={!isSkippingKyc}
                                 name="panNo"
                                 fullWidth
                                 label="Client's pan"
@@ -224,13 +75,14 @@ export const KycSummaryDetails = () => {
                     )}
 
                     <Card className="personal-info-card">
-                        <Stack direction="row" gap={2}>
+                        <Stack direction="row" gap={2} width="100%">
                             <DropDown
                                 name="title"
                                 label="Title"
                                 disabled={
                                     activeStep === EAddClientSteps.addDetail
                                 }
+                                sx={{ height: 50, width: 90 }}
                                 options={[
                                     {
                                         label: 'Mr',
@@ -246,15 +98,16 @@ export const KycSummaryDetails = () => {
                                     },
                                 ]}
                             />
-
-                            <TextInput
-                                name="fullName"
-                                fullWidth
-                                label="Full Name"
-                                disabled={
-                                    activeStep === EAddClientSteps.addDetail
-                                }
-                            />
+                            <Stack flex={1}>
+                                <TextInput
+                                    name="fullName"
+                                    fullWidth
+                                    label="Full Name"
+                                    disabled={
+                                        activeStep === EAddClientSteps.addDetail
+                                    }
+                                />
+                            </Stack>
                         </Stack>
                         <DateInput
                             name="dateOfBirth"
@@ -270,11 +123,15 @@ export const KycSummaryDetails = () => {
                             options={[
                                 {
                                     label: 'Male',
-                                    value: 'M',
+                                    value: 'm',
                                 },
                                 {
                                     label: 'Female',
-                                    value: 'F',
+                                    value: 'f',
+                                },
+                                {
+                                    label: 'Transgender',
+                                    value: 't',
                                 },
                                 {
                                     label: 'Transgender',
@@ -366,27 +223,32 @@ export const KycSummaryDetails = () => {
                                                 } else {
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line1',
-                                                        clientData?.addresses[1]
-                                                            .addressline1 ?? ''
+                                                        clientData
+                                                            ?.customerAddresses[1]
+                                                            .addressLine1 ?? ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line2',
-                                                        clientData?.addresses[1]
-                                                            .addressline2 ?? ''
+                                                        clientData
+                                                            ?.customerAddresses[1]
+                                                            .addressLine2 ?? ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.state',
-                                                        clientData?.addresses[1]
-                                                            .statename ?? ''
+                                                        clientData
+                                                            ?.customerAddresses[1]
+                                                            .stateName ?? ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.city',
-                                                        clientData?.addresses[1]
-                                                            .cityname ?? ''
+                                                        clientData
+                                                            ?.customerAddresses[1]
+                                                            .cityName ?? ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.pinCode',
-                                                        clientData?.addresses[1]
+                                                        clientData
+                                                            ?.customerAddresses[1]
                                                             .pinCode ?? ''
                                                     )
                                                 }
@@ -485,8 +347,42 @@ export const KycSummaryDetails = () => {
                                 />
                             </>
                         )}
+                        {!isSkippingKyc && (
+                            <Stack>
+                                <Stack>
+                                    <Typography
+                                        color={alpha(
+                                            theme.palette.common.white,
+                                            0.6
+                                        )}
+                                        fontWeight={400}
+                                        variant="h6"
+                                    >
+                                        KYC Type
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {clientData?.kycType ?? 'C-KYC'}
+                                    </Typography>
+                                </Stack>
+                                <Stack>
+                                    <Typography
+                                        color={alpha(
+                                            theme.palette.common.white,
+                                            0.6
+                                        )}
+                                        fontWeight={800}
+                                        variant="h6"
+                                    >
+                                        C-KYC Number
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {clientData?.cKycNumber ?? '1232112341'}
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                        )}
                     </Card>
-                    {activeStep !== EAddClientSteps.addDetail && clientData && (
+                    {/* {activeStep !== EAddClientSteps.addDetail && clientData && (
                         <Card sx={{ padding: 1 }}>
                             {clientData?.docs.map((card, cardIndex) => (
                                 <Card
@@ -519,7 +415,7 @@ export const KycSummaryDetails = () => {
                                 </Card>
                             ))}
                         </Card>
-                    )}
+                    )} */}
                 </FormProvider>
             </KycSummaryDetailsStyled>
             {activeStep === EAddClientSteps.kyc && (

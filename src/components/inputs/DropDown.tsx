@@ -6,12 +6,14 @@ import { InputWrapper } from '.'
 
 type IDropDownProps = Omit<SelectProps, 'children'> & {
     options?: LabelWithValue<string | number>[]
+    hiddenOptions?: LabelWithValue[]
 }
 export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     label,
     name = '',
     options,
     tooltip,
+    hiddenOptions,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -28,7 +30,17 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
         >
             <Select {...register(name)} {...props} value={field.value}>
                 {options?.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
+                    <MenuItem
+                        sx={{
+                            display: hiddenOptions?.some(
+                                ({ value }) => value === option.value
+                            )
+                                ? 'none'
+                                : 'flex',
+                        }}
+                        key={option.value}
+                        value={option.value}
+                    >
                         {option.label}
                     </MenuItem>
                 ))}

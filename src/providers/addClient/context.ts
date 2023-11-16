@@ -3,72 +3,80 @@ import { IFormStepperProps } from 'src/components'
 import { Nullable } from 'src/utilities'
 
 export interface IClientInfo {
-    title: string
-    aadhaarCardNumber: string
-    panCardNumber: string
-    firstName: string
-    middleName: string
-    lastName: string
     fullName: string
+    title: string
+    aadharNumber: string
+    panNumber: string
+    firstName: string
+    lastName: string
+    middleName: string
     emailId: string
-    mobileNo: number
-    gender: string
+    mobileNumber: number
     permanentCommonAddressSame: boolean
+    countryCode?: string
+    smokingStatus?: boolean
+    gender?: string
     dob: Date
-    addresses: {
-        id: string
-        type: 'permanent' | 'communication'
-        label: string
-        addressline1: string
-        addressline2: string
-        addressline3: string
-        addressline4: string
-        addressline5: string
-        cityname: string
-        statename: string
+    kycType?: string
+    cKycNumber?: string
+    Address: string
+    customerAddresses: {
+        addressType: string
+        addressLine1: string
+        addressLine2: string
+        addressLine3: string
+        addressLine4: string
+        addressLine5: string
+        cityName: string
+        stateName: string
         pinCode: string
-        isactive: boolean
-        isdeleted: boolean
-        deletedon: number
-        addedon: number
-        updatedon: number
+        status: boolean
+        customerAddressId: number
+    }[]
+    requiredDocs: {
+        id: number
+        type: string
+        subtypedisplay: string
+        subtypevalue: string
+        journeyapplicable: string
     }[]
     docs: {
-        id: string
+        custDocId: number
+        customerId: string
+        shortname: string
+        docName: string
         type: string
-        subtype: string
-        isactive: boolean
-        isdeleted: boolean
-        deletedOn: number
-        addedon: number
-        updatedon: number
-        metadata: {
-            additionalProp1: string
-            additionalProp2: string
-        }
-        artifacts: {
-            id: string
-            path: string
-            label: string
-            isOcrchecked: boolean
-            isdeleted: boolean
-            deletedon: number
-            addedon: number
-        }[]
+        label: string
+        isocrchecked: boolean
+        persontype: Nullable<string>
+        extension: Nullable<string>
+        docpath: string
+        addeddate: string
+        customer: Nullable<string>
     }[]
 }
+
+export interface IErrors {
+    isError: boolean
+    errorMessage: string
+    errors: string[][]
+}
+
 export enum EAddClientSteps {
     kyc = 'kyc',
     addDetail = 'addDetail',
     addDoc = 'addDoc',
-    declaration = 'declaration',
+    addBankAccounts = 'addBankAccounts',
     userCreated = 'userCreated',
 }
 export interface IAddLeadContext {
     isAddClientOpen: boolean
     setIsAddClientOpen: React.Dispatch<React.SetStateAction<boolean>>
     activeStep: EAddClientSteps
-    setActiveStep: (step: EAddClientSteps) => void
+    setActiveStep: (
+        step: EAddClientSteps,
+        additionalParams?: Record<string, string>
+    ) => void
     clientData: Nullable<IClientInfo>
     setClientData: React.Dispatch<React.SetStateAction<Nullable<IClientInfo>>>
     updateFormStepState: (
@@ -80,6 +88,12 @@ export interface IAddLeadContext {
     documentUrl: object[]
     isSkippingKyc: boolean
     setIsSkippingKyc: React.Dispatch<React.SetStateAction<boolean>>
+    apiError: IErrors
+    setApiError: React.Dispatch<React.SetStateAction<IErrors>>
+    updateErrorMessage: (message: string) => void
+    updateErrors: (errors: string[][]) => void
+    isDeclarationsOpen: boolean
+    setIsDeclarationsOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     activeStep: EAddClientSteps.kyc,
@@ -94,5 +108,16 @@ export const AddClientContext = createContext<IAddLeadContext>({
     documentUrl: [{}],
     isSkippingKyc: false,
     setIsSkippingKyc: () => {},
+    apiError: {
+        isError: false,
+        errorMessage: '',
+        errors: [],
+    },
+
+    setApiError: () => {},
+    updateErrorMessage: () => {},
+    updateErrors: () => {},
+    isDeclarationsOpen: false,
+    setIsDeclarationsOpen: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

@@ -11,7 +11,7 @@ import { DarkPaper, FormStepper } from 'src/components'
 
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { AddKyc } from './components'
+import { AddBankAccounts, AddKyc } from './components'
 import { AddDetail } from './components/addDetails'
 import { AddDocuments } from './components/addDocs'
 import { UserCreated } from './components/clientCreated'
@@ -28,7 +28,6 @@ export function AddClientDialog() {
     } = useAddClientContext()
 
     return (
-        // <Box>
         <Dialog
             fullWidth
             PaperComponent={DarkPaper}
@@ -50,7 +49,7 @@ export function AddClientDialog() {
                     p: 1,
                     backgroundColor:
                         activeStep === EAddClientSteps.userCreated
-                            ? '#1A2A30'
+                            ? 'success.main'
                             : 'common.black',
                 }}
                 border={0}
@@ -74,18 +73,19 @@ export function AddClientDialog() {
                     steps={formSteps.filter(
                         ({ value }) => value !== EAddClientSteps.userCreated
                     )}
+                    showControls
                     activeStep={activeStep}
                 />
             )}
 
             {activeStep === EAddClientSteps.kyc && <AddKyc />}
             {activeStep === EAddClientSteps.addDetail && <AddDetail />}
-            {activeStep === EAddClientSteps.addDoc && (
-                <AddDocuments setActiveStep={setActiveStep} />
+            {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
+            {activeStep === EAddClientSteps.addBankAccounts && (
+                <AddBankAccounts />
             )}
-            {activeStep === EAddClientSteps.declaration && <Declaration />}
             {activeStep === EAddClientSteps.userCreated && <UserCreated />}
+            <Declaration />
         </Dialog>
-        // </Box>
     )
 }

@@ -1,21 +1,19 @@
 import { Card, Container, Divider, Stack, Typography } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useViewPort } from 'src/hooks'
 import { useGoalsContext } from 'src/providers/goalsV2'
 import { Risks } from '../risks.constants'
 import { NextButton } from './NextButton'
 import { RiskComponent } from './RiskComponent'
+import { useGoals } from '../hooks'
 
 export const RiskProfile: React.FC = () => {
-    const {
-        selectedRiskProfile,
-        setSelectedRiskProfile,
-        setIsReadyToInitiate,
-    } = useGoalsContext()
+    const { selectedRiskProfile, setSelectedRiskProfile } = useGoalsContext()
     const { isDesktop } = useViewPort()
     const [selectedRiskOption, setSelectedRiskOption] =
         useState(selectedRiskProfile)
     const [error, setError] = useState<string>()
+    const { onGoalsSubmit } = useGoals()
 
     const handleSubmit = () => {
         if (!selectedRiskOption) {
@@ -23,8 +21,14 @@ export const RiskProfile: React.FC = () => {
             return
         }
         setSelectedRiskProfile(selectedRiskOption)
-        setIsReadyToInitiate(true)
+
+        onGoalsSubmit(selectedRiskOption)
     }
+    useEffect(() => {
+        if (selectedRiskProfile) {
+            setSelectedRiskOption(selectedRiskProfile)
+        }
+    }, [selectedRiskProfile])
     return (
         <>
             <Typography

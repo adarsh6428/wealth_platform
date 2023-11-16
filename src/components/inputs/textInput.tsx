@@ -40,7 +40,7 @@ export const TextInput: FC<ITextInputProps> = ({
             <OutlinedInput
                 {...register(name, {
                     setValueAs: (value) =>
-                        uppercaseOnly ? value.toUpperCase() : value,
+                        uppercaseOnly ? value?.toUpperCase() : value,
                 })}
                 sx={{
                     backgroundColor:

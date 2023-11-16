@@ -146,7 +146,7 @@ export const GoalsSchema = {
         fields: [],
     },
 
-    DW: {
+    WC: {
         title: 'Wealth Creation',
         image: '/assets/images/Destination_Wedding_ICON.png',
         isDynamicFields: false as const,
@@ -154,19 +154,19 @@ export const GoalsSchema = {
             {
                 label: 'I have',
                 placeHolder: 'Enter Savings Amount',
-                name: 'DW.investments',
+                name: 'WC.investments',
                 type: 'currency',
             },
             {
                 label: 'I wish to have',
                 placeHolder: 'Enter Goal Amount',
-                name: 'DW.goalAmount',
+                name: 'WC.goalAmount',
                 type: 'currency',
             },
             {
                 label: 'By investing for (years)',
                 placeHolder: 'Enter number of years',
-                name: 'DW.timeToGoal',
+                name: 'WC.timeToGoal',
                 type: 'number',
             },
         ],
@@ -246,31 +246,31 @@ export const LifeStageOptions: Array<{
         label: 'Young and single',
         value: 'YS',
         imageUrl: '/assets/images/Young_Single 1.png',
-        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Just married',
         value: 'JM',
         imageUrl: '/assets/images/Just Married 1.png',
-        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Married with kids',
         value: 'MK',
         imageUrl: '/assets/images/Married With Kids 1.png',
-        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Married with grown up children',
         value: 'MG',
         imageUrl: '/assets/images/Young_Single 1.png',
-        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Elderly',
         value: 'EL',
         imageUrl: '/assets/images/Elderly 1.png',
-        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'DW', 'SE', 'CG'],
+        goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
 ]
 
@@ -696,21 +696,21 @@ export const getFormValidationSchema = (
             investments: yup
                 .string()
                 .when([], (_, schema) =>
-                    goalsWithValues.includes('DW')
+                    goalsWithValues.includes('WC')
                         ? schema.required('Required')
                         : schema
                 ),
             goalAmount: yup
                 .string()
                 .when([], (_, schema) =>
-                    goalsWithValues.includes('DW')
+                    goalsWithValues.includes('WC')
                         ? schema.required('Required')
                         : schema
                 ),
             timeToGoal: yup
                 .string()
                 .when([], (_, schema) =>
-                    goalsWithValues.includes('DW')
+                    goalsWithValues.includes('WC')
                         ? schema.required('Required')
                         : schema
                 ),

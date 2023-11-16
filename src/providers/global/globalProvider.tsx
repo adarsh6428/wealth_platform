@@ -22,6 +22,24 @@ const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
         onConfirm: () => {},
         cancelText: 'Cancel',
         confirmText: 'Confirm',
+        buttonProps: {
+            confirmation: {
+                variant: 'darkOutlined',
+                color: 'primary',
+            },
+            cancel: {
+                variant: 'contained',
+                color: 'info',
+            },
+        },
+        typographyProps: {
+            title: {
+                variant: 'h5',
+            },
+            description: {
+                variant: 'body2',
+            },
+        },
     }
 
 const initialDocumentDialogState: Omit<IDocumentDialogProps, 'onClose'> = {

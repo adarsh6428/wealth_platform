@@ -49,11 +49,6 @@ const initialDocumentDialogState: Omit<IDocumentDialogProps, 'onClose'> = {
 declare global {
     interface Window {
         goBack: () => void
-        flutter_inappwebview: {
-            postMessage: (message: string) => void
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            callHandler: any
-        }
     }
 }
 
@@ -82,11 +77,7 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
     useEffect(() => {
         window.goBack = (NotQuit = true) => {
             navigate(-1)
-            // console.log({ 'location.key': location.key })
 
-            // if (location.key === 'default') {
-            //     return false
-            // }
             return NotQuit
         }
     }, [location.key, navigate])

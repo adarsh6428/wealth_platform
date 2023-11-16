@@ -17,6 +17,10 @@ const LinkBehavior = React.forwardRef<
     return <RouterLink ref={ref} to={href} {...other} role="link" />
 })
 
+const colorScheme = {
+    page: '#09161C',
+    cards: '#1A2A30',
+}
 export const getTheme = () => {
     const baseTheme = createTheme({
         typography: {
@@ -51,8 +55,8 @@ export const getTheme = () => {
                 secondary: config.bannerTxt,
             },
             background: {
-                default: config.bodyBackground,
-                paper: '#003A4A',
+                default: colorScheme.page,
+                paper: colorScheme.cards,
             },
             grey: {
                 300: '#475569',

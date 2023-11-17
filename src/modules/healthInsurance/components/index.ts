@@ -1,6 +1,6 @@
 export * from './HealthCoverage'
-export * from './HealthFeaturePreferences'
 export * from './HealthInsuranceFilters'
 export * from './HealthInsuranceOffers'
 export * from './HealthPlanDetails'
+export * from './ProposalForm'
 export * from './insuranceDisplay'

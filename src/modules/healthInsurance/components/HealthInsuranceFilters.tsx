@@ -12,6 +12,7 @@ import {
     FormControlLabel,
     FormGroup,
     IconButton,
+    Input,
     Radio,
     RadioGroup,
     Stack,
@@ -239,14 +240,15 @@ export const HealthInsuranceFilters = () => {
                                 alignItems: 'center',
                             }}
                         >
-                            <Typography
+                            {/* <Typography
                                 variant="caption"
                                 fontWeight="normal"
                                 flex={1}
                                 fontSize={16}
                             >
                                 Any
-                            </Typography>
+                            </Typography> */}
+                            <Input />
                             <Stack direction="row" alignItems="center">
                                 <IconButton
                                     onClick={() => {

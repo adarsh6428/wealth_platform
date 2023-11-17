@@ -1,43 +1,66 @@
-import EditNoteIcon from '@mui/icons-material/EditNote'
+import { Close } from '@mui/icons-material'
 import {
-    Box,
     Button,
     Checkbox,
+    Dialog,
+    DialogTitle,
+    IconButton,
+    Paper,
     Stack,
     Typography,
     useTheme,
 } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { HealthFeaturesPreferencesList } from '../health.constants'
 
-export const HealthFeaturePreferences = () => {
+interface HealthFeaturePreferencesProps {
+    onCloseDialog: () => void
+}
+
+export const HealthFeaturePreferences: React.FC<
+    HealthFeaturePreferencesProps
+> = ({ onCloseDialog }) => {
     const theme = useTheme()
-    const navigate = useNavigate()
-    const { isDesktop } = useViewPort()
+    const { isMobile, isDesktop } = useViewPort()
 
     return (
-        <Box
-            sx={{
-                backgroundColor: theme.palette.background.paper,
-                marginBottom: isDesktop ? '0' : '80px',
-            }}
+        <Dialog
+            fullWidth
+            PaperComponent={Paper}
+            maxWidth="md"
+            fullScreen={isMobile}
+            open
+            onClose={onCloseDialog}
+            sx={{ '& .MuiDialog-paper': { margin: '0', height: '100%' } }}
         >
-            <Header
-                options={{
-                    icon: {
-                        secondary: <EditNoteIcon />,
-                    },
-                    iconAction: {
-                        secondary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Feature Preferences',
-                        subtitle: 'Indemnity Health Coverage',
-                    },
+            <DialogTitle
+                component={Stack}
+                direction="row"
+                alignItems="center"
+                gap={2}
+                justifyContent="flex-end"
+                position="sticky"
+                top={0}
+                zIndex={100}
+                sx={{
+                    p: 1,
+                    backgroundColor: theme.palette.common.black,
                 }}
-            />
+                border={0}
+            >
+                <Stack flex={1}>
+                    <Typography variant="h6" className="text-content">
+                        Features Preferences
+                    </Typography>
+                    <Typography variant="body2" className="text-content">
+                        Indemnity Health Coverage
+                    </Typography>
+                </Stack>
+
+                <IconButton onClick={() => onCloseDialog()}>
+                    <Close />
+                </IconButton>
+            </DialogTitle>
 
             {HealthFeaturesPreferencesList.map((feature) => (
                 <Stack
@@ -77,10 +100,80 @@ export const HealthFeaturePreferences = () => {
                     flexDirection: 'row',
                 }}
             >
-                <Button sx={{ flex: 1 }} variant="contained" color="info">
+                <Button
+                    sx={{
+                        flex: isDesktop ? 'none' : '1',
+                    }}
+                    variant="contained"
+                    color="info"
+                >
                     Apply Preferences
                 </Button>
             </Stack>
-        </Box>
+        </Dialog>
+        // <Box
+        //     sx={{
+        //         backgroundColor: theme.palette.background.paper,
+        //         marginBottom: isDesktop ? '0' : '80px',
+        //     }}
+        // >
+        //     <Header
+        //         options={{
+        //             icon: {
+        //                 secondary: <EditNoteIcon />,
+        //             },
+        //             iconAction: {
+        //                 secondary: () => navigate(-1),
+        //             },
+        //             text: {
+        //                 title: 'Feature Preferences',
+        //                 subtitle: 'Indemnity Health Coverage',
+        //             },
+        //         }}
+        //     />
+
+        //     {HealthFeaturesPreferencesList.map((feature) => (
+        //         <Stack
+        //             sx={{
+        //                 display: 'flex',
+        //                 alignItems: 'flex-start',
+        //                 flexDirection: 'row',
+        //                 padding: '20px',
+        //             }}
+        //             key={feature.id}
+        //         >
+        //             <Stack sx={{ display: 'flex', flex: 1, gap: 1 }}>
+        //                 <Typography fontSize={16} fontWeight={700}>
+        //                     {feature.title}
+        //                 </Typography>
+        //                 <Typography fontSize={14} fontWeight={400}>
+        //                     {feature.subtitle}
+        //                 </Typography>
+        //             </Stack>
+
+        //             <Checkbox color="info" />
+        //         </Stack>
+        //     ))}
+
+        //     <Stack
+        //         sx={{
+        //             gap: 1.5,
+        //             position: isDesktop ? 'relative' : 'fixed',
+        //             bottom: 0,
+        //             left: 0,
+        //             right: 0,
+        //             backgroundColor: isDesktop ? '' : '#000',
+        //             padding: 2,
+        //             justifyContent: isDesktop ? 'flex-end' : 'center',
+        //             marginTop: isDesktop ? 2 : 0,
+        //             alignItems: 'center',
+        //             flexDirection: 'row',
+        //         }}
+        //     >
+        //         <Button sx={{ flex: 1 }} variant="contained" color="info">
+        //             Apply Preferences
+        //         </Button>
+        //     </Stack>
+        // </Box>
     )
 }

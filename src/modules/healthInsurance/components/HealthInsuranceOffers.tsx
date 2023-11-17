@@ -25,6 +25,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { HealthOffers } from '../health.constants'
+import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
@@ -34,6 +36,8 @@ export const HealthInsuranceOffers = () => {
 
     const [isSearchExpanded, setIsSearchExpanded] = useState(false)
     const [isSortDialogOpen, setIsSortDialogOpen] = useState(false)
+    const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
+        useState(false)
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
@@ -41,6 +45,10 @@ export const HealthInsuranceOffers = () => {
 
     const handleSortDialog = () => {
         setIsSortDialogOpen(!isSortDialogOpen)
+    }
+
+    const handleDialogFeaturePreferences = (setting: boolean) => {
+        setIsFeaturePreferenceDialogOpen(setting)
     }
 
     return (
@@ -98,7 +106,9 @@ export const HealthInsuranceOffers = () => {
                 </Stack>
 
                 <Box>
-                    <OpenInFullIcon />
+                    <OpenInFullIcon
+                        onClick={() => handleDialogFeaturePreferences(true)}
+                    />
                 </Box>
             </Stack>
 
@@ -120,7 +130,7 @@ export const HealthInsuranceOffers = () => {
                         flex: 1,
                     }}
                 >
-                    23 offers found!
+                    {HealthOffers.length} offers found!
                 </Typography>
 
                 <IconButton
@@ -247,6 +257,12 @@ export const HealthInsuranceOffers = () => {
                     />
                 </RadioGroup>
             </Drawer>
+
+            {isFeaturePreferenceDialogOpen && (
+                <HealthFeaturePreferences
+                    onCloseDialog={() => handleDialogFeaturePreferences(false)}
+                />
+            )}
         </Container>
     )
 }

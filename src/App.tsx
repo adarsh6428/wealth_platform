@@ -7,11 +7,11 @@ import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
 import {
     HealthCoverage,
-    HealthFeaturePreferences,
     HealthInsuranceFilters,
     HealthInsuranceOffers,
     HealthPlanDetails,
     InsuranceDisplay,
+    ProposalForm,
 } from './modules/healthInsurance'
 import { CustomiseHealthPlan } from './modules/healthInsurance/components/CustomiseHealthPlan'
 import { PremiumBreakup } from './modules/healthInsurance/components/PremiumBreakup'
@@ -84,7 +84,7 @@ function App() {
                                                 }
                                             />
                                             <Route
-                                                path="/health-insurance-Offers"
+                                                path="/health-insurance-offers"
                                                 element={
                                                     <HealthInsuranceOffers />
                                                 }
@@ -92,12 +92,6 @@ function App() {
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
-                                            />
-                                            <Route
-                                                path="/health-feature-preferences"
-                                                element={
-                                                    <HealthFeaturePreferences />
-                                                }
                                             />
                                             <Route
                                                 path="/health-plan-details"
@@ -112,6 +106,10 @@ function App() {
                                             <Route
                                                 path="/premium-breakup-table"
                                                 element={<PremiumBreakup />}
+                                            />
+                                            <Route
+                                                path="/health-proposal-form"
+                                                element={<ProposalForm />}
                                             />
                                         </Route>
                                     </Routes>

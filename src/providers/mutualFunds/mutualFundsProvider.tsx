@@ -1,7 +1,13 @@
 import { AxiosResponse } from 'axios'
 import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import {
+    Outlet,
+    useLocation,
+    useNavigate,
+    useParams,
+    useSearchParams,
+} from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -47,6 +53,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         },
         [setSearchParam]
     )
+    const navigate = useNavigate()
+    const { pathname } = useLocation()
 
     const [funds, setFunds] = useState<IFundDetails[]>([])
     const { fundId, customerId, goalId } = useParams()
@@ -64,7 +72,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 setMutualFundsCart(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: !mutualFundsCart.length,
+            enabled: pathname.includes('cart'),
         }
     )
     const postToCart = useMutation(
@@ -75,6 +83,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             onSuccess: () => {
                 getMFCart.refetch()
                 toast.success('Added to cart')
+                navigate(`/${customerId}/mutual-funds/cart`)
             },
             onError: (error) => console.log(error),
         }

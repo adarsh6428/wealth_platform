@@ -114,13 +114,11 @@ export const useInvestmentOptions = () => {
                         },
                     ])
                 )
-                console.log(res?.data?.response)
             },
             onError: (error) => console.log(error),
             enabled: folios?.length === 1,
         }
     )
-    console.log(folios)
 
     const amount = useWatch({
         control: sipForm.control,

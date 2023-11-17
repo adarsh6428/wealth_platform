@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import { Nullable } from 'src/utilities'
+import { ToWords } from 'to-words'
 
 export interface ICountryContext {
     country: string
@@ -11,6 +12,8 @@ export interface ICountryContext {
         options?: Intl.NumberFormatOptions
     ) => string
     dialCode: string
+    currency: string
+    currencyToWords: ToWords
 }
 export const CountryContext = createContext<ICountryContext>({
     country: 'in',
@@ -19,5 +22,7 @@ export const CountryContext = createContext<ICountryContext>({
     symbol: '',
     formatCurrency: () => '',
     dialCode: '',
+    currency: '',
+    currencyToWords: new ToWords(),
 })
 export const useCountryContext = () => useContext(CountryContext)

@@ -14,10 +14,15 @@ import {
 import { useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ButtonContainer, DropDown, Header, TextInput } from 'src/components'
+import {
+    ButtonContainer,
+    CurrencyInput,
+    DropDown,
+    Header,
+} from 'src/components'
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { LabelWithValue, numberInWords } from 'src/utilities'
+import { LabelWithValue } from 'src/utilities'
 import { goalData, sipTenureData } from '.'
 import { useInvestmentOptions } from './useInvestmentOptions'
 
@@ -31,10 +36,12 @@ interface IFormProps {
     }
 }
 const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
+    const { symbol, currency, currencyToWords } = useCountryContext()
     const formData = useFormContext()
-    const convertedNumber = numberInWords(formData.watch('amount') || 0)
+    const numberToWords = currencyToWords.convert(
+        formData?.watch('amount') ? Number(formData?.watch('amount')) : 0
+    )
     const { confirmBeforeAction } = useGlobalContext()
-    const { symbol } = useCountryContext()
     const { fundId } = useParams()
     const { funds } = useMutualFundsContext()
 
@@ -46,34 +53,21 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                 <Typography variant="body1" fontSize={14}>
                     Minimum {selectedTab} Amount: ₹1000
                 </Typography>
-                <TextInput
+                <CurrencyInput
                     type="number"
                     name="amount"
                     label="Amount"
                     variant="light"
                     fullWidth
-                    startAdornment={<Typography>{symbol}</Typography>}
                 />
-                {convertedNumber && (
+                {!!formData.watch('amount') && (
                     <Typography variant="h6" fontSize={11}>
-                        {symbol}
-                        {convertedNumber}
+                        {numberToWords}
                     </Typography>
                 )}
                 {selectedTab === 'SIP' && (
                     <>
                         <Stack direction="row" width="100%" gap={2}>
-                            <Stack flex={1}>
-                                <DropDown
-                                    disabled={
-                                        formData.watch('frequency') === ''
-                                    }
-                                    sx={{ backgroundColor: 'background.paper' }}
-                                    name="date"
-                                    options={dropdownOptions?.sipDateOptions}
-                                    label="SIP Date"
-                                />
-                            </Stack>
                             <Stack flex={1}>
                                 <DropDown
                                     disabled={formData?.watch('amount') === 0}
@@ -83,6 +77,18 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                         dropdownOptions?.sipFrequencyOptions
                                     }
                                     label="SIP Frequency"
+                                />
+                            </Stack>
+
+                            <Stack flex={1}>
+                                <DropDown
+                                    disabled={
+                                        formData.watch('frequency') === ''
+                                    }
+                                    sx={{ backgroundColor: 'background.paper' }}
+                                    name="date"
+                                    options={dropdownOptions?.sipDateOptions}
+                                    label="SIP Date"
                                 />
                             </Stack>
                         </Stack>
@@ -345,7 +351,6 @@ export function InvestmentOptions() {
             <ButtonContainer>
                 <Button
                     onClick={() => {
-                        navigate(`/${customerId}/mutual-funds/cart`)
                         if (selectedTab === 'SIP')
                             addToCart({
                                 fundName: fund?.fundName,

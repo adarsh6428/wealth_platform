@@ -9,6 +9,7 @@ import {
     HealthCoverage,
     HealthInsuranceFilters,
     HealthInsuranceOffers,
+    HealthMemberCover,
     InsuranceDisplay,
 } from './modules/healthInsurance'
 import Login from './modules/login/login'
@@ -88,6 +89,10 @@ function App() {
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
+                                            />
+                                            <Route
+                                                path="/health-coverage-member"
+                                                element={<HealthMemberCover />}
                                             />
                                         </Route>
                                     </Routes>

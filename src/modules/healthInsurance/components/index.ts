@@ -1,4 +1,6 @@
+// export * from './HealthCoverMember'
 export * from './HealthCoverage'
 export * from './HealthInsuranceFilters'
 export * from './HealthInsuranceOffers'
+export * from './HealthMemberCover'
 export * from './insuranceDisplay'

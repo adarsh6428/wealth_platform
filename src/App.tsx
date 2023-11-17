@@ -10,8 +10,11 @@ import {
     HealthFeaturePreferences,
     HealthInsuranceFilters,
     HealthInsuranceOffers,
+    HealthPlanDetails,
     InsuranceDisplay,
 } from './modules/healthInsurance'
+import { CustomiseHealthPlan } from './modules/healthInsurance/components/CustomiseHealthPlan'
+import { PremiumBreakup } from './modules/healthInsurance/components/PremiumBreakup'
 import Login from './modules/login/login'
 import Goals from './pages/goals'
 import Home from './pages/home'
@@ -91,10 +94,24 @@ function App() {
                                                 element={<HealthCoverage />}
                                             />
                                             <Route
-                                                path="/health-feature-prefences"
+                                                path="/health-feature-preferences"
                                                 element={
                                                     <HealthFeaturePreferences />
                                                 }
+                                            />
+                                            <Route
+                                                path="/health-plan-details"
+                                                element={<HealthPlanDetails />}
+                                            />
+                                            <Route
+                                                path="/health-customise-plan"
+                                                element={
+                                                    <CustomiseHealthPlan />
+                                                }
+                                            />
+                                            <Route
+                                                path="/premium-breakup-table"
+                                                element={<PremiumBreakup />}
                                             />
                                         </Route>
                                     </Routes>

@@ -1,0 +1,148 @@
+import {
+    Box,
+    Container,
+    Divider,
+    Stack,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
+import { Header } from 'src/components'
+
+export const PremiumBreakup = () => {
+    const theme = useTheme()
+
+    return (
+        <PremiumBreakupStyle>
+            <Header
+                disableBack
+                options={{
+                    text: {
+                        title: 'Customise Plan',
+                    },
+                }}
+            />
+
+            <Container>
+                <Typography className="breakup-title">Product</Typography>
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        Family Health Protector
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹1,250
+                    </Typography>
+                </Stack>
+
+                <Typography className="breakup-title">Riders</Typography>
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        Critical illness
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹1,250
+                    </Typography>
+                </Stack>
+
+                <Divider className="divider" />
+
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        Accidental Disability
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹850
+                    </Typography>
+                </Stack>
+
+                <Typography className="breakup-title">Addons</Typography>
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        Supra Super Topup (I)
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹1,250
+                    </Typography>
+                </Stack>
+
+                <Divider className="divider" />
+
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        Health Recharge
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹850
+                    </Typography>
+                </Stack>
+
+                <Typography className="breakup-title">Taxes</Typography>
+                <Stack className="breakup-price-detail">
+                    <Typography className="breakup-price-detail-name">
+                        GST
+                    </Typography>
+                    <Typography className="breakup-price-detail-price">
+                        ₹1,250
+                    </Typography>
+                </Stack>
+            </Container>
+
+            <Stack className="footer-container">
+                <Typography sx={{ flex: 1, fontWeight: 700 }}>Total</Typography>
+                <Box sx={{ textAlign: 'right' }}>
+                    <Typography>₹ 4,560 </Typography>
+                    <Typography>Monthly</Typography>
+                </Box>
+            </Stack>
+        </PremiumBreakupStyle>
+    )
+}
+
+const PremiumBreakupStyle = styled(Stack)(({ theme }) => ({
+    background: theme.palette.common.primaryThemeLight,
+    height: '100vh',
+    '.breakup-title': {
+        fontWeight: '700',
+        fontSize: '18px',
+        padding: '28px 0 12px 0',
+    },
+    '.breakup-price-detail': {
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '16px',
+        padding: '4px 0',
+    },
+    '.breakup-price-detail-name': {
+        fontSize: '14px',
+    },
+    '.breakup-price-detail-price': {
+        fontSize: '16px',
+        fontWeight: '700',
+    },
+    '.divider': {
+        background: '#E2E8F0',
+        marginTop: '10px',
+        marginBottom: '10px',
+    },
+    '.footer-container': {
+        gap: '12px',
+        color: '#75FF93',
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: '#000',
+        padding: '16px',
+        justifyContent: 'center',
+        marginTop: 0,
+        alignItems: 'flex-start',
+        flexDirection: 'row',
+        [theme.breakpoints.up('md')]: {
+            position: 'relative',
+            backgroundColor: '',
+            justifyContent: 'flex-end',
+        },
+    },
+}))

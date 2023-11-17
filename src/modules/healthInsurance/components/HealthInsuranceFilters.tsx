@@ -5,10 +5,12 @@ import {
     Box,
     Button,
     Card,
+    Checkbox,
     Collapse,
     Container,
     Divider,
     FormControlLabel,
+    FormGroup,
     IconButton,
     Radio,
     RadioGroup,
@@ -112,7 +114,9 @@ export const HealthInsuranceFilters = () => {
                                         <Stack direction="row" gap={0}>
                                             <FormControlLabel
                                                 value={option}
-                                                control={<Radio color="info" />}
+                                                control={
+                                                    <Radio color="secondary" />
+                                                }
                                                 label={option}
                                             />
                                         </Stack>
@@ -191,7 +195,7 @@ export const HealthInsuranceFilters = () => {
                                                     <FormControlLabel
                                                         value={option}
                                                         control={
-                                                            <Radio color="info" />
+                                                            <Radio color="secondary" />
                                                         }
                                                         label={option}
                                                     />
@@ -259,7 +263,7 @@ export const HealthInsuranceFilters = () => {
                         </Stack>
                         <Collapse in={isLabelExpanded.isInsurerExpanded}>
                             <Stack px={2} py={1}>
-                                <RadioGroup sx={{ gap: 1 }} name="lifeStage">
+                                <FormGroup sx={{ gap: 1 }}>
                                     {WaitingPeriodOptions.map(
                                         (option, index) => (
                                             <Fragment key={option}>
@@ -270,15 +274,21 @@ export const HealthInsuranceFilters = () => {
                                                     <FormControlLabel
                                                         value={option}
                                                         control={
-                                                            <Radio color="info" />
+                                                            <Checkbox color="secondary" />
                                                         }
+                                                        sx={{
+                                                            '& .MuiButtonBase-root':
+                                                                {
+                                                                    color: '#FFF',
+                                                                },
+                                                        }}
                                                         label={option}
                                                     />
                                                 </Stack>
                                             </Fragment>
                                         )
                                     )}
-                                </RadioGroup>
+                                </FormGroup>
                             </Stack>
                         </Collapse>
                     </Card>

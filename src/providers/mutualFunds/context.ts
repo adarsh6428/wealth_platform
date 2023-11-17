@@ -1,4 +1,6 @@
+import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
+import { UseQueryResult } from 'react-query'
 import {
     ICart,
     ICartDetails,
@@ -53,6 +55,7 @@ export interface IMutualFundsContext {
     funds: IFundDetails[]
     setFunds: React.Dispatch<React.SetStateAction<IFundDetails[]>>
     investmentOptionsDetails?: IInvestmentOptionsDetails
+    getRecommendedMutualFunds: UseQueryResult<AxiosResponse | null, unknown>
 }
 
 export enum EFundSetupSteps {
@@ -92,6 +95,10 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     funds: [],
     setFunds: () => {},
     investmentOptionsDetails: {} as IInvestmentOptionsDetails,
+    getRecommendedMutualFunds: {} as UseQueryResult<
+        AxiosResponse | null,
+        unknown
+    >,
 })
 
 export const useMutualFundsContext = () => useContext(MutualFundsContext)

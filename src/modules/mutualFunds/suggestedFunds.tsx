@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -18,6 +19,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptions, IFilterOptionsProps } from 'src/utilities'
 import { sortOptions } from './dummyData'
 import { AppliedFilters, Filters, SortBy } from './filters'
@@ -166,6 +168,7 @@ export function SuggestedMutualFunds() {
     }
 
     const navigate = useNavigate()
+    const { getRecommendedMutualFunds } = useMutualFundsContext()
     return (
         <SuggestedFundsStyled
             disableGutters
@@ -297,86 +300,99 @@ export function SuggestedMutualFunds() {
                         >
                             Star ratings are provided by Morningstar.
                         </Typography>
-                        {filteredFunds?.map((fund) => (
-                            <Link
-                                to={`/${customerId}/mutual-funds/${goalId}/${fund.mStarID}/details`}
-                                key={fund.mStarID}
-                                style={{ textDecoration: 'none' }}
-                            >
-                                <Card className="fund-card">
-                                    <Stack gap={2.6}>
-                                        <Stack direction="row" gap={2}>
-                                            {/* {fund.image ? (
+                        {getRecommendedMutualFunds.isLoading ? (
+                            <CircularProgress
+                                color="secondary"
+                                sx={{ justifySelf: 'center' }}
+                            />
+                        ) : (
+                            <Stack>
+                                {filteredFunds?.map((fund) => (
+                                    <Link
+                                        to={`/${customerId}/mutual-funds/${goalId}/${fund.mStarID}/details`}
+                                        key={fund.mStarID}
+                                        style={{ textDecoration: 'none' }}
+                                    >
+                                        <Card className="fund-card">
+                                            <Stack gap={2.6}>
+                                                <Stack direction="row" gap={2}>
+                                                    {/* {fund.image ? (
                                                 <Box
                                                     component="img"
                                                     src={fund.image}
                                                 />
                                             ) : ( */}
-                                            <Box
-                                                height="45px"
-                                                width="45px"
-                                                borderRadius={2}
-                                                bgcolor="background.default"
-                                            />
-                                            {/* )} */}
-                                            <Typography
-                                                variant="overline"
-                                                textTransform="inherit"
-                                                width="70%"
-                                                lineHeight={2}
-                                            >
-                                                {fund.fundName}
-                                            </Typography>
-                                        </Stack>
-                                        <Typography
-                                            variant="body1"
-                                            fontSize={11}
-                                        >
-                                            Exp. Ratio&nbsp;
-                                            {fund.netExpenseRatio}%
-                                        </Typography>
-                                    </Stack>
-                                    <Stack gap={2} alignItems="flex-end">
-                                        <Stack gap={1}>
-                                            <Typography
-                                                variant="h6"
-                                                textAlign="end"
-                                            >
-                                                {' '}
-                                                {fund.return1Yr}%
-                                            </Typography>
-                                            <Typography
-                                                textAlign="end"
-                                                variant="subtitle2"
-                                                fontSize={11}
-                                            >
-                                                1Y CAGR
-                                            </Typography>
-                                        </Stack>
-                                        <Stack direction="row">
-                                            {Array.from(
-                                                {
-                                                    length: Number(
-                                                        fund.ratingOverall
-                                                    ),
-                                                },
-                                                (_, index) => (
-                                                    <Star
-                                                        key={
-                                                            fund.mStarID + index
-                                                        }
-                                                        fontSize="small"
-                                                        sx={{
-                                                            color: 'common.yellow',
-                                                        }}
+                                                    <Box
+                                                        height="45px"
+                                                        width="45px"
+                                                        borderRadius={2}
+                                                        bgcolor="background.default"
                                                     />
-                                                )
-                                            )}
-                                        </Stack>
-                                    </Stack>
-                                </Card>
-                            </Link>
-                        ))}
+                                                    {/* )} */}
+                                                    <Typography
+                                                        variant="overline"
+                                                        textTransform="inherit"
+                                                        width="70%"
+                                                        lineHeight={2}
+                                                    >
+                                                        {fund.fundName}
+                                                    </Typography>
+                                                </Stack>
+                                                <Typography
+                                                    variant="body1"
+                                                    fontSize={11}
+                                                >
+                                                    Exp. Ratio&nbsp;
+                                                    {fund.netExpenseRatio}%
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                gap={2}
+                                                alignItems="flex-end"
+                                            >
+                                                <Stack gap={1}>
+                                                    <Typography
+                                                        variant="h6"
+                                                        textAlign="end"
+                                                    >
+                                                        {' '}
+                                                        {fund.return1Yr}%
+                                                    </Typography>
+                                                    <Typography
+                                                        textAlign="end"
+                                                        variant="subtitle2"
+                                                        fontSize={11}
+                                                    >
+                                                        1Y CAGR
+                                                    </Typography>
+                                                </Stack>
+                                                <Stack direction="row">
+                                                    {Array.from(
+                                                        {
+                                                            length: Number(
+                                                                fund.ratingOverall
+                                                            ),
+                                                        },
+                                                        (_, index) => (
+                                                            <Star
+                                                                key={
+                                                                    fund.mStarID +
+                                                                    index
+                                                                }
+                                                                fontSize="small"
+                                                                sx={{
+                                                                    color: 'common.yellow',
+                                                                }}
+                                                            />
+                                                        )
+                                                    )}
+                                                </Stack>
+                                            </Stack>
+                                        </Card>
+                                    </Link>
+                                ))}
+                            </Stack>
+                        )}
                     </Stack>
                 </Stack>
             </Stack>

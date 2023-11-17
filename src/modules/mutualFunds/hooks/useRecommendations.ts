@@ -4,7 +4,6 @@ import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { FnaSteps } from 'src/providers'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IClientGoals } from 'src/utilities'
 
 export interface IClientFna {
@@ -85,7 +84,7 @@ export const useRecommendations = () => {
         }
     )
 
-    return { goals, fna }
+    return { goals, fna, getClientFna, getClientGoals }
 }
 
 const dummyData: IClientGoals = {

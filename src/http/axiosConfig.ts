@@ -6,7 +6,13 @@ export const authAxios: AxiosInstance = axios.create({
 })
 
 const onError = (error: AxiosError) => {
-    toast(error.message)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const errorMsg = (error?.response?.data as any)?.errorMsg
+    if (errorMsg && typeof errorMsg === 'string') {
+        toast(errorMsg)
+    } else {
+        toast(error.message)
+    }
     return Promise.reject(error)
 }
 const onSuccessfulResponse = (response: AxiosResponse) => {

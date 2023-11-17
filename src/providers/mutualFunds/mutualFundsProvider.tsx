@@ -115,7 +115,10 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 //  setFundDetails(resData)
                 setFunds(resData)
             },
-            onError: (error) => console.log(error),
+            onError: (error) => {
+                setFunds([])
+                console.log(error)
+            },
             enabled: !!customerId && !!goalId,
         }
     )
@@ -207,6 +210,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             funds,
             setFunds,
             investmentOptionsDetails,
+            getRecommendedMutualFunds,
         }),
         [
             mandateDetails,
@@ -220,6 +224,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             isMutualFundSetupComplete,
             funds,
             investmentOptionsDetails,
+            getRecommendedMutualFunds,
         ]
     )
 

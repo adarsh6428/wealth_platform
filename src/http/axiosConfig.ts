@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios'
 import { toast } from 'react-toastify'
 
 export const authAxios: AxiosInstance = axios.create({
-    baseURL: 'http://13.234.16.249:45689/api',
+    baseURL: 'https://dev.nvest.in:45689/api',
 })
 
 const onError = (error: AxiosError) => {

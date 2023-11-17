@@ -1,3 +1,4 @@
+import { AxiosPromise, AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,
@@ -6,8 +7,10 @@ import {
     useMemo,
     useState,
 } from 'react'
+import { useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
 import {
     AddClientContext,
@@ -28,6 +31,7 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
 
     const [searchParams, setSearchParams] = useSearchParams()
+    const customerId = searchParams.get('id')
     const [formSteps, setFormSteps] = useState<
         IFormStepperProps<EAddClientSteps>['steps']
     >([
@@ -99,6 +103,26 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             setActiveStep(EAddClientSteps.kyc)
         }
     }, [activeStep, clientData, setActiveStep])
+
+    const getCustomer = useQuery(
+        ['getCustomerDetails'],
+        (): Promise<AxiosResponse | null> => {
+            if (customerId) {
+                return authAxios.get(
+                    getApiUrl('getCustomerDetails', { customerId })
+                )
+            }
+            return Promise.resolve(null)
+        },
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setClientData(resData)
+            },
+            onError: (err) => console.log(err),
+            enabled: activeStep === EAddClientSteps.userCreated,
+        }
+    )
 
     const value = useMemo(
         () => ({

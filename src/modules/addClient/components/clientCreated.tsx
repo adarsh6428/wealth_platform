@@ -31,7 +31,7 @@ export function UserCreated() {
     const { setIsAddClientOpen } = useAddClientContext()
     const { clientData } = useAddClientContext()
     const theme = useTheme()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const FnaRecommendedDialog = () => (
         <FnaRecommendedStyled>
@@ -62,7 +62,10 @@ export function UserCreated() {
             </Typography>
             <Button
                 href={`${searchParams.get('id')}/fna`}
-                onClick={() => setIsAddClientOpen(false)}
+                onClick={() => {
+                    setIsAddClientOpen(false)
+                    setSearchParams()
+                }}
                 variant="contained"
                 sx={{ backgroundColor: 'primary.main' }}
             >
@@ -96,7 +99,10 @@ export function UserCreated() {
 
                 <Stack gap={1}>
                     <Button
-                        onClick={() => setIsAddClientOpen(false)}
+                        onClick={() => {
+                            setIsAddClientOpen(false)
+                            setSearchParams()
+                        }}
                         variant="contained"
                     >
                         {' '}
@@ -140,7 +146,9 @@ export function UserCreated() {
                     >
                         {clientData?.fullName ?? 'Kevin Peterson'}
                     </Typography>
-                    <Typography variant="h6">#USER123</Typography>
+                    <Typography variant="h6">
+                        #{searchParams?.get('id')}
+                    </Typography>
                 </Stack>
                 {!isSkippingFna ? <FnaRecommendedDialog /> : <SkipFNA />}
             </UserCreatedStyled>

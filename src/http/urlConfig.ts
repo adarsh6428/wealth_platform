@@ -1,5 +1,5 @@
 type ApiArgs = Record<string, string>
-const mutualFundsBaseURL = 'http://13.234.16.249:45690/api'
+const mutualFundsBaseURL = 'https://dev.nvest.in:45690/api'
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
     mockGetApi: `/todos/${apiArgs?.id}`,
@@ -26,6 +26,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getMFCart: `${mutualFundsBaseURL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,
     removeFromMFCart: `${mutualFundsBaseURL}/MF/api/RemoveCart/${apiArgs?.id}`,
     getcustomerfnas: `/Getcustomerfnas/${apiArgs?.customerId}`,
+    getCustomerDetails: `/GetcustomerbyId/${apiArgs?.customerId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

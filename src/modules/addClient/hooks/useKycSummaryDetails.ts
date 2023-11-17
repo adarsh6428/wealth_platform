@@ -9,7 +9,6 @@ export const useKycSummaryDetails = () => {
     const { clientData, isSkippingKyc, setClientData } = useAddClientContext()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-    console.log({ clientData })
 
     const { form } = useAddKyc()
 

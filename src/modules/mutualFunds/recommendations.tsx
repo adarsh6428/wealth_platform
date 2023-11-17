@@ -185,7 +185,7 @@ export function Recommendations() {
                             <IconButton sx={{ padding: '10px 0 0 0' }}>
                                 <ArrowCircleRight />
                             </IconButton>
-                            {(item?.completionPercentage ?? 0) > 50 && (
+                            {(item?.completionPercentage ?? 0) < 50 && (
                                 <Typography
                                     variant="body2"
                                     fontSize={11}
@@ -282,7 +282,11 @@ export function Recommendations() {
                                                 color="common.white"
                                             >
                                                 {symbol}{' '}
-                                                {item.newInvestmentValue}
+                                                {Math.ceil(
+                                                    (item.newInvestmentValue ??
+                                                        0) / 12
+                                                )}{' '}
+                                                / M
                                             </Typography>
                                         </CardContent>
                                     </Box>
@@ -379,7 +383,7 @@ export function Recommendations() {
                     fontWeight={700}
                 >
                     {symbol}
-                    {totalInvestmentNeeded}
+                    {Math.ceil((totalInvestmentNeeded ?? 0) / 12)} / M
                 </Typography>
             </BottomBarStyled>
         </Stack>

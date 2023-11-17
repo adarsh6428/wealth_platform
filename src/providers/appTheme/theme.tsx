@@ -171,6 +171,7 @@ export const getTheme = () => {
                     //             baseTheme.palette.common.white,
                     //     },
                     // },
+
                     icon: {
                         fill: baseTheme.palette.common.white,
                     },

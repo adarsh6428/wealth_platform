@@ -43,7 +43,7 @@ export const Filters = ({
                 <MultiSelectInput
                     label="Category"
                     options={categoryOptions}
-                    input={<OutlinedInput label="Tag" />}
+                    input={<OutlinedInput />}
                     value={filterOptions.Category}
                     onChange={(event) => {
                         setFilterOptions({
@@ -70,7 +70,7 @@ export const Filters = ({
                 <MultiSelectInput
                     label="Risk"
                     options={riskOptions}
-                    input={<OutlinedInput label="Tag" />}
+                    input={<OutlinedInput />}
                     value={filterOptions.risk}
                     onChange={(event) => {
                         setFilterOptions({
@@ -82,7 +82,7 @@ export const Filters = ({
                 <MultiSelectInput
                     label="Rating"
                     options={ratingOptions}
-                    input={<OutlinedInput label="Tag" />}
+                    input={<OutlinedInput />}
                     value={filterOptions.rating}
                     onChange={(event) => {
                         setFilterOptions({

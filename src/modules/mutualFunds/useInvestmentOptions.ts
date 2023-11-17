@@ -43,10 +43,8 @@ export const useInvestmentOptions = () => {
     const sipForm = useForm<TSipInvestmentSchema>({
         resolver: yupResolver(investmentOptionsSIPSchema),
         defaultValues: {
-            amount: 0,
             date: '',
             frequency: '',
-            installments: 1,
             folio: '',
             mandate: '',
             goal: '',
@@ -56,7 +54,6 @@ export const useInvestmentOptions = () => {
     const lumpsumForm = useForm<TLumpSumInvestmentSchema>({
         resolver: yupResolver(investmentOptionsLumpSumSchema),
         defaultValues: {
-            amount: 0,
             folio: '',
             mandate: '',
             goal: '',

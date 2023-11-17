@@ -24,7 +24,7 @@ import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IRiskProfile } from 'src/utilities'
-import { useMutualFundDetails } from './hooks'
+import { useMinimumSipLumpsum, useMutualFundDetails } from './hooks'
 
 interface IFundDetailsToDisplay {
     low: number | string
@@ -51,8 +51,8 @@ const replaceZeroWithDash = (value: number) =>
 
 export function FundDetails() {
     const { funds } = useMutualFundsContext()
-    const { fundDetails, minimumLumpsumAmount, minimumSipAmount } =
-        useMutualFundDetails()
+    const { fundDetails } = useMutualFundDetails()
+    const { minimumLumpsumAmount, minimumSipAmount } = useMinimumSipLumpsum()
     const { isDesktop } = useViewPort()
     const { fundId, goalId } = useParams()
     const { symbol } = useCountryContext()
@@ -899,7 +899,7 @@ export function FundDetails() {
                         </Typography>
                         <Typography variant="h6">
                             {symbol}
-                            {minimumLumpsumAmount}
+                            {minimumLumpsumAmount?.toLocaleString()}
                         </Typography>
                     </Stack>
                     <Stack>
@@ -908,7 +908,7 @@ export function FundDetails() {
                         </Typography>
                         <Typography variant="h6">
                             {symbol}
-                            {minimumSipAmount}
+                            {minimumSipAmount?.toLocaleString()}
                         </Typography>
                     </Stack>
                     <Stack direction="row" gap={2}>

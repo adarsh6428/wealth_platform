@@ -25,6 +25,7 @@ import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
 import { goalData } from '.'
+import { useMinimumSipLumpsum } from './hooks'
 import { useInvestmentOptions } from './useInvestmentOptions'
 
 interface IFormProps {
@@ -37,11 +38,12 @@ interface IFormProps {
     }
 }
 const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
-    const { symbol, currency, currencyToWords } = useCountryContext()
+    const { currencyToWords, symbol } = useCountryContext()
     const formData = useFormContext()
     const numberToWords = currencyToWords.convert(
         formData?.watch('amount') ? Number(formData?.watch('amount')) : 0
     )
+    const { minimumLumpsumAmount, minimumSipAmount } = useMinimumSipLumpsum()
     const { confirmBeforeAction } = useGlobalContext()
     const { fundId } = useParams()
     const { funds } = useMutualFundsContext()
@@ -52,7 +54,11 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
         <Stack>
             <Stack direction="column" gap={1}>
                 <Typography variant="body1" fontSize={14}>
-                    Minimum {selectedTab} Amount: ₹1000
+                    Minimum {selectedTab} Amount: {symbol}{' '}
+                    {(selectedTab === 'SIP'
+                        ? minimumSipAmount
+                        : minimumLumpsumAmount
+                    )?.toLocaleString()}
                 </Typography>
                 <CurrencyInput
                     type="number"

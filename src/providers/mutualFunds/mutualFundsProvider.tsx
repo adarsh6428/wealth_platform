@@ -98,7 +98,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: () => {
                 getMFCart.refetch()
-                toast('Successfully removed from cart')
+                toast('Successfully Removed from Cart')
             },
             onError: (error) => console.log(error),
         }

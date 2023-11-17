@@ -11,7 +11,7 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -19,11 +19,12 @@ import {
     CurrencyInput,
     DropDown,
     Header,
+    TextInput,
 } from 'src/components'
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
-import { goalData, sipTenureData } from '.'
+import { goalData } from '.'
 import { useInvestmentOptions } from './useInvestmentOptions'
 
 interface IFormProps {
@@ -93,11 +94,11 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             </Stack>
                         </Stack>
 
-                        <DropDown
-                            sx={{ backgroundColor: 'background.paper' }}
-                            name="tenure"
-                            options={sipTenureData}
-                            label="SIP Tenure"
+                        <TextInput
+                            name="installments"
+                            label="Number of Installments"
+                            type="number"
+                            variant="light"
                         />
                     </>
                 )}
@@ -249,7 +250,6 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
 
 export function InvestmentOptions() {
     const { fundId } = useParams()
-    const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
     const theme = useTheme()
     const { funds } = useMutualFundsContext()
     const fund = funds?.find((fund) => fund.mStarID === fundId)
@@ -262,10 +262,17 @@ export function InvestmentOptions() {
         sipDateOptions,
         mandates,
         folios,
+        selectedTab,
+        setSelectedTab,
+        addToMutualFundCart,
+        handleSubmit,
     } = useInvestmentOptions()
-    const { addToCart } = useMutualFundsContext()
     const navigate = useNavigate()
-    const { customerId } = useParams()
+
+    const form = useMemo(
+        () => (selectedTab === 'SIP' ? sipForm : lumpsumForm),
+        [lumpsumForm, selectedTab, sipForm]
+    )
     return (
         <Container disableGutters>
             <Header
@@ -350,35 +357,7 @@ export function InvestmentOptions() {
             </Stack>
             <ButtonContainer>
                 <Button
-                    onClick={() => {
-                        if (selectedTab === 'SIP')
-                            addToCart({
-                                fundName: fund?.fundName,
-                                fundId,
-                                investmentType: selectedTab,
-                                formValues: {
-                                    amount: sipForm.watch('amount'),
-                                    date: sipForm.watch('date'),
-                                    frequency: sipForm.watch('date'),
-                                    tenure: sipForm.watch('tenure'),
-                                    folio: sipForm.watch('folio'),
-                                    goal: sipForm.watch('goal'),
-                                    mandate: sipForm.watch('mandate'),
-                                },
-                            })
-                        else if (selectedTab === 'Lumpsum')
-                            addToCart({
-                                fundName: fund?.fundName,
-                                fundId,
-                                investmentType: selectedTab,
-                                formValues: {
-                                    amount: lumpsumForm.watch('amount'),
-                                    folio: lumpsumForm.watch('folio'),
-                                    goal: lumpsumForm.watch('goal'),
-                                    mandate: lumpsumForm.watch('mandate'),
-                                },
-                            })
-                    }}
+                    onClick={form?.handleSubmit(addToMutualFundCart)}
                     variant="outlined"
                     color="secondary"
                     fullWidth
@@ -386,11 +365,7 @@ export function InvestmentOptions() {
                     Add to Cart
                 </Button>
                 <Button
-                    onClick={
-                        selectedTab === 'SIP'
-                            ? handleSipFormSubmit
-                            : handleLumpsumFormSubmit
-                    }
+                    onClick={form?.handleSubmit(handleSubmit)}
                     variant="contained"
                     fullWidth
                 >

@@ -23,27 +23,32 @@ import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import { IRiskProfile } from 'src/utilities'
 import { useMutualFundDetails } from './hooks'
 
 interface IFundDetailsToDisplay {
-    low: number
-    high: number
-    fundAge: number
-    rating: number
+    low: number | string
+    high: number | string
+    fundAge: number | string
+    rating: number | string
     investmentTypes: string[]
-    alpha: number
-    beta: number
-    trackingError: number
-    treynorRatio: number
-    sharpeRatio: number
-    standardDeviation: number
-    minInvestmentLumpSum?: number
-    minInvestmentSIP?: number
-    exitLoad: number
-    expenseRatio: number
+    alpha: number | string
+    beta: number | string
+    trackingError: number | string
+    treynorRatio: number | string
+    sharpeRatio: number | string
+    standardDeviation: number | string
+    minInvestmentLumpSum?: number | string
+    minInvestmentSIP?: number | string
+    exitLoad: number | string
+    expenseRatio: number | string
     riskometerAngle: number
-    riskProfileText: string
+    riskProfileText?: IRiskProfile
 }
+
+const replaceZeroWithDash = (value: number) =>
+    Number(value) !== 0 ? value : '-'
+
 export function FundDetails() {
     const { funds } = useMutualFundsContext()
     const { fundDetails, minimumLumpsumAmount, minimumSipAmount } =
@@ -55,128 +60,141 @@ export function FundDetails() {
         '1 Y' | '3 Y' | '5 Y' | '10 Y' | '15 Y' | '20 Y'
     >('1 Y')
     const [isExpanded, setIsExpanded] = useState<boolean>(true)
-    const rating = Number(
-        funds?.find((fund) => fund.mStarID === fundId)?.ratingOverall
+    const rating = replaceZeroWithDash(
+        Number(funds?.find((fund) => fund.mStarID === fundId)?.ratingOverall)
     )
-    const low52Week = Number(fundDetails?.nAV52wkLow)
-    const high52Week = Number(fundDetails?.nAV52wkHigh)
+    const low52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkLow))
+    const high52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkHigh))
     const investmentTypes = [
         'One Time',
         fundDetails?.sIPAvailability ? 'SIP' : '',
     ]
     const riskProfile = funds?.find((fund) => fund.mStarID === fundId)
-        ?.indianRiskLevel as string
-    const expenseRatio =
+        ?.indianRiskLevel
+    const expenseRatio = replaceZeroWithDash(
         Number(
             funds?.find((fund) => fund.mStarID === fundId)?.netExpenseRatio
         ) ?? 0
+    )
     const fundAge = differenceInYears(
         new Date(),
         new Date(fundDetails?.inceptionDate as string)
     )
     const riskometerAngle = Number(
-        riskProfile === 'Low'
+        riskProfile?.toLowerCase() === 'very low risk'
             ? 30
-            : riskProfile === 'Conservative Risk'
+            : riskProfile?.toLowerCase() === 'low to moderate risk'
             ? 60
-            : riskProfile === 'Moderate Risk'
+            : riskProfile?.toLowerCase() === 'moderate risk'
             ? 90
-            : riskProfile === 'High Risk'
+            : riskProfile?.toLowerCase() === 'moderately high risk'
             ? 150
-            : riskProfile === 'Very High'
+            : riskProfile?.toLowerCase() === 'very high risk'
             ? 180
             : 0
     )
-    const alphaValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.alpha1yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.alpha3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.alpha5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.alpha10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.alpha15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.alpha20yr
-            : 0
+    const alphaValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.alpha1yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.alpha3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.alpha5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.alpha10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.alpha15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.alpha20yr
+                : 0
+        )
     )
-    const betaValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.beta1yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.beta3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.beta5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.beta10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.beta15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.beta20yr
-            : 0
+    const betaValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.beta1yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.beta3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.beta5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.beta10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.beta15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.beta20yr
+                : 0
+        )
     )
-    const trackingErrorValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.trackingerror10yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.trackingerror3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.trackingerror5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.trackingerror10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.trackingerror15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.trackingerror20yr
-            : 0
+    const trackingErrorValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.trackingerror10yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.trackingerror3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.trackingerror5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.trackingerror10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.trackingerror15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.trackingerror20yr
+                : 0
+        )
     )
-    const treynorRatioValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.treynorratio1yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.treynorratio3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.treynorratio5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.treynorratio10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.treynorratio15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.treynorratio20yr
-            : 0
+    const treynorRatioValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.treynorratio1yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.treynorratio3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.treynorratio5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.treynorratio10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.treynorratio15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.treynorratio20yr
+                : 0
+        )
     )
 
-    const sharpeRatioValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.sharperatio1yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.sharperatio3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.sharperatio5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.sharperatio10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.sharperatio15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.sharperatio20yr
-            : 0
+    const sharpeRatioValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.sharperatio1yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.sharperatio3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.sharperatio5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.sharperatio10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.sharperatio15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.sharperatio20yr
+                : 0
+        )
     )
-    const standardDeviationValue = Number(
-        selectedTab === '1 Y'
-            ? fundDetails?.stddev1yr
-            : selectedTab === '3 Y'
-            ? fundDetails?.stddev3yr
-            : selectedTab === '5 Y'
-            ? fundDetails?.stddev5yr
-            : selectedTab === '10 Y'
-            ? fundDetails?.stddev10yr
-            : selectedTab === '15 Y'
-            ? fundDetails?.stddev15yr
-            : selectedTab === '20 Y'
-            ? fundDetails?.stddev20yr
-            : 0
+    const standardDeviationValue = replaceZeroWithDash(
+        Number(
+            selectedTab === '1 Y'
+                ? fundDetails?.stddev1yr
+                : selectedTab === '3 Y'
+                ? fundDetails?.stddev3yr
+                : selectedTab === '5 Y'
+                ? fundDetails?.stddev5yr
+                : selectedTab === '10 Y'
+                ? fundDetails?.stddev10yr
+                : selectedTab === '15 Y'
+                ? fundDetails?.stddev15yr
+                : selectedTab === '20 Y'
+                ? fundDetails?.stddev20yr
+                : 0
+        )
     )
 
     const fundDetailsToDisplay: IFundDetailsToDisplay =

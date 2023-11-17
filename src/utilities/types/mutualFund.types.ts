@@ -28,7 +28,7 @@ export interface ICartDetails {
         amount: number
         date?: string
         frequency?: string
-        tenure?: string
+        installments?: number
         folio: string
         mandate: string
         goal: string
@@ -56,6 +56,13 @@ export interface ICart {
     createdAt: string
 }
 
+export type IRiskProfile =
+    | 'Very High Risk'
+    | 'Moderately High Risk'
+    | 'Moderate Risk'
+    | 'Low to Moderate Risk'
+    | 'Very Low Risk'
+
 export interface IFundDetails {
     mStarID: string
     providerCompanyName: string
@@ -63,7 +70,7 @@ export interface IFundDetails {
     broadCategoryGroup: string
     fundLevelCategoryName: string
     netExpenseRatio: string
-    indianRiskLevel: string
+    indianRiskLevel: IRiskProfile
     return1Yr: string
     ratingOverall: string
 }

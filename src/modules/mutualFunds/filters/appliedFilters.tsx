@@ -1,6 +1,8 @@
-import { Close } from '@mui/icons-material'
+import { Cancel, Close } from '@mui/icons-material'
 import { Chip, IconButton, Stack, Typography, styled } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { goalSteps } from 'src/modules/goalsV2'
+import { GoalsSchema } from 'src/modules/goalsV2/goals.constants'
 import { useGlobalContext } from 'src/providers'
 import { IFilterOptions } from 'src/utilities'
 
@@ -15,6 +17,8 @@ export const AppliedFilters = ({
         name: key,
         count: value.length as number,
     }))
+    const { goalId } = useParams()
+    const goalName = GoalsSchema[goalId as keyof typeof GoalsSchema]?.title
 
     const { confirmBeforeAction } = useGlobalContext()
 
@@ -22,7 +26,7 @@ export const AppliedFilters = ({
         <AppliedFiltersStyled direction="column">
             <Stack direction="row" justifyContent="space-between">
                 <Typography fontSize={18} fontWeight={800}>
-                    Goal Name
+                    {goalName}
                 </Typography>
                 <IconButton
                     onClick={() =>
@@ -53,7 +57,7 @@ export const AppliedFilters = ({
                     }
                     sx={{ p: 0 }}
                 >
-                    <Close />
+                    <Cancel />
                 </IconButton>
             </Stack>
             <Stack direction="row" className="chip-container">

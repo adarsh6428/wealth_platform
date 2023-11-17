@@ -55,11 +55,6 @@ export const useMutualFundDetails = () => {
 
         return { minimumLumpsumAmount, minimumSipAmount }
     }, [investmentOptionsDetails])
-    console.log({
-        minimumLumpsumAmount,
-        minimumSipAmount,
-        investmentOptionsDetails,
-    })
 
     return { fundDetails, minimumLumpsumAmount, minimumSipAmount }
 }

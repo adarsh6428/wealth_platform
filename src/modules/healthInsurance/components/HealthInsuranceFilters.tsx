@@ -240,15 +240,7 @@ export const HealthInsuranceFilters = () => {
                                 alignItems: 'center',
                             }}
                         >
-                            {/* <Typography
-                                variant="caption"
-                                fontWeight="normal"
-                                flex={1}
-                                fontSize={16}
-                            >
-                                Any
-                            </Typography> */}
-                            <Input />
+                            <Input sx={{ flex: 1 }} />
                             <Stack direction="row" alignItems="center">
                                 <IconButton
                                     onClick={() => {

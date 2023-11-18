@@ -8,10 +8,19 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
+import {
+    HealthInsuranceSteps,
+    useHealthContext,
+} from 'src/providers/health/context'
 import { HealthOffers } from '../health.constants'
 
 export const HealthOffersList = () => {
     const theme = useTheme()
+    const { setActiveStep } = useHealthContext()
+
+    const handleOfferSelected = () => {
+        setActiveStep(HealthInsuranceSteps.planDetails)
+    }
 
     return (
         <Box sx={{ marginBottom: 10 }}>
@@ -26,6 +35,7 @@ export const HealthOffersList = () => {
                         background: theme.palette.primary.main,
                     }}
                     key={item.id}
+                    onClick={() => handleOfferSelected()}
                 >
                     <Stack
                         sx={{

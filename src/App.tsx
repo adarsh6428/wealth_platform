@@ -7,9 +7,7 @@ import { AppLayout } from './components'
 import { Fna, StepController } from './modules/fna'
 import {
     HealthCoverage,
-    HealthInsuranceFilters,
-    HealthInsuranceOffers,
-    HealthPlanDetails,
+    HealthInsurance,
     InsuranceDisplay,
     ProposalForm,
 } from './modules/healthInsurance'
@@ -26,6 +24,7 @@ import {
     GlobalProvider,
 } from './providers'
 import { GoalsProvider } from './providers/goalsV2'
+import { HealthProvider } from './providers/health/healthProvider'
 
 function App() {
     return (
@@ -77,25 +76,17 @@ function App() {
                                                 path="/:customerId/health-insurance"
                                                 element={<InsuranceDisplay />}
                                             />
-                                            <Route
-                                                path="/health-insurance-filters"
-                                                element={
-                                                    <HealthInsuranceFilters />
-                                                }
-                                            />
-                                            <Route
-                                                path="/health-insurance-offers"
-                                                element={
-                                                    <HealthInsuranceOffers />
-                                                }
-                                            />
+                                            <Route element={<HealthProvider />}>
+                                                <Route
+                                                    path="/:customerId/health-insurance-plan"
+                                                    element={
+                                                        <HealthInsurance />
+                                                    }
+                                                />
+                                            </Route>
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
-                                            />
-                                            <Route
-                                                path="/health-plan-details"
-                                                element={<HealthPlanDetails />}
                                             />
                                             <Route
                                                 path="/health-customise-plan"

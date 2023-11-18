@@ -23,6 +23,10 @@ import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import {
+    HealthInsuranceSteps,
+    useHealthContext,
+} from 'src/providers/health/context'
 import { HealthIndividualPlanDetails } from '../health.constants'
 import { CashLessHospitalComponent } from './CashLessHospitals'
 
@@ -79,6 +83,8 @@ export const HealthPlanDetails = () => {
         setIsPlanDetailsTabIndex(newValue)
     }
 
+    const { setActiveStep } = useHealthContext()
+
     return (
         <HealthPlanDetailsStyle>
             <Header
@@ -87,7 +93,8 @@ export const HealthPlanDetails = () => {
                         secondary: <ShareIcon />,
                     },
                     iconAction: {
-                        secondary: () => navigate(-1),
+                        primary: () =>
+                            setActiveStep(HealthInsuranceSteps.offersList),
                     },
                     text: {
                         title: 'Plan Details',

@@ -4,6 +4,7 @@ import {
     Checkbox,
     Dialog,
     DialogTitle,
+    FormControlLabel,
     IconButton,
     Paper,
     Stack,
@@ -11,6 +12,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useViewPort } from 'src/hooks'
+import { useHealthContext } from 'src/providers/health'
 import { HealthFeaturesPreferencesList } from '../health.constants'
 
 interface HealthFeaturePreferencesProps {
@@ -23,6 +25,8 @@ export const HealthFeaturePreferences: React.FC<
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
 
+    const { selectedFeatures, handleCheckboxChange } = useHealthContext()
+
     return (
         <Dialog
             fullWidth
@@ -31,7 +35,10 @@ export const HealthFeaturePreferences: React.FC<
             fullScreen={isMobile}
             open
             onClose={onCloseDialog}
-            sx={{ '& .MuiDialog-paper': { margin: '0', height: '100%' } }}
+            sx={{
+                '& .MuiDialog-paper': { margin: '0', height: '100%' },
+                paddingBottom: isDesktop ? '0' : '72px',
+            }}
         >
             <DialogTitle
                 component={Stack}
@@ -72,16 +79,38 @@ export const HealthFeaturePreferences: React.FC<
                     }}
                     key={feature.id}
                 >
-                    <Stack sx={{ display: 'flex', flex: 1, gap: 1 }}>
-                        <Typography fontSize={16} fontWeight={700}>
-                            {feature.title}
-                        </Typography>
-                        <Typography fontSize={14} fontWeight={400}>
-                            {feature.subtitle}
-                        </Typography>
-                    </Stack>
+                    <label
+                        htmlFor={`checkbox-${feature.title}`}
+                        style={{ flex: '1' }}
+                    >
+                        <Stack sx={{ display: 'flex', gap: 1 }}>
+                            <Typography fontSize={16} fontWeight={700}>
+                                {feature.title}
+                            </Typography>
+                            <Typography fontSize={14} fontWeight={400}>
+                                {feature.subtitle}
+                            </Typography>
+                        </Stack>
+                    </label>
 
-                    <Checkbox color="info" />
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                id={`checkbox-${feature.title}`}
+                                color="secondary"
+                                checked={selectedFeatures.includes(
+                                    feature.title
+                                )}
+                            />
+                        }
+                        sx={{
+                            '& .MuiButtonBase-root': { color: '#FFF' },
+                            marginRight: 0,
+                        }}
+                        label=""
+                        labelPlacement="start"
+                        onChange={() => handleCheckboxChange(feature.title)}
+                    />
                 </Stack>
             ))}
 
@@ -106,6 +135,7 @@ export const HealthFeaturePreferences: React.FC<
                     }}
                     variant="contained"
                     color="info"
+                    onClick={onCloseDialog}
                 >
                     Apply Preferences
                 </Button>

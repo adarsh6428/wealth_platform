@@ -8,17 +8,23 @@ import {
     useTheme,
 } from '@mui/material'
 import { Header } from 'src/components'
+import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 
 export const PremiumBreakup = () => {
     const theme = useTheme()
 
+    const { setActiveStep } = useHealthContext()
+
     return (
         <PremiumBreakupStyle>
             <Header
-                disableBack
                 options={{
                     text: {
-                        title: 'Customise Plan',
+                        title: 'Premium Break-Up',
+                    },
+                    iconAction: {
+                        primary: () =>
+                            setActiveStep(HealthInsuranceSteps.offersList),
                     },
                 }}
             />

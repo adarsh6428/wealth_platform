@@ -11,8 +11,6 @@ import {
     InsuranceDisplay,
     ProposalForm,
 } from './modules/healthInsurance'
-import { CustomiseHealthPlan } from './modules/healthInsurance/components/CustomiseHealthPlan'
-import { PremiumBreakup } from './modules/healthInsurance/components/PremiumBreakup'
 import Login from './modules/login/login'
 import Goals from './pages/goals'
 import Home from './pages/home'
@@ -87,16 +85,6 @@ function App() {
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
-                                            />
-                                            <Route
-                                                path="/health-customise-plan"
-                                                element={
-                                                    <CustomiseHealthPlan />
-                                                }
-                                            />
-                                            <Route
-                                                path="/premium-breakup-table"
-                                                element={<PremiumBreakup />}
                                             />
                                             <Route
                                                 path="/health-proposal-form"

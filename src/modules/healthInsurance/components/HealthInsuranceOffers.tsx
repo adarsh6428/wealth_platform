@@ -13,20 +13,21 @@ import {
     Drawer,
     FormControlLabel,
     IconButton,
-    InputAdornment,
+    OutlinedInput,
     Radio,
     RadioGroup,
     Stack,
-    TextField,
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useHealthContext } from 'src/providers/health'
 import { HealthOffers } from '../health.constants'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
+import { HealthInsuranceFilters } from './HealthInsuranceFilters'
 import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
@@ -34,13 +35,22 @@ export const HealthInsuranceOffers = () => {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
 
-    const [isSearchExpanded, setIsSearchExpanded] = useState(false)
-    const [isSortDialogOpen, setIsSortDialogOpen] = useState(false)
+    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
+    const [searchValue, setSearchValue] = useState<string>('')
+    const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
     const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
-        useState(false)
+        useState<boolean>(false)
+    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
+    const { selectedFeatures } = useHealthContext()
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
+    }
+
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
     }
 
     const handleSortDialog = () => {
@@ -51,8 +61,21 @@ export const HealthInsuranceOffers = () => {
         setIsFeaturePreferenceDialogOpen(setting)
     }
 
+    const handleFilterDialog = (setting: boolean) => {
+        setIsFilterDialogOpen(setting)
+    }
+
+    const filteredOfferList = HealthOffers.filter((offers) =>
+        offers.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
     return (
-        <Container sx={{ backgroundColor: theme.palette.background.default }}>
+        <Container
+            sx={{
+                backgroundColor: theme.palette.background.default,
+                marginBottom: isDesktop ? '0' : '72px',
+            }}
+        >
             <Header
                 options={{
                     icon: {
@@ -101,7 +124,7 @@ export const HealthInsuranceOffers = () => {
                         Feature Preferences
                     </Typography>
                     <Typography variant="body2" fontSize={11}>
-                        0 Selected
+                        {selectedFeatures.length} Selected
                     </Typography>
                 </Stack>
 
@@ -130,7 +153,7 @@ export const HealthInsuranceOffers = () => {
                         flex: 1,
                     }}
                 >
-                    {HealthOffers.length} offers found!
+                    {filteredOfferList.length} offers found!
                 </Typography>
 
                 <IconButton
@@ -147,28 +170,22 @@ export const HealthInsuranceOffers = () => {
 
             <Collapse in={isSearchExpanded}>
                 <Stack>
-                    <TextField
-                        sx={{
-                            '& .MuiInputBase-root': {
-                                backgroundColor: '#006681',
-                                color: theme.palette.common.white,
-                            },
-                        }}
-                        variant="outlined"
-                        color="info"
-                        label="Search"
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <SearchIcon color="secondary" />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
+                    <InputWrapper label="Search">
+                        <OutlinedInput
+                            type="text"
+                            sx={{
+                                backgroundColor: 'primary.main',
+                                borderRadius: 1.5,
+                            }}
+                            onChange={handleSearchInput}
+                            endAdornment={<SearchIcon color="secondary" />}
+                            placeholder="Search"
+                        />
+                    </InputWrapper>
                 </Stack>
             </Collapse>
 
-            <HealthOffersList />
+            <HealthOffersList filteredOfferList={filteredOfferList} />
 
             {/* Filter Buttons */}
             <Stack
@@ -179,7 +196,7 @@ export const HealthInsuranceOffers = () => {
                     left: 0,
                     right: 0,
                     backgroundColor: isDesktop ? '' : '#000',
-                    padding: 2,
+                    padding: 1,
                     justifyContent: isDesktop ? 'flex-end' : 'center',
                     marginTop: isDesktop ? 2 : 0,
                     alignItems: 'center',
@@ -187,20 +204,17 @@ export const HealthInsuranceOffers = () => {
                 }}
             >
                 <Button
-                    sx={{
-                        flex: 1,
-                        fontSize: 14,
-                    }}
+                    sx={{ flex: 1 }}
                     variant="text"
                     color="secondary"
-                    href="/health-insurance-filters"
+                    onClick={() => handleFilterDialog(true)}
                 >
                     Filters
                 </Button>
                 <Button
                     sx={{ flex: 1 }}
-                    variant="contained"
-                    color="info"
+                    variant="text"
+                    color="secondary"
                     onClick={handleSortDialog}
                 >
                     Sort
@@ -243,8 +257,12 @@ export const HealthInsuranceOffers = () => {
                 <RadioGroup name="sort-group">
                     <FormControlLabel
                         value="Sum Assured - High to Low"
-                        control={<Radio color="info" />}
-                        sx={{ padding: '8px 0' }}
+                        control={<Radio color="secondary" />}
+                        sx={{
+                            '& .MuiButtonBase-root': { color: '#FFF' },
+                            marginRight: 0,
+                            padding: '8px 0',
+                        }}
                         label="Sum Assured - High to Low"
                     />
 
@@ -252,7 +270,10 @@ export const HealthInsuranceOffers = () => {
 
                     <FormControlLabel
                         value="Premium - Low to High"
-                        control={<Radio color="info" />}
+                        control={<Radio color="secondary" />}
+                        sx={{
+                            '& .MuiButtonBase-root': { color: '#FFF' },
+                        }}
                         label="Premium - Low to High"
                     />
                 </RadioGroup>
@@ -261,6 +282,12 @@ export const HealthInsuranceOffers = () => {
             {isFeaturePreferenceDialogOpen && (
                 <HealthFeaturePreferences
                     onCloseDialog={() => handleDialogFeaturePreferences(false)}
+                />
+            )}
+
+            {isFilterDialogOpen && (
+                <HealthInsuranceFilters
+                    onCloseDialog={() => handleFilterDialog(false)}
                 />
             )}
         </Container>

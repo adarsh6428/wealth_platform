@@ -18,16 +18,28 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 
 export const CustomiseHealthPlan = () => {
     const { isDesktop } = useViewPort()
-    const navigate = useNavigate()
     const theme = useTheme()
 
-    const [sumAssured, setSumAssured] = useState(10000000)
+    const [sumAssured, setSumAssured] = useState<number>(10000000)
+
+    const handleSumAssuredInput = (event: { target: { value: string } }) => {
+        const newValue = parseInt(event.target.value, 10)
+
+        if (!Number.isNaN(newValue)) {
+            setSumAssured(newValue)
+        }
+    }
+
+    const { setActiveStep } = useHealthContext()
+    const handleGenQuote = () => {
+        setActiveStep(HealthInsuranceSteps.premiumBreakup)
+    }
 
     const Content1 = (
         <>
@@ -72,366 +84,397 @@ export const CustomiseHealthPlan = () => {
     )
 
     return (
-        <HealthCashlessHospitalStyle>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <InfoOutlinedIcon />,
-                    },
-                    iconAction: {
-                        secondary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Customise Plan',
-                        subtitle: 'Rohan Sharma - 32M - Mumbai',
-                    },
-                }}
-            />
-            <Container
-                sx={{
-                    marginBottom: isDesktop ? '0' : '80px',
-                }}
-            >
-                <Stack className="page-title-block">
-                    <Box
-                        sx={{
-                            width: 100,
-                            height: 50,
-                            background: theme.palette.common.black,
-                            borderRadius: '8px',
-                        }}
-                    />
-
-                    <Typography
-                        variant="body1"
-                        fontSize={16}
-                        lineHeight={1.5}
-                        fontWeight={700}
-                        flex={1}
-                    >
-                        Family Health Protector
-                    </Typography>
-                </Stack>
-
-                <Card className="customise-plan-card">
-                    <Typography className="customise-plan-card-title">
-                        Plan Details
-                    </Typography>
-
-                    <InputWrapper label="Sum Assured">
-                        <OutlinedInput
-                            type="text"
-                            sx={{
-                                backgroundColor: 'info.main',
-                            }}
-                            value={`₹ ${sumAssured.toLocaleString('en-IN')}`}
-                        />
-                    </InputWrapper>
-
-                    <Typography
-                        sx={{
-                            marginTop: '16px',
-                            fontWeight: '700',
-                        }}
-                    >
-                        Plan Term
-                    </Typography>
-
-                    <RadioGroup
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            flexWrap: 'nowrap',
-                            textAlign: 'center',
-                            padding: '12px',
-                            marginTop: '8px',
-                            borderRadius: '8px',
-                            backgroundColor: 'info.main',
-                        }}
-                        name="plan-term"
-                    >
-                        <FormControlLabel
-                            value="1st"
-                            control={<Radio color="secondary" />}
-                            label={Content1}
-                            sx={{ flex: 1 }}
-                            labelPlacement="bottom"
-                        />
-                        <Divider
-                            flexItem
-                            sx={{ background: '#CBD5E1', borderWidth: '1px' }}
-                        />
-                        <FormControlLabel
-                            value="2nd"
-                            control={<Radio color="secondary" />}
-                            label={Content2}
-                            sx={{ flex: 1 }}
-                            labelPlacement="bottom"
-                        />
-                        <Divider
-                            flexItem
-                            sx={{ background: '#CBD5E1', borderWidth: '1px' }}
-                        />
-                        <FormControlLabel
-                            value="3rd"
-                            control={<Radio color="secondary" />}
-                            label={Content3}
-                            sx={{ flex: 1 }}
-                            labelPlacement="bottom"
-                        />
-                    </RadioGroup>
-                </Card>
-
-                <Card className="customise-plan-card">
-                    <Typography className="customise-plan-card-title">
-                        Riders
-                    </Typography>
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-                            <Typography fontSize="11px" fontWeight={700}>
-                                TO BE CALCULATED
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>Enhanced Cover</Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get guaranteed cumulative bonus, unlimited
-                            reinstatement of sum insured and consumable cover.
-                        </Typography>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +₹995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>Double Cover</Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get an additional 100% of base sum-insured on same
-                            claim, in single hospitalisation after exhaustion of
-                            base sum insured
-                        </Typography>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +₹995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>
-                            Family Care Cover
-                        </Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get home care treatment, companion cover and child
-                            care cover
-                        </Typography>
+        <Container
+            sx={{
+                marginBottom: isDesktop ? '0' : '80px',
+            }}
+        >
+            <HealthCashlessHospitalStyle>
+                <Header
+                    options={{
+                        icon: {
+                            secondary: <InfoOutlinedIcon />,
+                        },
+                        iconAction: {
+                            primary: () =>
+                                setActiveStep(HealthInsuranceSteps.planDetails),
+                        },
+                        text: {
+                            title: 'Customise Plan',
+                            subtitle: 'Rohan Sharma - 32M - Mumbai',
+                        },
+                    }}
+                />
+                <Box>
+                    <Stack className="page-title-block">
+                        <Box className="img-filler" />
 
                         <Typography
+                            variant="body1"
+                            fontSize={16}
+                            lineHeight={1.5}
                             fontWeight={700}
-                            sx={{ marginTop: '14px', marginBottom: '8px' }}
+                            flex={1}
                         >
-                            Family Care Cover
+                            Family Health Protector
                         </Typography>
-                        <Select
-                            color="info"
-                            value="family-care-cover"
-                            sx={{
-                                width: '100%',
-                                color: '#FFF',
-                                background: theme.palette.info.main,
-                                borderRadius: '8px',
-                            }}
-                        >
-                            <MenuItem value="test" selected>
-                                1 Year
-                            </MenuItem>
-                            <MenuItem value="test">2 Years</MenuItem>
-                            <MenuItem value="test">3 Years</MenuItem>
-                        </Select>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +₹995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>
-                            Preventive Care
-                        </Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get health checkup and vaccination cover
-                        </Typography>
-                    </Box>
-                </Card>
-
-                <Card className="customise-plan-card">
-                    <Typography className="customise-plan-card-title">
-                        Add-ons
-                    </Typography>
-
-                    <Box className="button-grid">
-                        <Button color="info" variant="contained">
-                            Personal Accident
-                        </Button>
-                        <Button
-                            variant="contained"
-                            sx={{ background: '#1CC7F4' }}
-                        >
-                            Critical Illness
-                        </Button>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Box
-                            sx={{
-                                width: 100,
-                                height: 50,
-                                background: theme.palette.common.black,
-                                borderRadius: '8px',
-                                marginTop: '8px',
-                            }}
-                        />
-
-                        <Typography fontWeight={700} sx={{ marginTop: '20px' }}>
-                            Supra Super Topup (I)
-                        </Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get an additional 100% of base sum-insured on same
-                            claim, in single hospitalisation after exhaustion of
-                            base sum insured
-                        </Typography>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>
-                            Health Recharge
-                        </Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get an additional 100% of base sum-insured on same
-                            claim, in single hospitalisation after exhaustion of
-                            base sum insured
-                        </Typography>
-                    </Box>
-
-                    <DividerElement />
-
-                    <Box>
-                        <Stack className="card-checkbox-grid">
-                            <FormControlLabel
-                                control={<Checkbox color="secondary" />}
-                                sx={{
-                                    '& .MuiButtonBase-root': { color: '#FFF' },
-                                }}
-                                label=""
-                            />
-                            <Typography fontSize="11px" fontWeight={700}>
-                                +995 / Y
-                            </Typography>
-                        </Stack>
-
-                        <Typography fontWeight={700}>
-                            Super Mediclaim - Cancer Indemnity
-                        </Typography>
-                        <Typography fontSize={14} sx={{ marginTop: '5px' }}>
-                            Get health checkup and vaccination cover
-                        </Typography>
-                    </Box>
-                </Card>
-            </Container>
-
-            <Stack className="footer-container">
-                <Box sx={{ flex: 1, color: '#75FF93' }}>
-                    <Stack
-                        sx={{
-                            display: 'flex',
-                            gap: 1,
-                            flexDirection: 'row',
-                            alignItems: 'flex-end',
-                        }}
-                    >
-                        <Typography>₹13,403 / M </Typography>
-                        <Typography fontSize="10px">(inc.taxes)</Typography>
                     </Stack>
-                    <Typography>Payable Premium</Typography>
+
+                    <Card className="customise-plan-card">
+                        <Typography className="customise-plan-card-title">
+                            Plan Details
+                        </Typography>
+
+                        <InputWrapper label="Sum Assured">
+                            <OutlinedInput
+                                type="text"
+                                sx={{
+                                    backgroundColor: 'info.main',
+                                }}
+                                onChange={handleSumAssuredInput}
+                                value={`₹ ${sumAssured.toLocaleString(
+                                    'en-IN'
+                                )}`}
+                            />
+                        </InputWrapper>
+
+                        <Typography
+                            sx={{
+                                marginTop: '16px',
+                                fontWeight: '700',
+                            }}
+                        >
+                            Plan Term
+                        </Typography>
+
+                        <RadioGroup
+                            sx={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                flexWrap: 'nowrap',
+                                textAlign: 'center',
+                                padding: '12px',
+                                marginTop: '8px',
+                                borderRadius: '8px',
+                                backgroundColor: 'info.main',
+                            }}
+                            name="plan-term"
+                        >
+                            <FormControlLabel
+                                value="1st"
+                                control={<Radio color="secondary" />}
+                                label={Content1}
+                                sx={{ flex: 1 }}
+                                labelPlacement="bottom"
+                            />
+                            <Divider
+                                flexItem
+                                sx={{
+                                    background: '#CBD5E1',
+                                    borderWidth: '1px',
+                                }}
+                            />
+                            <FormControlLabel
+                                value="2nd"
+                                control={<Radio color="secondary" />}
+                                label={Content2}
+                                sx={{ flex: 1 }}
+                                labelPlacement="bottom"
+                            />
+                            <Divider
+                                flexItem
+                                sx={{
+                                    background: '#CBD5E1',
+                                    borderWidth: '1px',
+                                }}
+                            />
+                            <FormControlLabel
+                                value="3rd"
+                                control={<Radio color="secondary" />}
+                                label={Content3}
+                                sx={{ flex: 1 }}
+                                labelPlacement="bottom"
+                            />
+                        </RadioGroup>
+                    </Card>
+
+                    <Card className="customise-plan-card">
+                        <Typography className="customise-plan-card-title">
+                            Riders
+                        </Typography>
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    TO BE CALCULATED
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Enhanced Cover
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get guaranteed cumulative bonus, unlimited
+                                reinstatement of sum insured and consumable
+                                cover.
+                            </Typography>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +₹995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Double Cover
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get an additional 100% of base sum-insured on
+                                same claim, in single hospitalisation after
+                                exhaustion of base sum insured
+                            </Typography>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +₹995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Family Care Cover
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get home care treatment, companion cover and
+                                child care cover
+                            </Typography>
+
+                            <Typography
+                                fontWeight={700}
+                                sx={{ marginTop: '14px', marginBottom: '8px' }}
+                            >
+                                Family Care Cover
+                            </Typography>
+                            <Select
+                                color="info"
+                                value="test1"
+                                sx={{
+                                    width: '100%',
+                                    color: '#FFF',
+                                    background: theme.palette.info.main,
+                                    borderRadius: '8px',
+                                }}
+                            >
+                                <MenuItem value="test1" selected>
+                                    1 Year
+                                </MenuItem>
+                                <MenuItem value="test2">2 Years</MenuItem>
+                                <MenuItem value="test3">3 Years</MenuItem>
+                            </Select>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +₹995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Preventive Care
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get health checkup and vaccination cover
+                            </Typography>
+                        </Box>
+                    </Card>
+
+                    <Card className="customise-plan-card">
+                        <Typography className="customise-plan-card-title">
+                            Add-ons
+                        </Typography>
+
+                        <Box className="button-grid">
+                            <Button color="info" variant="contained">
+                                Personal Accident
+                            </Button>
+                            <Button
+                                variant="contained"
+                                sx={{ background: '#1CC7F4' }}
+                            >
+                                Critical Illness
+                            </Button>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Box
+                                sx={{
+                                    width: 100,
+                                    height: 50,
+                                    background: theme.palette.common.black,
+                                    borderRadius: '8px',
+                                    marginTop: '8px',
+                                }}
+                            />
+
+                            <Typography
+                                fontWeight={700}
+                                sx={{ marginTop: '20px' }}
+                            >
+                                Supra Super Topup (I)
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get an additional 100% of base sum-insured on
+                                same claim, in single hospitalisation after
+                                exhaustion of base sum insured
+                            </Typography>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Health Recharge
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get an additional 100% of base sum-insured on
+                                same claim, in single hospitalisation after
+                                exhaustion of base sum insured
+                            </Typography>
+                        </Box>
+
+                        <DividerElement />
+
+                        <Box>
+                            <Stack className="card-checkbox-grid">
+                                <FormControlLabel
+                                    control={<Checkbox color="secondary" />}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: '#FFF',
+                                        },
+                                    }}
+                                    label=""
+                                />
+                                <Typography fontSize="11px" fontWeight={700}>
+                                    +995 / Y
+                                </Typography>
+                            </Stack>
+
+                            <Typography fontWeight={700}>
+                                Super Mediclaim - Cancer Indemnity
+                            </Typography>
+                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                                Get health checkup and vaccination cover
+                            </Typography>
+                        </Box>
+                    </Card>
                 </Box>
-                <Button variant="contained" color="info">
-                    Gen. Quote
-                </Button>
-            </Stack>
-        </HealthCashlessHospitalStyle>
+
+                <Stack className="footer-container">
+                    <Box sx={{ flex: 1, color: '#75FF93' }}>
+                        <Stack
+                            sx={{
+                                display: 'flex',
+                                gap: 1,
+                                flexDirection: 'row',
+                                alignItems: 'flex-end',
+                            }}
+                        >
+                            <Typography>₹13,403 / M </Typography>
+                            <Typography fontSize="10px">(inc.taxes)</Typography>
+                        </Stack>
+                        <Typography>Payable Premium</Typography>
+                    </Box>
+                    <Button
+                        variant="contained"
+                        color="info"
+                        onClick={handleGenQuote}
+                    >
+                        Gen. Quote
+                    </Button>
+                </Stack>
+            </HealthCashlessHospitalStyle>
+        </Container>
     )
 }
 
@@ -472,6 +515,12 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         alignItems: 'center',
         flexDirection: 'row',
         gap: '16px',
+        '& .img-filler': {
+            width: 100,
+            height: 50,
+            background: theme.palette.common.black,
+            borderRadius: '8px',
+        },
     },
     '.card-checkbox-grid': {
         display: 'flex',
@@ -481,7 +530,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     },
     '.button-grid': {
         display: 'flex',
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         marginTop: '16px',
         width: '100%',
         gap: '16px',

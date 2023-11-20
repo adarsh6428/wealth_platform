@@ -10,11 +10,15 @@ export enum HealthInsuranceSteps {
 export interface IHealthContext {
     activeStep: HealthInsuranceSteps
     setActiveStep: (step: HealthInsuranceSteps) => void
+    selectedFeatures: string[]
+    handleCheckboxChange: (title: string) => void
 }
 
 const initialHealthContext: IHealthContext = {
     activeStep: HealthInsuranceSteps.offersList,
     setActiveStep: () => {},
+    selectedFeatures: [],
+    handleCheckboxChange: () => {},
 }
 
 export const HealthContext = createContext<IHealthContext>(initialHealthContext)

@@ -8,13 +8,29 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import {
-    HealthInsuranceSteps,
-    useHealthContext,
-} from 'src/providers/health/context'
-import { HealthOffers } from '../health.constants'
+import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 
-export const HealthOffersList = () => {
+interface Feature {
+    id: number
+    text: string
+}
+
+interface IFilterOfferList {
+    id: number
+    name: string
+    feat: Feature[]
+    sumAssured: string
+    payInfo: string[]
+    variant: string
+}
+
+interface HealthOffersListProps {
+    filteredOfferList: IFilterOfferList[]
+}
+
+export const HealthOffersList: React.FC<HealthOffersListProps> = ({
+    filteredOfferList,
+}) => {
     const theme = useTheme()
     const { setActiveStep } = useHealthContext()
 
@@ -23,8 +39,8 @@ export const HealthOffersList = () => {
     }
 
     return (
-        <Box sx={{ marginBottom: 10 }}>
-            {HealthOffers.map((item) => (
+        <Box>
+            {filteredOfferList.map((item) => (
                 <Card
                     sx={{
                         borderRadius: 4,
@@ -67,22 +83,24 @@ export const HealthOffersList = () => {
                     </Stack>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        {item.feat.map((featureItems) => (
-                            <Grid item xs={6} key={featureItems.id}>
-                                <Typography
-                                    fontSize={14}
-                                    sx={{
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        display: '-webkit-box',
-                                        WebkitLineClamp: '1',
-                                        WebkitBoxOrient: 'vertical',
-                                    }}
-                                >
-                                    {featureItems.text}
-                                </Typography>
-                            </Grid>
-                        ))}
+                        {item.feat.map(
+                            (featureItems: { id: number; text: string }) => (
+                                <Grid item xs={6} key={featureItems.id}>
+                                    <Typography
+                                        fontSize={14}
+                                        sx={{
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            display: '-webkit-box',
+                                            WebkitLineClamp: '1',
+                                            WebkitBoxOrient: 'vertical',
+                                        }}
+                                    >
+                                        {featureItems.text}
+                                    </Typography>
+                                </Grid>
+                            )
+                        )}
                     </Grid>
 
                     <Stack

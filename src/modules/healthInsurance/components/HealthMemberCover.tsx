@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { MoreVert } from '@mui/icons-material'
+import { CopyAllOutlined, MoreVert } from '@mui/icons-material'
 import {
     Box,
     Checkbox,
@@ -11,25 +11,15 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import { Header, TextInput } from 'src/components'
 import { insurerCoverMemberSchema } from 'src/utilities/validation/insurerMember.resolver'
-import { insureGroup } from '../health.constants'
-
-interface insuranceGroup {
-    groupName: string
-    isChecked: boolean
-}
+import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
 
 export function HealthMemberCover() {
     const navigate = useNavigate()
     const theme = useTheme()
-    const [insuranceGroup, setInsuranceGroup] = useState<insuranceGroup[]>()
-    const [reload, setReload] = useState(1)
-    const [ageEnabled, setAgeEnabled] = useState<Record<string, string>[]>([])
-    const [insurerData, setInsurerData] = useState(insureGroup)
 
     const form = useForm({
         resolver: yupResolver(insurerCoverMemberSchema),
@@ -37,6 +27,9 @@ export function HealthMemberCover() {
             insurerMemberGroup: insureGroup,
         },
     })
+
+    const handleDuplicate = (index: number, i: number) => {}
+
     console.log(form.watch('insurerMemberGroup'))
     return (
         <Container sx={{ paddingX: 0 }}>
@@ -154,7 +147,7 @@ export function HealthMemberCover() {
                         </Box>
                     </Box>
                 </Box>
-                <Box key="insurer-opt" mt={2}>
+                <Box key="insurer-opt" mt={2} paddingX={2}>
                     {form.watch('insurerMemberGroup')?.map((group, index) => (
                         <>
                             <Box
@@ -167,16 +160,20 @@ export function HealthMemberCover() {
                             >
                                 <Box flexGrow={1}>
                                     <Typography>
-                                        Insured {group.label}?
+                                        Insured {group.label}
                                     </Typography>
                                 </Box>
                                 <Box flexShrink={1} p={1}>
                                     <FormControlLabel
+                                        {...form.register(
+                                            `insurerMemberGroup.${index}.isActive`
+                                        )}
                                         id={group.insurerCategory}
                                         name={group.insurerCategory}
                                         control={
                                             <SwitchStyle
                                                 id={group.insurerCategory}
+                                                name={`insurerMemberGroup.${index}.isActive`}
                                             />
                                         }
                                         label=""
@@ -185,13 +182,61 @@ export function HealthMemberCover() {
                             </Box>
                             {group.isActive &&
                                 group.insurerMember?.map((member, i) => (
-                                    <Box key={member.memberType}>
-                                        {member.label}
+                                    <Box
+                                        key={member.memberType}
+                                        display="flex"
+                                        alignItems="center"
+                                        gap={1}
+                                        sx={{
+                                            backgroundColor:
+                                                theme.palette.primary.main,
+                                            padding: 1,
+                                            borderRadius: 2,
+                                            marginY: 1,
+                                            paddingX: 2,
+                                        }}
+                                    >
+                                        <Box flexShrink={1}>
+                                            <Checkbox
+                                                {...form.register(
+                                                    `insurerMemberGroup.${index}.insurerMember.${i}.isActive`
+                                                )}
+                                                name={`insurerMemberGroup.${index}.insurerMember.${i}.isActive`}
+                                            />
+                                        </Box>
+                                        <Box flexGrow={1}>{member.label}</Box>
+                                        {group.insurerCategory &&
+                                            member.isActive && (
+                                                <Box flexGrow={1}>
+                                                    <TextInput
+                                                        {...form.register(
+                                                            `insurerMemberGroup.${index}.insurerMember.${i}.ageValue`
+                                                        )}
+                                                        name={`insurerMemberGroup.${index}.insurerMember.${i}.ageValue`}
+                                                        disabled={
+                                                            !member.isActive
+                                                        }
+                                                        placeholder="Age"
+                                                    />
+                                                </Box>
+                                            )}
+                                        {group.insurerCategory &&
+                                            member.isActive &&
+                                            insureGroupAllowDuplicate.includes(
+                                                group.insurerCategory
+                                            ) && (
+                                                <Box flexShrink={1}>
+                                                    <CopyAllOutlined
+                                                        onClick={() =>
+                                                            handleDuplicate(
+                                                                index,
+                                                                i
+                                                            )
+                                                        }
+                                                    />
+                                                </Box>
+                                            )}
                                     </Box>
-                                    // <SingleInsurerNode
-                                    //     displayLabel={member.label}
-
-                                    // />
                                 ))}
                         </>
                     ))}

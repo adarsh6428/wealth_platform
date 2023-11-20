@@ -174,6 +174,7 @@ const modulesWithNoAppBarInMobile = [
     '/goals',
     '/HealthInsuranceFilters',
     '/healthInsuranceOffers',
+    '/health-insurance',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

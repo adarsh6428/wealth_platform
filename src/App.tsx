@@ -91,7 +91,7 @@ function App() {
                                                 element={<HealthCoverage />}
                                             />
                                             <Route
-                                                path="/health-coverage-member"
+                                                path="/health-insurance/health-coverage-member"
                                                 element={<HealthMemberCover />}
                                             />
                                         </Route>

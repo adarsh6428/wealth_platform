@@ -117,3 +117,5 @@ export const insureGroup = [
         ],
     },
 ]
+
+export const insureGroupAllowDuplicate: string[] = ['child']

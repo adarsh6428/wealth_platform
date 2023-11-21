@@ -1,4 +1,5 @@
 import { Stack, Typography } from '@mui/material'
+import { IFNADataContext } from '.'
 
 export const FnaSteps = [
     {
@@ -57,7 +58,7 @@ export const FnaSteps = [
         ),
     },
     {
-        id: 'SH',
+        id: 'DD',
         title: 'Debt Diagnosis',
         key: 'debt-diagnosis',
         heading: (
@@ -78,7 +79,7 @@ export const FnaSteps = [
         ),
     },
     {
-        id: 'DD',
+        id: 'SH',
         title: 'Spending Habit',
         key: 'spending-habits',
         heading: (
@@ -128,13 +129,13 @@ export function getAgeScore(clientAge: number) {
         case clientAge < 30:
             dobScoreValue = 50
             break
-        case clientAge > 30 && clientAge < 40:
+        case clientAge >= 30 && clientAge < 40:
             dobScoreValue = 40
             break
-        case clientAge > 40 && clientAge < 50:
+        case clientAge >= 40 && clientAge < 50:
             dobScoreValue = 30
             break
-        case clientAge > 50 && clientAge < 60:
+        case clientAge >= 50 && clientAge < 60:
             dobScoreValue = 20
             break
         case clientAge > 60:
@@ -146,37 +147,59 @@ export function getAgeScore(clientAge: number) {
     }
     return { dobScoreValue }
 }
-
+export function getPrefillData(
+    fnaScoreDetail: IFNADataContext['fnaScoreDetail'],
+    fnaType: string
+) {
+    const prefillData = fnaScoreDetail.find((fna) => fna.fnaId === fnaType)
+    if (prefillData !== undefined && Object.keys(prefillData).length > 0) {
+        return JSON.parse(prefillData?.input)
+    }
+}
 export function getTotalScore(totalScore: number) {
     let finalScore = 0
     let categoryType = ''
+    let equity = 0
+    let fixIncome = 0
     switch (true) {
-        case totalScore > 80 && totalScore < 138:
+        case totalScore >= 80 && totalScore < 138:
             finalScore = 4
             categoryType = 'Conservative'
+            equity = 30
+            fixIncome = 70
             break
-        case totalScore > 138 && totalScore < 196:
+        case totalScore >= 138 && totalScore < 196:
             finalScore = 8
             categoryType = 'Moderately Conservative'
+            equity = 50
+            fixIncome = 50
             break
-        case totalScore > 196 && totalScore < 254:
+        case totalScore >= 196 && totalScore < 254:
             finalScore = 12
             categoryType = 'Moderate'
+            equity = 60
+            fixIncome = 40
             break
-        case totalScore > 254 && totalScore < 312:
+        case totalScore >= 254 && totalScore < 312:
             finalScore = 16
             categoryType = 'Moderately Aggressive'
+            equity = 70
+            fixIncome = 30
             break
-        case totalScore > 312 && totalScore < 370:
+        case totalScore >= 312 && totalScore < 370:
             finalScore = 20
             categoryType = 'Aggressive'
+            equity = 80
+            fixIncome = 20
             break
         default:
+            equity = 0
+            fixIncome = 0
             finalScore = 0
             break
     }
 
-    return { finalScore, categoryType }
+    return { finalScore, categoryType, equity, fixIncome }
 }
 
 export function mapRange(

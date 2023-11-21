@@ -2,10 +2,10 @@ import { Card, Container, Divider, Stack, Typography } from '@mui/material'
 import { Fragment, useEffect, useState } from 'react'
 import { useViewPort } from 'src/hooks'
 import { useGoalsContext } from 'src/providers/goalsV2'
+import { useGoals } from '../hooks'
 import { Risks } from '../risks.constants'
 import { NextButton } from './NextButton'
 import { RiskComponent } from './RiskComponent'
-import { useGoals } from '../hooks'
 
 export const RiskProfile: React.FC = () => {
     const { selectedRiskProfile, setSelectedRiskProfile } = useGoalsContext()

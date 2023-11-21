@@ -11,7 +11,7 @@ import {
 import { FC } from 'react'
 import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { mapRange } from 'src/providers'
+import { mapRange, useFNAContext } from 'src/providers'
 import { FnaFormContainer } from '..'
 
 export interface IFinancialAppetiteResultProps {
@@ -19,13 +19,17 @@ export interface IFinancialAppetiteResultProps {
         totalScore: number
         finalScore: number
         categoryType: string
+        equity: number
+        fixIncome: number
     }
 }
 export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
     result,
 }) => {
-    const { categoryType, finalScore, totalScore } = result ?? {}
+    const { categoryType, finalScore, totalScore, equity, fixIncome } =
+        result ?? {}
 
+    const { getClientFna } = useFNAContext()
     const { customerId } = useParams()
     const mapScoreAngle = mapRange(totalScore ?? 0, 80, 370, 0, 180)
     const { isDesktop } = useViewPort()
@@ -101,7 +105,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                             variant="body1"
                             paddingTop={2}
                         >
-                            Your risk profile is moderately aggressive.
+                            {`Your risk profile is ${categoryType}.`}
                         </Typography>
                     </Stack>
                 </Card>
@@ -121,7 +125,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                             paddingBottom={1}
                         >
                             <Typography variant="body2">Equity</Typography>
-                            <Typography variant="overline">60%</Typography>
+                            <Typography variant="overline">{`${equity}%`}</Typography>
                         </Box>
                         <Divider />
                         <Box
@@ -133,7 +137,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                             <Typography variant="body2">
                                 Fixed Income
                             </Typography>
-                            <Typography variant="overline">40%</Typography>
+                            <Typography variant="overline">{`${fixIncome}%`}</Typography>
                         </Box>
                     </Stack>
                 </Card>
@@ -141,6 +145,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
             {!isDesktop && (
                 <CustomButtonContainer>
                     <Button
+                        onClick={() => getClientFna.refetch()}
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"

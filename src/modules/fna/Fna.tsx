@@ -75,7 +75,6 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                 </Typography>
                             </Card>
                         </Box>
-
                         <Box className="step-container">
                             {FnaSteps?.map((step) => {
                                 const fnaDetail = fnaIdMap?.[step.id] ?? {

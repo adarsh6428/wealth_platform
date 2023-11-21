@@ -13,6 +13,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postAddress: '/customers/address',
     postGoals: '/Insertgoalsdetails',
     getGoals: `/Getgoaldetails/${apiArgs?.customerId}`,
+    customerfna: `/customerfna`,
     postBankAccounts: '/customers/bank/Addbankdetails',
     getFetchedDocuments: `/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: '/GetDocsRequired',
@@ -25,7 +26,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     addToCart: `${mutualFundsBaseURL}/MF/api/AddToMFCart`,
     getMFCart: `${mutualFundsBaseURL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,
     removeFromMFCart: `${mutualFundsBaseURL}/MF/api/RemoveCart/${apiArgs?.id}`,
-    getcustomerfnas: `/Getcustomerfnas/${apiArgs?.customerId}`,
+    getCustomerFNAs: `/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `/GetcustomerbyId/${apiArgs?.customerId}`,
 })
 

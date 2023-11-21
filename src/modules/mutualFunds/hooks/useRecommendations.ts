@@ -51,17 +51,12 @@ export const useRecommendations = () => {
             enabled: !goals,
         }
     )
-
     const getClientFna = useQuery(
-        ['getcustomerfnas'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(
-                    getApiUrl('getcustomerfnas', { customerId })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        ['getCustomerFNAs', customerId],
+        ({ queryKey }) =>
+            authAxios.get(
+                getApiUrl('getCustomerFNAs', { customerId: queryKey[1] ?? '' })
+            ),
         {
             onSuccess: (res) => {
                 const resData: IFnaResponse = res?.data.response
@@ -83,7 +78,6 @@ export const useRecommendations = () => {
             enabled: fna.length === 0,
         }
     )
-
     return { goals, fna, getClientFna, getClientGoals }
 }
 

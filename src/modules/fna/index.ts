@@ -2,5 +2,4 @@
 export * from './Fna'
 export * from './StepController'
 export * from './components'
-export * from './fnaHome'
 export * from './hooks'

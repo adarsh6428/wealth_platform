@@ -144,7 +144,7 @@ export function UserCreated() {
                         fontSize={18}
                         fontWeight={800}
                     >
-                        {clientData?.fullName ?? 'Kevin Peterson'}
+                        {/* {clientData?.fullName ?? 'Kevin Peterson'} */}
                     </Typography>
                     <Typography variant="h6">
                         #{searchParams?.get('id')}

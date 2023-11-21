@@ -18,7 +18,7 @@ import { FC, useId, useMemo } from 'react'
 import { Doughnut } from 'react-chartjs-2'
 import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useFNAContext } from 'src/providers'
 import { FnaFormContainer } from '..'
 
 ChartJS.register(...registerables)
@@ -53,6 +53,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
         AccidentalCoverCurrent = 0,
         AccidentalCoverIdeal = 0,
     } = result ?? {}
+    const { getClientFna } = useFNAContext()
     const { customerId } = useParams()
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
@@ -568,6 +569,7 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
             {!isDesktop && (
                 <CustomButtonContainer>
                     <Button
+                        onClick={() => getClientFna.refetch()}
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"

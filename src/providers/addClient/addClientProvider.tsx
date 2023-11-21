@@ -1,4 +1,4 @@
-import { AxiosPromise, AxiosResponse } from 'axios'
+import { AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,

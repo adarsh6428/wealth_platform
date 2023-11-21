@@ -59,6 +59,53 @@ interface IAddressesProps {
     }[]
 }
 
+interface IProps {
+    title: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    emailId: string
+    mobileNo: string
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
+    countryCode: string
+    smokingStatus: boolean
+    assignedTo: string
+}
+
+interface IAddressesProps {
+    customerId: string
+    isCommunicationAddSame: boolean
+    customerAddresses: {
+        addressType?: string
+        addressLine1?: string
+        addressLine2?: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
+        cityName?: string
+        stateName?: string
+        pinCode?: string
+        status?: boolean
+        countryName?: string
+    }[]
+}
+interface IBankAccount {
+    customerId: string
+    bankDetails: {
+        accountHolderName: string
+        bankAccountNo: string
+        ifscCode: string
+        isPrimary: boolean
+        micrCode: string
+        branchCode: string
+        bankName: string
+        accType: string
+    }[]
+}
 export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
     {
         label: 'Non-smoker',
@@ -107,7 +154,6 @@ export const useDetails = () => {
             onSuccess: (res) => {
                 const { response } = res.data
                 const customerId = response.customerId ?? ''
-
                 if (clientData) {
                     addAddresses.mutate({
                         customerId,

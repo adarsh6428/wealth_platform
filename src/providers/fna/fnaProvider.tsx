@@ -1,17 +1,23 @@
-import {
-    FC,
-    PropsWithChildren,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react'
-import { useParams } from 'react-router-dom'
+import { AxiosError } from 'axios'
+import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
+import { useQuery } from 'react-query'
+import { Outlet, useParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { IClientFna } from 'src/utilities/types/userFna.types'
 import { FnaSteps } from '.'
 import { FNAContext, IFNADataContext } from './context'
 
 export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
     const { customerId } = useParams()
+    const [clientFnaData, setClientFnaData] = useState<IClientFna>({
+        customerId: customerId ?? '',
+        fnaId: '',
+        inputJson: '',
+        outputJson: '',
+        fNAScore: 0,
+        custFNAScore: 0,
+        custFNAComplPercent: 0,
+    })
 
     const [fnaScoreDetail, setFnaScoreDetail] = useState<
         IFNADataContext['fnaScoreDetail']
@@ -22,7 +28,7 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
             0
         )
         const fnaCompletionPercentage = fnaScoreDetail.reduce(
-            (acc, curr) => acc + (curr.score > 0 ? 20 : 0),
+            (acc, curr) => acc + (curr.score ? 20 : 0),
             0
         )
 
@@ -35,7 +41,6 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
     const updateScoreForStep = useCallback(
         (stepName: string, score: number) => {
             const fnaId = FnaSteps?.find((item) => item.key === stepName)?.id
-            // console.log({ fnaId })
 
             if (!fnaId) return
             setFnaScoreDetail(
@@ -49,35 +54,24 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
         },
         []
     )
-
-    useEffect(() => {
-        const getFnaDetailForUser = () => {
-            // call api here using customer id
-            setFnaScoreDetail([
-                {
-                    fnaId: 'EF',
-                    score: 0,
-                },
-                {
-                    fnaId: 'LI',
-                    score: 0,
-                },
-                {
-                    fnaId: 'SH',
-                    score: 0,
-                },
-                {
-                    fnaId: 'DD',
-                    score: 0,
-                },
-                {
-                    fnaId: 'FA',
-                    score: 0,
-                },
-            ])
+    const getClientFna = useQuery(
+        ['getCustomerFNAs', customerId],
+        ({ queryKey }) =>
+            authAxios.get(
+                getApiUrl('getCustomerFNAs', { customerId: queryKey[1] ?? '' })
+            ),
+        {
+            enabled: !!customerId,
+            onSuccess: (res) => {
+                setFnaScoreDetail(res?.data.response.custFnaResponse)
+            },
+            onError: (error: AxiosError) => {
+                console.log('Error from provider ')
+                // updateErrorMessage(error.message),
+            },
         }
-        getFnaDetailForUser()
-    }, [])
+    )
+
     const fnaIdMap = useMemo(
         () =>
             fnaScoreDetail.reduce(
@@ -97,6 +91,7 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
             fnaCompletionPercentage,
             fnaIdMap,
             updateScoreForStep,
+            getClientFna,
         }),
         [
             fnaCompletionPercentage,
@@ -104,7 +99,12 @@ export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
             fnaScore,
             fnaScoreDetail,
             updateScoreForStep,
+            getClientFna,
         ]
     )
-    return <FNAContext.Provider value={value}>{children}</FNAContext.Provider>
+    return (
+        <FNAContext.Provider value={value}>
+            <Outlet />
+        </FNAContext.Provider>
+    )
 }

@@ -1,13 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Alert, Button, Stack, styled, Typography } from '@mui/material'
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext, useFNAContext } from 'src/providers'
+import { getPrefillData, useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '..'
+import { useFna } from '../..'
 import {
     ISpendingHabitResultProps,
     SpendingHabitResult,
@@ -45,6 +46,10 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
+    const { onFnaSubmit } = useFna()
+    const { customerId } = useParams()
+    const { fnaScore, fnaCompletionPercentage, fnaScoreDetail } =
+        useFNAContext()
     const form = useForm({
         defaultValues: {
             monthlyIncome: 0,
@@ -89,7 +94,17 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
         (Number(form.watch('spendOnEmi')) ?? 0) +
         (Number(form.watch('spendOnInsurancePremiums')) ?? 0) +
         (Number(form.watch('spendOnWant')) ?? 0)
-
+    useEffect(() => {
+        if (fnaScoreDetail.length > 0) {
+            const prefillData = getPrefillData(fnaScoreDetail, 'SH')
+            if (
+                prefillData !== undefined &&
+                Object.keys(prefillData).length > 0
+            ) {
+                form.reset(prefillData)
+            }
+        }
+    }, [fnaScoreDetail, form])
     const analyzeSpendingHabit = form.handleSubmit((data) => {
         const {
             monthlyIncome = 0,
@@ -97,6 +112,7 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
             spendOnInsurancePremiums = 0,
             spendOnNeed = 0,
             spendOnWant = 0,
+            spendOnLifeCover = 0,
         } = data
 
         const income = monthlyIncome
@@ -163,6 +179,28 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
                 other,
             })
             updateScoreForStep(stepName ?? '', netSpendingHabitScore)
+
+            const input = {
+                monthlyIncome,
+                spendOnNeed,
+                spendOnWant,
+                spendOnEmi,
+                spendOnInsurancePremiums,
+                spendOnLifeCover,
+            }
+            const output = {
+                score: netSpendingHabitScore,
+            }
+            const postBody = {
+                customerId: customerId ?? '',
+                fnaId: 'SH',
+                inputJson: JSON.stringify(input),
+                outputJson: JSON.stringify(output),
+                fNAScore: netSpendingHabitScore,
+                custFNAScore: fnaScore,
+                custFNAComplPercent: fnaCompletionPercentage,
+            }
+            onFnaSubmit(postBody)
         }
     })
     return (

@@ -17,19 +17,19 @@ export const PremiumBreakup = () => {
 
     return (
         <PremiumBreakupStyle>
-            <Header
-                options={{
-                    text: {
-                        title: 'Premium Break-Up',
-                    },
-                    iconAction: {
-                        primary: () =>
-                            setActiveStep(HealthInsuranceSteps.offersList),
-                    },
-                }}
-            />
-
             <Container>
+                <Header
+                    options={{
+                        text: {
+                            title: 'Premium Break-Up',
+                        },
+                        iconAction: {
+                            primary: () =>
+                                setActiveStep(HealthInsuranceSteps.offersList),
+                        },
+                    }}
+                />
+
                 <Typography className="breakup-title">Product</Typography>
                 <Stack className="breakup-price-detail">
                     <Typography className="breakup-price-detail-name">
@@ -91,15 +91,17 @@ export const PremiumBreakup = () => {
                         ₹1,250
                     </Typography>
                 </Stack>
-            </Container>
 
-            <Stack className="footer-container">
-                <Typography sx={{ flex: 1, fontWeight: 700 }}>Total</Typography>
-                <Box sx={{ textAlign: 'right' }}>
-                    <Typography>₹ 4,560 </Typography>
-                    <Typography>Monthly</Typography>
-                </Box>
-            </Stack>
+                <Stack className="footer-container">
+                    <Typography sx={{ flex: 1, fontWeight: 700 }}>
+                        Total
+                    </Typography>
+                    <Box sx={{ textAlign: 'right' }}>
+                        <Typography>₹ 4,560 </Typography>
+                        <Typography>Monthly</Typography>
+                    </Box>
+                </Stack>
+            </Container>
         </PremiumBreakupStyle>
     )
 }
@@ -146,7 +148,6 @@ const PremiumBreakupStyle = styled(Stack)(({ theme }) => ({
         alignItems: 'flex-start',
         flexDirection: 'row',
         [theme.breakpoints.up('md')]: {
-            position: 'relative',
             backgroundColor: '',
             justifyContent: 'flex-end',
         },

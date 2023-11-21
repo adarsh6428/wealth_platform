@@ -89,7 +89,16 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                         Sum Assured
                     </Typography>
                     <Card className="collapse-card">
-                        <Stack className="collapse-flex">
+                        <Stack
+                            className="collapse-flex"
+                            onClick={() => {
+                                setIsLabelExpanded((prevState) => ({
+                                    ...prevState,
+                                    isAssuredExpanded:
+                                        !isLabelExpanded.isAssuredExpanded,
+                                }))
+                            }}
+                        >
                             <Typography
                                 variant="caption"
                                 className="filter-input-label"
@@ -97,15 +106,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                 {filterValues.sumAssured}
                             </Typography>
                             <Stack direction="row" alignItems="center">
-                                <IconButton
-                                    onClick={() => {
-                                        setIsLabelExpanded((prevState) => ({
-                                            ...prevState,
-                                            isAssuredExpanded:
-                                                !isLabelExpanded.isAssuredExpanded,
-                                        }))
-                                    }}
-                                >
+                                <IconButton>
                                     {isLabelExpanded.isAssuredExpanded ? (
                                         <ExpandLess />
                                     ) : (
@@ -177,7 +178,16 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             Waiting Period
                         </Typography>
                         <Card className="collapse-card">
-                            <Stack className="collapse-flex">
+                            <Stack
+                                className="collapse-flex"
+                                onClick={() => {
+                                    setIsLabelExpanded((prevState) => ({
+                                        ...prevState,
+                                        isWaitingPeriodExpanded:
+                                            !isLabelExpanded.isWaitingPeriodExpanded,
+                                    }))
+                                }}
+                            >
                                 <Typography
                                     variant="caption"
                                     className="filter-input-label"
@@ -185,15 +195,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                     {filterValues.waitingPeriod}
                                 </Typography>
                                 <Stack direction="row" alignItems="center">
-                                    <IconButton
-                                        onClick={() => {
-                                            setIsLabelExpanded((prevState) => ({
-                                                ...prevState,
-                                                isWaitingPeriodExpanded:
-                                                    !isLabelExpanded.isWaitingPeriodExpanded,
-                                            }))
-                                        }}
-                                    >
+                                    <IconButton>
                                         {isLabelExpanded.isWaitingPeriodExpanded ? (
                                             <ExpandLess />
                                         ) : (
@@ -274,10 +276,15 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                         type="text"
                                         sx={{
                                             backgroundColor: 'primary.main',
-                                            marginLeft: '20px',
+                                            border: 'none',
                                             '& input': {
-                                                border: 'none',
+                                                px: 0,
+                                                py: 0.5,
                                             },
+                                            '& .MuiOutlinedInput-notchedOutline':
+                                                {
+                                                    border: 'none',
+                                                },
                                         }}
                                         value="25,00,000"
                                     />
@@ -303,24 +310,20 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                     {index !== 0 ? (
                                                         <Divider />
                                                     ) : null}
-                                                    <Stack
-                                                        direction="row"
-                                                        gap={0}
-                                                    >
-                                                        <FormControlLabel
-                                                            value={option}
-                                                            control={
-                                                                <Checkbox color="secondary" />
-                                                            }
-                                                            sx={{
-                                                                '& .MuiButtonBase-root':
-                                                                    {
-                                                                        color: '#FFF',
-                                                                    },
-                                                            }}
-                                                            label={option}
-                                                        />
-                                                    </Stack>
+
+                                                    <FormControlLabel
+                                                        value={option}
+                                                        control={
+                                                            <Checkbox color="secondary" />
+                                                        }
+                                                        sx={{
+                                                            '& .MuiButtonBase-root':
+                                                                {
+                                                                    color: '#FFF',
+                                                                },
+                                                        }}
+                                                        label={option}
+                                                    />
                                                 </Fragment>
                                             )
                                         )}

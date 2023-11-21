@@ -139,191 +139,83 @@ export const HealthPlanDetails = () => {
 
                     <Grid container spacing={1.5} sx={{ marginTop: 2 }}>
                         <Grid item xs={12}>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={400}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features">
                                 Room Rent Limit
                             </Typography>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={700}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features bold">
                                 Single Private A/C Room
                             </Typography>
                         </Grid>
                         <Grid item xs={6}>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={400}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features">
                                 No Claim Bonus
                             </Typography>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={700}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features bold">
                                 25%
                             </Typography>
                         </Grid>
                         <Grid item xs={6}>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={400}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features">
                                 Waiting Period
                             </Typography>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={700}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features bold">
                                 3Y
                             </Typography>
                         </Grid>
                         <Grid item xs={6}>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={400}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features">
                                 Co-pay
                             </Typography>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={700}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features bold">
                                 10%
                             </Typography>
                         </Grid>
                         <Grid item xs={6}>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={400}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features">
                                 Sum Assured
                             </Typography>
-                            <Typography
-                                fontSize={14}
-                                fontWeight={700}
-                                sx={{
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: '1',
-                                    WebkitBoxOrient: 'vertical',
-                                }}
-                            >
+                            <Typography className="plan-features bold">
                                 5L
                             </Typography>
                         </Grid>
                     </Grid>
                 </Box>
 
+                <Stack
+                    bgcolor="info.main"
+                    sx={{
+                        display: 'flex',
+                        marginTop: '-20px',
+                        flexDirection: 'row',
+                        borderRadius: 1,
+                        marginLeft: '20px',
+                        marginRight: '20px',
+                        position: 'relative',
+                    }}
+                >
+                    <IconButton className="action-buttons">
+                        <SlideshowIcon />
+                    </IconButton>
+                    <Divider
+                        variant="middle"
+                        orientation="vertical"
+                        sx={{ backgroundColor: theme.palette.common.white }}
+                        flexItem
+                    />
+                    <IconButton className="action-buttons">
+                        <Box
+                            component="img"
+                            src="/assets/images/downloadOutlined.svg"
+                        />
+                    </IconButton>
+                </Stack>
                 <Box
                     sx={{
                         backgroundColor: theme.palette.primary.main,
+                        marginTop: '-20px',
+                        paddingTop: '40px',
                     }}
                 >
-                    <Stack
-                        bgcolor="info.main"
-                        sx={{
-                            display: 'flex',
-                            marginTop: '-20px',
-                            flexDirection: 'row',
-                            borderRadius: 1,
-                            marginLeft: '20px',
-                            marginRight: '20px',
-                        }}
-                    >
-                        <IconButton
-                            className="action-buttons"
-                            sx={{
-                                flex: 1,
-                                color: theme.palette.common.white,
-                            }}
-                        >
-                            <SlideshowIcon />
-                        </IconButton>
-                        <Divider
-                            variant="middle"
-                            orientation="vertical"
-                            sx={{ backgroundColor: theme.palette.common.white }}
-                            flexItem
-                        />
-                        <IconButton
-                            color="primary"
-                            className="action-buttons"
-                            sx={{
-                                flex: 1,
-                                color: theme.palette.common.white,
-                            }}
-                        >
-                            <SlideshowIcon />
-                        </IconButton>
-                    </Stack>
-
                     <Tabs
                         value={isPlanDetailsTabIndex}
                         onChange={handlePlanTabChange}
@@ -587,6 +479,7 @@ const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
     '.customIconButton': {
         padding: '8px',
         backgroundColor: theme.palette.info.main,
+        borderRadius: '50%',
         color: 'white',
         display: 'flex',
         alignItems: 'center',
@@ -615,6 +508,23 @@ const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
         fontSize: '20px',
         fontWeight: '700',
         flex: 1,
+    },
+    '.plan-features': {
+        fontSize: '14px',
+        fontWeight: '400',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        display: '-webkit-box',
+        WebkitLineClamp: '1',
+        WebkitBoxOrient: 'vertical',
+        '&.bold': {
+            fontWeight: '700',
+        },
+    },
+    '.action-buttons': {
+        flex: 1,
+        color: theme.palette.common.white,
+        borderRadius: 0,
     },
     '.footer-container': {
         gap: '12px',

@@ -21,7 +21,6 @@ import {
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
@@ -32,7 +31,6 @@ import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
     const theme = useTheme()
-    const navigate = useNavigate()
     const { isDesktop } = useViewPort()
 
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
@@ -42,6 +40,7 @@ export const HealthInsuranceOffers = () => {
         useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
     const { selectedFeatures } = useHealthContext()
+    const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
@@ -69,6 +68,10 @@ export const HealthInsuranceOffers = () => {
         offers.name.toLowerCase().includes(searchValue.toLowerCase())
     )
 
+    const handleShowFeaturePreferencesTab = () => {
+        setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
+    }
+
     return (
         <Container
             sx={{
@@ -82,7 +85,7 @@ export const HealthInsuranceOffers = () => {
                         secondary: <EditNoteIcon />,
                     },
                     iconAction: {
-                        secondary: () => navigate(-1),
+                        secondary: () => handleShowFeaturePreferencesTab(),
                     },
                     text: {
                         title: 'Indemnity Health Coverage',
@@ -91,49 +94,95 @@ export const HealthInsuranceOffers = () => {
                 }}
             />
 
-            <Stack
-                sx={{
-                    p: 2,
-                    gap: 2,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    borderRadius: 3.51,
-                    background: theme.palette.primary.main,
-                }}
-            >
-                <Box>
-                    <CategoryOutlinedIcon
-                        sx={{
-                            width: 24,
-                            height: 24,
-                            objectFit: 'cover',
-                            objectPosition: 'center',
-                        }}
-                    />
-                </Box>
-
+            {showFeaturePrefencesTab ? (
                 <Stack
                     sx={{
+                        p: 2,
+                        gap: 2,
                         display: 'flex',
-                        flexDirection: 'column',
-                        flex: 1,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        borderRadius: 3.51,
+                        background: theme.palette.primary.main,
                     }}
                 >
-                    <Typography variant="body1" fontWeight="bold" fontSize={16}>
-                        Feature Preferences
-                    </Typography>
-                    <Typography variant="body2" fontSize={11}>
-                        {selectedFeatures.length} Selected
-                    </Typography>
-                </Stack>
+                    <Box>
+                        <CategoryOutlinedIcon
+                            sx={{
+                                width: 24,
+                                height: 24,
+                                objectFit: 'cover',
+                                objectPosition: 'center',
+                            }}
+                        />
+                    </Box>
 
-                <Box>
-                    <OpenInFullIcon
-                        onClick={() => handleDialogFeaturePreferences(true)}
-                    />
+                    <Stack
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            flex: 1,
+                        }}
+                    >
+                        <Typography
+                            variant="body1"
+                            fontWeight="bold"
+                            fontSize={16}
+                        >
+                            Feature Preferences
+                        </Typography>
+                        <Typography variant="body2" fontSize={11}>
+                            {selectedFeatures.length} Selected
+                        </Typography>
+                    </Stack>
+
+                    <Box>
+                        <OpenInFullIcon
+                            onClick={() => handleDialogFeaturePreferences(true)}
+                        />
+                    </Box>
+                </Stack>
+            ) : (
+                <Box
+                    className="button-grid"
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'flex-start',
+                        marginTop: '16px',
+                        width: '100%',
+                        gap: '16px',
+                        overflowX: 'auto',
+                        scrollbarWidth: 'none',
+                        '&::-webkit-scrollbar': {
+                            display: 'none',
+                        },
+                        '&-ms-overflow-style:': {
+                            display: 'none',
+                        },
+                        '& button': {
+                            flex: 'none',
+                            padding: '10px 20px',
+                            fontSize: '14px',
+                            '&:hover': {
+                                background: '#09161C',
+                            },
+                        },
+                    }}
+                >
+                    <Button color="info" variant="contained">
+                        You, Spouse, Children
+                    </Button>
+                    <Button
+                        variant="contained"
+                        sx={{
+                            background: '#1CC7F4',
+                            color: theme.palette.common.black,
+                        }}
+                    >
+                        Father, Mother
+                    </Button>
                 </Box>
-            </Stack>
+            )}
 
             <Stack
                 sx={{

@@ -36,7 +36,11 @@ export const HealthFeaturePreferences: React.FC<
             open
             onClose={onCloseDialog}
             sx={{
-                '& .MuiDialog-paper': { margin: '0', height: '100%' },
+                '& .MuiDialog-paper': {
+                    margin: '0',
+                    height: '100%',
+                    maxHeight: '100%',
+                },
                 paddingBottom: isDesktop ? '0' : '72px',
             }}
         >

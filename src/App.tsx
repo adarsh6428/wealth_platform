@@ -9,6 +9,7 @@ import {
     HealthCoverage,
     HealthInsurance,
     HealthMemberCover,
+    HealthMemberStepper,
     InsuranceDisplay,
     ProposalForm,
 } from './modules/healthInsurance'
@@ -86,6 +87,12 @@ function App() {
                                             <Route
                                                 path="/health-coverage"
                                                 element={<HealthCoverage />}
+                                            />
+                                            <Route
+                                                path="/health-insurance/health-coverage-steps"
+                                                element={
+                                                    <HealthMemberStepper />
+                                                }
                                             />
                                             <Route
                                                 path="/health-insurance/health-coverage-member"

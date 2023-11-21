@@ -578,3 +578,14 @@ export const insureGroup = [
 ]
 
 export const insureGroupAllowDuplicate: string[] = ['child']
+
+export const healthInsuranceSteps = [
+    {
+        id: 'members',
+        label: 'Members to Insure',
+    },
+    {
+        id: 'others',
+        label: 'Other Details',
+    },
+]

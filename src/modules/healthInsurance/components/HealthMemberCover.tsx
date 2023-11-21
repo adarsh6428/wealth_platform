@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { CopyAllOutlined, MoreVert } from '@mui/icons-material'
+import { CopyAllOutlined } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Checkbox,
     Container,
     FormControlLabel,
@@ -11,16 +12,22 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { Header, TextInput } from 'src/components'
+import { TextInput } from 'src/components'
+import {
+    EHealthInsuranceMemberSteps,
+    useHealthInsuranceMemberContext,
+} from 'src/providers/health'
 import { insurerCoverMemberSchema } from 'src/utilities/validation/insurerMember.resolver'
 import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
+// import { HealthInsuranceMemberSteps } from '.'
 
 export function HealthMemberCover() {
     const navigate = useNavigate()
     const theme = useTheme()
-
+    const [reload, setReload] = useState(1)
     const form = useForm({
         resolver: yupResolver(insurerCoverMemberSchema),
         defaultValues: {
@@ -28,63 +35,45 @@ export function HealthMemberCover() {
         },
     })
 
-    const handleDuplicate = (index: number, i: number) => {}
+    const handleDuplicate = (index: number, i: number) => {
+        const currentValues = form.getValues('insurerMemberGroup')
+        if (currentValues) {
+            for (let ii = 0; ii < currentValues.length; ii += 1) {
+                const currentGroup = currentValues[ii]
+                if (ii === index) {
+                    const currentMembers = currentGroup.insurerMember
+                    if (currentMembers) {
+                        for (let j = 0; j < currentMembers.length; j += 1) {
+                            const member = currentMembers[j]
+                            if (j === i) {
+                                const tmpNewSet = {
+                                    memberType: `${member.memberType}-${
+                                        currentMembers.length + 1
+                                    }`,
+                                    label: member.label,
+                                    isActive: true,
+                                    ageValue: '',
+                                }
+                                currentMembers.push(tmpNewSet)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // console.log('updated currentValues', currentValues);
+        form.setValue('insurerMemberGroup', currentValues)
+    }
 
-    console.log(form.watch('insurerMemberGroup'))
+    const { setActiveStep } = useHealthInsuranceMemberContext()
+
+    const handleOfferSelected = () => {
+        setActiveStep(EHealthInsuranceMemberSteps.otherDetails)
+    }
+
     return (
         <Container sx={{ paddingX: 0 }}>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <MoreVert />,
-                    },
-                    iconAction: {
-                        secondary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Indemnity Health Coverage',
-                        subtitle: 'Rohan Sharma - 32M - Mumbai',
-                    },
-                }}
-            />
             <FormProvider {...form}>
-                <Box
-                    key="header-tab-pins"
-                    display="flex"
-                    alignItems="flex-start"
-                    justifyContent="center"
-                    textAlign="center"
-                    fontSize={12}
-                    gap={2}
-                    sx={{
-                        backgroundColor: '#003A4A',
-                        paddingTop: 1,
-                        paddingX: 2,
-                    }}
-                >
-                    <Box width="50%">
-                        <Box
-                            p={1}
-                            sx={{
-                                borderTop: 5,
-                                borderColor: 'orangered',
-                            }}
-                        >
-                            Members to Insure
-                        </Box>
-                    </Box>
-                    <Box width="50%">
-                        <Box
-                            p={1}
-                            sx={{
-                                borderTop: 5,
-                                borderColor: 'black',
-                            }}
-                        >
-                            Other Details
-                        </Box>
-                    </Box>
-                </Box>
                 <Box pt={2} key="insurer-main">
                     <Typography
                         component="div"
@@ -160,7 +149,7 @@ export function HealthMemberCover() {
                             >
                                 <Box flexGrow={1}>
                                     <Typography>
-                                        Insured {group.label}
+                                        Insured {group.label}?
                                     </Typography>
                                 </Box>
                                 <Box flexShrink={1} p={1}>
@@ -174,6 +163,7 @@ export function HealthMemberCover() {
                                             <SwitchStyle
                                                 id={group.insurerCategory}
                                                 name={`insurerMemberGroup.${index}.isActive`}
+                                                checked={group.isActive}
                                             />
                                         }
                                         label=""
@@ -202,6 +192,7 @@ export function HealthMemberCover() {
                                                     `insurerMemberGroup.${index}.insurerMember.${i}.isActive`
                                                 )}
                                                 name={`insurerMemberGroup.${index}.insurerMember.${i}.isActive`}
+                                                checked={member.isActive}
                                             />
                                         </Box>
                                         <Box flexGrow={1}>{member.label}</Box>
@@ -242,6 +233,16 @@ export function HealthMemberCover() {
                     ))}
                 </Box>
             </FormProvider>
+            <Box mt={1}>
+                <Button
+                    variant="contained"
+                    color="primary"
+                    fullWidth
+                    onClick={handleOfferSelected}
+                >
+                    Next
+                </Button>
+            </Box>
         </Container>
     )
 }

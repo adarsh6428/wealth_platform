@@ -24,6 +24,7 @@ import {
     GlobalProvider,
 } from './providers'
 import { GoalsProvider } from './providers/goalsV2'
+import { HealthMemberProvider } from './providers/health/healthMemberProvider'
 import { HealthProvider } from './providers/health/healthProvider'
 
 function App() {
@@ -89,11 +90,18 @@ function App() {
                                                 element={<HealthCoverage />}
                                             />
                                             <Route
-                                                path="/health-insurance/health-coverage-steps"
                                                 element={
-                                                    <HealthMemberStepper />
+                                                    <HealthMemberProvider />
                                                 }
-                                            />
+                                            >
+                                                <Route
+                                                    path="/health-insurance/health-coverage-steps"
+                                                    element={
+                                                        <HealthMemberStepper />
+                                                    }
+                                                />
+                                            </Route>
+
                                             <Route
                                                 path="/health-insurance/health-coverage-member"
                                                 element={<HealthMemberCover />}

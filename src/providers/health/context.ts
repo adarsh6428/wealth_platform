@@ -23,24 +23,3 @@ const initialHealthContext: IHealthContext = {
 
 export const HealthContext = createContext<IHealthContext>(initialHealthContext)
 export const useHealthContext = () => useContext(HealthContext)
-
-// for Insurance members
-export enum EHealthInsuranceMemberSteps {
-    insureMember = 'Member to Insure',
-    otherDetails = 'Other Details',
-}
-
-export interface IHealthInsuranceMember {
-    activeStep: EHealthInsuranceMemberSteps
-    setActiveStep: (step: EHealthInsuranceMemberSteps) => void
-}
-
-const initialHealthInsuranceMemberSteps: IHealthInsuranceMember = {
-    activeStep: EHealthInsuranceMemberSteps.insureMember,
-    setActiveStep: () => {},
-}
-
-export const HealthInsuranceMemberContext =
-    createContext<IHealthInsuranceMember>(initialHealthInsuranceMemberSteps)
-export const useHealthInsuranceMemberContext = () =>
-    useContext(HealthInsuranceMemberContext)

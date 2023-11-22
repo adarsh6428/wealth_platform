@@ -17,6 +17,9 @@ export const HealthInsuranceMemberSteps = [
 export function HealthMemberStepper() {
     const { activeStep, setActiveStep } = useHealthInsuranceMemberContext()
     const navigate = useNavigate()
+
+    console.log('activeStep: ', activeStep)
+
     return (
         <Container sx={{ paddingX: 0 }}>
             <Header

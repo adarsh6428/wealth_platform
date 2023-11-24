@@ -79,7 +79,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = ({
                 </Stack>
                 {isPending && (
                     <Typography variant="h5" fontWeight={800}>
-                        Before first Mutual Fund purchase, following 3 steps are
+                        Before first Mutual Fund purchase, following steps are
                         to be completed ...
                     </Typography>
                 )}
@@ -88,6 +88,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = ({
                         <Stack direction="row" gap={2} alignItems="center">
                             <Fab
                                 sx={{
+                                    zIndex: 0,
                                     backgroundColor: 'info.main',
                                     height: 40,
                                     width: 40,

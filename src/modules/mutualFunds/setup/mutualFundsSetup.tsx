@@ -1,7 +1,7 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { Box } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
 import { FormStepper, Header } from 'src/components'
-import { useViewPort } from 'src/hooks'
 import {
     EFundSetupSteps,
     useMutualFundsContext,
@@ -10,13 +10,15 @@ import { MutualFundsSetupStatus } from '.'
 import {
     FatcaRegistration,
     MandateRegistration,
+    MutualFundsAccountSetup,
     NomineeDetails,
 } from './components'
 
 export const fundSetupSteps = [
+    'Investing Account Details',
+    'Nominee Details',
     'FATCA',
     'Mandate Registration',
-    'Nominee Details',
 ] as EFundSetupSteps[]
 export const FundSetupForm = () => {
     const {
@@ -24,7 +26,7 @@ export const FundSetupForm = () => {
         setActiveFundSetupStep,
         isMutualFundSetupComplete,
     } = useMutualFundsContext()
-
+    const navigate = useNavigate()
     return (
         <Box>
             <MutualFundsSetupStatus isPending={!isMutualFundSetupComplete} />
@@ -32,6 +34,9 @@ export const FundSetupForm = () => {
                 options={{
                     icon: {
                         secondary: <InfoOutlined />,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
                     },
                     text: {
                         title: 'Mutual Fund Setup',
@@ -51,6 +56,9 @@ export const FundSetupForm = () => {
                     value: steps,
                 }))}
             />
+            {activeFundSetupStep === EFundSetupSteps.accountSetup && (
+                <MutualFundsAccountSetup />
+            )}
             {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
                 <FatcaRegistration />
             )}

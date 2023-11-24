@@ -7,22 +7,23 @@ import {
 } from '@mui/material'
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
-interface IMultiselectInputProps extends SelectProps<string[]> {
+interface IMultiselectInputProps extends SelectProps<(string | number)[]> {
     label: string
-    options: { label: string; value: string }[]
+    options: LabelWithValue<string | number>[]
     updateParams?: boolean
 }
-export const MultiSelectInput = ({
+export function MultiSelectInput({
     label,
     options,
     updateParams = false,
     value,
     ...props
-}: IMultiselectInputProps) => {
+}: IMultiselectInputProps) {
     const [searchParams, setSearchParams] = useSearchParams()
-    const [selectedOptions, setSelectedOptions] = useState<string[]>(
+    const [selectedOptions, setSelectedOptions] = useState<(string | number)[]>(
         searchParams.get(label)?.split(',') || []
     )
     const updateParamsOnChange = useCallback(
@@ -36,7 +37,7 @@ export const MultiSelectInput = ({
 
     return (
         <InputWrapper label={label}>
-            <Select
+            <Select<(string | number)[]>
                 sx={{
                     backgroundColor: 'background.paper',
                     borderRadius: 4,
@@ -46,7 +47,7 @@ export const MultiSelectInput = ({
                     setSelectedOptions(
                         typeof event.target.value === 'string'
                             ? event.target.value.split(',')
-                            : (event.target.value as string[])
+                            : (event.target.value as (string | number)[])
                     )
                     if (updateParams) {
                         updateParamsOnChange(event.target.value as string)
@@ -54,7 +55,7 @@ export const MultiSelectInput = ({
                 }}
                 value={value !== undefined ? value : selectedOptions}
                 {...props}
-                renderValue={(selected: string[]) =>
+                renderValue={(selected) =>
                     options
                         .filter((opt) => selected.includes(opt.value))
                         .map((opt) => opt.label)
@@ -75,7 +76,7 @@ export const MultiSelectInput = ({
                         <Checkbox
                             sx={{ paddingLeft: 0 }}
                             checked={
-                                value !== undefined
+                                value !== undefined && value !== ''
                                     ? value.includes(option.value)
                                     : selectedOptions.indexOf(option?.label) >
                                       -1

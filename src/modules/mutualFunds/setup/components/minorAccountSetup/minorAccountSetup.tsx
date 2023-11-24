@@ -1,0 +1,77 @@
+import { Close } from '@mui/icons-material'
+import { Dialog } from '@mui/material'
+import { DarkPaper, FormStepper, Header } from 'src/components'
+import { EMinorAccountSetupSteps } from 'src/providers'
+import { IMinorClientDetails, Nullable } from 'src/utilities'
+import { MinorDetailsAndDocs } from '.'
+import { MinorBankAccountDetails } from './minorBankDetails'
+
+interface IMinorAccountSetupProps {
+    isAddingForMinor: boolean
+    setIsAddingForMinor: React.Dispatch<React.SetStateAction<boolean>>
+    activeStep: EMinorAccountSetupSteps
+    setActiveStep: (step: EMinorAccountSetupSteps) => void
+    setMinorDetails: React.Dispatch<
+        React.SetStateAction<Nullable<IMinorClientDetails>>
+    >
+}
+export const minorAccountSetupSteps = [
+    'Details and Docs',
+    'Bank Account Credentials',
+] as EMinorAccountSetupSteps[]
+export const MinorAccountSetup = ({
+    isAddingForMinor,
+    setActiveStep,
+    setIsAddingForMinor,
+    activeStep,
+    setMinorDetails,
+}: IMinorAccountSetupProps) => (
+    <Dialog open={isAddingForMinor} fullScreen PaperComponent={DarkPaper}>
+        <Header
+            disableBack
+            centerAligned={false}
+            options={{
+                icon: {
+                    secondary: <Close />,
+                },
+                iconAction: {
+                    secondary: () => setIsAddingForMinor(false),
+                },
+                text: {
+                    title: 'Minor’s Details',
+                },
+            }}
+        />
+        <FormStepper
+            // showControls
+            variant="secondary"
+            onChange={(step: EMinorAccountSetupSteps) => setActiveStep(step)}
+            activeStep={activeStep}
+            steps={minorAccountSetupSteps.map((steps) => ({
+                label: steps,
+                value: steps,
+            }))}
+        />
+        {activeStep === EMinorAccountSetupSteps.detailsAndDocs && (
+            <MinorDetailsAndDocs
+                setActiveStep={setActiveStep}
+                setMinorDetails={setMinorDetails}
+            />
+        )}
+        {activeStep === EMinorAccountSetupSteps.addBankAccount && (
+            <MinorBankAccountDetails
+                onSuccessAction={() => {
+                    setIsAddingForMinor(false)
+                    setMinorDetails((prev) => {
+                        if (!prev) return null
+                        return {
+                            ...prev,
+                            isMinorSetupComplete: true,
+                        }
+                    })
+                }}
+                skipForNowAction={() => setIsAddingForMinor(false)}
+            />
+        )}
+    </Dialog>
+)

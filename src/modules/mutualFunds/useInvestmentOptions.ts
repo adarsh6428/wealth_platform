@@ -64,12 +64,10 @@ export const useInvestmentOptions = () => {
 
     const getMandates = useQuery(
         ['getMandates'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(getApiUrl('getMandates', { customerId }))
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMandates', { customerId: customerId ?? '' })
+            ),
         {
             onSuccess: (res) => {
                 res?.data?.response?.map(
@@ -87,22 +85,18 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: mandates?.length === 1,
+            enabled: mandates?.length === 1 && !!customerId,
         }
     )
     const getFolioDetails = useQuery(
         ['getFolios'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId && fundId) {
-                return authAxios.get(
-                    getApiUrl('getFolios', {
-                        customerId,
-                        fundId,
-                    })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getFolios', {
+                    customerId: customerId ?? '',
+                    fundId: fundId ?? '',
+                })
+            ),
         {
             onSuccess: (res) => {
                 res?.data?.response?.map((folio: IFolioDetails) =>
@@ -116,7 +110,7 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: folios?.length === 1,
+            enabled: folios?.length === 1 && !!customerId && !!fundId,
         }
     )
 

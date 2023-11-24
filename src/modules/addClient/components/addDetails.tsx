@@ -156,6 +156,7 @@ export function AddDetail() {
                                     name="mobileNo"
                                     placeholder="Enter phone number"
                                     type="number"
+                                    variant="dark"
                                 />
                                 <DropDown
                                     placeholder="Select Phone Holder"

@@ -18,7 +18,7 @@ import {
 } from 'src/components'
 import { useFatcaRegistration } from '..'
 
-const countryOptions = [
+export const countryOptions = [
     { label: 'India', value: 'india' },
     { label: 'USA', value: 'usa' },
 ]

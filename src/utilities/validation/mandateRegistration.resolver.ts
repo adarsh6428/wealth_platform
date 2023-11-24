@@ -5,7 +5,7 @@ export const mandateRegistrationResolver = (
 ) => {
     const mandateRegistrationSchema = yup.object().shape({
         name: yup.string().required('Required field'),
-        maxLimit: yup.string().required('Required field'),
+        maxLimit: yup.number().required('Required field'),
         frequency: yup.string().required('Required field'),
         startDate: yup.date().required('Required field'),
         endDate: yup

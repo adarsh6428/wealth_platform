@@ -12,7 +12,7 @@ import {
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useCustomerContext } from 'src/providers'
 
 const fnaBenefits = [
     { label: 'Suggesting appropriate products.', icon: <CategoryOutlined /> },
@@ -144,7 +144,7 @@ export function UserCreated() {
                         fontSize={18}
                         fontWeight={800}
                     >
-                        {/* {clientData?.fullName ?? 'Kevin Peterson'} */}
+                        {clientData?.fullName}
                     </Typography>
                     <Typography variant="h6">
                         #{searchParams?.get('id')}

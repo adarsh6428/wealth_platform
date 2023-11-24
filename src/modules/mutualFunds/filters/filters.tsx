@@ -7,18 +7,14 @@ import {
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { IFilterOptionsProps } from 'src/utilities'
 import { useFilterFunds } from '../hooks'
 
-export const Filters = ({
-    filterOptions,
-    setFilterOptions,
-    applyFilters,
-}: Pick<IFilterOptionsProps, 'filterOptions' | 'setFilterOptions'> & {
-    applyFilters: () => void
+export const Filters = (handleParamsOnApplyFilter: {
+    handleParamsOnApplyFilter: () => void
 }) => {
     const [searchParam, setSearchParam] = useSearchParams()
-    const { funds } = useMutualFundsContext()
+    const { filterOptions, setFilterOptions } = useMutualFundsContext()
+
     const { isDesktop } = useViewPort()
     const reset = () => {
         setFilterOptions({
@@ -35,7 +31,8 @@ export const Filters = ({
         ratingOptions,
         riskOptions,
         subCategoryOptions,
-    } = useFilterFunds(filterOptions)
+        applyFilters,
+    } = useFilterFunds(handleParamsOnApplyFilter)
 
     return (
         <Stack height="100%">
@@ -53,6 +50,7 @@ export const Filters = ({
                     }}
                 />
                 <AutoCompleteInput
+                    limitTags={2}
                     label="Sub Category"
                     options={subCategoryOptions}
                     multiple
@@ -87,12 +85,13 @@ export const Filters = ({
                     onChange={(event) => {
                         setFilterOptions({
                             ...filterOptions,
-                            rating: event.target.value as string[],
+                            rating: event.target.value as (number | string)[],
                         })
                     }}
                 />
 
                 <AutoCompleteInput
+                    limitTags={1}
                     label="AMC"
                     options={amcFilterOptions}
                     multiple

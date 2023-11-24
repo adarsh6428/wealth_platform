@@ -17,7 +17,7 @@ import {
     addDetailSchema,
 } from 'src/utilities'
 
-interface IAddClient {
+export interface IAddClient {
     title: string
     firstName: string
     lastName: string

@@ -1,4 +1,4 @@
-import { bankAccountRegex, ifscRegex, nameRegex, yup } from '..'
+import { bankAccountRegex, ifscRegex, micrCodeRegex, nameRegex, yup } from '..'
 
 const bankAccountSchema = yup.object().shape({
     bankName: yup.string().required('Required field'),
@@ -15,7 +15,10 @@ const bankAccountSchema = yup.object().shape({
         .required('Required field')
         .matches(ifscRegex, 'Invalid IFSC code'),
     isPrimary: yup.boolean(),
-    micrCode: yup.string().required('Required field'),
+    micrCode: yup
+        .string()
+        .required('Required field')
+        .matches(micrCodeRegex, 'Invalid MICR Code'),
     accountType: yup.string().required('Required field'),
     bankAddress: yup.string(),
     branchPin: yup.string(),

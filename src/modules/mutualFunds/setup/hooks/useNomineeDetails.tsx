@@ -1,10 +1,50 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
+import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import { useMutation, useQuery } from 'react-query'
+import { useParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
+import { TNomineeDetailsFormSchema, addNomineeSchema } from 'src/utilities'
 
+interface Nominee {
+    nomineeName: string
+    relationshipWithCustomer: string
+    dob: string
+    pan: string
+    authenticationMode: string
+    shareValue: number
+    leinumber: string | null
+    leivalidity: string | null
+    nomineeId: string | null
+    isActive: boolean
+}
+
+interface NomineeDetails {
+    customerId: string
+    nominees: Nominee[]
+}
+
+interface INomineeResponse {
+    customerid: string
+    isMinor: boolean
+    nomineeName: string
+    relationshipwithcustomer: string
+    dob: string
+    pan: string
+    authenticationmode: string
+    sharevalue: number
+    leinumber: null | string
+    leivalidity: null | string
+    nomineeId: string
+    isactive: boolean
+}
 export const useNomineeDetails = () => {
-    const { setIsMutualFundSetupComplete, setIsFundSetupStatusOpen } =
-        useMutualFundsContext()
-    const nomineeDetailsForm = useForm({
+    const { customerId } = useParams()
+    const { setActiveFundSetupStep } = useMutualFundsContext()
+    const nomineeDetailsForm = useForm<TNomineeDetailsFormSchema>({
+        resolver: yupResolver(addNomineeSchema),
         defaultValues: {
             nominees: [
                 {
@@ -12,18 +52,82 @@ export const useNomineeDetails = () => {
                     relation: '',
                     dob: new Date(),
                     pan: '',
-                    authenticationMode: '',
-                    leiNumber: '',
-                    leiValidity: new Date(),
+                    share: 100,
+                    id: 1,
+                    nomineeId: null,
+                    isActive: true,
                 },
             ],
         },
     })
 
+    const getCustomerNominees = useQuery(
+        ['getCustomerNominees'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getCustomerNominees', {
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData: INomineeResponse[] = res.data.response.nominees
+                nomineeDetailsForm.setValue(
+                    'nominees',
+                    resData?.map((nominee, index) => ({
+                        name: nominee.nomineeName,
+                        relation: nominee.relationshipwithcustomer,
+                        dob: new Date(nominee.dob),
+                        pan: nominee.pan,
+                        share: nominee.sharevalue,
+                        id: index,
+                        isActive: nominee.isactive,
+                        nomineeId: nominee.nomineeId,
+                    }))
+                )
+            },
+        }
+    )
+
+    const addUpdateNominee = useMutation(
+        ['addUpdateNominee'],
+        (data: NomineeDetails) =>
+            authAxios.post(getApiUrl('addUpdateNominee'), data),
+        {
+            onSuccess: (res) => {
+                getCustomerNominees.refetch()
+                const resData: INomineeResponse = res.data.response
+                nomineeDetailsForm
+                    .watch('nominees')
+                    .map((_, index) =>
+                        nomineeDetailsForm.setValue(
+                            `nominees.${index}.nomineeId`,
+                            resData.nomineeId
+                        )
+                    )
+                setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+            },
+        }
+    )
+
     const handleNext = nomineeDetailsForm.handleSubmit((values) => {
-        console.log(values)
-        setIsMutualFundSetupComplete(true)
-        setIsFundSetupStatusOpen(true)
+        addUpdateNominee.mutate({
+            customerId: customerId ?? '',
+            nominees: values.nominees.map((nominee) => ({
+                authenticationMode: 'AU',
+                dob: format(nominee.dob, 'yyyy-MM-dd'),
+                isActive: nominee.isActive ?? true,
+                leinumber: null,
+                leivalidity: null,
+                nomineeId: nominee.nomineeId ?? null,
+                nomineeName: nominee.name,
+                pan: nominee.pan,
+                relationshipWithCustomer: nominee.relation,
+                shareValue: nominee.share,
+            })),
+        })
+        // setIsMutualFundSetupComplete(true)
+        // setIsFundSetupStatusOpen(true)
     })
     return { nomineeDetailsForm, handleNext }
 }

@@ -4,7 +4,7 @@ export interface IFilterOptions {
     Category?: string[]
     subCategory?: LabelWithValue[]
     risk?: string[]
-    rating?: string[]
+    rating?: (number | string)[]
     AMC?: LabelWithValue[]
 }
 
@@ -17,7 +17,7 @@ export interface IFilterOptionsProps {
     setShowFilters: React.Dispatch<React.SetStateAction<boolean>>
     filterOptions: IFilterOptions
     setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
-    applyFilters: () => void
+    handleParamsOnApplyFilter: () => void
 }
 
 export interface ICartDetails {
@@ -168,4 +168,15 @@ export interface IInvestmentOptionsDetails {
     mStarId: string
     sips: ISipDetails[]
     lumpsums: ILumpSumDetails[]
+}
+
+export interface IMinorClientDetails {
+    name: string
+    age: number
+    gender: string
+    country: string
+    relationship: string
+    idProof: string
+    mobileNo: string
+    isMinorSetupComplete: boolean
 }

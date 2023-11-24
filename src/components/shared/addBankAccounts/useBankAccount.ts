@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext } from 'src/providers'
 import {
     TBankDetailsSchema,
     addBankSchema,
@@ -29,9 +28,8 @@ interface IBankAccount {
         bankEmail: string | undefined
     }[]
 }
-export const useBankDetails = () => {
-    const { updateErrorMessage, setIsDeclarationsOpen } = useAddClientContext()
-    const [params, setSearchParams] = useSearchParams()
+export const useBankAccounts = (onSuccessAction: () => void) => {
+    const [params] = useSearchParams()
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
         defaultValues: {
@@ -84,9 +82,9 @@ export const useBankDetails = () => {
         (values: IBankAccount) =>
             authAxios.post(getApiUrl('postBankAccounts'), values),
         {
-            onSuccess: (res) => setIsDeclarationsOpen(true),
+            onSuccess: () => onSuccessAction(),
             onError: (error: AxiosError) => {
-                updateErrorMessage(error?.message)
+                console.log(error)
             },
         }
     )

@@ -19,7 +19,7 @@ export const TextInput: FC<ITextInputProps> = ({
     variant = 'dark',
     tooltip,
     maxLength,
-
+    // type,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -39,6 +39,7 @@ export const TextInput: FC<ITextInputProps> = ({
         >
             <OutlinedInput
                 {...register(name, {
+                    // valueAsNumber: type === 'number',
                     setValueAs: (value) =>
                         uppercaseOnly ? value?.toUpperCase() : value,
                 })}

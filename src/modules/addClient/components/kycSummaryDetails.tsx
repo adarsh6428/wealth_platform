@@ -120,6 +120,7 @@ export const KycSummaryDetails = () => {
                             name="gender"
                             label="Gender"
                             disabled={activeStep === EAddClientSteps.addDetail}
+                            variant="dark"
                             options={[
                                 {
                                     label: 'Male',

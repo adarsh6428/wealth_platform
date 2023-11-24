@@ -12,7 +12,14 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { ButtonContainer, DateInput, DropDown, TextInput } from 'src/components'
+import {
+    ButtonContainer,
+    CurrencyInput,
+    DateInput,
+    DropDown,
+    TextInput,
+} from 'src/components'
+import { useCountryContext } from 'src/providers'
 import { useMandateRegistration } from '..'
 import { MandateRegistrationSuccess } from '../..'
 
@@ -41,6 +48,7 @@ export function MandateRegistration() {
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
     const { mandateRegistrationForm, onMandateFormSubmit } =
         useMandateRegistration(isAddingNewBankAccount)
+    const { symbol } = useCountryContext()
 
     return (
         <MandateFormStyled disableGutters>
@@ -84,9 +92,10 @@ export function MandateRegistration() {
                                         variant="body2"
                                         color="common.lightGreen"
                                     >
-                                        {mandateRegistrationForm.getValues(
-                                            'maxLimit'
-                                        )}
+                                        {symbol}{' '}
+                                        {mandateRegistrationForm
+                                            .getValues('maxLimit')
+                                            .toLocaleString()}
                                     </Typography>
                                 </Stack>
                                 <Stack
@@ -156,7 +165,7 @@ export function MandateRegistration() {
                     />
                     {isDetailEditable && (
                         <>
-                            <TextInput
+                            <CurrencyInput
                                 type="number"
                                 variant="light"
                                 name="maxLimit"

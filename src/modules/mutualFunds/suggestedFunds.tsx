@@ -15,22 +15,22 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { IFilterOptions, IFilterOptionsProps } from 'src/utilities'
+import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
 import { sortOptions } from './dummyData'
 import { AppliedFilters, Filters, SortBy } from './filters'
-import { useFilterFunds } from './hooks'
+import { useSuggestedFunds } from './hooks'
 
 const FilterOptions = ({
     showFilters,
     setShowFilters,
     filterOptions,
     setFilterOptions,
-    applyFilters,
+    handleParamsOnApplyFilter,
 }: IFilterOptionsProps) => {
     const { isMobile } = useViewPort()
     const [searchParam] = useSearchParams()
@@ -48,8 +48,11 @@ const FilterOptions = ({
             risk: searchParam.get('risk')
                 ? searchParam.get('risk')?.split(',')
                 : [],
-            rating: searchParam.get('rating')
-                ? searchParam.get('rating')?.split(',')
+            rating: Number(searchParam.get('rating'))
+                ? searchParam
+                      .get('rating')
+                      ?.split(',')
+                      .map((rating) => Number(rating))
                 : [],
             AMC:
                 searchParam
@@ -86,50 +89,98 @@ const FilterOptions = ({
                 }}
             />
 
-            <Filters
-                filterOptions={filterOptions}
-                setFilterOptions={setFilterOptions}
-                applyFilters={applyFilters}
-            />
+            <Filters handleParamsOnApplyFilter={handleParamsOnApplyFilter} />
         </FilterOptionsStyled>
     )
 }
-export function SuggestedMutualFunds() {
-    const { filteredFunds } = useFilterFunds()
 
+const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
+    // const { index, style } = props
+    const { customerId, goalId } = useParams()
+    return (
+        <Link
+            to={`/${customerId}/mutual-funds/${goalId}/${fund?.mStarID}/details`}
+            key={fund?.mStarID}
+            style={{ textDecoration: 'none' }}
+        >
+            <Card className="fund-card">
+                <Stack direction="row" justifyContent="space-between" gap={2}>
+                    <Stack direction="row" gap={2}>
+                        <Box
+                            height="45px"
+                            minWidth="45px"
+                            borderRadius={2}
+                            bgcolor="background.default"
+                        />
+                        <Typography
+                            variant="overline"
+                            textTransform="inherit"
+                            lineHeight={2}
+                            sx={{
+                                wordBreak: 'break-word',
+                            }}
+                        >
+                            {fund.fundName}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="column" gap={1}>
+                        <Typography variant="h6" textAlign="end">
+                            {' '}
+                            {Number(fund.return1Yr).toFixed(1)}%
+                        </Typography>
+                        <Typography
+                            textAlign="end"
+                            variant="subtitle2"
+                            fontSize={11}
+                        >
+                            1Y CAGR
+                        </Typography>
+                    </Stack>
+                </Stack>
+                <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="body1" fontSize={11}>
+                        Exp. Ratio&nbsp;
+                        {fund.netExpenseRatio}%
+                    </Typography>
+                    <Stack direction="row">
+                        {Array.from(
+                            {
+                                length: Number(fund.ratingOverall),
+                            },
+                            (_, index) => (
+                                <Star
+                                    key={(fund?.mStarID ?? 0) + index}
+                                    fontSize="small"
+                                    sx={{
+                                        color: 'common.yellow',
+                                    }}
+                                />
+                            )
+                        )}
+                    </Stack>
+                </Stack>
+            </Card>
+        </Link>
+    )
+}
+export function SuggestedMutualFunds() {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
     const [searchParam, setSearchParam] = useSearchParams()
     const [showSortOptions, setShowSortOptions] = useState(false)
     const [showFilters, setShowFilters] = useState(false)
+    const navigate = useNavigate()
 
-    const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
-        Category: searchParam.get('Category')?.split(',') || [],
-        subCategory:
-            searchParam
-                .get('subCategory')
-                ?.split(',')
-                .map((subCategory) => ({
-                    label: subCategory,
-                    value: subCategory,
-                })) || [],
-        risk: searchParam.get('risk')
-            ? searchParam.get('risk')?.split(',')
-            : [],
-        rating: searchParam.get('rating')
-            ? searchParam.get('rating')?.split(',')
-            : [],
-        AMC:
-            searchParam
-                .get('AMC')
-                ?.split(',')
-                .map((amc) => ({
-                    label: amc,
-                    value: amc,
-                })) || [],
-    })
+    const { getRecommendedMutualFunds, filterOptions, setFilterOptions } =
+        useMutualFundsContext()
+    const [limit, setLimit] = useState(20)
+    const { filteredFunds, applyMFFilters } = useSuggestedFunds(setLimit)
+    const paginatedFunds = useMemo(
+        () => filteredFunds.slice(0, limit),
+        [filteredFunds, limit]
+    )
 
-    const applyFilters = () => {
+    const handleParamsOnApplyFilter = () => {
         const params = new URLSearchParams(searchParam)
         params.set('Category', filterOptions.Category?.join(',') ?? '')
         params.set(
@@ -147,10 +198,10 @@ export function SuggestedMutualFunds() {
                 ? filterOptions.AMC?.map((amc) => amc.value).join(',')
                 : ''
         )
-        setSearchParam(params)
+        params.delete('recommended')
+        setSearchParam(params, { replace: true })
         setShowFilters(false)
     }
-    const { customerId, goalId } = useParams()
 
     function hasFiltersApplied() {
         return Object.entries(filterOptions).some(
@@ -158,6 +209,7 @@ export function SuggestedMutualFunds() {
                 const searchParamValue = searchParam.get(filterKey)
                 if (filterValue.length > 0 && searchParamValue) {
                     const searchParamValues = searchParamValue.split(',')
+
                     return filterValue.some((value: string) =>
                         searchParamValues.includes(value)
                     )
@@ -167,8 +219,6 @@ export function SuggestedMutualFunds() {
         )
     }
 
-    const navigate = useNavigate()
-    const { getRecommendedMutualFunds } = useMutualFundsContext()
     return (
         <SuggestedFundsStyled
             disableGutters
@@ -193,8 +243,8 @@ export function SuggestedMutualFunds() {
                     },
                 }}
             />
-            {searchParam.size !== 0 && !isDesktop && hasFiltersApplied() && (
-                <AppliedFilters filterOptions={filterOptions} />
+            {searchParam.size !== 0 && hasFiltersApplied() && !isDesktop && (
+                <AppliedFilters />
             )}
 
             <Stack className="content-container">
@@ -203,9 +253,7 @@ export function SuggestedMutualFunds() {
                         Filters
                     </Typography>
                     <Filters
-                        filterOptions={filterOptions}
-                        setFilterOptions={setFilterOptions}
-                        applyFilters={applyFilters}
+                        handleParamsOnApplyFilter={handleParamsOnApplyFilter}
                     />
                 </Stack>
                 <Stack flex={1} gap={2}>
@@ -239,7 +287,7 @@ export function SuggestedMutualFunds() {
                                 <TextField
                                     sx={{ flex: 1 }}
                                     placeholder="Search Mutual Funds"
-                                    value={searchParam.get('search')}
+                                    value={searchParam.get('search') ?? ''}
                                     onChange={(e) => {
                                         const params = new URLSearchParams(
                                             searchParam
@@ -248,6 +296,7 @@ export function SuggestedMutualFunds() {
                                         setSearchParam(params, {
                                             replace: true,
                                         })
+                                        if (limit !== 20) setLimit(20)
                                     }}
                                     InputProps={{
                                         endAdornment: (
@@ -278,6 +327,7 @@ export function SuggestedMutualFunds() {
                                             e.target.value as string
                                         )
                                         setSearchParam(np)
+                                        if (limit !== 20) setLimit(20)
                                     }}
                                 >
                                     {sortOptions.map((option) => (
@@ -300,98 +350,34 @@ export function SuggestedMutualFunds() {
                         >
                             Star ratings are provided by Morningstar.
                         </Typography>
-                        {getRecommendedMutualFunds.isLoading ? (
+                        {getRecommendedMutualFunds.isLoading ||
+                        applyMFFilters.isLoading ? (
                             <CircularProgress
                                 color="secondary"
                                 sx={{ justifySelf: 'center' }}
                             />
                         ) : (
-                            <Stack>
-                                {filteredFunds?.map((fund) => (
-                                    <Link
-                                        to={`/${customerId}/mutual-funds/${goalId}/${fund.mStarID}/details`}
-                                        key={fund.mStarID}
-                                        style={{ textDecoration: 'none' }}
-                                    >
-                                        <Card className="fund-card">
-                                            <Stack gap={2.6}>
-                                                <Stack direction="row" gap={2}>
-                                                    {/* {fund.image ? (
-                                                <Box
-                                                    component="img"
-                                                    src={fund.image}
-                                                />
-                                            ) : ( */}
-                                                    <Box
-                                                        height="45px"
-                                                        width="45px"
-                                                        borderRadius={2}
-                                                        bgcolor="background.default"
-                                                    />
-                                                    {/* )} */}
-                                                    <Typography
-                                                        variant="overline"
-                                                        textTransform="inherit"
-                                                        width="70%"
-                                                        lineHeight={2}
-                                                    >
-                                                        {fund.fundName}
-                                                    </Typography>
-                                                </Stack>
-                                                <Typography
-                                                    variant="body1"
-                                                    fontSize={11}
-                                                >
-                                                    Exp. Ratio&nbsp;
-                                                    {fund.netExpenseRatio}%
-                                                </Typography>
-                                            </Stack>
-                                            <Stack
-                                                gap={2}
-                                                alignItems="flex-end"
-                                            >
-                                                <Stack gap={1}>
-                                                    <Typography
-                                                        variant="h6"
-                                                        textAlign="end"
-                                                    >
-                                                        {' '}
-                                                        {fund.return1Yr}%
-                                                    </Typography>
-                                                    <Typography
-                                                        textAlign="end"
-                                                        variant="subtitle2"
-                                                        fontSize={11}
-                                                    >
-                                                        1Y CAGR
-                                                    </Typography>
-                                                </Stack>
-                                                <Stack direction="row">
-                                                    {Array.from(
-                                                        {
-                                                            length: Number(
-                                                                fund.ratingOverall
-                                                            ),
-                                                        },
-                                                        (_, index) => (
-                                                            <Star
-                                                                key={
-                                                                    fund.mStarID +
-                                                                    index
-                                                                }
-                                                                fontSize="small"
-                                                                sx={{
-                                                                    color: 'common.yellow',
-                                                                }}
-                                                            />
-                                                        )
-                                                    )}
-                                                </Stack>
-                                            </Stack>
-                                        </Card>
-                                    </Link>
+                            <>
+                                {paginatedFunds.map((fund) => (
+                                    <RenderFunds
+                                        key={fund?.mStarID ?? ''}
+                                        fund={fund}
+                                    />
                                 ))}
-                            </Stack>
+                                {paginatedFunds.length !==
+                                    filteredFunds.length && (
+                                    <Button
+                                        sx={{ my: 1 }}
+                                        size="large"
+                                        variant="contained"
+                                        onClick={() =>
+                                            setLimit((prev) => prev + 20)
+                                        }
+                                    >
+                                        Show more
+                                    </Button>
+                                )}
+                            </>
                         )}
                     </Stack>
                 </Stack>
@@ -429,7 +415,7 @@ export function SuggestedMutualFunds() {
                 setShowFilters={setShowFilters}
                 filterOptions={filterOptions}
                 setFilterOptions={setFilterOptions}
-                applyFilters={applyFilters}
+                handleParamsOnApplyFilter={handleParamsOnApplyFilter}
             />
         </SuggestedFundsStyled>
     )
@@ -453,8 +439,11 @@ const SuggestedFundsStyled = styled(Container)(({ theme }) => ({
             '.fund-card': {
                 padding: '10px 14px 10px 14px',
                 borderRadius: 12,
-                display: 'flex',
-                justifyContent: 'space-between',
+                display: 'grid',
+                gap: theme.spacing(2.5),
+                // justifyContent: 'space-between',
+                // marginBottom: 8,
+                // maxWidth:0,
             },
         },
     },

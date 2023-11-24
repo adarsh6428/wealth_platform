@@ -15,7 +15,7 @@ export const useMandateRegistration = (isAddingNewBankAccount: boolean) => {
         resolver: yupResolver(mandateRegistrationSchema),
         defaultValues: {
             name: '',
-            maxLimit: '₹1,00,000',
+            maxLimit: 100000,
             frequency: frequencyOptions[0].label,
             startDate: new Date(),
             endDate: addDays(new Date(), 1),

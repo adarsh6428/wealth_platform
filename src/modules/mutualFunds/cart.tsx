@@ -11,10 +11,13 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import {
+    EFundSetupSteps,
+    useMutualFundsContext,
+} from 'src/providers/mutualFunds'
 
 const AuthLinkDialog = ({
     showAuthLink,
@@ -79,10 +82,12 @@ const AuthLinkDialog = ({
 }
 
 export function Cart() {
-    const { mutualFundsCart, removeFromCart } = useMutualFundsContext()
+    const { mutualFundsCart, removeFromCart, isMutualFundSetupComplete } =
+        useMutualFundsContext()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const [showAuthLink, setShowAuthLink] = useState(false)
+    const { customerId } = useParams()
 
     return (
         <Stack height="100vh">
@@ -182,11 +187,19 @@ export function Cart() {
 
             <ButtonContainer>
                 <Button
-                    onClick={() => setShowAuthLink(true)}
+                    // onClick={() =>
+                    //     isMutualFundSetupComplete
+                    //         ? setShowAuthLink(true)
+                    //         : navigate(
+                    //               `/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`
+                    //           )
+                    // }
                     fullWidth
                     variant="contained"
                 >
-                    SEND AUTHORIZATION LINK
+                    {isMutualFundSetupComplete
+                        ? 'SEND AUTHORIZATION LINK'
+                        : 'START MUTUAL FUND SETUP'}
                 </Button>
             </ButtonContainer>
         </Stack>

@@ -4,6 +4,7 @@ import { UseQueryResult } from 'react-query'
 import {
     ICart,
     ICartDetails,
+    IFilterOptions,
     IFundDetails,
     IInvestmentOptionsDetails,
 } from 'src/utilities'
@@ -12,7 +13,7 @@ export interface IMutualFundsContext {
     mandateDetails: {
         bankAccount?: string | undefined
         name: string
-        maxLimit: string
+        maxLimit: number
         frequency: string
         startDate: Date
         endDate: Date
@@ -28,7 +29,7 @@ export interface IMutualFundsContext {
         React.SetStateAction<{
             bankAccount?: string | undefined
             name: string
-            maxLimit: string
+            maxLimit: number
             frequency: string
             startDate: Date
             endDate: Date
@@ -56,19 +57,26 @@ export interface IMutualFundsContext {
     setFunds: React.Dispatch<React.SetStateAction<IFundDetails[]>>
     investmentOptionsDetails?: IInvestmentOptionsDetails
     getRecommendedMutualFunds: UseQueryResult<AxiosResponse | null, unknown>
+    filterOptions: IFilterOptions
+    setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
 }
 
 export enum EFundSetupSteps {
+    accountSetup = 'Investing Account Details',
+    nomineeDetails = 'Nominee Details',
     fatcaRegistration = 'FATCA',
     mandateRegistration = 'Mandate Registration',
-    nomineeDetails = 'Nominee Details',
+}
+export enum EMinorAccountSetupSteps {
+    detailsAndDocs = 'Details and Docs',
+    addBankAccount = 'Bank Account Credentials',
 }
 
 export const MutualFundsContext = createContext<IMutualFundsContext>({
     mandateDetails: {
         bankAccount: '',
         name: '',
-        maxLimit: '',
+        maxLimit: 0,
         frequency: '',
         startDate: new Date(),
         endDate: new Date(),
@@ -99,6 +107,8 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
         AxiosResponse | null,
         unknown
     >,
+    filterOptions: {} as IFilterOptions,
+    setFilterOptions: () => {},
 })
 
 export const useMutualFundsContext = () => useContext(MutualFundsContext)

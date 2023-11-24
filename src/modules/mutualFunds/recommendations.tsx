@@ -134,7 +134,7 @@ export function Recommendations() {
                     sx={{ alignSelf: 'center', mt: 2 }}
                 />
             ) : (
-                <>
+                <Stack height="100%">
                     <RecommendationsStyled direction="column">
                         <Typography variant="h5" fontWeight={800}>
                             Pillars Of Financial Security.
@@ -416,7 +416,7 @@ export function Recommendations() {
                             {Math.ceil((totalInvestmentNeeded ?? 0) / 12)} / M
                         </Typography>
                     </BottomBarStyled>
-                </>
+                </Stack>
             )}
         </Stack>
     )
@@ -435,10 +435,8 @@ const BottomBarStyled = styled(Stack)(({ theme }) => ({
 const RecommendationsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     padding: theme.spacing(2),
-    height: '100vh',
     '.pillarCard-container': {
         display: 'flex',
-        justifyContent: 'space-between',
         gap: theme.spacing(1),
         width: '100%',
         overflow: 'auto',

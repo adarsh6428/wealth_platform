@@ -91,13 +91,12 @@ export const GoalsProvider: React.FC = () => {
     const { customerId } = useParams()
 
     const getClientGoals = useQuery(
-        [],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(getApiUrl('getGoals', { customerId }))
-            }
-            return Promise.resolve(null)
-        },
+        ['getGoals'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getGoals', { customerId: customerId ?? '' })
+            ),
+
         {
             onSuccess: (res) => {
                 const resData: IClientGoals = res?.data.response
@@ -148,6 +147,7 @@ export const GoalsProvider: React.FC = () => {
                 }
             },
             onError: (error: AxiosError) => updateErrorMessage(error.message),
+            enabled: !!customerId && !clientGoalsData?.customerId,
         }
     )
     const calculateInvestmentForGoals = useCallback(() => {

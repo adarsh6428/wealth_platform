@@ -269,136 +269,173 @@ export const HealthFeaturesPreferencesList = [
 
 export const HealthIndividualPlanDetails = [
     {
-        id: 1,
-        name: 'Features',
-        details: [
+        id: 10001,
+        name: 'Family Health Protector',
+        feats: [
             {
-                id: 1001,
-                name: 'Top Features',
-                isCollapsible: true,
-                icon: 'tick',
-                descriptions: [
-                    {
-                        title: 'Bonus on No Claim',
-                        subtitle:
-                            'Carry forward unused base sum insured up to 10 Times',
-                    },
-                    {
-                        title: 'Corona Coverage',
-                        subtitle: 'Covered after initial waiting period',
-                    },
-                    {
-                        title: 'Hospital Room Eligibility',
-                        subtitle: 'All catagories room available.',
-                    },
-                    {
-                        title: 'Safeguard - Reassure',
-                        subtitle:
-                            'Claim safeguard: Non-payable items paid up to sum insured ( All annexures) Booster benefit safeguard: No impact on Booster benefit if claims in a policy year is up to 1 Lac Sum insured safeguard: CPI (Consumer Price Index) linked increase in base sum insured',
-                    },
-                    {
-                        title: 'Restoration of Cover',
-                        subtitle: 'Full Claim paid by Insurer',
-                    },
-                    {
-                        title: 'Pre existing conditions',
-                        subtitle:
-                            'Unlimited reinstatement of Sum Insured applicable for any illness or anyone insured. This will be carried forward at every renewal maximum up to 100%.',
-                    },
-                    {
-                        title: 'Health Checkups',
-                        subtitle:
-                            '3 years waiting period for Pre existing disease',
-                    },
-                    {
-                        title: 'Organ Donor',
-                        subtitle:
-                            'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
-                    },
-                ],
+                id: 1,
+                title: 'Room Rent Limit',
+                text: 'Single Private A/C Room',
             },
             {
-                id: 1002,
-                name: 'Additional Features',
-                isCollapsible: true,
-                icon: 'tick',
-                descriptions: [
-                    {
-                        title: 'Bonus on No Claim',
-                        subtitle:
-                            'Carry forward unused base sum insured up to 10 Times',
-                    },
-                    {
-                        title: 'Corona Coverage',
-                        subtitle: 'Covered after initial waiting period',
-                    },
-                    {
-                        title: 'Hospital Room Eligibility',
-                        subtitle: 'All catagories room available.',
-                    },
-                ],
+                id: 2,
+                title: 'No Room Limit',
+                text: '25%',
+            },
+            {
+                id: 3,
+                title: 'Waiting Period',
+                text: '3Y',
+            },
+            {
+                id: 4,
+                title: 'Co-pay',
+                text: '10%',
+            },
+            {
+                id: 5,
+                title: 'Sum Assured',
+                text: '₹5L',
             },
         ],
-    },
-    {
-        id: 2,
-        name: 'Coverages',
-        details: [
+        tabs: [
             {
-                id: 2001,
-                name: "What's Covered",
-                isCollapsible: false,
-                icon: 'tick',
-                descriptions: [
+                id: 1,
+                name: 'Features',
+                details: [
                     {
-                        title: 'Ambulance charges',
-                        subtitle:
-                            'Up to actual expenses in network hospitals and up to Rs 3,000 for non-network hospitals',
+                        id: 1001,
+                        name: 'Top Features',
+                        isCollapsible: true,
+                        icon: 'tick',
+                        descriptions: [
+                            {
+                                title: 'Bonus on No Claim',
+                                subtitle:
+                                    'Carry forward unused base sum insured up to 10 Times',
+                            },
+                            {
+                                title: 'Corona Coverage',
+                                subtitle:
+                                    'Covered after initial waiting period',
+                            },
+                            {
+                                title: 'Hospital Room Eligibility',
+                                subtitle: 'All catagories room available.',
+                            },
+                            {
+                                title: 'Safeguard - Reassure',
+                                subtitle:
+                                    'Claim safeguard: Non-payable items paid up to sum insured ( All annexures) Booster benefit safeguard: No impact on Booster benefit if claims in a policy year is up to 1 Lac Sum insured safeguard: CPI (Consumer Price Index) linked increase in base sum insured',
+                            },
+                            {
+                                title: 'Restoration of Cover',
+                                subtitle: 'Full Claim paid by Insurer',
+                            },
+                            {
+                                title: 'Pre existing conditions',
+                                subtitle:
+                                    'Unlimited reinstatement of Sum Insured applicable for any illness or anyone insured. This will be carried forward at every renewal maximum up to 100%.',
+                            },
+                            {
+                                title: 'Health Checkups',
+                                subtitle:
+                                    '3 years waiting period for Pre existing disease',
+                            },
+                            {
+                                title: 'Organ Donor',
+                                subtitle:
+                                    'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
+                            },
+                        ],
                     },
                     {
-                        title: 'Hospitalization at home',
-                        subtitle: 'Up to Rs 5 lakh',
-                    },
-                    {
-                        title: 'Restoration of cover',
-                        subtitle:
-                            'Rs 5 lakh unlimited times a year; for related and unrelated illness',
-                    },
-                    {
-                        title: 'Domestic Evacuation',
-                        subtitle: 'Covered upto 2.5 Lacs per hospitalisation.',
-                    },
-                    {
-                        title: 'Health Checkups',
-                        subtitle:
-                            'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
+                        id: 1002,
+                        name: 'Additional Features',
+                        isCollapsible: true,
+                        icon: 'tick',
+                        descriptions: [
+                            {
+                                title: 'Bonus on No Claim',
+                                subtitle:
+                                    'Carry forward unused base sum insured up to 10 Times',
+                            },
+                            {
+                                title: 'Corona Coverage',
+                                subtitle:
+                                    'Covered after initial waiting period',
+                            },
+                            {
+                                title: 'Hospital Room Eligibility',
+                                subtitle: 'All catagories room available.',
+                            },
+                        ],
                     },
                 ],
             },
             {
-                id: 2002,
-                name: "What's NOT Covered",
-                isCollapsible: false,
-                icon: 'cross',
-                descriptions: [
+                id: 2,
+                name: 'Coverages',
+                details: [
                     {
-                        title: 'Maternity',
-                        subtitle:
-                            "This plan doesn't provide coverage for maternity & related claims",
+                        id: 2001,
+                        name: "What's Covered",
+                        isCollapsible: false,
+                        icon: 'tick',
+                        descriptions: [
+                            {
+                                title: 'Ambulance charges',
+                                subtitle:
+                                    'Up to actual expenses in network hospitals and up to Rs 3,000 for non-network hospitals',
+                            },
+                            {
+                                title: 'Hospitalization at home',
+                                subtitle: 'Up to Rs 5 lakh',
+                            },
+                            {
+                                title: 'Restoration of cover',
+                                subtitle:
+                                    'Rs 5 lakh unlimited times a year; for related and unrelated illness',
+                            },
+                            {
+                                title: 'Domestic Evacuation',
+                                subtitle:
+                                    'Covered upto 2.5 Lacs per hospitalisation.',
+                            },
+                            {
+                                title: 'Health Checkups',
+                                subtitle:
+                                    'Annual (From Day 1); For defined list of tests; up to 500 for every 1 Lac sum insured (Individual policy: maximum 5 000 per Insured; Family Floater policy: maximum 10 000 per policy)',
+                            },
+                        ],
                     },
                     {
-                        title: 'Eye & Dental Covers',
-                        subtitle: 'No cover for optical and dental treatments',
-                    },
-                    {
-                        title: 'Worldwide Emergency',
-                        subtitle:
-                            'This plan doesn&quot;t provide coverage for worldwide emergency',
-                    },
-                    {
-                        title: 'Infertility Treatment',
-                        subtitle:
-                            'Treatments and expenses for healing infertility not covered by this plan',
+                        id: 2002,
+                        name: "What's NOT Covered",
+                        isCollapsible: false,
+                        icon: 'cross',
+                        descriptions: [
+                            {
+                                title: 'Maternity',
+                                subtitle:
+                                    "This plan doesn't provide coverage for maternity & related claims",
+                            },
+                            {
+                                title: 'Eye & Dental Covers',
+                                subtitle:
+                                    'No cover for optical and dental treatments',
+                            },
+                            {
+                                title: 'Worldwide Emergency',
+                                subtitle:
+                                    'This plan doesn&quot;t provide coverage for worldwide emergency',
+                            },
+                            {
+                                title: 'Infertility Treatment',
+                                subtitle:
+                                    'Treatments and expenses for healing infertility not covered by this plan',
+                            },
+                        ],
                     },
                 ],
             },

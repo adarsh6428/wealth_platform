@@ -38,7 +38,7 @@ export const HealthPlanDetails = () => {
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] = useState(0)
 
     const tabsData = [
-        ...HealthIndividualPlanDetails.map((healthPlan) => ({
+        ...HealthIndividualPlanDetails[0].tabs.map((healthPlan) => ({
             label: healthPlan.name,
             id: healthPlan.id,
         })),
@@ -138,46 +138,18 @@ export const HealthPlanDetails = () => {
                     </Stack>
 
                     <Grid container spacing={1.5} sx={{ marginTop: 2 }}>
-                        <Grid item xs={12}>
-                            <Typography className="plan-features">
-                                Room Rent Limit
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                Single Private A/C Room
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <Typography className="plan-features">
-                                No Claim Bonus
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                25%
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <Typography className="plan-features">
-                                Waiting Period
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                3Y
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <Typography className="plan-features">
-                                Co-pay
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                10%
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={6}>
-                            <Typography className="plan-features">
-                                Sum Assured
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                5L
-                            </Typography>
-                        </Grid>
+                        {HealthIndividualPlanDetails[0].feats.map(
+                            (healthPlan) => (
+                                <Grid key={healthPlan.id} item xs={6}>
+                                    <Typography className="plan-features">
+                                        {healthPlan.title}
+                                    </Typography>
+                                    <Typography className="plan-features bold">
+                                        {healthPlan.text}
+                                    </Typography>
+                                </Grid>
+                            )
+                        )}
                     </Grid>
                 </Box>
 
@@ -209,13 +181,7 @@ export const HealthPlanDetails = () => {
                         />
                     </IconButton>
                 </Stack>
-                <Box
-                    sx={{
-                        backgroundColor: theme.palette.primary.main,
-                        marginTop: '-20px',
-                        paddingTop: '40px',
-                    }}
-                >
+                <Box className="floating-box">
                     <Tabs
                         value={isPlanDetailsTabIndex}
                         onChange={handlePlanTabChange}
@@ -244,28 +210,133 @@ export const HealthPlanDetails = () => {
 
                     {
                         // Loop Tabs
-                        HealthIndividualPlanDetails.map((healthPlan, index) => (
-                            <CustomTabPanel
-                                key={healthPlan.id}
-                                value={isPlanDetailsTabIndex}
-                                index={index}
-                            >
-                                {healthPlan.details.map(
-                                    (healthPlanDetailsInfo, index) =>
-                                        healthPlanDetailsInfo.isCollapsible ? (
-                                            <Fragment
-                                                key={healthPlanDetailsInfo.name}
-                                            >
-                                                <Stack
+                        HealthIndividualPlanDetails[0].tabs.map(
+                            (healthPlan, index) => (
+                                <CustomTabPanel
+                                    key={healthPlan.id}
+                                    value={isPlanDetailsTabIndex}
+                                    index={index}
+                                >
+                                    {healthPlan.details.map(
+                                        (healthPlanDetailsInfo, index) =>
+                                            healthPlanDetailsInfo.isCollapsible ? (
+                                                <Fragment
                                                     key={
                                                         healthPlanDetailsInfo.name
                                                     }
-                                                    sx={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: 2,
-                                                        flexDirection: 'row',
-                                                    }}
+                                                >
+                                                    <Stack
+                                                        key={
+                                                            healthPlanDetailsInfo.name
+                                                        }
+                                                        sx={{
+                                                            display: 'flex',
+                                                            alignItems:
+                                                                'center',
+                                                            gap: 2,
+                                                            flexDirection:
+                                                                'row',
+                                                        }}
+                                                    >
+                                                        <Typography
+                                                            variant="h6"
+                                                            className="plan-desc-title"
+                                                            gutterBottom
+                                                        >
+                                                            {
+                                                                healthPlanDetailsInfo.name
+                                                            }
+                                                        </Typography>
+                                                        <IconButton
+                                                            onClick={() =>
+                                                                handleMenuToggle(
+                                                                    index
+                                                                )
+                                                            }
+                                                        >
+                                                            {openMenus[
+                                                                index
+                                                            ] ? (
+                                                                <ExpandLessIcon />
+                                                            ) : (
+                                                                <ExpandMoreIcon />
+                                                            )}
+                                                        </IconButton>
+                                                    </Stack>
+                                                    {healthPlanDetailsInfo.descriptions.map(
+                                                        (
+                                                            healthPlanDetailsDescription
+                                                        ) => (
+                                                            <Collapse
+                                                                className="collapse-item"
+                                                                key={
+                                                                    healthPlanDetailsDescription.title
+                                                                }
+                                                                in={
+                                                                    openMenus[
+                                                                        index
+                                                                    ]
+                                                                }
+                                                            >
+                                                                <Stack className="plan-details">
+                                                                    <IconButton className="customIconButton">
+                                                                        {healthPlanDetailsInfo.icon ===
+                                                                        'tick' ? (
+                                                                            <CheckIcon
+                                                                                sx={{
+                                                                                    fontSize:
+                                                                                        '16px',
+                                                                                }}
+                                                                            />
+                                                                        ) : healthPlanDetailsInfo.icon ===
+                                                                          'cross' ? (
+                                                                            <CloseIcon />
+                                                                        ) : null}
+                                                                    </IconButton>
+                                                                    <Box
+                                                                        sx={{
+                                                                            flex: 1,
+                                                                        }}
+                                                                    >
+                                                                        <Typography
+                                                                            sx={{
+                                                                                fontWeight: 700,
+                                                                                lineHeight:
+                                                                                    '24px',
+                                                                            }}
+                                                                        >
+                                                                            {
+                                                                                healthPlanDetailsDescription.title
+                                                                            }
+                                                                        </Typography>
+                                                                        <Typography
+                                                                            sx={{
+                                                                                fontSize:
+                                                                                    '14px',
+                                                                                fontWeight: 400,
+                                                                            }}
+                                                                        >
+                                                                            {
+                                                                                healthPlanDetailsDescription.subtitle
+                                                                            }
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </Stack>
+                                                            </Collapse>
+                                                        )
+                                                    )}
+                                                    <Divider
+                                                        sx={{
+                                                            marginTop: 2,
+                                                            marginBottom: 1,
+                                                        }}
+                                                    />
+                                                </Fragment>
+                                            ) : (
+                                                <Fragment
+                                                    key={
+                                                        healthPlanDetailsInfo.name
+                                                    }
                                                 >
                                                     <Typography
                                                         variant="h6"
@@ -276,34 +347,16 @@ export const HealthPlanDetails = () => {
                                                             healthPlanDetailsInfo.name
                                                         }
                                                     </Typography>
-                                                    <IconButton
-                                                        onClick={() =>
-                                                            handleMenuToggle(
-                                                                index
-                                                            )
-                                                        }
-                                                    >
-                                                        {openMenus[index] ? (
-                                                            <ExpandLessIcon />
-                                                        ) : (
-                                                            <ExpandMoreIcon />
-                                                        )}
-                                                    </IconButton>
-                                                </Stack>
-                                                {healthPlanDetailsInfo.descriptions.map(
-                                                    (
-                                                        healthPlanDetailsDescription
-                                                    ) => (
-                                                        <Collapse
-                                                            className="collapse-item"
-                                                            key={
-                                                                healthPlanDetailsDescription.title
-                                                            }
-                                                            in={
-                                                                openMenus[index]
-                                                            }
-                                                        >
-                                                            <Stack className="plan-details">
+                                                    {healthPlanDetailsInfo.descriptions.map(
+                                                        (
+                                                            healthPlanDetailsDescription
+                                                        ) => (
+                                                            <Stack
+                                                                key={
+                                                                    healthPlanDetailsDescription.title
+                                                                }
+                                                                className="plan-details"
+                                                            >
                                                                 <IconButton className="customIconButton">
                                                                     {healthPlanDetailsInfo.icon ===
                                                                     'tick' ? (
@@ -315,7 +368,12 @@ export const HealthPlanDetails = () => {
                                                                         />
                                                                     ) : healthPlanDetailsInfo.icon ===
                                                                       'cross' ? (
-                                                                        <CloseIcon />
+                                                                        <CloseIcon
+                                                                            sx={{
+                                                                                fontSize:
+                                                                                    '16px',
+                                                                            }}
+                                                                        />
                                                                     ) : null}
                                                                 </IconButton>
                                                                 <Box
@@ -338,7 +396,8 @@ export const HealthPlanDetails = () => {
                                                                         sx={{
                                                                             fontSize:
                                                                                 '14px',
-                                                                            fontWeight: 400,
+                                                                            letterSpacing:
+                                                                                'normal',
                                                                         }}
                                                                     >
                                                                         {
@@ -347,91 +406,14 @@ export const HealthPlanDetails = () => {
                                                                     </Typography>
                                                                 </Box>
                                                             </Stack>
-                                                        </Collapse>
-                                                    )
-                                                )}
-                                                <Divider
-                                                    sx={{
-                                                        marginTop: 2,
-                                                        marginBottom: 1,
-                                                    }}
-                                                />
-                                            </Fragment>
-                                        ) : (
-                                            <Fragment
-                                                key={healthPlanDetailsInfo.name}
-                                            >
-                                                <Typography
-                                                    variant="h6"
-                                                    className="plan-desc-title"
-                                                    gutterBottom
-                                                >
-                                                    {healthPlanDetailsInfo.name}
-                                                </Typography>
-                                                {healthPlanDetailsInfo.descriptions.map(
-                                                    (
-                                                        healthPlanDetailsDescription
-                                                    ) => (
-                                                        <Stack
-                                                            key={
-                                                                healthPlanDetailsDescription.title
-                                                            }
-                                                            className="plan-details"
-                                                        >
-                                                            <IconButton className="customIconButton">
-                                                                {healthPlanDetailsInfo.icon ===
-                                                                'tick' ? (
-                                                                    <CheckIcon
-                                                                        sx={{
-                                                                            fontSize:
-                                                                                '16px',
-                                                                        }}
-                                                                    />
-                                                                ) : healthPlanDetailsInfo.icon ===
-                                                                  'cross' ? (
-                                                                    <CloseIcon
-                                                                        sx={{
-                                                                            fontSize:
-                                                                                '16px',
-                                                                        }}
-                                                                    />
-                                                                ) : null}
-                                                            </IconButton>
-                                                            <Box
-                                                                sx={{ flex: 1 }}
-                                                            >
-                                                                <Typography
-                                                                    sx={{
-                                                                        fontWeight: 700,
-                                                                        lineHeight:
-                                                                            '24px',
-                                                                    }}
-                                                                >
-                                                                    {
-                                                                        healthPlanDetailsDescription.title
-                                                                    }
-                                                                </Typography>
-                                                                <Typography
-                                                                    sx={{
-                                                                        fontSize:
-                                                                            '14px',
-                                                                        letterSpacing:
-                                                                            'normal',
-                                                                    }}
-                                                                >
-                                                                    {
-                                                                        healthPlanDetailsDescription.subtitle
-                                                                    }
-                                                                </Typography>
-                                                            </Box>
-                                                        </Stack>
-                                                    )
-                                                )}
-                                            </Fragment>
-                                        )
-                                )}
-                            </CustomTabPanel>
-                        ))
+                                                        )
+                                                    )}
+                                                </Fragment>
+                                            )
+                                    )}
+                                </CustomTabPanel>
+                            )
+                        )
                     }
 
                     {
@@ -508,6 +490,11 @@ const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
         fontSize: '20px',
         fontWeight: '700',
         flex: 1,
+    },
+    '.floating-box': {
+        backgroundColor: theme.palette.primary.main,
+        marginTop: '-20px',
+        paddingTop: '40px',
     },
     '.plan-features': {
         fontSize: '14px',

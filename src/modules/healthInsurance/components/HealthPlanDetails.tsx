@@ -19,7 +19,8 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 import { HealthIndividualPlanDetails } from '../health.constants'
@@ -27,6 +28,8 @@ import { CashLessHospitalComponent } from './CashLessHospitals'
 
 export const HealthPlanDetails = () => {
     const theme = useTheme()
+    const navigate = useNavigate()
+    const { setActiveStep } = useHealthContext()
     const [openMenus, setOpenMenus] = useState<boolean[]>([true, true])
 
     const handleMenuToggle = (index: number) => {
@@ -77,23 +80,18 @@ export const HealthPlanDetails = () => {
         setIsPlanDetailsTabIndex(newValue)
     }
 
-    const { setActiveStep } = useHealthContext()
-
-    const handlePurchaseOffer = () => {
-        setActiveStep(HealthInsuranceSteps.customisePlan)
-    }
+    useEffect(() => setActiveStep(HealthInsuranceSteps.planDetails))
 
     return (
-        <HealthPlanDetailsStyle>
-            <Container className="container">
+        <Container sx={{ px: 0 }}>
+            <HealthPlanDetailsStyle>
                 <Header
                     options={{
                         icon: {
                             secondary: <ShareIcon />,
                         },
                         iconAction: {
-                            primary: () =>
-                                setActiveStep(HealthInsuranceSteps.offersList),
+                            primary: () => navigate(-1),
                         },
                         text: {
                             title: 'Plan Details',
@@ -102,13 +100,7 @@ export const HealthPlanDetails = () => {
                     }}
                 />
 
-                <Box
-                    sx={{
-                        padding: '20px',
-                        paddingBottom: '60px',
-                        backgroundColor: theme.palette.background.paper,
-                    }}
-                >
+                <Box sx={{ padding: '20px' }}>
                     <Stack
                         sx={{
                             display: 'flex',
@@ -118,12 +110,9 @@ export const HealthPlanDetails = () => {
                         }}
                     >
                         <Box
-                            sx={{
-                                width: 100,
-                                height: 50,
-                                background: theme.palette.common.black,
-                                borderRadius: '8px',
-                            }}
+                            component="img"
+                            sx={{ borderRadius: 1 }}
+                            src="https://picsum.photos/100/50"
                         />
 
                         <Typography
@@ -133,14 +122,19 @@ export const HealthPlanDetails = () => {
                             fontWeight={700}
                             flex={1}
                         >
-                            Family Health Protector
+                            {HealthIndividualPlanDetails[0].name}
                         </Typography>
                     </Stack>
 
-                    <Grid container spacing={1.5} sx={{ marginTop: 2 }}>
+                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         {HealthIndividualPlanDetails[0].feats.map(
                             (healthPlan) => (
-                                <Grid key={healthPlan.id} item xs={6}>
+                                <Grid
+                                    item
+                                    xs={6}
+                                    key={healthPlan.id}
+                                    component="div"
+                                >
                                     <Typography className="plan-features">
                                         {healthPlan.title}
                                     </Typography>
@@ -153,18 +147,7 @@ export const HealthPlanDetails = () => {
                     </Grid>
                 </Box>
 
-                <Stack
-                    bgcolor="info.main"
-                    sx={{
-                        display: 'flex',
-                        marginTop: '-20px',
-                        flexDirection: 'row',
-                        borderRadius: 1,
-                        marginLeft: '20px',
-                        marginRight: '20px',
-                        position: 'relative',
-                    }}
-                >
+                <Stack className="action-buttons-container">
                     <IconButton className="action-buttons">
                         <SlideshowIcon />
                     </IconButton>
@@ -437,7 +420,7 @@ export const HealthPlanDetails = () => {
                         sx={{ flex: 1 }}
                         variant="contained"
                         color="info"
-                        onClick={handlePurchaseOffer}
+                        onClick={() => navigate('/1234/customise-health-plan')}
                     >
                         PURCHASE AT ₹2,394 / M
                     </Button>
@@ -445,19 +428,13 @@ export const HealthPlanDetails = () => {
                         ₹12,400 / Year
                     </Typography>
                 </Stack>
-            </Container>
-        </HealthPlanDetailsStyle>
+            </HealthPlanDetailsStyle>
+        </Container>
     )
 }
 
-const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
-    '.container': {
-        padding: 0,
-        marginBottom: '100px',
-        [theme.breakpoints.up('md')]: {
-            marginBottom: '0',
-        },
-    },
+const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
+    background: theme.palette.background.paper,
     '.customIconButton': {
         padding: '8px',
         backgroundColor: theme.palette.info.main,
@@ -469,6 +446,14 @@ const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
     },
     '.collapse-item': {
         fontSize: '16px',
+    },
+    '.action-buttons-container': {
+        display: 'flex',
+        flexDirection: 'row',
+        borderRadius: theme.spacing(1),
+        marginLeft: '20px',
+        marginRight: '20px',
+        background: '#1B4753',
     },
     '.tabs': {
         marginTop: '8px',
@@ -492,9 +477,10 @@ const HealthPlanDetailsStyle = styled(Stack)(({ theme }) => ({
         flex: 1,
     },
     '.floating-box': {
-        backgroundColor: theme.palette.primary.main,
-        marginTop: '-20px',
-        paddingTop: '40px',
+        paddingBottom: '100px',
+        [theme.breakpoints.up('md')]: {
+            paddingBottom: '0',
+        },
     },
     '.plan-features': {
         fontSize: '14px',

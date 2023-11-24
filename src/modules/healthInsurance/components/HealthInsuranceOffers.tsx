@@ -7,6 +7,7 @@ import ShareIcon from '@mui/icons-material/Share'
 import {
     Box,
     Button,
+    Card,
     Collapse,
     Container,
     Divider,
@@ -20,10 +21,10 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers/health'
+import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 import { HealthOffers } from '../health.constants'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
@@ -39,7 +40,7 @@ export const HealthInsuranceOffers = () => {
     const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
         useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
-    const { selectedFeatures } = useHealthContext()
+    const { setActiveStep, selectedFeatures } = useHealthContext()
     const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
 
     const handleSearchIconClick = () => {
@@ -72,13 +73,10 @@ export const HealthInsuranceOffers = () => {
         setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
     }
 
+    useEffect(() => setActiveStep(HealthInsuranceSteps.offersList))
+
     return (
-        <Container
-            sx={{
-                backgroundColor: theme.palette.background.default,
-                marginBottom: isDesktop ? '0' : '72px',
-            }}
-        >
+        <Container sx={{ marginBottom: isDesktop ? '0' : '72px' }}>
             <Header
                 options={{
                     icon: {
@@ -95,7 +93,7 @@ export const HealthInsuranceOffers = () => {
             />
 
             {showFeaturePrefencesTab ? (
-                <Stack
+                <Card
                     sx={{
                         p: 2,
                         gap: 2,
@@ -103,7 +101,6 @@ export const HealthInsuranceOffers = () => {
                         flexDirection: 'row',
                         alignItems: 'center',
                         borderRadius: 3.51,
-                        background: theme.palette.primary.main,
                     }}
                 >
                     <Box>
@@ -141,7 +138,7 @@ export const HealthInsuranceOffers = () => {
                             onClick={() => handleDialogFeaturePreferences(true)}
                         />
                     </Box>
-                </Stack>
+                </Card>
             ) : (
                 <Box
                     className="button-grid"
@@ -279,7 +276,6 @@ export const HealthInsuranceOffers = () => {
                         borderRadius: '20px',
                         padding: '12px',
                         margin: '16px',
-                        background: '#006681',
                     },
                 }}
             >

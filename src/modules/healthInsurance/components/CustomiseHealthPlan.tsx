@@ -7,6 +7,7 @@ import {
     Container,
     Divider,
     FormControlLabel,
+    IconButton,
     MenuItem,
     OutlinedInput,
     Radio,
@@ -17,14 +18,17 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 
 export const CustomiseHealthPlan = () => {
-    const { isDesktop } = useViewPort()
     const theme = useTheme()
+    const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
+    const { setActiveStep } = useHealthContext()
 
     const [sumAssured, setSumAssured] = useState<number>(10000000)
 
@@ -36,40 +40,37 @@ export const CustomiseHealthPlan = () => {
         }
     }
 
-    const { setActiveStep } = useHealthContext()
-    const handleGenQuote = () => {
-        setActiveStep(HealthInsuranceSteps.premiumBreakup)
-    }
+    useEffect(() => setActiveStep(HealthInsuranceSteps.customisePlan))
 
     const Content1 = (
         <>
             <Typography>1Y Term</Typography>
-            <Typography fontWeight={700} sx={{ marginTop: '8px' }}>
+            <Typography sx={{ fontWeight: '700', marginTop: '8px' }}>
                 ₹12,492
             </Typography>
-            <Typography fontSize="11px">yearly</Typography>
+            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
         </>
     )
 
     const Content2 = (
         <>
             <Typography>2Y Term</Typography>
-            <Typography fontWeight={700} sx={{ marginTop: '8px' }}>
+            <Typography sx={{ marginTop: '8px', fontWeight: '700' }}>
                 ₹21,301
             </Typography>
-            <Typography fontSize="11px">yearly</Typography>
-            <Typography fontSize="11px">₹2,300 OFF</Typography>
+            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
+            <Typography sx={{ fontSize: '11px' }}>₹2,300 OFF</Typography>
         </>
     )
 
     const Content3 = (
         <>
             <Typography>3Y Term</Typography>
-            <Typography fontWeight={700} sx={{ marginTop: '8px' }}>
+            <Typography sx={{ fontWeight: '700', marginTop: '8px' }}>
                 ₹32,103
             </Typography>
-            <Typography fontSize="11px">yearly</Typography>
-            <Typography fontSize="11px">₹3,500 OFF</Typography>
+            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
+            <Typography sx={{ fontSize: '11px' }}>₹3,500 OFF</Typography>
         </>
     )
 
@@ -96,8 +97,7 @@ export const CustomiseHealthPlan = () => {
                             secondary: <InfoOutlinedIcon />,
                         },
                         iconAction: {
-                            primary: () =>
-                                setActiveStep(HealthInsuranceSteps.planDetails),
+                            primary: () => navigate(-1),
                         },
                         text: {
                             title: 'Customise Plan',
@@ -107,7 +107,11 @@ export const CustomiseHealthPlan = () => {
                 />
                 <Box>
                     <Stack className="page-title-block">
-                        <Box className="img-filler" />
+                        <Box
+                            className="img-filler"
+                            component="img"
+                            src="https://picsum.photos/100/50"
+                        />
 
                         <Typography
                             variant="body1"
@@ -129,7 +133,7 @@ export const CustomiseHealthPlan = () => {
                             <OutlinedInput
                                 type="text"
                                 sx={{
-                                    backgroundColor: 'info.main',
+                                    background: '#1B4753',
                                 }}
                                 onChange={handleSumAssuredInput}
                                 value={`₹ ${sumAssured.toLocaleString(
@@ -156,7 +160,7 @@ export const CustomiseHealthPlan = () => {
                                 padding: '12px',
                                 marginTop: '8px',
                                 borderRadius: '8px',
-                                backgroundColor: 'info.main',
+                                backgroundColor: '#1B4753',
                             }}
                             name="plan-term"
                         >
@@ -214,7 +218,7 @@ export const CustomiseHealthPlan = () => {
                                     }}
                                     label=""
                                 />
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     TO BE CALCULATED
                                 </Typography>
                             </Stack>
@@ -242,7 +246,7 @@ export const CustomiseHealthPlan = () => {
                                     }}
                                     label=""
                                 />
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +₹995 / Y
                                 </Typography>
                             </Stack>
@@ -271,7 +275,7 @@ export const CustomiseHealthPlan = () => {
                                     label=""
                                 />
 
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +₹995 / Y
                                 </Typography>
                             </Stack>
@@ -288,7 +292,7 @@ export const CustomiseHealthPlan = () => {
                                 fontWeight={700}
                                 sx={{ marginTop: '14px', marginBottom: '8px' }}
                             >
-                                Family Care Cover
+                                Policy Term
                             </Typography>
                             <Select
                                 color="info"
@@ -296,7 +300,7 @@ export const CustomiseHealthPlan = () => {
                                 sx={{
                                     width: '100%',
                                     color: '#FFF',
-                                    background: theme.palette.info.main,
+                                    background: '#1B4753',
                                     borderRadius: '8px',
                                 }}
                             >
@@ -322,7 +326,7 @@ export const CustomiseHealthPlan = () => {
                                     label=""
                                 />
 
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +₹995 / Y
                                 </Typography>
                             </Stack>
@@ -366,18 +370,17 @@ export const CustomiseHealthPlan = () => {
                                     }}
                                     label=""
                                 />
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +995 / Y
                                 </Typography>
                             </Stack>
 
                             <Box
+                                component="img"
+                                src="https://picsum.photos/100/50"
                                 sx={{
-                                    width: 100,
-                                    height: 50,
-                                    background: theme.palette.common.black,
-                                    borderRadius: '8px',
                                     marginTop: '8px',
+                                    borderRadius: 1,
                                 }}
                             />
 
@@ -407,7 +410,7 @@ export const CustomiseHealthPlan = () => {
                                     }}
                                     label=""
                                 />
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +995 / Y
                                 </Typography>
                             </Stack>
@@ -435,7 +438,7 @@ export const CustomiseHealthPlan = () => {
                                     }}
                                     label=""
                                 />
-                                <Typography fontSize="11px" fontWeight={700}>
+                                <Typography className="side-text">
                                     +995 / Y
                                 </Typography>
                             </Stack>
@@ -451,7 +454,12 @@ export const CustomiseHealthPlan = () => {
                 </Box>
 
                 <Stack className="footer-container">
-                    <Box sx={{ flex: 1, color: '#75FF93' }}>
+                    <IconButton
+                        onClick={() => navigate('/1234/premium-breakup')}
+                    >
+                        <InfoOutlinedIcon />
+                    </IconButton>
+                    <Box sx={{ flex: 1 }}>
                         <Stack
                             sx={{
                                 display: 'flex',
@@ -465,11 +473,7 @@ export const CustomiseHealthPlan = () => {
                         </Stack>
                         <Typography>Payable Premium</Typography>
                     </Box>
-                    <Button
-                        variant="contained"
-                        color="info"
-                        onClick={handleGenQuote}
-                    >
+                    <Button variant="contained" color="info">
                         Gen. Quote
                     </Button>
                 </Stack>
@@ -485,12 +489,18 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         marginTop: '16px',
         display: 'flex',
         flexDirection: 'column',
-        background: theme.palette.primary.main,
     },
     '.customise-plan-card-title': {
         fontSize: '24px',
         fontWeight: '700',
         lineHeight: '34px',
+    },
+    '.side-text': {
+        fontSize: '11px',
+        fontWeight: '700',
+        padding: theme.spacing(0.5),
+        background: '#268653',
+        borderRadius: theme.spacing(0.5),
     },
     '.footer-container': {
         gap: '12px',

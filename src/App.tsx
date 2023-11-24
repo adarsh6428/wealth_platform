@@ -7,11 +7,14 @@ import { AppLayout } from './components'
 import { HomePage } from './modules/Home'
 import { Fna, StepController } from './modules/fna'
 import {
+    CustomiseHealthPlan,
     HealthCoverage,
-    HealthInsurance,
+    HealthPlanDetails,
     InsuranceDisplay,
+    PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
+import { HealthInsuranceOffers } from './modules/healthInsurance/components/HealthInsuranceOffers'
 import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
@@ -123,7 +126,23 @@ function App() {
                                         <Route element={<HealthProvider />}>
                                             <Route
                                                 path="/:customerId/health-insurance-plan"
-                                                element={<HealthInsurance />}
+                                                element={
+                                                    <HealthInsuranceOffers />
+                                                }
+                                            />
+                                            <Route
+                                                path="/:customerId/health-plan-details"
+                                                element={<HealthPlanDetails />}
+                                            />
+                                            <Route
+                                                path="/:customerId/customise-health-plan"
+                                                element={
+                                                    <CustomiseHealthPlan />
+                                                }
+                                            />
+                                            <Route
+                                                path="/:customerId/premium-breakup"
+                                                element={<PremiumBreakup />}
                                             />
                                         </Route>
                                         <Route

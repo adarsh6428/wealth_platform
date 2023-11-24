@@ -105,7 +105,12 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             >
                                 {filterValues.sumAssured}
                             </Typography>
-                            <Stack direction="row" alignItems="center">
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                }}
+                            >
                                 <IconButton>
                                     {isLabelExpanded.isAssuredExpanded ? (
                                         <ExpandLess />
@@ -116,12 +121,17 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             </Stack>
                         </Stack>
                         <Collapse in={isLabelExpanded.isAssuredExpanded}>
-                            <Stack px={2} py={1}>
+                            <Stack sx={{ px: 2, py: 1 }}>
                                 <RadioGroup sx={{ gap: 1 }} name="lifeStage">
                                     {SumAssuredOptions.map((option, index) => (
                                         <Fragment key={option}>
                                             {index !== 0 ? <Divider /> : null}
-                                            <Stack direction="row" gap={0}>
+                                            <Stack
+                                                sx={{
+                                                    flexDirection: 'row',
+                                                    gap: 0,
+                                                }}
+                                            >
                                                 <FormControlLabel
                                                     value={option}
                                                     control={
@@ -194,7 +204,12 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                 >
                                     {filterValues.waitingPeriod}
                                 </Typography>
-                                <Stack direction="row" alignItems="center">
+                                <Stack
+                                    sx={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                    }}
+                                >
                                     <IconButton>
                                         {isLabelExpanded.isWaitingPeriodExpanded ? (
                                             <ExpandLess />
@@ -207,7 +222,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             <Collapse
                                 in={isLabelExpanded.isWaitingPeriodExpanded}
                             >
-                                <Stack px={2} py={1}>
+                                <Stack sx={{ px: 2, py: 1 }}>
                                     <RadioGroup
                                         sx={{ gap: 1 }}
                                         name="lifeStage"
@@ -219,8 +234,11 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                         <Divider />
                                                     ) : null}
                                                     <Stack
-                                                        direction="row"
-                                                        gap={0}
+                                                        sx={{
+                                                            flexDirection:
+                                                                'row',
+                                                            gap: 0,
+                                                        }}
                                                     >
                                                         <FormControlLabel
                                                             value={option}
@@ -275,7 +293,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                     <OutlinedInput
                                         type="text"
                                         sx={{
-                                            backgroundColor: 'primary.main',
+                                            backgroundColor: '#1A2A30',
                                             border: 'none',
                                             '& input': {
                                                 px: 0,
@@ -302,7 +320,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                 </IconButton>
                             </Stack>
                             <Collapse in={isLabelExpanded.isInsurerExpanded}>
-                                <Stack px={2} py={1}>
+                                <Stack sx={{ px: 2, py: 1 }}>
                                     <FormGroup sx={{ gap: 1 }}>
                                         {WaitingPeriodOptions.map(
                                             (option, index) => (
@@ -347,9 +365,8 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                         Reset Filters
                     </Button>
                     <Button
-                        sx={{ flex: 1 }}
+                        sx={{ flex: 1, backgroundColor: '#0E86A6' }}
                         variant="contained"
-                        color="info"
                         onClick={() => onCloseDialog()}
                     >
                         See Results
@@ -360,7 +377,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
     )
 }
 
-const HealthFilterStyle = styled(Stack)(({ theme }) => ({
+const HealthFilterStyle = styled(Box)(({ theme }) => ({
     padding: theme.spacing(2),
     '.filter-title': {
         fontSize: '14px',
@@ -371,7 +388,6 @@ const HealthFilterStyle = styled(Stack)(({ theme }) => ({
         borderRadius: theme.spacing(1),
         display: 'flex',
         flexDirection: 'column',
-        background: theme.palette.primary.main,
     },
     '.collapse-flex': {
         padding: '8px 16px 8px 16px',
@@ -396,7 +412,6 @@ const HealthFilterStyle = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
         position: 'fixed',
         justifyContent: 'center',
-        background: theme.palette.common.black,
         marginTop: 0,
         [theme.breakpoints.up('md')]: {
             position: 'relative',

@@ -63,7 +63,6 @@ export const HealthOffers = [
         ],
         sumAssured: '5L',
         payInfo: ['6550', '12400'],
-        variant: 'blue',
     },
     {
         id: 2,
@@ -88,7 +87,6 @@ export const HealthOffers = [
         ],
         sumAssured: '5L',
         payInfo: ['5493', '12400'],
-        variant: 'green',
     },
     {
         id: 3,
@@ -113,7 +111,6 @@ export const HealthOffers = [
         ],
         sumAssured: '10L',
         payInfo: ['2394', '12400'],
-        variant: 'green',
     },
     {
         id: 4,
@@ -138,7 +135,6 @@ export const HealthOffers = [
         ],
         sumAssured: '7L',
         payInfo: ['8489', '12400'],
-        variant: 'blue',
     },
     {
         id: 5,
@@ -163,7 +159,6 @@ export const HealthOffers = [
         ],
         sumAssured: '8L',
         payInfo: ['3293', '12400'],
-        variant: 'blue',
     },
     {
         id: 6,
@@ -188,7 +183,6 @@ export const HealthOffers = [
         ],
         sumAssured: '5L',
         payInfo: ['6550', '12400'],
-        variant: 'blue',
     },
     {
         id: 7,
@@ -213,7 +207,6 @@ export const HealthOffers = [
         ],
         sumAssured: '7L',
         payInfo: ['5493', '12400'],
-        variant: 'blue',
     },
 ]
 

@@ -1,35 +1,38 @@
 import {
     Box,
+    Card,
     Container,
     Divider,
     Stack,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
+import { useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 
 export const PremiumBreakup = () => {
-    const theme = useTheme()
+    const navigate = useNavigate()
 
     const { setActiveStep } = useHealthContext()
 
-    return (
-        <PremiumBreakupStyle>
-            <Container>
-                <Header
-                    options={{
-                        text: {
-                            title: 'Premium Break-Up',
-                        },
-                        iconAction: {
-                            primary: () =>
-                                setActiveStep(HealthInsuranceSteps.offersList),
-                        },
-                    }}
-                />
+    useEffect(() => setActiveStep(HealthInsuranceSteps.premiumBreakup))
 
+    return (
+        <Container sx={{ px: 0 }}>
+            <Header
+                options={{
+                    text: {
+                        title: 'Premium Break-Up',
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+
+            <PremiumBreakupStyle>
                 <Typography className="breakup-title">Product</Typography>
                 <Stack className="breakup-price-detail">
                     <Typography className="breakup-price-detail-name">
@@ -101,14 +104,14 @@ export const PremiumBreakup = () => {
                         <Typography>Monthly</Typography>
                     </Box>
                 </Stack>
-            </Container>
-        </PremiumBreakupStyle>
+            </PremiumBreakupStyle>
+        </Container>
     )
 }
 
-const PremiumBreakupStyle = styled(Stack)(({ theme }) => ({
-    background: theme.palette.common.primaryThemeLight,
-    height: '100vh',
+const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
     '.breakup-title': {
         fontWeight: '700',
         fontSize: '18px',

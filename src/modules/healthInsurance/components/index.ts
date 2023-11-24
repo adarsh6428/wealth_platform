@@ -1,4 +1,6 @@
+export * from './CustomiseHealthPlan'
 export * from './HealthCoverage'
-export * from './HealthInsurance'
+export * from './HealthPlanDetails'
+export * from './PremiumBreakup'
 export * from './ProposalForm'
 export * from './insuranceDisplay'

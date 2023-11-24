@@ -89,7 +89,6 @@ export const CashLessHospitalComponent = () => {
                 PaperProps={{
                     sx: {
                         borderRadius: 2,
-                        backgroundColor: theme.palette.primary.main,
                     },
                 }}
                 open={isModalDialogOpen}
@@ -135,18 +134,20 @@ export const CashLessHospitalComponent = () => {
                     />
 
                     <Stack
-                        direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        mt={2}
-                        gap={2}
+                        sx={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            marginTop: 2,
+                            gap: 2,
+                        }}
                     >
                         <Button
                             fullWidth
                             onClick={handleModalDialog}
                             sx={{
                                 color: '#FFFFFF',
-                                backgroundColor: theme.palette.info.main,
+                                backgroundColor: '#1B4753',
                             }}
                         >
                             Update Location

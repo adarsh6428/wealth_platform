@@ -8,7 +8,9 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
+import { Fragment } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useHealthContext } from 'src/providers/health'
 
 interface Feature {
     id: number
@@ -21,7 +23,6 @@ interface IFilterOfferList {
     feat: Feature[]
     sumAssured: string
     payInfo: string[]
-    variant: string
 }
 
 interface HealthOffersListProps {
@@ -32,14 +33,11 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
     filteredOfferList,
 }) => {
     const theme = useTheme()
+    const navigate = useNavigate()
     const { setActiveStep } = useHealthContext()
 
-    const handleOfferSelected = () => {
-        setActiveStep(HealthInsuranceSteps.planDetails)
-    }
-
     return (
-        <Box>
+        <>
             {filteredOfferList.map((item) => (
                 <Card
                     sx={{
@@ -48,10 +46,9 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                         marginTop: 2,
                         display: 'flex',
                         flexDirection: 'column',
-                        background: theme.palette.primary.main,
                     }}
                     key={item.id}
-                    onClick={() => handleOfferSelected()}
+                    onClick={() => navigate('/1234/health-plan-details')}
                 >
                     <Stack
                         sx={{
@@ -62,10 +59,10 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                         }}
                     >
                         <Box
+                            component="img"
+                            src="https://picsum.photos/100/50"
                             sx={{
-                                width: 100,
-                                height: 50,
-                                background: theme.palette.common.black,
+                                borderRadius: 2,
                             }}
                         />
 
@@ -85,20 +82,22 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         {item.feat.map(
                             (featureItems: { id: number; text: string }) => (
-                                <Grid item xs={6} key={featureItems.id}>
-                                    <Typography
-                                        fontSize={14}
-                                        sx={{
-                                            overflow: 'hidden',
-                                            textOverflow: 'ellipsis',
-                                            display: '-webkit-box',
-                                            WebkitLineClamp: '1',
-                                            WebkitBoxOrient: 'vertical',
-                                        }}
-                                    >
-                                        {featureItems.text}
-                                    </Typography>
-                                </Grid>
+                                <Fragment key={featureItems.id}>
+                                    <Grid xs={6} item>
+                                        <Typography
+                                            sx={{
+                                                fontSize: '14px',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: '1',
+                                                WebkitBoxOrient: 'vertical',
+                                            }}
+                                        >
+                                            {featureItems.text}
+                                        </Typography>
+                                    </Grid>
+                                </Fragment>
                             )
                         )}
                     </Grid>
@@ -111,38 +110,21 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                         }}
                     >
                         <Button
-                            variant="contained"
-                            color={
-                                item.variant === 'green'
-                                    ? 'success'
-                                    : item.variant === 'blue'
-                                    ? 'info'
-                                    : 'inherit'
-                            }
+                            variant="outlined"
                             sx={{
                                 borderRadius: 2,
                                 fontSize: '11px',
                                 fontWeight: '700',
+                                color: theme.palette.common.white,
                             }}
                         >
                             Sum Assured - {item.sumAssured}
                         </Button>
                         <Button
-                            variant={
-                                item.variant === 'green'
-                                    ? 'contained'
-                                    : 'outlined'
-                            }
-                            color={
-                                item.variant === 'green'
-                                    ? 'success'
-                                    : item.variant === 'blue'
-                                    ? 'info'
-                                    : 'inherit'
-                            }
                             sx={{
                                 borderRadius: 2,
                                 color: theme.palette.common.white,
+                                background: '#1B4753',
                             }}
                         >
                             <Stack
@@ -171,8 +153,6 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                     </Stack>
                 </Card>
             ))}
-        </Box>
+        </>
     )
 }
-
-export default HealthOffersList

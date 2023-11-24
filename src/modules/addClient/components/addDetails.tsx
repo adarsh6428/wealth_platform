@@ -1,82 +1,82 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { CheckBox, Delete, ExpandMore } from '@mui/icons-material'
+import { ExpandMore } from '@mui/icons-material'
 import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
     Box,
     Button,
-    Checkbox,
     Divider,
-    FormControlLabel,
-    IconButton,
     Paper,
-    Radio,
-    RadioGroup,
     Stack,
     Theme,
     Typography,
     useMediaQuery,
 } from '@mui/material'
 import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { ButtonContainer, RadioButtons, TextInput } from 'src/components'
-import { EAddClientSteps, useAddClientContext } from 'src/providers'
+import { FormProvider } from 'react-hook-form'
 import {
-    TAddDetailFormSchema,
-    TBankAccountSchema,
-    addDetailSchema,
-} from 'src/utilities'
-import { SmokingStatusOption } from '../hooks'
+    ButtonContainer,
+    DropDown,
+    PhoneInput,
+    RadioButtons,
+    TextInput,
+} from 'src/components'
+import { useAddClientContext } from 'src/providers'
+import { SmokingStatusOption, useDetails } from '../hooks'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
+const occupationOptions = [
+    { label: 'Salaried', value: 'salaried' },
+    { label: 'Self Employed', value: 'selfEmployed' },
+    { label: 'Business', value: 'business' },
+    { label: 'Retired', value: 'retired' },
+]
+
+const taxStatus = [
+    { label: 'Resident', value: 'resident' },
+    { label: 'Non Resident', value: 'nonResident' },
+    { label: 'Resident but not ordinarily resident', value: 'notOrdinary' },
+]
+const belongsTo = [
+    { label: 'Myself', value: 'myself' },
+    { label: 'Spouse', value: 'spouse' },
+    { label: 'Father', value: 'father' },
+    { label: 'Mother', value: 'mother' },
+    { label: 'Son', value: 'son' },
+    { label: 'Daughter', value: 'daughter' },
+]
 export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { setActiveStep, setIsAddClientOpen } = useAddClientContext()
-
-    const form = useForm<TAddDetailFormSchema>({
-        resolver: yupResolver(addDetailSchema),
-        defaultValues: {
-            phone: '',
-            email: '',
-            bankAccounts: [
-                { bankAccountHolder: '', bankAccountNumber: '', ifscCode: '' },
-            ] as TBankAccountSchema[],
-            primaryBankAccount: '',
-        },
-    })
-
-    const onDetailsSubmit = form.handleSubmit((value) => {
-        console.log(value)
-        setActiveStep(EAddClientSteps.addDoc)
-    })
+    const { setIsAddClientOpen } = useAddClientContext()
+    const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
 
     const onSaveAndExit = () => {
-        console.log(form.getValues())
+        console.log(clientDetailsForm.getValues())
         setIsAddClientOpen(false)
     }
 
-    const onAddBankAccount = () => {
-        const currentValues = form.getValues()
-        const newBankAccount = {
-            bankAccountHolder: '',
-            bankAccountNumber: '',
-            ifscCode: '',
-            isPrimary: false,
-        }
-        const updatedBankAccounts = [
-            ...(currentValues.bankAccounts || []),
-            newBankAccount,
-        ]
-        form.setValue('bankAccounts', updatedBankAccounts)
-    }
+    // const onAddBankAccount = () => {
+    //     const currentValues = clientDetailsForm.getValues()
+    //     const newBankAccount = {
+    //         bankAccountHolder: '',
+    //         bankAccountNumber: '',
+    //         ifscCode: '',
+    //         isPrimary: false,
+    //     }
+    //     const updatedBankAccounts = [
+    //         ...(currentValues.bankAccounts || []),
+    //         newBankAccount,
+    //     ]
+    //     clientDetailsForm.setValue('bankAccounts', updatedBankAccounts)
+    // }
+
     return (
         <Stack>
             <Stack>
-                <FormProvider {...form}>
+                <FormProvider {...clientDetailsForm}>
                     <Box
                         display="flex"
                         sx={{ flexDirection: { xs: 'column', md: 'row' } }}
@@ -130,39 +130,75 @@ export function AddDetail() {
                             </Stack>
                             <Divider variant="fullWidth" />
 
+                            <DropDown
+                                placeholder="Select Occupation"
+                                sx={{ backgroundColor: 'background.default' }}
+                                options={occupationOptions}
+                                label="Occupation"
+                                name="occupation"
+                            />
+                            <DropDown
+                                placeholder="Select Tax Status"
+                                sx={{ backgroundColor: 'background.default' }}
+                                options={taxStatus}
+                                label="Tax Status"
+                                name="taxStatus"
+                            />
+                            <Divider variant="fullWidth" />
+
                             <Stack gap={1}>
                                 <Typography variant="h5">
                                     Contact Details
                                 </Typography>
-                                <TextInput
+
+                                <PhoneInput
                                     label="Phone*"
-                                    fullWidth
-                                    name="phone"
+                                    name="mobileNo"
                                     placeholder="Enter phone number"
                                     type="number"
+                                />
+                                <DropDown
+                                    placeholder="Select Phone Holder"
+                                    sx={{
+                                        backgroundColor: 'background.default',
+                                    }}
+                                    options={belongsTo}
+                                    label="Phone No. belongs to"
+                                    name="phoneNoBelongsTo"
                                 />
                                 <TextInput
                                     label="Email Address"
                                     fullWidth
-                                    name="email"
+                                    name="emailId"
                                     placeholder="Enter email address"
                                 />
+                                <DropDown
+                                    placeholder="Select Email's Holder"
+                                    sx={{
+                                        backgroundColor: 'background.default',
+                                    }}
+                                    options={belongsTo}
+                                    label="Email belongs to"
+                                    name="emailBelongsTo"
+                                />
                             </Stack>
-                            <Divider variant="fullWidth" />
+                            {/* <Divider variant="fullWidth" />
                             <Stack gap={1}>
                                 <Typography variant="h5">
                                     Bank Details
                                 </Typography>
                                 <RadioGroup
-                                    value={form
+                                    value={clientDetailsForm
                                         .watch('bankAccounts')
                                         ?.findIndex(
                                             (account) => account.isPrimary
                                         )
                                         .toString()}
-                                    {...form.register('primaryBankAccount')}
+                                    {...clientDetailsForm.register(
+                                        'primaryBankAccount'
+                                    )}
                                 >
-                                    {form
+                                    {clientDetailsForm
                                         .watch('bankAccounts')
                                         ?.map((bank, index) => (
                                             <Stack
@@ -188,7 +224,7 @@ export function AddDetail() {
                                                                     event
                                                                 ) => {
                                                                     const updatedBankAccounts =
-                                                                        form
+                                                                        clientDetailsForm
                                                                             .watch(
                                                                                 'bankAccounts'
                                                                             )
@@ -203,7 +239,7 @@ export function AddDetail() {
                                                                                         index,
                                                                                 })
                                                                             )
-                                                                    form.setValue(
+                                                                    clientDetailsForm.setValue(
                                                                         'bankAccounts',
                                                                         updatedBankAccounts
                                                                     )
@@ -214,7 +250,7 @@ export function AddDetail() {
                                                     <IconButton
                                                         onClick={() => {
                                                             const updatedBankAccounts =
-                                                                form
+                                                                clientDetailsForm
                                                                     .getValues()
                                                                     .bankAccounts?.filter(
                                                                         (
@@ -224,7 +260,7 @@ export function AddDetail() {
                                                                             i !==
                                                                             index
                                                                     )
-                                                            form.setValue(
+                                                            clientDetailsForm.setValue(
                                                                 'bankAccounts',
                                                                 updatedBankAccounts
                                                             )
@@ -244,6 +280,7 @@ export function AddDetail() {
                                                     fullWidth
                                                     name={`bankAccounts[${index}].bankAccountNumber`}
                                                     placeholder="Enter Bank Account Number"
+                                                    type="number"
                                                 />
                                                 <TextInput
                                                     uppercaseOnly
@@ -262,7 +299,7 @@ export function AddDetail() {
                                 >
                                     Add Account
                                 </Button>
-                            </Stack>
+                            </Stack> */}
                         </Box>
                     </Box>
                 </FormProvider>
@@ -277,7 +314,7 @@ export function AddDetail() {
                     Save and Exit
                 </Button>
                 <Button
-                    onClick={onDetailsSubmit}
+                    onClick={onUserDetailsSubmit}
                     sx={{ flex: { xs: 1, md: 'none' } }}
                     variant="contained"
                     color="info"

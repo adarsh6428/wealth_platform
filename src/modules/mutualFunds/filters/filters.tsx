@@ -1,0 +1,126 @@
+import { Button, OutlinedInput, Stack } from '@mui/material'
+import { useSearchParams } from 'react-router-dom'
+import {
+    AutoCompleteInput,
+    ButtonContainer,
+    MultiSelectInput,
+} from 'src/components'
+import { useViewPort } from 'src/hooks'
+import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import { IFilterOptionsProps } from 'src/utilities'
+import { useFilterFunds } from '../hooks'
+
+export const Filters = ({
+    filterOptions,
+    setFilterOptions,
+    applyFilters,
+}: Pick<IFilterOptionsProps, 'filterOptions' | 'setFilterOptions'> & {
+    applyFilters: () => void
+}) => {
+    const [searchParam, setSearchParam] = useSearchParams()
+    const { funds } = useMutualFundsContext()
+    const { isDesktop } = useViewPort()
+    const reset = () => {
+        setFilterOptions({
+            Category: [],
+            subCategory: [],
+            risk: [],
+            rating: [],
+            AMC: [],
+        })
+    }
+    const {
+        amcFilterOptions,
+        categoryOptions,
+        ratingOptions,
+        riskOptions,
+        subCategoryOptions,
+    } = useFilterFunds(filterOptions)
+
+    return (
+        <Stack height="100%">
+            <Stack p={2}>
+                <MultiSelectInput
+                    label="Category"
+                    options={categoryOptions}
+                    input={<OutlinedInput />}
+                    value={filterOptions.Category}
+                    onChange={(event) => {
+                        setFilterOptions({
+                            ...filterOptions,
+                            Category: event.target.value as string[],
+                        })
+                    }}
+                />
+                <AutoCompleteInput
+                    label="Sub Category"
+                    options={subCategoryOptions}
+                    multiple
+                    value={filterOptions?.subCategory}
+                    onChange={(e, value) => {
+                        setFilterOptions({
+                            ...filterOptions,
+                            subCategory: value as {
+                                label: string
+                                value: string
+                            }[],
+                        })
+                    }}
+                />
+                <MultiSelectInput
+                    label="Risk"
+                    options={riskOptions}
+                    input={<OutlinedInput />}
+                    value={filterOptions.risk}
+                    onChange={(event) => {
+                        setFilterOptions({
+                            ...filterOptions,
+                            risk: event.target.value as string[],
+                        })
+                    }}
+                />
+                <MultiSelectInput
+                    label="Rating"
+                    options={ratingOptions}
+                    input={<OutlinedInput />}
+                    value={filterOptions.rating}
+                    onChange={(event) => {
+                        setFilterOptions({
+                            ...filterOptions,
+                            rating: event.target.value as string[],
+                        })
+                    }}
+                />
+
+                <AutoCompleteInput
+                    label="AMC"
+                    options={amcFilterOptions}
+                    multiple
+                    value={filterOptions.AMC}
+                    onChange={(e, value) => {
+                        setFilterOptions({
+                            ...filterOptions,
+                            AMC: value as { label: string; value: string }[],
+                        })
+                    }}
+                />
+            </Stack>
+            <ButtonContainer noBackground={isDesktop}>
+                <Button
+                    onClick={() => {
+                        setSearchParam()
+                        reset()
+                    }}
+                    fullWidth
+                    variant="outlined"
+                    color="secondary"
+                >
+                    Reset Filters
+                </Button>
+                <Button onClick={applyFilters} fullWidth variant="contained">
+                    {isDesktop ? 'Update' : 'See Results'}
+                </Button>
+            </ButtonContainer>
+        </Stack>
+    )
+}

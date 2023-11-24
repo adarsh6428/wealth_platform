@@ -172,7 +172,9 @@ const BottomBar = ({
 const modulesWithNoAppBarInMobile = [
     '/fna',
     '/goals',
-    '/health-insurance',
+    '/mutual-funds',
+    '/recommendations',
+    '/health-insurance-plan',
     '/health-proposal-form',
 ]
 export function AppLayout() {
@@ -240,13 +242,15 @@ export function AppLayout() {
         <Stack direction="column">
             {modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) ? null : (
+            ) && !isDesktop ? null : (
                 <HomeHeader />
             )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
                 minHeight="100vh"
+                // justifyContent="center"
+                // display="flex"
             >
                 <Outlet />
             </Box>

@@ -1,13 +1,14 @@
-import { Box, styled } from '@mui/material'
+import { Box, BoxProps, styled } from '@mui/material'
 import { Children, FC, PropsWithChildren } from 'react'
 
-interface IButtonContainerProps {
+interface IButtonContainerProps extends BoxProps {
     noBackground?: boolean
 }
 
 export const ButtonContainer: FC<PropsWithChildren<IButtonContainerProps>> = ({
     children,
     noBackground = false,
+    ...props
 }) => (
     <ButtonWrapperStyled
         style={{
@@ -17,6 +18,7 @@ export const ButtonContainer: FC<PropsWithChildren<IButtonContainerProps>> = ({
                     : 'flex-end',
             backgroundColor: noBackground ? 'transparent' : 'common.black',
         }}
+        {...props}
     >
         {children}
     </ButtonWrapperStyled>

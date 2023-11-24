@@ -1,24 +1,55 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError, AxiosResponse } from 'axios'
 import { differenceInYears } from 'date-fns'
 import React, { useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { useQuery } from 'react-query'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
 import { calculateInvestment } from 'src/modules/goalsV2/goals.calculation'
-import { getFormValidationSchema } from 'src/modules/goalsV2/goals.constants'
-import { Nullable } from 'src/utilities'
+import {
+    GoalsSchema,
+    getFormValidationSchema,
+} from 'src/modules/goalsV2/goals.constants'
+import { IClientGoals, Nullable } from 'src/utilities'
+import { useAddClientContext } from '..'
 import { EGoalSteps, GoalsContext, IGoalsContext } from './context'
 
 export const GoalsProvider: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams()
+    const { updateErrorMessage } = useAddClientContext()
+
+    const [clientGoalsData, setClientGoalsData] = useState<IClientGoals>({
+        customerId: '',
+        lifeStageID: '',
+        riskProfile: '',
+        addedBy: '',
+        goalsDetails: [],
+    })
 
     const activeStep = (searchParams.get('activeStep') ??
         EGoalSteps.lifeStage) as EGoalSteps
     const [selectedLifeStage, setSelectedLifeStage] =
         useState<Nullable<string>>(null)
 
+    // const filteredArray: IGoalsContext['selectedGoalValues'] =
+    //     selectedGoals.filter(
+    //         (item) =>
+    //             item === 'DH' ||
+    //             'CE' ||
+    //             'RE' ||
+    //             'DC' ||
+    //             'VP' ||
+    //             'CM' ||
+    //             'WC' ||
+    //             'SE' ||
+    //             'CG'
+    //     )
+
     const [selectedGoalValues, setSelectedGoalValues] = useState<
         IGoalsContext['selectedGoalValues']
     >([])
+
     const [skippedGoals, setSkippedGoals] = useState<
         IGoalsContext['skippedGoals']
     >([])
@@ -33,6 +64,9 @@ export const GoalsProvider: React.FC = () => {
                         monthlyInvestment: number
                         targetAmount: number
                         totalAmountWithInflation: number
+                        yearsOfInvestment: number
+                        currentSavings: number
+                        goalAmount: number
                     }
                 >
             >
@@ -47,6 +81,75 @@ export const GoalsProvider: React.FC = () => {
         resolver: yupResolver(getFormValidationSchema(goalsWithValues)),
     })
 
+    const handleStepChange: IGoalsContext['setActiveStep'] = useCallback(
+        (step) => {
+            setSearchParams({ activeStep: step })
+        },
+        [setSearchParams]
+    )
+
+    const { customerId } = useParams()
+
+    const getClientGoals = useQuery(
+        [],
+        (): Promise<AxiosResponse | null> => {
+            if (customerId) {
+                return authAxios.get(getApiUrl('getGoals', { customerId }))
+            }
+            return Promise.resolve(null)
+        },
+        {
+            onSuccess: (res) => {
+                const resData: IClientGoals = res?.data.response
+                // Remove duplicate goals till backend handles it - also filter incorrect goal ids
+                const filteredGoals = resData.goalsDetails
+                    .filter(
+                        (goal, index, self) =>
+                            index ===
+                            self.findIndex(
+                                (item) => item.goalId === goal.goalId
+                            )
+                    )
+                    .filter(({ goalId }) =>
+                        Object.keys(GoalsSchema).includes(goalId)
+                    )
+                const result = { ...resData, goals: filteredGoals }
+
+                setSelectedRiskProfile(result?.riskProfile)
+                setSelectedLifeStage(result?.lifeStageID)
+                const parsedGoals = result?.goals?.map((goal) => {
+                    const input = JSON.parse(goal.input)
+                    const output = JSON.parse(goal.output)
+                    return { ...goal, input, output }
+                })
+
+                const setFormValues = parsedGoals.reduce(
+                    (formValuesObj, goal) => ({
+                        ...formValuesObj,
+                        [goal.goalId]: goal.input,
+                    }),
+                    {}
+                )
+
+                form.reset(setFormValues)
+
+                const selectedGoals: IGoalsContext['selectedGoalValues'] =
+                    result?.goals.map((goal) => goal?.goalId)
+                setClientGoalsData({ ...result, goalsDetails: parsedGoals })
+
+                setSelectedGoalValues(selectedGoals)
+                setSkippedGoals(
+                    parsedGoals
+                        .filter(({ isSkipped }) => isSkipped)
+                        .map(({ goalId }) => goalId)
+                )
+                if (resData?.goalsDetails.length === 0) {
+                    handleStepChange(EGoalSteps.lifeStage)
+                }
+            },
+            onError: (error: AxiosError) => updateErrorMessage(error.message),
+        }
+    )
     const calculateInvestmentForGoals = useCallback(() => {
         const calculationForGoal = (curr: (typeof selectedGoalValues)[0]) => {
             let result
@@ -178,7 +281,7 @@ export const GoalsProvider: React.FC = () => {
                         currentSavings: Number(values?.investments ?? 0),
                     })
                     break
-                case 'DW':
+                case 'WC':
                     result = calculateInvestment({
                         goalAmount: Number(values?.goalAmount ?? 0),
                         yearsOfInvestment: differenceInYears(
@@ -225,13 +328,6 @@ export const GoalsProvider: React.FC = () => {
         setGoalsCalculatedResult(finalCalculation)
     }, [form, goalsWithValues])
 
-    const handleStepChange: IGoalsContext['setActiveStep'] = useCallback(
-        (step) => {
-            setSearchParams({ activeStep: step })
-        },
-        [setSearchParams]
-    )
-
     const value = useMemo(
         () => ({
             activeStep,
@@ -248,6 +344,8 @@ export const GoalsProvider: React.FC = () => {
             setSelectedRiskProfile,
             isReadyToInitiate,
             setIsReadyToInitiate,
+            clientGoalsData,
+            setClientGoalsData,
         }),
         [
             activeStep,
@@ -259,6 +357,7 @@ export const GoalsProvider: React.FC = () => {
             goalsCalculatedResult,
             selectedRiskProfile,
             isReadyToInitiate,
+            clientGoalsData,
         ]
     )
     return (

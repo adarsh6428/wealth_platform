@@ -1,13 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext, useFNAContext } from 'src/providers'
+import { getPrefillData, useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '..'
+import { useFna } from '../..'
 import {
     ILifeInsuranceResultProps,
     LifeInsuranceResult,
@@ -37,6 +38,10 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
     const [result, setResult] = useState<ILifeInsuranceResultProps['result']>()
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
+    const { onFnaSubmit } = useFna()
+    const { customerId } = useParams()
+    const { fnaScore, fnaCompletionPercentage, fnaScoreDetail } =
+        useFNAContext()
     const { formatCurrency } = useCountryContext()
     const form = useForm({
         defaultValues: {
@@ -82,6 +87,17 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
         ),
     })
     const activeStep = searchParams?.get('LifeInsuranceStep')
+    useEffect(() => {
+        if (fnaScoreDetail.length > 0) {
+            const prefillData = getPrefillData(fnaScoreDetail, 'LI')
+            if (
+                prefillData !== undefined &&
+                Object.keys(prefillData).length > 0
+            ) {
+                form.reset(prefillData)
+            }
+        }
+    }, [fnaScoreDetail, form])
     const totalSpendPerMonth = 0
     const analyzeLifeInsurance = form.handleSubmit((data) => {
         const {
@@ -103,17 +119,16 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
         const CICurrent = criticalIllnessCover
         const AccidentalCoverCurrent = accidentalCover
         const netLifeCoverScore = Math.round(
-            10 - (LCIdeal - LCCurrent) / LCCurrent < 0
+            10 - Math.abs(LCIdeal - LCCurrent) / LCCurrent < 0
                 ? 0
-                : 10 - (LCIdeal - LCCurrent) / LCCurrent
+                : 10 - Math.abs(LCIdeal - LCCurrent) / LCCurrent
         )
         const netHeathScore = Math.round(
-            10 - (healthIdeal - healthCurrent) / healthCurrent < 0
+            10 - Math.abs(healthIdeal - healthCurrent) / healthCurrent < 0
                 ? 0
-                : 10 - (healthIdeal - healthCurrent) / healthCurrent
+                : 10 - Math.abs(healthIdeal - healthCurrent) / healthCurrent
         )
         const netLifeInsuranceScore = netLifeCoverScore + netHeathScore
-
         setSearchParams(
             {
                 LifeInsuranceStep: 'result',
@@ -133,6 +148,28 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
             AccidentalCoverCurrent,
             netLifeInsuranceScore,
         })
+        const input = {
+            annualIncome,
+            bankBalance,
+            PendingLoanRepayment,
+            lifeCover,
+            healthCover,
+            criticalIllnessCover,
+            accidentalCover,
+        }
+        const output = {
+            score: netLifeInsuranceScore,
+        }
+        const postBody = {
+            customerId: customerId ?? '',
+            fnaId: 'LI',
+            inputJson: JSON.stringify(input),
+            outputJson: JSON.stringify(output),
+            fNAScore: netLifeInsuranceScore,
+            custFNAScore: fnaScore,
+            custFNAComplPercent: fnaCompletionPercentage,
+        }
+        onFnaSubmit(postBody)
     })
     return (
         <Stack direction={isDesktop ? 'row' : 'column'}>

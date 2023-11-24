@@ -5,11 +5,12 @@ import {
     Chip,
     Dialog,
     Stack,
-    styled,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext } from 'src/providers'
 
@@ -30,6 +31,7 @@ export function UserCreated() {
     const { setIsAddClientOpen } = useAddClientContext()
     const { clientData } = useAddClientContext()
     const theme = useTheme()
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const FnaRecommendedDialog = () => (
         <FnaRecommendedStyled>
@@ -59,10 +61,13 @@ export function UserCreated() {
                 achieve their financial goals.
             </Typography>
             <Button
-                href="/ch123UsEr1d/fna"
-                onClick={() => setIsAddClientOpen(false)}
+                href={`${searchParams.get('id')}/fna`}
+                onClick={() => {
+                    setIsAddClientOpen(false)
+                    setSearchParams()
+                }}
                 variant="contained"
-                sx={{ backgroundColor: '#006681' }}
+                sx={{ backgroundColor: 'primary.main' }}
             >
                 Start FNA
             </Button>
@@ -94,7 +99,10 @@ export function UserCreated() {
 
                 <Stack gap={1}>
                     <Button
-                        onClick={() => setIsAddClientOpen(false)}
+                        onClick={() => {
+                            setIsAddClientOpen(false)
+                            setSearchParams()
+                        }}
                         variant="contained"
                     >
                         {' '}
@@ -125,20 +133,22 @@ export function UserCreated() {
                     <Box
                         className="user-image"
                         component="img"
-                        src={
-                            clientData?.docs.find(
-                                (item) => item.type === 'Client Profile Photo'
-                            )?.artifacts[0].path
-                        }
+                        // src={
+                        //     clientData?.docs?.find(
+                        //         (item) => item?.type === 'Client Profile Photo'
+                        //     )?.artifacts[0]?.path
+                        // }
                     />
                     <Typography
                         textTransform="uppercase"
                         fontSize={18}
                         fontWeight={800}
                     >
-                        {clientData?.fullName ?? 'Kevin Peterson'}
+                        {/* {clientData?.fullName ?? 'Kevin Peterson'} */}
                     </Typography>
-                    <Typography variant="h6">#USER123</Typography>
+                    <Typography variant="h6">
+                        #{searchParams?.get('id')}
+                    </Typography>
                 </Stack>
                 {!isSkippingFna ? <FnaRecommendedDialog /> : <SkipFNA />}
             </UserCreatedStyled>
@@ -169,6 +179,7 @@ const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
 }))
 
 const UserCreatedStyled = styled(Stack)(({ theme }) => ({
+    backgroundColor: theme.palette.success.main,
     justifyContent: 'center',
     display: 'flex',
     flexDirection: 'column',
@@ -184,6 +195,7 @@ const UserCreatedStyled = styled(Stack)(({ theme }) => ({
         borderRadius: '100%',
         backgroundColor: theme.palette.common.black,
         boxSizing: 'border-box',
+        border: '5px solid',
     },
 }))
 

@@ -4,6 +4,7 @@ import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
+import { HomePage } from './modules/Home'
 import { Fna, StepController } from './modules/fna'
 import {
     HealthCoverage,
@@ -11,7 +12,12 @@ import {
     InsuranceDisplay,
     ProposalForm,
 } from './modules/healthInsurance'
+import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
+import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
+import { FundDetails } from './modules/mutualFunds/fundDetails'
+import { FundSetupForm } from './modules/mutualFunds/setup/mutualFundsSetup'
+import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
 import Goals from './pages/goals'
 import Home from './pages/home'
 import {
@@ -23,6 +29,7 @@ import {
 } from './providers'
 import { GoalsProvider } from './providers/goalsV2'
 import { HealthProvider } from './providers/health/healthProvider'
+import { MutualFundsProvider } from './providers/mutualFunds'
 
 function App() {
     return (
@@ -43,56 +50,98 @@ function App() {
 
                         <CountryProvider>
                             <AddClientProvider>
-                                <FNAProvider>
-                                    <Routes>
-                                        <Route path="/" element={<AppLayout />}>
+                                <Routes>
+                                    <Route path="/" element={<AppLayout />}>
+                                        <Route path="/" element={<Home />} />
+                                        <Route
+                                            path="/"
+                                            element={<HomePage />}
+                                        />
+                                        <Route
+                                            element={<MutualFundsProvider />}
+                                        >
                                             <Route
-                                                path="/"
-                                                element={<Home />}
-                                            />
-                                            <Route
-                                                path="/login"
-                                                element={<Login />}
+                                                path="/:customerId/recommendations"
+                                                element={<Recommendations />}
                                             />
 
                                             <Route
+                                                path="/:customerId/mutual-funds/:goalId"
+                                                element={
+                                                    <SuggestedMutualFunds />
+                                                }
+                                            />
+                                            <Route
+                                                path="/:customerId/mutual-funds/:goalId/:fundId/details"
+                                                element={<FundDetails />}
+                                            />
+                                            <Route
+                                                path="/:customerId/mutual-funds/:goalId/:fundId/invest"
+                                                element={<InvestmentOptions />}
+                                            />
+                                            <Route
+                                                path="/:customerId/mutual-funds/cart"
+                                                element={<Cart />}
+                                            />
+                                            <Route
+                                                path="/:customerId/mutual-funds/setupForm"
+                                                element={<FundSetupForm />}
+                                            />
+                                        </Route>
+                                        <Route
+                                            path="/login"
+                                            element={<Login />}
+                                        />
+
+                                        <Route
+                                            path="/insurance"
+                                            element={<InsuraceWrapper />}
+                                        />
+                                        <Route element={<FNAProvider />}>
+                                            <Route
                                                 path="/:customerId/fna"
                                                 element={<Fna />}
+                                                // element={<Fna />}
                                             >
                                                 <Route
                                                     path=":stepName"
                                                     element={<StepController />}
                                                 />
                                             </Route>
-                                            <Route element={<GoalsProvider />}>
-                                                <Route
-                                                    path="/goals"
-                                                    element={<Goals />}
-                                                />
-                                            </Route>
+                                        </Route>
+                                        <Route element={<GoalsProvider />}>
                                             <Route
-                                                path="/:customerId/health-insurance"
-                                                element={<InsuranceDisplay />}
-                                            />
-                                            <Route element={<HealthProvider />}>
-                                                <Route
-                                                    path="/:customerId/health-insurance-plan"
-                                                    element={
-                                                        <HealthInsurance />
-                                                    }
-                                                />
-                                            </Route>
-                                            <Route
-                                                path="/health-coverage"
-                                                element={<HealthCoverage />}
-                                            />
-                                            <Route
-                                                path="/health-proposal-form"
-                                                element={<ProposalForm />}
+                                                path="/goals"
+                                                element={<Goals />}
                                             />
                                         </Route>
-                                    </Routes>
-                                </FNAProvider>
+                                        <Route
+                                            path="/:customerId/health-insurance"
+                                            element={<InsuranceDisplay />}
+                                        />
+
+                                        <Route element={<HealthProvider />}>
+                                            <Route
+                                                path="/:customerId/health-insurance-plan"
+                                                element={<HealthInsurance />}
+                                            />
+                                        </Route>
+                                        <Route
+                                            path="/health-coverage"
+                                            element={<HealthCoverage />}
+                                        />
+                                        <Route
+                                            path="/health-proposal-form"
+                                            element={<ProposalForm />}
+                                        />
+                                    </Route>
+                                    <Route element={<GoalsProvider />}>
+                                        <Route
+                                            path="/:customerId/goals"
+                                            element={<Goals />}
+                                        />
+                                    </Route>
+                                </Routes>
                             </AddClientProvider>
                         </CountryProvider>
                     </GlobalProvider>

@@ -2,11 +2,17 @@ import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios'
 import { toast } from 'react-toastify'
 
 export const authAxios: AxiosInstance = axios.create({
-    baseURL: 'http://13.234.16.249:45689/api',
+    baseURL: 'https://dev.nvest.in:45689/api',
 })
 
 const onError = (error: AxiosError) => {
-    toast(error.message)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const errorMsg = (error?.response?.data as any)?.errorMsg
+    if (errorMsg && typeof errorMsg === 'string') {
+        toast(errorMsg)
+    } else {
+        toast(error.message)
+    }
     return Promise.reject(error)
 }
 const onSuccessfulResponse = (response: AxiosResponse) => {

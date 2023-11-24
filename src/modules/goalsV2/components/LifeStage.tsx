@@ -9,7 +9,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
 import { LifeStageOptions } from '../goals.constants'
 import { NextButton } from './NextButton'
@@ -25,7 +25,6 @@ export const LifeStage: React.FC = () => {
     const handleRadioChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setSelectedOption(event.target.value)
     }
-
     const handleSubmit = () => {
         if (!selectedOption) {
             setError('Please select an option')
@@ -34,6 +33,12 @@ export const LifeStage: React.FC = () => {
         setSelectedLifeStage(selectedOption)
         setActiveStep(EGoalSteps.goalSelection)
     }
+
+    useEffect(() => {
+        if (selectedLifeStage) {
+            setSelectedOption(selectedLifeStage)
+        }
+    }, [selectedLifeStage])
     return (
         <form onSubmit={handleSubmit}>
             <Container maxWidth="md">

@@ -1,4 +1,5 @@
 type ApiArgs = Record<string, string>
+const mutualFundsBaseURL = 'https://dev.nvest.in:45690/api'
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
     mockGetApi: `/todos/${apiArgs?.id}`,
@@ -6,6 +7,27 @@ const routes = (apiArgs?: ApiArgs) => ({
     getGoalForCustomer: `/${apiArgs?.customerId}/goals`,
     postGoalsForCustomer: `/${apiArgs?.customerId}/goals`,
     // ================
+    postDataForKyc: '/customers/SendOTP',
+    otpVerification: '/customers/VerifyOTP',
+    addCustomer: '/addcustomers',
+    postAddress: '/customers/address',
+    postGoals: '/Insertgoalsdetails',
+    getGoals: `/Getgoaldetails/${apiArgs?.customerId}`,
+    customerfna: `/customerfna`,
+    postBankAccounts: '/customers/bank/Addbankdetails',
+    getFetchedDocuments: `/GetDocs/${apiArgs?.customerId}`,
+    getRequiredDocuments: '/GetDocsRequired',
+    submitDocs: '/SubmitDocs',
+    getRecommendedMutualFunds: `${mutualFundsBaseURL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}/${apiArgs?.goalId}`,
+    getMutualFundDetails: `${mutualFundsBaseURL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
+    getSipLumpsumDetails: `${mutualFundsBaseURL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
+    getMandates: `${mutualFundsBaseURL}/MF/api/GetMandates/${apiArgs?.customerId}`,
+    getFolios: `${mutualFundsBaseURL}/MF/api/GetFolioDetails/${apiArgs?.customerId}/${apiArgs?.fundId}`,
+    addToCart: `${mutualFundsBaseURL}/MF/api/AddToMFCart`,
+    getMFCart: `${mutualFundsBaseURL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,
+    removeFromMFCart: `${mutualFundsBaseURL}/MF/api/RemoveCart/${apiArgs?.id}`,
+    getCustomerFNAs: `/Getcustomerfnas/${apiArgs?.customerId}`,
+    getCustomerDetails: `/GetcustomerbyId/${apiArgs?.customerId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

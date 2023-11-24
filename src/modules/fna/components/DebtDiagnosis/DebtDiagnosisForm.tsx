@@ -1,12 +1,13 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { CurrencyInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext, useFNAContext } from 'src/providers'
+import { getPrefillData, useCountryContext, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
+import { useFna } from '../..'
 import { FnaFormContainer } from '../FnaFormContainer'
 import {
     DebtDiagnosisResult,
@@ -20,7 +21,7 @@ const monthlyIncome = [
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
-    { label: 'Above ₹1L', value: 300000 },
+    { label: 'Above ₹2L', value: 300000 },
 ]
 
 const totalSavings = [
@@ -37,6 +38,10 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
     const { isDesktop } = useViewPort()
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
+    const { onFnaSubmit } = useFna()
+    const { customerId } = useParams()
+    const { fnaScore, fnaCompletionPercentage, fnaScoreDetail } =
+        useFNAContext()
     const form = useForm({
         defaultValues: {
             monthlyIncome: 0,
@@ -72,6 +77,18 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
     })
     const activeStep = searchParams?.get('DebtDiagnosisStep')
     const totalSpendPerMonth = 0
+
+    useEffect(() => {
+        if (fnaScoreDetail.length > 0) {
+            const prefillData = getPrefillData(fnaScoreDetail, 'DD')
+            if (
+                prefillData !== undefined &&
+                Object.keys(prefillData).length > 0
+            ) {
+                form.reset(prefillData)
+            }
+        }
+    }, [fnaScoreDetail, form])
 
     const analyzeDebtDiagnosis = form.handleSubmit((data) => {
         const {
@@ -113,6 +130,26 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
             loan,
             savings,
         })
+        const input = {
+            monthlyIncome,
+            PendingLoanRepayment,
+            monthlyEMI,
+            lifeCover,
+            totalSavings,
+        }
+        const output = {
+            score: netDebtDiagnosisScore,
+        }
+        const postBody = {
+            customerId: customerId ?? '',
+            fnaId: 'DD',
+            inputJson: JSON.stringify(input),
+            outputJson: JSON.stringify(output),
+            fNAScore: netDebtDiagnosisScore,
+            custFNAScore: fnaScore,
+            custFNAComplPercent: fnaCompletionPercentage,
+        }
+        onFnaSubmit(postBody)
     })
     return (
         <Stack direction={isDesktop ? 'row' : 'column'}>

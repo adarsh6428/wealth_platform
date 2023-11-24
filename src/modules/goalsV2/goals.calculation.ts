@@ -20,5 +20,8 @@ export const calculateInvestment = ({
         targetAmount,
         totalAmountWithInflation,
         monthlyInvestment,
+        yearsOfInvestment,
+        currentSavings,
+        goalAmount,
     }
 }

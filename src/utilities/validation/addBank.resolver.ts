@@ -1,0 +1,33 @@
+import { bankAccountRegex, ifscRegex, nameRegex, yup } from '..'
+
+const bankAccountSchema = yup.object().shape({
+    bankName: yup.string().required('Required field'),
+    bankAccountHolder: yup
+        .string()
+        .required('Required field')
+        .matches(nameRegex, 'Enter valid name'),
+    bankAccountNumber: yup
+        .string()
+        .required('Required field')
+        .matches(bankAccountRegex, 'Invalid bank account number'),
+    ifscCode: yup
+        .string()
+        .required('Required field')
+        .matches(ifscRegex, 'Invalid IFSC code'),
+    isPrimary: yup.boolean(),
+    micrCode: yup.string().required('Required field'),
+    accountType: yup.string().required('Required field'),
+    bankAddress: yup.string(),
+    branchPin: yup.string(),
+    country: yup.string(),
+    state: yup.string(),
+    city: yup.string(),
+    bankEmail: yup.string(),
+})
+
+export const addBankSchema = yup.object().shape({
+    bankAccounts: yup.array().of(bankAccountSchema),
+    primaryBankAccount: yup.number(),
+})
+export type TBankAccountSchema = yup.InferType<typeof bankAccountSchema>
+export type TBankDetailsSchema = yup.InferType<typeof addBankSchema>

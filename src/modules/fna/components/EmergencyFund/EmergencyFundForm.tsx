@@ -1,14 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useFNAContext } from 'src/providers'
+import { getPrefillData, useFNAContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { EmergencyFundResult, IEmergencyFundResultProps } from '.'
 import { FnaFormContainer } from '..'
+import { useFna } from '../..'
 
 interface Props {}
 const monthlyIncome = [
@@ -16,7 +17,7 @@ const monthlyIncome = [
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
-    { label: 'Above ₹1L', value: 300000 },
+    { label: 'Above ₹2L', value: 300000 },
 ]
 const monthlySpend = [
     { label: 'Up to ₹25K', value: 12500 },
@@ -45,6 +46,11 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
     const { stepName } = useParams()
     const [result, setResult] = useState<IEmergencyFundResultProps['result']>()
     const [searchParams, setSearchParams] = useSearchParams()
+    const { onFnaSubmit } = useFna()
+    const { customerId } = useParams()
+    const { fnaScore, fnaCompletionPercentage, fnaScoreDetail } =
+        useFNAContext()
+
     const form = useForm({
         defaultValues: {
             monthlyIncome: 0,
@@ -73,6 +79,19 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             })
         ),
     })
+
+    useEffect(() => {
+        if (fnaScoreDetail.length > 0) {
+            const prefillData = getPrefillData(fnaScoreDetail, 'EF')
+            if (
+                prefillData !== undefined &&
+                Object.keys(prefillData).length > 0
+            ) {
+                form.reset(prefillData)
+            }
+        }
+    }, [fnaScoreDetail, form])
+
     const getLabelforCurrent = (currentValue: number) => {
         const found = bankBalance.find((item) => item.value === currentValue)
         return found?.label
@@ -133,6 +152,25 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
             spend,
             savings,
         })
+        const input = {
+            monthlyIncome,
+            monthlySpend,
+            bankBalance,
+            incomeStability,
+        }
+        const output = {
+            score: netEmergencyFundScore,
+        }
+        const postBody = {
+            customerId: customerId ?? '',
+            fnaId: 'EF',
+            inputJson: JSON.stringify(input),
+            outputJson: JSON.stringify(output),
+            fNAScore: netEmergencyFundScore,
+            custFNAScore: fnaScore,
+            custFNAComplPercent: fnaCompletionPercentage,
+        }
+        onFnaSubmit(postBody)
     })
     const { isDesktop } = useViewPort()
     return (

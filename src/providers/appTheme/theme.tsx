@@ -38,6 +38,8 @@ export const getTheme = () => {
             },
             info: {
                 main: '#009CC5',
+                dark: '#0E86A6',
+                light: '#33BADD',
             },
             warning: {
                 main: '#C7BA26',
@@ -197,9 +199,29 @@ export const getTheme = () => {
                             border: '1px solid white',
                         },
                     },
+                    {
+                        props: { variant: 'contained' },
+                        style: {
+                            background: baseTheme.palette.info.dark,
+                        },
+                    },
+                    {
+                        props: { variant: 'text' },
+                        style: {
+                            color: baseTheme.palette.info.light,
+                        },
+                    },
+                    {
+                        props: { variant: 'outlined' },
+                        style: {
+                            border: `1px solid ${baseTheme.palette.info.dark}`,
+                            color: baseTheme.palette.info.dark,
+                        },
+                    },
                 ],
                 defaultProps: {
                     disableElevation: true,
+                    variant: 'contained',
                 },
                 styleOverrides: {
                     root: {

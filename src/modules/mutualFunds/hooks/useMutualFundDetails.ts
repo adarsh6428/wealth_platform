@@ -52,7 +52,7 @@ export const useMutualFundDetails = ({
 
         {
             onSuccess: (res) => {
-                setFundDetails(res?.data.response[0])
+                setFundDetails(res?.data.response)
             },
             onError: (error) => console.log(error),
             enabled: !fundDetails && !!fundId,

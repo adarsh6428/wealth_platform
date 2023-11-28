@@ -60,9 +60,7 @@ export const useMutualFundDetails = ({
     )
 
     const expenseRatio = replaceZeroWithDash(
-        Number(
-            funds?.find((fund) => fund.mStarID === fundId)?.netExpenseRatio
-        ) ?? 0
+        Number(fundDetails?.netExpenseRatio ?? 0)
     )
     const months =
         differenceInMonths(
@@ -269,9 +267,7 @@ export const useMutualFundDetails = ({
         ]
     )
 
-    const rating = replaceZeroWithDash(
-        Number(funds?.find((fund) => fund.mStarID === fundId)?.ratingOverall)
-    )
+    const rating = replaceZeroWithDash(Number(fundDetails?.ratingOverall || 0))
     const low52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkLow))
     const high52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkHigh))
     const investmentTypes = useMemo(

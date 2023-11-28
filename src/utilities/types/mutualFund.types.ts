@@ -1,4 +1,4 @@
-import { LabelWithValue } from '.'
+import { LabelWithValue, Nullable } from '.'
 
 export interface IFilterOptions {
     Category?: string[]
@@ -98,7 +98,7 @@ export interface IFundInfo {
     nAV52wkHigh: number
     nAV52wkLow: number
     ratingOverall: number
-    netExpenseRatio: number
+    netExpenseRatio: Nullable<number>
     alpha15yr: number
     alpha1yr: number
     alpha20yr: number

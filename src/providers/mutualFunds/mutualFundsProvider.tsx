@@ -295,7 +295,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 setInvestmentOptionsDetails(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: !investmentOptionsDetails && !!fundId,
+            enabled: !!fundId,
         }
     )
 

@@ -210,6 +210,7 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"
+                        sx={{ gridColumnStart: 2 }}
                     >
                         BACK HOME
                     </Button>

@@ -4,12 +4,7 @@ import { FC, PropsWithChildren } from 'react'
 export const FNABottomNavContainer: FC<PropsWithChildren<BoxProps>> = ({
     children,
     ...props
-}) => (
-    <ButtonWrapperStyled {...props}>
-        <Box />
-        {children}
-    </ButtonWrapperStyled>
-)
+}) => <ButtonWrapperStyled {...props}>{children}</ButtonWrapperStyled>
 
 const ButtonWrapperStyled = styled(Box)(() => ({
     marginTop: 'auto',
@@ -17,7 +12,9 @@ const ButtonWrapperStyled = styled(Box)(() => ({
     left: 0,
     width: '100%',
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr 1fr',
+    paddingLeft: 8,
+    paddingRight: 8,
+    gridTemplateColumns: '1fr auto 1fr',
     position: 'sticky',
     textDecoration: 'underline',
 }))

@@ -289,14 +289,15 @@ export const EmergencyFundResult: FC<IEmergencyFundResultProps> = ({
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"
+                        sx={{ gridColumnStart: 2 }}
                     >
                         BACK HOME
                     </Button>
                     <Button
-                        href={`/${customerId}/fna/debt-diagnosis`}
+                        href={`/${customerId}/fna/life-insurance`}
                         variant="text"
                         color="secondary"
-                        sx={{ width: '100px', justifySelf: 'flex-end' }}
+                        sx={{ justifySelf: 'flex-end' }}
                     >
                         NEXT
                     </Button>

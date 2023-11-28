@@ -150,6 +150,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"
+                        sx={{ gridColumnStart: 2 }}
                     >
                         BACK HOME
                     </Button>
@@ -157,7 +158,7 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                         href={`/${customerId}/goals`}
                         variant="text"
                         color="secondary"
-                        sx={{ width: '100px', justifySelf: 'flex-end' }}
+                        sx={{ justifySelf: 'flex-end' }}
                     >
                         GOALS
                     </Button>

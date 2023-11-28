@@ -159,6 +159,15 @@ export const LifeInsuranceForm: FC<PropsWithChildren<Props>> = () => {
         }
         const output = {
             score: netLifeInsuranceScore,
+            income,
+            LCIdeal,
+            LCCurrent,
+            healthIdeal,
+            healthCurrent,
+            CIIdeal,
+            CICurrent,
+            AccidentalCoverIdeal,
+            AccidentalCoverCurrent,
         }
         const postBody = {
             customerId: customerId ?? '',

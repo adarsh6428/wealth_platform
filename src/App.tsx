@@ -51,11 +51,6 @@ function App() {
                                                 path="/"
                                                 element={<Home />}
                                             />
-
-                                            <Route
-                                                path="/:customerId/fna"
-                                                element={<Fna />}
-                                            />
                                             <Route
                                                 path="/"
                                                 element={<HomePage />}

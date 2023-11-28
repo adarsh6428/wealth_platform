@@ -190,6 +190,16 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
             }
             const output = {
                 score: netSpendingHabitScore,
+                income,
+                need,
+                want,
+                totalSpend,
+                incomePercentage,
+                needPercentage,
+                wantPercentage,
+                savingScore,
+                needScore,
+                wantScore,
             }
             const postBody = {
                 customerId: customerId ?? '',

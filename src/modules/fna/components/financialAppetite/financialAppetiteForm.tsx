@@ -212,6 +212,10 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
         }
         const output = {
             score: finalScore,
+            totalScore,
+            riskProfile: categoryType,
+            equity,
+            fixIncome,
         }
         const postBody = {
             customerId: customerId ?? '',

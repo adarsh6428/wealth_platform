@@ -139,6 +139,12 @@ export const DebtDiagnosisForm: FC<PropsWithChildren<Props>> = () => {
         }
         const output = {
             score: netDebtDiagnosisScore,
+            EMILoad,
+            debtBurden,
+            income,
+            emi,
+            loan,
+            savings,
         }
         const postBody = {
             customerId: customerId ?? '',

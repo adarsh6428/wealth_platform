@@ -211,6 +211,13 @@ export const DebtDiagnosisResult: FC<IDebtDiagnosisResultProps> = ({
                     >
                         BACK HOME
                     </Button>
+                    <Button
+                        href={`/${customerId}/fna/life-insurance`}
+                        variant="text"
+                        color="secondary"
+                    >
+                        NEXT
+                    </Button>
                 </CustomButtonContainer>
             )}
         </Stack>

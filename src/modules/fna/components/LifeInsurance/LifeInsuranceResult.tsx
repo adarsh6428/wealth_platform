@@ -576,6 +576,13 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                     >
                         BACK HOME
                     </Button>
+                    <Button
+                        href={`/${customerId}/fna/spending-habits`}
+                        variant="text"
+                        color="secondary"
+                    >
+                        NEXT
+                    </Button>
                 </CustomButtonContainer>
             )}
         </Stack>

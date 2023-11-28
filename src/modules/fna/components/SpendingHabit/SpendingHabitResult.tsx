@@ -20,6 +20,7 @@ import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext, useFNAContext } from 'src/providers'
 import { FnaFormContainer } from '..'
+import { FNABottomNavContainer } from '../BottomBottomsContainer'
 
 ChartJS.register(...registerables)
 export interface ISpendingHabitResultProps {
@@ -203,7 +204,7 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                 </Card>
             </StyledResult>
             {!isDesktop && (
-                <CustomButtonContainer>
+                <FNABottomNavContainer>
                     <Button
                         onClick={() => getClientFna.refetch()}
                         href={`/${customerId}/fna`}
@@ -212,7 +213,15 @@ export const SpendingHabitResult: FC<ISpendingHabitResultProps> = ({
                     >
                         BACK HOME
                     </Button>
-                </CustomButtonContainer>
+                    <Button
+                        href={`/${customerId}/fna/financial-appetite`}
+                        variant="text"
+                        color="secondary"
+                        sx={{ width: '100px', justifySelf: 'flex-end' }}
+                    >
+                        NEXT
+                    </Button>
+                </FNABottomNavContainer>
             )}
         </Stack>
     )

@@ -189,8 +189,13 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
             riskOnReturns +
             locationOfMaxMoney
         const totalScore = netScore + dobScoreValue
-        const { finalScore, categoryType, equity, fixIncome } =
-            getTotalScore(totalScore)
+        const {
+            finalScore,
+            categoryType,
+            categoryTypeCode,
+            equity,
+            fixIncome,
+        } = getTotalScore(totalScore)
         updateScoreForStep(stepName ?? '', finalScore)
 
         setFinancialAppetiteResult({
@@ -213,7 +218,7 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
         const output = {
             score: finalScore,
             totalScore,
-            riskProfile: categoryType,
+            riskProfile: categoryTypeCode,
             equity,
             fixIncome,
         }

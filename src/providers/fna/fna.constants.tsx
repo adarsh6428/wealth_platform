@@ -159,36 +159,42 @@ export function getPrefillData(
 export function getTotalScore(totalScore: number) {
     let finalScore = 0
     let categoryType = ''
+    let categoryTypeCode = ''
     let equity = 0
     let fixIncome = 0
     switch (true) {
         case totalScore >= 80 && totalScore < 138:
             finalScore = 4
             categoryType = 'Conservative'
+            categoryTypeCode = 'CONS'
             equity = 30
             fixIncome = 70
             break
         case totalScore >= 138 && totalScore < 196:
             finalScore = 8
             categoryType = 'Moderately Conservative'
+            categoryTypeCode = 'MOCN'
             equity = 50
             fixIncome = 50
             break
         case totalScore >= 196 && totalScore < 254:
             finalScore = 12
             categoryType = 'Moderate'
+            categoryTypeCode = 'MODE'
             equity = 60
             fixIncome = 40
             break
         case totalScore >= 254 && totalScore < 312:
             finalScore = 16
             categoryType = 'Moderately Aggressive'
+            categoryTypeCode = 'MODA'
             equity = 70
             fixIncome = 30
             break
-        case totalScore >= 312 && totalScore < 370:
+        case totalScore >= 312 && totalScore <= 370:
             finalScore = 20
             categoryType = 'Aggressive'
+            categoryTypeCode = 'AGGR'
             equity = 80
             fixIncome = 20
             break
@@ -199,7 +205,7 @@ export function getTotalScore(totalScore: number) {
             break
     }
 
-    return { finalScore, categoryType, equity, fixIncome }
+    return { finalScore, categoryType, categoryTypeCode, equity, fixIncome }
 }
 
 export function mapRange(

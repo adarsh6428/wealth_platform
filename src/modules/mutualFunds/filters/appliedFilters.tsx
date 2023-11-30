@@ -28,7 +28,9 @@ export const AppliedFilters = () => {
                         if (searchParams.get('recommended') === 'true') {
                             confirmBeforeAction(
                                 () => {
-                                    setSearchParams('')
+                                    setSearchParams(undefined, {
+                                        replace: true,
+                                    })
                                     setFilterOptions({
                                         Category: [],
                                         subCategory: [],
@@ -63,7 +65,7 @@ export const AppliedFilters = () => {
                                 }
                             )
                         } else {
-                            setSearchParams('')
+                            setSearchParams(undefined, { replace: true })
                             setFilterOptions({
                                 Category: [],
                                 subCategory: [],

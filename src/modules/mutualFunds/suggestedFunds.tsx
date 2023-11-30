@@ -21,6 +21,7 @@ import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
+import { GoalsSchema } from '../goalsV2/goals.constants'
 import { sortOptions } from './dummyData'
 import { AppliedFilters, Filters, SortBy } from './filters'
 import { useSuggestedFunds } from './hooks'
@@ -166,6 +167,9 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
 export function SuggestedMutualFunds() {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
+    const { goalId } = useParams()
+    const goalName =
+        GoalsSchema[goalId as keyof typeof GoalsSchema]?.title ?? goalId
     const [searchParam, setSearchParam] = useSearchParams()
     const [showSortOptions, setShowSortOptions] = useState(false)
     const [showFilters, setShowFilters] = useState(false)
@@ -239,7 +243,7 @@ export function SuggestedMutualFunds() {
 
                     text: {
                         title: 'Suggested Mutual Funds',
-                        subtitle: 'Goal: Retirement',
+                        subtitle: `Goal: ${goalName}`,
                     },
                 }}
             />

@@ -429,7 +429,7 @@ const BottomBarStyled = styled(Stack)(({ theme }) => ({
     position: 'sticky',
     bottom: 0,
     backgroundColor: theme.palette.common.black,
-    marginTop: 25,
+    marginTop: 'auto',
 }))
 
 const RecommendationsStyled = styled(Stack)(({ theme }) => ({

@@ -126,7 +126,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                         />
                     </>
                 )}
-                <DropDown
+                {/* <DropDown
                     label="Dividend"
                     options={[
                         {
@@ -139,7 +139,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                         },
                     ]}
                     name="dividendOption"
-                />
+                /> */}
 
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">

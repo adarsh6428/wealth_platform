@@ -53,7 +53,7 @@ export const useInvestmentOptions = () => {
             folio: '',
             mandate: '',
             goal: goalId ?? '',
-            dividendOption: '',
+            // dividendOption: '',
         },
     })
 
@@ -62,8 +62,8 @@ export const useInvestmentOptions = () => {
         defaultValues: {
             folio: '',
             mandate: '',
-            goal: '',
-            dividendOption: '',
+            goal: goalId ?? '',
+            // dividendOption: '',
         },
     })
     const navigate = useNavigate()

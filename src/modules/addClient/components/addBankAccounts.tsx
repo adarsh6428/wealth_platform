@@ -1,9 +1,12 @@
 import { Stack, Typography } from '@mui/material'
+import { useSearchParams } from 'react-router-dom'
 import { AddAccounts } from 'src/components/shared'
 import { useAddClientContext } from 'src/providers'
 
 export const AddBankAccounts = () => {
     const { setIsDeclarationsOpen } = useAddClientContext()
+    const [searchParam] = useSearchParams()
+    const customerId = searchParam.get('id') || ''
 
     return (
         <Stack minHeight="100vh">
@@ -14,6 +17,7 @@ export const AddBankAccounts = () => {
                 maxAccounts={5}
                 skipForNowAction={() => setIsDeclarationsOpen(true)}
                 onSuccessAction={() => setIsDeclarationsOpen(true)}
+                customerId={customerId}
             />
         </Stack>
     )

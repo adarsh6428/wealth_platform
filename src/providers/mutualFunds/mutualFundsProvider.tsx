@@ -20,7 +20,7 @@ import {
 } from 'src/utilities'
 import { EFundSetupSteps, MutualFundsContext } from './context'
 
-type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
+export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
 
 interface IAddToCartRequest {
     customerid?: string
@@ -43,6 +43,10 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
 
+    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
+        {} as TMandateFormSchema
+    )
+    const [showMandateResult, setShowMandateResult] = useState(false)
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
         Category: searchParam.get('Category')?.split(',') || [],
         subCategory:
@@ -83,9 +87,11 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const setActiveFundSetupStep = useCallback(
         (step: EFundSetupSteps) => {
-            setSearchParam({ activeStep: step })
+            const param = new URLSearchParams(searchParam)
+            param.set('activeStep', step)
+            setSearchParam(param)
         },
-        [setSearchParam]
+        [searchParam, setSearchParam]
     )
     const { pathname } = useLocation()
 
@@ -200,56 +206,9 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             enabled:
                 !!customerId &&
                 !!goalId &&
-                searchParam.get('recommended') === 'true',
-            // onSettled: () => {
-            //     setFilterOptions({
-            //         Category: searchParam.get('Category')?.split(',') || [],
-            //         subCategory:
-            //             searchParam
-            //                 .get('subCategory')
-            //                 ?.split(',')
-            //                 .map((subCategory) => ({
-            //                     label: subCategory,
-            //                     value: subCategory,
-            //                 })) || [],
-            //         risk: searchParam.get('risk')
-            //             ? searchParam.get('risk')?.split(',')
-            //             : [],
-            //         rating: Number(searchParam.get('rating'))
-            //             ? searchParam
-            //                   .get('rating')
-            //                   ?.split(',')
-            //                   .map((rating) => Number(rating))
-            //             : [],
-            //         AMC:
-            //             searchParam
-            //                 .get('AMC')
-            //                 ?.split(',')
-            //                 .map((amc) => ({
-            //                     label: amc,
-            //                     value: amc,
-            //                 })) || [],
-            //     })
-            // },
+                (searchParam.get('recommended') === 'true' || !funds.length),
         }
     )
-
-    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>({
-        name: '',
-        maxLimit: 0,
-        frequency: '',
-        startDate: new Date(),
-        endDate: new Date(),
-        paymentMethod: '',
-        bankAccount: '',
-        newAccount: {
-            bankName: '',
-            accountNumber: '',
-            ifscCode: '',
-            accountHolderName: '',
-        },
-    })
-    const [showMandateResult, setShowMandateResult] = useState(false)
 
     const addToCart = useCallback(
         (values: ICartDetails) => {

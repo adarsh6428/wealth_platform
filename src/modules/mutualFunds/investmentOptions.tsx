@@ -24,9 +24,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
-import { goalData } from '.'
-import { useMinimumSipLumpsum } from './hooks'
-import { useInvestmentOptions } from './useInvestmentOptions'
+import { useInvestmentOptions, useMinimumSipLumpsum } from './hooks'
 
 interface IFormProps {
     selectedTab: 'SIP' | 'Lumpsum'
@@ -35,6 +33,21 @@ interface IFormProps {
         sipDateOptions?: LabelWithValue<string | number>[]
         mandateOptions?: LabelWithValue<string | number>[]
         folioOptions?: LabelWithValue<string | number>[]
+        goalOptions:
+            | {
+                  label: string
+                  value:
+                      | 'DH'
+                      | 'CE'
+                      | 'RE'
+                      | 'DC'
+                      | 'VP'
+                      | 'CM'
+                      | 'WC'
+                      | 'SE'
+                      | 'CG'
+              }[]
+            | undefined
     }
 }
 const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
@@ -47,6 +60,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
     const { confirmBeforeAction } = useGlobalContext()
     const { fundId } = useParams()
     const { funds } = useMutualFundsContext()
+    const { goalId } = useParams()
 
     const fund = funds?.find((fund) => fund.mStarID === fundId)
 
@@ -77,7 +91,11 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                         <Stack direction="row" width="100%" gap={2}>
                             <Stack flex={1}>
                                 <DropDown
-                                    disabled={formData?.watch('amount') === 0}
+                                    disabled={
+                                        formData?.watch('amount') === 0 ||
+                                        dropdownOptions?.sipFrequencyOptions
+                                            ?.length === 0
+                                    }
                                     sx={{ backgroundColor: 'background.paper' }}
                                     name="frequency"
                                     options={
@@ -108,6 +126,20 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                         />
                     </>
                 )}
+                <DropDown
+                    label="Dividend"
+                    options={[
+                        {
+                            label: 'Yes',
+                            value: 'Y',
+                        },
+                        {
+                            label: 'No',
+                            value: 'N',
+                        },
+                    ]}
+                    name="dividendOption"
+                />
 
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
@@ -238,7 +270,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                 <DropDown
                     sx={{ backgroundColor: 'background.paper' }}
                     name="goal"
-                    options={goalData}
+                    options={dropdownOptions?.goalOptions}
                     label="Goal / Financial Security Link"
                 />
             </Stack>
@@ -272,6 +304,7 @@ export function InvestmentOptions() {
         setSelectedTab,
         addToMutualFundCart,
         handleSubmit,
+        goalOptions,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -339,6 +372,7 @@ export function InvestmentOptions() {
                                     sipDateOptions,
                                     mandateOptions: mandates,
                                     folioOptions: folios,
+                                    goalOptions,
                                 }}
                             />
                         </TabPanel>
@@ -355,6 +389,7 @@ export function InvestmentOptions() {
                                     sipDateOptions,
                                     mandateOptions: mandates,
                                     folioOptions: folios,
+                                    goalOptions,
                                 }}
                             />
                         </TabPanel>

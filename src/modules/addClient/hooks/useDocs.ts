@@ -117,7 +117,10 @@ export const useDocs = ({
         (data: Nullable<ISendUploadedDocs>) =>
             authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: () => setActiveStep(EAddClientSteps.addBankAccounts),
+            onSuccess: () => {
+                getFetchedDocuments.refetch()
+                setActiveStep(EAddClientSteps.addBankAccounts)
+            },
             onError: (err) => console.log(err),
         }
     )

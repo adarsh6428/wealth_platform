@@ -16,6 +16,7 @@ const nomineeSchema = yup.object().shape({
     id: yup.number().required(),
     nomineeId: yup.string().nullable(),
     isActive: yup.boolean(),
+    isAuthenticated: yup.boolean(),
 })
 export const addNomineeSchema = yup.object().shape({
     nominees: yup

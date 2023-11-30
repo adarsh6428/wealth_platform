@@ -1,4 +1,5 @@
 import { Stack, Typography } from '@mui/material'
+import { useParams } from 'react-router-dom'
 import { AddAccounts } from 'src/components/shared'
 
 interface IMinorBankAccountDetailsProps {
@@ -8,15 +9,19 @@ interface IMinorBankAccountDetailsProps {
 export const MinorBankAccountDetails = ({
     onSuccessAction,
     skipForNowAction,
-}: IMinorBankAccountDetailsProps) => (
-    <Stack>
-        <Typography p={2} variant="h5" fontWeight={800}>
-            Minor’s Bank Account Details
-        </Typography>
-        <AddAccounts
-            maxAccounts={5}
-            onSuccessAction={() => onSuccessAction()}
-            skipForNowAction={() => skipForNowAction()}
-        />
-    </Stack>
-)
+}: IMinorBankAccountDetailsProps) => {
+    const { customerId } = useParams()
+    return (
+        <Stack>
+            <Typography p={2} variant="h5" fontWeight={800}>
+                Minor’s Bank Account Details
+            </Typography>
+            <AddAccounts
+                maxAccounts={5}
+                onSuccessAction={() => onSuccessAction()}
+                skipForNowAction={() => skipForNowAction()}
+                customerId={customerId ?? ''}
+            />
+        </Stack>
+    )
+}

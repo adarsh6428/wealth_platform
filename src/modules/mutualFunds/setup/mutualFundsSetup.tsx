@@ -17,8 +17,8 @@ import {
 export const fundSetupSteps = [
     'Investing Account Details',
     'Nominee Details',
-    'FATCA',
     'Mandate Registration',
+    'FATCA',
 ] as EFundSetupSteps[]
 export const FundSetupForm = () => {
     const {

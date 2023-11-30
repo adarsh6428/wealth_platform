@@ -46,13 +46,17 @@ export const useMFAccountSetup = () => {
             onSuccess: (res) => {
                 const param = new URLSearchParams(searchParam)
                 param.set('bseId', res.data.response.bseRegistrationId)
-                setActiveFundSetupStep(EFundSetupSteps.nomineeDetails)
+                console.log(res.data.response.bseRegistrationId)
+
+                param.set('activeStep', EFundSetupSteps.nomineeDetails)
+                setSearchParam(param)
             },
             onError: (err) => console.log(err),
         }
     )
     const handleAccountSetupSubmit = investingAccountForm.handleSubmit(
         (values) => {
+            if (postInvestingAccountDetails.isLoading) return
             postInvestingAccountDetails.mutate({
                 customerId: customerId ?? '',
                 investingFor: values.investingFor,
@@ -65,5 +69,6 @@ export const useMFAccountSetup = () => {
         activeStep,
         setActiveStep,
         handleAccountSetupSubmit,
+        postInvestingAccountDetails,
     }
 }

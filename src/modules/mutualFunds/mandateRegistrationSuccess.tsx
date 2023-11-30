@@ -21,10 +21,8 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
-import {
-    EFundSetupSteps,
-    useMutualFundsContext,
-} from 'src/providers/mutualFunds'
+import { useCustomerContext } from 'src/providers'
+import { useMutualFundsContext } from 'src/providers/mutualFunds'
 
 const appBenefits = [
     {
@@ -43,14 +41,12 @@ const appBenefits = [
 interface IProps {
     isPending?: boolean
 }
-export const MandateRegistrationSuccess: React.FC<IProps> = ({
-    isPending = true,
-}: IProps) => {
-    const { mandateDetails, showMandateResult, setActiveFundSetupStep } =
-        useMutualFundsContext()
-    const [isAppBenefitsOpen, setIsAppBenefitsOpen] = useState(true)
+
+const AppBenefits = () => {
     const theme = useTheme()
-    const AppBenefits = () => (
+    const [isAppBenefitsOpen, setIsAppBenefitsOpen] = useState(true)
+
+    return (
         <AppBenefitsStyled
             PaperComponent={DarkPaper}
             open={isAppBenefitsOpen}
@@ -89,6 +85,19 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
             </Stack>
         </AppBenefitsStyled>
     )
+}
+export const MandateRegistrationSuccess: React.FC<IProps> = ({
+    isPending = true,
+}: IProps) => {
+    const { mandateDetails, showMandateResult, setShowMandateResult } =
+        useMutualFundsContext()
+
+    const { customerData } = useCustomerContext()
+    const bank = customerData?.bankDetails?.find(
+        (bank) =>
+            bank.customerBankdetailsId === Number(mandateDetails?.bankAccount)
+    )
+
     return (
         <SuccessContainerStyled
             PaperComponent={DarkPaper}
@@ -133,7 +142,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails.name}
+                                {mandateDetails?.name}
                             </Typography>
                         </Box>
                         <Divider />
@@ -146,26 +155,29 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails.maxLimit}
+                                {mandateDetails?.maxLimit}
                             </Typography>
                         </Box>
                         <Divider />
-                        <Box className="detail">
+                        {/* <Box className="detail">
                             <Typography variant="body2">Frequency</Typography>
 
                             <Typography
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails.frequency}
+                                {mandateDetails?.}
                             </Typography>
                         </Box>
-                        <Divider />
+                        <Divider /> */}
                         <Box className="detail">
                             <Typography variant="body2">Start Date</Typography>
 
-                            <Typography variant="body2" textTransform="inherit">
-                                {mandateDetails.startDate.toLocaleDateString()}
+                            <Typography
+                                variant="overline"
+                                textTransform="inherit"
+                            >
+                                {mandateDetails?.startDate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                         <Divider />
@@ -176,7 +188,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails.endDate.toLocaleDateString()}
+                                {mandateDetails?.endDate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                         <Divider />
@@ -189,7 +201,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails.bankAccount}
+                                XXXXXXXX{bank?.bankAccountNo?.slice(-4)}
                             </Typography>
                         </Box>
                         <Divider />
@@ -200,7 +212,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                created on
+                                {mandateDetails?.startDate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                     </Card>
@@ -220,9 +232,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                 <Button
                     fullWidth
                     variant="contained"
-                    onClick={() =>
-                        setActiveFundSetupStep(EFundSetupSteps.nomineeDetails)
-                    }
+                    onClick={() => setShowMandateResult(false)}
                 >
                     Next Step
                 </Button>

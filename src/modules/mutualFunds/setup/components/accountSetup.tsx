@@ -1,20 +1,24 @@
 import { InfoOutlined } from '@mui/icons-material'
-import { Button, Card, Container, Stack, Typography } from '@mui/material'
+import {
+    Button,
+    Card,
+    CircularProgress,
+    Container,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { differenceInYears, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { ButtonContainer, IFrameDialog, RadioButtons } from 'src/components'
+import { ButtonContainer, RadioButtons } from 'src/components'
 import {
     IClientInfo,
     useAddClientContext,
     useCountryContext,
     useCustomerContext,
 } from 'src/providers'
-import {
-    EFundSetupSteps,
-    useMutualFundsContext,
-} from 'src/providers/mutualFunds'
+import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IMinorClientDetails, Nullable } from 'src/utilities'
 import { MinorAccountSetup } from '.'
 import { useMFAccountSetup } from '../hooks/MFAccountSetup/useMFAccountSetup'
@@ -40,6 +44,7 @@ export const MutualFundsAccountSetup = () => {
         activeStep,
         setActiveStep,
         handleAccountSetupSubmit,
+        postInvestingAccountDetails,
     } = useMFAccountSetup()
     const { setIsAddClientOpen, clientData } = useAddClientContext()
     const { customerData } = useCustomerContext()
@@ -91,6 +96,7 @@ export const MutualFundsAccountSetup = () => {
                         divider
                         sx={{
                             gap: 1,
+                            padding: 2,
                         }}
                     />
                 </FormProvider>
@@ -184,7 +190,11 @@ export const MutualFundsAccountSetup = () => {
                     variant="contained"
                     onClick={handleAccountSetupSubmit}
                 >
-                    Next Step
+                    {postInvestingAccountDetails.isLoading ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Container>

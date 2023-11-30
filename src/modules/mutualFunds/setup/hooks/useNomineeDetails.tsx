@@ -3,7 +3,7 @@ import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
 import { TNomineeDetailsFormSchema, addNomineeSchema } from 'src/utilities'
@@ -41,6 +41,8 @@ interface INomineeResponse {
     isactive: boolean
 }
 export const useNomineeDetails = () => {
+    const [searchParam] = useSearchParams()
+    const bseClientCode = searchParam.get('bseId')
     const { customerId } = useParams()
     const { setActiveFundSetupStep } = useMutualFundsContext()
     const nomineeDetailsForm = useForm<TNomineeDetailsFormSchema>({
@@ -56,6 +58,7 @@ export const useNomineeDetails = () => {
                     id: 1,
                     nomineeId: null,
                     isActive: true,
+                    isAuthenticated: false,
                 },
             ],
         },
@@ -72,9 +75,8 @@ export const useNomineeDetails = () => {
         {
             onSuccess: (res) => {
                 const resData: INomineeResponse[] = res.data.response.nominees
-                nomineeDetailsForm.setValue(
-                    'nominees',
-                    resData?.map((nominee, index) => ({
+                nomineeDetailsForm.reset({
+                    nominees: resData?.map((nominee, index) => ({
                         name: nominee.nomineeName,
                         relation: nominee.relationshipwithcustomer,
                         dob: new Date(nominee.dob),
@@ -83,11 +85,24 @@ export const useNomineeDetails = () => {
                         id: index,
                         isActive: nominee.isactive,
                         nomineeId: nominee.nomineeId,
-                    }))
-                )
+                    })),
+                })
             },
         }
     )
+
+    // const authenticateNominee = useQuery(
+    //     ['authenticateNominee'],
+    //     () =>
+    //         authAxios.get(
+    //             getApiUrl('authenticateNominee', {
+    //                 bseClientCode: bseClientCode ?? '',
+    //             })
+    //         ),
+    //     {
+    //         enabled: false,
+    //     }
+    // )
 
     const addUpdateNominee = useMutation(
         ['addUpdateNominee'],
@@ -95,6 +110,7 @@ export const useNomineeDetails = () => {
             authAxios.post(getApiUrl('addUpdateNominee'), data),
         {
             onSuccess: (res) => {
+                // authenticateNominee.refetch()
                 getCustomerNominees.refetch()
                 const resData: INomineeResponse = res.data.response
                 nomineeDetailsForm
@@ -111,6 +127,14 @@ export const useNomineeDetails = () => {
     )
 
     const handleNext = nomineeDetailsForm.handleSubmit((values) => {
+        // const areNomineesAuthenticated = values.nominees?.some(
+        //     (nominee) => nominee.isAuthenticated === false
+        // )
+        // if (areNomineesAuthenticated) {
+        //     authenticateNominee.refetch()
+        //     return
+        // }
+        if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
             customerId: customerId ?? '',
             nominees: values.nominees.map((nominee) => ({
@@ -129,5 +153,10 @@ export const useNomineeDetails = () => {
         // setIsMutualFundSetupComplete(true)
         // setIsFundSetupStatusOpen(true)
     })
-    return { nomineeDetailsForm, handleNext }
+    return {
+        nomineeDetailsForm,
+        handleNext,
+        addUpdateNominee,
+        getCustomerNominees,
+    }
 }

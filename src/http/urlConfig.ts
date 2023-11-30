@@ -34,6 +34,11 @@ const routes = (apiArgs?: ApiArgs) => ({
     applyMFFilters: `${mutualFundsBaseURL}/MF/api/GetMFListSkipRecommendation`,
     addUpdateNominee: 'customers/nominee/createupdatenominee',
     getCustomerNominees: `customers/nominee/GetNomineesByCustomerId/${apiArgs?.customerId}`,
+    addMandate: `${mutualFundsBaseURL}/MFSetup/Mandate/MandateRegistration`,
+    getMandateDetailsFromBSEId: `${mutualFundsBaseURL}/MFSetup/Mandate/GetMandateDetails/${apiArgs?.clientCode}`,
+    getBankAccounts: `${mutualFundsBaseURL}/MFUploadService/api/GetCustomerBankDetails?CustomerId=${apiArgs?.customerId}`,
+    authenticateNominee: `${mutualFundsBaseURL}/MFSetup/NomineeAuthentication/${apiArgs?.bseClientCode}`,
+    addFatca: `${mutualFundsBaseURL}/MFSetup/FatcaDeclaration`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

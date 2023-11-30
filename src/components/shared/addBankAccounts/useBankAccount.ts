@@ -2,7 +2,6 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     TBankDetailsSchema,
@@ -14,7 +13,7 @@ interface IBankAccount {
     primaryBankAccount: number
     bankDetails: {
         bankName: string
-        accountHolderName: string
+        accHolderName: string
         bankAccountNo: string
         ifscCode: string
         isPrimary: boolean
@@ -28,8 +27,13 @@ interface IBankAccount {
         bankEmail: string | undefined
     }[]
 }
-export const useBankAccounts = (onSuccessAction: () => void) => {
-    const [params] = useSearchParams()
+export const useBankAccounts = ({
+    onSuccessAction,
+    customerId,
+}: {
+    onSuccessAction: () => void
+    customerId: string
+}) => {
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
         defaultValues: {
@@ -60,7 +64,7 @@ export const useBankAccounts = (onSuccessAction: () => void) => {
                 .getValues('bankAccounts')
                 ?.map((account, index) => ({
                     bankName: account.bankName,
-                    accountHolderName: account.bankAccountHolder,
+                    accHolderName: account.bankAccountHolder,
                     bankAccountNo: account.bankAccountNumber,
                     ifscCode: account.ifscCode,
                     isPrimary:
@@ -91,7 +95,7 @@ export const useBankAccounts = (onSuccessAction: () => void) => {
 
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
         addBankAccounts.mutate({
-            customerId: params.get('id') ?? '',
+            customerId,
             primaryBankAccount: values.primaryBankAccount ?? 0,
             bankDetails: makeBankAccount(),
         })

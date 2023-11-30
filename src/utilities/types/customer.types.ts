@@ -44,7 +44,7 @@ interface CustomerAddress {
 
 interface BankDetail {
     accountType: string
-    accountHolderName: string
+    accHolderName: string
     bankAccountNo: string
     ifscCode: string
     micrCode: string

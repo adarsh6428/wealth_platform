@@ -22,29 +22,14 @@ import {
     TextInput,
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
+import {
+    emailPhoneBelingsToMasters,
+    occupationCodeMasters,
+    taxStatusMasters,
+} from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
-const occupationOptions = [
-    { label: 'Salaried', value: 'salaried' },
-    { label: 'Self Employed', value: 'selfEmployed' },
-    { label: 'Business', value: 'business' },
-    { label: 'Retired', value: 'retired' },
-]
-
-const taxStatus = [
-    { label: 'Resident', value: 'resident' },
-    { label: 'Non Resident', value: 'nonResident' },
-    { label: 'Resident but not ordinarily resident', value: 'notOrdinary' },
-]
-const belongsTo = [
-    { label: 'Myself', value: 'myself' },
-    { label: 'Spouse', value: 'spouse' },
-    { label: 'Father', value: 'father' },
-    { label: 'Mother', value: 'mother' },
-    { label: 'Son', value: 'son' },
-    { label: 'Daughter', value: 'daughter' },
-]
 export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
@@ -54,24 +39,8 @@ export function AddDetail() {
     const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
 
     const onSaveAndExit = () => {
-        console.log(clientDetailsForm.getValues())
         setIsAddClientOpen(false)
     }
-
-    // const onAddBankAccount = () => {
-    //     const currentValues = clientDetailsForm.getValues()
-    //     const newBankAccount = {
-    //         bankAccountHolder: '',
-    //         bankAccountNumber: '',
-    //         ifscCode: '',
-    //         isPrimary: false,
-    //     }
-    //     const updatedBankAccounts = [
-    //         ...(currentValues.bankAccounts || []),
-    //         newBankAccount,
-    //     ]
-    //     clientDetailsForm.setValue('bankAccounts', updatedBankAccounts)
-    // }
 
     return (
         <Stack>
@@ -133,14 +102,14 @@ export function AddDetail() {
                             <DropDown
                                 placeholder="Select Occupation"
                                 sx={{ backgroundColor: 'background.default' }}
-                                options={occupationOptions}
+                                options={occupationCodeMasters}
                                 label="Occupation"
                                 name="occupation"
                             />
                             <DropDown
                                 placeholder="Select Tax Status"
                                 sx={{ backgroundColor: 'background.default' }}
-                                options={taxStatus}
+                                options={taxStatusMasters}
                                 label="Tax Status"
                                 name="taxStatus"
                             />
@@ -163,7 +132,7 @@ export function AddDetail() {
                                     sx={{
                                         backgroundColor: 'background.default',
                                     }}
-                                    options={belongsTo}
+                                    options={emailPhoneBelingsToMasters}
                                     label="Phone No. belongs to"
                                     name="phoneNoBelongsTo"
                                 />
@@ -178,129 +147,11 @@ export function AddDetail() {
                                     sx={{
                                         backgroundColor: 'background.default',
                                     }}
-                                    options={belongsTo}
+                                    options={emailPhoneBelingsToMasters}
                                     label="Email belongs to"
                                     name="emailBelongsTo"
                                 />
                             </Stack>
-                            {/* <Divider variant="fullWidth" />
-                            <Stack gap={1}>
-                                <Typography variant="h5">
-                                    Bank Details
-                                </Typography>
-                                <RadioGroup
-                                    value={clientDetailsForm
-                                        .watch('bankAccounts')
-                                        ?.findIndex(
-                                            (account) => account.isPrimary
-                                        )
-                                        .toString()}
-                                    {...clientDetailsForm.register(
-                                        'primaryBankAccount'
-                                    )}
-                                >
-                                    {clientDetailsForm
-                                        .watch('bankAccounts')
-                                        ?.map((bank, index) => (
-                                            <Stack
-                                                key={
-                                                    bank.ifscCode +
-                                                    bank.bankAccountNumber
-                                                }
-                                                paddingTop={1.5}
-                                            >
-                                                <Box
-                                                    display="flex"
-                                                    justifyContent="space-between"
-                                                >
-                                                    <FormControlLabel
-                                                        label="Is this your primary account"
-                                                        control={
-                                                            <Checkbox
-                                                                name={`bankAccounts[${index}].isPrimary`}
-                                                                checked={
-                                                                    bank.isPrimary
-                                                                }
-                                                                onChange={(
-                                                                    event
-                                                                ) => {
-                                                                    const updatedBankAccounts =
-                                                                        clientDetailsForm
-                                                                            .watch(
-                                                                                'bankAccounts'
-                                                                            )
-                                                                            ?.map(
-                                                                                (
-                                                                                    account,
-                                                                                    i
-                                                                                ) => ({
-                                                                                    ...account,
-                                                                                    isPrimary:
-                                                                                        i ===
-                                                                                        index,
-                                                                                })
-                                                                            )
-                                                                    clientDetailsForm.setValue(
-                                                                        'bankAccounts',
-                                                                        updatedBankAccounts
-                                                                    )
-                                                                }}
-                                                            />
-                                                        }
-                                                    />
-                                                    <IconButton
-                                                        onClick={() => {
-                                                            const updatedBankAccounts =
-                                                                clientDetailsForm
-                                                                    .getValues()
-                                                                    .bankAccounts?.filter(
-                                                                        (
-                                                                            account,
-                                                                            i
-                                                                        ) =>
-                                                                            i !==
-                                                                            index
-                                                                    )
-                                                            clientDetailsForm.setValue(
-                                                                'bankAccounts',
-                                                                updatedBankAccounts
-                                                            )
-                                                        }}
-                                                    >
-                                                        <Delete />
-                                                    </IconButton>
-                                                </Box>
-                                                <TextInput
-                                                    label="Account Holder Name"
-                                                    fullWidth
-                                                    name={`bankAccounts[${index}].bankAccountHolder`}
-                                                    placeholder="Enter Account Holder Name"
-                                                />
-                                                <TextInput
-                                                    label="Bank Account Number"
-                                                    fullWidth
-                                                    name={`bankAccounts[${index}].bankAccountNumber`}
-                                                    placeholder="Enter Bank Account Number"
-                                                    type="number"
-                                                />
-                                                <TextInput
-                                                    uppercaseOnly
-                                                    label="IFSC Code"
-                                                    fullWidth
-                                                    name={`bankAccounts[${index}].ifscCode`}
-                                                    placeholder="Enter IFSC Code"
-                                                />
-                                            </Stack>
-                                        ))}
-                                </RadioGroup>
-                                <Button
-                                    onClick={() => onAddBankAccount()}
-                                    variant="text"
-                                    color="info"
-                                >
-                                    Add Account
-                                </Button>
-                            </Stack> */}
                         </Box>
                     </Box>
                 </FormProvider>

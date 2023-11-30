@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Collapse,
     Dialog,
     Divider,
@@ -25,19 +26,9 @@ import {
     InputWrapper,
     TextInput,
 } from 'src/components'
-import { TNomineeSchema } from 'src/utilities'
+import { TNomineeDetailsFormSchema, TNomineeSchema } from 'src/utilities'
+import { emailPhoneBelingsToMasters } from 'src/utilities/masters'
 import { useNomineeDetails } from '..'
-
-const relationshipOptions = [
-    { label: 'Mother', value: 'mother' },
-    { label: 'Father', value: 'father' },
-    { label: 'Son', value: 'son' },
-    { label: 'Daughter', value: 'daughter' },
-    { label: 'Husband', value: 'husband' },
-    { label: 'Wife', value: 'wife' },
-    { label: 'Brother', value: 'brother' },
-    { label: 'Sister', value: 'sister' },
-]
 
 const AdjustNomineeShare = ({
     isEditNomineeShareOpen,
@@ -46,7 +37,8 @@ const AdjustNomineeShare = ({
     isEditNomineeShareOpen: boolean
     setIsEditNomineeShareOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) => {
-    const { watch, trigger, control } = useFormContext()
+    const { watch, trigger, control } =
+        useFormContext<TNomineeDetailsFormSchema>()
 
     const {
         fieldState: { error },
@@ -77,19 +69,19 @@ const AdjustNomineeShare = ({
             }}
         >
             <InputWrapper label="" error={!!error} helperText={error?.message}>
-                <Stack p={2} height="100%">
+                <Stack p={2}>
                     <Typography variant="h5" fontWeight={800}>
                         Edit Nominee Share{' '}
                     </Typography>
 
                     {watch('nominees')
                         ?.filter((nominee: TNomineeSchema) => nominee.isActive)
-                        .map((nominee: TNomineeSchema, index: number) => (
-                            <Stack key={nominee?.name}>
-                                {nominee.name && (
+                        ?.map(({ id }) => (
+                            <Stack key={watch(`nominees.${id}.name`)}>
+                                {watch(`nominees.${id}.name`) && (
                                     <TextInput
-                                        label={nominee.name}
-                                        name={`nominees.${index}.share`}
+                                        label={watch(`nominees.${id}.name`)}
+                                        name={`nominees.${id}.share`}
                                         variant="light"
                                         type="number"
                                     />
@@ -141,7 +133,12 @@ const AdjustNomineeShare = ({
     )
 }
 export const NomineeDetails = () => {
-    const { handleNext, nomineeDetailsForm } = useNomineeDetails()
+    const {
+        handleNext,
+        nomineeDetailsForm,
+        addUpdateNominee,
+        getCustomerNominees,
+    } = useNomineeDetails()
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
     const maxNominees = 3
     const [isNomineeDetailsExpanded, setIsNomineeDetailsExpanded] = useState(
@@ -167,163 +164,199 @@ export const NomineeDetails = () => {
                         isEditNomineeShareOpen={isEditNomineeShareOpen}
                         setIsEditNomineeShareOpen={setIsEditNomineeShareOpen}
                     />
-                    {nomineeDetailsForm
-                        .watch('nominees')
-                        .filter((nominee) => nominee.isActive)
-                        .map(({ id }, index) => (
-                            <Card
-                                key={id}
-                                sx={{
-                                    p: 2,
-                                    borderRadius: 5,
-                                    display: 'grid',
-                                    gap: 1,
-                                }}
-                            >
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                    alignItems="center"
+                    {getCustomerNominees.isLoading ? (
+                        <CircularProgress
+                            sx={{ alignSelf: 'center' }}
+                            color="secondary"
+                            size={40}
+                        />
+                    ) : (
+                        nomineeDetailsForm
+                            .watch('nominees')
+                            .filter((nominee) => nominee.isActive)
+                            .map(({ id }, index) => (
+                                <Card
+                                    key={id}
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: 5,
+                                        display: 'grid',
+                                        gap: 1,
+                                    }}
                                 >
-                                    <Typography fontSize={18} fontWeight={800}>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Typography
+                                            fontSize={18}
+                                            fontWeight={800}
+                                        >
+                                            {isNomineeDetailsExpanded[index] ===
+                                            true
+                                                ? `Nominee ${index + 1}`
+                                                : nomineeDetailsForm?.watch(
+                                                      `nominees.${id}.name`
+                                                  )
+                                                ? `${nomineeDetailsForm?.watch(
+                                                      `nominees.${id}.name`
+                                                  )}`
+                                                : `Nominee ${index + 1}`}
+                                        </Typography>
                                         {isNomineeDetailsExpanded[index] ===
-                                        true
-                                            ? `Nominee ${index + 1}`
-                                            : nomineeDetailsForm?.watch(
-                                                  `nominees.${id}.name`
-                                              )
-                                            ? `${nomineeDetailsForm?.watch(
-                                                  `nominees.${id}.name`
-                                              )}`
-                                            : `Nominee ${index + 1}`}
-                                    </Typography>
+                                            false && (
+                                            <IconButton
+                                                sx={{ p: 0 }}
+                                                onClick={() => {
+                                                    // const nomineeToDeleteIndex =
+                                                    //     nomineeDetailsForm
+                                                    //         .watch('nominees')
+                                                    //         .filter(
+                                                    //             (n) => n.isActive
+                                                    //         )
+                                                    //         .findIndex(
+                                                    //             (nominee) =>
+                                                    //                 item.id ===
+                                                    //                 nominee.id
+                                                    //         )
+                                                    nomineeDetailsForm.setValue(
+                                                        `nominees.${id}.isActive`,
+                                                        false
+                                                    )
+                                                }}
+                                            >
+                                                <Box
+                                                    component="img"
+                                                    src="/assets/icons/deleteIcon.svg"
+                                                />
+                                            </IconButton>
+                                        )}
+                                    </Stack>
                                     {isNomineeDetailsExpanded[index] ===
                                         false && (
-                                        <IconButton
-                                            sx={{ p: 0 }}
+                                        <Stack direction="column">
+                                            <Typography variant="body2">
+                                                {nomineeDetailsForm
+                                                    ?.watch(
+                                                        `nominees.${id}.relation`
+                                                    )
+                                                    ?.toUpperCase()}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                fontWeight={800}
+                                            >
+                                                {nomineeDetailsForm.watch(
+                                                    `nominees.${id}.share`
+                                                )}
+                                                % Share
+                                            </Typography>
+                                        </Stack>
+                                    )}
+                                    <Collapse
+                                        in={isNomineeDetailsExpanded[index]}
+                                    >
+                                        <Stack>
+                                            <TextInput
+                                                placeholder="Enter Nominee Name"
+                                                name={`nominees.${id}.name`}
+                                                label="Nominee Name"
+                                            />
+                                            <DropDown
+                                                fullWidth
+                                                name={`nominees.${index}.relation`}
+                                                options={
+                                                    emailPhoneBelingsToMasters
+                                                }
+                                                label="Relationship With User"
+                                                variant="dark"
+                                            />
+                                            <DateInput
+                                                placeholder="Enter Date of birth"
+                                                label="Date of birth"
+                                                name={`nominees.${index}.dob`}
+                                                disableFuture
+                                            />
+                                            <TextInput
+                                                label="PAN"
+                                                placeholder="Enter PAN"
+                                                name={`nominees.${index}.pan`}
+                                            />
+
+                                            <Button
+                                                sx={{ mt: 2 }}
+                                                variant="contained"
+                                                fullWidth
+                                                onClick={async () => {
+                                                    const error =
+                                                        await nomineeDetailsForm.trigger(
+                                                            `nominees.${index}`
+                                                        )
+
+                                                    if (error) {
+                                                        setIsNomineeDetailsExpanded(
+                                                            (p) => {
+                                                                const newExpanded =
+                                                                    [...p]
+                                                                newExpanded[
+                                                                    index
+                                                                ] = false
+                                                                return newExpanded
+                                                            }
+                                                        )
+                                                        if (
+                                                            nomineeDetailsForm
+                                                                .formState
+                                                                .isDirty
+                                                        ) {
+                                                            nomineeDetailsForm.setValue(
+                                                                `nominees.${index}.isAuthenticated`,
+                                                                false
+                                                            )
+                                                        }
+                                                    }
+                                                }}
+                                            >
+                                                Save
+                                            </Button>
+                                        </Stack>
+                                    </Collapse>
+                                    {!isNomineeDetailsExpanded[index] && (
+                                        <Stack
                                             onClick={() => {
-                                                // const nomineeToDeleteIndex =
-                                                //     nomineeDetailsForm
-                                                //         .watch('nominees')
-                                                //         .filter(
-                                                //             (n) => n.isActive
-                                                //         )
-                                                //         .findIndex(
-                                                //             (nominee) =>
-                                                //                 item.id ===
-                                                //                 nominee.id
-                                                //         )
+                                                setIsNomineeDetailsExpanded(
+                                                    (p) => {
+                                                        const newExpanded = [
+                                                            ...p,
+                                                        ]
+                                                        newExpanded[index] =
+                                                            true
+                                                        return newExpanded
+                                                    }
+                                                )
                                                 nomineeDetailsForm.setValue(
-                                                    `nominees.${id}.isActive`,
+                                                    `nominees.${index}.isAuthenticated`,
                                                     false
                                                 )
                                             }}
                                         >
-                                            <Box
-                                                component="img"
-                                                src="/assets/icons/deleteIcon.svg"
-                                            />
-                                        </IconButton>
-                                    )}
-                                </Stack>
-                                {isNomineeDetailsExpanded[index] === false && (
-                                    <Stack direction="column">
-                                        <Typography variant="body2">
-                                            {nomineeDetailsForm
-                                                ?.watch(
-                                                    `nominees.${id}.relation`
-                                                )
-                                                ?.toUpperCase()}
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            fontWeight={800}
-                                        >
-                                            {nomineeDetailsForm.watch(
-                                                `nominees.${id}.share`
-                                            )}
-                                            % Share
-                                        </Typography>
-                                    </Stack>
-                                )}
-                                <Collapse in={isNomineeDetailsExpanded[index]}>
-                                    <Stack>
-                                        <TextInput
-                                            placeholder="Enter Nominee Name"
-                                            name={`nominees.${index}.name`}
-                                            label="Nominee Name"
-                                        />
-                                        <DropDown
-                                            fullWidth
-                                            name={`nominees.${index}.relation`}
-                                            options={relationshipOptions}
-                                            label="Relationship With User"
-                                            variant="dark"
-                                        />
-                                        <DateInput
-                                            placeholder="Enter Date of birth"
-                                            label="Date of birth"
-                                            name={`nominees.${index}.dob`}
-                                            disableFuture
-                                        />
-                                        <TextInput
-                                            label="PAN"
-                                            placeholder="Enter PAN"
-                                            name={`nominees.${index}.pan`}
-                                        />
-
-                                        <Button
-                                            sx={{ mt: 2 }}
-                                            variant="contained"
-                                            fullWidth
-                                            onClick={async () => {
-                                                const error =
-                                                    await nomineeDetailsForm.trigger(
-                                                        `nominees.${index}`
-                                                    )
-
-                                                if (error) {
-                                                    setIsNomineeDetailsExpanded(
-                                                        (p) => {
-                                                            const newExpanded =
-                                                                [...p]
-                                                            newExpanded[index] =
-                                                                false
-                                                            return newExpanded
-                                                        }
-                                                    )
-                                                }
-                                            }}
-                                        >
-                                            Save
-                                        </Button>
-                                    </Stack>
-                                </Collapse>
-                                {!isNomineeDetailsExpanded[index] && (
-                                    <Stack
-                                        onClick={() => {
-                                            setIsNomineeDetailsExpanded((p) => {
-                                                const newExpanded = [...p]
-                                                newExpanded[index] = true
-                                                return newExpanded
-                                            })
-                                        }}
-                                    >
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            gap={2}
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="overline">
-                                                ADD NOMINEE DETAILS
-                                            </Typography>
-                                            <NavigateNext />
+                                            <Divider />
+                                            <Stack
+                                                direction="row"
+                                                gap={2}
+                                                alignItems="center"
+                                            >
+                                                <Typography variant="overline">
+                                                    ADD NOMINEE DETAILS
+                                                </Typography>
+                                                <NavigateNext />
+                                            </Stack>
                                         </Stack>
-                                    </Stack>
-                                )}
-                            </Card>
-                        ))}
+                                    )}
+                                </Card>
+                            ))
+                    )}
                 </FormProvider>
                 <Button
                     variant="text"
@@ -350,6 +383,7 @@ export const NomineeDetails = () => {
                                 id: nomineeDetailsForm.watch('nominees').length,
                                 isActive: true,
                                 nomineeId: null,
+                                isAuthenticated: false,
                             },
                         ])
                     }}
@@ -374,7 +408,11 @@ export const NomineeDetails = () => {
                     Save and Exit
                 </Button>
                 <Button onClick={handleNext} fullWidth variant="contained">
-                    Next Step
+                    {addUpdateNominee.isLoading ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

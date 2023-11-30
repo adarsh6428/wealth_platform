@@ -8,29 +8,15 @@ import {
     IFundDetails,
     IInvestmentOptionsDetails,
 } from 'src/utilities'
+import { TMandateFormSchema } from '.'
 
 export interface IMutualFundsContext {
-    mandateDetails: {
-        bankAccount?: string | undefined
-        name: string
-        maxLimit: number
-        frequency: string
-        startDate: Date
-        endDate: Date
-        paymentMethod: string
-        newAccount: {
-            bankName: string
-            accountNumber: string
-            ifscCode: string
-            accountHolderName: string
-        } | null
-    }
+    mandateDetails: TMandateFormSchema
     setMandateDetails: React.Dispatch<
         React.SetStateAction<{
-            bankAccount?: string | undefined
+            bankAccount: string
             name: string
             maxLimit: number
-            frequency: string
             startDate: Date
             endDate: Date
             paymentMethod: string
@@ -38,7 +24,7 @@ export interface IMutualFundsContext {
                 ifscCode: string
                 bankName: string
                 accountNumber: string
-                accountHolderName: string
+                accHolderName: string
             } | null
         }>
     >
@@ -64,8 +50,8 @@ export interface IMutualFundsContext {
 export enum EFundSetupSteps {
     accountSetup = 'Investing Account Details',
     nomineeDetails = 'Nominee Details',
-    fatcaRegistration = 'FATCA',
     mandateRegistration = 'Mandate Registration',
+    fatcaRegistration = 'FATCA',
 }
 export enum EMinorAccountSetupSteps {
     detailsAndDocs = 'Details and Docs',
@@ -73,21 +59,7 @@ export enum EMinorAccountSetupSteps {
 }
 
 export const MutualFundsContext = createContext<IMutualFundsContext>({
-    mandateDetails: {
-        bankAccount: '',
-        name: '',
-        maxLimit: 0,
-        frequency: '',
-        startDate: new Date(),
-        endDate: new Date(),
-        paymentMethod: '',
-        newAccount: {
-            ifscCode: '',
-            bankName: '',
-            accountNumber: '',
-            accountHolderName: '',
-        },
-    },
+    mandateDetails: {} as TMandateFormSchema,
     setMandateDetails: () => {},
     showMandateResult: false,
     setShowMandateResult: () => {},

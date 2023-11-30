@@ -20,6 +20,12 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import {
+    accountTypeMasters,
+    communicationModeMasters,
+    countryMasters,
+    stateMasters,
+} from 'src/utilities/masters'
 import { useBankAccounts } from './useBankAccount'
 
 const bankAccountType = [
@@ -59,13 +65,18 @@ interface IAddBankAccountProps {
     maxAccounts: number
     skipForNowAction: () => void
     onSuccessAction: () => void
+    customerId: string
 }
 export const AddAccounts = ({
     maxAccounts,
     skipForNowAction,
     onSuccessAction,
+    customerId,
 }: IAddBankAccountProps) => {
-    const { bankDetailsForm, handleSubmit } = useBankAccounts(onSuccessAction)
+    const { bankDetailsForm, handleSubmit } = useBankAccounts({
+        onSuccessAction,
+        customerId,
+    })
     const [isBankDetailsExpanded, setIsBankDetailsExpanded] = useState(
         Array(maxAccounts).fill(false)
     )
@@ -195,7 +206,7 @@ export const AddAccounts = ({
                                             />
                                             <DropDown
                                                 variant="dark"
-                                                options={bankAccountType}
+                                                options={accountTypeMasters}
                                                 label="Account Type*"
                                                 name={`bankAccounts[${index}.accountType]`}
                                             />
@@ -238,7 +249,7 @@ export const AddAccounts = ({
                                                 placeholder="Enter Branch PIN"
                                             />
                                             <DropDown
-                                                options={countryOptions}
+                                                options={countryMasters}
                                                 label="Branch's Country"
                                                 name={`bankAccounts[${index}].country`}
                                                 placeholder="Enter Branch's Country"
@@ -246,7 +257,7 @@ export const AddAccounts = ({
                                             />
                                             <DropDown
                                                 variant="dark"
-                                                options={stateOptions}
+                                                options={stateMasters}
                                                 label="Branch's State"
                                                 value={
                                                     bankDetailsForm.watch(
@@ -303,21 +314,9 @@ export const AddAccounts = ({
                                                 }}
                                                 divider
                                                 variant="light"
-                                                options={[
-                                                    {
-                                                        label: 'Physical',
-                                                        value: 'physical',
-                                                    },
-                                                    {
-                                                        label: 'Email',
-                                                        value: 'email',
-                                                    },
-
-                                                    {
-                                                        label: 'Mobile',
-                                                        value: 'mobile',
-                                                    },
-                                                ]}
+                                                options={
+                                                    communicationModeMasters
+                                                }
                                                 label="Preferred Communication Mode"
                                                 name={`bankAccounts[${index}.communicationMode]`}
                                             />

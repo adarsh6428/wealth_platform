@@ -20,7 +20,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 import { HealthIndividualPlanDetails } from '../health.constants'
@@ -29,6 +29,7 @@ import { CashLessHospitalComponent } from './CashLessHospitals'
 export const HealthPlanDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { customerId } = useParams()
     const { setActiveStep } = useHealthContext()
     const [openMenus, setOpenMenus] = useState<boolean[]>([true, true])
 
@@ -420,7 +421,11 @@ export const HealthPlanDetails = () => {
                         sx={{ flex: 1 }}
                         variant="contained"
                         color="info"
-                        onClick={() => navigate('/1234/customise-health-plan')}
+                        onClick={() =>
+                            navigate(
+                                `/${customerId}/health-insurance/customise-health-plan`
+                            )
+                        }
                     >
                         PURCHASE AT ₹2,394 / M
                     </Button>

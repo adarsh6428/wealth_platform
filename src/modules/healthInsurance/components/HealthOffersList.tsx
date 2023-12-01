@@ -9,8 +9,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useHealthContext } from 'src/providers/health'
+import { useNavigate, useParams } from 'react-router-dom'
 
 interface Feature {
     id: number
@@ -34,7 +33,7 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
 }) => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { setActiveStep } = useHealthContext()
+    const { customerId } = useParams()
 
     return (
         <>
@@ -48,7 +47,11 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                         flexDirection: 'column',
                     }}
                     key={item.id}
-                    onClick={() => navigate('/1234/health-plan-details')}
+                    onClick={() =>
+                        navigate(
+                            `/${customerId}/health-insurance/health-plan-details`
+                        )
+                    }
                 >
                     <Stack
                         sx={{

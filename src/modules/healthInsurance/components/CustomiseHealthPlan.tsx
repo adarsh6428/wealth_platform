@@ -19,7 +19,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
@@ -27,6 +27,7 @@ import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 export const CustomiseHealthPlan = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { customerId } = useParams()
     const { isDesktop } = useViewPort()
     const { setActiveStep } = useHealthContext()
 
@@ -85,26 +86,26 @@ export const CustomiseHealthPlan = () => {
     )
 
     return (
-        <Container
-            sx={{
-                marginBottom: isDesktop ? '0' : '80px',
-            }}
-        >
-            <HealthCashlessHospitalStyle>
-                <Header
-                    options={{
-                        icon: {
-                            secondary: <InfoOutlinedIcon />,
-                        },
-                        iconAction: {
-                            primary: () => navigate(-1),
-                        },
-                        text: {
-                            title: 'Customise Plan',
-                            subtitle: 'Rohan Sharma - 32M - Mumbai',
-                        },
-                    }}
-                />
+        <HealthCashlessHospitalStyle>
+            <Header
+                options={{
+                    icon: {
+                        secondary: <InfoOutlinedIcon />,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                    text: {
+                        title: 'Customise Plan',
+                        subtitle: 'Rohan Sharma - 32M - Mumbai',
+                    },
+                }}
+            />
+            <Container
+                sx={{
+                    marginBottom: isDesktop ? '0' : '80px',
+                }}
+            >
                 <Box>
                     <Stack className="page-title-block">
                         <Box
@@ -455,7 +456,11 @@ export const CustomiseHealthPlan = () => {
 
                 <Stack className="footer-container">
                     <IconButton
-                        onClick={() => navigate('/1234/premium-breakup')}
+                        onClick={() =>
+                            navigate(
+                                `/${customerId}/health-insurance/premium-breakup`
+                            )
+                        }
                     >
                         <InfoOutlinedIcon />
                     </IconButton>
@@ -477,8 +482,8 @@ export const CustomiseHealthPlan = () => {
                         Gen. Quote
                     </Button>
                 </Stack>
-            </HealthCashlessHospitalStyle>
-        </Container>
+            </Container>
+        </HealthCashlessHospitalStyle>
     )
 }
 

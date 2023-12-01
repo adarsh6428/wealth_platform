@@ -174,10 +174,7 @@ const modulesWithNoAppBarInMobile = [
     '/goals',
     '/mutual-funds',
     '/recommendations',
-    '/customise-health-plan',
-    '/health-plan-details',
-    '/health-proposal-form',
-    '/premium-breakup',
+    '/health-insurance',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

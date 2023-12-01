@@ -32,7 +32,7 @@ import {
     GlobalProvider,
 } from './providers'
 import { GoalsProvider } from './providers/goalsV2'
-import { HealthProvider } from './providers/health/healthProvider'
+import { HealthProvider } from './providers/health'
 import { MutualFundsProvider } from './providers/mutualFunds'
 
 function App() {
@@ -125,34 +125,37 @@ function App() {
                                                     />
                                                 </Route>
                                             </Route>
-
                                             <Route element={<GoalsProvider />}>
                                                 <Route
                                                     path="/:customerId/goals"
                                                     element={<Goals />}
                                                 />
                                             </Route>
+                                            <Route
+                                                path="/:customerId/health-insurance"
+                                                element={<InsuranceDisplay />}
+                                            />
                                             <Route element={<HealthProvider />}>
                                                 <Route
-                                                    path="/:customerId/health-insurance-plan"
+                                                    path="/:customerId/health-insurance/plan"
                                                     element={
                                                         <HealthInsuranceOffers />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/:customerId/health-plan-details"
+                                                    path="/:customerId/health-insurance/health-plan-details"
                                                     element={
                                                         <HealthPlanDetails />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/:customerId/customise-health-plan"
+                                                    path="/:customerId/health-insurance/customise-health-plan"
                                                     element={
                                                         <CustomiseHealthPlan />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/:customerId/premium-breakup"
+                                                    path="/:customerId/health-insurance/premium-breakup"
                                                     element={<PremiumBreakup />}
                                                 />
                                                 <Route
@@ -164,23 +167,7 @@ function App() {
                                                     element={<ProposalForm />}
                                                 />
                                             </Route>
-                                            <Route element={<GoalsProvider />}>
-                                                <Route
-                                                    path="/:customerId/goals"
-                                                    element={<Goals />}
-                                                />
-                                            </Route>
                                         </Route>
-                                        <Route element={<GoalsProvider />}>
-                                            <Route
-                                                path="/goals"
-                                                element={<Goals />}
-                                            />
-                                        </Route>
-                                        <Route
-                                            path="/:customerId/health-insurance"
-                                            element={<InsuranceDisplay />}
-                                        />
                                     </Route>
                                 </Route>
                             </Routes>

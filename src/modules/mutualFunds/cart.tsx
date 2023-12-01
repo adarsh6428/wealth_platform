@@ -1,0 +1,205 @@
+import { Close, ContentCopy, InfoOutlined } from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Card,
+    Checkbox,
+    Dialog,
+    IconButton,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ButtonContainer, Header } from 'src/components'
+import { useCountryContext } from 'src/providers'
+import {
+    EFundSetupSteps,
+    useMutualFundsContext,
+} from 'src/providers/mutualFunds'
+
+const AuthLinkDialog = ({
+    showAuthLink,
+    setShowAuthLink,
+}: {
+    showAuthLink: boolean
+    setShowAuthLink: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
+    const theme = useTheme()
+    const linkText = 'https://wealth-right.com/1041019'
+    return (
+        <Dialog
+            open={showAuthLink}
+            PaperProps={{
+                sx: {
+                    position: 'absolute',
+                    bottom: 0,
+                    borderRadius: 4,
+                    width: '90%',
+                    backgroundColor: theme.palette.background.paper,
+                    display: 'grid',
+                    gap: 2,
+                    p: 2,
+                },
+            }}
+        >
+            <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+            >
+                <Typography variant="h4" fontWeight={800}>
+                    Authorization Link
+                </Typography>
+                <IconButton onClick={() => setShowAuthLink(false)}>
+                    <Close />
+                </IconButton>
+            </Stack>
+            <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+            >
+                <Typography variant="overline" textTransform="inherit">
+                    {linkText.slice(0, 24)}...
+                </Typography>
+                <IconButton
+                    onClick={() => navigator.clipboard.writeText(linkText)}
+                >
+                    <ContentCopy />
+                </IconButton>
+            </Stack>
+            <Button variant="contained">Send Via email</Button>
+            <Button variant="outlined" color="secondary">
+                Send Via whatsapp
+            </Button>
+            <Button variant="outlined" color="secondary">
+                Send Via sms
+            </Button>
+        </Dialog>
+    )
+}
+
+export function Cart() {
+    const { mutualFundsCart, removeFromCart, isMutualFundSetupComplete } =
+        useMutualFundsContext()
+    const { symbol } = useCountryContext()
+    const navigate = useNavigate()
+    const [showAuthLink, setShowAuthLink] = useState(false)
+    const { customerId } = useParams()
+
+    return (
+        <Stack height="100vh">
+            <AuthLinkDialog
+                setShowAuthLink={setShowAuthLink}
+                showAuthLink={showAuthLink}
+            />
+            <Stack>
+                <Header
+                    options={{
+                        text: {
+                            title: 'MF Investments Cart',
+                        },
+                        icon: {
+                            secondary: <InfoOutlined />,
+                        },
+                        iconAction: {
+                            primary: () => {
+                                navigate(-1)
+                            },
+                        },
+                    }}
+                />
+                <Stack direction="column" p={2} gap={2}>
+                    <Typography variant="h4" fontWeight={800}>
+                        {mutualFundsCart?.length ?? 0} Mutual Funds
+                    </Typography>
+                    {mutualFundsCart?.map((item) => (
+                        <Card
+                            key={item.mstarid}
+                            sx={{
+                                p: 2,
+                                backgroundColor: 'background.paper',
+                                display: 'grid',
+                                gap: 1,
+                                borderRadius: 5,
+                            }}
+                        >
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                            >
+                                <Stack
+                                    direction="row"
+                                    gap={1}
+                                    alignItems="center"
+                                >
+                                    <Checkbox sx={{ p: 0 }} />
+                                    <Typography variant="body2" fontSize={11}>
+                                        {item.goalorfinancialsecuritylink}
+                                    </Typography>
+                                </Stack>
+                                <IconButton
+                                    onClick={() => removeFromCart(item.cartid)}
+                                    sx={{ p: 0 }}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/deleteIcon.svg"
+                                    />
+                                </IconButton>
+                            </Stack>
+                            <Typography variant="h6">
+                                {' '}
+                                {item.mstarid}
+                            </Typography>
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                            >
+                                <Stack direction="column">
+                                    <Typography
+                                        variant="overline"
+                                        textTransform="inherit"
+                                    >
+                                        {item.type}
+                                    </Typography>
+                                    {item.type === 'SIP' && (
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            monthly on{' '}
+                                            {item.noOfInstallments ?? 1}, until
+                                            cancelled
+                                        </Typography>
+                                    )}
+                                </Stack>
+                                <Typography variant="h6">
+                                    {symbol} {item.amount}
+                                </Typography>
+                            </Stack>
+                        </Card>
+                    ))}
+                </Stack>
+            </Stack>
+
+            <ButtonContainer>
+                <Button
+                    onClick={() =>
+                        navigate(
+                            `/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`
+                        )
+                    }
+                    fullWidth
+                    variant="contained"
+                >
+                    {isMutualFundSetupComplete
+                        ? 'SEND AUTHORIZATION LINK'
+                        : 'START MUTUAL FUND SETUP'}
+                </Button>
+            </ButtonContainer>
+        </Stack>
+    )
+}

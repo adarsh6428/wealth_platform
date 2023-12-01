@@ -1,24 +1,45 @@
+import { ArrowBack } from '@mui/icons-material'
 import {
     Box,
     Button,
     Checkbox,
+    Dialog,
+    DialogTitle,
     FormControlLabel,
+    IconButton,
     Stack,
     styled,
     Typography,
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
+import { DarkPaper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
 export const Declaration = () => {
-    const { setActiveStep } = useAddClientContext()
+    const { setActiveStep, isDeclarationsOpen, setIsDeclarationsOpen } =
+        useAddClientContext()
     const [isDeclarationAccepted, setIsDeclarationAccepted] = useState(false)
     const theme = useTheme()
     const isDesktop = useViewPort()
     return (
-        <Stack>
+        <Dialog open={isDeclarationsOpen} fullScreen PaperComponent={DarkPaper}>
+            <DialogTitle
+                component={Stack}
+                direction="row"
+                alignItems="center"
+                // gap={2}
+                // position="sticky"
+                // top={0}
+                zIndex={100}
+                p="15px !important"
+            >
+                <IconButton onClick={() => setIsDeclarationsOpen(false)}>
+                    <ArrowBack />
+                </IconButton>
+                <Typography variant="h6">Terms And Conditions</Typography>
+            </DialogTitle>
             <DeclarationStyled>
                 <Box>
                     <Typography variant="h5">
@@ -83,9 +104,10 @@ export const Declaration = () => {
                     </Button>
                     <Button
                         disabled={!isDeclarationAccepted}
-                        onClick={() =>
+                        onClick={() => {
                             setActiveStep(EAddClientSteps.userCreated)
-                        }
+                            setIsDeclarationsOpen(false)
+                        }}
                         variant="contained"
                         color="info"
                         sx={{
@@ -98,7 +120,7 @@ export const Declaration = () => {
                     </Button>
                 </Box>
             </CustomButtonContainerStyled>
-        </Stack>
+        </Dialog>
     )
 }
 

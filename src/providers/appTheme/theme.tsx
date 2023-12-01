@@ -17,6 +17,10 @@ const LinkBehavior = React.forwardRef<
     return <RouterLink ref={ref} to={href} {...other} role="link" />
 })
 
+const colorScheme = {
+    page: '#09161C',
+    cards: '#1A2A30',
+}
 export const getTheme = () => {
     const baseTheme = createTheme({
         typography: {
@@ -34,6 +38,8 @@ export const getTheme = () => {
             },
             info: {
                 main: '#009CC5',
+                dark: '#0E86A6',
+                light: '#33BADD',
             },
             warning: {
                 main: '#C7BA26',
@@ -41,6 +47,7 @@ export const getTheme = () => {
             },
             error: {
                 main: '#FF7777',
+                dark: '#FF8A00',
             },
             success: {
                 main: '#004B30',
@@ -51,8 +58,8 @@ export const getTheme = () => {
                 secondary: config.bannerTxt,
             },
             background: {
-                default: config.bodyBackground,
-                paper: '#003A4A',
+                default: colorScheme.page,
+                paper: colorScheme.cards,
             },
             grey: {
                 300: '#475569',
@@ -69,6 +76,8 @@ export const getTheme = () => {
                 wants: '#FF9652',
                 others: '#E7615B',
                 incomeLeft: '#3BB273',
+                lightGreen: '#75FF93',
+                yellow: '#FDFF9E',
             },
         },
     })
@@ -104,6 +113,7 @@ export const getTheme = () => {
                     }
                 },
             },
+
             MuiPaper: {
                 defaultProps: {
                     elevation: 0,
@@ -163,6 +173,10 @@ export const getTheme = () => {
                     //             baseTheme.palette.common.white,
                     //     },
                     // },
+
+                    icon: {
+                        fill: baseTheme.palette.common.white,
+                    },
                 },
             },
             MuiInputBase: {
@@ -185,9 +199,29 @@ export const getTheme = () => {
                             border: '1px solid white',
                         },
                     },
+                    {
+                        props: { variant: 'contained' },
+                        style: {
+                            background: baseTheme.palette.info.dark,
+                        },
+                    },
+                    {
+                        props: { variant: 'text' },
+                        style: {
+                            color: baseTheme.palette.info.light,
+                        },
+                    },
+                    {
+                        props: { variant: 'outlined' },
+                        style: {
+                            border: `1px solid ${baseTheme.palette.info.dark}`,
+                            color: baseTheme.palette.info.dark,
+                        },
+                    },
                 ],
                 defaultProps: {
                     disableElevation: true,
+                    variant: 'contained',
                 },
                 styleOverrides: {
                     root: {

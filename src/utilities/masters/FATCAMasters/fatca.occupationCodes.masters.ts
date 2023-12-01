@@ -1,0 +1,16 @@
+export const fatcaOccupationCodes = [
+    { label: 'Business', value: '01', category: 'Business' },
+    { label: 'Service', value: '02', category: 'Service' },
+    { label: 'Professional', value: '03', category: 'Service' },
+    { label: 'Agriculturist', value: '04', category: 'Service' },
+    { label: 'Retired', value: '05', category: 'Others' },
+    { label: 'Housewife', value: '06', category: 'Others' },
+    { label: 'Student', value: '07', category: 'Others' },
+    { label: 'Others', value: '08', category: 'Others' },
+    { label: 'Doctor', value: '09', category: 'Service' },
+    { label: 'Private Sector Service', value: '41', category: 'Service' },
+    { label: 'Public Sector Service', value: '42', category: 'Service' },
+    { label: 'Forex Dealer', value: '43', category: 'Business' },
+    { label: 'Government Service', value: '44', category: 'Service' },
+    { label: 'Unknown / Not Applicable', value: '99', category: 'Others' },
+]

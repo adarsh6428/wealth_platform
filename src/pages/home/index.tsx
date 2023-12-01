@@ -1,6 +1,7 @@
 import { Button, Stack } from '@mui/material'
 import { useAddClientContext } from 'src/providers'
 
+const CUSTOMER_ID = 'CUST00000094'
 export default function Home() {
     const { setIsAddClientOpen } = useAddClientContext()
     return (
@@ -20,10 +21,18 @@ export default function Home() {
             >
                 Add Client
             </Button>
-            <Button href="/cee32/fna" variant="contained" color="info">
+            <Button
+                href={`/${CUSTOMER_ID}/fna`}
+                variant="contained"
+                color="info"
+            >
                 FNA
             </Button>
-            <Button href="/goals" variant="contained" color="info">
+            <Button
+                href={`/${CUSTOMER_ID}/goals`}
+                variant="contained"
+                color="info"
+            >
                 Goals
             </Button>
             <Button
@@ -32,6 +41,20 @@ export default function Home() {
                 color="info"
             >
                 Health Insurance
+            </Button>
+            <Button
+                href={`/${CUSTOMER_ID}/recommendations`}
+                variant="contained"
+                color="info"
+            >
+                Mutual Funds
+            </Button>
+            <Button
+                href={`/${CUSTOMER_ID}/life-insurance`}
+                variant="contained"
+                color="info"
+            >
+                Life insurance
             </Button>
         </Stack>
     )

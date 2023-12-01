@@ -44,6 +44,7 @@ const HomeHeader = () => {
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
+
     return (
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
@@ -55,6 +56,7 @@ const HomeHeader = () => {
                     {pathname === '/goals' && 'Goal Planning'}
                 </Typography>
             </Box>
+
             <Box className="icon-container">
                 <IconButton>
                     <CurrencyRupeeOutlined />
@@ -169,7 +171,13 @@ const BottomBar = ({
         })}
     </BottomNavigation>
 )
-const modulesWithNoAppBarInMobile = ['/fna', '/goals', '/health-insurance']
+const modulesWithNoAppBarInMobile = [
+    '/fna',
+    '/goals',
+    '/mutual-funds',
+    '/recommendations',
+    '/life-insurance',
+]
 export function AppLayout() {
     const { pathname } = useLocation()
 
@@ -235,13 +243,15 @@ export function AppLayout() {
         <Stack direction="column">
             {modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) ? null : (
+            ) && !isDesktop ? null : (
                 <HomeHeader />
             )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
                 minHeight="100vh"
+                // justifyContent="center"
+                // display="flex"
             >
                 <Outlet />
             </Box>

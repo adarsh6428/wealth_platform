@@ -14,7 +14,7 @@ export interface IAddDetailForm {
     bankIfscCode: string
 }
 export interface IKYCForm {
-    panNumber?: string
+    panCardNumber?: string
     panNotAvailable: boolean
     aadhaarNumber: string
     consentForKyc: boolean
@@ -32,4 +32,38 @@ export interface ISummaryDetails {
 
 export interface ICheckOtp {
     otp: string
+}
+
+export interface IUploadFinalDocs {
+    customerId: Nullable<string>
+    artifacts: IArtifacts[]
+}
+export interface IArtifacts {
+    id: number
+    type: string[]
+    subtypedisplay: string
+    subtypevalue: string
+    journeyapplicable: string
+}
+export interface IUploadedDocs {
+    customerId: Nullable<string>
+    artifacts?: {
+        imagefile: string
+        type: string[]
+        subtype: string
+        label: string
+        isOcrchecked: boolean
+        contentyype: string
+    }[]
+}
+export interface ISendUploadedDocs {
+    customerId: Nullable<string>
+    artifacts?: {
+        imagefile: string
+        type: string
+        subtype: string
+        label: string
+        isOcrchecked: boolean
+        contentyype: string
+    }[]
 }

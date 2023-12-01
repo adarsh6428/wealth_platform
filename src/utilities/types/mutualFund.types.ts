@@ -1,0 +1,223 @@
+import { LabelWithValue, Nullable } from '.'
+
+export interface IFilterOptions {
+    Category?: string[]
+    subCategory?: LabelWithValue[]
+    risk?: string[]
+    rating?: (number | string)[]
+    AMC?: LabelWithValue[]
+}
+
+export interface ISortOptionsProps {
+    showSortOptions: boolean
+    setShowSortOptions: React.Dispatch<React.SetStateAction<boolean>>
+}
+export interface IFilterOptionsProps {
+    showFilters: boolean
+    setShowFilters: React.Dispatch<React.SetStateAction<boolean>>
+    filterOptions: IFilterOptions
+    setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
+    handleParamsOnApplyFilter: () => void
+}
+
+export interface ICartDetails {
+    fundName?: string
+    fundId?: string
+    investmentType: 'SIP' | 'Lumpsum'
+    formValues: {
+        amount: number
+        date?: string
+        frequency?: string
+        installments?: number
+        folio: string
+        mandate: string
+        goal: string
+    }
+}
+export interface ICart {
+    cartid: number
+    customerid: string
+    mstarid: string
+    type: string
+    amount: number
+    sipdate: number
+    sipfreq: string
+    noOfInstallments: number
+    folionumber: string
+    mandateid: number
+    mandatename: string
+    mandateAccountno: string
+    mandateType: string
+    goalorfinancialsecuritylink: string
+    isdeleted: boolean
+    sipStartDate: string
+    sipEndDate: string
+    updatedAt: string
+    createdAt: string
+}
+
+export type IRiskProfile =
+    | 'Very High Risk'
+    | 'Moderately High Risk'
+    | 'Moderate Risk'
+    | 'Low to Moderate Risk'
+    | 'Very Low Risk'
+
+export interface IFundDetails {
+    mStarID: string
+    providerCompanyName: string
+    fundName: string
+    broadCategoryGroup: string
+    fundLevelCategoryName: string
+    netExpenseRatio: string
+    indianRiskLevel: IRiskProfile
+    return1Yr: string
+    ratingOverall: string
+}
+
+export interface IFundInfo {
+    mStarID: string
+    sIPAvailability: boolean
+    inceptionDate: string
+    dayEndNAV: number
+    dayEndNAVDate: string
+    nAVChange: number
+    return1Week: number
+    return1Mth: number
+    return3Mth: number
+    return6Mth: number
+    returnYTD: number
+    return1Yr: number
+    return2Yr: number
+    return3Yr: number
+    return4Yr: number
+    return5Yr: number
+    return7Yr: number
+    return10Yr: number
+    returnSinceInception: number
+    nAV52wkHigh: number
+    nAV52wkLow: number
+    ratingOverall: number
+    netExpenseRatio: Nullable<number>
+    alpha15yr: number
+    alpha1yr: number
+    alpha20yr: number
+    alpha10yr: number
+    alpha3yr: number
+    alpha5yr: number
+    beta15yr: number
+    beta1yr: number
+    beta20yr: number
+    beta10yr: number
+    beta3yr: number
+    beta5yr: number
+    trackingerror20yr: number
+    trackingerror10yr: number
+    trackingerror15yr: number
+    trackingerror1yr: number
+    trackingerror3yr: number
+    trackingerror5yr: number
+    treynorratio20yr: number
+    treynorratio10yr: number
+    treynorratio15yr: number
+    treynorratio1yr: number
+    treynorratio3yr: number
+    treynorratio5yr: number
+    sharperatio10yr: number
+    sharperatio15yr: number
+    sharperatio20yr: number
+    sharperatio1yr: number
+    sharperatio3yr: number
+    sharperatio5yr: number
+    stddev10yr: number
+    stddev15yr: number
+    stddev20yr: number
+    stddev1yr: number
+    stddev3yr: number
+    stddev5yr: number
+    minimumSipInvestment: number
+    minimumLumpsumInvestment: number
+}
+
+export interface ISipDetails {
+    schemecode: string
+    siptransactionmode: string
+    sipfrequency: string
+    sipdates: string
+    sipminimumgap: number
+    sipmaximumgap: number
+    sipinstallmentgap: number
+    sipstatus: number
+    sipminimuminstallmentamount: number
+    sipmaximuminstallmentamount: number
+    sipmultiplieramount: number
+    sipminimuminstallmentnumbers: number
+    sipmaximuminstallmentnumbers: number
+}
+
+export interface ILumpSumDetails {
+    schemecode: string
+    minimumpurchaseamount: number
+    additionalpurchaseamount: number
+    maximumpurchaseamount: number
+    purchaseamountmultiplier: number
+    purchasecutofftime: string
+}
+
+export interface IInvestmentOptionsDetails {
+    mStarId: string
+    sips: ISipDetails[]
+    lumpsums: ILumpSumDetails[]
+}
+
+export interface IMinorClientDetails {
+    name: string
+    age: number
+    gender: string
+    country: string
+    relationship: string
+    idProof: string
+    mobileNo: string
+    isMinorSetupComplete: boolean
+}
+
+export interface TaxResidency {
+    countryCode: string
+    identificationDocumentType: string
+    identificationNumber: string
+}
+
+export interface IPostForFatca {
+    bseClientRegId: string
+    customerId: string
+    addressType: string
+    birthPlace: string
+    birthCountry: string
+    taxResidencies: TaxResidency[]
+    sourceOfWealth: string
+    incomeSlab: string
+    politicalExposure: string
+    preferredCommunication: Nullable<string>
+    dividendPayPreference: Nullable<string>
+}
+export interface IGetFatcaDetails {
+    fatcaId: number
+    bseClientRegId: string
+    customerId: string
+    requestString: string
+    responseString: string
+    failedMessage: string | null
+    isActive: boolean
+    isFatcaSuccess: boolean
+    lastUpdate: string
+    lastApiStatus: string
+    addressType: string | null
+    birthPlace: string | null
+    birthCountry: string | null
+    sourceOfWealth: string | null
+    incomeSlab: string | null
+    politicalExposure: string | null
+    preferredCommunication: string | null
+    dividendPayPreference: string | null
+    taxResidencies: TaxResidency[]
+}

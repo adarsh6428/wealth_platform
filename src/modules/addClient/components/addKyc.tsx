@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
 import {
     Button,
@@ -14,13 +13,13 @@ import {
     styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useCallback, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useCallback } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
-import { IKYCForm, maskString, regEx, yup } from 'src/utilities'
+import { maskString } from 'src/utilities'
+import { useAddKyc } from '../hooks/useAddKyc'
 import { KycSummaryDetails } from './kycSummaryDetails'
 
 export function AddKyc() {
@@ -48,19 +47,22 @@ export function AddKyc() {
 }
 
 const KYCForm = () => {
-    const { documentUrl } = useAddClientContext()
+    const {
+        register,
+        watch,
+        isValid,
+        form,
+        otp,
+        setOtp,
+        otpError,
+        sendOtpResponse,
+        isOtpSent,
+        requestOtpForKyc,
+        requestClientData,
+    } = useAddKyc()
 
-    const { setActiveStep, setClientData } = useAddClientContext()
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const [searchParam, setSearchParam] = useSearchParams()
-    const [otp, setOtp] = useState('')
-    const [otpError, setOtpError] = useState('')
-    const [sendOtpResponse, setSendOtpResponse] = useState<{
-        phoneNumber: string
-        aadhaarNumber: string
-    }>()
-    const isOtpSent = searchParam.get('otpSent') && sendOtpResponse?.phoneNumber
     const { isSkippingKyc, setIsSkippingKyc } = useAddClientContext()
     const handleSkipKyc = useCallback(
         () =>
@@ -71,152 +73,6 @@ const KYCForm = () => {
         [confirmBeforeAction, setIsSkippingKyc]
     )
 
-    const form = useForm<IKYCForm>({
-        defaultValues: {
-            panNumber: '',
-            aadhaarNumber: '',
-            consentForKyc: false,
-            panNotAvailable: false,
-        },
-        mode: 'all',
-        resolver: yupResolver(
-            yup.object().shape({
-                panNumber: yup
-                    .string()
-                    .when('panNotAvailable', ([panNotAvailable], schema) =>
-                        panNotAvailable
-                            ? schema.notRequired()
-                            : schema
-                                  .required('PAN is required')
-                                  .matches(regEx.pan, 'Enter valid PAN Number')
-                    ),
-                aadhaarNumber: yup
-                    .string()
-                    .required('Aadhaar is required')
-                    .matches(regEx.aadhaar, 'Enter valid Aadhaar Number'),
-                consentForKyc: yup.boolean().required('Consent is required'),
-                panNotAvailable: yup.boolean().required(),
-            })
-        ),
-    })
-    const {
-        register,
-        handleSubmit,
-        watch,
-        formState: { isValid },
-    } = form
-
-    const requestOtpForKyc = handleSubmit(({ aadhaarNumber }) => {
-        // api call to send otp
-        const newSearchParams = new URLSearchParams(searchParam)
-        newSearchParams.set('otpSent', 'true')
-        setSearchParam(newSearchParams)
-        setSendOtpResponse({
-            phoneNumber: '9650674431',
-            aadhaarNumber,
-        })
-    })
-
-    const handleOtpSubmit = useCallback(() => {
-        if (otp.length !== 6) {
-            setOtpError('Enter valid otp')
-            return
-        }
-        // api call to verify otp
-        if (otp !== '123456') {
-            setOtpError('Invalid otp')
-            return
-        }
-        setClientData({
-            title: 'mr',
-            aadhaarCardNumber: '888888888888',
-            panCardNumber: 'ABCDE1234F',
-            addresses: [
-                {
-                    id: '123',
-                    type: 'permanent',
-                    label: '',
-                    addressline1: '123, Mittal Tower, C Wing, 12th Floor',
-                    addressline2: 'Nariman Point',
-                    addressline3: '',
-                    addressline4: '',
-                    addressline5: '',
-                    cityname: 'Mumbai',
-                    statename: 'Maharashtra',
-                    pinCode: '400021',
-                    isactive: true,
-                    isdeleted: false,
-                    deletedon: 0,
-                    addedon: 0,
-                    updatedon: 0,
-                },
-                {
-                    id: '321',
-                    type: 'communication',
-                    label: '',
-                    addressline1: '133, Mitali Tower, A Wing, 2nd Floor',
-                    addressline2: 'Marinan Point',
-                    addressline3: '',
-                    addressline4: '',
-                    addressline5: '',
-                    cityname: 'Mumbai',
-                    statename: 'Maharashtra',
-                    pinCode: '400021',
-                    isactive: true,
-                    isdeleted: false,
-                    deletedon: 0,
-                    addedon: 0,
-                    updatedon: 0,
-                },
-            ],
-            emailId: 'kev@za.ls',
-            firstName: 'Kevin',
-            lastName: 'Zals',
-            middleName: '',
-            mobileNo: 9650674431,
-            fullName: 'Kevin Zals',
-            permanentCommonAddressSame: false,
-            dob: new Date('1999-07-02T00:00:00.000Z'),
-            gender: 'M',
-            docs: [
-                {
-                    id: '12333212',
-                    type: 'aadhaar',
-                    subtype: 'front',
-                    isactive: true,
-                    isdeleted: false,
-                    deletedOn: 0,
-                    addedon: 0,
-                    updatedon: 0,
-                    metadata: {
-                        additionalProp1: 'm1',
-                        additionalProp2: 'm2',
-                        additionalProp3: 'm3',
-                    },
-                    artifacts: [
-                        {
-                            id: '12333212',
-                            path: 'https://i.imgur.com/fiy400x.png',
-                            label: 'aadhaar',
-                            isOcrchecked: false,
-                            isdeleted: false,
-                            deletedon: 0,
-                            addedon: 1,
-                        },
-                        {
-                            id: 'acac3212',
-                            path: 'https://i.imgur.com/xA9xZKF.jpeg',
-                            label: 'pan-card',
-                            isOcrchecked: false,
-                            isdeleted: false,
-                            deletedon: 0,
-                            addedon: 1,
-                        },
-                    ],
-                },
-            ],
-        })
-    }, [otp, setClientData])
     return (
         <Stack height="100%">
             {isSkippingKyc ? (
@@ -234,11 +90,14 @@ const KYCForm = () => {
                                     <>
                                         <Stack>
                                             <PasswordInput
-                                                name="panNumber"
+                                                name="panCardNumber"
                                                 label="PAN"
                                                 placeholder="DCFRXXXXXX"
                                                 fullWidth
-                                                maxDigits={10}
+                                                maxLength={10}
+                                                disabled={
+                                                    !!watch('panNotAvailable')
+                                                }
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"
@@ -250,6 +109,14 @@ const KYCForm = () => {
                                                     },
                                                 }}
                                                 {...register('panNotAvailable')}
+                                                onChange={(e) => {
+                                                    register(
+                                                        'panNotAvailable'
+                                                    ).onChange(e)
+                                                    form.trigger(
+                                                        'panCardNumber'
+                                                    )
+                                                }}
                                             />
                                         </Stack>
                                         <Stack gap={2}>
@@ -259,7 +126,7 @@ const KYCForm = () => {
                                                 placeholder="8888 8888 XXXX"
                                                 fullWidth
                                                 type="number"
-                                                maxDigits={12}
+                                                maxLength={12}
                                             />
 
                                             <Stack
@@ -293,10 +160,13 @@ const KYCForm = () => {
                                         <Stack direction="row">
                                             <Stack flex={1} gap={0.5}>
                                                 <Typography variant="h6">
-                                                    {maskString(
-                                                        sendOtpResponse.aadhaarNumber,
+                                                    {form?.getValues(
+                                                        'aadhaarNumber'
+                                                    ) ??
+                                                        'aadhaar not available'}
+                                                    {/* {maskString(
                                                         7
-                                                    )}
+                                                    )} */}
                                                 </Typography>
                                                 <Typography
                                                     variant="body2"
@@ -309,7 +179,7 @@ const KYCForm = () => {
                                                         OTP Sent to{' '}
                                                     </Typography>
                                                     {maskString(
-                                                        sendOtpResponse.phoneNumber,
+                                                        sendOtpResponse?.mobileNumber,
                                                         6
                                                     )}
                                                 </Typography>
@@ -343,7 +213,7 @@ const KYCForm = () => {
                                             ) : null}
                                         </InputWrapper>
                                         <Button
-                                            onClick={handleOtpSubmit}
+                                            onClick={requestClientData}
                                             className="button"
                                             variant="contained"
                                             color="info"

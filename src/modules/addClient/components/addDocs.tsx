@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-key */
 import { ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
 import {
     Accordion,
@@ -10,93 +9,108 @@ import {
     Chip,
     IconButton,
     Stack,
-    styled,
     Theme,
     Typography,
+    styled,
     useMediaQuery,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
-import {
-    EAddClientSteps,
-    useAddClientContext,
-    useGlobalContext,
-} from 'src/providers'
+import { useAddClientContext, useGlobalContext } from 'src/providers'
+import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
+import { useDocs } from '../hooks'
 
-const fetchCardData = [
-    {
-        label: 'Aadhaar Card',
-        chips: [
-            {
-                title: 'POI',
-                isSelected: false,
-            },
-            {
-                title: 'POA',
-                isSelected: false,
-            },
-        ],
-    },
-    {
-        label: 'Voter ID Card',
-        chips: [
-            {
-                title: 'POI',
-                isSelected: false,
-            },
-            {
-                title: 'POA',
-                isSelected: false,
-            },
-        ],
-    },
-]
-
-const cardData = [
-    {
-        label: 'PAN Card',
-        chips: [
-            {
-                title: 'POI',
-                isSelected: false,
-            },
-            {
-                title: 'POA',
-                isSelected: false,
-            },
-        ],
-    },
-    {
-        label: 'Client Profile Photo',
-        chips: [
-            {
-                title: 'POI',
-                isSelected: false,
-            },
-            {
-                title: 'POA',
-                isSelected: false,
-            },
-        ],
-    },
-]
-export function AddDocuments({
-    setActiveStep,
-}: {
-    setActiveStep: React.Dispatch<EAddClientSteps>
-}) {
-    const [fetchedDocs, setFetchedDocs] = useState(fetchCardData)
-    const [additionalDocs, setAdditionalDocs] = useState(cardData)
+export interface IDocs {
+    custDocId: number
+    customerId: string
+    shortname: string
+    docName: string
+    type: string[]
+    label: string
+    isocrchecked: boolean
+    persontype: Nullable<string>
+    extension: Nullable<string>
+    docpath: string
+    addeddate: string
+    customer: Nullable<string>
+}
+export function AddDocuments() {
     const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
     const { clientData } = useAddClientContext()
-    console.log(clientData?.docs, 'docs')
+    const [param] = useSearchParams()
+    const customerId = param.get('id')
+    const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
+        customerId,
+    })
 
     const { openFilePreview } = useGlobalContext()
-    const { setUploadedDocuments, setClientData, setIsAddClientOpen } =
-        useAddClientContext()
+    const { setIsAddClientOpen } = useAddClientContext()
+    const { handleUploadDocument, handleSetUploadedDocs } = useDocs({
+        setUploadedDocs,
+    })
+
+    const fetchedDocsFormat: IDocs[] | undefined = useMemo(
+        () =>
+            clientData?.docs?.reduce((acc: IDocs[], current) => {
+                const foundRepeatingObj = acc?.some(
+                    (obj) => obj.shortname === current.shortname
+                )
+                if (foundRepeatingObj) {
+                    const result = acc?.map((doc) => {
+                        if (
+                            doc.shortname === current.shortname &&
+                            !doc.type.includes(current.type)
+                        ) {
+                            return {
+                                ...doc,
+                                type: [...doc.type, current.type],
+                            }
+                        }
+                        return doc
+                    })
+
+                    return result
+                }
+                return [...acc, { ...current, type: [current.type] }]
+            }, []),
+        [clientData]
+    )
+
+    const requiredDocsFormat = useMemo(
+        () =>
+            clientData?.requiredDocs
+                ?.filter(
+                    (requiredDoc) =>
+                        !clientData?.docs?.some(
+                            (doc) => doc.shortname === requiredDoc?.subtypevalue
+                        )
+                )
+                .reduce((acc: IArtifacts[], current) => {
+                    const foundSubtypeObj = acc.find(
+                        (obj) => obj.subtypevalue === current.subtypevalue
+                    )
+                    if (foundSubtypeObj) {
+                        const result = acc.map((obj) => {
+                            if (obj.subtypevalue === current.subtypevalue) {
+                                return {
+                                    ...obj,
+                                    type: [...obj.type, current.type],
+                                }
+                            }
+                            return obj
+                        })
+
+                        return result
+                    }
+                    return [...acc, { ...current, type: [current.type] }]
+                }, []),
+        [clientData]
+    )
+
     return (
         <Stack height="100%">
             <AddDocumentsStyled>
@@ -132,10 +146,9 @@ export function AddDocuments({
 
                         <AccordionDetails sx={{ padding: 0 }}>
                             <Box className="accDetails-container">
-                                {clientData?.docs.map((card, cardIndex) => (
+                                {fetchedDocsFormat?.map((card) => (
                                     <Card
-                                        key={card.type}
-                                        id={card.type}
+                                        key={card?.shortname}
                                         className="card"
                                     >
                                         <Box>
@@ -143,30 +156,24 @@ export function AddDocuments({
                                                 textTransform="uppercase"
                                                 variant="h6"
                                             >
-                                                {card.type}
+                                                {card.shortname}
                                             </Typography>
                                             <Box display="flex" gap={1}>
-                                                {Object.entries(
-                                                    card.metadata
-                                                ).map((chip, chipIndex) => (
+                                                {card?.type?.map((type) => (
                                                     <Chip
-                                                        // key={
-                                                        //     chip[1]
-                                                        //         .additionalProp1
-                                                        // }
-                                                        clickable
+                                                        key={type}
+                                                        disabled
                                                         sx={{
                                                             marginTop: 1,
+                                                            color: 'common.black',
                                                         }}
                                                         variant="filled"
-                                                        label={chip[1]}
+                                                        label={
+                                                            type === 'ID_PROOF'
+                                                                ? 'POI'
+                                                                : 'POA'
+                                                        }
                                                         color="info"
-                                                        onClick={() => {
-                                                            console.log(
-                                                                chip,
-                                                                'Chip'
-                                                            )
-                                                        }}
                                                     />
                                                 ))}
                                             </Box>
@@ -174,8 +181,7 @@ export function AddDocuments({
                                         <IconButton
                                             onClick={() =>
                                                 openFilePreview({
-                                                    files:
-                                                        card?.artifacts ?? [],
+                                                    files: [card],
                                                 })
                                             }
                                         >
@@ -192,66 +198,50 @@ export function AddDocuments({
                             Additional Documents
                         </Typography>
                         <Box className="card-container">
-                            {additionalDocs.map((card, cardIndex) => (
-                                <Card
-                                    key={card.label}
-                                    id={card.label}
-                                    className="card"
-                                >
+                            {requiredDocsFormat?.map((card) => (
+                                <Card key={card.id} className="card">
                                     <Box>
                                         <Typography variant="h6">
-                                            {card.label}
+                                            {card.subtypedisplay}
                                         </Typography>
                                         <Box display="flex" gap={1}>
-                                            {card.chips.map(
-                                                (chip, chipIndex) => (
-                                                    <Chip
-                                                        key={
-                                                            chip.title +
-                                                            chip.isSelected
-                                                        }
-                                                        clickable
-                                                        sx={{
-                                                            marginTop: 1,
-                                                            backgroundColor:
-                                                                '#006681',
-                                                        }}
-                                                        // variant={
-                                                        //     chip.isSelected
-                                                        //         ? 'filled'
-                                                        //         : 'outlined'
-                                                        // }
-                                                        variant="filled"
-                                                        label={chip.title}
-                                                        // color="info"
-
-                                                        onClick={() => {
-                                                            const updatedCardData =
-                                                                [
-                                                                    ...additionalDocs,
-                                                                ]
-                                                            updatedCardData[
-                                                                cardIndex
-                                                            ].chips[
-                                                                chipIndex
-                                                            ].isSelected =
-                                                                !chip.isSelected
-                                                            setAdditionalDocs(
-                                                                updatedCardData
-                                                            )
-                                                        }}
-                                                    />
-                                                )
-                                            )}
+                                            {card.type?.map((type) => (
+                                                <Chip
+                                                    disabled
+                                                    key={card.id}
+                                                    sx={{
+                                                        marginTop: 1,
+                                                        color: 'common.black',
+                                                    }}
+                                                    variant="filled"
+                                                    label={
+                                                        type === 'ID_PROOF'
+                                                            ? 'POI'
+                                                            : 'POA'
+                                                    }
+                                                    color="info"
+                                                />
+                                            ))}
                                         </Box>
                                     </Box>
                                     <Button
                                         component="label"
                                         variant="text"
                                         color="secondary"
+                                        disabled={uploadedDocs?.artifacts?.some(
+                                            (doc) =>
+                                                doc.subtype ===
+                                                card.subtypevalue
+                                        )}
                                     >
-                                        {' '}
-                                        UPLOAD
+                                        {uploadedDocs?.artifacts?.some(
+                                            (doc) =>
+                                                doc.subtype ===
+                                                card.subtypevalue
+                                        )
+                                            ? 'UPLOADED'
+                                            : 'UPLOAD'}
+
                                         <VisuallyHiddenInput
                                             type="file"
                                             accept="image/*"
@@ -260,72 +250,10 @@ export function AddDocuments({
                                                     e.target.files &&
                                                     e.target.files[0]
                                                 ) {
-                                                    setFetchedDocs((p) => [
-                                                        ...p,
-                                                        card,
-                                                    ])
-                                                    setAdditionalDocs(
-                                                        (prevDocs) =>
-                                                            prevDocs.filter(
-                                                                (item, index) =>
-                                                                    index !==
-                                                                    cardIndex
-                                                            )
-                                                    )
-
-                                                    const url =
-                                                        URL.createObjectURL(
-                                                            e.target.files[0]
-                                                        )
-                                                    setClientData((p) => {
-                                                        if (!p) return null
-
-                                                        return {
-                                                            ...p,
-                                                            docs: [
-                                                                ...(p?.docs ??
-                                                                    []),
-                                                                {
-                                                                    id: '12333212',
-                                                                    type: card.label,
-                                                                    subtype:
-                                                                        'front',
-                                                                    isactive:
-                                                                        true,
-                                                                    isdeleted:
-                                                                        false,
-                                                                    deletedOn: 0,
-                                                                    addedon: 0,
-                                                                    updatedon: 0,
-                                                                    metadata: {
-                                                                        additionalProp1:
-                                                                            'POA',
-                                                                        additionalProp2:
-                                                                            'POI',
-                                                                        additionalProp3:
-                                                                            '',
-                                                                    },
-                                                                    artifacts: [
-                                                                        {
-                                                                            id: '12333212',
-                                                                            path: url,
-                                                                            label: card.label,
-                                                                            isOcrchecked:
-                                                                                false,
-                                                                            isdeleted:
-                                                                                false,
-                                                                            deletedon: 0,
-                                                                            addedon: 1,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                            ],
-                                                        }
+                                                    handleSetUploadedDocs({
+                                                        img: e.target.files[0],
+                                                        value: card,
                                                     })
-                                                    setUploadedDocuments(
-                                                        url,
-                                                        card.label
-                                                    )
                                                 }
                                             }}
                                         />
@@ -347,7 +275,7 @@ export function AddDocuments({
                 </Button>
                 <Button
                     fullWidth={!isDesktop}
-                    onClick={() => setActiveStep(EAddClientSteps.declaration)}
+                    onClick={() => handleUploadDocument(uploadedDocs)}
                     variant="contained"
                 >
                     NEXT STEP
@@ -366,11 +294,10 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
 
     // position: 'relative',
     [theme.breakpoints.up('md')]: {
-        padding: theme.spacing(2),
         gap: theme.spacing(2),
     },
     width: '100%',
-    '.accordian': {
+    '.accordion': {
         width: '100%',
         backgroundColor: theme.palette.background.default,
         [theme.breakpoints.up('md')]: {
@@ -392,6 +319,7 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
         },
     },
     '.additional-docs': {
+        paddingTop: theme.spacing(2),
         gap: theme.spacing(2),
         [theme.breakpoints.up('md')]: {
             flex: 1,

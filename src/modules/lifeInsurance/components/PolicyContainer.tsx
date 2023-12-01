@@ -1,0 +1,217 @@
+import { ArrowBack, EditNote, Search, Share } from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Card,
+    CircularProgress,
+    Container,
+    Divider,
+    IconButton,
+    MenuItem,
+    Radio,
+    Select,
+    Stack,
+    Typography,
+    styled,
+} from '@mui/material'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ButtonContainer, Header } from 'src/components'
+import { useCountryContext } from 'src/providers'
+import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
+import { sortOptions } from '..'
+import { InsurancePlanCard } from './InsurancePlanCard'
+import { AdditionalFiltersMobile } from './filters/AdditionalFiltersMobile'
+import { FilterOptions } from './filters/filters'
+import { SortOptionsDialog } from './filters/sortBy'
+
+export const LifeOffersHeader = () => {
+    const navigate = useNavigate()
+    const { customerId } = useParams()
+    const [searchParams] = useSearchParams()
+    return (
+        <Header
+            options={{
+                text: {
+                    title: 'Life Insurance',
+                    subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                },
+                icon: {
+                    primary: <ArrowBack />,
+                    secondary: <EditNote />,
+                },
+                iconAction: {
+                    primary: () => navigate(-1),
+                    secondary: () =>
+                        navigate(
+                            `/${customerId}/life-insurance?${searchParams}`
+                        ),
+                },
+            }}
+        />
+    )
+}
+
+export const PolicyContainer = () => {
+    const {
+        isDesktop,
+        searchParams,
+        setSearchparams,
+        setOpenSortDialog,
+        filteredLifeOffers,
+        setShowFilters,
+        postLifeInsuranceOffers,
+    } = useLifePolicyContext()
+    const { symbol } = useCountryContext()
+
+    const UserInfo = () => (
+        <Card
+            sx={{
+                padding: 2,
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: 3,
+                borderRadius: 4,
+            }}
+        >
+            <Stack>
+                <Typography variant="body2">Smoking status</Typography>
+                <Typography variant="h6">Non Smoker</Typography>
+            </Stack>
+            <Stack>
+                <Typography variant="body2">
+                    Educational Qualification
+                    <Typography variant="h6">
+                        {searchParams.get('educational-qualification')}
+                    </Typography>
+                </Typography>
+            </Stack>
+            <Stack>
+                <Typography variant="body2">Income Stability</Typography>
+                <Typography variant="h6">
+                    {searchParams.get('financial-stability')}
+                </Typography>
+            </Stack>
+            <Stack>
+                <Typography variant="body2">Annual Income</Typography>
+                <Typography variant="h6">
+                    {searchParams.get('annual-income')}
+                </Typography>
+            </Stack>
+        </Card>
+    )
+
+    const HeaderIcons = () => (
+        <HeaderIconsStyled>
+            <Typography variant="h4" fontWeight={800}>
+                {filteredLifeOffers.length} offers found!
+            </Typography>
+            <Box className="icon-container">
+                <IconButton>
+                    <Search />
+                </IconButton>
+
+                {isDesktop && (
+                    <Box>
+                        <Select
+                            renderValue={(selected) => selected}
+                            sx={{
+                                width: 160,
+                                border: 0,
+                            }}
+                            onChange={(e) => {
+                                const updatedParams = new URLSearchParams(
+                                    searchParams.toString()
+                                )
+                                updatedParams.set(
+                                    'sortBy',
+                                    e.target.value as string
+                                )
+                                setSearchparams(updatedParams.toString())
+                            }}
+                            value={searchParams.get('sortBy')}
+                        >
+                            {sortOptions.map((option) => (
+                                <MenuItem
+                                    key={option.value}
+                                    value={option.value}
+                                >
+                                    <Radio
+                                        checked={
+                                            searchParams.get('sortBy') ===
+                                            option.value
+                                        }
+                                    />
+                                    {option.label}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </Box>
+                )}
+                <IconButton>
+                    <Share />
+                </IconButton>
+            </Box>
+        </HeaderIconsStyled>
+    )
+    return (
+        <Stack minHeight="100dvh">
+            <LifeOffersHeader />
+            {!isDesktop && <AdditionalFiltersMobile />}
+            <Container sx={{ display: 'flex', pt: 2, pb: 3.5 }}>
+                {isDesktop && <FilterOptions />}
+                <Stack sx={{ flex: 1 }}>
+                    {isDesktop && <UserInfo />}
+                    {postLifeInsuranceOffers?.isFetching ? (
+                        <CircularProgress sx={{ alignSelf: 'center', my: 2 }} />
+                    ) : (
+                        <HeaderIcons />
+                    )}
+                    <Stack gap={2}>
+                        {filteredLifeOffers.map((policy) => (
+                            <InsurancePlanCard
+                                key={policy.productId}
+                                policy={policy}
+                            />
+                        ))}
+                    </Stack>
+                </Stack>
+                <SortOptionsDialog />
+            </Container>
+            {!isDesktop && (
+                <ButtonContainer>
+                    <Button
+                        sx={{
+                            flex: { xs: 1, md: 'none' },
+                            color: 'common.white',
+                        }}
+                        variant="text"
+                        onClick={() => setOpenSortDialog(true)}
+                    >
+                        SORT
+                    </Button>
+                    <Divider orientation="vertical" flexItem />
+                    <Button
+                        sx={{
+                            flex: { xs: 1, md: 'none' },
+                            color: 'common.white',
+                        }}
+                        variant="text"
+                        onClick={() => setShowFilters(true)}
+                    >
+                        FILTER
+                    </Button>
+                </ButtonContainer>
+            )}
+        </Stack>
+    )
+}
+
+const HeaderIconsStyled = styled(Box)(({ theme }) => ({
+    display: 'flex',
+    justifyContent: 'space-between',
+    '.icon-container': {
+        display: 'flex',
+        gap: theme.spacing(2),
+        alignItems: 'center',
+    },
+}))

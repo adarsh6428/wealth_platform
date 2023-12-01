@@ -1,17 +1,23 @@
 import { Close } from '@mui/icons-material'
 import { Box, Dialog, IconButton, Stack, Typography } from '@mui/material'
+import { Nullable } from 'src/utilities'
 
 export interface IDocumentDialogProps {
     open: boolean
     onClose: () => void
     files: {
-        id: string
-        path: string
+        custDocId: number
+        customerId: string
+        shortname: string
+        docName: string
+        type: string[]
         label: string
-        isOcrchecked: boolean
-        isdeleted: boolean
-        deletedon: number
-        addedon: number
+        isocrchecked: boolean
+        persontype: Nullable<string>
+        extension: Nullable<string>
+        docpath: string
+        addeddate: string
+        customer: Nullable<string>
     }[]
 }
 export function DocumentPreviewDialog({
@@ -31,10 +37,10 @@ export function DocumentPreviewDialog({
                 </Box>
                 {docs.map((doc) => (
                     <Box
-                        key={doc.id}
+                        key={doc.custDocId}
                         padding={2}
                         component="img"
-                        src={doc.path}
+                        src={doc.docpath}
                     />
                 ))}
             </Stack>

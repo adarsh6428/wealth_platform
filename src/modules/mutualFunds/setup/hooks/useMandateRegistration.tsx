@@ -117,8 +117,11 @@ export const useMandateRegistration = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response
+                if (window.flutter_inappwebview) {
+                    handleExternalSiteRedirect(resData.responseString)
+                    return
+                }
                 window.open(resData.responseString, '_blank')
-                handleExternalSiteRedirect(resData.responseString)
             },
         }
     )

@@ -6,7 +6,14 @@ import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { HomePage } from './modules/Home'
 import { Fna, StepController } from './modules/fna'
-import { InsuraceWrapper } from './modules/insurance/insurance'
+import { Policies, QuotationSummary } from './modules/lifeInsurance'
+import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
+import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
+import { PaymentFailed } from './modules/lifeInsuranceV2'
+import { AdditionalDocument } from './modules/lifeInsuranceV2/components/AdditionalDocument'
+import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/LifeInsuranceV2Stepper'
+import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
+import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
@@ -21,9 +28,12 @@ import {
     CustomerProvider,
     FNAProvider,
     GlobalProvider,
+    GoalsProvider,
+    LifeInsurancePolicyProvider,
+    LifeInsuranceProvider,
+    LifeInsuranceQuotationProvider,
+    MutualFundsProvider,
 } from './providers'
-import { GoalsProvider } from './providers/goalsV2'
-import { MutualFundsProvider } from './providers/mutualFunds'
 
 function App() {
     return (
@@ -41,7 +51,6 @@ function App() {
                             pauseOnHover
                             theme="dark"
                         />
-
                         <CountryProvider>
                             <Routes>
                                 <Route path="/" element={<AppLayout />}>
@@ -96,16 +105,10 @@ function App() {
                                                 path="/login"
                                                 element={<Login />}
                                             />
-
-                                            <Route
-                                                path="/insurance"
-                                                element={<InsuraceWrapper />}
-                                            />
                                             <Route element={<FNAProvider />}>
                                                 <Route
                                                     path="/:customerId/fna"
                                                     element={<Fna />}
-                                                    // element={<Fna />}
                                                 >
                                                     <Route
                                                         path=":stepName"
@@ -115,13 +118,74 @@ function App() {
                                                     />
                                                 </Route>
                                             </Route>
-
                                             <Route element={<GoalsProvider />}>
                                                 <Route
-                                                    path="/:customerId/goals"
+                                                    path="/goals"
                                                     element={<Goals />}
                                                 />
                                             </Route>
+                                            <Route
+                                                element={
+                                                    <LifeInsurancePolicyProvider />
+                                                }
+                                            >
+                                                <Route
+                                                    path="/:customerId/life-insurance"
+                                                    element={
+                                                        <LifeInsuranceWrapper />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:customerId/life-insurance/policies"
+                                                    element={<Policies />}
+                                                />
+                                                <Route
+                                                    element={
+                                                        <LifeInsuranceQuotationProvider />
+                                                    }
+                                                >
+                                                    <Route
+                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                        element={
+                                                            <CustomizePlanDialog />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form/summary"
+                                                        element={
+                                                            <QuotationSummary />
+                                                        }
+                                                    />
+                                                </Route>
+                                            </Route>
+                                            <Route
+                                                element={
+                                                    <LifeInsuranceProvider />
+                                                }
+                                            >
+                                                <Route
+                                                    path="/life-insurance/life-insurance"
+                                                    element={
+                                                        <LifeInsuranceV2Stepper />
+                                                    }
+                                                />
+                                            </Route>
+                                            <Route
+                                                path="/life-insurance/review-proposal"
+                                                element={<ReviewProposal />}
+                                            />
+                                            <Route
+                                                path="/life-insurance/additional-documents"
+                                                element={<AdditionalDocument />}
+                                            />
+                                            <Route
+                                                path="/life-insurance/payment-success"
+                                                element={<PaymentSuccess />}
+                                            />
+                                            <Route
+                                                path="/life-insurance/payment-fail"
+                                                element={<PaymentFailed />}
+                                            />
                                         </Route>
                                     </Route>
                                 </Route>

@@ -1,12 +1,4 @@
-import {
-    Box,
-    Button,
-    Card,
-    Container,
-    OutlinedInput,
-    styled,
-    Typography,
-} from '@mui/material'
+import { Box, Button, Card, Container, styled, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
@@ -54,7 +46,6 @@ export default function Login() {
                                         name="phoneNumber"
                                         label="Phone"
                                     />
-
                                     <Button
                                         onClick={() => setShowOtp(true)}
                                         color="info"

@@ -176,6 +176,7 @@ const modulesWithNoAppBarInMobile = [
     '/goals',
     '/mutual-funds',
     '/recommendations',
+    '/life-insurance',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

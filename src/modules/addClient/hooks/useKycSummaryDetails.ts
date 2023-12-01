@@ -34,8 +34,8 @@ export const useKycSummaryDetails = () => {
                 clientData?.gender === 'female'
                     ? 'f'
                     : clientData?.gender === 'male'
-                    ? 'm'
-                    : 't',
+                      ? 'm'
+                      : 't',
             permanentCommonAddressSame: clientData?.permanentCommonAddressSame,
             addresses: [
                 {

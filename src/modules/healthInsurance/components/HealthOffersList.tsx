@@ -116,8 +116,8 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                 item.variant === 'green'
                                     ? 'success'
                                     : item.variant === 'blue'
-                                    ? 'info'
-                                    : 'inherit'
+                                      ? 'info'
+                                      : 'inherit'
                             }
                             sx={{
                                 borderRadius: 2,
@@ -137,8 +137,8 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                 item.variant === 'green'
                                     ? 'success'
                                     : item.variant === 'blue'
-                                    ? 'info'
-                                    : 'inherit'
+                                      ? 'info'
+                                      : 'inherit'
                             }
                             sx={{
                                 borderRadius: 2,

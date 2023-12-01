@@ -25,7 +25,6 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { ToastContainer, toast } from 'react-toastify'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
@@ -45,6 +44,7 @@ const HomeHeader = () => {
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
+
     return (
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
@@ -56,6 +56,7 @@ const HomeHeader = () => {
                     {pathname === '/goals' && 'Goal Planning'}
                 </Typography>
             </Box>
+
             <Box className="icon-container">
                 <IconButton>
                     <CurrencyRupeeOutlined />

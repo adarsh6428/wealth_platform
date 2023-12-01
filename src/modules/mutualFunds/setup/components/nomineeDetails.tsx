@@ -27,7 +27,7 @@ import {
     TextInput,
 } from 'src/components'
 import { TNomineeDetailsFormSchema, TNomineeSchema } from 'src/utilities'
-import { emailPhoneBelingsToMasters } from 'src/utilities/masters'
+import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 import { useNomineeDetails } from '..'
 
 const AdjustNomineeShare = ({
@@ -237,11 +237,15 @@ export const NomineeDetails = () => {
                                         false && (
                                         <Stack direction="column">
                                             <Typography variant="body2">
-                                                {nomineeDetailsForm
-                                                    ?.watch(
-                                                        `nominees.${id}.relation`
-                                                    )
-                                                    ?.toUpperCase()}
+                                                {
+                                                    emailPhoneBelongsToMasters.find(
+                                                        (relation) =>
+                                                            relation.value ===
+                                                            nomineeDetailsForm.watch(
+                                                                `nominees.${id}.relation`
+                                                            )
+                                                    )?.label
+                                                }
                                             </Typography>
                                             <Typography
                                                 variant="body2"
@@ -265,9 +269,9 @@ export const NomineeDetails = () => {
                                             />
                                             <DropDown
                                                 fullWidth
-                                                name={`nominees.${index}.relation`}
+                                                name={`nominees.${id}.relation`}
                                                 options={
-                                                    emailPhoneBelingsToMasters
+                                                    emailPhoneBelongsToMasters
                                                 }
                                                 label="Relationship With User"
                                                 variant="dark"
@@ -275,13 +279,13 @@ export const NomineeDetails = () => {
                                             <DateInput
                                                 placeholder="Enter Date of birth"
                                                 label="Date of birth"
-                                                name={`nominees.${index}.dob`}
+                                                name={`nominees.${id}.dob`}
                                                 disableFuture
                                             />
                                             <TextInput
                                                 label="PAN"
                                                 placeholder="Enter PAN"
-                                                name={`nominees.${index}.pan`}
+                                                name={`nominees.${id}.pan`}
                                             />
 
                                             <Button
@@ -291,7 +295,7 @@ export const NomineeDetails = () => {
                                                 onClick={async () => {
                                                     const error =
                                                         await nomineeDetailsForm.trigger(
-                                                            `nominees.${index}`
+                                                            `nominees.${id}`
                                                         )
 
                                                     if (error) {
@@ -311,7 +315,7 @@ export const NomineeDetails = () => {
                                                                 .isDirty
                                                         ) {
                                                             nomineeDetailsForm.setValue(
-                                                                `nominees.${index}.isAuthenticated`,
+                                                                `nominees.${id}.isAuthenticated`,
                                                                 false
                                                             )
                                                         }

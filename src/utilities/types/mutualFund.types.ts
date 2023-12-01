@@ -180,3 +180,44 @@ export interface IMinorClientDetails {
     mobileNo: string
     isMinorSetupComplete: boolean
 }
+
+export interface TaxResidency {
+    countryCode: string
+    identificationDocumentType: string
+    identificationNumber: string
+}
+
+export interface IPostForFatca {
+    bseClientRegId: string
+    customerId: string
+    addressType: string
+    birthPlace: string
+    birthCountry: string
+    taxResidencies: TaxResidency[]
+    sourceOfWealth: string
+    incomeSlab: string
+    politicalExposure: string
+    preferredCommunication: Nullable<string>
+    dividendPayPreference: Nullable<string>
+}
+export interface IGetFatcaDetails {
+    fatcaId: number
+    bseClientRegId: string
+    customerId: string
+    requestString: string
+    responseString: string
+    failedMessage: string | null
+    isActive: boolean
+    isFatcaSuccess: boolean
+    lastUpdate: string
+    lastApiStatus: string
+    addressType: string | null
+    birthPlace: string | null
+    birthCountry: string | null
+    sourceOfWealth: string | null
+    incomeSlab: string | null
+    politicalExposure: string | null
+    preferredCommunication: string | null
+    dividendPayPreference: string | null
+    taxResidencies: TaxResidency[]
+}

@@ -39,6 +39,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBankAccounts: `${mutualFundsBaseURL}/MFUploadService/api/GetCustomerBankDetails?CustomerId=${apiArgs?.customerId}`,
     authenticateNominee: `${mutualFundsBaseURL}/MFSetup/NomineeAuthentication/${apiArgs?.bseClientCode}`,
     addFatca: `${mutualFundsBaseURL}/MFSetup/FatcaDeclaration`,
+    getFatcaDetails: `${mutualFundsBaseURL}/MFSetup/GetFATCADeclaration/${apiArgs?.bseId}/${apiArgs?.customerId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

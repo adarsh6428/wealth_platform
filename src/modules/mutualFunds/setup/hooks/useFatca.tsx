@@ -1,33 +1,15 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
-    Nullable,
+    IPostForFatca,
     TFatcaRegistrationSchema,
     fatcaRegistrationSchema,
 } from 'src/utilities'
 
-interface TaxResidency {
-    countryCode: string
-    identificationDocumentType: string
-    identificationNumber: string
-}
-
-interface IPostForFatca {
-    bseClientRegId: string
-    customerId: string
-    addressType: string
-    birthPlace: string
-    birthCountry: string
-    taxResidencies: TaxResidency[]
-    sourceOfWealth: string
-    incomeSlab: string
-    politicalExposure: string
-    preferredCommunication: Nullable<string>
-    dividendPayPreference: Nullable<string>
-}
 export const useFatcaRegistration = ({
     isEditingFatca,
     setIsEditingFatca,
@@ -51,12 +33,29 @@ export const useFatcaRegistration = ({
             politicalExposure: '',
         },
     })
+    const getFatca = useQuery(
+        ['getFatcaDetails'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getFatcaDetails', {
+                    bseId: bseClientRegId,
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            enabled: !!bseClientRegId,
+            onError: (error) => console.log(error),
+        }
+    )
 
     const addFatca = useMutation(
         ['addFatca'],
         (data: IPostForFatca) => authAxios.post(getApiUrl('addFatca'), data),
         {
-            onSuccess: () => setIsEditingFatca(false),
+            onSuccess: () => {
+                setIsEditingFatca(false)
+                getFatca.refetch()
+            },
             onError: (error) => console.log(error),
         }
     )
@@ -81,8 +80,13 @@ export const useFatcaRegistration = ({
                 })),
             })
         } else {
-            navigate(`${customerId}/mutual-funds/cart?bseId=${bseClientRegId}`)
+            navigate(`/${customerId}/mutual-funds/cart?bseId=${bseClientRegId}`)
         }
     })
-    return { fatcaRegistrationForm, handleNext, addFatca }
+    return {
+        fatcaRegistrationForm,
+        handleNext,
+        addFatca,
+        fatcaDetails: getFatca.data?.data?.response,
+    }
 }

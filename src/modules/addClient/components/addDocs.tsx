@@ -294,11 +294,10 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
 
     // position: 'relative',
     [theme.breakpoints.up('md')]: {
-        padding: theme.spacing(2),
         gap: theme.spacing(2),
     },
     width: '100%',
-    '.accordian': {
+    '.accordion': {
         width: '100%',
         backgroundColor: theme.palette.background.default,
         [theme.breakpoints.up('md')]: {
@@ -320,6 +319,7 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
         },
     },
     '.additional-docs': {
+        paddingTop: theme.spacing(2),
         gap: theme.spacing(2),
         [theme.breakpoints.up('md')]: {
             flex: 1,

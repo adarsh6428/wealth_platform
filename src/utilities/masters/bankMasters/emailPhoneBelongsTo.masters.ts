@@ -1,4 +1,4 @@
-export const emailPhoneBelingsToMasters = [
+export const emailPhoneBelongsToMasters = [
     { label: 'Self', value: 'SE' },
     { label: 'Spouse', value: 'SP' },
     { label: 'Dependent Children', value: 'DC' },

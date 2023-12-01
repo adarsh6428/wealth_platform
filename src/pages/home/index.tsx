@@ -49,6 +49,13 @@ export default function Home() {
             >
                 Mutual Funds
             </Button>
+            <Button
+                href={`/${CUSTOMER_ID}/life-insurance`}
+                variant="contained"
+                color="info"
+            >
+                Life insurance
+            </Button>
         </Stack>
     )
 }

@@ -1,0 +1,80 @@
+import { SelectChangeEvent } from '@mui/material'
+import { AxiosResponse } from 'axios'
+import { createContext, useContext } from 'react'
+import { UseQueryResult } from 'react-query'
+import { SetURLSearchParams } from 'react-router-dom'
+import { ILifeInsuranceOffer } from 'src/modules/lifeInsurance/lifeInsurance.type'
+import { Nullable } from 'src/utilities'
+
+export interface IOnChange {
+    event?: SelectChangeEvent<string | null>
+    value: string | null
+    range?: number | number[] | undefined
+}
+export interface IPolicyProviderProps {
+    policyId: string | null
+    isDesktop: boolean
+    handleApplyFilterOnChange: ({ event, value, range }: IOnChange) => void
+    handleApplyFilters: () => void
+    searchParams: URLSearchParams
+    setSearchparams: SetURLSearchParams
+    openSortDialog: boolean
+    setOpenSortDialog: React.Dispatch<React.SetStateAction<boolean>>
+    showFilters: boolean
+    setShowFilters: React.Dispatch<React.SetStateAction<boolean>>
+    setOpenPremiumBreakDialog: React.Dispatch<React.SetStateAction<boolean>>
+    openPremiumBreakDialog: boolean
+    filters: {
+        premiumRange: number[]
+        coverage: number[]
+        insurer: Nullable<string>
+        lifeCover: string
+        coverageYears: string
+        paymentTerm: string
+        returnPremium: string
+    }
+    setFilters: React.Dispatch<
+        React.SetStateAction<{
+            premiumRange: number[]
+            coverage: number[]
+            insurer: Nullable<string>
+            lifeCover: string
+            coverageYears: string
+            paymentTerm: string
+            returnPremium: string
+        }>
+    >
+    getLifeOffers: () => void
+    postLifeInsuranceOffers?: UseQueryResult<AxiosResponse, unknown>
+    lifeInsuranceOffers: ILifeInsuranceOffer[]
+    filteredLifeOffers: ILifeInsuranceOffer[]
+}
+
+export const PolicyContext = createContext<IPolicyProviderProps>({
+    policyId: null,
+    isDesktop: false,
+    handleApplyFilterOnChange: () => {},
+    handleApplyFilters: () => {},
+    searchParams: new URLSearchParams(),
+    setSearchparams: () => {},
+    openSortDialog: false,
+    setOpenSortDialog: () => {},
+    showFilters: false,
+    setShowFilters: () => {},
+    filters: {
+        premiumRange: [0, 0],
+        coverage: [0, 0],
+        insurer: '',
+        lifeCover: '',
+        coverageYears: '',
+        paymentTerm: '',
+        returnPremium: '',
+    },
+    setFilters: () => {},
+    getLifeOffers: () => {},
+    lifeInsuranceOffers: [],
+    filteredLifeOffers: [],
+    setOpenPremiumBreakDialog: () => {},
+    openPremiumBreakDialog: false,
+})
+export const useLifePolicyContext = () => useContext(PolicyContext)

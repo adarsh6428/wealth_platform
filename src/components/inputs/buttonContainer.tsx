@@ -11,7 +11,7 @@ export const ButtonContainer: FC<PropsWithChildren<IButtonContainerProps>> = ({
     ...props
 }) => (
     <ButtonWrapperStyled
-        style={{
+        sx={{
             justifyContent:
                 Children.toArray(children).length > 1
                     ? 'space-between'

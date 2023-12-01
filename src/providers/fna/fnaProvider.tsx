@@ -18,6 +18,7 @@ export const FNAProvider: FC<PropsWithChildren> = () => {
         custFNAScore: 0,
         custFNAComplPercent: 0,
     })
+    console.log({ customerId })
 
     const [fnaScoreDetail, setFnaScoreDetail] = useState<
         IFNADataContext['fnaScoreDetail']

@@ -4,8 +4,7 @@ import { useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { IFundDetails, Nullable } from 'src/utilities'
-import { useMFFilterParams } from '.'
+import { Nullable } from 'src/utilities'
 
 interface IMasterFilters {
     mfCategories: {

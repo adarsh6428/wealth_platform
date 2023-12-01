@@ -187,13 +187,11 @@ export function Cart() {
 
             <ButtonContainer>
                 <Button
-                    // onClick={() =>
-                    //     isMutualFundSetupComplete
-                    //         ? setShowAuthLink(true)
-                    //         : navigate(
-                    //               `/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`
-                    //           )
-                    // }
+                    onClick={() =>
+                        navigate(
+                            `/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`
+                        )
+                    }
                     fullWidth
                     variant="contained"
                 >

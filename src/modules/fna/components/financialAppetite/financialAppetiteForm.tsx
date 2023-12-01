@@ -1,13 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Stack, styled } from '@mui/material'
 import { differenceInYears } from 'date-fns'
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { DateInput, RadioButtons } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
     getAgeScore,
+    getPrefillData,
     getTotalScore,
     useAddClientContext,
     useCountryContext,
@@ -15,6 +16,7 @@ import {
 } from 'src/providers'
 import { yup } from 'src/utilities'
 import { FnaFormContainer } from '..'
+import { useFna } from '../..'
 import {
     FinancialAppetiteResult,
     IFinancialAppetiteResultProps,
@@ -36,7 +38,7 @@ const financialDependentsOptions = [
     },
     {
         label: 'More than 4',
-        value: 1,
+        value: 10,
     },
 ]
 const financialStabilityOptions = [
@@ -93,6 +95,10 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { formatCurrency } = useCountryContext()
     const { clientData } = useAddClientContext()
+    const { onFnaSubmit } = useFna()
+    const { customerId } = useParams()
+    const { fnaScore, fnaCompletionPercentage, fnaScoreDetail } =
+        useFNAContext()
     const [financialAppetiteResult, setFinancialAppetiteResult] =
         useState<IFinancialAppetiteResultProps['result']>()
 
@@ -142,10 +148,29 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
             })
         ),
     })
-
+    useEffect(() => {
+        if (fnaScoreDetail.length > 0) {
+            const prefillData = getPrefillData(fnaScoreDetail, 'FA')
+            if (
+                prefillData !== undefined &&
+                Object.keys(prefillData).length > 0
+            ) {
+                form.reset(prefillData)
+            }
+        }
+    }, [fnaScoreDetail, form])
     const activeStep = searchParams?.get('FinancialAppetiteStep')
     const onFinancialAppetiteSubmit = form.handleSubmit((values) => {
-        const { dob, ...rest } = values
+        const {
+            dob,
+            financialDependents = 0,
+            incomeStability = 0,
+            emiAgainstIncome = 0,
+            ownedStockScenario = 0,
+            expectedInvestmentHorizon = 0,
+            riskOnReturns = 0,
+            locationOfMaxMoney = 0,
+        } = values
         setSearchParams(
             {
                 FinancialAppetiteStep: 'result',
@@ -155,24 +180,69 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
         const clientAge = differenceInYears(new Date(), values.dob)
         const { dobScoreValue } = getAgeScore(clientAge)
 
-        const netScore = Object.values(rest).reduce(
-            (acc, curr) => acc + curr,
-            0
-        )
+        const netScore =
+            financialDependents +
+            incomeStability +
+            emiAgainstIncome +
+            ownedStockScenario +
+            expectedInvestmentHorizon +
+            riskOnReturns +
+            locationOfMaxMoney
         const totalScore = netScore + dobScoreValue
-        const { finalScore, categoryType } = getTotalScore(totalScore)
+        const {
+            finalScore,
+            categoryType,
+            categoryTypeCode,
+            equity,
+            fixIncome,
+        } = getTotalScore(totalScore)
         updateScoreForStep(stepName ?? '', finalScore)
 
-        setFinancialAppetiteResult({ totalScore, finalScore, categoryType })
-
-        return { finalScore }
+        setFinancialAppetiteResult({
+            totalScore,
+            finalScore,
+            categoryType,
+            equity,
+            fixIncome,
+        })
+        const input = {
+            dob,
+            financialDependents,
+            incomeStability,
+            emiAgainstIncome,
+            ownedStockScenario,
+            expectedInvestmentHorizon,
+            riskOnReturns,
+            locationOfMaxMoney,
+        }
+        const output = {
+            score: finalScore,
+            totalScore,
+            riskProfile: categoryTypeCode,
+            equity,
+            fixIncome,
+        }
+        const postBody = {
+            customerId: customerId ?? '',
+            fnaId: 'FA',
+            inputJson: JSON.stringify(input),
+            outputJson: JSON.stringify(output),
+            fNAScore: finalScore,
+            custFNAScore: fnaScore,
+            custFNAComplPercent: fnaCompletionPercentage,
+        }
+        onFnaSubmit(postBody)
     })
 
     return (
         <Stack direction={isDesktop ? 'row' : 'column'}>
             {(isDesktop || activeStep !== 'result') && (
                 <FormProvider {...form}>
-                    <StyledForm className="hide-scrollbars">
+                    <StyledForm
+                        component="form"
+                        className="hide-scrollbars"
+                        onSubmit={onFinancialAppetiteSubmit}
+                    >
                         <DateInput
                             variant="light"
                             name="dob"
@@ -259,7 +329,7 @@ export const FinancialAppetiteForm: FC<PropsWithChildren<Props>> = () => {
 
                         <Stack className="button-container">
                             <Button
-                                onClick={onFinancialAppetiteSubmit}
+                                type="submit"
                                 variant="contained"
                                 className="submit-btn"
                             >

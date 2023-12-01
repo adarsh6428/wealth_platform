@@ -11,11 +11,13 @@ interface IPhoneInputProps extends OutlinedInputProps {
     label: string
     name: string
     tooltip?: string
+    variant?: 'light' | 'dark'
 }
 export function PhoneInput({
     label,
     name,
     tooltip,
+    variant = 'light',
     ...props
 }: IPhoneInputProps) {
     const { control, register } = useFormContext()
@@ -40,6 +42,15 @@ export function PhoneInput({
                 startAdornment={
                     <InputAdornment position="start">{dialCode}</InputAdornment>
                 }
+                sx={{
+                    backgroundColor:
+                        variant === 'dark'
+                            ? 'background.default'
+                            : 'background.paper',
+                    fontSize: 16,
+                    fontWeight: 400,
+                    height: 50,
+                }}
                 {...props}
             />
         </InputWrapper>

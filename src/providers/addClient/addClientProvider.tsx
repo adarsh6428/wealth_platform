@@ -1,24 +1,68 @@
-import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import {
+    FC,
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react'
+import { useQuery } from 'react-query'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
-import { AddClientContext, EAddClientSteps, IAddLeadContext } from './context'
+import {
+    AddClientContext,
+    EAddClientSteps,
+    IAddLeadContext,
+    IErrors,
+} from './context'
 
-export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
+export const AddClientProvider: FC<PropsWithChildren> = () => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [isSkippingKyc, setIsSkippingKyc] = useState(false)
+    const [apiError, setApiError] = useState<IErrors>({
+        isError: false,
+        errorMessage: '',
+        errors: [],
+    })
+    const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
 
     const [searchParams, setSearchParams] = useSearchParams()
+    const customerId = searchParams.get('id')
     const [formSteps, setFormSteps] = useState<
         IFormStepperProps<EAddClientSteps>['steps']
     >([
         { value: EAddClientSteps.kyc, label: 'KYC' },
-        { value: EAddClientSteps.addDetail, label: 'Add. Details' },
-        { value: EAddClientSteps.addDoc, label: 'Add. Docs' },
-        { value: EAddClientSteps.declaration, label: 'Declarations' },
+        { value: EAddClientSteps.addDetail, label: 'Additional Details' },
+        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
+        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
         { value: EAddClientSteps.userCreated, label: 'User Created' },
     ])
+
+    const getCustomer = useQuery(
+        ['getCustomerDetails', customerId],
+        () =>
+            authAxios.get(
+                getApiUrl('getCustomerDetails', {
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setClientData(resData)
+            },
+            onError: (err) => console.log(err),
+            enabled:
+                !!customerId &&
+                !!(
+                    searchParams.get('addClientStep') === 'userCreated' &&
+                    !clientData
+                ),
+        }
+    )
 
     const updateFormStepState = useCallback(
         (
@@ -37,18 +81,50 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         []
     )
 
+    const updateErrorMessage = useCallback((message: string) => {
+        setApiError({
+            isError: true,
+            errorMessage: message,
+            errors: [],
+        })
+        // toast(message)
+    }, [])
+
+    const updateErrors = useCallback((errors: string[][]) => {
+        setApiError({
+            isError: true,
+            errorMessage: '',
+            errors,
+        })
+    }, [])
+
     const [isAddClientOpen, setIsAddClientOpen] = useState(false)
     const activeStep = (searchParams.get('addClientStep') ??
         EAddClientSteps.kyc) as EAddClientSteps
     const setActiveStep = useCallback(
-        (step: EAddClientSteps) => setSearchParams({ addClientStep: step }),
-        [setSearchParams]
+        (step: EAddClientSteps, additionalParams?: Record<string, string>) => {
+            const param = new URLSearchParams(searchParams)
+            param.set('addClientStep', step)
+            if (additionalParams) {
+                Object.entries(additionalParams).map(([key, value]) =>
+                    param.set(key, value)
+                )
+            }
+            setSearchParams(param)
+        },
+        [searchParams, setSearchParams]
     )
     const [documentUrl, setDocumentUrl] = useState([{}])
 
     const setUploadedDocuments = useCallback((doc: string, label: string) => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
     }, [])
+
+    useEffect(() => {
+        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+            setActiveStep(EAddClientSteps.kyc)
+        }
+    }, [activeStep, clientData, setActiveStep])
 
     const value = useMemo(
         () => ({
@@ -64,6 +140,12 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             documentUrl,
             isSkippingKyc,
             setIsSkippingKyc,
+            apiError,
+            setApiError,
+            updateErrorMessage,
+            updateErrors,
+            isDeclarationsOpen,
+            setIsDeclarationsOpen,
         }),
         [
             isAddClientOpen,
@@ -75,11 +157,21 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
             setUploadedDocuments,
             documentUrl,
             isSkippingKyc,
+            apiError,
+            updateErrorMessage,
+            updateErrors,
+            isDeclarationsOpen,
         ]
     )
+
+    useEffect(() => {
+        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+            setActiveStep(EAddClientSteps.kyc)
+        }
+    }, [activeStep, clientData, setActiveStep])
     return (
         <AddClientContext.Provider value={value}>
-            {children}
+            <Outlet />
             <AddClientDialog />
         </AddClientContext.Provider>
     )

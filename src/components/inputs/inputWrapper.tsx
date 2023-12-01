@@ -49,12 +49,16 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
                         onClickAway={() => setOpenTooltip(false)}
                     >
                         <Tooltip
-                            onClose={() => setOpenTooltip(false)}
+                            // onClose={() => setOpenTooltip(false)}
                             open={openTooltip}
                             title={tooltip}
                         >
                             <InfoOutlined
-                                onClick={() => setOpenTooltip(true)}
+                                onClick={() =>
+                                    openTooltip
+                                        ? setOpenTooltip(false)
+                                        : setOpenTooltip(true)
+                                }
                                 onMouseOver={() => setOpenTooltip(true)}
                                 onMouseLeave={() => setOpenTooltip(false)}
                             />

@@ -17,6 +17,7 @@ export const goalSteps = [
 export const GoalsStepperForm = () => {
     const { activeStep, setActiveStep, selectedGoalValues } = useGoalsContext()
     const { isDesktop } = useViewPort()
+
     return (
         <Box mb={isDesktop ? 0 : 10}>
             <FormStepper

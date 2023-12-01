@@ -38,6 +38,7 @@ export const GoalsDetail: FC<PropsWithChildren<Props>> = () => {
         <Stack gap={2} p={2}>
             {selectedGoalValues?.map((item) => {
                 const goalDetail = GoalsSchema[item]
+                if (!goalDetail) return
                 return (
                     <Card
                         key={item}
@@ -146,7 +147,10 @@ export const GoalsDetail: FC<PropsWithChildren<Props>> = () => {
                     </Card>
                 )
             })}
-            <NextButton onClick={handleSubmit} />
+            <NextButton
+                disabled={!selectedGoalValues.length}
+                onClick={handleSubmit}
+            />
         </Stack>
     )
 }

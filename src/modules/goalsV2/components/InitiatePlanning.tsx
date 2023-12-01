@@ -10,6 +10,7 @@ import {
     Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
@@ -20,10 +21,11 @@ import { NextButton } from './NextButton'
 import { RiskComponent } from './RiskComponent'
 
 export const InitiatePlanning = () => {
-    const { isDesktop } = useViewPort()
-    const { formatCurrency } = useCountryContext()
     const [openLifeStageDialog, setOpenLifeStageDialog] =
         useState<boolean>(false)
+    const { customerId } = useParams()
+    const { isDesktop } = useViewPort()
+    const { formatCurrency } = useCountryContext()
     const {
         selectedLifeStage,
         selectedRiskProfile,
@@ -52,9 +54,10 @@ export const InitiatePlanning = () => {
         setIsReadyToInitiate(false)
         setActiveStep(step)
     }
-
+    const navigate = useNavigate()
     const handleToggleLifeSageDialog = () => {
-        setOpenLifeStageDialog((p) => !p)
+        // setOpenLifeStageDialog((p) => !p) // uncomment this after update goals api integration
+        navigate(`/${customerId}/recommendations`)
     }
 
     return (

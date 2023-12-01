@@ -1,6 +1,7 @@
 import { AttachMoney, CurrencyRupeeSharp } from '@mui/icons-material'
 import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { LabelWithValue } from 'src/utilities'
+import { ToWords } from 'to-words'
 import { CountryContext, ICountryContext } from '.'
 
 export const countryConfig = [
@@ -9,7 +10,19 @@ export const countryConfig = [
         value: 'in',
         symbol: '₹',
         dialCode: '+91',
+        currency: 'Rupees',
         icon: <CurrencyRupeeSharp />,
+        currencyOptions: {
+            name: 'Rupee',
+            plural: 'Rupees',
+            symbol: '₹',
+            fractionalUnit: {
+                name: 'Paisa',
+                plural: 'Paise',
+                symbol: '',
+            },
+        },
+
         formatCurrency: (value: number, options?: Intl.NumberFormatOptions) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
@@ -27,6 +40,17 @@ export const countryConfig = [
         symbol: '$',
         icon: <AttachMoney />,
         dialCode: '+1',
+        currency: 'Dollars',
+        currencyOptions: {
+            name: 'Dollars',
+            plural: 'Dollars',
+            symbol: '$',
+            fractionalUnit: {
+                name: 'cent',
+                plural: 'cent',
+                symbol: '',
+            },
+        },
         formatCurrency: (value: number, options?: Intl.NumberFormatOptions) => {
             const USDollar = new Intl.NumberFormat('en-US', {
                 style: 'currency',
@@ -51,6 +75,23 @@ export const CountryProvider: FC<PropsWithChildren> = ({ children }) => {
     const selectedCountry =
         countryConfig.find((c) => c.value === country) ?? countryConfig[0]
 
+    const currencyToWords = useMemo(
+        () =>
+            new ToWords({
+                localeCode: 'en-IN',
+                converterOptions: {
+                    currency: true,
+                    ignoreDecimal: false,
+                    ignoreZeroCurrency: false,
+                    doNotAddOnly: false,
+                    currencyOptions: (
+                        countryConfig.find((c) => c.value === country) ??
+                        countryConfig[0]
+                    )?.currencyOptions,
+                },
+            }),
+        [country]
+    )
     const value: ICountryContext = useMemo(
         () => ({
             country,
@@ -59,13 +100,17 @@ export const CountryProvider: FC<PropsWithChildren> = ({ children }) => {
             symbol: selectedCountry.symbol ?? '',
             formatCurrency: selectedCountry.formatCurrency,
             dialCode: selectedCountry?.dialCode,
+            currency: selectedCountry?.currency,
+            currencyToWords,
         }),
         [
             country,
-            selectedCountry?.formatCurrency,
-            selectedCountry?.icon,
-            selectedCountry?.symbol,
+            selectedCountry.icon,
+            selectedCountry.symbol,
+            selectedCountry.formatCurrency,
             selectedCountry?.dialCode,
+            selectedCountry?.currency,
+            currencyToWords,
         ]
     )
 

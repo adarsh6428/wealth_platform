@@ -1,0 +1,90 @@
+import { ArrowForwardIos } from '@mui/icons-material'
+import {
+    Button,
+    Card,
+    CircularProgress,
+    Divider,
+    Stack,
+    Typography,
+} from '@mui/material'
+import { useState } from 'react'
+import { ButtonContainer } from 'src/components'
+import { useCustomerContext } from 'src/providers'
+import { AddFatcaForm } from '.'
+import { useFatcaRegistration } from '..'
+
+export const countryOptions = [
+    { label: 'India', value: 'india' },
+    { label: 'USA', value: 'usa' },
+]
+
+export const FatcaRegistration = () => {
+    const [isEditingFatca, setIsEditingFatca] = useState(false)
+    const { customerData } = useCustomerContext()
+    const { fatcaRegistrationForm, handleNext, addFatca } =
+        useFatcaRegistration({
+            setIsEditingFatca,
+            isEditingFatca,
+        })
+
+    return (
+        <Stack height="100vh">
+            <Stack p={2}>
+                {!isEditingFatca ? (
+                    <Stack direction="column" gap={2}>
+                        <Typography variant="h5" fontWeight={800}>
+                            FATCA Declaration
+                        </Typography>
+                        <Card
+                            sx={{
+                                p: 2,
+                                display: 'grid',
+                                gap: 2,
+                                borderRadius: 6,
+                            }}
+                        >
+                            <Typography variant="h6">
+                                {customerData?.fullName}
+                            </Typography>
+                            <Typography variant="body2">
+                                First Holder
+                            </Typography>
+                            <Divider />
+                            <Stack direction="row" gap={2} alignItems="center">
+                                <Button
+                                    onClick={() => setIsEditingFatca(true)}
+                                    sx={{ p: 0 }}
+                                    variant="text"
+                                >
+                                    Add Fatca
+                                </Button>
+                                <ArrowForwardIos fontSize="small" />
+                            </Stack>
+                        </Card>
+                    </Stack>
+                ) : (
+                    <AddFatcaForm
+                        fatcaRegistrationForm={fatcaRegistrationForm}
+                    />
+                )}
+            </Stack>
+            <ButtonContainer>
+                <Button
+                    fullWidth
+                    variant="outlined"
+                    color="secondary"
+                    onClick={() => setIsEditingFatca(false)}
+                >
+                    Save and Exit
+                </Button>
+                <Button fullWidth variant="contained" onClick={handleNext}>
+                    {addFatca.isLoading ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        'Next Step'
+                    )}
+                </Button>
+            </ButtonContainer>
+        </Stack>
+    )
+}

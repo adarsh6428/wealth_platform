@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { GoalsSchema } from 'src/modules/goalsV2/goals.constants'
-import { Nullable } from 'src/utilities'
+import { IClientGoals, Nullable } from 'src/utilities'
 
 export enum EGoalSteps {
     lifeStage = 'Life Stage',
@@ -9,6 +9,8 @@ export enum EGoalSteps {
     riskProfile = 'Risk Profile',
 }
 export interface IGoalsContext {
+    clientGoalsData: IClientGoals
+    setClientGoalsData: React.Dispatch<React.SetStateAction<IClientGoals>>
     activeStep: EGoalSteps
     setActiveStep: (step: EGoalSteps) => void
     selectedLifeStage: Nullable<string>
@@ -25,12 +27,15 @@ export interface IGoalsContext {
     goalsCalculatedResult: Nullable<
         Partial<
             Record<
-                'DH' | 'CE' | 'RE' | 'DC' | 'VP' | 'CM' | 'DW' | 'SE' | 'CG',
+                'DH' | 'CE' | 'RE' | 'DC' | 'VP' | 'CM' | 'WC' | 'SE' | 'CG',
                 {
                     detailsInComplete: boolean
                     monthlyInvestment: number
                     targetAmount: number
                     totalAmountWithInflation: number
+                    yearsOfInvestment: number
+                    currentSavings: number
+                    goalAmount: number
                 }
             >
         >
@@ -57,6 +62,14 @@ const initialGoalsContext: IGoalsContext = {
     setSelectedRiskProfile: () => {},
     isReadyToInitiate: false,
     setIsReadyToInitiate: () => {},
+    clientGoalsData: {
+        customerId: '',
+        lifeStageID: '',
+        riskProfile: '',
+        addedBy: '',
+        goalsDetails: [],
+    },
+    setClientGoalsData: () => {},
 }
 export const GoalsContext = createContext<IGoalsContext>(initialGoalsContext)
 export const useGoalsContext = () => useContext(GoalsContext)

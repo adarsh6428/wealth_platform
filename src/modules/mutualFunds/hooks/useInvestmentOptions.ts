@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosResponse } from 'axios'
+import { AxiosError, AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useQuery } from 'react-query'
@@ -7,6 +7,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import {
+    Goal,
+    IClientGoals,
     LabelWithValue,
     TLumpSumInvestmentSchema,
     TSipInvestmentSchema,
@@ -24,7 +26,10 @@ interface IFolioDetails {
 export const useInvestmentOptions = () => {
     const { investmentOptionsDetails, addToCart, funds } =
         useMutualFundsContext()
+    const { customerId, fundId, goalId } = useParams()
+
     const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
+    const [goals, setGoals] = useState<Goal[]>()
 
     const [mandates, setMandates] = useState<LabelWithValue<string | number>[]>(
         [
@@ -47,7 +52,8 @@ export const useInvestmentOptions = () => {
             frequency: '',
             folio: '',
             mandate: '',
-            goal: '',
+            goal: goalId ?? '',
+            // dividendOption: '',
         },
     })
 
@@ -56,20 +62,41 @@ export const useInvestmentOptions = () => {
         defaultValues: {
             folio: '',
             mandate: '',
-            goal: '',
+            goal: goalId ?? '',
+            // dividendOption: '',
         },
     })
     const navigate = useNavigate()
-    const { customerId, fundId } = useParams()
+
+    const getClientGoals = useQuery(
+        ['getGoals'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getGoals', { customerId: customerId ?? '' })
+            ),
+
+        {
+            onSuccess: (res) => {
+                const resData: IClientGoals = res?.data.response
+                const filteredGoals = resData.goalsDetails.filter(
+                    (goal, index, self) =>
+                        index ===
+                        self.findIndex((item) => item.goalId === goal.goalId)
+                )
+
+                setGoals(filteredGoals)
+            },
+            onError: (error: AxiosError) => console.log(error),
+            enabled: !goals && !!customerId,
+        }
+    )
 
     const getMandates = useQuery(
         ['getMandates'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(getApiUrl('getMandates', { customerId }))
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMandates', { customerId: customerId ?? '' })
+            ),
         {
             onSuccess: (res) => {
                 res?.data?.response?.map(
@@ -87,22 +114,18 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: mandates?.length === 1,
+            enabled: mandates?.length === 1 && !!customerId,
         }
     )
     const getFolioDetails = useQuery(
         ['getFolios'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId && fundId) {
-                return authAxios.get(
-                    getApiUrl('getFolios', {
-                        customerId,
-                        fundId,
-                    })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getFolios', {
+                    customerId: customerId ?? '',
+                    fundId: fundId ?? '',
+                })
+            ),
         {
             onSuccess: (res) => {
                 res?.data?.response?.map((folio: IFolioDetails) =>
@@ -116,7 +139,7 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: folios?.length === 1,
+            enabled: folios?.length === 1 && !!customerId && !!fundId,
         }
     )
 
@@ -203,6 +226,16 @@ export const useInvestmentOptions = () => {
             })
     }
 
+    const goalOptions = useMemo(
+        () =>
+            goals?.map((goal) => ({
+                label: goal?.goalName,
+                value: goal?.goalId,
+            })),
+
+        [goals]
+    )
+
     return {
         sipForm,
         lumpsumForm,
@@ -216,5 +249,6 @@ export const useInvestmentOptions = () => {
         setSelectedTab,
         addToMutualFundCart,
         handleSubmit,
+        goalOptions,
     }
 }

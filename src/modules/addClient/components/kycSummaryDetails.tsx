@@ -23,6 +23,7 @@ import {
     useAddClientContext,
     useGlobalContext,
 } from 'src/providers'
+import { stateMasters } from 'src/utilities/masters'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
@@ -57,7 +58,9 @@ export const KycSummaryDetails = () => {
                     {activeStep !== EAddClientSteps.addDetail && (
                         <Card className="kyc-detail-card">
                             <TextInput
-                                readOnly={!isSkippingKyc}
+                                readOnly={
+                                    !isSkippingKyc || !!clientData?.aadharNumber
+                                }
                                 name="aadhaarNo"
                                 fullWidth
                                 label="Client's Aadhaar"
@@ -65,7 +68,9 @@ export const KycSummaryDetails = () => {
                                 maxLength={12}
                             />
                             <TextInput
-                                readOnly={!isSkippingKyc}
+                                readOnly={
+                                    !isSkippingKyc || !!clientData?.panNumber
+                                }
                                 name="panNo"
                                 fullWidth
                                 label="Client's pan"
@@ -120,6 +125,7 @@ export const KycSummaryDetails = () => {
                             name="gender"
                             label="Gender"
                             disabled={activeStep === EAddClientSteps.addDetail}
+                            variant="dark"
                             options={[
                                 {
                                     label: 'Male',
@@ -156,7 +162,9 @@ export const KycSummaryDetails = () => {
                             label="Line 2"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
-                        <TextInput
+                        <DropDown
+                            variant="dark"
+                            options={stateMasters}
                             fullWidth
                             name="addresses[0].state"
                             label="State"
@@ -302,8 +310,9 @@ export const KycSummaryDetails = () => {
                                         'addresses.1.line2'
                                     )}
                                 />
-                                <TextInput
-                                    fullWidth
+                                <DropDown
+                                    variant="dark"
+                                    options={stateMasters}
                                     // name="addresses[1].state"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail

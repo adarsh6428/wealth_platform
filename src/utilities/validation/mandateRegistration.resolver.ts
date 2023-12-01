@@ -5,15 +5,15 @@ export const mandateRegistrationResolver = (
 ) => {
     const mandateRegistrationSchema = yup.object().shape({
         name: yup.string().required('Required field'),
-        maxLimit: yup.string().required('Required field'),
-        frequency: yup.string().required('Required field'),
+        maxLimit: yup.number().required('Required field'),
+        // frequency: yup.string().required('Required field'),
         startDate: yup.date().required('Required field'),
         endDate: yup
             .date()
             .required('Required field')
             .min(new Date(), 'End Date should be more than today'),
         paymentMethod: yup.string().required('Required field'),
-        bankAccount: yup.string(),
+        bankAccount: yup.string().required('Required field'),
         newAccount: yup
             .object()
             .shape({
@@ -26,7 +26,7 @@ export const mandateRegistrationResolver = (
                     .string()
                     .required('Required field')
                     .matches(ifscRegex, 'Enter valid IFSC Code'),
-                accountHolderName: yup.string().required('Required field'),
+                accHolderName: yup.string().required('Required field'),
             })
             .nullable()
             .when([], (_, schema) =>
@@ -34,6 +34,7 @@ export const mandateRegistrationResolver = (
                     ? schema.nonNullable().required('Required field')
                     : schema
             ),
+        id: yup.number().nullable(),
     })
 
     return { mandateRegistrationSchema }

@@ -17,7 +17,7 @@ import {
     addDetailSchema,
 } from 'src/utilities'
 
-interface IAddClient {
+export interface IAddClient {
     title: string
     firstName: string
     lastName: string
@@ -96,7 +96,7 @@ interface IAddressesProps {
 interface IBankAccount {
     customerId: string
     bankDetails: {
-        accountHolderName: string
+        accHolderName: string
         bankAccountNo: string
         ifscCode: string
         isPrimary: boolean

@@ -1,4 +1,3 @@
-import { AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,
@@ -8,7 +7,7 @@ import {
     useState,
 } from 'react'
 import { useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
@@ -19,7 +18,7 @@ import {
     IErrors,
 } from './context'
 
-export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
+export const AddClientProvider: FC<PropsWithChildren> = () => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [isSkippingKyc, setIsSkippingKyc] = useState(false)
@@ -41,6 +40,29 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
         { value: EAddClientSteps.userCreated, label: 'User Created' },
     ])
+
+    const getCustomer = useQuery(
+        ['getCustomerDetails', customerId],
+        () =>
+            authAxios.get(
+                getApiUrl('getCustomerDetails', {
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setClientData(resData)
+            },
+            onError: (err) => console.log(err),
+            enabled:
+                !!customerId &&
+                !!(
+                    searchParams.get('addClientStep') === 'userCreated' &&
+                    !clientData
+                ),
+        }
+    )
 
     const updateFormStepState = useCallback(
         (
@@ -104,26 +126,6 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
         }
     }, [activeStep, clientData, setActiveStep])
 
-    const getCustomer = useQuery(
-        ['getCustomerDetails'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(
-                    getApiUrl('getCustomerDetails', { customerId })
-                )
-            }
-            return Promise.resolve(null)
-        },
-        {
-            onSuccess: (res) => {
-                const resData = res?.data?.response
-                setClientData(resData)
-            },
-            onError: (err) => console.log(err),
-            enabled: activeStep === EAddClientSteps.userCreated,
-        }
-    )
-
     const value = useMemo(
         () => ({
             isAddClientOpen,
@@ -169,7 +171,7 @@ export const AddClientProvider: FC<PropsWithChildren> = ({ children }) => {
     }, [activeStep, clientData, setActiveStep])
     return (
         <AddClientContext.Provider value={value}>
-            {children}
+            <Outlet />
             <AddClientDialog />
         </AddClientContext.Provider>
     )

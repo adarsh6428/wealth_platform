@@ -4,7 +4,6 @@ import { useMutation, useQuery } from 'react-query'
 import {
     Outlet,
     useLocation,
-    useNavigate,
     useParams,
     useSearchParams,
 } from 'react-router-dom'
@@ -13,6 +12,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import {
     ICart,
     ICartDetails,
+    IFilterOptions,
     IFundDetails,
     IInvestmentOptionsDetails,
     mandateRegistrationResolver,
@@ -20,7 +20,7 @@ import {
 } from 'src/utilities'
 import { EFundSetupSteps, MutualFundsContext } from './context'
 
-type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
+export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
 
 interface IAddToCartRequest {
     customerid?: string
@@ -43,17 +43,56 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
 
+    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
+        {} as TMandateFormSchema
+    )
+    const [showMandateResult, setShowMandateResult] = useState(false)
+    const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
+        Category: searchParam.get('Category')?.split(',') || [],
+        subCategory:
+            searchParam
+                .get('subCategory')
+                ?.split(',')
+                .map((subCategory) => ({
+                    label: subCategory,
+                    value: subCategory,
+                })) || [],
+        risk: searchParam.get('risk')
+            ? searchParam.get('risk')?.split(',')
+            : [],
+        rating: searchParam.get('rating')
+            ? searchParam
+                  .get('rating')
+                  ?.split(',')
+                  .map((rating) => {
+                      if (rating === 'null') {
+                          return rating
+                      }
+                      return Number(rating)
+                  })
+            : [],
+        AMC:
+            searchParam
+                .get('AMC')
+                ?.split(',')
+                .map((amc) => ({
+                    label: amc,
+                    value: amc,
+                })) || [],
+    })
+
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
     const activeFundSetupStep = (searchParam.get('activeStep') ??
-        EFundSetupSteps.fatcaRegistration) as EFundSetupSteps
+        EFundSetupSteps.accountSetup) as EFundSetupSteps
 
     const setActiveFundSetupStep = useCallback(
         (step: EFundSetupSteps) => {
-            setSearchParam({ activeStep: step })
+            const param = new URLSearchParams(searchParam)
+            param.set('activeStep', step)
+            setSearchParam(param)
         },
-        [setSearchParam]
+        [searchParam, setSearchParam]
     )
-    const navigate = useNavigate()
     const { pathname } = useLocation()
 
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -61,18 +100,16 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const getMFCart = useQuery(
         ['getMFCart'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(getApiUrl('getMFCart', { customerId }))
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMFCart', { customerId: customerId ?? '' })
+            ),
         {
             onSuccess: (res) => {
                 setMutualFundsCart(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: pathname.includes('cart'),
+            enabled: pathname.includes('cart') && !!customerId,
         }
     )
     const postToCart = useMutation(
@@ -106,47 +143,72 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const getRecommendedMutualFunds = useQuery(
         ['getRecommendedMutualFunds', { customerId, goalId }],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId && goalId) {
-                return authAxios.get(
-                    getApiUrl('getRecommendedMutualFunds', {
-                        customerId,
-                        goalId,
-                    })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getRecommendedMutualFunds', {
+                    customerId: customerId ?? '',
+                    goalId: goalId ?? '',
+                })
+            ),
         {
             onSuccess: (res) => {
-                const resData = res?.data.response
+                const resData: IFundDetails[] = res?.data.response
                 //  setFundDetails(resData)
                 setFunds(resData)
+                const appliedAMCOptions = Array.from(
+                    new Set(resData?.map((fund) => fund.providerCompanyName))
+                )
+                const appliedCategoryOptions = Array.from(
+                    new Set(resData?.map((fund) => fund.broadCategoryGroup))
+                )
+                const appliedSubCategoryOptions = Array.from(
+                    new Set(resData?.map((fund) => fund.fundLevelCategoryName))
+                )
+                const appliedRatingOptions = Array.from(
+                    new Set(resData?.map((fund) => Number(fund.ratingOverall)))
+                )
+
+                const appliedRiskOptions = Array.from(
+                    new Set(resData?.map((fund) => fund.indianRiskLevel))
+                )
+
+                setFilterOptions({
+                    Category: appliedCategoryOptions || [],
+                    subCategory:
+                        appliedSubCategoryOptions?.map((subCategory) => ({
+                            label: subCategory,
+                            value: subCategory,
+                        })) || [],
+                    risk: searchParam.get('risk') ? appliedRiskOptions : [],
+                    rating: appliedRatingOptions,
+                    AMC:
+                        appliedAMCOptions?.map((amc) => ({
+                            label: amc,
+                            value: amc,
+                        })) || [],
+                })
+                const params = new URLSearchParams(searchParam)
+                params.set('Category', appliedCategoryOptions?.join(',') ?? '')
+                params.set(
+                    'subCategory',
+
+                    appliedSubCategoryOptions.join(',') ?? ''
+                )
+                params.set('risk', appliedRiskOptions?.join(',') ?? '')
+                params.set('rating', appliedRatingOptions?.join(',') ?? '')
+                params.set('AMC', appliedAMCOptions.join(','))
+                setSearchParam(params, { replace: true })
             },
             onError: (error) => {
                 setFunds([])
                 console.log(error)
             },
-            enabled: !!customerId && !!goalId,
+            enabled:
+                !!customerId &&
+                !!goalId &&
+                (searchParam.get('recommended') === 'true' || !funds.length),
         }
     )
-
-    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>({
-        name: '',
-        maxLimit: '',
-        frequency: '',
-        startDate: new Date(),
-        endDate: new Date(),
-        paymentMethod: '',
-        bankAccount: '',
-        newAccount: {
-            bankName: '',
-            accountNumber: '',
-            ifscCode: '',
-            accountHolderName: '',
-        },
-    })
-    const [showMandateResult, setShowMandateResult] = useState(false)
 
     const addToCart = useCallback(
         (values: ICartDetails) => {
@@ -183,20 +245,16 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const getInvestmentOptionsDetails = useQuery(
         ['getSipLumpsumDetails', { fundId }],
-        (): Promise<AxiosResponse | null> => {
-            if (fundId) {
-                return authAxios.get(
-                    getApiUrl('getSipLumpsumDetails', { fundId: 'F00000PD60' })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getSipLumpsumDetails', { fundId: fundId ?? '' })
+            ),
         {
             onSuccess: (res) => {
                 setInvestmentOptionsDetails(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: !investmentOptionsDetails,
+            enabled: !!fundId,
         }
     )
 
@@ -219,6 +277,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             setFunds,
             investmentOptionsDetails,
             getRecommendedMutualFunds,
+            filterOptions,
+            setFilterOptions,
         }),
         [
             mandateDetails,
@@ -233,6 +293,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             funds,
             investmentOptionsDetails,
             getRecommendedMutualFunds,
+            filterOptions,
         ]
     )
 

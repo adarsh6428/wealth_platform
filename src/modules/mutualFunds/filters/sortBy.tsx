@@ -21,7 +21,7 @@ export const SortBy = ({
     const applySortByOptions = form.handleSubmit((data) => {
         const params = new URLSearchParams(searchParam)
         params.set('sortBy', data.sortBy)
-        setSearchParam(params)
+        setSearchParam(params, { replace: true })
         setShowSortOptions(false)
     })
 

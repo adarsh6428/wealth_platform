@@ -1,24 +1,19 @@
-import { Cancel, Close } from '@mui/icons-material'
+import { Cancel } from '@mui/icons-material'
 import { Chip, IconButton, Stack, Typography, styled } from '@mui/material'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { goalSteps } from 'src/modules/goalsV2'
 import { GoalsSchema } from 'src/modules/goalsV2/goals.constants'
-import { useGlobalContext } from 'src/providers'
-import { IFilterOptions } from 'src/utilities'
+import { useGlobalContext, useMutualFundsContext } from 'src/providers'
 
-export const AppliedFilters = ({
-    filterOptions,
-}: {
-    filterOptions: IFilterOptions
-}) => {
-    const [searchParam, setSearchParam] = useSearchParams()
-
+export const AppliedFilters = () => {
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { filterOptions, setFilterOptions } = useMutualFundsContext()
     const counts = Object.entries(filterOptions).map(([key, value]) => ({
         name: key,
-        count: value.length as number,
+        count: value?.length as number,
     }))
     const { goalId } = useParams()
-    const goalName = GoalsSchema[goalId as keyof typeof GoalsSchema]?.title
+    const goalName =
+        GoalsSchema[goalId as keyof typeof GoalsSchema]?.title ?? goalId
 
     const { confirmBeforeAction } = useGlobalContext()
 
@@ -29,32 +24,57 @@ export const AppliedFilters = ({
                     {goalName}
                 </Typography>
                 <IconButton
-                    onClick={() =>
-                        confirmBeforeAction(() => setSearchParam(''), {
-                            title: 'Discard Suggested Mutual Funds?',
-                            description:
-                                'Wealth-Right recommends using the suggested mutual funds for advising your clients.',
-                            confirmText: 'Discard Suggestions',
-                            cancelText: 'Cancel',
-                            buttonProps: {
-                                confirmation: {
-                                    variant: 'contained',
-                                    color: 'error',
+                    onClick={() => {
+                        if (searchParams.get('recommended') === 'true') {
+                            confirmBeforeAction(
+                                () => {
+                                    setSearchParams(undefined, {
+                                        replace: true,
+                                    })
+                                    setFilterOptions({
+                                        Category: [],
+                                        subCategory: [],
+                                        risk: [],
+                                        rating: [],
+                                        AMC: [],
+                                    })
                                 },
-                                cancel: {
-                                    variant: 'text',
-                                },
-                            },
-                            typographyProps: {
-                                title: {
-                                    variant: 'h4',
-                                },
-                                description: {
-                                    variant: 'body1',
-                                },
-                            },
-                        })
-                    }
+                                {
+                                    title: 'Discard Suggested Mutual Funds?',
+                                    description:
+                                        'Wealth-Right recommends using the suggested mutual funds for advising your clients.',
+                                    confirmText: 'Discard Suggestions',
+                                    cancelText: 'Cancel',
+                                    buttonProps: {
+                                        confirmation: {
+                                            variant: 'contained',
+                                            color: 'error',
+                                        },
+                                        cancel: {
+                                            variant: 'text',
+                                        },
+                                    },
+                                    typographyProps: {
+                                        title: {
+                                            variant: 'h4',
+                                        },
+                                        description: {
+                                            variant: 'body1',
+                                        },
+                                    },
+                                }
+                            )
+                        } else {
+                            setSearchParams(undefined, { replace: true })
+                            setFilterOptions({
+                                Category: [],
+                                subCategory: [],
+                                risk: [],
+                                rating: [],
+                                AMC: [],
+                            })
+                        }
+                    }}
                     sx={{ p: 0 }}
                 >
                     <Cancel />

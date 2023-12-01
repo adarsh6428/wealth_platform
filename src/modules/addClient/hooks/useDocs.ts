@@ -13,6 +13,7 @@ import {
     ISendUploadedDocs,
     IUploadedDocs,
     Nullable,
+    makeBase64,
 } from 'src/utilities'
 
 export const useDocs = ({
@@ -61,12 +62,11 @@ export const useDocs = ({
 
     const getRequiredDocuments = useMutation(
         ['getRequiredDocuments'],
-        (data: { customerId: string; JourneyType: string }) => {
-            if (customerId) {
-                return authAxios.post(getApiUrl('getRequiredDocuments'), data)
-            }
-            return Promise.resolve(null)
-        },
+        (data: {
+            customerId: string
+            JourneyType: string
+        }): Promise<AxiosResponse> =>
+            authAxios.post(getApiUrl('getRequiredDocuments'), data),
         {
             onSuccess: (res) => {
                 setClientData((prev) => {
@@ -92,14 +92,13 @@ export const useDocs = ({
 
     const getFetchedDocuments = useQuery(
         ['getFetchedDocuments'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(
-                    getApiUrl('getFetchedDocuments', { customerId })
-                )
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getFetchedDocuments', {
+                    customerId: customerId ?? '',
+                })
+            ),
+
         {
             onSuccess: (res) => {
                 handleGetRequiredDocument()
@@ -109,7 +108,7 @@ export const useDocs = ({
                 })
             },
             onError: (err) => console.log(err),
-            enabled: !clientData?.docs,
+            enabled: !clientData?.docs && !!customerId,
         }
     )
 
@@ -118,22 +117,13 @@ export const useDocs = ({
         (data: Nullable<ISendUploadedDocs>) =>
             authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: () => setActiveStep(EAddClientSteps.addBankAccounts),
+            onSuccess: () => {
+                getFetchedDocuments.refetch()
+                setActiveStep(EAddClientSteps.addBankAccounts)
+            },
             onError: (err) => console.log(err),
         }
     )
-    const makeBase64 = (url: File) =>
-        new Promise<string>((resolve) => {
-            let baseURL = ''
-            const reader = new FileReader()
-
-            reader.readAsDataURL(url)
-
-            reader.onload = () => {
-                baseURL = reader.result as string
-                resolve(baseURL)
-            }
-        })
 
     const handleUploadDocument = (docs: Nullable<IUploadedDocs>) => {
         if (!docs?.artifacts) {
@@ -158,7 +148,6 @@ export const useDocs = ({
     }
     return {
         handleGetRequiredDocument,
-        makeBase64,
         handleUploadDocument,
         handleSetUploadedDocs,
     }

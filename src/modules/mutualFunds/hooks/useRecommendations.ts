@@ -36,19 +36,18 @@ export const useRecommendations = () => {
 
     const getClientGoals = useQuery(
         ['getGoals'],
-        (): Promise<AxiosResponse | null> => {
-            if (customerId) {
-                return authAxios.get(getApiUrl('getGoals', { customerId }))
-            }
-            return Promise.resolve(null)
-        },
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getGoals', { customerId: customerId ?? '' })
+            ),
+
         {
             onSuccess: (res) => {
                 const resData = res?.data.response
                 setGoals(resData)
             },
             onError: (error: AxiosError) => console.log(error),
-            enabled: !goals,
+            enabled: !goals && !!customerId,
         }
     )
     const getClientFna = useQuery(
@@ -75,7 +74,7 @@ export const useRecommendations = () => {
                 setFna((prev) => [...prev, ...newFnaData])
             },
             onError: (error: AxiosError) => console.log(error),
-            enabled: fna.length === 0,
+            enabled: fna.length === 0 && !!customerId,
         }
     )
     return { goals, fna, getClientFna, getClientGoals }

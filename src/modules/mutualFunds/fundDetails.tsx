@@ -16,331 +16,95 @@ import {
     alpha,
     useTheme,
 } from '@mui/material'
-import { differenceInYears } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { IRiskProfile } from 'src/utilities'
 import { useMinimumSipLumpsum, useMutualFundDetails } from './hooks'
+import { FundGraph } from './fundDetailsGraph'
 
-interface IFundDetailsToDisplay {
-    low: number | string
-    high: number | string
-    fundAge: number | string
-    rating: number | string
-    investmentTypes: string[]
-    alpha: number | string
-    beta: number | string
-    trackingError: number | string
-    treynorRatio: number | string
-    sharpeRatio: number | string
-    standardDeviation: number | string
-    minInvestmentLumpSum?: number | string
-    minInvestmentSIP?: number | string
-    exitLoad: number | string
-    expenseRatio: number | string
-    riskometerAngle: number
-    riskProfileText?: IRiskProfile
-}
+const technicalDetailsTabValues = [
+    {
+        label: '1Y',
+        value: '1Y',
+    },
+    {
+        label: '3Y',
+        value: '3Y',
+    },
+    {
+        label: '5Y',
+        value: '5Y',
+    },
+    {
+        label: '10Y',
+        value: '10Y',
+    },
+    {
+        label: '15Y',
+        value: '15Y',
+    },
+    {
+        label: '20Y',
+        value: '20Y',
+    },
+]
 
-const replaceZeroWithDash = (value: number) =>
-    Number(value) !== 0 ? value : '-'
+const graphTabValues = [
+    {
+        label: '1M',
+        value: '1M',
+    },
+    {
+        label: '6M',
+        value: '6M',
+    },
+    {
+        label: '1Y',
+        value: '1Y',
+    },
+    {
+        label: '3Y',
+        value: '3Y',
+    },
+    {
+        label: '5Y',
+        value: '5Y',
+    },
+    {
+        label: 'MAX',
+        value: 'MAX',
+    },
+]
+export type TGraphTabs = '1M' | '6M' | '1Y' | '3Y' | '5Y' | 'MAX'
+export type TTechnicalDetailsTabs = '1Y' | '3Y' | '5Y' | '10Y' | '15Y' | '20Y'
 
 export function FundDetails() {
     const { funds } = useMutualFundsContext()
-    const { fundDetails } = useMutualFundDetails()
     const { minimumLumpsumAmount, minimumSipAmount } = useMinimumSipLumpsum()
     const { isDesktop } = useViewPort()
     const { fundId, goalId } = useParams()
     const { symbol } = useCountryContext()
-    const [selectedTab, setSelectedTab] = useState<
-        '1 Y' | '3 Y' | '5 Y' | '10 Y' | '15 Y' | '20 Y'
-    >('1 Y')
+    const [selectedTechnicalDetailsTab, setSelectedTechnicalDetailsTab] =
+        useState<TTechnicalDetailsTabs>('1Y')
+    const [selectedGraphTab, setSelectedGraphTab] = useState<TGraphTabs>('1M')
+    const { fundDetails, fundDetailsToDisplay } = useMutualFundDetails({
+        selectedTechnicalDetailsTab,
+        selectedGraphTab,
+    })
     const [isExpanded, setIsExpanded] = useState<boolean>(true)
-    const rating = replaceZeroWithDash(
-        Number(funds?.find((fund) => fund.mStarID === fundId)?.ratingOverall)
-    )
-    const low52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkLow))
-    const high52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkHigh))
-    const investmentTypes = [
-        'One Time',
-        fundDetails?.sIPAvailability ? 'SIP' : '',
-    ]
-    const riskProfile = funds?.find((fund) => fund.mStarID === fundId)
-        ?.indianRiskLevel
-    const expenseRatio = replaceZeroWithDash(
-        Number(
-            funds?.find((fund) => fund.mStarID === fundId)?.netExpenseRatio
-        ) ?? 0
-    )
-    const fundAge = differenceInYears(
-        new Date(),
-        new Date(fundDetails?.inceptionDate as string)
-    )
-    const riskometerAngle = Number(
-        riskProfile?.toLowerCase() === 'very low risk'
-            ? 30
-            : riskProfile?.toLowerCase() === 'low to moderate risk'
-            ? 60
-            : riskProfile?.toLowerCase() === 'moderate risk'
-            ? 90
-            : riskProfile?.toLowerCase() === 'moderately high risk'
-            ? 150
-            : riskProfile?.toLowerCase() === 'very high risk'
-            ? 180
-            : 0
-    )
-    const alphaValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.alpha1yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.alpha3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.alpha5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.alpha10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.alpha15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.alpha20yr
-                : 0
-        )
-    )
-    const betaValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.beta1yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.beta3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.beta5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.beta10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.beta15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.beta20yr
-                : 0
-        )
-    )
-    const trackingErrorValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.trackingerror10yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.trackingerror3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.trackingerror5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.trackingerror10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.trackingerror15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.trackingerror20yr
-                : 0
-        )
-    )
-    const treynorRatioValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.treynorratio1yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.treynorratio3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.treynorratio5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.treynorratio10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.treynorratio15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.treynorratio20yr
-                : 0
-        )
-    )
-
-    const sharpeRatioValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.sharperatio1yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.sharperatio3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.sharperatio5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.sharperatio10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.sharperatio15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.sharperatio20yr
-                : 0
-        )
-    )
-    const standardDeviationValue = replaceZeroWithDash(
-        Number(
-            selectedTab === '1 Y'
-                ? fundDetails?.stddev1yr
-                : selectedTab === '3 Y'
-                ? fundDetails?.stddev3yr
-                : selectedTab === '5 Y'
-                ? fundDetails?.stddev5yr
-                : selectedTab === '10 Y'
-                ? fundDetails?.stddev10yr
-                : selectedTab === '15 Y'
-                ? fundDetails?.stddev15yr
-                : selectedTab === '20 Y'
-                ? fundDetails?.stddev20yr
-                : 0
-        )
-    )
-
-    const fundDetailsToDisplay: IFundDetailsToDisplay =
-        selectedTab === '1 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 1,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : selectedTab === '3 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 1.5,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : selectedTab === '5 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 2,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : selectedTab === '10 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 2.5,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : selectedTab === '15 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 3,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : selectedTab === '20 Y'
-            ? {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 3.5,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-            : {
-                  low: low52Week,
-                  high: high52Week,
-                  fundAge,
-                  rating,
-                  investmentTypes,
-                  alpha: alphaValue,
-                  beta: betaValue,
-                  trackingError: trackingErrorValue,
-                  treynorRatio: treynorRatioValue,
-                  sharpeRatio: sharpeRatioValue,
-                  standardDeviation: standardDeviationValue,
-                  minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
-                  minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                  exitLoad: 0,
-                  expenseRatio,
-                  riskometerAngle,
-                  riskProfileText: riskProfile,
-              }
-
     const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
+    const dayEndNavDate = format(
+        parseISO(
+            fundDetails?.dayEndNAVDate ?? format(new Date(), 'yyyy-MM-dd')
+        ),
+        'do MMMM'
+    )
 
     return (
         <Container
@@ -380,7 +144,7 @@ export function FundDetails() {
                         <Chip
                             sx={{
                                 backgroundColor: 'transparent',
-                                border: '1px solid white',
+                                border: '1px solid ',
                                 color: 'common.white',
                             }}
                             label={
@@ -394,7 +158,7 @@ export function FundDetails() {
                     <Stack direction="row" gap={5}>
                         <Stack>
                             <Typography variant="body2" fontSize={11}>
-                                NAV as on {fundDetails?.dayEndNAVDate}
+                                NAV as on {dayEndNavDate}
                             </Typography>
                             <Typography
                                 variant="overline"
@@ -415,43 +179,11 @@ export function FundDetails() {
                             </Typography>
                         </Stack>
                     </Stack>
-                    {/* <Line
-                        options={{
-                            scales: {
-                                x: {
-                                    display: false,
-                                },
-                                y: {
-                                    display: false,
-                                },
-                            },
-                            plugins: {
-                                legend: {
-                                    display: false,
-                                },
-                            },
-                        }}
-                        data={
-                            fund?.lineGraphData as ChartData<
-                                'line',
-                                number[],
-                                string
-                            >
-                        }
-                    /> */}
-                    {/* <Tabs
-                        value={selectedTab}
-                        onChange={(
-                            e,
-                            value:
-                                | '1 Y'
-                                | '3 Y'
-                                | '5 Y'
-                                | '10 Y'
-                                | '15 Y'
-                                | '20 Y'
-                        ) => {
-                            setSelectedTab(value)
+                    <FundGraph selectedGraphTab={selectedGraphTab} />
+                    <Tabs
+                        value={selectedGraphTab}
+                        onChange={(e, value: TGraphTabs) => {
+                            setSelectedGraphTab(value)
                         }}
                         sx={{
                             ' .MuiTab-root': {
@@ -465,85 +197,24 @@ export function FundDetails() {
                             },
                         }}
                     >
-                        <Tab
-                            value="1 Y"
-                            label={
-                                <Chip
-                                    label="1M"
-                                    color={
-                                        selectedTab === '1 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                        <Tab
-                            value="3 Y"
-                            label={
-                                <Chip
-                                    label="6M"
-                                    color={
-                                        selectedTab === '3 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                        <Tab
-                            value="5 Y"
-                            label={
-                                <Chip
-                                    label="1Y"
-                                    color={
-                                        selectedTab === '5 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                        <Tab
-                            value="10 Y"
-                            label={
-                                <Chip
-                                    label="3Y"
-                                    color={
-                                        selectedTab === '10 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                        <Tab
-                            value="15 Y"
-                            label={
-                                <Chip
-                                    label="5Y"
-                                    color={
-                                        selectedTab === '15 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                        <Tab
-                            value="20 Y"
-                            label={
-                                <Chip
-                                    label="MAX"
-                                    color={
-                                        selectedTab === '20 Y'
-                                            ? 'info'
-                                            : 'primary'
-                                    }
-                                />
-                            }
-                        />
-                    </Tabs> */}
+                        {graphTabValues.map((graphTab) => (
+                            <Tab
+                                key={graphTab.value}
+                                value={graphTab.value}
+                                label={
+                                    <Chip
+                                        sx={{ fontSize: 11 }}
+                                        label={graphTab.label}
+                                        color={
+                                            selectedGraphTab === graphTab.value
+                                                ? 'info'
+                                                : 'primary'
+                                        }
+                                    />
+                                }
+                            />
+                        ))}
+                    </Tabs>
                 </Stack>
                 {/* <Stack direction="row" justifyContent="space-between">
                     <Stack direction="row" alignItems="center" gap={1}>
@@ -619,7 +290,7 @@ export function FundDetails() {
                                     Fund Age
                                 </Typography>
                                 <Typography variant="h6">
-                                    {fundDetailsToDisplay?.fundAge}y
+                                    {fundDetailsToDisplay?.fundAge}
                                 </Typography>
                             </Stack>
                             <Stack flex={1} direction="column">
@@ -668,18 +339,9 @@ export function FundDetails() {
                         </Stack>
                         <Collapse in={isExpanded}>
                             <Tabs
-                                value={selectedTab}
-                                onChange={(
-                                    e,
-                                    value:
-                                        | '1 Y'
-                                        | '3 Y'
-                                        | '5 Y'
-                                        | '10 Y'
-                                        | '15 Y'
-                                        | '20 Y'
-                                ) => {
-                                    setSelectedTab(value)
+                                value={selectedTechnicalDetailsTab}
+                                onChange={(e, value: TTechnicalDetailsTabs) => {
+                                    setSelectedTechnicalDetailsTab(value)
                                 }}
                                 sx={{
                                     ' .MuiTab-root': {
@@ -693,90 +355,26 @@ export function FundDetails() {
                                     },
                                 }}
                             >
-                                <Tab
-                                    value="1 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="1Y"
-                                            color={
-                                                selectedTab === '1 Y'
-                                                    ? 'info'
-                                                    : 'primary'
+                                {technicalDetailsTabValues.map(
+                                    (technicalTab) => (
+                                        <Tab
+                                            key={technicalTab.value}
+                                            value={technicalTab.value}
+                                            label={
+                                                <Chip
+                                                    sx={{ fontSize: 11 }}
+                                                    label={technicalTab.label}
+                                                    color={
+                                                        selectedTechnicalDetailsTab ===
+                                                        technicalTab.value
+                                                            ? 'info'
+                                                            : 'primary'
+                                                    }
+                                                />
                                             }
                                         />
-                                    }
-                                />
-                                <Tab
-                                    value="3 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="3Y"
-                                            color={
-                                                selectedTab === '3 Y'
-                                                    ? 'info'
-                                                    : 'primary'
-                                            }
-                                        />
-                                    }
-                                />
-                                <Tab
-                                    value="5 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="5Y"
-                                            color={
-                                                selectedTab === '5 Y'
-                                                    ? 'info'
-                                                    : 'primary'
-                                            }
-                                        />
-                                    }
-                                />
-                                <Tab
-                                    value="10 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="10Y"
-                                            color={
-                                                selectedTab === '10 Y'
-                                                    ? 'info'
-                                                    : 'primary'
-                                            }
-                                        />
-                                    }
-                                />
-                                <Tab
-                                    value="15 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="15Y"
-                                            color={
-                                                selectedTab === '15 Y'
-                                                    ? 'info'
-                                                    : 'primary'
-                                            }
-                                        />
-                                    }
-                                />
-                                <Tab
-                                    value="20 Y"
-                                    label={
-                                        <Chip
-                                            sx={{ fontSize: 11 }}
-                                            label="20Y"
-                                            color={
-                                                selectedTab === '20 Y'
-                                                    ? 'info'
-                                                    : 'primary'
-                                            }
-                                        />
-                                    }
-                                />
+                                    )
+                                )}
                             </Tabs>
                             <Stack gap={2} pt={1}>
                                 <Stack direction="row">

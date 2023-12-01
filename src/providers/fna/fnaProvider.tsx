@@ -7,7 +7,7 @@ import { IClientFna } from 'src/utilities/types/userFna.types'
 import { FnaSteps } from '.'
 import { FNAContext, IFNADataContext } from './context'
 
-export const FNAProvider: FC<PropsWithChildren> = ({ children }) => {
+export const FNAProvider: FC<PropsWithChildren> = () => {
     const { customerId } = useParams()
     const [clientFnaData, setClientFnaData] = useState<IClientFna>({
         customerId: customerId ?? '',

@@ -146,7 +146,7 @@ export function GoalFulfillment({
                     >
                         <Link
                             style={{ textDecoration: 'none' }}
-                            to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}`}
+                            to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`}
                         >
                             <Card className="goalInfo-card">
                                 <Stack

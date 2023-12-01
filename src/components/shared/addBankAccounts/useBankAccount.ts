@@ -2,9 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext } from 'src/providers'
 import {
     TBankDetailsSchema,
     addBankSchema,
@@ -15,7 +13,7 @@ interface IBankAccount {
     primaryBankAccount: number
     bankDetails: {
         bankName: string
-        accountHolderName: string
+        accHolderName: string
         bankAccountNo: string
         ifscCode: string
         isPrimary: boolean
@@ -29,9 +27,13 @@ interface IBankAccount {
         bankEmail: string | undefined
     }[]
 }
-export const useBankDetails = () => {
-    const { updateErrorMessage, setIsDeclarationsOpen } = useAddClientContext()
-    const [params, setSearchParams] = useSearchParams()
+export const useBankAccounts = ({
+    onSuccessAction,
+    customerId,
+}: {
+    onSuccessAction: () => void
+    customerId: string
+}) => {
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
         defaultValues: {
@@ -62,7 +64,7 @@ export const useBankDetails = () => {
                 .getValues('bankAccounts')
                 ?.map((account, index) => ({
                     bankName: account.bankName,
-                    accountHolderName: account.bankAccountHolder,
+                    accHolderName: account.bankAccountHolder,
                     bankAccountNo: account.bankAccountNumber,
                     ifscCode: account.ifscCode,
                     isPrimary:
@@ -84,16 +86,16 @@ export const useBankDetails = () => {
         (values: IBankAccount) =>
             authAxios.post(getApiUrl('postBankAccounts'), values),
         {
-            onSuccess: (res) => setIsDeclarationsOpen(true),
+            onSuccess: () => onSuccessAction(),
             onError: (error: AxiosError) => {
-                updateErrorMessage(error?.message)
+                console.log(error)
             },
         }
     )
 
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
         addBankAccounts.mutate({
-            customerId: params.get('id') ?? '',
+            customerId,
             primaryBankAccount: values.primaryBankAccount ?? 0,
             bankDetails: makeBankAccount(),
         })

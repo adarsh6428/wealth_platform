@@ -12,6 +12,7 @@ export const investmentOptionsSIPSchema = yup.object().shape({
     folio: yup.string().required('Required field'),
     mandate: yup.string().required('Required field'),
     goal: yup.string().required('Required field'),
+    // dividendOption: yup.string().required('Required field'),
 })
 
 export const investmentOptionsLumpSumSchema = yup.object().shape({
@@ -19,6 +20,7 @@ export const investmentOptionsLumpSumSchema = yup.object().shape({
     folio: yup.string().required('Required field'),
     mandate: yup.string().required('Required field'),
     goal: yup.string().required('Required field'),
+    // dividendOption: yup.string().required('Required field'),
 })
 export type TSipInvestmentSchema = yup.InferType<
     typeof investmentOptionsSIPSchema

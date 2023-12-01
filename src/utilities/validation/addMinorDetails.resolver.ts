@@ -1,0 +1,21 @@
+import { panRegex, yup } from '..'
+
+export const minorDetailsSchema = yup.object().shape({
+    name: yup.string().required('Name is required'),
+    relationship: yup.string().required('Relationship is required'),
+    gender: yup.string().required('Gender is required'),
+    dob: yup.date().required('Date of birth is required'),
+    phoneNo: yup.string().required('Phone number is required'),
+    phoneNoBelongsTo: yup
+        .string()
+        .required('Phone number belongs to is required'),
+    email: yup.string().required('Email is required'),
+    emailBelongsTo: yup.string().required('Email belongs to is required'),
+    country: yup.string().required('Country is required'),
+    docType: yup.string().required('Document type is required'),
+    document: yup.string().required('Upload a document'),
+    panCardNumber: yup
+        .string()
+        .required('PAN Card number is required')
+        .matches(panRegex, 'Invalid PAN number'),
+})

@@ -160,6 +160,11 @@ export const EmergencyFundForm: FC<PropsWithChildren<Props>> = () => {
         }
         const output = {
             score: netEmergencyFundScore,
+            ideal,
+            gap,
+            income,
+            spend,
+            savings,
         }
         const postBody = {
             customerId: customerId ?? '',

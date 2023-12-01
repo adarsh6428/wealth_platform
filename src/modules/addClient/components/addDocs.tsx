@@ -113,7 +113,7 @@ export function AddDocuments() {
 
     return (
         <Stack height="100%">
-            {/* <AddDocumentsStyled>
+            <AddDocumentsStyled>
                 <Box
                     sx={{
                         display: 'flex',
@@ -263,7 +263,7 @@ export function AddDocuments() {
                         </Box>
                     </Stack>
                 </Box>
-            </AddDocumentsStyled> */}
+            </AddDocumentsStyled>
             <ButtonContainer>
                 <Button
                     fullWidth={!isDesktop}

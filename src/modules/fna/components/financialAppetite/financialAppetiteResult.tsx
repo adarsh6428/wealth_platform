@@ -13,6 +13,7 @@ import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { mapRange, useFNAContext } from 'src/providers'
 import { FnaFormContainer } from '..'
+import { FNABottomNavContainer } from '../BottomBottomsContainer'
 
 export interface IFinancialAppetiteResultProps {
     result?: {
@@ -143,16 +144,25 @@ export const FinancialAppetiteResult: FC<IFinancialAppetiteResultProps> = ({
                 </Card>
             </StyledResult>
             {!isDesktop && (
-                <CustomButtonContainer>
+                <FNABottomNavContainer>
                     <Button
                         onClick={() => getClientFna.refetch()}
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"
+                        sx={{ gridColumnStart: 2 }}
                     >
                         BACK HOME
                     </Button>
-                </CustomButtonContainer>
+                    <Button
+                        href={`/${customerId}/goals`}
+                        variant="text"
+                        color="secondary"
+                        sx={{ justifySelf: 'flex-end' }}
+                    >
+                        GOALS
+                    </Button>
+                </FNABottomNavContainer>
             )}
         </Stack>
     )

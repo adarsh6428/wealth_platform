@@ -20,6 +20,7 @@ import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext, useFNAContext } from 'src/providers'
 import { FnaFormContainer } from '..'
+import { FNABottomNavContainer } from '../BottomBottomsContainer'
 
 ChartJS.register(...registerables)
 export interface ILifeInsuranceResultProps {
@@ -567,16 +568,25 @@ export const LifeInsuranceResult: FC<ILifeInsuranceResultProps> = ({
                 </Card>
             </StyledResult>
             {!isDesktop && (
-                <CustomButtonContainer>
+                <FNABottomNavContainer>
                     <Button
                         onClick={() => getClientFna.refetch()}
                         href={`/${customerId}/fna`}
                         variant="text"
                         color="secondary"
+                        sx={{ gridColumnStart: 2 }}
                     >
                         BACK HOME
                     </Button>
-                </CustomButtonContainer>
+                    <Button
+                        href={`/${customerId}/fna/debt-diagnosis`}
+                        variant="text"
+                        color="secondary"
+                        sx={{ justifySelf: 'flex-end' }}
+                    >
+                        NEXT
+                    </Button>
+                </FNABottomNavContainer>
             )}
         </Stack>
     )

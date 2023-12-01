@@ -1,9 +1,7 @@
-import { BorderColorOutlined } from '@mui/icons-material'
 import {
     Button,
     Card,
     CircularProgress,
-    IconButton,
     Stack,
     Typography,
     styled,
@@ -40,6 +38,7 @@ export function MandateRegistration() {
         isDetailEditable,
         setIsDetailEditable,
         addMandate,
+        getMandatesFromBse,
     } = useMandateRegistration()
     const { symbol } = useCountryContext()
     const { setActiveFundSetupStep } = useMutualFundsContext()
@@ -56,24 +55,31 @@ export function MandateRegistration() {
                     </Typography>
                     <Stack>
                         {!isDetailEditable ? (
-                            mandates.length > 0 &&
-                            mandates?.map((mandate) => (
-                                <Card
-                                    key={mandate.mandateId}
-                                    className="mandateDetail-card"
-                                >
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
+                            getMandatesFromBse.isLoading ? (
+                                <CircularProgress
+                                    color="secondary"
+                                    size={40}
+                                    sx={{ alignSelf: 'center' }}
+                                />
+                            ) : (
+                                mandates.length > 0 &&
+                                mandates?.map((mandate) => (
+                                    <Card
+                                        key={mandate.mandateId}
+                                        className="mandateDetail-card"
                                     >
-                                        <Typography
-                                            fontSize={18}
-                                            fontWeight={800}
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
                                         >
-                                            Mandate Details
-                                        </Typography>
-                                        {/* <IconButton
+                                            <Typography
+                                                fontSize={18}
+                                                fontWeight={800}
+                                            >
+                                                Mandate Details
+                                            </Typography>
+                                            {/* <IconButton
                                             onClick={() => {
                                                 setIsDetailEditable(true)
                                                 const formValues = {
@@ -118,46 +124,46 @@ export function MandateRegistration() {
                                         >
                                             <BorderColorOutlined />
                                         </IconButton> */}
-                                    </Stack>
-                                    <Stack direction="column">
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography
-                                                variant="overline"
-                                                textTransform="inherit"
-                                            >
-                                                Mandate Name
-                                            </Typography>
-                                            <Typography
-                                                variant="body2"
-                                                color="common.lightGreen"
-                                            >
-                                                {mandate.clientName}
-                                            </Typography>
                                         </Stack>
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography
-                                                variant="overline"
-                                                textTransform="inherit"
+                                        <Stack direction="column">
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
                                             >
-                                                Maximum Limit
-                                            </Typography>
-                                            <Typography
-                                                variant="body2"
-                                                color="common.lightGreen"
+                                                <Typography
+                                                    variant="overline"
+                                                    textTransform="inherit"
+                                                >
+                                                    Mandate Name
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    color="common.lightGreen"
+                                                >
+                                                    {mandate.clientName}
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
                                             >
-                                                {symbol}{' '}
-                                                {mandate.amount.toLocaleString()}
-                                            </Typography>
-                                        </Stack>
-                                        {/* <Stack
+                                                <Typography
+                                                    variant="overline"
+                                                    textTransform="inherit"
+                                                >
+                                                    Maximum Limit
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    color="common.lightGreen"
+                                                >
+                                                    {symbol}{' '}
+                                                    {mandate.amount.toLocaleString()}
+                                                </Typography>
+                                            </Stack>
+                                            {/* <Stack
                                         direction="row"
                                         justifyContent="space-between"
                                         alignItems="center"
@@ -176,40 +182,41 @@ export function MandateRegistration() {
                                         </Typography>
                                     </Stack> */}
 
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography
-                                                variant="overline"
-                                                textTransform="inherit"
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
                                             >
-                                                Start Date
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {mandate.startDate}
-                                            </Typography>
-                                        </Stack>
+                                                <Typography
+                                                    variant="overline"
+                                                    textTransform="inherit"
+                                                >
+                                                    Start Date
+                                                </Typography>
+                                                <Typography variant="body2">
+                                                    {mandate.startDate}
+                                                </Typography>
+                                            </Stack>
 
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography
-                                                variant="overline"
-                                                textTransform="inherit"
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
                                             >
-                                                End Date
-                                            </Typography>
-                                            <Typography variant="body2">
-                                                {mandate.endDate}
-                                            </Typography>
+                                                <Typography
+                                                    variant="overline"
+                                                    textTransform="inherit"
+                                                >
+                                                    End Date
+                                                </Typography>
+                                                <Typography variant="body2">
+                                                    {mandate.endDate}
+                                                </Typography>
+                                            </Stack>
                                         </Stack>
-                                    </Stack>
-                                </Card>
-                            ))
+                                    </Card>
+                                ))
+                            )
                         ) : (
                             <AddMandateForm
                                 isAddingNewBankAccount={isAddingNewBankAccount}

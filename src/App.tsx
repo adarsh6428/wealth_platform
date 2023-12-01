@@ -15,7 +15,6 @@ import {
     ProposalForm,
 } from './modules/healthInsurance'
 import { HealthInsuranceOffers } from './modules/healthInsurance/components/HealthInsuranceOffers'
-import { InsuraceWrapper } from './modules/insurance/insurance'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
@@ -30,10 +29,10 @@ import {
     CustomerProvider,
     FNAProvider,
     GlobalProvider,
+    GoalsProvider,
+    MutualFundsProvider,
 } from './providers'
-import { GoalsProvider } from './providers/goalsV2'
 import { HealthProvider } from './providers/health'
-import { MutualFundsProvider } from './providers/mutualFunds'
 
 function App() {
     return (
@@ -51,7 +50,6 @@ function App() {
                             pauseOnHover
                             theme="dark"
                         />
-
                         <CountryProvider>
                             <Routes>
                                 <Route path="/" element={<AppLayout />}>
@@ -105,11 +103,6 @@ function App() {
                                             <Route
                                                 path="/login"
                                                 element={<Login />}
-                                            />
-
-                                            <Route
-                                                path="/insurance"
-                                                element={<InsuraceWrapper />}
                                             />
                                             <Route element={<FNAProvider />}>
                                                 <Route

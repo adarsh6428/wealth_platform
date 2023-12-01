@@ -10,6 +10,7 @@ import {
 import { useState } from 'react'
 import { ButtonContainer } from 'src/components'
 import { useCustomerContext } from 'src/providers'
+import { IGetFatcaDetails } from 'src/utilities'
 import { AddFatcaForm } from '.'
 import { useFatcaRegistration } from '..'
 
@@ -21,11 +22,30 @@ export const countryOptions = [
 export const FatcaRegistration = () => {
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
-    const { fatcaRegistrationForm, handleNext, addFatca } =
+    const { fatcaRegistrationForm, handleNext, addFatca, fatcaDetails } =
         useFatcaRegistration({
             setIsEditingFatca,
             isEditingFatca,
         })
+
+    const { reset } = fatcaRegistrationForm
+
+    const handleOnAddFatca = (id: string) => {
+        const resData: IGetFatcaDetails[] = fatcaDetails
+        const userData = resData.find((item) => item.customerId === id)
+        setIsEditingFatca(true)
+        reset({
+            addressType: userData?.addressType ?? '',
+            birthCountry: userData?.birthCountry ?? '',
+            birthPlace: userData?.birthPlace ?? '',
+            incomeSlab: userData?.incomeSlab ?? '',
+            incomeSource: userData?.sourceOfWealth ?? '',
+            politicalExposure: userData?.politicalExposure ?? '',
+            dividendPayout: userData?.dividendPayPreference ?? '',
+            communicationMode: userData?.preferredCommunication ?? '',
+            taxResidenceCountry: userData?.taxResidencies ?? [],
+        })
+    }
 
     return (
         <Stack height="100vh">
@@ -52,7 +72,11 @@ export const FatcaRegistration = () => {
                             <Divider />
                             <Stack direction="row" gap={2} alignItems="center">
                                 <Button
-                                    onClick={() => setIsEditingFatca(true)}
+                                    onClick={() =>
+                                        handleOnAddFatca(
+                                            customerData.customerId
+                                        )
+                                    }
                                     sx={{ p: 0 }}
                                     variant="text"
                                 >

@@ -1,0 +1,848 @@
+import axios, { AxiosResponse } from 'axios'
+import {
+    FC,
+    PropsWithChildren,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useQuery } from 'react-query'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import {
+    Input,
+    InputValue,
+    LabelWithValue,
+    Nullable,
+    fakeProductInputApiCall,
+    parseNestedJson,
+} from 'src/utilities'
+import {
+    EInsuranceSteps,
+    ILifeInsuranceContext,
+    LifeInsuranceQuotationContext,
+} from './context'
+import {
+    useLoadChannel,
+    useLoadDynamicField,
+    useLoadFundStrategy,
+    useLoadFundValue,
+    useLoadOptions,
+    useShowRiders,
+} from './hooks'
+import { useLoadReverseCalc } from './hooks/useLoadReverseCalc'
+import { useLoadSequencingFields } from './hooks/useLoadSequencingFields'
+import { IGenericInsuranceField } from './types'
+
+export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { policyId: productId } = useParams()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const form = useForm<any>()
+    const [activeStep, setActiveStep] = useState(EInsuranceSteps.planDetails)
+    const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
+    const [policyTermOptions, setPolicyTermOptions] = useState<
+        LabelWithValue<string>[]
+    >([])
+    const [premiumPaymentTermOptions, setPremiumPaymentTermOptions] = useState<
+        LabelWithValue<string>[]
+    >([])
+    const [modeListOptions, setModeListOptions] = useState<
+        LabelWithValue<number>[]
+    >([])
+    const [productInputResponse, setProductInputResponse] =
+        useState<Nullable<ILifeInsuranceContext['productInputResponse']>>(null)
+
+    // const productId = searchParams.get('planId')
+    console.log({ productId })
+    const [planInitialValues, setPlanInitialValues] =
+        useState<Nullable<InputValue>>(null)
+
+    // const mainProduct = useMemo(
+    //     () =>
+    //         productInputResponse?.ProductInputs?.Inputs?.find(
+    //             (item) => item.Key === Number(productId)
+    //         ),
+    //     [productId, productInputResponse?.ProductInputs?.Inputs]
+    // )
+    const mainProduct: Input | undefined = useMemo(() => {
+        if (!planInitialValues) return
+        return {
+            Key: planInitialValues?.ProductMaster.ProductId ?? 0,
+            Value: planInitialValues,
+        }
+    }, [planInitialValues])
+
+    console.log({ mainProduct })
+
+    const fetchRDInput = useCallback(
+        async (
+            RiderIDs: number[],
+            Pramas: {
+                key: string
+                value: string
+            }[]
+        ) => {
+            try {
+                const requestData = {
+                    RiderIds: JSON.stringify(RiderIDs),
+                    Param: JSON.stringify(Pramas),
+                }
+                const response = await axios.post(
+                    'Input1.aspx/RDInputPT',
+                    requestData
+                )
+                const result = response.data.d
+                return result
+            } catch (error) {
+                console.error('Error Loading Data', error)
+            }
+        },
+        []
+    )
+
+    console.log({ productId })
+
+    const getLifePlanInitial = useQuery(
+        ['getLifePlanInitialValues'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getLifePlanInitialValues', {
+                    productId: productId ?? '',
+                    id: (0).toString(),
+                })
+            ),
+
+        {
+            onSuccess: (res) => {
+                console.log(res.data.response)
+            },
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            onError: (err: any) => {
+                console.log(err)
+                if (err?.request?.data.response) {
+                    const data = JSON.parse(
+                        JSON.parse(err?.request?.data.response)
+                    ) as InputValue
+                    setPlanInitialValues(data)
+                    console.log({ data })
+                }
+            },
+            enabled: !!productId,
+        }
+    )
+
+    useEffect(() => {
+        if (!productId) return
+        const fetchProductInputData = async () => {
+            try {
+                const data = fakeProductInputApiCall(productId)
+                const parsedJson = parseNestedJson(data)
+                setProductInputResponse(
+                    parsedJson as ILifeInsuranceContext['productInputResponse']
+                )
+                console.log({ parsedJson })
+            } catch (error) {
+                console.log({ error })
+            }
+        }
+        fetchProductInputData()
+    }, [productId])
+
+    const masters = useMemo(
+        () => [
+            {
+                OptionMaster: mainProduct?.Value?.OptionMaster ?? [],
+                OptionLevel: mainProduct?.Value?.OptionLevel ?? [],
+                PtPptMaster: mainProduct?.Value?.PtPptMasters ?? [],
+                DynamicKeywordList: mainProduct?.Value?.DynamicKeywordList,
+                InputOutputFields: mainProduct?.Value?.InputOutputFields,
+                Modes: mainProduct?.Value?.Modes ?? [],
+                Funds: mainProduct?.Value?.Funds ?? [],
+                Riders: mainProduct?.Value?.Riders ?? [],
+                RiderDetails: mainProduct?.Value?.RiderDetails ?? [],
+                FundStrategy: mainProduct?.Value?.FundStrategy ?? [],
+                ReverseCalcIO: mainProduct?.Value?.ReverseCalcIO ?? [],
+                InputKeywordDependency: [],
+            },
+        ],
+        [
+            mainProduct?.Value?.DynamicKeywordList,
+            mainProduct?.Value?.FundStrategy,
+            mainProduct?.Value?.Funds,
+            mainProduct?.Value?.InputOutputFields,
+            mainProduct?.Value?.Modes,
+            mainProduct?.Value?.OptionLevel,
+            mainProduct?.Value?.OptionMaster,
+            mainProduct?.Value?.PtPptMasters,
+            mainProduct?.Value?.ReverseCalcIO,
+            mainProduct?.Value?.RiderDetails,
+            mainProduct?.Value?.Riders,
+        ]
+    )
+
+    // EnableDisable functionality
+
+    const fields = useMemo(() => {
+        // 0- hidden
+        // 1- input value
+        // 2- disabled
+        // 3- dropdown
+        const json = masters[0].InputOutputFields
+        const KFD = masters[0]?.DynamicKeywordList?.Keywords.find(
+            (item) => item.KeywordName === '@KFD'
+        )
+        const pinCode = masters[0]?.DynamicKeywordList?.Keywords.find(
+            (item) => item.KeywordName === '@PINCODE'
+        )
+        return {
+            KFD: !!KFD, // KFD - KFD related to language selection
+            DivPinCode: !!pinCode, //  DivPinCode
+            // annualPremium - txtAP
+            txtAP: json?.AnnualPremium === 1 || json?.AnnualPremium === 2,
+            // ModalPremium - txtMP
+            txtMP: json?.ModalPremium === 1 || json?.ModalPremium === 2,
+            txtMI: json?.MI === 1 || json?.MI === 2,
+            txtSA: json?.SA === 1 || json?.SA === 2,
+            ddlPR_AP: json?.AnnualPremium === 3,
+            ddlPR_MP: json?.ModalPremium === 3,
+            ddlPR_MI: json?.MI === 3,
+            ddlPR_SA: json?.SA === 3,
+            ddlPR_SAMF: json?.SAMF === 3,
+            divPT: json?.PT !== 0 && json?.PT !== 2,
+            divPPT: json?.PPT !== 0,
+            divAP: json?.AnnualPremium !== 0 && json?.AnnualPremium !== 2,
+            divMP: json?.ModalPremium !== 0 && json?.ModalPremium !== 2,
+            divMI: json?.MI !== 0 && json?.MI !== 2,
+            divSA: json?.SA !== 0 && json?.SA !== 2,
+            divSAMF: json?.SAMF !== 0 && json?.SAMF !== 2,
+            ddlPT: json?.PT === 1 || json?.PT === 3, // Policy Term select
+            ddlPPT: json?.PPT === 1 || json?.PPT === 3, // Premium Payment Term select
+            txtPT: json?.PT === 2, // input related to Policy Term
+            txtPPT: json?.PPT === 2, // input related to Premium Payment Term
+        }
+    }, [masters])
+
+    const getSelectedOptionValue = useCallback(
+        (field: string) => form.getValues(field),
+        [form]
+    )
+
+    const { ptSeq, pptSeq, optionSeq } = useMemo(() => {
+        const findFieldSequence = (fieldType: string) => {
+            const fieldsSequence = mainProduct?.Value.FieldsSequence
+            const sequenceNo =
+                fieldsSequence?.reduce(
+                    (acc, item) =>
+                        item.FieldType.toUpperCase() === `${fieldType}`
+                            ? Math.min(acc, item.SequenceNo)
+                            : acc,
+                    999
+                ) ?? 999
+            return sequenceNo
+        }
+        const optionSeq = findFieldSequence('OPTION')
+        const ptSeq = findFieldSequence('PT')
+        const pptSeq = findFieldSequence('PPT')
+        return { ptSeq, pptSeq, optionSeq }
+    }, [mainProduct?.Value.FieldsSequence])
+
+    const GetPTList = useCallback(
+        (id = 0) => {
+            if (fields.txtPPT) return
+            const fieldsSequence = mainProduct?.Value.FieldsSequence ?? []
+
+            // Filtering Options Selected before PT
+            const optionsBeforePT = fieldsSequence
+                ?.filter(
+                    (field) =>
+                        field.SequenceNo < ptSeq &&
+                        field.FieldType.toUpperCase() === 'OPTION'
+                )
+                .map(({ FieldId }) => {
+                    const fieldId = Number(FieldId) - 1
+                    return {
+                        key: fieldId,
+                        value: getSelectedOptionValue(`${fieldId}`),
+                        // value: $('#ddlOpt' + fieldId + ' option:selected').val(), // get the value of selected option
+                    }
+                })
+            const optList = optionsBeforePT.map(({ value }) => value)
+
+            const PtPptMaster = masters[0]?.PtPptMaster?.filter(
+                ({ PTDisplay }) => PTDisplay !== '999'
+            )
+
+            const PPTvalue = form.getValues('PPT')
+            const PPTselected =
+                PPTvalue === undefined || PPTvalue === '-1' ? 0 : PPTvalue
+
+            // Code in jquery is updating json with PtPptMaster again and again unnecessarily
+
+            // Filtering uniquevalues from ptpptmaster
+            let json = PtPptMaster?.map((a) => [a.PTFormula, a.PTDisplay])
+                .filter((value, index, self) => {
+                    for (let idx = 0; idx < self.length; idx += 1) {
+                        if (
+                            value[0] === self[idx][0] &&
+                            value[1] === self[idx][1]
+                        ) {
+                            if (idx === index) return true
+                            return false
+                        }
+                    }
+                    return false
+                })
+                .sort((x, y) => {
+                    const a = Number(x[0])
+                    const b = Number(y[0])
+                    if (Number.isNaN(a) || Number.isNaN(b)) {
+                        return a > b ? 1 : -1
+                    }
+                    return a - b
+                })
+            // Filtering PTList for Aajeevan
+            if (productId && ['14005', '12077'].includes(productId)) {
+                json = json?.filter((el) => el[1] !== 'Whole Life')
+            }
+
+            setPolicyTermOptions(
+                json?.map(([value, label]) => ({
+                    label,
+                    value,
+                })) ?? []
+            )
+
+            // Now json contains the label and value for select option of policy term to use -- return json
+
+            // logic to set helper text for policy term, if not fount then premium payment term
+            // const ptHelpText = masters[0].DynamicKeywordList?.Keywords.find(
+            //     ({ KeywordName }) => KeywordName === '@PR_PT'
+            // ).HelpText
+            // const pptHelpText = masters[0].DynamicKeywordList?.Keywords.find(
+            //     ({ KeywordName }) => KeywordName === '@PR_PPT'
+            // ).HelpText
+        },
+        [
+            fields.txtPPT,
+            form,
+            getSelectedOptionValue,
+            mainProduct?.Value.FieldsSequence,
+            masters,
+            productId,
+            ptSeq,
+        ]
+    )
+
+    const GetRDPPTList = useCallback((RDId: string, id: number) => {
+        // if RDPPT_RDId is hidden then return
+        // uncomment this function once riderMaster is created
+        // const json = riderMaster[RDId].d.PtPptMasters.filter(
+        //         (j) =>
+        //             j.PTFormula === id ||
+        //             ((j.PTFormula === null || j.PTFormula === '') && id === 0)
+        //     )
+        //     .map((a) => [a.PPTFormula, a.PPTDisplay])
+        //     .filter(
+        //         (value, index, self) =>
+        //             self.findIndex(
+        //                 (item) => item[0] === value[0] && item[1] === value[1]
+        //             ) === index
+        //     )
+        //     .sort((a, b) => {
+        //         if (isNaN(a[0]) || isNaN(b[0])) {
+        //             return a[0] > b[0] ? 1 : -1
+        //         }
+        //         return a[0] - b[0]
+        //     })
+    }, [])
+
+    const GetRDInputPT = useCallback(async () => {
+        const PT = fields.txtPT
+            ? form.getValues('txtPT')
+            : form.getValues('ddlPT') ?? 0
+        if (
+            PT === '' ||
+            PT === '0' ||
+            PT === '-1' ||
+            !form.getValues('txtAge')
+        ) {
+            return
+        }
+        const riderDetails = masters[0].RiderDetails
+        const RiderIDs = riderDetails
+            ?.filter(
+                ({ ProductId }) => true
+                // TODO: insufficient data PTInput & PPTInput not available
+                // PTInput === '2' &&
+                // PPTInput === '1' &&
+                // `RDPPT_${ProductId}` field display == block
+            )
+            .map(({ ProductId }) => ProductId)
+        if (RiderIDs.length === 0) {
+            return
+        }
+        const Pramas = [
+            { key: '@PR_ID', value: productId },
+            { key: '@PR_PT', value: PT },
+            {
+                key: '@LI_ENTRY_AGE',
+                value: form.getValues('txtAge'),
+            },
+        ]
+        // ajax POST api call for 'Input1.aspx/RDInputPT' using rider Id and params
+        const result = (await fetchRDInput(RiderIDs, Pramas)) as {
+            Key: string
+            Value: number
+        }[]
+
+        if (!result || !result?.length) return
+
+        result.forEach(({ Key, Value }) => {
+            // using response data to call GetRDPPTList function to set dropdown options
+            GetRDPPTList(Key, Value)
+        })
+    }, [GetRDPPTList, fetchRDInput, fields.txtPT, form, masters, productId])
+
+    const GetModeOnPPT = useCallback(() => {
+        const FieldsSequence = mainProduct?.Value.FieldsSequence
+        const PT = !fields.txtPT
+            ? !fields.ddlPT
+                ? 0
+                : form.getValues('ddlPT')
+            : form.getValues('txtPT')
+        const PPT = !fields.txtPPT
+            ? !fields.ddlPPT
+                ? 0
+                : form.getValues('ddlPPT')
+            : form.getValues('txtPPT')
+
+        const json = masters[0].Modes
+
+        if (PT === 1 || PPT === 1) {
+            const options = json
+                .filter(({ ModeId }) => json.length === 1 || ModeId === 5)
+                .map(({ ModeId, ModeName }) => ({
+                    value: ModeId,
+                    label: ModeName,
+                }))
+            setModeListOptions(options)
+        } else {
+            const options = json
+                .filter(({ ModeId }) => json.length === 1 || ModeId !== 5)
+                .map(({ ModeId, ModeName }) => ({
+                    value: ModeId,
+                    label: ModeName,
+                }))
+            setModeListOptions(options)
+        }
+
+        if (FieldsSequence?.length) {
+            // const DefaultValue = LoadDefaultData('Mode', null, 'dropdown')
+            // if (DefaultValue !== 'ITS NOT FOUND')
+            // $('#dynInput_Mode').val(DefaultValue).trigger('change')
+        }
+
+        // $(dlProd).find('button:eq(0)').addClass('activeModeBtn')
+    }, [
+        fields.ddlPPT,
+        fields.ddlPT,
+        fields.txtPPT,
+        fields.txtPT,
+        form,
+        mainProduct?.Value.FieldsSequence,
+        masters,
+    ])
+
+    const GetPPTList = useCallback(
+        (id: number) => {
+            GetRDInputPT()
+
+            if (!fields.ddlPPT) {
+                // OptionOnPtPPt()
+                GetModeOnPPT()
+                return
+            }
+            const optionsBeforePPT =
+                mainProduct?.Value?.FieldsSequence?.filter(
+                    ({ FieldType, SequenceNo }) =>
+                        SequenceNo < pptSeq && FieldType === 'OPTION'
+                )
+                    .map(({ FieldId }) => {
+                        const fieldId = Number(FieldId) - 1
+                        return {
+                            key: fieldId,
+                            value: getSelectedOptionValue(`${fieldId}`),
+                        }
+                    })
+                    .filter(({ value }) => value !== undefined) ?? []
+
+            const optList = optionsBeforePPT.map(({ value }) => value)
+            const ptValue = form.getValues('ddlPT')
+            const PTselected =
+                ptValue === undefined || ptValue === '-1' ? 0 : ptValue
+
+            let json =
+                masters[0]?.PtPptMaster?.filter(
+                    ({ PTDisplay, PTFormula, OptionId }) =>
+                        PTDisplay !== '999' &&
+                        // Filtering JSON with PT
+                        (PTFormula === PTselected ||
+                            PTFormula === null ||
+                            PTFormula === '' ||
+                            PTselected === 0) &&
+                        // Filtering JSON with option selected
+                        (!optList.includes(String(OptionId)) ||
+                            OptionId == null ||
+                            optList === undefined ||
+                            optList.length === 0) &&
+                        // Filtering uniquevalues from ptpptmaster
+                        (PTFormula === String(id) ||
+                            ((PTFormula === null || PTFormula === '') &&
+                                id === 0))
+                )
+                    .map((a) => [a.PPTFormula, a.PPTDisplay])
+                    .filter((value, index, self) => {
+                        for (let idx = 0; idx < self.length; idx += 1) {
+                            if (
+                                value[0] === self[idx][0] &&
+                                value[1] === self[idx][1]
+                            ) {
+                                if (idx === index) return true
+                                return false
+                            }
+                        }
+                        return false
+                    })
+                    .sort((x, y) => {
+                        const a = Number(x[0])
+                        const b = Number(y[0])
+                        if (Number.isNaN(a) || Number.isNaN(b)) {
+                            return a > b ? 1 : -1
+                        }
+                        return a - b
+                    }) ?? []
+            // Filtering PTList for WealthUltima
+            if (productId === '40009') {
+                const option1 = form.getValues('ddlOpt0')
+                const option2 = form.getValues('ddlOpt1')
+                const Age = form.getValues('#txtAge')
+                const PT = form.getValues('ddlPT')
+                if (option1 === 2 && option2 === 3) {
+                    json = json.filter((el) => Number(el[0]) <= 30 - Age)
+                } else if (option1 === 2 && option2 === 4) {
+                    json = json.filter(
+                        (el) => Number(el[0]) <= 30 || el[0] === PT
+                    )
+                } else if (option1 === 1 && option2 === 4) {
+                    if (PT > 30) {
+                        json = json.filter(
+                            (el) => Number(el[0]) <= 30 || el[0] === PT
+                        )
+                    } else {
+                        json = json.filter((el) => Number(el[0]) <= Number(PT))
+                    }
+                } else if (PT > 30) {
+                    json = json.filter((el) => Number(el[0]) <= 30 - Age)
+                } else {
+                    const maxPPT = PT > 30 - Age ? 30 - Age : PT
+                    json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
+                }
+            }
+            setPremiumPaymentTermOptions(
+                json.map(([label, value]) => ({ label, value }))
+            )
+        },
+        [
+            GetModeOnPPT,
+            GetRDInputPT,
+            fields.ddlPPT,
+            form,
+            getSelectedOptionValue,
+            mainProduct?.Value.FieldsSequence,
+            masters,
+            pptSeq,
+            productId,
+        ]
+    )
+    // Enable Disable Field and also handles PT and PPT
+    const EnableDisable = useCallback(() => {
+        if (mainProduct?.Value.FieldsSequence?.length) {
+            // if (ptSeq < pptSeq && ptSeq < optionSeq) {
+            GetPTList(0)
+            // } else if (pptSeq < ptSeq && pptSeq < optionSeq) {
+            GetPPTList(0)
+            // }
+        } else if (productId !== '40009') {
+            const json = masters[0].InputOutputFields
+            if (!json) return
+
+            if (json.PT === 1 || json.PT === 3) GetPTList() // Get PT List
+            if (json.PT === 2 && (json.PPT === 1 || json.PPT === 3)) {
+                GetPPTList(0) // Get PPT List using PT Value
+            }
+        } else {
+            GetPTList(0) // Get PT List
+        }
+    }, [
+        GetPPTList,
+        GetPTList,
+        mainProduct?.Value.FieldsSequence?.length,
+        masters,
+        productId,
+    ])
+
+    // Get Mode List related Product
+    const GetModeList = useCallback(() => {
+        const json = masters[0].Modes ?? []
+        const ModeList = json.map(({ ModeId, ModeName }) => ({
+            label: ModeName,
+            value: ModeId,
+        }))
+        setModeListOptions(ModeList)
+    }, [masters])
+
+    const { LoadOptionMaster, dynamicDropdowns } = useLoadOptions({
+        fields,
+        mainProduct,
+        form,
+        masters,
+        pptSeq,
+        ptSeq,
+    })
+
+    const ReverseCalFieldKeywordNames = useMemo(
+        () => masters[0].ReverseCalcIO.map(({ Input }) => Input),
+        [masters]
+    )
+
+    const dynamicKeywordList = useMemo(() => {
+        if (!masters[0].DynamicKeywordList) return
+        return {
+            ...masters[0].DynamicKeywordList,
+            Keywords: (masters[0].DynamicKeywordList?.Keywords ?? []).filter(
+                ({ KeywordName }) =>
+                    !ReverseCalFieldKeywordNames.includes(KeywordName)
+            ),
+        }
+    }, [ReverseCalFieldKeywordNames, masters])
+
+    const { LoadDynamicField, dynamicFields } = useLoadDynamicField({
+        form,
+        dynamicKeywordList,
+    })
+
+    const riders = useShowRiders({
+        riderDetails: masters[0].RiderDetails,
+    })
+    const { LoadFundValue, fundsTableData, totalFund } = useLoadFundValue({
+        form,
+        funds: masters[0].Funds,
+    })
+
+    const fieldsToSort = useMemo(() => {
+        const policyTermField: IGenericInsuranceField = {
+            options: policyTermOptions,
+            id: 'ddlPT',
+            label: 'Policy Term',
+            onChange: (e) => {
+                form.register('ddlPT').onChange(e)
+                GetPPTList(e.target.value)
+            },
+            fieldType: fields.txtPT ? 'text' : 'dropdown',
+            disabled: !fields.ddlPT,
+            hidden: !fields.divPT,
+        }
+        const premiumPaymentTermField: IGenericInsuranceField = {
+            options: premiumPaymentTermOptions,
+            id: 'ddlPPT',
+            label: 'Premium Payment Term',
+            onChange: (e) => {
+                form.register('ddlPPT').onChange(e)
+                GetModeOnPPT()
+            },
+            fieldType: fields.txtPPT ? 'text' : 'dropdown',
+            disabled: !fields.ddlPPT,
+            hidden: !fields.divPPT,
+        }
+        const modeListField: IGenericInsuranceField = {
+            options: modeListOptions,
+            fieldType: 'radio',
+            id: 'dynInput_Mode',
+            label: 'Payment Mode',
+        }
+
+        const allFields = [
+            policyTermField,
+            premiumPaymentTermField,
+            modeListField,
+            ...((dynamicDropdowns as IGenericInsuranceField[]) ?? []),
+            ...dynamicFields,
+        ]
+        return allFields
+    }, [
+        GetModeOnPPT,
+        GetPPTList,
+        dynamicDropdowns,
+        dynamicFields,
+        fields.ddlPPT,
+        fields.ddlPT,
+        fields.divPPT,
+        fields.divPT,
+        fields.txtPPT,
+        fields.txtPT,
+        form,
+        modeListOptions,
+        policyTermOptions,
+        premiumPaymentTermOptions,
+    ])
+
+    const sequencedFields = useLoadSequencingFields({
+        fieldsSequence: mainProduct?.Value.FieldsSequence ?? [],
+        fieldsToSort,
+    })
+
+    const fundStrategyOptions = useLoadFundStrategy({
+        fundStrategy: masters[0].FundStrategy,
+    })
+
+    const { LoadChannel } = useLoadChannel({ form })
+
+    const reverseCalcFields = useLoadReverseCalc({
+        DynamicKeywordList: masters[0].DynamicKeywordList,
+        ReverseCalcIO: masters[0].ReverseCalcIO,
+    })
+
+    const staticFields: IGenericInsuranceField[] = useMemo(() => {
+        const annualPremium = {
+            ...ANNUAL_PREMIUM,
+            type: fields.ddlPR_AP ? 'dropdown' : 'number',
+            hidden: !fields.divAP,
+        }
+        const modalPremium = {
+            ...MODAL_PREMIUM,
+            type: fields.ddlPR_MP ? 'dropdown' : 'number',
+            hidden:
+                !fields.divMP ||
+                ReverseCalFieldKeywordNames.includes('@PR_MODALPREM'),
+        }
+        const monthlyIncome = {
+            ...MONTHLY_INCOME,
+            type: fields.ddlPR_MI ? 'dropdown' : 'number',
+            hidden: !fields.divMI,
+        }
+        const sumAssured = {
+            ...SUM_ASSURED,
+            type: fields.ddlPR_SA ? 'dropdown' : 'number',
+            hidden: !fields.divSA,
+        }
+        const samf = {
+            ...SAMF,
+            type: fields.ddlPR_SAMF ? 'dropdown' : 'number',
+            hidden: !fields.divSAMF,
+        }
+        return [annualPremium, modalPremium, monthlyIncome, sumAssured, samf]
+    }, [
+        ReverseCalFieldKeywordNames,
+        fields.ddlPR_AP,
+        fields.ddlPR_MI,
+        fields.ddlPR_MP,
+        fields.ddlPR_SA,
+        fields.ddlPR_SAMF,
+        fields.divAP,
+        fields.divMI,
+        fields.divMP,
+        fields.divSA,
+        fields.divSAMF,
+    ])
+
+    useEffect(() => {
+        if (!mainProduct) return
+        EnableDisable()
+        GetModeList()
+        LoadOptionMaster()
+        LoadDynamicField()
+        LoadFundValue() // could be changed to memo instead
+        // LoadQueryData() // Reads from query and prefill+disable fields. Do we need this in our app?
+        LoadChannel()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [mainProduct])
+
+    const value: ILifeInsuranceContext = useMemo(
+        () => ({
+            activeStep,
+            setActiveStep,
+            productInputResponse,
+            masters,
+            policyTermOptions,
+            premiumPaymentTermOptions,
+            modeListOptions,
+            dynamicDropdowns,
+            dynamicFields,
+            fundsTableData,
+            totalFund,
+            fundStrategyOptions,
+            reverseCalcFields,
+            sequencedFields,
+            riders,
+            staticFields,
+            openPremiumBreakDialog,
+            setOpenPremiumBreakDialog,
+        }),
+        [
+            activeStep,
+            productInputResponse,
+            masters,
+            policyTermOptions,
+            premiumPaymentTermOptions,
+            modeListOptions,
+            dynamicDropdowns,
+            dynamicFields,
+            fundsTableData,
+            totalFund,
+            fundStrategyOptions,
+            reverseCalcFields,
+            sequencedFields,
+            riders,
+            staticFields,
+            openPremiumBreakDialog,
+        ]
+    )
+    return (
+        <LifeInsuranceQuotationContext.Provider value={value}>
+            <FormProvider {...form}>
+                <Outlet />
+                {/* <CustomizePlanDialog /> */}
+            </FormProvider>
+        </LifeInsuranceQuotationContext.Provider>
+    )
+}
+
+const ANNUAL_PREMIUM: IGenericInsuranceField = {
+    fieldType: 'number',
+    id: 'txtAP',
+    label: 'Annual Premium',
+}
+const MODAL_PREMIUM: IGenericInsuranceField = {
+    fieldType: 'number',
+    id: 'txtMP',
+    label: 'Modal Premium',
+}
+const MONTHLY_INCOME: IGenericInsuranceField = {
+    fieldType: 'number',
+    id: 'txtMI',
+    label: 'Monthly Income',
+}
+const SUM_ASSURED: IGenericInsuranceField = {
+    fieldType: 'number',
+    id: 'txtSA',
+    label: 'Sum Assured',
+}
+const SAMF: IGenericInsuranceField = {
+    fieldType: 'number',
+    id: 'txtSAMF',
+    label: 'SAMF',
+}
+// PT, PPT, Mode is also?

@@ -23,8 +23,8 @@ import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { useMinimumSipLumpsum, useMutualFundDetails } from './hooks'
 import { FundGraph } from './fundDetailsGraph'
+import { useMinimumSipLumpsum, useMutualFundDetails } from './hooks'
 
 const technicalDetailsTabValues = [
     {

@@ -23,7 +23,7 @@ import {
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
 import {
-    emailPhoneBelingsToMasters,
+    emailPhoneBelongsToMasters,
     occupationCodeMasters,
     taxStatusMasters,
 } from 'src/utilities/masters'
@@ -132,7 +132,7 @@ export function AddDetail() {
                                     sx={{
                                         backgroundColor: 'background.default',
                                     }}
-                                    options={emailPhoneBelingsToMasters}
+                                    options={emailPhoneBelongsToMasters}
                                     label="Phone No. belongs to"
                                     name="phoneNoBelongsTo"
                                 />
@@ -147,7 +147,7 @@ export function AddDetail() {
                                     sx={{
                                         backgroundColor: 'background.default',
                                     }}
-                                    options={emailPhoneBelingsToMasters}
+                                    options={emailPhoneBelongsToMasters}
                                     label="Email belongs to"
                                     name="emailBelongsTo"
                                 />

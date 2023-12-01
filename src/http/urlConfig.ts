@@ -1,5 +1,6 @@
 type ApiArgs = Record<string, string>
 const mutualFundsBaseURL = 'https://dev.nvest.in:45690/api'
+const LIFE_INSURANCE_BASE_URL = 'http://13.234.16.249:45691/api'
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
     mockGetApi: `/todos/${apiArgs?.id}`,
@@ -28,6 +29,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     removeFromMFCart: `${mutualFundsBaseURL}/MF/api/RemoveCart/${apiArgs?.id}`,
     getCustomerFNAs: `/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `/GetcustomerbyId/${apiArgs?.customerId}`,
+    postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
+    getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     getNavGraphValues: `${mutualFundsBaseURL}/MF/api/GetNavDetails/${apiArgs?.fundId}`,
     postInvestingAccountDetails: `${mutualFundsBaseURL}/mfsetup/createbseclient`,
     getMFMasterFilters: `${mutualFundsBaseURL}/MF/api/GetMFMasters`,
@@ -39,6 +42,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBankAccounts: `${mutualFundsBaseURL}/MFUploadService/api/GetCustomerBankDetails?CustomerId=${apiArgs?.customerId}`,
     authenticateNominee: `${mutualFundsBaseURL}/MFSetup/NomineeAuthentication/${apiArgs?.bseClientCode}`,
     addFatca: `${mutualFundsBaseURL}/MFSetup/FatcaDeclaration`,
+    getFatcaDetails: `${mutualFundsBaseURL}/MFSetup/GetFATCADeclaration/${apiArgs?.bseId}/${apiArgs?.customerId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
@@ -22,32 +23,6 @@ interface IAddMandate {
     endDate: string
     isDeleted: boolean
     addedBy: string | null
-}
-
-interface ICustomerBankDetails {
-    customerBankdetailsId: number
-    customerId: number | null
-    bankName: string
-    bankAccountNo: string
-    accHoldername: string
-    ifscCode: string
-    accType: string
-    micrCode: string | null
-    branchCode: string | null
-    status: string | null
-    isprimary: boolean | null
-    isdeleted: boolean | null
-    addedOn: Date | null
-    updatedOn: Date | null
-    deletedOn: Date | null
-    branchAddress: string | null
-    branchPin: string | null
-    branchCountry: string | null
-    branchState: string | null
-    branchCity: string | null
-    branchEmail: string | null
-    preferredCommunicationMode: string | null
-    customer: string
 }
 
 interface IMandateDetails {
@@ -96,12 +71,19 @@ export const useMandateRegistration = () => {
     const { mandateRegistrationSchema } = mandateRegistrationResolver(
         isAddingNewBankAccount
     )
+    const { handleExternalSiteRedirect } = useFlutterLoopBack(() => {
+        getMandatesFromBse.refetch()
+        setIsDetailEditable(false)
+        setShowMandateResult(true)
+        mandateRegistrationForm.reset()
+    })
+
     type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
     const mandateRegistrationForm = useForm<TMandateFormSchema>({
         resolver: yupResolver(mandateRegistrationSchema),
         defaultValues: {
             name: '',
-            maxLimit: 100000,
+            maxLimit: 0,
             // frequency: frequencyOptions[0].label,
             startDate: new Date(),
             endDate: addDays(new Date(), 1),
@@ -133,11 +115,10 @@ export const useMandateRegistration = () => {
         ['addMandate'],
         (data: IAddMandate) => authAxios.post(getApiUrl('addMandate'), data),
         {
-            onSuccess: () => {
-                getMandatesFromBse.refetch()
-                setIsDetailEditable(false)
-                setShowMandateResult(true)
-                mandateRegistrationForm.reset()
+            onSuccess: (res) => {
+                const resData = res.data.response
+                window.open(resData.responseString, '_blank')
+                handleExternalSiteRedirect(resData.responseString)
             },
         }
     )
@@ -220,5 +201,6 @@ export const useMandateRegistration = () => {
         isDetailEditable,
         setIsDetailEditable,
         addMandate,
+        getMandatesFromBse,
     }
 }

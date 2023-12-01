@@ -176,6 +176,9 @@ const modulesWithNoAppBarInMobile = [
     '/goals',
     '/mutual-funds',
     '/recommendations',
+    '/health-insurance-filters',
+    '/health-insurance-offers',
+    '/health-feature-prefences',
     '/life-insurance',
 ]
 export function AppLayout() {

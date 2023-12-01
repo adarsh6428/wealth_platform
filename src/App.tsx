@@ -134,6 +134,7 @@ function App() {
                                                     element={<Goals />}
                                                 />
                                             </Route>
+
                                             <Route
                                                 path="/:customerId/health-insurance"
                                                 element={<InsuranceDisplay />}
@@ -172,6 +173,7 @@ function App() {
                                                 element={<ProposalForm />}
                                             />
 
+                                            <Route />
                                             <Route
                                                 element={
                                                     <LifeInsurancePolicyProvider />

@@ -22,6 +22,7 @@ export const LifeInsurancePolicyProvider: FC = () => {
         ILifeInsuranceOffer[]
     >([])
     const [openSortDialog, setOpenSortDialog] = useState(false)
+    const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [showFilters, setShowFilters] = useState(isDesktop)
 
     const IncomeStability = searchParams.get('financial-stability')
@@ -182,21 +183,24 @@ export const LifeInsurancePolicyProvider: FC = () => {
             lifeInsuranceOffers,
             filteredLifeOffers,
             postLifeInsuranceOffers,
+            setOpenPremiumBreakDialog,
+            openPremiumBreakDialog,
         }),
         [
-            filters,
+            policyId,
+            isDesktop,
             handleApplyFilterOnChange,
             handleApplyFilters,
-            isDesktop,
-            openSortDialog,
-            policyId,
             searchParams,
             setSearchparams,
+            openSortDialog,
             showFilters,
+            filters,
             getLifeOffers,
             lifeInsuranceOffers,
             filteredLifeOffers,
             postLifeInsuranceOffers,
+            openPremiumBreakDialog,
         ]
     )
 

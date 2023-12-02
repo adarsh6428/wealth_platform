@@ -4,6 +4,7 @@ export const mockLifeOffers: ILifeInsuranceOffer[] = [
     {
         status: '1',
         remarks: '',
+        companyName: 'Future Generali',
         productId: 21036,
         productType: null,
         productName: 'Future Generali LifeTime Partner Plan',
@@ -417,6 +418,7 @@ export const mockLifeOffers: ILifeInsuranceOffer[] = [
     {
         status: '1',
         remarks: '',
+        companyName: 'General Company',
         productId: 21037,
         productType: null,
         productName: 'Future Generali Money Back Super Plan',
@@ -834,6 +836,7 @@ export const mockLifeOffers: ILifeInsuranceOffer[] = [
     {
         status: '1',
         remarks: '',
+        companyName: 'General Company',
         productId: 16040,
         productType: null,
         productName: 'ICICI- Lakshya Lifelong',
@@ -1214,6 +1217,7 @@ export const mockLifeOffers: ILifeInsuranceOffer[] = [
     {
         status: '1',
         remarks: '',
+        companyName: 'General Company',
         productId: 16006,
         productType: null,
         productName: 'ICICI-Guaranteed Wealth Protector',
@@ -1611,6 +1615,7 @@ export const mockLifeOffers: ILifeInsuranceOffer[] = [
     {
         status: '1',
         remarks: '',
+        companyName: 'General Company',
         productId: 16017,
         productType: null,
         productName: 'ICICI Pru iProtect Smart',

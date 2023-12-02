@@ -84,23 +84,22 @@ export const HealthPlanDetails = () => {
     useEffect(() => setActiveStep(HealthInsuranceSteps.planDetails))
 
     return (
-        <Container sx={{ px: 0 }}>
-            <HealthPlanDetailsStyle>
-                <Header
-                    options={{
-                        icon: {
-                            secondary: <ShareIcon />,
-                        },
-                        iconAction: {
-                            primary: () => navigate(-1),
-                        },
-                        text: {
-                            title: 'Plan Details',
-                            subtitle: "Rohan's Indemnity Health Coverage",
-                        },
-                    }}
-                />
-
+        <HealthPlanDetailsStyle>
+            <Header
+                options={{
+                    icon: {
+                        secondary: <ShareIcon />,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                    text: {
+                        title: 'Plan Details',
+                        subtitle: "Rohan's Indemnity Health Coverage",
+                    },
+                }}
+            />
+            <Container sx={{ px: 0 }}>
                 <Box sx={{ padding: '20px' }}>
                     <Stack
                         sx={{
@@ -433,8 +432,8 @@ export const HealthPlanDetails = () => {
                         ₹12,400 / Year
                     </Typography>
                 </Stack>
-            </HealthPlanDetailsStyle>
-        </Container>
+            </Container>
+        </HealthPlanDetailsStyle>
     )
 }
 

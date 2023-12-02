@@ -527,3 +527,95 @@ export const HospitalsInArea = [
         address: 'Sidhachal Arcade CTS No 1084C and 1186A Link Road Malad East',
     },
 ]
+
+export const insureGroup = [
+    {
+        label: 'Children',
+        insurerCategory: 'child',
+        isActive: false,
+        insurerMember: [
+            {
+                label: 'Son',
+                memberType: 'son',
+                ageValue: '',
+                isActive: false,
+            },
+            {
+                label: 'Daughter',
+                memberType: 'daughter',
+                ageValue: '',
+                isActive: false,
+            },
+        ],
+    },
+    {
+        label: 'Parents',
+        insurerCategory: 'parents',
+        isActive: false,
+        insurerMember: [
+            {
+                label: 'Father',
+                memberType: 'father',
+                ageValue: '',
+                isActive: false,
+            },
+            {
+                label: 'Mother',
+                memberType: 'mother',
+                ageValue: '',
+                isActive: false,
+            },
+        ],
+    },
+    {
+        label: 'Grand Parent',
+        insurerCategory: 'grandparent',
+        isActive: false,
+        insurerMember: [
+            {
+                label: 'Grand Father',
+                memberType: 'gfather',
+                ageValue: '',
+                isActive: false,
+            },
+            {
+                label: 'Grand Mother',
+                value: 'gmother',
+                ageValue: '',
+                isActive: false,
+            },
+        ],
+    },
+    {
+        label: 'In-Laws',
+        insurerCategory: 'inlaws',
+        isActive: false,
+        insurerMember: [
+            {
+                label: 'Father in Law',
+                memberType: 'fatherinlaw',
+                ageValue: '',
+                isActive: false,
+            },
+            {
+                label: 'Mother in Law',
+                memberType: 'motherinlaw',
+                ageValue: '',
+                isActive: false,
+            },
+        ],
+    },
+]
+
+export const insureGroupAllowDuplicate: string[] = ['child']
+
+export const healthInsuranceSteps = [
+    {
+        id: 'members',
+        label: 'Members to Insure',
+    },
+    {
+        id: 'others',
+        label: 'Other Details',
+    },
+]

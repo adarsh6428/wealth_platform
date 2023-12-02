@@ -36,7 +36,7 @@ export default function Home() {
                 Goals
             </Button>
             <Button
-                href={`/${CUSTOMER_ID}/health-insurance/plan`}
+                href={`/${CUSTOMER_ID}/health-insurance/coverage`}
                 variant="contained"
                 color="info"
             >

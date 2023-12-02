@@ -64,7 +64,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                             <Box flexGrow={1}>
                                 <DownloadDoneOutlined />
                                 <br />
-                                Indermnity
+                                Indemnity
                             </Box>
                             <Box flexShrink={1}>
                                 <ArrowCircleRight />

@@ -175,7 +175,7 @@ export const CustomiseHealthPlan = () => {
                             <Divider
                                 flexItem
                                 sx={{
-                                    background: '#CBD5E1',
+                                    background: theme.palette.divider,
                                     borderWidth: '1px',
                                 }}
                             />
@@ -189,7 +189,7 @@ export const CustomiseHealthPlan = () => {
                             <Divider
                                 flexItem
                                 sx={{
-                                    background: '#CBD5E1',
+                                    background: theme.palette.divider,
                                     borderWidth: '1px',
                                 }}
                             />
@@ -214,7 +214,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -242,7 +242,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -270,7 +270,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -300,7 +300,7 @@ export const CustomiseHealthPlan = () => {
                                 value="test1"
                                 sx={{
                                     width: '100%',
-                                    color: '#FFF',
+                                    color: 'common.white',
                                     background: '#1B4753',
                                     borderRadius: '8px',
                                 }}
@@ -321,7 +321,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -366,7 +366,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -406,7 +406,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -434,7 +434,7 @@ export const CustomiseHealthPlan = () => {
                                     control={<Checkbox color="secondary" />}
                                     sx={{
                                         '& .MuiButtonBase-root': {
-                                            color: '#FFF',
+                                            color: 'common.white',
                                         },
                                     }}
                                     label=""
@@ -513,7 +513,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         bottom: 0,
         left: 0,
         right: 0,
-        backgroundColor: '#000',
+        backgroundColor: theme.palette.common.black,
         padding: '16px',
         justifyContent: 'center',
         marginTop: 0,
@@ -562,7 +562,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
             padding: '10px 20px',
             fontSize: '14px',
             '&:hover': {
-                background: '#09161C',
+                background: theme.palette.background.default,
             },
         },
     },

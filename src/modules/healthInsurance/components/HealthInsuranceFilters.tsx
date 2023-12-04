@@ -145,7 +145,9 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                     }
                                                     sx={{
                                                         '& .MuiButtonBase-root':
-                                                            { color: '#FFF' },
+                                                            {
+                                                                color: 'common.white',
+                                                            },
                                                     }}
                                                     onChange={() =>
                                                         setFilterValues(
@@ -173,7 +175,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             <OutlinedInput
                                 type="text"
                                 sx={{
-                                    backgroundColor: 'primary.main',
+                                    backgroundColor: 'background.paper',
                                     marginLeft: '20px',
                                 }}
                                 value="25,00,000"
@@ -254,7 +256,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                             sx={{
                                                                 '& .MuiButtonBase-root':
                                                                     {
-                                                                        color: '#FFF',
+                                                                        color: 'common.white',
                                                                     },
                                                             }}
                                                             onChange={() =>
@@ -293,7 +295,8 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                     <OutlinedInput
                                         type="text"
                                         sx={{
-                                            backgroundColor: '#1A2A30',
+                                            backgroundColor:
+                                                theme.palette.background.paper,
                                             border: 'none',
                                             '& input': {
                                                 px: 0,
@@ -337,7 +340,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                         sx={{
                                                             '& .MuiButtonBase-root':
                                                                 {
-                                                                    color: '#FFF',
+                                                                    color: 'common.white',
                                                                 },
                                                         }}
                                                         label={option}
@@ -358,14 +361,14 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                         sx={{
                             flex: 1,
                             fontSize: 14,
+                            color: theme.palette.common.white,
                         }}
                         variant="text"
-                        color="secondary"
                     >
                         Reset Filters
                     </Button>
                     <Button
-                        sx={{ flex: 1, backgroundColor: '#0E86A6' }}
+                        sx={{ flex: 1, backgroundColor: 'common.info.dark' }}
                         variant="contained"
                         onClick={() => onCloseDialog()}
                     >
@@ -403,6 +406,7 @@ const HealthFilterStyle = styled(Box)(({ theme }) => ({
         fontSize: '16px',
     },
     '.footer-buttons': {
+        background: theme.palette.common.black,
         gap: theme.spacing(1.5),
         bottom: 0,
         left: 0,

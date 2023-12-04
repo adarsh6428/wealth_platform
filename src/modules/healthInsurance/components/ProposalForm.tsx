@@ -11,12 +11,13 @@ import { useState } from 'react'
 import { FormStepper, Header } from 'src/components'
 
 export const ProposalForm = () => {
-    const [isReadMoreExpanded, setIsReadMoreExpanded] = useState<boolean>(false)
+    const [isReadMoreTextExpanded, setIsReadMoreTextExpanded] =
+        useState<boolean>(false)
     const string =
         'You will need to fill in information about the risk you are insuring e.g. the rebuild cost of your house or car insurance. Invidunt duo labore in. Molestie et diam sit labore ut et rebum magna amet autem diam ut te ipsum. Et diam eleifend ullamcorper aliquyam accusam sadipscing ipsum diam et elitr rebum vero et. Eos invidunt wisi diam velit ullamcorper. Ut dolor tempor ipsum elitr. Voluptua erat dolor clita lorem et nobis et odio voluptua at rebum feugait sadipscing amet dolor nostrud ipsum euismod. Accumsan vero eirmod.'
 
     const handleShowMore = () => {
-        setIsReadMoreExpanded(!isReadMoreExpanded)
+        setIsReadMoreTextExpanded(!isReadMoreTextExpanded)
     }
 
     return (
@@ -55,7 +56,7 @@ export const ProposalForm = () => {
                     </Typography>
 
                     <Typography className="text">
-                        {isReadMoreExpanded ? (
+                        {isReadMoreTextExpanded ? (
                             <>
                                 {string}{' '}
                                 <Button

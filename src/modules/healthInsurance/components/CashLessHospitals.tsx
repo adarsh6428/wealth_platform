@@ -146,7 +146,7 @@ export const CashLessHospitalComponent = () => {
                             fullWidth
                             onClick={handleModalDialog}
                             sx={{
-                                color: '#FFFFFF',
+                                color: 'common.white',
                                 backgroundColor: '#1B4753',
                             }}
                         >

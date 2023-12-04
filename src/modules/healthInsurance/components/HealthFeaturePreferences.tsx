@@ -108,7 +108,7 @@ export const HealthFeaturePreferences: React.FC<
                             />
                         }
                         sx={{
-                            '& .MuiButtonBase-root': { color: '#FFF' },
+                            '& .MuiButtonBase-root': { color: 'common.white' },
                             marginRight: 0,
                         }}
                         label=""
@@ -125,7 +125,9 @@ export const HealthFeaturePreferences: React.FC<
                     bottom: 0,
                     left: 0,
                     right: 0,
-                    backgroundColor: isDesktop ? '' : '#000',
+                    backgroundColor: isDesktop
+                        ? ''
+                        : theme.palette.common.black,
                     padding: 2,
                     justifyContent: isDesktop ? 'flex-end' : 'center',
                     marginTop: isDesktop ? 2 : 0,

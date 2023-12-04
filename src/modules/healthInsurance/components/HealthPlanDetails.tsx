@@ -173,7 +173,6 @@ export const HealthPlanDetails = () => {
                         textColor="secondary"
                         indicatorColor="secondary"
                         TabIndicatorProps={{}}
-                        aria-label="scrollable prevent tabs example"
                         className="tabs"
                     >
                         {tabsData.map((healthPlan, index) => (
@@ -185,7 +184,7 @@ export const HealthPlanDetails = () => {
                                         index !== isPlanDetailsTabIndex
                                             ? '400'
                                             : '700',
-                                    color: 'white',
+                                    color: theme.palette.common.white,
                                 }}
                             />
                         ))}
@@ -443,7 +442,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         padding: '8px',
         backgroundColor: theme.palette.info.main,
         borderRadius: '50%',
-        color: 'white',
+        color: theme.palette.common.white,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -461,7 +460,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
     },
     '.tabs': {
         marginTop: '8px',
-        borderBottom: '2px solid #FFF',
+        borderBottom: `2px solid ${theme.palette.common.white}`,
     },
     '.tab-panel': {
         padding: '0 20px',
@@ -509,7 +508,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         bottom: 0,
         left: 0,
         right: 0,
-        backgroundColor: '#000',
+        backgroundColor: theme.palette.common.black,
         padding: '16px',
         justifyContent: 'center',
         marginTop: 0,
@@ -517,7 +516,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         flexDirection: 'column',
         [theme.breakpoints.up('md')]: {
             position: 'relative',
-            backgroundColor: '',
         },
         '& button': {
             width: '100%',

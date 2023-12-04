@@ -36,7 +36,6 @@ export function HealthCoverage() {
                     },
                     iconAction: {
                         primary: () => navigate(-1),
-                        secondary: () => navigate(-1),
                     },
                 }}
             />
@@ -55,7 +54,7 @@ export function HealthCoverage() {
                     <FormControl
                         fullWidth
                         style={{
-                            backgroundColor: '#1A2A30',
+                            backgroundColor: theme.palette.background.paper,
                             borderRadius: '10px',
                             padding: '5px',
                             paddingLeft: '15px',

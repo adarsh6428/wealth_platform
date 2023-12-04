@@ -142,11 +142,13 @@ function App() {
                                                     element={<Goals />}
                                                 />
                                             </Route>
-                                            <Route
-                                                path="/:customerId/health-insurance"
-                                                element={<InsuranceDisplay />}
-                                            />
                                             <Route element={<HealthProvider />}>
+                                                <Route
+                                                    path="/:customerId/health-insurance"
+                                                    element={
+                                                        <InsuranceDisplay />
+                                                    }
+                                                />
                                                 <Route
                                                     path="/:customerId/health-insurance/plans"
                                                     element={

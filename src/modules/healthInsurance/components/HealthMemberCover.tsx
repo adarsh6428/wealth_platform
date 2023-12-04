@@ -14,9 +14,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
 import { InputWrapper, TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -28,11 +26,8 @@ import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
 // import { HealthInsuranceMemberSteps } from '.'
 
 export function HealthMemberCover() {
-    const navigate = useNavigate()
-    const theme = useTheme()
     const { isDesktop } = useViewPort()
-    const { customerId } = useParams()
-    const [reload, setReload] = useState(1)
+    const theme = useTheme()
 
     const form = useForm({
         resolver: yupResolver(insurerCoverMemberSchema),
@@ -98,7 +93,7 @@ export function HealthMemberCover() {
                             padding: 1,
                             borderRadius: 2,
                             margin: 1,
-                            background: '#1A2A30',
+                            background: theme.palette.background.paper,
                         }}
                     >
                         <Box width="10%">
@@ -127,7 +122,7 @@ export function HealthMemberCover() {
                             padding: 1,
                             borderRadius: 2,
                             margin: 1,
-                            background: '#1A2A30',
+                            background: theme.palette.background.paper,
                         }}
                     >
                         <Box width="10%">
@@ -275,7 +270,7 @@ const SwitchStyle = styled(Switch)(({ theme }) => ({
     '& .MuiSwitch-track': {
         borderRadius: 26 / 2,
         opacity: 1,
-        border: '1px solid #fff',
+        border: `1px solid ${theme.palette.common.white}`,
         transition: theme.transitions.create(['background-color'], {
             duration: 500,
         }),

@@ -166,7 +166,8 @@ export const HealthInsuranceOffers = () => {
                                 padding: '10px 20px',
                                 fontSize: '14px',
                                 '&:hover': {
-                                    background: '#09161C',
+                                    background:
+                                        theme.palette.background.default,
                                 },
                             },
                         }}
@@ -225,7 +226,8 @@ export const HealthInsuranceOffers = () => {
                             <OutlinedInput
                                 type="text"
                                 sx={{
-                                    backgroundColor: '#1A2A30',
+                                    backgroundColor:
+                                        theme.palette.background.paper,
                                     borderRadius: 1.5,
                                 }}
                                 onChange={handleSearchInput}
@@ -246,7 +248,9 @@ export const HealthInsuranceOffers = () => {
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        backgroundColor: isDesktop ? '' : '#000',
+                        backgroundColor: isDesktop
+                            ? ''
+                            : theme.palette.common.black,
                         padding: 1,
                         justifyContent: isDesktop ? 'flex-end' : 'center',
                         marginTop: isDesktop ? 2 : 0,
@@ -307,7 +311,9 @@ export const HealthInsuranceOffers = () => {
                             value="Sum Assured - High to Low"
                             control={<Radio color="secondary" />}
                             sx={{
-                                '& .MuiButtonBase-root': { color: '#FFF' },
+                                '& .MuiButtonBase-root': {
+                                    color: 'common.white',
+                                },
                                 marginRight: 0,
                                 padding: '8px 0',
                             }}
@@ -320,7 +326,9 @@ export const HealthInsuranceOffers = () => {
                             value="Premium - Low to High"
                             control={<Radio color="secondary" />}
                             sx={{
-                                '& .MuiButtonBase-root': { color: '#FFF' },
+                                '& .MuiButtonBase-root': {
+                                    color: 'common.white',
+                                },
                             }}
                             label="Premium - Low to High"
                         />

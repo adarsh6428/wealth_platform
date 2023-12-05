@@ -478,7 +478,11 @@ export const CustomiseHealthPlan = () => {
                         </Stack>
                         <Typography>Payable Premium</Typography>
                     </Box>
-                    <Button variant="contained" color="info">
+                    <Button
+                        variant="contained"
+                        color="info"
+                        onClick={() => navigate('/')}
+                    >
                         Gen. Quote
                     </Button>
                 </Stack>

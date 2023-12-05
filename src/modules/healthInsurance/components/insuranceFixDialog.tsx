@@ -1,5 +1,13 @@
 import { ArrowCircleRight, ArrowCircleRightOutlined } from '@mui/icons-material'
-import { Box, Button, Drawer, Typography } from '@mui/material'
+import {
+    Box,
+    Button,
+    CircularProgress,
+    Drawer,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
 import { useState } from 'react'
 
 export interface INormalDialogProps {
@@ -8,6 +16,7 @@ export interface INormalDialogProps {
 
 export function InsuranceFixDialog(props: INormalDialogProps) {
     const { modalBtnCaption } = props
+    const theme = useTheme()
     const [open, setOpen] = useState(false)
     const openDialog = () => {
         setOpen(true)
@@ -54,10 +63,41 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                             borderBottom={1}
                             pb={2}
                         >
-                            <Box flexGrow={1}>
-                                <Box>Indemnity</Box>
-                                <Box>Gap: 11.8L</Box>
-                            </Box>
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    gap: 2,
+                                }}
+                                flexGrow={1}
+                            >
+                                <Box position="relative" display="inline-flex">
+                                    <CircularProgress
+                                        variant="determinate"
+                                        disableShrink
+                                        value={100}
+                                        sx={{
+                                            color: theme.palette.common.white,
+                                            position: 'absolute',
+                                            left: 0,
+                                        }}
+                                        thickness={8}
+                                        size={60}
+                                    />
+                                    <CircularProgress
+                                        thickness={8}
+                                        size={60}
+                                        variant="determinate"
+                                        sx={{
+                                            color: '#ED4D46',
+                                        }}
+                                        value={8}
+                                    />
+                                </Box>
+                                <Stack>
+                                    <Box>Indemnity</Box>
+                                    <Box>Gap: 11.8L</Box>
+                                </Stack>
+                            </Stack>
                             <Box flexShrink={1}>
                                 <ArrowCircleRight />
                             </Box>
@@ -69,10 +109,41 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                             mt={1}
                             pb={2}
                         >
-                            <Box flexGrow={1}>
-                                <Box>Indemnity</Box>
-                                <Box>Gap: 11.8L</Box>
-                            </Box>
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    gap: 2,
+                                }}
+                                flexGrow={1}
+                            >
+                                <Box position="relative" display="inline-flex">
+                                    <CircularProgress
+                                        variant="determinate"
+                                        disableShrink
+                                        value={100}
+                                        sx={{
+                                            color: theme.palette.common.white,
+                                            position: 'absolute',
+                                            left: 0,
+                                        }}
+                                        thickness={8}
+                                        size={60}
+                                    />
+                                    <CircularProgress
+                                        thickness={8}
+                                        size={60}
+                                        variant="determinate"
+                                        sx={{
+                                            color: '#ED4D46',
+                                        }}
+                                        value={8}
+                                    />
+                                </Box>
+                                <Stack>
+                                    <Box>Critical Illness</Box>
+                                    <Box>Gap: 11.8L</Box>
+                                </Stack>
+                            </Stack>
                             <Box flexShrink={1}>
                                 <ArrowCircleRight />
                             </Box>
@@ -94,12 +165,43 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                             pb={2}
                             borderBottom={1}
                         >
-                            <Box flexGrow={1}>
-                                <Box>Personal Accident</Box>
-                                <Box>Gap: 11.8L</Box>
-                            </Box>
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    gap: 2,
+                                }}
+                                flexGrow={1}
+                            >
+                                <Box position="relative" display="inline-flex">
+                                    <CircularProgress
+                                        variant="determinate"
+                                        disableShrink
+                                        value={100}
+                                        sx={{
+                                            color: theme.palette.common.white,
+                                            position: 'absolute',
+                                            left: 0,
+                                        }}
+                                        thickness={8}
+                                        size={60}
+                                    />
+                                    <CircularProgress
+                                        thickness={8}
+                                        size={60}
+                                        variant="determinate"
+                                        sx={{
+                                            color: '#268653',
+                                        }}
+                                        value={100}
+                                    />
+                                </Box>
+                                <Stack>
+                                    <Box>Adequate Coverages</Box>
+                                    <Box>Gap: 0</Box>
+                                </Stack>
+                            </Stack>
                             <Box flexShrink={1}>
-                                <ArrowCircleRightOutlined />
+                                <ArrowCircleRight />
                             </Box>
                         </Box>
                         <Box display="flex" alignItems="center" p={1} mt={1}>

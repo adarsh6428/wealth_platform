@@ -2,18 +2,20 @@ import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Card,
+    CircularProgress,
     Container,
     Divider,
     Stack,
     Typography,
     useTheme,
 } from '@mui/material'
+import { CircularProgressProps } from '@mui/material/CircularProgress'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import InsuranceFix2Display from './insuranceFix2Display'
 import { InsuranceFixDialog } from './insuranceFixDialog'
 
-export const InsuranceDisplay = () => {
+export const InsuranceDisplay = (props: CircularProgressProps) => {
     const theme = useTheme()
     const navigate = useNavigate()
 
@@ -59,9 +61,10 @@ export const InsuranceDisplay = () => {
                                 direction="row"
                                 alignContent="center"
                                 alignItems="center"
+                                color="common.lightGreen"
                             >
                                 <Typography
-                                    fontSize={20}
+                                    fontSize={24}
                                     fontWeight="fontWeightBold"
                                 >
                                     140
@@ -112,10 +115,42 @@ export const InsuranceDisplay = () => {
                         justifyContent="space-between"
                         alignItems="center"
                     >
-                        <Stack>
-                            <Typography>Ideal</Typography>
-                            <Typography>Current</Typography>
-                            <Typography>Gap</Typography>
+                        <Stack
+                            sx={{
+                                flexDirection: 'row',
+                                gap: 2,
+                                alignItems: 'center',
+                            }}
+                        >
+                            <Box position="relative" display="inline-flex">
+                                <CircularProgress
+                                    variant="determinate"
+                                    disableShrink
+                                    value={100}
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                        position: 'absolute',
+                                        left: 0,
+                                    }}
+                                    thickness={8}
+                                    size={60}
+                                />
+                                <CircularProgress
+                                    thickness={8}
+                                    size={60}
+                                    variant="determinate"
+                                    sx={{
+                                        color: '#268653',
+                                    }}
+                                    value={60}
+                                />
+                            </Box>
+
+                            <Stack>
+                                <Typography>Ideal</Typography>
+                                <Typography>Current</Typography>
+                                <Typography>Gap</Typography>
+                            </Stack>
                         </Stack>
                         <Stack>
                             <Typography>2.5L</Typography>
@@ -158,10 +193,40 @@ export const InsuranceDisplay = () => {
                         justifyContent="space-between"
                         alignItems="center"
                     >
-                        <Stack>
-                            <Typography>Ideal</Typography>
-                            <Typography>Current</Typography>
-                            <Typography>Gap</Typography>
+                        <Stack
+                            sx={{
+                                flexDirection: 'row',
+                                gap: 2,
+                            }}
+                        >
+                            <Box position="relative" display="inline-flex">
+                                <CircularProgress
+                                    variant="determinate"
+                                    disableShrink
+                                    value={100}
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                        position: 'absolute',
+                                        left: 0,
+                                    }}
+                                    thickness={8}
+                                    size={60}
+                                />
+                                <CircularProgress
+                                    thickness={8}
+                                    size={60}
+                                    variant="determinate"
+                                    sx={{
+                                        color: '#268653',
+                                    }}
+                                    value={80}
+                                />
+                            </Box>
+                            <Stack>
+                                <Typography>Ideal</Typography>
+                                <Typography>Current</Typography>
+                                <Typography>Gap</Typography>
+                            </Stack>
                         </Stack>
                         <Stack>
                             <Typography>2.5L</Typography>
@@ -187,10 +252,40 @@ export const InsuranceDisplay = () => {
                         justifyContent="space-between"
                         alignItems="center"
                     >
-                        <Stack>
-                            <Typography>Ideal</Typography>
-                            <Typography>Current</Typography>
-                            <Typography>Gap</Typography>
+                        <Stack
+                            sx={{
+                                flexDirection: 'row',
+                                gap: 2,
+                            }}
+                        >
+                            <Box position="relative" display="inline-flex">
+                                <CircularProgress
+                                    variant="determinate"
+                                    disableShrink
+                                    value={100}
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                        position: 'absolute',
+                                        left: 0,
+                                    }}
+                                    thickness={8}
+                                    size={60}
+                                />
+                                <CircularProgress
+                                    thickness={8}
+                                    size={60}
+                                    variant="determinate"
+                                    sx={{
+                                        color: '#ED4D46',
+                                    }}
+                                    value={18}
+                                />
+                            </Box>
+                            <Stack>
+                                <Typography>Ideal</Typography>
+                                <Typography>Current</Typography>
+                                <Typography>Gap</Typography>
+                            </Stack>
                         </Stack>
                         <Stack>
                             <Typography>2.5L</Typography>
@@ -216,10 +311,40 @@ export const InsuranceDisplay = () => {
                         justifyContent="space-between"
                         alignItems="center"
                     >
-                        <Stack>
-                            <Typography>Ideal</Typography>
-                            <Typography>Current</Typography>
-                            <Typography>Gap</Typography>
+                        <Stack
+                            sx={{
+                                flexDirection: 'row',
+                                gap: 2,
+                            }}
+                        >
+                            <Box position="relative" display="inline-flex">
+                                <CircularProgress
+                                    variant="determinate"
+                                    disableShrink
+                                    value={100}
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                        position: 'absolute',
+                                        left: 0,
+                                    }}
+                                    thickness={8}
+                                    size={60}
+                                />
+                                <CircularProgress
+                                    thickness={8}
+                                    size={60}
+                                    variant="determinate"
+                                    sx={{
+                                        color: '#ED4D46',
+                                    }}
+                                    value={8}
+                                />
+                            </Box>
+                            <Stack>
+                                <Typography>Ideal</Typography>
+                                <Typography>Current</Typography>
+                                <Typography>Gap</Typography>
+                            </Stack>
                         </Stack>
                         <Stack>
                             <Typography>2.5L</Typography>

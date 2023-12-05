@@ -30,7 +30,11 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
 
     return (
         <>
-            <Button variant="contained" onClick={openDialog}>
+            <Button
+                variant="contained"
+                sx={{ background: '#ED4D46' }}
+                onClick={openDialog}
+            >
                 {modalBtnCaption || 'Open'}
             </Button>
             <Drawer

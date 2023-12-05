@@ -179,18 +179,18 @@ function App() {
                                                     path="/health-proposal-form"
                                                     element={<ProposalForm />}
                                                 />
-                                            </Route>
-                                            <Route
-                                                element={
-                                                    <HealthMemberProvider />
-                                                }
-                                            >
                                                 <Route
-                                                    path="/:customerId/health-insurance/coverage-steps"
                                                     element={
-                                                        <HealthMemberStepper />
+                                                        <HealthMemberProvider />
                                                     }
-                                                />
+                                                >
+                                                    <Route
+                                                        path="/:customerId/health-insurance/coverage-steps"
+                                                        element={
+                                                            <HealthMemberStepper />
+                                                        }
+                                                    />
+                                                </Route>
                                             </Route>
 
                                             <Route

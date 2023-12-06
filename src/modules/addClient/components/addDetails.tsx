@@ -35,7 +35,7 @@ export function AddDetail() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { setIsAddClientOpen } = useAddClientContext()
+    const { setIsAddClientOpen, isSkippingKyc } = useAddClientContext()
     const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
 
     const onSaveAndExit = () => {
@@ -69,7 +69,7 @@ export function AddDetail() {
                                     }
                                 >
                                     <Typography variant="h5">
-                                        Fetched Details
+                                        {!isSkippingKyc && 'Fetched'} Details
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>

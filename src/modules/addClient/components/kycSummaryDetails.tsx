@@ -24,13 +24,11 @@ import { CustomAddressCountryMasters, maxDOB } from '../constant'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
-    const { clientData, activeStep, isSkippingKyc } = useAddClientContext()
+    const { clientData, activeStep, isSkippingKyc, setIsAddClientOpen } =
+        useAddClientContext()
     const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
 
-    const { setIsAddClientOpen } = useAddClientContext()
-
     function handleSaveAndExit() {
-        // console.log(form.getValues())
         setIsAddClientOpen(false)
     }
     const theme = useTheme()
@@ -39,17 +37,18 @@ export const KycSummaryDetails = () => {
         <Stack>
             <KycSummaryDetailsStyled>
                 <FormProvider {...kycSummaryForm}>
-                    {activeStep !== EAddClientSteps.addDetail && clientData && (
-                        <Stack className="success-header">
-                            <Box
-                                component="img"
-                                src="/assets/images/success.png"
-                            />
-                            <Typography variant="h4">
-                                Data fetched successfully!
-                            </Typography>
-                        </Stack>
-                    )}
+                    {activeStep !== EAddClientSteps.addDetail &&
+                        !isSkippingKyc && (
+                            <Stack className="success-header">
+                                <Box
+                                    component="img"
+                                    src="/assets/images/success.png"
+                                />
+                                <Typography variant="h4">
+                                    Data fetched successfully!
+                                </Typography>
+                            </Stack>
+                        )}
                     {activeStep !== EAddClientSteps.addDetail && (
                         <Card className="kyc-detail-card">
                             <TextInput
@@ -275,13 +274,7 @@ export const KycSummaryDetails = () => {
                                             },
                                         }
                                     )}
-                                    control={
-                                        <Checkbox
-                                            checked={kycSummaryForm.watch(
-                                                'permanentCommonAddressSame'
-                                            )}
-                                        />
-                                    }
+                                    control={<Checkbox />}
                                     label="Is this address same as current / communication address?"
                                 />
                             </Box>
@@ -296,90 +289,55 @@ export const KycSummaryDetails = () => {
 
                                 <TextInput
                                     fullWidth
-                                    // name="addresses[1].line1"
+                                    name="addresses.1.line1"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Line 1"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.line1'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.line1'
-                                    )}
                                 />
                                 <TextInput
                                     fullWidth
-                                    // name="addresses[1].line2"
+                                    name="addresses.1.line2"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Line 2"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.line2'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.line2'
-                                    )}
+                                />
+
+                                <DropDown
+                                    variant="dark"
+                                    options={CustomAddressCountryMasters}
+                                    name="addresses.1.countryName"
+                                    disabled={
+                                        activeStep === EAddClientSteps.addDetail
+                                    }
+                                    label="Country"
                                 />
                                 <DropDown
                                     variant="dark"
                                     options={stateMasters}
-                                    // name="addresses[1].state"
+                                    name="addresses.1.state"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="State"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.state'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.state'
-                                    )}
-                                />
-                                <DropDown
-                                    variant="dark"
-                                    options={CustomAddressCountryMasters}
-                                    // name="addresses[1].state"
-                                    disabled={
-                                        activeStep === EAddClientSteps.addDetail
-                                    }
-                                    label="State"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.countryName'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.countryName'
-                                    )}
                                 />
                                 <TextInput
                                     fullWidth
-                                    // name="addresses[1].city"
+                                    name="addresses.1.city"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="City"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.city'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.city'
-                                    )}
                                 />
                                 <TextInput
                                     fullWidth
                                     type="number"
-                                    // name="addresses[1].pinCode"
+                                    name="addresses.1.pinCode"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                     label="Pin Code"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.pinCode'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.pinCode'
-                                    )}
                                 />
                             </>
                         )}

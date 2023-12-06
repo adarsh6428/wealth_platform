@@ -129,7 +129,7 @@ export const useDetails = () => {
             taxStatus: taxStatusMasters[0].value, // Individual Status by default
         },
     })
-    const { dialCode, country } = useCountryContext()
+    const { dialCode } = useCountryContext()
     const { setActiveStep, clientData, updateErrorMessage } =
         useAddClientContext()
 

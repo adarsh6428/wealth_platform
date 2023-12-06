@@ -4,12 +4,6 @@ import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver } from 'src/utilities'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
-const GenderMap = {
-    f: 'female',
-    m: 'male',
-    t: 'transgender',
-}
-
 export const useKycSummaryDetails = () => {
     const { clientData, isSkippingKyc, setClientData } = useAddClientContext()
 
@@ -53,15 +47,15 @@ export const useKycSummaryDetails = () => {
                 {
                     line1: clientPermanentAddress?.addressLine1,
                     line2: clientPermanentAddress?.addressLine2,
-                    state: clientPermanentAddress?.stateName,
+                    state: clientPermanentAddress?.stateName ?? '',
                     city: clientPermanentAddress?.cityName,
                     pinCode: clientPermanentAddress?.pinCode,
-                    countryName: clientPermanentAddress?.countryName,
+                    countryName: clientPermanentAddress?.countryName ?? '',
                 },
                 {
                     line1: clientCommunicationAddress?.addressLine1,
                     line2: clientCommunicationAddress?.addressLine2,
-                    state: clientCommunicationAddress?.stateName,
+                    state: clientCommunicationAddress?.stateName ?? '',
                     city: clientCommunicationAddress?.cityName,
                     pinCode: clientCommunicationAddress?.pinCode,
                     countryName: clientCommunicationAddress?.countryName ?? '',
@@ -73,10 +67,10 @@ export const useKycSummaryDetails = () => {
     const onSummaryDetailsSubmit = kycSummaryForm.handleSubmit((values) => {
         const nameParts = values?.fullName?.split(' ') ?? []
         setActiveStep(EAddClientSteps.addDetail)
-        if (clientData && values.addresses) {
+        if (!!clientData && values.addresses) {
             setClientData({
                 ...clientData,
-                fullName,
+                fullName: values.fullName ?? '',
                 title: values.title ?? '',
                 permanentCommonAddressSame:
                     values?.permanentCommonAddressSame ?? '',
@@ -89,10 +83,11 @@ export const useKycSummaryDetails = () => {
                     nameParts.length > 2
                         ? nameParts.slice(1, -1).join(' ')
                         : '',
-                lastName: nameParts[nameParts.length - 1],
+                lastName:
+                    nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
                 customerAddresses: [
                     {
-                        ...clientData.customerAddresses[0],
+                        ...clientData?.customerAddresses?.[0],
                         addressType: 'Permanent',
                         addressLine1: values?.addresses[0]?.line1 ?? '',
                         addressLine2: values?.addresses[0]?.line2 ?? '',
@@ -102,7 +97,7 @@ export const useKycSummaryDetails = () => {
                         countryName: values?.addresses[0]?.countryName ?? '',
                     },
                     {
-                        ...clientData.customerAddresses[1],
+                        ...clientData?.customerAddresses?.[1],
                         addressType: 'Communication',
                         addressLine1: values?.addresses[1]?.line1 ?? '',
                         addressLine2: values?.addresses[1]?.line2 ?? '',

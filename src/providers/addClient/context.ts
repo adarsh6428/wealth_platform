@@ -19,7 +19,7 @@ export interface IClientInfo {
     dob: Date
     kycType?: string
     cKycNumber?: string
-    Address: string
+    Address?: string
     customerAddresses: {
         addressType: string
         addressLine1: string

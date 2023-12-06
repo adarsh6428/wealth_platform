@@ -17,7 +17,11 @@ import { useCallback } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext, useGlobalContext } from 'src/providers'
+import {
+    IClientInfo,
+    useAddClientContext,
+    useGlobalContext,
+} from 'src/providers'
 import { maskString } from 'src/utilities'
 import { useAddKyc } from '../hooks/useAddKyc'
 import { KycSummaryDetails } from './kycSummaryDetails'
@@ -63,15 +67,20 @@ const KYCForm = () => {
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setIsSkippingKyc } = useAddClientContext()
-    const handleSkipKyc = useCallback(
-        () =>
-            confirmBeforeAction(() => setIsSkippingKyc(true), {
+    const { isSkippingKyc, setIsSkippingKyc, setClientData } =
+        useAddClientContext()
+    const handleSkipKyc = useCallback(() => {
+        confirmBeforeAction(
+            () => {
+                setIsSkippingKyc(true)
+                setClientData({} as IClientInfo)
+            },
+            {
                 title: 'Are you sure your client wants to skip KYC?',
                 confirmText: 'Skip KYC',
-            }),
-        [confirmBeforeAction, setIsSkippingKyc]
-    )
+            }
+        )
+    }, [confirmBeforeAction, setClientData, setIsSkippingKyc])
 
     return (
         <Stack height="100%">

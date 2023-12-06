@@ -1,6 +1,6 @@
 type ApiArgs = Record<string, string>
 const mutualFundsBaseURL = 'https://dev.nvest.in:45690/api'
-const LIFE_INSURANCE_BASE_URL = 'http://13.234.16.249:45691/api'
+const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
     mockGetApi: `/todos/${apiArgs?.id}`,

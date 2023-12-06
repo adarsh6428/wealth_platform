@@ -128,28 +128,28 @@ export const SpendingHabitForm: FC<PropsWithChildren<Props>> = () => {
             incomePercentage >= 60
                 ? 10
                 : incomePercentage >= 40
-                ? 7.5
-                : incomePercentage >= 20
-                ? 5
-                : 0
+                  ? 7.5
+                  : incomePercentage >= 20
+                    ? 5
+                    : 0
         )
         const needScore = Math.round(
             needPercentage >= 60
                 ? 0
                 : needPercentage >= 40
-                ? 5 / 2
-                : needPercentage >= 20
-                ? 8 / 2
-                : 10 / 2
+                  ? 5 / 2
+                  : needPercentage >= 20
+                    ? 8 / 2
+                    : 10 / 2
         )
         const wantScore = Math.round(
             wantPercentage >= 30
                 ? 0
                 : wantPercentage >= 20
-                ? 2.5 / 2
-                : wantPercentage >= 5
-                ? 5 / 2
-                : 10 / 2
+                  ? 2.5 / 2
+                  : wantPercentage >= 5
+                    ? 5 / 2
+                    : 10 / 2
         )
 
         const netSpendingHabitScore = savingScore + needScore + wantScore

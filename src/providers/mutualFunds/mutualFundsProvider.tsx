@@ -141,7 +141,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: () => {
                 // console.log('API hit successfully')
-                toast.success('OTP Sent Successfully')
+                toast.success('Auth Link Sent Successfully')
             },
             onError: (error) => console.log(error),
             enabled: false,

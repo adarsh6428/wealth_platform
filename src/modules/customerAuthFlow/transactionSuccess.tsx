@@ -10,8 +10,14 @@ import {
     useTheme,
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
-import { useCountryContext, useMutualFundsContext } from 'src/providers'
+import {
+    useCountryContext,
+    useCustomerContext,
+    useMutualFundsContext,
+} from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { maskEmail } from 'src/utilities/helpers/maskingData'
+import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
 interface Props {}
@@ -20,6 +26,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
     const theme = useTheme()
     const { verifyOTPAPIResponse } = useMutualFundsContext()
     const { formatCurrency } = useCountryContext()
+    const { customerData } = useCustomerContext()
 
     const { totalPurchase, totalRedeemtion } = useMemo(() => {
         const calculateTotal = (type: string) =>
@@ -34,7 +41,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
 
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
-
+    console.log('verifyOTPAPIResponse', verifyOTPAPIResponse)
     return (
         <TransactionSuccessPageStyled>
             <CustomerAuthHeader />
@@ -42,15 +49,19 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
-                            <Box
-                                component="img"
-                                src="/assets/images/avatarTemp.png"
-                                className="avatar-image"
-                            />
+                            <Box>
+                                {!!customerData.fullName &&
+                                    getInitials(customerData.fullName)}
+                            </Box>
                         </Box>
                         <Stack sx={{ ml: '5px' }}>
                             <Typography fontWeight="bold" variant="overline">
-                                Vishvesh Narayan Shrivastava
+                                {!!customerData.fullName &&
+                                    customerData.fullName}
+                            </Typography>
+                            <Typography variant="caption">
+                                {!!customerData.emailId &&
+                                    maskEmail(customerData.emailId)}
                             </Typography>
                         </Stack>
                     </Stack>
@@ -132,7 +143,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                                 </Stack>
                                 {item.status === 'Failed' ? (
                                     <Alert
-                                        sx={{ padding: '0px 5px' }}
+                                        sx={{
+                                            padding: '0px 5px',
+                                            wordBreak: 'break-word',
+                                        }}
                                         severity="error"
                                     >
                                         <Typography component="span">
@@ -284,11 +298,10 @@ const TransactionSuccessPageStyled = styled(Box)(({ theme }) => ({
         height: '57px',
         width: '57px',
         overflow: 'hidden',
+        backgroundColor: theme.palette.background.paper,
         borderRadius: '50%',
-    },
-    '.avatar-image': {
-        width: '100%',
-        height: '100%',
-        // objectFit: 'cover',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 }))

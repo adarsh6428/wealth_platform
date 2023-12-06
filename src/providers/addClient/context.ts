@@ -32,6 +32,7 @@ export interface IClientInfo {
         pinCode: string
         status: boolean
         customerAddressId: number
+        countryName: string
     }[]
     requiredDocs: {
         id: number

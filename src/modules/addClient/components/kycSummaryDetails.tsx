@@ -18,28 +18,23 @@ import {
     DropDown,
     TextInput,
 } from 'src/components'
-import {
-    EAddClientSteps,
-    useAddClientContext,
-    useGlobalContext,
-} from 'src/providers'
+import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { stateMasters } from 'src/utilities/masters'
+import { CustomAddressCountryMasters, maxDOB } from '../constant'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc } = useAddClientContext()
     const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
 
-    const { openFilePreview } = useGlobalContext()
-
-    const { setActiveStep, setIsAddClientOpen, setClientData } =
-        useAddClientContext()
+    const { setIsAddClientOpen } = useAddClientContext()
 
     function handleSaveAndExit() {
         // console.log(form.getValues())
         setIsAddClientOpen(false)
     }
     const theme = useTheme()
+
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -58,7 +53,7 @@ export const KycSummaryDetails = () => {
                     {activeStep !== EAddClientSteps.addDetail && (
                         <Card className="kyc-detail-card">
                             <TextInput
-                                readOnly={
+                                disabled={
                                     !isSkippingKyc || !!clientData?.aadharNumber
                                 }
                                 name="aadhaarNo"
@@ -68,7 +63,7 @@ export const KycSummaryDetails = () => {
                                 maxLength={12}
                             />
                             <TextInput
-                                readOnly={
+                                disabled={
                                     !isSkippingKyc || !!clientData?.panNumber
                                 }
                                 name="panNo"
@@ -119,7 +114,8 @@ export const KycSummaryDetails = () => {
                             fullWidth
                             label="Date Of Birth"
                             disabled={activeStep === EAddClientSteps.addDetail}
-                            disableFuture
+                            disableHighlightToday
+                            maxDate={maxDOB}
                         />
                         <DropDown
                             name="gender"
@@ -139,10 +135,6 @@ export const KycSummaryDetails = () => {
                                     label: 'Transgender',
                                     value: 't',
                                 },
-                                {
-                                    label: 'Transgender',
-                                    value: 'T',
-                                },
                             ]}
                         />
                         <Typography variant="overline">Address</Typography>
@@ -152,34 +144,42 @@ export const KycSummaryDetails = () => {
 
                         <TextInput
                             fullWidth
-                            name="addresses[0].line1"
+                            name="addresses.0.line1"
                             label="Line 1"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
                         <TextInput
                             fullWidth
-                            name="addresses[0].line2"
+                            name="addresses.0.line2"
                             label="Line 2"
+                            disabled={activeStep === EAddClientSteps.addDetail}
+                        />
+                        <DropDown
+                            variant="dark"
+                            options={CustomAddressCountryMasters}
+                            fullWidth
+                            name="addresses.0.countryName"
+                            label="Country"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
                         <DropDown
                             variant="dark"
                             options={stateMasters}
                             fullWidth
-                            name="addresses[0].state"
+                            name="addresses.0.state"
                             label="State"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
                         <TextInput
                             fullWidth
-                            name="addresses[0].city"
+                            name="addresses.0.city"
                             label="City"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
                         <TextInput
                             type="number"
                             fullWidth
-                            name="addresses[0].pinCode"
+                            name="addresses.0.pinCode"
                             label="Pin Code"
                             disabled={activeStep === EAddClientSteps.addDetail}
                         />
@@ -228,6 +228,12 @@ export const KycSummaryDetails = () => {
                                                             'addresses.0.pinCode'
                                                         )
                                                     )
+                                                    kycSummaryForm.setValue(
+                                                        'addresses.1.countryName',
+                                                        kycSummaryForm.watch(
+                                                            'addresses.0.countryName'
+                                                        )
+                                                    )
                                                 } else {
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line1',
@@ -258,6 +264,12 @@ export const KycSummaryDetails = () => {
                                                         clientData
                                                             ?.customerAddresses[1]
                                                             .pinCode ?? ''
+                                                    )
+                                                    kycSummaryForm.setValue(
+                                                        'addresses.1.countryName',
+                                                        clientData
+                                                            ?.customerAddresses[1]
+                                                            .countryName ?? ''
                                                     )
                                                 }
                                             },
@@ -323,6 +335,21 @@ export const KycSummaryDetails = () => {
                                     )}
                                     {...kycSummaryForm.register(
                                         'addresses.1.state'
+                                    )}
+                                />
+                                <DropDown
+                                    variant="dark"
+                                    options={CustomAddressCountryMasters}
+                                    // name="addresses[1].state"
+                                    disabled={
+                                        activeStep === EAddClientSteps.addDetail
+                                    }
+                                    label="State"
+                                    defaultValue={kycSummaryForm.watch(
+                                        'addresses.1.countryName'
+                                    )}
+                                    {...kycSummaryForm.register(
+                                        'addresses.1.countryName'
                                     )}
                                 />
                                 <TextInput

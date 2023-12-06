@@ -3,7 +3,8 @@ export const regEx = {
     aadhaar: /^[2-9]{1}[0-9]{3}[0-9]{4}[0-9]{4}$/,
 }
 export const phoneRegex = /^[0-9]{10}$/
-export const micrCodeRegex = /^[0-9]{1,9}$/
+// export const micrCodeRegex = /^[0-9]{1,9}$/
+export const micrCodeRegex = /^[0-9]{9}$/
 export const aadhaarRegex = /^[2-9]{1}[0-9]{3}\\s[0-9]{4}\\s[0-9]{4}$/
 export const panRegex = /[A-Z]{5}[0-9]{4}[A-Z]{1}/
 export const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/

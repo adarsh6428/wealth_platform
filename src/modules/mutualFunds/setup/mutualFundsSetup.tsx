@@ -59,14 +59,14 @@ export const FundSetupForm = () => {
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
                 <MutualFundsAccountSetup />
             )}
-            {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
-                <FatcaRegistration />
+            {activeFundSetupStep === EFundSetupSteps.nomineeDetails && (
+                <NomineeDetails />
             )}
             {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
                 <MandateRegistration />
             )}
-            {activeFundSetupStep === EFundSetupSteps.nomineeDetails && (
-                <NomineeDetails />
+            {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
+                <FatcaRegistration />
             )}
         </Box>
     )

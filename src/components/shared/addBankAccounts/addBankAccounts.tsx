@@ -93,7 +93,7 @@ export const AddAccounts = ({
                             .watch('bankAccounts')
                             ?.map((item, index) => (
                                 <Card
-                                    key={item.micrCode + item.ifscCode}
+                                    key={item.id}
                                     sx={{
                                         p: 2,
                                         borderRadius: 5,
@@ -181,7 +181,7 @@ export const AddAccounts = ({
                                         }
                                         control={
                                             <Radio
-                                                // name={`bankAccounts[${index}].isPrimary`}
+                                                // name={`bankAccounts.${index}.isPrimary`}
                                                 checked={
                                                     bankDetailsForm.watch(
                                                         'primaryBankAccount'
@@ -200,7 +200,7 @@ export const AddAccounts = ({
                                     <Collapse in={isBankDetailsExpanded[index]}>
                                         <Stack>
                                             <TextInput
-                                                name={`bankAccounts[${index}].bankName`}
+                                                name={`bankAccounts.${index}.bankName`}
                                                 label="Bank Name*"
                                                 placeholder="Enter Bank Name"
                                             />
@@ -211,22 +211,22 @@ export const AddAccounts = ({
                                                 name={`bankAccounts[${index}.accountType]`}
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].bankAccountHolder`}
+                                                name={`bankAccounts.${index}.bankAccountHolder`}
                                                 label="Account Holder's Name*"
                                                 placeholder="Enter Account Holder Name"
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].bankAccountNumber`}
+                                                name={`bankAccounts.${index}.bankAccountNumber`}
                                                 label="Account Number*"
                                                 placeholder="Enter Account Number"
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].micrCode`}
+                                                name={`bankAccounts.${index}.micrCode`}
                                                 label="MICR Code*"
                                                 placeholder="Enter MICR Code"
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].ifscCode`}
+                                                name={`bankAccounts.${index}.ifscCode`}
                                                 label="IFSC Code*"
                                                 placeholder="Enter IFSC Code"
                                             />
@@ -236,7 +236,7 @@ export const AddAccounts = ({
                                             </Typography>
 
                                             <TextInput
-                                                name={`bankAccounts[${index}].bankAddress`}
+                                                name={`bankAccounts.${index}.bankAddress`}
                                                 label="Branch's Address"
                                                 placeholder="Enter Bank Address"
                                                 sx={{
@@ -244,14 +244,14 @@ export const AddAccounts = ({
                                                 }}
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].branchPin`}
+                                                name={`bankAccounts.${index}.branchPin`}
                                                 label="Branch's PIN"
                                                 placeholder="Enter Branch PIN"
                                             />
                                             <DropDown
                                                 options={countryMasters}
                                                 label="Branch's Country"
-                                                name={`bankAccounts[${index}].country`}
+                                                name={`bankAccounts.${index}.country`}
                                                 placeholder="Enter Branch's Country"
                                                 variant="dark"
                                             />
@@ -264,18 +264,18 @@ export const AddAccounts = ({
                                                         'primaryBankAccount'
                                                     ) === index
                                                 }
-                                                name={`bankAccounts[${index}].state`}
+                                                name={`bankAccounts.${index}.state`}
                                                 placeholder="Enter Branch's State"
                                             />
                                             <DropDown
                                                 variant="dark"
                                                 options={cityOptions}
                                                 label="Branch's City"
-                                                name={`bankAccounts[${index}].city`}
+                                                name={`bankAccounts.${index}.city`}
                                                 placeholder="Enter Branch's City"
                                             />
                                             <TextInput
-                                                name={`bankAccounts[${index}].bankEmail`}
+                                                name={`bankAccounts.${index}.bankEmail`}
                                                 label="Branch's Email"
                                                 placeholder="Enter Branch's Email"
                                             />
@@ -291,7 +291,7 @@ export const AddAccounts = ({
                                                         value: false,
                                                     },
                                                 ]}
-                                                name={`bankAccounts[${index}].isPrimary`}
+                                                name={`bankAccounts.${index}.isPrimary`}
                                                 row
                                                 value={
                                                     bankDetailsForm.watch(
@@ -318,7 +318,7 @@ export const AddAccounts = ({
                                                     communicationModeMasters
                                                 }
                                                 label="Preferred Communication Mode"
-                                                name={`bankAccounts[${index}.communicationMode]`}
+                                                name={`bankAccounts.${index}.preferredCommunicationMode`}
                                             />
                                             <Button
                                                 sx={{ mt: 2 }}
@@ -389,10 +389,14 @@ export const AddAccounts = ({
                         maxAccounts - 1
                     }
                     onClick={() => {
+                        const newId =
+                            (bankDetailsForm?.getValues('bankAccounts')?.at(-1)
+                                ?.id ?? 0) + 1
                         bankDetailsForm.setValue('bankAccounts', [
                             ...(bankDetailsForm?.getValues('bankAccounts') ??
                                 []),
                             {
+                                id: newId,
                                 bankName: '',
                                 accountType: '',
                                 micrCode: '',
@@ -400,6 +404,8 @@ export const AddAccounts = ({
                                 bankAccountNumber: '',
                                 ifscCode: '',
                                 bankAddress: '',
+                                preferredCommunicationMode:
+                                    communicationModeMasters?.[0]?.value,
                                 branchPin: '',
                                 country: '',
                                 state: '',

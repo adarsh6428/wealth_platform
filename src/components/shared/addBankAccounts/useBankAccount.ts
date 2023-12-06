@@ -18,6 +18,7 @@ interface IBankAccount {
         ifscCode: string
         isPrimary: boolean
         micrCode: string
+        preferredCommunicationMode: string
         branchCode: string | undefined
         accType: string
         bankAddress: string | undefined
@@ -40,6 +41,7 @@ export const useBankAccounts = ({
             primaryBankAccount: 0,
             bankAccounts: [
                 {
+                    id: 1,
                     bankName: '',
                     accountType: '',
                     micrCode: '',
@@ -70,6 +72,8 @@ export const useBankAccounts = ({
                     isPrimary:
                         bankDetailsForm.watch('primaryBankAccount') === index,
                     micrCode: account.micrCode,
+                    preferredCommunicationMode:
+                        account.preferredCommunicationMode,
                     branchCode: account.branchPin,
                     accType: account.accountType,
                     bankAddress: account.bankAddress,
@@ -94,6 +98,7 @@ export const useBankAccounts = ({
     )
 
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
+        console.log('values', values)
         addBankAccounts.mutate({
             customerId,
             primaryBankAccount: values.primaryBankAccount ?? 0,

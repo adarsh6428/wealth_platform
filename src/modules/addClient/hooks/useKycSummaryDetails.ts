@@ -1,16 +1,19 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useForm } from 'react-hook-form'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { ISummaryDetails, kycSummaryResolver } from 'src/utilities'
-import { useAddKyc } from './useAddKyc'
+import { kycSummaryResolver } from 'src/utilities'
+import { ReverseGenderMap, maxDOB } from '../constant'
+
+const GenderMap = {
+    f: 'female',
+    m: 'male',
+    t: 'transgender',
+}
 
 export const useKycSummaryDetails = () => {
-    const handleSubmit = useForm<ISummaryDetails>()
     const { clientData, isSkippingKyc, setClientData } = useAddClientContext()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-
-    const { form } = useAddKyc()
 
     const { setActiveStep } = useAddClientContext()
 
@@ -22,80 +25,46 @@ export const useKycSummaryDetails = () => {
     const friendlyNameArray = nameArray.filter((name) => !!name)
     const fullName = friendlyNameArray.join(' ')
 
+    const clientPermanentAddress = clientData?.customerAddresses?.find(
+        (address) => address.addressType === 'Permanent'
+    )
+
+    const clientCommunicationAddress = clientData?.customerAddresses?.find(
+        (address) =>
+            clientData?.permanentCommonAddressSame
+                ? address.addressType === 'Permanent'
+                : address.addressType === 'Communication'
+    )
+
     const kycSummaryForm = useForm({
         resolver: yupResolver(PersonalDetailFormSchema),
         defaultValues: {
             title: clientData?.title ?? '',
             aadhaarNo: clientData?.aadharNumber,
-            dateOfBirth: clientData?.dob ?? new Date(),
+            dateOfBirth: clientData?.dob ?? maxDOB,
             fullName: fullName ?? '',
             panNo: clientData?.panNumber ?? '',
             gender:
-                clientData?.gender === 'female'
-                    ? 'f'
-                    : clientData?.gender === 'male'
-                      ? 'm'
-                      : 't',
+                ReverseGenderMap[
+                    (clientData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
+                ] ?? 'm',
             permanentCommonAddressSame: clientData?.permanentCommonAddressSame,
             addresses: [
                 {
-                    line1: clientData?.customerAddresses?.find(
-                        (address) => address.addressType === 'Permanent'
-                    )?.addressLine1,
-                    line2: clientData?.customerAddresses?.find(
-                        (address) => address.addressType === 'Permanent'
-                    )?.addressLine2,
-                    state: clientData?.customerAddresses?.find(
-                        (address) => address.addressType === 'Permanent'
-                    )?.stateName,
-                    city: clientData?.customerAddresses?.find(
-                        (address) => address.addressType === 'Permanent'
-                    )?.cityName,
-                    pinCode: clientData?.customerAddresses?.find(
-                        (address) => address.addressType === 'Permanent'
-                    )?.pinCode,
+                    line1: clientPermanentAddress?.addressLine1,
+                    line2: clientPermanentAddress?.addressLine2,
+                    state: clientPermanentAddress?.stateName,
+                    city: clientPermanentAddress?.cityName,
+                    pinCode: clientPermanentAddress?.pinCode,
+                    countryName: clientPermanentAddress?.countryName,
                 },
                 {
-                    line1: clientData?.permanentCommonAddressSame
-                        ? clientData?.customerAddresses?.find(
-                              (address) => address.addressType === 'Permanent'
-                          )?.addressLine1
-                        : clientData?.customerAddresses?.find(
-                              (address) =>
-                                  address.addressType === 'Communication'
-                          )?.addressLine1,
-                    line2: clientData?.permanentCommonAddressSame
-                        ? clientData?.customerAddresses?.find(
-                              (address) => address.addressType === 'Permanent'
-                          )?.addressLine2
-                        : clientData?.customerAddresses?.find(
-                              (address) =>
-                                  address.addressType === 'Communication'
-                          )?.addressLine2,
-                    state: clientData?.permanentCommonAddressSame
-                        ? clientData?.customerAddresses?.find(
-                              (address) => address.addressType === 'Permanent'
-                          )?.stateName
-                        : clientData?.customerAddresses?.find(
-                              (address) =>
-                                  address.addressType === 'Communication'
-                          )?.stateName,
-                    city: clientData?.permanentCommonAddressSame
-                        ? clientData?.customerAddresses?.find(
-                              (address) => address.addressType === 'Permanent'
-                          )?.cityName
-                        : clientData?.customerAddresses?.find(
-                              (address) =>
-                                  address.addressType === 'Communication'
-                          )?.cityName,
-                    pinCode: clientData?.permanentCommonAddressSame
-                        ? clientData?.customerAddresses?.find(
-                              (address) => address.addressType === 'Permanent'
-                          )?.pinCode
-                        : clientData?.customerAddresses?.find(
-                              (address) =>
-                                  address.addressType === 'Communication'
-                          )?.pinCode,
+                    line1: clientCommunicationAddress?.addressLine1,
+                    line2: clientCommunicationAddress?.addressLine2,
+                    state: clientCommunicationAddress?.stateName,
+                    city: clientCommunicationAddress?.cityName,
+                    pinCode: clientCommunicationAddress?.pinCode,
+                    countryName: clientCommunicationAddress?.countryName ?? '',
                 },
             ],
         },
@@ -130,6 +99,7 @@ export const useKycSummaryDetails = () => {
                         cityName: values?.addresses[0]?.city ?? '',
                         stateName: values?.addresses[0]?.state ?? '',
                         pinCode: values?.addresses[0]?.pinCode,
+                        countryName: values?.addresses[0]?.countryName ?? '',
                     },
                     {
                         ...clientData.customerAddresses[1],
@@ -139,6 +109,7 @@ export const useKycSummaryDetails = () => {
                         cityName: values?.addresses[1]?.city ?? '',
                         stateName: values?.addresses[1]?.state ?? '',
                         pinCode: values?.addresses[1]?.pinCode,
+                        countryName: values?.addresses[1]?.countryName ?? '',
                     },
                 ],
             })

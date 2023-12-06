@@ -5,8 +5,10 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { HomePage } from './modules/Home'
+import { CustomerAuthorisation } from './modules/customerAuthFlow'
+import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
 import { Fna, StepController } from './modules/fna'
-import { Policies, QuotationSummary } from './modules/lifeInsurance'
+import { Policies } from './modules/lifeInsurance'
 import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
 import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
 import { PaymentFailed } from './modules/lifeInsuranceV2'
@@ -100,6 +102,18 @@ function App() {
                                                     path="/:customerId/mutual-funds/setupForm"
                                                     element={<FundSetupForm />}
                                                 />
+                                                <Route
+                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                    element={
+                                                        <CustomerAuthorisation />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/CustomerAuthorisation/TransactionSuccess"
+                                                    element={
+                                                        <TransactionSuccess />
+                                                    }
+                                                />
                                             </Route>
                                             <Route
                                                 path="/login"
@@ -150,12 +164,6 @@ function App() {
                                                             <CustomizePlanDialog />
                                                         }
                                                     />
-                                                    <Route
-                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form/summary"
-                                                        element={
-                                                            <QuotationSummary />
-                                                        }
-                                                    />
                                                 </Route>
                                             </Route>
                                             <Route
@@ -185,6 +193,12 @@ function App() {
                                             <Route
                                                 path="/life-insurance/payment-fail"
                                                 element={<PaymentFailed />}
+                                            />
+                                        </Route>
+                                        <Route element={<GoalsProvider />}>
+                                            <Route
+                                                path="/:customerId/goals"
+                                                element={<Goals />}
                                             />
                                         </Route>
                                     </Route>

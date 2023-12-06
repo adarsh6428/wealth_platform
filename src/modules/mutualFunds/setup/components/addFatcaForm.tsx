@@ -31,7 +31,7 @@ const politicalExposure = [
 interface IFatcaFormProps {
     fatcaRegistrationForm: UseFormReturn<
         {
-            communicationMode?: string | null | undefined
+            preferredCommunicationMode?: string | null | undefined
             dividendPayout?: string | null | undefined
             addressType: string
             birthPlace: string
@@ -223,7 +223,7 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
             </Typography>
             <RadioButtons
                 options={communicationModeMasters}
-                name="communicationMode"
+                name="preferredCommunicationMode"
                 label="Communication Method Preference"
                 variant="light"
                 divider

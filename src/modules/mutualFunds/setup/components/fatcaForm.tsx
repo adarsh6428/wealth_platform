@@ -42,7 +42,7 @@ export const FatcaRegistration = () => {
             incomeSource: userData?.sourceOfWealth ?? '',
             politicalExposure: userData?.politicalExposure ?? '',
             dividendPayout: userData?.dividendPayPreference ?? '',
-            communicationMode: userData?.preferredCommunication ?? '',
+            preferredCommunicationMode: userData?.preferredCommunication ?? '',
             taxResidenceCountry: userData?.taxResidencies ?? [],
         })
     }

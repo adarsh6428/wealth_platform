@@ -22,7 +22,7 @@ export const fatcaRegistrationSchema = yup.object().shape({
     incomeSlab: yup.string().required('Required field'),
     incomeSource: yup.string().required('Required field'),
     politicalExposure: yup.string().required('Required field'),
-    communicationMode: yup.string().nullable(),
+    preferredCommunicationMode: yup.string().nullable(),
     dividendPayout: yup.string().nullable(),
 })
 

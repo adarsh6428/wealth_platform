@@ -197,12 +197,12 @@ export const NomineeDetails = () => {
                                             true
                                                 ? `Nominee ${index + 1}`
                                                 : nomineeDetailsForm?.watch(
-                                                        `nominees.${id}.name`
-                                                    )
-                                                  ? `${nomineeDetailsForm?.watch(
-                                                        `nominees.${id}.name`
-                                                    )}`
-                                                  : `Nominee ${index + 1}`}
+                                                      `nominees.${id}.name`
+                                                  )
+                                                ? `${nomineeDetailsForm?.watch(
+                                                      `nominees.${id}.name`
+                                                  )}`
+                                                : `Nominee ${index + 1}`}
                                         </Typography>
                                         {isNomineeDetailsExpanded[index] ===
                                             false && (
@@ -352,7 +352,7 @@ export const NomineeDetails = () => {
                                                 alignItems="center"
                                             >
                                                 <Typography variant="overline">
-                                                    ADD NOMINEE DETAILS
+                                                    VIEW / EDIT NOMINEE DETAILS
                                                 </Typography>
                                                 <NavigateNext />
                                             </Stack>

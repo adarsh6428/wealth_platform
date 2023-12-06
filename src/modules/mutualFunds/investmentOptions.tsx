@@ -12,7 +12,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useMemo } from 'react'
-import { FormProvider, useFormContext } from 'react-hook-form'
+import { FormProvider, useFormContext, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
     ButtonContainer,
@@ -24,7 +24,11 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
-import { useInvestmentOptions, useMinimumSipLumpsum } from './hooks'
+import {
+    useInvestmentOptions,
+    useMinimumSipLumpsum,
+    useSIPInstallmentRange,
+} from './hooks'
 
 interface IFormProps {
     selectedTab: 'SIP' | 'Lumpsum'
@@ -33,21 +37,7 @@ interface IFormProps {
         sipDateOptions?: LabelWithValue<string | number>[]
         mandateOptions?: LabelWithValue<string | number>[]
         folioOptions?: LabelWithValue<string | number>[]
-        goalOptions:
-            | {
-                  label: string
-                  value:
-                      | 'DH'
-                      | 'CE'
-                      | 'RE'
-                      | 'DC'
-                      | 'VP'
-                      | 'CM'
-                      | 'WC'
-                      | 'SE'
-                      | 'CG'
-              }[]
-            | undefined
+        goalOptions: LabelWithValue<string>[]
     }
 }
 const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
@@ -56,23 +46,33 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
     const numberToWords = currencyToWords.convert(
         formData?.watch('amount') ? Number(formData?.watch('amount')) : 0
     )
-    const { minimumLumpsumAmount, minimumSipAmount } = useMinimumSipLumpsum()
+    const {
+        minimumLumpsumAmount,
+        minimumSipAmount,
+        maximumLumpsumAmount,
+        maximumSipAmount,
+    } = useMinimumSipLumpsum()
+
+    const { maximumInstallmentNo, minimumInstallmentNo } =
+        useSIPInstallmentRange()
     const { confirmBeforeAction } = useGlobalContext()
     const { fundId } = useParams()
     const { funds } = useMutualFundsContext()
-    const { goalId } = useParams()
+    const amount = useWatch({ name: 'amount' })
 
     const fund = funds?.find((fund) => fund.mStarID === fundId)
+
+    const minimumAmount =
+        selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
+    const maximumAmount =
+        selectedTab === 'SIP' ? maximumSipAmount : maximumLumpsumAmount
 
     return (
         <Stack>
             <Stack direction="column" gap={1}>
                 <Typography variant="body1" fontSize={14}>
                     Minimum {selectedTab} Amount: {symbol}{' '}
-                    {(selectedTab === 'SIP'
-                        ? minimumSipAmount
-                        : minimumLumpsumAmount
-                    )?.toLocaleString()}
+                    {minimumAmount?.toLocaleString()}
                 </Typography>
                 <CurrencyInput
                     type="number"
@@ -81,6 +81,12 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                     variant="light"
                     fullWidth
                 />
+                {(amount > maximumAmount || amount < minimumAmount) && (
+                    <Typography color="error" variant="caption">
+                        Amount must be between {minimumAmount} and{' '}
+                        {maximumAmount}
+                    </Typography>
+                )}
                 {!!formData.watch('amount') && (
                     <Typography variant="h6" fontSize={11}>
                         {numberToWords}
@@ -124,9 +130,13 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             type="number"
                             variant="light"
                         />
+                        <Typography variant="caption">
+                            ( Min {minimumInstallmentNo} , Max{' '}
+                            {maximumInstallmentNo} )
+                        </Typography>
                     </>
                 )}
-                {/* <DropDown
+                <DropDown
                     label="Dividend"
                     options={[
                         {
@@ -138,8 +148,8 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             value: 'N',
                         },
                     ]}
-                    name="dividendOption"
-                /> */}
+                    name="dividendreinestmentflag"
+                />
 
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
@@ -199,7 +209,6 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                     alignSelf: 'end',
                                     zIndex: -1,
                                 }}
-                                // onClick={() => console.log('here')}
                             >
                                 <Add />
                             </Fab>
@@ -289,13 +298,12 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
 export function InvestmentOptions() {
     const { fundId } = useParams()
     const theme = useTheme()
-    const { funds } = useMutualFundsContext()
+    const { funds, investmentOptionsDetails } = useMutualFundsContext()
+
     const fund = funds?.find((fund) => fund.mStarID === fundId)
     const {
         sipForm,
         lumpsumForm,
-        handleLumpsumFormSubmit,
-        handleSipFormSubmit,
         sipFrequencyOptions,
         sipDateOptions,
         mandates,
@@ -356,63 +364,79 @@ export function InvestmentOptions() {
                                 },
                             }}
                         >
-                            <Tab value="SIP" label="Start SIP " />
-                            <Tab value="Lumpsum" label="Invest in Lumpsum " />
+                            {!!investmentOptionsDetails?.sips.length && (
+                                <Tab value="SIP" label="Start SIP " />
+                            )}
+                            {!!investmentOptionsDetails?.lumpsums.length && (
+                                <Tab
+                                    value="Lumpsum"
+                                    label="Invest in Lumpsum "
+                                />
+                            )}
                         </TabList>
                     </Stack>
-                    <FormProvider {...sipForm}>
-                        <TabPanel
-                            sx={{ padding: 2, height: '100%' }}
-                            value="SIP"
-                        >
-                            <InvestmentForm
-                                selectedTab={selectedTab}
-                                dropdownOptions={{
-                                    sipFrequencyOptions,
-                                    sipDateOptions,
-                                    mandateOptions: mandates,
-                                    folioOptions: folios,
-                                    goalOptions,
-                                }}
-                            />
-                        </TabPanel>
-                    </FormProvider>
-                    <FormProvider {...lumpsumForm}>
-                        <TabPanel
-                            sx={{ padding: 2, height: '100%' }}
-                            value="Lumpsum"
-                        >
-                            <InvestmentForm
-                                selectedTab={selectedTab}
-                                dropdownOptions={{
-                                    sipFrequencyOptions,
-                                    sipDateOptions,
-                                    mandateOptions: mandates,
-                                    folioOptions: folios,
-                                    goalOptions,
-                                }}
-                            />
-                        </TabPanel>
-                    </FormProvider>
+                    {!!investmentOptionsDetails?.sips.length && (
+                        <FormProvider {...sipForm}>
+                            <TabPanel
+                                sx={{ padding: 2, height: '100%' }}
+                                value="SIP"
+                            >
+                                <InvestmentForm
+                                    selectedTab={selectedTab}
+                                    dropdownOptions={{
+                                        sipFrequencyOptions,
+                                        sipDateOptions,
+                                        mandateOptions: mandates,
+                                        folioOptions: folios,
+                                        goalOptions,
+                                    }}
+                                />
+                            </TabPanel>
+                        </FormProvider>
+                    )}
+                    {!!investmentOptionsDetails?.lumpsums?.length && (
+                        <FormProvider {...lumpsumForm}>
+                            <TabPanel
+                                sx={{ padding: 2, height: '100%' }}
+                                value="Lumpsum"
+                            >
+                                <InvestmentForm
+                                    selectedTab={selectedTab}
+                                    dropdownOptions={{
+                                        sipFrequencyOptions,
+                                        sipDateOptions,
+                                        mandateOptions: mandates,
+                                        folioOptions: folios,
+                                        goalOptions,
+                                    }}
+                                />
+                            </TabPanel>
+                        </FormProvider>
+                    )}
                 </TabContext>
             </Stack>
-            <ButtonContainer>
-                <Button
-                    onClick={form?.handleSubmit(addToMutualFundCart)}
-                    variant="outlined"
-                    color="secondary"
-                    fullWidth
-                >
-                    Add to Cart
-                </Button>
-                <Button
-                    onClick={form?.handleSubmit(handleSubmit)}
-                    variant="contained"
-                    fullWidth
-                >
-                    Invest Now
-                </Button>
-            </ButtonContainer>
+            {(!!investmentOptionsDetails?.lumpsums.length ||
+                !!investmentOptionsDetails?.sips.length) && (
+                <ButtonContainer>
+                    <Button
+                        onClick={form?.handleSubmit(() =>
+                            addToMutualFundCart()
+                        )}
+                        variant="outlined"
+                        color="secondary"
+                        fullWidth
+                    >
+                        Add to Cart
+                    </Button>
+                    <Button
+                        onClick={form?.handleSubmit(handleSubmit)}
+                        variant="contained"
+                        fullWidth
+                    >
+                        Invest Now
+                    </Button>
+                </ButtonContainer>
+            )}
         </Container>
     )
 }

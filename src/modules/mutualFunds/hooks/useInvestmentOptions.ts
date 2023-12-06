@@ -3,7 +3,7 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import {
@@ -12,9 +12,10 @@ import {
     LabelWithValue,
     TLumpSumInvestmentSchema,
     TSipInvestmentSchema,
-    investmentOptionsLumpSumSchema,
-    investmentOptionsSIPSchema,
+    getInvestOptionsLumpSumSchema,
+    getInvestOptionsSIPSchema,
 } from 'src/utilities'
+import { useMinimumSipLumpsum, useSIPInstallmentRange } from '.'
 
 interface IFolioDetails {
     customerid: string
@@ -26,10 +27,20 @@ interface IFolioDetails {
 export const useInvestmentOptions = () => {
     const { investmentOptionsDetails, addToCart, funds } =
         useMutualFundsContext()
+    const [searchParam] = useSearchParams()
     const { customerId, fundId, goalId } = useParams()
+    const bseId = searchParam.get('bseId')
+    const {
+        maximumLumpsumAmount,
+        maximumSipAmount,
+        minimumLumpsumAmount,
+        minimumSipAmount,
+    } = useMinimumSipLumpsum()
 
     const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
     const [goals, setGoals] = useState<Goal[]>()
+    const { maximumInstallmentNo, minimumInstallmentNo } =
+        useSIPInstallmentRange()
 
     const [mandates, setMandates] = useState<LabelWithValue<string | number>[]>(
         [
@@ -45,8 +56,17 @@ export const useInvestmentOptions = () => {
             value: 0,
         },
     ])
+
     const sipForm = useForm<TSipInvestmentSchema>({
-        resolver: yupResolver(investmentOptionsSIPSchema),
+        resolver: yupResolver(
+            getInvestOptionsSIPSchema(
+                minimumSipAmount,
+                maximumSipAmount,
+                investmentOptionsDetails?.sips ?? [],
+                maximumInstallmentNo,
+                minimumInstallmentNo
+            )
+        ),
         defaultValues: {
             date: '',
             frequency: '',
@@ -58,7 +78,13 @@ export const useInvestmentOptions = () => {
     })
 
     const lumpsumForm = useForm<TLumpSumInvestmentSchema>({
-        resolver: yupResolver(investmentOptionsLumpSumSchema),
+        resolver: yupResolver(
+            getInvestOptionsLumpSumSchema(
+                minimumLumpsumAmount,
+                maximumLumpsumAmount,
+                investmentOptionsDetails?.lumpsums ?? []
+            )
+        ),
         defaultValues: {
             folio: '',
             mandate: '',
@@ -175,16 +201,10 @@ export const useInvestmentOptions = () => {
 
     const fund = funds?.find((fund) => fund.mStarID === fundId)
 
-    const handleSubmit = () => {
-        // if (selectedTab === 'SIP') {
-        // handleSipFormSubmit()
-        navigate(`/${customerId}/mutual-funds/cart`)
-        addToMutualFundCart()
-        //     } else if (selectedTab === 'Lumpsum') {
-        //         // handleLumpsumFormSubmit()
-        //         navigate(`/${customerId}/mutual-funds/cart`)
-        //         addToMutualFundCart()
-        //     }
+    const handleInvestNow = () => {
+        addToMutualFundCart(() =>
+            navigate(`/${customerId}/mutual-funds/cart?bseId=${bseId}`)
+        )
     }
 
     const handleSipFormSubmit = sipForm.handleSubmit((values) => {
@@ -194,44 +214,58 @@ export const useInvestmentOptions = () => {
     const handleLumpsumFormSubmit = lumpsumForm.handleSubmit((values) => {
         navigate(`/${customerId}/mutual-funds/cart`)
     })
-    const addToMutualFundCart = () => {
-        //  const isSipFormValid = await sipForm.trigger()
-        // const isLumpSumFormValid =  await lumpsumForm.trigger()
+    const addToMutualFundCart = (successCallback?: () => void) => {
         if (selectedTab === 'SIP')
-            addToCart({
-                fundName: fund?.fundName,
-                fundId,
-                investmentType: selectedTab,
-                formValues: {
-                    amount: sipForm.watch('amount'),
-                    date: sipForm.watch('date'),
-                    frequency: sipForm.watch('date'),
-                    installments: sipForm.watch('installments'),
-                    folio: sipForm.watch('folio'),
-                    goal: sipForm.watch('goal'),
-                    mandate: sipForm.watch('mandate'),
+            addToCart(
+                {
+                    fundName: fund?.fundName,
+                    fundId,
+                    investmentType: selectedTab,
+                    formValues: {
+                        amount: sipForm.watch('amount'),
+                        date: sipForm.watch('date'),
+                        frequency: sipForm.watch('frequency'),
+                        installments: sipForm.watch('installments'),
+                        folio: sipForm.watch('folio'),
+                        goal: sipForm.watch('goal'),
+                        // mandate: sipForm.watch('mandate'),
+                        mandate: '1',
+                        dividendreinestmentflag: sipForm.watch(
+                            'dividendreinestmentflag'
+                        ),
+                    },
                 },
-            })
+                successCallback
+            )
         else if (selectedTab === 'Lumpsum')
-            addToCart({
-                fundName: fund?.fundName,
-                fundId,
-                investmentType: selectedTab,
-                formValues: {
-                    amount: lumpsumForm.watch('amount'),
-                    folio: lumpsumForm.watch('folio'),
-                    goal: lumpsumForm.watch('goal'),
-                    mandate: lumpsumForm.watch('mandate'),
+            addToCart(
+                {
+                    fundName: fund?.fundName,
+                    fundId,
+                    investmentType: selectedTab,
+                    formValues: {
+                        amount: lumpsumForm.watch('amount'),
+                        folio: lumpsumForm.watch('folio'),
+                        goal: lumpsumForm.watch('goal'),
+                        mandate: '1',
+                        // mandate: lumpsumForm.watch('mandate'),
+                        dividendreinestmentflag: lumpsumForm.watch(
+                            'dividendreinestmentflag'
+                        ),
+                    },
                 },
-            })
+                successCallback
+            )
     }
 
     const goalOptions = useMemo(
-        () =>
-            goals?.map((goal) => ({
+        () => [
+            ...(goals?.map((goal) => ({
                 label: goal?.goalName,
                 value: goal?.goalId,
-            })),
+            })) ?? []),
+            { label: 'None (Independent Purchase)', value: 'none' },
+        ],
 
         [goals]
     )
@@ -248,7 +282,7 @@ export const useInvestmentOptions = () => {
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
-        handleSubmit,
+        handleSubmit: handleInvestNow,
         goalOptions,
     }
 }

@@ -20,11 +20,22 @@ import { HospitalsInArea } from '../health.constants'
 export const CashLessHospitalComponent = () => {
     const theme = useTheme()
     const [searchInput, setSearchInput] = useState<string>('')
+    const [userPinCode, setUserPinCode] = useState<number>(123456)
 
     const handleSearchChange = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchInput(event.target.value)
+    }
+
+    const handlePinCodeChange = (event: { target: { value: string } }) => {
+        const inputValue = event.target.value
+        const numericValue = inputValue.replace(/[^\d]/g, '')
+        const truncatedValue = numericValue.slice(0, 6)
+        const parsedValue =
+            truncatedValue === '' ? 0 : parseInt(truncatedValue, 10)
+
+        setUserPinCode(parsedValue)
     }
 
     const filteredHospitals = HospitalsInArea.filter((hospital) =>
@@ -125,7 +136,8 @@ export const CashLessHospitalComponent = () => {
                         type="text"
                         placeholder="PIN Code"
                         className="search-address"
-                        onChange={handleSearchChange}
+                        value={userPinCode}
+                        onChange={handlePinCodeChange}
                         endAdornment={
                             <IconButton>
                                 <SearchOutlinedIcon />

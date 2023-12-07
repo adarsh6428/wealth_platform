@@ -47,6 +47,7 @@ export function HealthCoverage() {
                         display: 'flex',
                         flexDirection: 'column',
                         backgroundColor: theme.palette.background.default,
+                        marginBottom: isDesktop ? 0 : 10,
                     }}
                 >
                     <Typography component="div">Proposer & Insured</Typography>
@@ -61,7 +62,11 @@ export function HealthCoverage() {
                             paddingRight: '15px',
                         }}
                     >
-                        <Select variant="standard" defaultValue={1}>
+                        <Select
+                            variant="standard"
+                            defaultValue={1}
+                            disableUnderline
+                        >
                             <MenuItem value={1} selected>
                                 TestUser (self)
                             </MenuItem>

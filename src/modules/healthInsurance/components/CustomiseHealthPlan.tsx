@@ -34,11 +34,11 @@ export const CustomiseHealthPlan = () => {
     const [sumAssured, setSumAssured] = useState<number>(10000000)
 
     const handleSumAssuredInput = (event: { target: { value: string } }) => {
-        const newValue = parseInt(event.target.value, 10)
+        const inputValue = event.target.value
+        const numericValue = inputValue.replace(/[^\d]/g, '')
+        const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
 
-        if (!Number.isNaN(newValue)) {
-            setSumAssured(newValue)
-        }
+        setSumAssured(parsedValue)
     }
 
     useEffect(() => setActiveStep(HealthInsuranceSteps.customisePlan))
@@ -461,6 +461,9 @@ export const CustomiseHealthPlan = () => {
                                 `/${customerId}/health-insurance/premium-breakup`
                             )
                         }
+                        sx={{
+                            padding: 0,
+                        }}
                     >
                         <InfoOutlinedIcon />
                     </IconButton>
@@ -473,10 +476,10 @@ export const CustomiseHealthPlan = () => {
                                 alignItems: 'flex-end',
                             }}
                         >
-                            <Typography>₹13,403 / M </Typography>
+                            <Typography fontSize="14px">₹13,403 / M</Typography>
                             <Typography fontSize="10px">(inc.taxes)</Typography>
                         </Stack>
-                        <Typography>Payable Premium</Typography>
+                        <Typography fontSize="11px">Payable Premium</Typography>
                     </Box>
                     <Button
                         variant="contained"
@@ -512,7 +515,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         borderRadius: theme.spacing(0.5),
     },
     '.footer-container': {
-        gap: '12px',
+        gap: '8px',
         position: 'fixed',
         bottom: 0,
         left: 0,
@@ -534,6 +537,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         alignItems: 'center',
         flexDirection: 'row',
         gap: '16px',
+        marginTop: theme.spacing(2),
         '& .img-filler': {
             width: 100,
             height: 50,

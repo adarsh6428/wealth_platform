@@ -23,7 +23,11 @@ import {
 import { Fragment, useState } from 'react'
 import { DarkPaper, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { SumAssuredOptions, WaitingPeriodOptions } from '../health.constants'
+import {
+    InsurerFilterOptions,
+    SumAssuredOptions,
+    WaitingPeriodOptions,
+} from '../health.constants'
 
 interface HealthInsuranceFilterProps {
     onCloseDialog: () => void
@@ -34,6 +38,8 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
 }) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
+    const [insuredFilterSearchText, setInsuredFilterSearchText] =
+        useState<string>('Any')
 
     const [isLabelExpanded, setIsLabelExpanded] = useState({
         isAssuredExpanded: false,
@@ -46,6 +52,47 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
         waitingPeriod: 'Any',
         insurer: ['Any'],
     })
+
+    const handleResetValues = () => {
+        setFilterValues(() => ({
+            sumAssured: 'Any',
+            waitingPeriod: 'Any',
+            insurer: ['Any'],
+        }))
+    }
+
+    const handleInsuredFilterSearchText = (event: {
+        target: { value: string }
+    }) => {
+        const inputValue = event.target.value
+        setInsuredFilterSearchText(inputValue)
+    }
+
+    const handleFilterCheckboxChange = (
+        event: React.ChangeEvent<HTMLInputElement>,
+        option: string
+    ) => {
+        setFilterValues((prevValues) => {
+            let updatedInsurer
+            if (event.target.checked) {
+                updatedInsurer = [...prevValues.insurer, option]
+            } else {
+                updatedInsurer = prevValues.insurer.filter(
+                    (insurerOption) => insurerOption !== option
+                )
+            }
+
+            return {
+                ...prevValues,
+                insurer: updatedInsurer,
+            }
+        })
+    }
+
+    const handleFilterSearchInsuredGroup = InsurerFilterOptions.filter(
+        (insure) =>
+            insure.toLowerCase().includes(insuredFilterSearchText.toLowerCase())
+    )
 
     return (
         <Dialog
@@ -307,7 +354,10 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                     border: 'none',
                                                 },
                                         }}
-                                        value="25,00,000"
+                                        value={insuredFilterSearchText}
+                                        onChange={(event) =>
+                                            handleInsuredFilterSearchText(event)
+                                        }
                                     />
                                 </InputWrapper>
                                 <IconButton
@@ -325,7 +375,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             <Collapse in={isLabelExpanded.isInsurerExpanded}>
                                 <Stack sx={{ px: 2, py: 1 }}>
                                     <FormGroup sx={{ gap: 1 }}>
-                                        {WaitingPeriodOptions.map(
+                                        {handleFilterSearchInsuredGroup.map(
                                             (option, index) => (
                                                 <Fragment key={option}>
                                                     {index !== 0 ? (
@@ -335,7 +385,20 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                     <FormControlLabel
                                                         value={option}
                                                         control={
-                                                            <Checkbox color="secondary" />
+                                                            <Checkbox
+                                                                checked={filterValues.insurer.includes(
+                                                                    option
+                                                                )}
+                                                                onChange={(
+                                                                    event: React.ChangeEvent<HTMLInputElement>
+                                                                ) =>
+                                                                    handleFilterCheckboxChange(
+                                                                        event,
+                                                                        option
+                                                                    )
+                                                                }
+                                                                color="secondary"
+                                                            />
                                                         }
                                                         sx={{
                                                             '& .MuiButtonBase-root':
@@ -364,6 +427,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             color: theme.palette.common.white,
                         }}
                         variant="text"
+                        onClick={() => handleResetValues()}
                     >
                         Reset Filters
                     </Button>

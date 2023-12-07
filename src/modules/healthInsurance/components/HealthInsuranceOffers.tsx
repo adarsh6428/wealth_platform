@@ -7,24 +7,28 @@ import ShareIcon from '@mui/icons-material/Share'
 import {
     Box,
     Button,
+    Card,
     Collapse,
     Container,
     Divider,
     Drawer,
     FormControlLabel,
     IconButton,
-    InputAdornment,
+    OutlinedInput,
     Radio,
     RadioGroup,
     Stack,
-    TextField,
     Typography,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
+import { HealthOffers } from '../health.constants'
+import { HealthFeaturePreferences } from './HealthFeaturePreferences'
+import { HealthInsuranceFilters } from './HealthInsuranceFilters'
 import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
@@ -32,26 +36,57 @@ export const HealthInsuranceOffers = () => {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
 
-    const [isSearchExpanded, setIsSearchExpanded] = useState(false)
-    const [isSortDialogOpen, setIsSortDialogOpen] = useState(false)
+    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
+    const [searchValue, setSearchValue] = useState<string>('')
+    const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
+    const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
+        useState<boolean>(false)
+    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
+    const { setActiveStep, selectedFeatures } = useHealthContext()
+    const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
+    }
+
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
     }
 
     const handleSortDialog = () => {
         setIsSortDialogOpen(!isSortDialogOpen)
     }
 
+    const handleDialogFeaturePreferences = (setting: boolean) => {
+        setIsFeaturePreferenceDialogOpen(setting)
+    }
+
+    const handleFilterDialog = (setting: boolean) => {
+        setIsFilterDialogOpen(setting)
+    }
+
+    const filteredOfferList = HealthOffers.filter((offers) =>
+        offers.name.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
+    const handleShowFeaturePreferencesTab = () => {
+        setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
+    }
+
+    useEffect(() => setActiveStep(HealthInsuranceSteps.offersList))
+
     return (
-        <Container sx={{ backgroundColor: theme.palette.background.default }}>
+        <>
             <Header
                 options={{
                     icon: {
                         secondary: <EditNoteIcon />,
                     },
                     iconAction: {
-                        secondary: () => navigate(-1),
+                        primary: () => navigate(-1),
+                        secondary: () => handleShowFeaturePreferencesTab(),
                     },
                     text: {
                         title: 'Indemnity Health Coverage',
@@ -59,194 +94,261 @@ export const HealthInsuranceOffers = () => {
                     },
                 }}
             />
-
-            <Stack
-                sx={{
-                    p: 2,
-                    gap: 2,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    borderRadius: 3.51,
-                    background: theme.palette.primary.main,
-                }}
-            >
-                <Box>
-                    <CategoryOutlinedIcon
+            <Container sx={{ marginBottom: isDesktop ? '0' : '72px' }}>
+                {showFeaturePrefencesTab ? (
+                    <Card
                         sx={{
-                            width: 24,
-                            height: 24,
-                            objectFit: 'cover',
-                            objectPosition: 'center',
+                            p: 2,
+                            gap: 2,
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            borderRadius: 3.51,
                         }}
-                    />
-                </Box>
+                    >
+                        <Box>
+                            <CategoryOutlinedIcon
+                                sx={{
+                                    width: 24,
+                                    height: 24,
+                                    objectFit: 'cover',
+                                    objectPosition: 'center',
+                                }}
+                            />
+                        </Box>
 
-                <Stack
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        flex: 1,
-                    }}
-                >
-                    <Typography variant="body1" fontWeight="bold" fontSize={16}>
-                        Feature Preferences
-                    </Typography>
-                    <Typography variant="body2" fontSize={11}>
-                        0 Selected
-                    </Typography>
-                </Stack>
+                        <Stack
+                            sx={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                flex: 1,
+                            }}
+                        >
+                            <Typography
+                                variant="body1"
+                                fontWeight="bold"
+                                fontSize={16}
+                            >
+                                Feature Preferences
+                            </Typography>
+                            <Typography variant="body2" fontSize={11}>
+                                {selectedFeatures.length} Selected
+                            </Typography>
+                        </Stack>
 
-                <Box>
-                    <OpenInFullIcon />
-                </Box>
-            </Stack>
-
-            <Stack
-                sx={{
-                    marginTop: 3,
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <Typography
-                    variant="body1"
-                    sx={{
-                        fontSize: '24',
-                        fontWeight: 700,
-                        lineHeight: 1.5,
-                        flex: 1,
-                    }}
-                >
-                    23 offers found!
-                </Typography>
-
-                <IconButton
-                    type="button"
-                    sx={{ p: '10px' }}
-                    onClick={handleSearchIconClick}
-                >
-                    <SearchIcon />
-                </IconButton>
-                <IconButton type="button" sx={{ p: '10px' }}>
-                    <ShareIcon />
-                </IconButton>
-            </Stack>
-
-            <Collapse in={isSearchExpanded}>
-                <Stack>
-                    <TextField
+                        <Box>
+                            <OpenInFullIcon
+                                onClick={() =>
+                                    handleDialogFeaturePreferences(true)
+                                }
+                            />
+                        </Box>
+                    </Card>
+                ) : (
+                    <Box
+                        className="button-grid"
                         sx={{
-                            '& .MuiInputBase-root': {
-                                backgroundColor: '#006681',
-                                color: theme.palette.common.white,
+                            display: 'flex',
+                            justifyContent: 'flex-start',
+                            marginTop: '16px',
+                            width: '100%',
+                            gap: '16px',
+                            overflowX: 'auto',
+                            scrollbarWidth: 'none',
+                            '&::-webkit-scrollbar': {
+                                display: 'none',
+                            },
+                            '&-ms-overflow-style:': {
+                                display: 'none',
+                            },
+                            '& button': {
+                                flex: 'none',
+                                padding: '10px 20px',
+                                fontSize: '14px',
+                                '&:hover': {
+                                    background:
+                                        theme.palette.background.default,
+                                },
                             },
                         }}
-                        variant="outlined"
-                        color="info"
-                        label="Search"
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <SearchIcon color="secondary" />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-                </Stack>
-            </Collapse>
+                    >
+                        <Button color="info" variant="contained">
+                            You, Spouse, Children
+                        </Button>
+                        <Button
+                            variant="contained"
+                            sx={{
+                                background: '#1CC7F4',
+                                color: theme.palette.common.black,
+                            }}
+                        >
+                            Father, Mother
+                        </Button>
+                    </Box>
+                )}
 
-            <HealthOffersList />
-
-            {/* Filter Buttons */}
-            <Stack
-                sx={{
-                    gap: 1.5,
-                    position: isDesktop ? 'relative' : 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: isDesktop ? '' : '#000',
-                    padding: 2,
-                    justifyContent: isDesktop ? 'flex-end' : 'center',
-                    marginTop: isDesktop ? 2 : 0,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                }}
-            >
-                <Button
-                    sx={{
-                        flex: 1,
-                        fontSize: 14,
-                    }}
-                    variant="text"
-                    color="secondary"
-                    href="/health-insurance-filters"
-                >
-                    Filters
-                </Button>
-                <Button
-                    sx={{ flex: 1 }}
-                    variant="contained"
-                    color="info"
-                    onClick={handleSortDialog}
-                >
-                    Sort
-                </Button>
-            </Stack>
-
-            <Drawer
-                open={isSortDialogOpen}
-                onClose={handleSortDialog}
-                anchor="bottom"
-                PaperProps={{
-                    style: {
-                        borderRadius: '20px',
-                        padding: '12px',
-                        margin: '16px',
-                        background: '#006681',
-                    },
-                }}
-            >
                 <Stack
                     sx={{
+                        marginTop: 3,
                         display: 'flex',
                         flexDirection: 'row',
-                        gap: 2,
-                        justifyContent: 'space-between',
                         alignItems: 'center',
+                        justifyContent: 'space-between',
                     }}
                 >
                     <Typography
-                        variant="h4"
-                        sx={{ flex: 1, fontWeight: '700' }}
+                        variant="body1"
+                        sx={{
+                            fontSize: '24',
+                            fontWeight: 700,
+                            lineHeight: 1.5,
+                            flex: 1,
+                        }}
                     >
-                        Sort By
+                        {filteredOfferList.length} offers found!
                     </Typography>
-                    <IconButton onClick={handleSortDialog} type="button">
-                        <Close />
+
+                    <IconButton
+                        type="button"
+                        sx={{ p: '10px' }}
+                        onClick={handleSearchIconClick}
+                    >
+                        <SearchIcon />
+                    </IconButton>
+                    <IconButton type="button" sx={{ p: '10px' }}>
+                        <ShareIcon />
                     </IconButton>
                 </Stack>
 
-                <RadioGroup name="sort-group">
-                    <FormControlLabel
-                        value="Sum Assured - High to Low"
-                        control={<Radio color="info" />}
-                        sx={{ padding: '8px 0' }}
-                        label="Sum Assured - High to Low"
-                    />
+                <Collapse in={isSearchExpanded}>
+                    <Stack>
+                        <InputWrapper label="Search">
+                            <OutlinedInput
+                                type="text"
+                                sx={{
+                                    backgroundColor:
+                                        theme.palette.background.paper,
+                                    borderRadius: 1.5,
+                                }}
+                                onChange={handleSearchInput}
+                                endAdornment={<SearchIcon color="secondary" />}
+                                placeholder="Search"
+                            />
+                        </InputWrapper>
+                    </Stack>
+                </Collapse>
 
-                    <Divider />
+                <HealthOffersList filteredOfferList={filteredOfferList} />
 
-                    <FormControlLabel
-                        value="Premium - Low to High"
-                        control={<Radio color="info" />}
-                        label="Premium - Low to High"
+                {/* Filter Buttons */}
+                <Stack
+                    sx={{
+                        gap: 1.5,
+                        position: isDesktop ? 'relative' : 'fixed',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        backgroundColor: isDesktop
+                            ? ''
+                            : theme.palette.common.black,
+                        padding: 1,
+                        justifyContent: isDesktop ? 'flex-end' : 'center',
+                        marginTop: isDesktop ? 2 : 0,
+                        alignItems: 'center',
+                        flexDirection: 'row',
+                    }}
+                >
+                    <Button
+                        sx={{ color: 'common.white', flex: 1 }}
+                        variant="text"
+                        onClick={() => handleFilterDialog(true)}
+                    >
+                        Filters
+                    </Button>
+                    <Button
+                        sx={{ color: 'common.white', flex: 1 }}
+                        variant="text"
+                        onClick={handleSortDialog}
+                    >
+                        Sort
+                    </Button>
+                </Stack>
+
+                <Drawer
+                    open={isSortDialogOpen}
+                    onClose={handleSortDialog}
+                    anchor="bottom"
+                    PaperProps={{
+                        style: {
+                            borderRadius: '20px',
+                            padding: '12px',
+                            margin: '16px',
+                        },
+                    }}
+                >
+                    <Stack
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: 2,
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Typography
+                            variant="h4"
+                            sx={{ flex: 1, fontWeight: '700' }}
+                        >
+                            Sort By
+                        </Typography>
+                        <IconButton onClick={handleSortDialog} type="button">
+                            <Close />
+                        </IconButton>
+                    </Stack>
+
+                    <RadioGroup name="sort-group">
+                        <FormControlLabel
+                            value="Sum Assured - High to Low"
+                            control={<Radio color="secondary" />}
+                            sx={{
+                                '& .MuiButtonBase-root': {
+                                    color: 'common.white',
+                                },
+                                marginRight: 0,
+                                padding: '8px 0',
+                            }}
+                            label="Sum Assured - High to Low"
+                        />
+
+                        <Divider />
+
+                        <FormControlLabel
+                            value="Premium - Low to High"
+                            control={<Radio color="secondary" />}
+                            sx={{
+                                '& .MuiButtonBase-root': {
+                                    color: 'common.white',
+                                },
+                            }}
+                            label="Premium - Low to High"
+                        />
+                    </RadioGroup>
+                </Drawer>
+
+                {isFeaturePreferenceDialogOpen && (
+                    <HealthFeaturePreferences
+                        onCloseDialog={() =>
+                            handleDialogFeaturePreferences(false)
+                        }
                     />
-                </RadioGroup>
-            </Drawer>
-        </Container>
+                )}
+
+                {isFilterDialogOpen && (
+                    <HealthInsuranceFilters
+                        onCloseDialog={() => handleFilterDialog(false)}
+                    />
+                )}
+            </Container>
+        </>
     )
 }

@@ -1,31 +1,39 @@
-import { ExpandLess, ExpandMore } from '@mui/icons-material'
-import CloseIcon from '@mui/icons-material/Close'
+import { Close, ExpandLess, ExpandMore } from '@mui/icons-material'
 import SearchIcon from '@mui/icons-material/Search'
 import {
     Box,
     Button,
     Card,
+    Checkbox,
     Collapse,
-    Container,
+    Dialog,
+    DialogTitle,
     Divider,
     FormControlLabel,
+    FormGroup,
     IconButton,
+    OutlinedInput,
     Radio,
     RadioGroup,
     Stack,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { Fragment, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import { DarkPaper, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { SumAssuredOptions, WaitingPeriodOptions } from '../health.constants'
 
-export const HealthInsuranceFilters = () => {
+interface HealthInsuranceFilterProps {
+    onCloseDialog: () => void
+}
+
+export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
+    onCloseDialog,
+}) => {
     const theme = useTheme()
-    const navigate = useNavigate()
-    const { isDesktop } = useViewPort()
+    const { isMobile, isDesktop } = useViewPort()
 
     const [isLabelExpanded, setIsLabelExpanded] = useState({
         isAssuredExpanded: false,
@@ -33,144 +41,78 @@ export const HealthInsuranceFilters = () => {
         isInsurerExpanded: false,
     })
 
+    const [filterValues, setFilterValues] = useState({
+        sumAssured: 'Any',
+        waitingPeriod: 'Any',
+        insurer: ['Any'],
+    })
+
     return (
-        <Container sx={{ backgroundColor: theme.palette.background.default }}>
-            <Header
-                disableBack
-                options={{
-                    icon: {
-                        secondary: <CloseIcon />,
-                    },
-                    iconAction: {
-                        secondary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Filter - Indemnity Health Coverage',
-                    },
+        <Dialog
+            fullWidth
+            PaperComponent={DarkPaper}
+            maxWidth="md"
+            fullScreen={isMobile}
+            open
+            onClose={onCloseDialog}
+            sx={{
+                '& .MuiDialog-paper': { margin: '0', height: '100%' },
+                paddingBottom: isDesktop ? '0' : '72px',
+            }}
+        >
+            <DialogTitle
+                component={Stack}
+                direction="row"
+                alignItems="center"
+                gap={2}
+                justifyContent="flex-end"
+                position="sticky"
+                top={0}
+                zIndex={100}
+                sx={{
+                    p: 1,
+                    backgroundColor: theme.palette.common.black,
                 }}
-            />
-
-            <Box sx={{ marginTop: 3 }}>
-                <Typography
-                    variant="caption"
-                    fontSize={14}
-                    fontWeight={700}
-                    lineHeight={2}
-                >
-                    Sum Assured
+                border={0}
+            >
+                <Typography variant="h6" flex={1} className="text-content">
+                    Filter - Indemnity Health Coverage
                 </Typography>
-                <Card
-                    sx={{
-                        borderRadius: 4,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        background: theme.palette.primary.main,
-                    }}
-                >
-                    <Stack
-                        sx={{
-                            px: 2,
-                            py: 1,
-                            display: 'flex',
-                            flexDirection: 'row',
-                            gap: 0,
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Typography
-                            variant="caption"
-                            fontWeight="normal"
-                            flex={1}
-                            fontSize={16}
-                        >
-                            Any
-                        </Typography>
-                        <Stack direction="row" alignItems="center">
-                            <IconButton
-                                onClick={() => {
-                                    setIsLabelExpanded((prevState) => ({
-                                        ...prevState,
-                                        isAssuredExpanded:
-                                            !isLabelExpanded.isAssuredExpanded,
-                                    }))
-                                }}
-                            >
-                                {isLabelExpanded.isAssuredExpanded ? (
-                                    <ExpandLess />
-                                ) : (
-                                    <ExpandMore />
-                                )}
-                            </IconButton>
-                        </Stack>
-                    </Stack>
-                    <Collapse in={isLabelExpanded.isAssuredExpanded}>
-                        <Stack px={2} py={1}>
-                            <RadioGroup sx={{ gap: 1 }} name="lifeStage">
-                                {SumAssuredOptions.map((option, index) => (
-                                    <Fragment key={option}>
-                                        {index !== 0 ? <Divider /> : null}
-                                        <Stack direction="row" gap={0}>
-                                            <FormControlLabel
-                                                value={option}
-                                                control={<Radio color="info" />}
-                                                label={option}
-                                            />
-                                        </Stack>
-                                    </Fragment>
-                                ))}
-                            </RadioGroup>
-                        </Stack>
-                    </Collapse>
-                </Card>
-            </Box>
 
-            {isLabelExpanded.isAssuredExpanded ? null : (
-                <Box sx={{ marginTop: 3 }}>
-                    <Typography
-                        variant="caption"
-                        fontSize={14}
-                        fontWeight={700}
-                        lineHeight={2}
-                    >
-                        Waiting Period
+                <IconButton onClick={() => onCloseDialog()}>
+                    <Close />
+                </IconButton>
+            </DialogTitle>
+            <HealthFilterStyle>
+                <Box sx={{ marginTop: 2 }}>
+                    <Typography variant="caption" className="filter-title">
+                        Sum Assured
                     </Typography>
-                    <Card
-                        sx={{
-                            borderRadius: 4,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            background: theme.palette.primary.main,
-                        }}
-                    >
+                    <Card className="collapse-card">
                         <Stack
-                            sx={{
-                                px: 2,
-                                py: 1,
-                                display: 'flex',
-                                flexDirection: 'row',
-                                gap: 0,
-                                alignItems: 'center',
+                            className="collapse-flex"
+                            onClick={() => {
+                                setIsLabelExpanded((prevState) => ({
+                                    ...prevState,
+                                    isAssuredExpanded:
+                                        !isLabelExpanded.isAssuredExpanded,
+                                }))
                             }}
                         >
                             <Typography
                                 variant="caption"
-                                fontWeight="normal"
-                                flex={1}
-                                fontSize={16}
+                                className="filter-input-label"
                             >
-                                Any
+                                {filterValues.sumAssured}
                             </Typography>
-                            <Stack direction="row" alignItems="center">
-                                <IconButton
-                                    onClick={() => {
-                                        setIsLabelExpanded((prevState) => ({
-                                            ...prevState,
-                                            isWaitingPeriodExpanded:
-                                                !isLabelExpanded.isWaitingPeriodExpanded,
-                                        }))
-                                    }}
-                                >
-                                    {isLabelExpanded.isWaitingPeriodExpanded ? (
+                            <Stack
+                                sx={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <IconButton>
+                                    {isLabelExpanded.isAssuredExpanded ? (
                                         <ExpandLess />
                                     ) : (
                                         <ExpandMore />
@@ -178,72 +120,196 @@ export const HealthInsuranceFilters = () => {
                                 </IconButton>
                             </Stack>
                         </Stack>
-                        <Collapse in={isLabelExpanded.isWaitingPeriodExpanded}>
-                            <Stack px={2} py={1}>
+                        <Collapse in={isLabelExpanded.isAssuredExpanded}>
+                            <Stack sx={{ px: 2, py: 1 }}>
                                 <RadioGroup sx={{ gap: 1 }} name="lifeStage">
-                                    {WaitingPeriodOptions.map(
-                                        (option, index) => (
-                                            <Fragment key={option}>
-                                                {index !== 0 ? (
-                                                    <Divider />
-                                                ) : null}
-                                                <Stack direction="row" gap={0}>
-                                                    <FormControlLabel
-                                                        value={option}
-                                                        control={
-                                                            <Radio color="info" />
-                                                        }
-                                                        label={option}
-                                                    />
-                                                </Stack>
-                                            </Fragment>
-                                        )
-                                    )}
+                                    {SumAssuredOptions.map((option, index) => (
+                                        <Fragment key={option}>
+                                            {index !== 0 ? <Divider /> : null}
+                                            <Stack
+                                                sx={{
+                                                    flexDirection: 'row',
+                                                    gap: 0,
+                                                }}
+                                            >
+                                                <FormControlLabel
+                                                    value={option}
+                                                    control={
+                                                        <Radio
+                                                            color="secondary"
+                                                            checked={
+                                                                filterValues.sumAssured ===
+                                                                option
+                                                            }
+                                                        />
+                                                    }
+                                                    sx={{
+                                                        '& .MuiButtonBase-root':
+                                                            {
+                                                                color: 'common.white',
+                                                            },
+                                                    }}
+                                                    onChange={() =>
+                                                        setFilterValues(
+                                                            (prevState) => ({
+                                                                ...prevState,
+                                                                sumAssured:
+                                                                    option,
+                                                            })
+                                                        )
+                                                    }
+                                                    label={option}
+                                                />
+                                            </Stack>
+                                        </Fragment>
+                                    ))}
                                 </RadioGroup>
                             </Stack>
                         </Collapse>
                     </Card>
                 </Box>
-            )}
 
-            {isLabelExpanded.isAssuredExpanded ||
-            isLabelExpanded.isWaitingPeriodExpanded ? null : (
-                <Box sx={{ marginTop: 3 }}>
-                    <Typography
-                        variant="caption"
-                        fontSize={14}
-                        fontWeight={700}
-                        lineHeight={2}
-                    >
-                        Insurer
-                    </Typography>
-                    <Card
-                        sx={{
-                            borderRadius: 4,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            background: theme.palette.primary.main,
-                        }}
-                    >
-                        <Stack
-                            sx={{
-                                px: 2,
-                                py: 1,
-                                display: 'flex',
-                                flexDirection: 'row',
-                                gap: 0,
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Typography
-                                variant="caption"
-                                fontWeight="normal"
-                                flex={1}
-                                fontSize={16}
+                {filterValues.sumAssured === 'Choose Yours (Enter Value)' ? (
+                    <Box sx={{ marginTop: 4 }}>
+                        <InputWrapper fullWidth>
+                            <OutlinedInput
+                                type="text"
+                                sx={{
+                                    backgroundColor: 'background.paper',
+                                    marginLeft: '20px',
+                                }}
+                                value="25,00,000"
+                            />
+                        </InputWrapper>
+                    </Box>
+                ) : null}
+
+                {isLabelExpanded.isAssuredExpanded ? null : (
+                    <Box sx={{ marginTop: 3 }}>
+                        <Typography variant="caption" className="filter-title">
+                            Waiting Period
+                        </Typography>
+                        <Card className="collapse-card">
+                            <Stack
+                                className="collapse-flex"
+                                onClick={() => {
+                                    setIsLabelExpanded((prevState) => ({
+                                        ...prevState,
+                                        isWaitingPeriodExpanded:
+                                            !isLabelExpanded.isWaitingPeriodExpanded,
+                                    }))
+                                }}
                             >
-                                Any
-                            </Typography>
-                            <Stack direction="row" alignItems="center">
+                                <Typography
+                                    variant="caption"
+                                    className="filter-input-label"
+                                >
+                                    {filterValues.waitingPeriod}
+                                </Typography>
+                                <Stack
+                                    sx={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                    }}
+                                >
+                                    <IconButton>
+                                        {isLabelExpanded.isWaitingPeriodExpanded ? (
+                                            <ExpandLess />
+                                        ) : (
+                                            <ExpandMore />
+                                        )}
+                                    </IconButton>
+                                </Stack>
+                            </Stack>
+                            <Collapse
+                                in={isLabelExpanded.isWaitingPeriodExpanded}
+                            >
+                                <Stack sx={{ px: 2, py: 1 }}>
+                                    <RadioGroup
+                                        sx={{ gap: 1 }}
+                                        name="lifeStage"
+                                    >
+                                        {WaitingPeriodOptions.map(
+                                            (option, index) => (
+                                                <Fragment key={option}>
+                                                    {index !== 0 ? (
+                                                        <Divider />
+                                                    ) : null}
+                                                    <Stack
+                                                        sx={{
+                                                            flexDirection:
+                                                                'row',
+                                                            gap: 0,
+                                                        }}
+                                                    >
+                                                        <FormControlLabel
+                                                            value={option}
+                                                            control={
+                                                                <Radio
+                                                                    color="secondary"
+                                                                    checked={
+                                                                        filterValues.waitingPeriod ===
+                                                                        option
+                                                                    }
+                                                                />
+                                                            }
+                                                            sx={{
+                                                                '& .MuiButtonBase-root':
+                                                                    {
+                                                                        color: 'common.white',
+                                                                    },
+                                                            }}
+                                                            onChange={() =>
+                                                                setFilterValues(
+                                                                    (
+                                                                        prevState
+                                                                    ) => ({
+                                                                        ...prevState,
+                                                                        waitingPeriod:
+                                                                            option,
+                                                                    })
+                                                                )
+                                                            }
+                                                            label={option}
+                                                        />
+                                                    </Stack>
+                                                </Fragment>
+                                            )
+                                        )}
+                                    </RadioGroup>
+                                </Stack>
+                            </Collapse>
+                        </Card>
+                    </Box>
+                )}
+
+                {isLabelExpanded.isAssuredExpanded ||
+                isLabelExpanded.isWaitingPeriodExpanded ? null : (
+                    <Box sx={{ marginTop: 3 }}>
+                        <Typography variant="caption" className="filter-title">
+                            Insurer
+                        </Typography>
+                        <Card className="collapse-card">
+                            <Stack className="collapse-flex">
+                                <InputWrapper fullWidth>
+                                    <OutlinedInput
+                                        type="text"
+                                        sx={{
+                                            backgroundColor:
+                                                theme.palette.background.paper,
+                                            border: 'none',
+                                            '& input': {
+                                                px: 0,
+                                                py: 0.5,
+                                            },
+                                            '& .MuiOutlinedInput-notchedOutline':
+                                                {
+                                                    border: 'none',
+                                                },
+                                        }}
+                                        value="25,00,000"
+                                    />
+                                </InputWrapper>
                                 <IconButton
                                     onClick={() => {
                                         setIsLabelExpanded((prevState) => ({
@@ -256,65 +322,105 @@ export const HealthInsuranceFilters = () => {
                                     <SearchIcon />
                                 </IconButton>
                             </Stack>
-                        </Stack>
-                        <Collapse in={isLabelExpanded.isInsurerExpanded}>
-                            <Stack px={2} py={1}>
-                                <RadioGroup sx={{ gap: 1 }} name="lifeStage">
-                                    {WaitingPeriodOptions.map(
-                                        (option, index) => (
-                                            <Fragment key={option}>
-                                                {index !== 0 ? (
-                                                    <Divider />
-                                                ) : null}
-                                                <Stack direction="row" gap={0}>
+                            <Collapse in={isLabelExpanded.isInsurerExpanded}>
+                                <Stack sx={{ px: 2, py: 1 }}>
+                                    <FormGroup sx={{ gap: 1 }}>
+                                        {WaitingPeriodOptions.map(
+                                            (option, index) => (
+                                                <Fragment key={option}>
+                                                    {index !== 0 ? (
+                                                        <Divider />
+                                                    ) : null}
+
                                                     <FormControlLabel
                                                         value={option}
                                                         control={
-                                                            <Radio color="info" />
+                                                            <Checkbox color="secondary" />
                                                         }
+                                                        sx={{
+                                                            '& .MuiButtonBase-root':
+                                                                {
+                                                                    color: 'common.white',
+                                                                },
+                                                        }}
                                                         label={option}
                                                     />
-                                                </Stack>
-                                            </Fragment>
-                                        )
-                                    )}
-                                </RadioGroup>
-                            </Stack>
-                        </Collapse>
-                    </Card>
-                </Box>
-            )}
+                                                </Fragment>
+                                            )
+                                        )}
+                                    </FormGroup>
+                                </Stack>
+                            </Collapse>
+                        </Card>
+                    </Box>
+                )}
 
-            {/* Filter Buttons */}
-            <Stack
-                sx={{
-                    gap: 1.5,
-                    position: isDesktop ? 'relative' : 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: isDesktop ? '' : '#000',
-                    padding: 2,
-                    justifyContent: isDesktop ? 'flex-end' : 'center',
-                    marginTop: isDesktop ? 2 : 0,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                }}
-            >
-                <Button
-                    sx={{
-                        flex: 1,
-                        fontSize: 14,
-                    }}
-                    variant="text"
-                    color="secondary"
-                >
-                    Reset Filters
-                </Button>
-                <Button sx={{ flex: 1 }} variant="contained" color="info">
-                    See Results
-                </Button>
-            </Stack>
-        </Container>
+                {/* Filter Buttons */}
+                <Stack className="footer-buttons">
+                    <Button
+                        sx={{
+                            flex: 1,
+                            fontSize: 14,
+                            color: theme.palette.common.white,
+                        }}
+                        variant="text"
+                    >
+                        Reset Filters
+                    </Button>
+                    <Button
+                        sx={{ flex: 1, backgroundColor: 'common.info.dark' }}
+                        variant="contained"
+                        onClick={() => onCloseDialog()}
+                    >
+                        See Results
+                    </Button>
+                </Stack>
+            </HealthFilterStyle>
+        </Dialog>
     )
 }
+
+const HealthFilterStyle = styled(Box)(({ theme }) => ({
+    padding: theme.spacing(2),
+    '.filter-title': {
+        fontSize: '14px',
+        fontWeight: '700',
+        lineHeight: theme.spacing(2),
+    },
+    '.collapse-card': {
+        borderRadius: theme.spacing(1),
+        display: 'flex',
+        flexDirection: 'column',
+    },
+    '.collapse-flex': {
+        padding: '8px 16px 8px 16px',
+        display: 'flex',
+        flexDirection: 'row',
+        gap: 0,
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+    },
+    '.filter-input-label': {
+        fontWeight: 'normal',
+        flex: 1,
+        fontSize: '16px',
+    },
+    '.footer-buttons': {
+        background: theme.palette.common.black,
+        gap: theme.spacing(1.5),
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: theme.spacing(2),
+        alignItems: 'center',
+        flexDirection: 'row',
+        position: 'fixed',
+        justifyContent: 'center',
+        marginTop: 0,
+        [theme.breakpoints.up('md')]: {
+            position: 'relative',
+            justifyContent: 'flex-end',
+            marginTop: theme.spacing(2),
+        },
+    },
+}))

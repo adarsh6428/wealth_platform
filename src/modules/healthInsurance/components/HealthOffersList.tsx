@@ -8,14 +8,36 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { HealthOffers } from '../health.constants'
+import { Fragment } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 
-export const HealthOffersList = () => {
+interface Feature {
+    id: number
+    text: string
+}
+
+interface IFilterOfferList {
+    id: number
+    name: string
+    feat: Feature[]
+    sumAssured: string
+    payInfo: string[]
+}
+
+interface HealthOffersListProps {
+    filteredOfferList: IFilterOfferList[]
+}
+
+export const HealthOffersList: React.FC<HealthOffersListProps> = ({
+    filteredOfferList,
+}) => {
     const theme = useTheme()
+    const navigate = useNavigate()
+    const { customerId } = useParams()
 
     return (
-        <Box sx={{ marginBottom: 10 }}>
-            {HealthOffers.map((item) => (
+        <>
+            {filteredOfferList.map((item) => (
                 <Card
                     sx={{
                         borderRadius: 4,
@@ -23,9 +45,13 @@ export const HealthOffersList = () => {
                         marginTop: 2,
                         display: 'flex',
                         flexDirection: 'column',
-                        background: theme.palette.primary.main,
                     }}
                     key={item.id}
+                    onClick={() =>
+                        navigate(
+                            `/${customerId}/health-insurance/health-plan-details`
+                        )
+                    }
                 >
                     <Stack
                         sx={{
@@ -36,10 +62,10 @@ export const HealthOffersList = () => {
                         }}
                     >
                         <Box
+                            component="img"
+                            src="https://picsum.photos/100/50"
                             sx={{
-                                width: 100,
-                                height: 50,
-                                background: theme.palette.common.black,
+                                borderRadius: 2,
                             }}
                         />
 
@@ -57,22 +83,26 @@ export const HealthOffersList = () => {
                     </Stack>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        {item.feat.map((featureItems) => (
-                            <Grid item xs={6} key={featureItems.id}>
-                                <Typography
-                                    fontSize={14}
-                                    sx={{
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        display: '-webkit-box',
-                                        WebkitLineClamp: '1',
-                                        WebkitBoxOrient: 'vertical',
-                                    }}
-                                >
-                                    {featureItems.text}
-                                </Typography>
-                            </Grid>
-                        ))}
+                        {item.feat.map(
+                            (featureItems: { id: number; text: string }) => (
+                                <Fragment key={featureItems.id}>
+                                    <Grid xs={6} item>
+                                        <Typography
+                                            sx={{
+                                                fontSize: '14px',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: '1',
+                                                WebkitBoxOrient: 'vertical',
+                                            }}
+                                        >
+                                            {featureItems.text}
+                                        </Typography>
+                                    </Grid>
+                                </Fragment>
+                            )
+                        )}
                     </Grid>
 
                     <Stack
@@ -83,38 +113,21 @@ export const HealthOffersList = () => {
                         }}
                     >
                         <Button
-                            variant="contained"
-                            color={
-                                item.variant === 'green'
-                                    ? 'success'
-                                    : item.variant === 'blue'
-                                      ? 'info'
-                                      : 'inherit'
-                            }
+                            variant="outlined"
                             sx={{
                                 borderRadius: 2,
                                 fontSize: '11px',
                                 fontWeight: '700',
+                                color: theme.palette.common.white,
                             }}
                         >
                             Sum Assured - {item.sumAssured}
                         </Button>
                         <Button
-                            variant={
-                                item.variant === 'green'
-                                    ? 'contained'
-                                    : 'outlined'
-                            }
-                            color={
-                                item.variant === 'green'
-                                    ? 'success'
-                                    : item.variant === 'blue'
-                                      ? 'info'
-                                      : 'inherit'
-                            }
                             sx={{
                                 borderRadius: 2,
                                 color: theme.palette.common.white,
+                                background: '#1B4753',
                             }}
                         >
                             <Stack
@@ -143,8 +156,6 @@ export const HealthOffersList = () => {
                     </Stack>
                 </Card>
             ))}
-        </Box>
+        </>
     )
 }
-
-export default HealthOffersList

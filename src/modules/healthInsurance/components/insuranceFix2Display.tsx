@@ -5,8 +5,9 @@ import {
     PersonOutlineOutlined,
     Sick,
 } from '@mui/icons-material'
-import { Box, Button, Drawer, Typography } from '@mui/material'
+import { Box, Button, Drawer, Typography, useTheme } from '@mui/material'
 import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 
 export interface IDrawerProps {
     modalBtnCaption?: string
@@ -14,7 +15,12 @@ export interface IDrawerProps {
 
 export default function InsuranceFix2Display(props: IDrawerProps) {
     const { modalBtnCaption } = props
+    const theme = useTheme()
+
     const [open, setOpen] = useState(false)
+    const navigate = useNavigate()
+    const { customerId } = useParams()
+
     const openDialog = () => {
         setOpen(true)
     }
@@ -24,7 +30,11 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
 
     return (
         <>
-            <Button variant="contained" onClick={openDialog}>
+            <Button
+                variant="contained"
+                sx={{ background: '#ED4D46' }}
+                onClick={openDialog}
+            >
                 {modalBtnCaption || 'Open'}
             </Button>
             <Drawer
@@ -59,15 +69,21 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                             alignItems="center"
                             p={2}
                             borderRadius={3}
-                            style={{ backgroundColor: '#009CC5' }}
+                            style={{ backgroundColor: theme.palette.info.dark }}
                         >
                             <Box flexGrow={1}>
                                 <DownloadDoneOutlined />
                                 <br />
-                                Indermnity
+                                Indemnity
                             </Box>
                             <Box flexShrink={1}>
-                                <ArrowCircleRight />
+                                <ArrowCircleRight
+                                    onClick={() =>
+                                        navigate(
+                                            `/${customerId}/health-insurance/coverage`
+                                        )
+                                    }
+                                />
                             </Box>
                         </Box>
                         <Box
@@ -76,7 +92,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                             p={2}
                             borderRadius={3}
                             my={2}
-                            style={{ backgroundColor: '#009CC5' }}
+                            style={{ backgroundColor: theme.palette.info.dark }}
                         >
                             <Box flexGrow={1}>
                                 <Sick />
@@ -84,7 +100,13 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                                 Critical Illness
                             </Box>
                             <Box flexShrink={1}>
-                                <ArrowCircleRight />
+                                <ArrowCircleRight
+                                    onClick={() =>
+                                        navigate(
+                                            `/${customerId}/health-insurance/coverage`
+                                        )
+                                    }
+                                />
                             </Box>
                         </Box>
                         <Box
@@ -93,7 +115,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                             p={2}
                             borderRadius={3}
                             my={2}
-                            style={{ backgroundColor: '#009CC5' }}
+                            style={{ backgroundColor: theme.palette.info.dark }}
                         >
                             <Box flexGrow={1}>
                                 <PersonOutlineOutlined />
@@ -101,7 +123,13 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                                 Personal Accident
                             </Box>
                             <Box flexShrink={1}>
-                                <ArrowCircleRight />
+                                <ArrowCircleRight
+                                    onClick={() =>
+                                        navigate(
+                                            `/${customerId}/health-insurance/coverage`
+                                        )
+                                    }
+                                />
                             </Box>
                         </Box>
                     </Box>

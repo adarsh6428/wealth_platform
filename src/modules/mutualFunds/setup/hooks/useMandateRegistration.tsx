@@ -25,25 +25,29 @@ interface IAddMandate {
     addedBy: string | null
 }
 
-interface IMandateDetails {
-    mandateId: number
-    clientCode: string
-    clientName: string
-    memberCode: string
-    bankName: string
-    bankBranch: string
+export interface IMandateDetail {
     amount: number
-    regnDate: string
+    mandatetype: string
+    mandatename: string
+    accountno: string
+    accounttype: string
+    ifsccode: string
+    micrcode: null
+    startdate: string
+    enddate: string
+    addedon: string
+    isdeleted: boolean
     status: string
-    umrnNo: string
-    remarks: string
-    approvedDate: string
-    bankAccNo: string
-    collectionType: string
-    mandateType: string
-    uploadDate: string
-    startDate: string
-    endDate: string
+    updatedon: string
+    isMandateSuccess: boolean
+    requestString: string
+    responseString: string
+    bseclientRegistrationId: string
+    customerId: string
+    mandateStatus: string
+    bseRegisteredMandateid: number
+    mandateId: number
+    customerBankId: string
 }
 
 interface IBankAccount {
@@ -62,7 +66,7 @@ export const useMandateRegistration = () => {
     const [isDetailEditable, setIsDetailEditable] = useState(false)
     const { customerData, getCustomer } = useCustomerContext()
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
-    const [mandates, setMandates] = useState<IMandateDetails[]>([])
+    const [mandates, setMandates] = useState<IMandateDetail[]>([])
     const { customerId } = useParams()
     const [searchParam] = useSearchParams()
     const bseClientRegistrationId = searchParam.get('bseId') ?? ''
@@ -105,9 +109,10 @@ export const useMandateRegistration = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response
-                setMandates(resData.mandateDetails)
+
+                setMandates(resData)
             },
-            enabled: !!bseClientRegistrationId && !mandates.length,
+            enabled: !!bseClientRegistrationId && !mandates?.length,
         }
     )
 
@@ -122,6 +127,9 @@ export const useMandateRegistration = () => {
                     return
                 }
                 window.open(resData.responseString, '_blank')
+                setIsDetailEditable(false)
+                mandateRegistrationForm.reset()
+                getMandatesFromBse.refetch()
             },
         }
     )

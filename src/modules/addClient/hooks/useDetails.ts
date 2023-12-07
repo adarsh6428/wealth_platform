@@ -16,6 +16,7 @@ import {
     TAddDetailFormSchema,
     addDetailSchema,
 } from 'src/utilities'
+import { taxStatusMasters } from 'src/utilities/masters'
 
 export interface IAddClient {
     title: string
@@ -121,14 +122,14 @@ export const useDetails = () => {
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
             occupation: '',
-            taxStatus: '',
             mobileNo: '',
             phoneNoBelongsTo: '',
             emailId: '',
             emailBelongsTo: '',
+            taxStatus: taxStatusMasters[0].value, // Individual Status by default
         },
     })
-    const { dialCode, country } = useCountryContext()
+    const { dialCode } = useCountryContext()
     const { setActiveStep, clientData, updateErrorMessage } =
         useAddClientContext()
 
@@ -162,10 +163,8 @@ export const useDetails = () => {
                         customerAddresses: clientData.customerAddresses.map(
                             (address) => {
                                 const { customerAddressId, ...rest } = address
-
                                 return {
                                     ...rest,
-                                    countryName: country,
                                     addressLine3: '',
                                     addressLine4: '',
                                     addressLine5: '',

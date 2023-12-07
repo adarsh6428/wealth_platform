@@ -10,19 +10,19 @@ import { TNomineeDetailsFormSchema, addNomineeSchema } from 'src/utilities'
 
 interface Nominee {
     nomineeName: string
-    relationshipWithCustomer: string
+    relationshipwithcustomer: string
     dob: string
     pan: string
-    authenticationMode: string
-    shareValue: number
+    authenticationmode: string
+    sharevalue: number
     leinumber: string | null
     leivalidity: string | null
     nomineeId: string | null
-    isActive: boolean
+    isactive: boolean
 }
 
 interface NomineeDetails {
-    customerId: string
+    bseclientRegId: string
     nominees: Nominee[]
 }
 
@@ -69,7 +69,7 @@ export const useNomineeDetails = () => {
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getCustomerNominees', {
-                    customerId: customerId ?? '',
+                    bseClientCode: bseClientCode ?? '',
                 })
             ),
         {
@@ -136,18 +136,18 @@ export const useNomineeDetails = () => {
         // }
         if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
-            customerId: customerId ?? '',
+            bseclientRegId: bseClientCode ?? '',
             nominees: values.nominees.map((nominee) => ({
-                authenticationMode: 'AU',
+                authenticationmode: 'AU',
                 dob: format(nominee.dob, 'yyyy-MM-dd'),
-                isActive: nominee.isActive ?? true,
+                isactive: nominee.isActive ?? true,
                 leinumber: null,
                 leivalidity: null,
                 nomineeId: nominee.nomineeId ?? null,
                 nomineeName: nominee.name,
                 pan: nominee.pan,
-                relationshipWithCustomer: nominee.relation,
-                shareValue: nominee.share,
+                relationshipwithcustomer: nominee.relation,
+                sharevalue: nominee.share,
             })),
         })
         // setIsMutualFundSetupComplete(true)

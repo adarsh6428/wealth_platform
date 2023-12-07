@@ -19,6 +19,8 @@ export const useFatcaRegistration = ({
 }) => {
     const [searchParam] = useSearchParams()
     const bseClientRegId = searchParam.get('bseId') ?? ''
+    const goalId = searchParam.get('goalId')
+    const fundId = searchParam.get('fundId')
     const { customerId } = useParams()
     const navigate = useNavigate()
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
@@ -56,7 +58,10 @@ export const useFatcaRegistration = ({
                 setIsEditingFatca(false)
                 getFatca.refetch()
             },
-            onError: (error) => console.log(error),
+            onError: (error) => {
+                setIsEditingFatca(false)
+                console.log(error)
+            },
         }
     )
 
@@ -71,7 +76,8 @@ export const useFatcaRegistration = ({
                 dividendPayPreference: values.dividendPayout ?? null,
                 incomeSlab: values.incomeSlab,
                 politicalExposure: values.politicalExposure,
-                preferredCommunication: values.communicationMode ?? null,
+                preferredCommunication:
+                    values.preferredCommunicationMode ?? null,
                 sourceOfWealth: values.incomeSource,
                 taxResidencies: values.taxResidenceCountry?.map((country) => ({
                     countryCode: country.country,
@@ -80,7 +86,14 @@ export const useFatcaRegistration = ({
                 })),
             })
         } else {
-            navigate(`/${customerId}/mutual-funds/cart?bseId=${bseClientRegId}`)
+            if (!goalId || !fundId) {
+                navigate(
+                    `/${customerId}/mutual-funds/cart?bseId=${bseClientRegId}`
+                )
+            }
+            navigate(
+                `/${customerId}/mutual-funds/${goalId}/${fundId}/invest?bseId=${bseClientRegId}`
+            )
         }
     })
     return {

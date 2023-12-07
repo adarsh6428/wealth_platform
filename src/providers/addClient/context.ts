@@ -19,7 +19,7 @@ export interface IClientInfo {
     dob: Date
     kycType?: string
     cKycNumber?: string
-    Address: string
+    Address?: string
     customerAddresses: {
         addressType: string
         addressLine1: string
@@ -32,6 +32,7 @@ export interface IClientInfo {
         pinCode: string
         status: boolean
         customerAddressId: number
+        countryName: string
     }[]
     requiredDocs: {
         id: number

@@ -141,7 +141,7 @@ export function MandateRegistration() {
                                                     variant="body2"
                                                     color="common.lightGreen"
                                                 >
-                                                    {mandate.clientName}
+                                                    {mandate.mandatename}
                                                 </Typography>
                                             </Stack>
                                             <Stack
@@ -194,7 +194,7 @@ export function MandateRegistration() {
                                                     Start Date
                                                 </Typography>
                                                 <Typography variant="body2">
-                                                    {mandate.startDate}
+                                                    {mandate.startdate}
                                                 </Typography>
                                             </Stack>
 
@@ -210,7 +210,7 @@ export function MandateRegistration() {
                                                     End Date
                                                 </Typography>
                                                 <Typography variant="body2">
-                                                    {mandate.endDate}
+                                                    {mandate.enddate}
                                                 </Typography>
                                             </Stack>
                                         </Stack>

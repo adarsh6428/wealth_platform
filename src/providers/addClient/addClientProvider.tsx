@@ -121,10 +121,14 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
     }, [])
 
     useEffect(() => {
-        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+        if (
+            activeStep === EAddClientSteps.addDetail &&
+            !clientData &&
+            !customerId
+        ) {
             setActiveStep(EAddClientSteps.kyc)
         }
-    }, [activeStep, clientData, setActiveStep])
+    }, [activeStep, clientData, customerId, setActiveStep])
 
     const value = useMemo(
         () => ({
@@ -164,11 +168,6 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         ]
     )
 
-    useEffect(() => {
-        if (activeStep === EAddClientSteps.addDetail && !clientData) {
-            setActiveStep(EAddClientSteps.kyc)
-        }
-    }, [activeStep, clientData, setActiveStep])
     return (
         <AddClientContext.Provider value={value}>
             <Outlet />

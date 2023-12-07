@@ -32,6 +32,7 @@ export interface ICartDetails {
         folio: string
         mandate: string
         goal: string
+        dividendreinestmentflag: string
     }
 }
 export interface ICart {
@@ -44,6 +45,8 @@ export interface ICart {
     sipfreq: string
     noOfInstallments: number
     folionumber: string
+    orderType: string
+    fundname: string
     mandateid: number
     mandatename: string
     mandateAccountno: string
@@ -54,6 +57,40 @@ export interface ICart {
     sipEndDate: string
     updatedAt: string
     createdAt: string
+    description: string
+    status: string
+}
+
+export interface IUnselectCart {
+    cartId: string
+    user: string
+}
+
+export interface IMFCartDetailForAuth {
+    customerid: string
+    urlId: number
+}
+
+export interface ISendOTP {
+    customerId?: string
+    cartIds?: number[]
+    emailOtpRefId?: number
+    mobileOtpRefId?: number
+    status?: string
+}
+
+export interface IVerifyOTP {
+    type?: string
+    otp?: string
+    otpRefId?: number
+    cartIds?: number[]
+    bseStarClientCode?: string
+    emailId?: string
+    phoneNo?: string
+    statusCode?: number
+    statusMsg?: string
+    errorMsg?: string
+    response?: ICart[]
 }
 
 export type IRiskProfile =

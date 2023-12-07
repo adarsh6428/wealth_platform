@@ -352,7 +352,7 @@ export const NomineeDetails = () => {
                                                 alignItems="center"
                                             >
                                                 <Typography variant="overline">
-                                                    ADD NOMINEE DETAILS
+                                                    VIEW / EDIT NOMINEE DETAILS
                                                 </Typography>
                                                 <NavigateNext />
                                             </Stack>

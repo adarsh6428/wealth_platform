@@ -1,11 +1,14 @@
-import { ArrowCircleRight, ArrowCircleRightOutlined } from '@mui/icons-material'
+import {
+    ArrowCircleRight,
+    ArrowCircleRightOutlined,
+    Close,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
     CircularProgress,
     Drawer,
     Stack,
-    Typography,
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
@@ -36,16 +39,29 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                 PaperProps={{
                     style: {
                         borderRadius: '20px',
-                        borderBottomLeftRadius: 'unset',
-                        borderBottomRightRadius: 'unset',
+                        margin: '20px',
                     },
                 }}
             >
-                <Typography component="div" borderRadius={5} className="test">
-                    <Box p={4}>
-                        <Box fontSize={26} fontWeight="fontWeightBold" mb={2}>
-                            Choose Health Coverage To Fix...
-                        </Box>
+                <Box borderRadius={2} className="test">
+                    <Box p={2}>
+                        <Stack
+                            flexDirection="row"
+                            alignItems="center"
+                            gap={2}
+                            mb={2}
+                        >
+                            <Box
+                                fontSize={20}
+                                fontWeight="fontWeightBold"
+                                mb={2}
+                            >
+                                Choose Health Coverage To Fix...
+                            </Box>
+                            <Box flexShrink={1}>
+                                <Close onClick={closeDailog} />
+                            </Box>
+                        </Stack>
                         <Box
                             width="100%"
                             p={1}
@@ -73,7 +89,6 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                                 <Box position="relative" display="inline-flex">
                                     <CircularProgress
                                         variant="determinate"
-                                        disableShrink
                                         value={100}
                                         sx={{
                                             color: theme.palette.common.white,
@@ -119,7 +134,6 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                                 <Box position="relative" display="inline-flex">
                                     <CircularProgress
                                         variant="determinate"
-                                        disableShrink
                                         value={100}
                                         sx={{
                                             color: theme.palette.common.white,
@@ -175,7 +189,6 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                                 <Box position="relative" display="inline-flex">
                                     <CircularProgress
                                         variant="determinate"
-                                        disableShrink
                                         value={100}
                                         sx={{
                                             color: theme.palette.common.white,
@@ -216,7 +229,7 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                             </Box>
                         </Box>
                     </Box>
-                </Typography>
+                </Box>
             </Drawer>
         </>
     )

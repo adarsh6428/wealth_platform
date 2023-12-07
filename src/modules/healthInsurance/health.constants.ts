@@ -8,6 +8,13 @@ export const SumAssuredOptions = [
 
 export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
 
+export const InsurerFilterOptions = [
+    'Any',
+    'Aditya Birla',
+    'DIGIT',
+    'HDFC ERGO',
+]
+
 export const diseases = [
     {
         label: 'Diabetes',

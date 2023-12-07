@@ -73,7 +73,12 @@ export function HealthMemberCover() {
     }
 
     return (
-        <Container sx={{ paddingX: 0 }}>
+        <Container
+            sx={{
+                paddingX: 0,
+                marginBottom: isDesktop ? 0 : 10,
+            }}
+        >
             <FormProvider {...form}>
                 <Box pt={2} key="insurer-main">
                     <Typography
@@ -97,7 +102,7 @@ export function HealthMemberCover() {
                         }}
                     >
                         <Box width="10%">
-                            <Checkbox checked />
+                            <Checkbox />
                         </Box>
                         <Box width="30%">Rohan</Box>
                         <Box width="50%">
@@ -250,6 +255,7 @@ export function HealthMemberCover() {
                     left: 0,
                     right: 0,
                     padding: 2,
+                    background: theme.palette.common.black,
                 }}
             >
                 <Button

@@ -99,11 +99,12 @@ export const HealthInsuranceOffers = () => {
                     <Card
                         sx={{
                             p: 2,
+                            mt: 2,
                             gap: 2,
                             display: 'flex',
                             flexDirection: 'row',
                             alignItems: 'center',
-                            borderRadius: 3.51,
+                            borderRadius: 3.5,
                         }}
                     >
                         <Box>

@@ -16,6 +16,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import React from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -129,7 +130,13 @@ export function GoalFulfillment({
                                 Suggested Investment
                             </Typography>
                             <Typography variant="h6">
-                                {symbol} {selectedGoal?.newInvestmentValue}
+                                {symbol}{' '}
+                                {(
+                                    Number(
+                                        selectedGoal?.newInvestmentValue ?? 0
+                                    ) / 12
+                                ).toFixed(2)}{' '}
+                                /M
                             </Typography>
                         </Stack>
                     </Stack>

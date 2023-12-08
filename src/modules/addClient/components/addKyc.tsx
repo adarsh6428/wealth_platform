@@ -108,6 +108,7 @@ const KYCForm = () => {
                                                 disabled={
                                                     !!watch('panNotAvailable')
                                                 }
+                                                uppercaseOnly
                                             />
                                             <FormControlLabel
                                                 label="NOT AVAILABLE?"

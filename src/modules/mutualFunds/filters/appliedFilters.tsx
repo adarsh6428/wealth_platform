@@ -8,7 +8,7 @@ export const AppliedFilters = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { filterOptions, setFilterOptions } = useMutualFundsContext()
     const counts = Object.entries(filterOptions).map(([key, value]) => ({
-        name: key,
+        name: key === 'subCategory' ? 'Sub Category' : key,
         count: value?.length as number,
     }))
     const { goalId } = useParams()
@@ -91,7 +91,7 @@ export const AppliedFilters = () => {
                             label={
                                 <Typography
                                     variant="overline"
-                                    textTransform="inherit"
+                                    textTransform="capitalize"
                                 >
                                     {name}: {count}
                                 </Typography>

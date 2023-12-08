@@ -7,6 +7,7 @@ import { InputWrapper } from '.'
 interface IPasswordInputProps extends OutlinedInputProps {
     maxLength?: number
     tooltip?: string
+    uppercaseOnly?: boolean
 }
 
 const numberRegex = /^[\s\d]*$/
@@ -17,6 +18,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     maxLength = 0,
     tooltip,
     type,
+    uppercaseOnly,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -69,6 +71,9 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                         }
                         e.preventDefault()
                         return
+                    }
+                    if (uppercaseOnly) {
+                        return field.onChange(e.target.value.toUpperCase())
                     }
                     field.onChange(e.target.value)
                 }}

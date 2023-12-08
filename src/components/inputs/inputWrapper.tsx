@@ -2,6 +2,7 @@ import { InfoOutlined } from '@mui/icons-material'
 import {
     ClickAwayListener,
     FormControl,
+    FormControlProps,
     FormHelperText,
     InputLabelProps,
     Stack,
@@ -15,6 +16,7 @@ export interface InputWrapperProps extends Omit<InputLabelProps, 'children'> {
     fullWidth?: boolean
     helperText?: string
     tooltip?: string
+    formControlProps?: Omit<FormControlProps, 'children'>
 }
 
 export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
@@ -25,10 +27,15 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
     fullWidth,
     color,
     tooltip,
+    formControlProps,
 }) => {
     const [openTooltip, setOpenTooltip] = useState(false)
     return (
-        <FormControl error={error} fullWidth={!!fullWidth}>
+        <FormControl
+            error={error}
+            fullWidth={!!fullWidth}
+            {...formControlProps}
+        >
             <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -66,8 +73,10 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
                     </ClickAwayListener>
                 ) : null}
             </Stack>
-            {children}
-            <FormHelperText error={error}>{helperText}</FormHelperText>
+            <Stack flex={1}>
+                {children}
+                <FormHelperText error={error}>{helperText}</FormHelperText>
+            </Stack>
         </FormControl>
     )
 }

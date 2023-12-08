@@ -11,7 +11,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import {
@@ -225,15 +225,18 @@ export function Cart() {
                         SEND AUTHORIZATION LINK
                     </Button>
                 ) : (
-                    <Button
-                        key="startMFSetup"
-                        href={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`}
-                        variant="contained"
-                        fullWidth
-                        disabled={selectedCarts.length === 0}
+                    <Link
+                        to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`}
+                        style={{ width: '100%' }}
                     >
-                        START MUTUAL FUND SETUP
-                    </Button>
+                        <Button
+                            key="startMFSetup"
+                            variant="contained"
+                            fullWidth
+                        >
+                            START MUTUAL FUND SETUP
+                        </Button>
+                    </Link>
                 )}
             </ButtonContainer>
         </Stack>

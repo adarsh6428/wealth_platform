@@ -1,4 +1,8 @@
-import { OutlinedInput, OutlinedInputProps } from '@mui/material'
+import {
+    FormControlProps,
+    OutlinedInput,
+    OutlinedInputProps,
+} from '@mui/material'
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
@@ -8,8 +12,16 @@ export const CurrencyInput: FC<
     OutlinedInputProps & {
         variant?: 'light' | 'dark'
         tooltip?: string
+        formControlProps?: Omit<FormControlProps, 'children'>
     }
-> = ({ label, name = '', variant = 'dark', tooltip, ...props }) => {
+> = ({
+    label,
+    name = '',
+    variant = 'dark',
+    tooltip,
+    formControlProps,
+    ...props
+}) => {
     const { control, register, setValue } = useFormContext()
     const {
         field,
@@ -23,6 +35,7 @@ export const CurrencyInput: FC<
             label={label}
             error={!!error}
             helperText={error?.message}
+            formControlProps={formControlProps}
         >
             <OutlinedInput
                 sx={{

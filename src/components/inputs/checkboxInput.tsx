@@ -4,7 +4,7 @@ import { InputWrapper } from '.'
 
 interface ICheckBoxInputProps extends CheckboxProps {
     name: string
-    label: string
+    label: React.ReactNode
 }
 
 export const CheckboxInput = ({

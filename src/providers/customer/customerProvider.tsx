@@ -6,10 +6,9 @@ import { ICustomer } from 'src/utilities'
 import { CustomerContext } from './context'
 
 export const CustomerProvider: FC<PropsWithChildren> = () => {
-    const [customerData, setCustomerData] = useState<ICustomer>({} as ICustomer)
+    const [customerData, setCustomerData] = useState<ICustomer>()
     const { customerId } = useParams()
     const { pathname } = useLocation()
-
     const getCustomer = useQuery(
         ['getCustomerDetails', customerId],
         () =>
@@ -27,6 +26,7 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             enabled: !!customerId,
         }
     )
+
     const value = useMemo(
         () => ({
             customerData,

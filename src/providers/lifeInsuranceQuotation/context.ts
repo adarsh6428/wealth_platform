@@ -1,10 +1,7 @@
+import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import {
-    InputValue,
-    LabelWithValue,
-    Nullable,
-    ProductInputResponse,
-} from 'src/utilities'
+import { UseMutationResult } from 'react-query'
+import { InputValue, LabelWithValue, ProductMaster } from 'src/utilities'
 import {
     IDynamicDropdown,
     IFundsTableData,
@@ -18,7 +15,6 @@ export enum EInsuranceSteps {
 export interface ILifeInsuranceContext {
     activeStep: EInsuranceSteps
     setActiveStep: (step: EInsuranceSteps) => void
-    productInputResponse: Nullable<ProductInputResponse>
     masters: Partial<
         Pick<
             InputValue,
@@ -45,16 +41,24 @@ export interface ILifeInsuranceContext {
     fundStrategyOptions: LabelWithValue<string | number>[]
     reverseCalcFields?: IGenericInsuranceField[]
     sequencedFields: IGenericInsuranceField[]
-    riders: LabelWithValue<number>[]
+    riderWithFields: {
+        id: string
+        label: string
+        description: string
+        fields: IGenericInsuranceField[]
+    }[]
     staticFields: IGenericInsuranceField[]
     setOpenPremiumBreakDialog: React.Dispatch<React.SetStateAction<boolean>>
     openPremiumBreakDialog: boolean
+    onQuotationFormSubmit: () => void
+    postGenerateBI?: UseMutationResult<AxiosResponse, unknown, void>
+    generateBIError: string[]
+    productMaster?: ProductMaster
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
         activeStep: EInsuranceSteps.planDetails,
         setActiveStep: () => {},
-        productInputResponse: null,
         masters: [],
         policyTermOptions: [],
         premiumPaymentTermOptions: [],
@@ -65,10 +69,12 @@ export const LifeInsuranceQuotationContext =
         totalFund: 0,
         fundStrategyOptions: [],
         sequencedFields: [],
-        riders: [],
+        riderWithFields: [],
         staticFields: [],
         setOpenPremiumBreakDialog: () => {},
         openPremiumBreakDialog: false,
+        onQuotationFormSubmit: () => {},
+        generateBIError: [],
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

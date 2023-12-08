@@ -18,6 +18,8 @@ export const ProductInformation = () => {
         fundStrategyOptions,
         reverseCalcFields,
         staticFields,
+        postGenerateBI,
+        generateBIError,
     } = useLifeInsuranceQuotationContext()
     const navigate = useNavigate()
     const { lifeInsuranceOffers } = useLifePolicyContext()
@@ -31,8 +33,15 @@ export const ProductInformation = () => {
     )
 
     return (
-        <Container sx={{ p: 0, height: '100dvh' }}>
-            <Stack mx={2} my={2}>
+        <Container
+            sx={{
+                p: 0,
+                height: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
+            <Stack mx={2} my={2} flex={1}>
                 <Stack p={2} bgcolor="background.paper" borderRadius={4}>
                     <Typography mb={1.5} variant="h5">
                         Plan Details
@@ -64,10 +73,21 @@ export const ProductInformation = () => {
                     ))}
                 </Stack>
                 <Riders />
+                <Typography variant="body2" my={2} color="error">
+                    {generateBIError.map((msg) => (
+                        <>
+                            {msg} <br />
+                        </>
+                    ))}
+                </Typography>
             </Stack>
             <QuotationFooter
                 amount={selectedPolicy?.modalPremWithTax}
-                onClick={() => navigate('summary')}
+                onClick={() =>
+                    postGenerateBI?.mutate(undefined, {
+                        onSuccess: () => navigate('summary'),
+                    })
+                }
             />
         </Container>
     )

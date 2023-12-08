@@ -18,18 +18,14 @@ import {
     PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
-import {
-    CustomizePlanDialog,
-    LifeInsuranceWrapper,
-    Policies,
-} from './modules/lifeInsurance'
-import {
-    AdditionalDocument,
-    LifeInsuranceV2Stepper,
-    PaymentFailed,
-    PaymentSuccess,
-    ReviewProposal,
-} from './modules/lifeInsuranceV2'
+import { Policies, QuotationSummary } from './modules/lifeInsurance'
+import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
+import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
+import { PaymentFailed } from './modules/lifeInsuranceV2'
+import { AdditionalDocument } from './modules/lifeInsuranceV2/components/AdditionalDocument'
+import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/LifeInsuranceV2Stepper'
+import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
+import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
@@ -199,6 +195,12 @@ function App() {
                                                         path="/:customerId/life-insurance/policies/:policyId/quotation-form"
                                                         element={
                                                             <CustomizePlanDialog />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form/summary"
+                                                        element={
+                                                            <QuotationSummary />
                                                         }
                                                     />
                                                 </Route>

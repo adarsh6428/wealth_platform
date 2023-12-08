@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import {
     Card,
@@ -7,10 +8,32 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { FormProvider, useForm } from 'react-hook-form'
+import { CurrencyInput } from 'src/components'
+import { CheckboxInput } from 'src/components/inputs/checkboxInput'
+import { yup } from 'src/utilities'
 import { MutualFundsHeader } from './mutualFundsHeader'
 
 export function Redemption() {
     const theme = useTheme()
+    const form = useForm({
+        defaultValues: {
+            financialDependents: 0,
+            incomeStability: 0,
+        },
+        resolver: yupResolver(
+            yup.object({
+                financialDependents: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+                incomeStability: yup
+                    .number()
+                    .transform((value) => (Number.isNaN(value) ? 0 : value))
+                    .min(1, 'Required Field'),
+            })
+        ),
+    })
     return (
         <>
             <MutualFundsHeader />
@@ -43,39 +66,60 @@ export function Redemption() {
                                 justifyContent="space-between"
                                 direction="column"
                             >
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        Units
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        Enter Value
-                                    </Typography>
-                                </Stack>
-                                <Typography variant="caption">
-                                    Enter Value Enter Value
-                                </Typography>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        Units
-                                    </Typography>
+                                <FormProvider {...form}>
                                     <Stack
                                         justifyContent="space-between"
                                         direction="row"
                                     >
-                                        <Typography variant="caption">
-                                            Units
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            Enter Value
-                                        </Typography>
+                                        <CurrencyInput
+                                            // sx={{ display: 'f }}
+                                            variant="light"
+                                            color="info"
+                                            label="Amount"
+                                            name="redemptionAmout"
+                                        />
                                     </Stack>
-                                </Stack>
+                                    <Stack
+                                        direction="row"
+                                        gap={1}
+                                        alignItems="center"
+                                        sx={{
+                                            backgroundColor:
+                                                theme.palette.background.paper,
+                                            borderRadius: theme.spacing(1),
+                                            px: '8px',
+                                        }}
+                                    >
+                                        <CheckboxInput
+                                            // disabled={disabled}
+                                            label="Redeem All"
+                                            name="RedeemAll"
+                                        />
+                                    </Stack>
+                                    <Stack
+                                        justifyContent="space-between"
+                                        direction="row"
+                                        sx={{ mt: 1 }}
+                                    >
+                                        <Typography variant="body1">
+                                            To be Redeemed
+                                        </Typography>
+                                        <Stack justifyContent="space-between">
+                                            <Typography
+                                                variant="caption"
+                                                textAlign="end"
+                                            >
+                                                amount
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                textAlign="end"
+                                            >
+                                                Exit Load: ₹234
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                </FormProvider>
                             </Stack>
                         </Card>
                     </Stack>
@@ -110,10 +154,10 @@ export function Redemption() {
                                     justifyContent="space-between"
                                     direction="row"
                                 >
-                                    <Typography variant="caption">
+                                    <Typography variant="body2">
                                         Applicable NAV
                                     </Typography>
-                                    <Typography variant="caption">
+                                    <Typography variant="body2">
                                         ₹54.14 (23 Aug, 23)
                                     </Typography>
                                 </Stack>
@@ -123,21 +167,18 @@ export function Redemption() {
                                         direction="row"
                                         justifyContent="space-between"
                                     >
-                                        <Typography
-                                            variant="caption"
-                                            width="40%"
-                                        >
+                                        <Typography variant="body2" width="40%">
                                             Locked Units
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="20%"
                                             textAlign="center"
                                         >
                                             23.4
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="40%"
                                             textAlign="end"
                                         >
@@ -148,21 +189,18 @@ export function Redemption() {
                                         direction="row"
                                         justifyContent="space-between"
                                     >
-                                        <Typography
-                                            variant="caption"
-                                            width="40%"
-                                        >
+                                        <Typography variant="body2" width="40%">
                                             For Redemption
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="20%"
                                             textAlign="center"
                                         >
                                             13.6
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="40%"
                                             textAlign="end"
                                         >
@@ -173,21 +211,18 @@ export function Redemption() {
                                         direction="row"
                                         justifyContent="space-between"
                                     >
-                                        <Typography
-                                            variant="caption"
-                                            width="40%"
-                                        >
+                                        <Typography variant="body2" width="40%">
                                             Total Units
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="20%"
                                             textAlign="center"
                                         >
                                             37
                                         </Typography>
                                         <Typography
-                                            variant="caption"
+                                            variant="body2"
                                             width="40%"
                                             textAlign="end"
                                         >
@@ -202,7 +237,7 @@ export function Redemption() {
                                         justifyContent="space-between"
                                     >
                                         <Typography variant="caption">
-                                            Locked Units
+                                            UNITS BY DURATIOn
                                         </Typography>
 
                                         <Typography variant="caption">
@@ -217,21 +252,21 @@ export function Redemption() {
                                             variant="caption"
                                             width="40%"
                                         >
-                                            For Redemption
+                                            Short Term
                                         </Typography>
                                         <Typography
                                             variant="caption"
                                             width="40%"
                                             textAlign="center"
                                         >
-                                            13.6
+                                            12.2
                                         </Typography>
                                         <Typography
                                             variant="caption"
                                             width="40%"
                                             textAlign="end"
                                         >
-                                            ₹23,200
+                                            ₹20,200
                                         </Typography>
                                     </Stack>
                                     <Stack
@@ -242,21 +277,21 @@ export function Redemption() {
                                             variant="caption"
                                             width="40%"
                                         >
-                                            Total Units
+                                            Long Term
                                         </Typography>
                                         <Typography
                                             variant="caption"
                                             width="40%"
                                             textAlign="center"
                                         >
-                                            37
+                                            22.5
                                         </Typography>
                                         <Typography
                                             variant="caption"
                                             width="40%"
                                             textAlign="end"
                                         >
-                                            ₹63,633
+                                            ₹34,633
                                         </Typography>
                                     </Stack>
                                 </Stack>

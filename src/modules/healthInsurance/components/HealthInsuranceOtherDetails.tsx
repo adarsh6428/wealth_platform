@@ -115,6 +115,7 @@ export default function HealthInsuranceOtherDetails() {
                         left: 0,
                         right: 0,
                         padding: 2,
+                        background: theme.palette.common.black,
                     }}
                 >
                     <Button

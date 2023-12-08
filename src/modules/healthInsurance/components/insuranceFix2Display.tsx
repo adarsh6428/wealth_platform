@@ -1,11 +1,6 @@
-import {
-    ArrowCircleRight,
-    Close,
-    DownloadDoneOutlined,
-    PersonOutlineOutlined,
-    Sick,
-} from '@mui/icons-material'
-import { Box, Button, Drawer, Typography, useTheme } from '@mui/material'
+import { ArrowCircleRight, Close } from '@mui/icons-material'
+import SickOutlinedIcon from '@mui/icons-material/SickOutlined'
+import { Box, Button, Drawer, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -44,96 +39,90 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                 PaperProps={{
                     style: {
                         borderRadius: '20px',
-                        borderBottomLeftRadius: 'unset',
-                        borderBottomRightRadius: 'unset',
+                        margin: '16px',
                     },
                 }}
             >
-                <Typography component="div">
-                    <Box p={4}>
-                        <Box display="flex" alignItems="center" mb={2}>
-                            <Box
-                                flexGrow={1}
-                                fontSize={26}
-                                fontWeight="fontWeightBold"
-                                mb={2}
-                            >
-                                Choose Health Insurance Coverage
-                            </Box>
-                            <Box flexShrink={1}>
-                                <Close onClick={closeDailog} />
-                            </Box>
-                        </Box>
+                <Box p={2}>
+                    <Box display="flex" alignItems="center" mb={2}>
                         <Box
-                            display="flex"
-                            alignItems="center"
-                            p={2}
-                            borderRadius={3}
-                            style={{ backgroundColor: theme.palette.info.dark }}
+                            flexGrow={1}
+                            fontSize={26}
+                            fontWeight="fontWeightBold"
+                            mb={2}
                         >
-                            <Box flexGrow={1}>
-                                <DownloadDoneOutlined />
-                                <br />
-                                Indemnity
-                            </Box>
-                            <Box flexShrink={1}>
-                                <ArrowCircleRight
-                                    onClick={() =>
-                                        navigate(
-                                            `/${customerId}/health-insurance/coverage`
-                                        )
-                                    }
-                                />
-                            </Box>
+                            Choose Health Insurance Coverage
                         </Box>
-                        <Box
-                            display="flex"
-                            alignItems="center"
-                            p={2}
-                            borderRadius={3}
-                            my={2}
-                            style={{ backgroundColor: theme.palette.info.dark }}
-                        >
-                            <Box flexGrow={1}>
-                                <Sick />
-                                <br />
-                                Critical Illness
-                            </Box>
-                            <Box flexShrink={1}>
-                                <ArrowCircleRight
-                                    onClick={() =>
-                                        navigate(
-                                            `/${customerId}/health-insurance/coverage`
-                                        )
-                                    }
-                                />
-                            </Box>
-                        </Box>
-                        <Box
-                            display="flex"
-                            alignItems="center"
-                            p={2}
-                            borderRadius={3}
-                            my={2}
-                            style={{ backgroundColor: theme.palette.info.dark }}
-                        >
-                            <Box flexGrow={1}>
-                                <PersonOutlineOutlined />
-                                <br />
-                                Personal Accident
-                            </Box>
-                            <Box flexShrink={1}>
-                                <ArrowCircleRight
-                                    onClick={() =>
-                                        navigate(
-                                            `/${customerId}/health-insurance/coverage`
-                                        )
-                                    }
-                                />
-                            </Box>
+                        <Box flexShrink={1}>
+                            <Close onClick={closeDailog} />
                         </Box>
                     </Box>
-                </Typography>
+                    <Box
+                        display="flex"
+                        alignItems="flex-end"
+                        p={2}
+                        borderRadius={3}
+                        style={{ backgroundColor: theme.palette.info.dark }}
+                        onClick={() =>
+                            navigate(`/${customerId}/health-insurance/coverage`)
+                        }
+                    >
+                        <Box flexGrow={1}>
+                            <Box
+                                component="img"
+                                src="/assets/icons/hr_resting.svg"
+                            />
+                            <br />
+                            Indemnity
+                        </Box>
+                        <Box flexShrink={1}>
+                            <ArrowCircleRight />
+                        </Box>
+                    </Box>
+                    <Box
+                        display="flex"
+                        alignItems="flex-end"
+                        p={2}
+                        borderRadius={3}
+                        my={2}
+                        style={{ backgroundColor: theme.palette.info.dark }}
+                        onClick={() =>
+                            navigate(`/${customerId}/health-insurance/coverage`)
+                        }
+                    >
+                        <Box flexGrow={1}>
+                            <SickOutlinedIcon />
+                            <br />
+                            Critical Illness
+                        </Box>
+                        <Box flexShrink={1}>
+                            <ArrowCircleRight />
+                        </Box>
+                    </Box>
+                    <Box
+                        display="flex"
+                        alignItems="flex-end"
+                        p={2}
+                        borderRadius={3}
+                        my={2}
+                        style={{ backgroundColor: theme.palette.info.dark }}
+                        onClick={() =>
+                            navigate(`/${customerId}/health-insurance/coverage`)
+                        }
+                    >
+                        <Box flexGrow={1}>
+                            <Box
+                                component="img"
+                                src="/assets/icons/personal_injury.svg"
+                            />
+                            <br />
+                            Personal Accident
+                        </Box>
+                        <Box flexShrink={1}>
+                            <ArrowCircleRight />
+                        </Box>
+                    </Box>
+                </Box>
             </Drawer>
         </>
     )

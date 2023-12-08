@@ -71,8 +71,8 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     : sendOTPAPIResponse?.mobileOtpRefId) ?? 0,
             cartIds: selectedCarts ?? '',
             bseStarClientCode: BSEStarClientCode ?? '',
-            emailId: customerData.emailId ?? '',
-            phoneNo: customerData.mobileNo ?? '',
+            emailId: customerData?.emailId ?? '',
+            phoneNo: customerData?.mobileNo ?? '',
         }
         verifyOtpCustomerAuth(value)
     }
@@ -114,17 +114,17 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
                             <Box>
-                                {!!customerData.fullName &&
+                                {!!customerData?.fullName &&
                                     getInitials(customerData.fullName)}
                             </Box>
                         </Box>
                         <Stack sx={{ ml: '5px' }}>
                             <Typography fontWeight="bold" variant="overline">
-                                {!!customerData.fullName &&
+                                {!!customerData?.fullName &&
                                     customerData.fullName}
                             </Typography>
                             <Typography variant="caption">
-                                {!!customerData.emailId &&
+                                {!!customerData?.emailId &&
                                     maskEmail(customerData.emailId)}
                             </Typography>
                         </Stack>
@@ -350,7 +350,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                             Email’s OTP
                         </Typography>
                         <Typography variant="body2">
-                            {!!customerData.emailId &&
+                            {!!customerData?.emailId &&
                                 maskEmail(customerData.emailId)}
                         </Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
@@ -469,7 +469,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Typography>
                         <Typography variant="body2">
                             OTP to be sent on{' '}
-                            {!!customerData.mobileNo &&
+                            {!!customerData?.mobileNo &&
                                 maskPhoneNumber(customerData.mobileNo)}
                         </Typography>
                         <Button

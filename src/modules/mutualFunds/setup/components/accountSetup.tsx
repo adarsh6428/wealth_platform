@@ -142,7 +142,7 @@ export const MutualFundsAccountSetup = () => {
                         <Typography variant="body2">
                             {differenceInYears(
                                 new Date(),
-                                parseISO(customerData?.dob)
+                                parseISO(customerData?.dob ?? '')
                             )}
                             {customerData?.gender?.toUpperCase()} |{' '}
                             {countryMasters.find(

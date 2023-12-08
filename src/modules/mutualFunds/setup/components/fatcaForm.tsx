@@ -84,6 +84,7 @@ export const FatcaRegistration = () => {
                             <Stack direction="row" gap={2} alignItems="center">
                                 <Button
                                     onClick={() =>
+                                        customerData?.customerId &&
                                         handleOnAddFatca(
                                             customerData.customerId
                                         )

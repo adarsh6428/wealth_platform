@@ -24,11 +24,7 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
                 setCustomerData(resData)
             },
             onError: (err) => console.log(err),
-            enabled: !!(
-                pathname.includes('setupForm') &&
-                !customerData?.firstName &&
-                customerId
-            ),
+            enabled: !!customerId,
         }
     )
     const value = useMemo(

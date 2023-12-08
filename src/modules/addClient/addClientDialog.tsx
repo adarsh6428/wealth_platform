@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { DarkPaper, FormStepper } from 'src/components'
 
+import { useSearchParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { AddBankAccounts, AddKyc } from './components'
@@ -25,7 +26,10 @@ export function AddClientDialog() {
         setIsAddClientOpen,
         isAddClientOpen,
         setActiveStep,
+        setClientData,
+        setIsSkippingKyc,
     } = useAddClientContext()
+    const [searchParams, setSearchParams] = useSearchParams()
 
     return (
         <Dialog
@@ -63,7 +67,20 @@ export function AddClientDialog() {
                     </Typography>
                 )}
 
-                <IconButton onClick={() => setIsAddClientOpen(false)}>
+                <IconButton
+                    onClick={() => {
+                        if (activeStep === EAddClientSteps.userCreated) {
+                            setClientData(null)
+                            // setActiveStep(EAddClientSteps.kyc)
+                            setIsSkippingKyc(false)
+                            const urlParams = new URLSearchParams(searchParams)
+                            urlParams.delete('addClientStep')
+                            setSearchParams(urlParams)
+                        }
+
+                        setIsAddClientOpen(false)
+                    }}
+                >
                     <Close />
                 </IconButton>
             </DialogTitle>

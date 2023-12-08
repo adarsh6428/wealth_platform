@@ -5,6 +5,8 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
 import { HomePage } from './modules/Home'
+import { CustomerAuthorisation } from './modules/customerAuthFlow'
+import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
 import { Fna, StepController } from './modules/fna'
 import {
     CustomiseHealthPlan,
@@ -16,19 +18,14 @@ import {
     PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
-import {
-    CustomizePlanDialog,
-    LifeInsuranceWrapper,
-    Policies,
-    QuotationSummary,
-} from './modules/lifeInsurance'
-import {
-    AdditionalDocument,
-    LifeInsuranceV2Stepper,
-    PaymentFailed,
-    PaymentSuccess,
-    ReviewProposal,
-} from './modules/lifeInsuranceV2'
+import { Policies } from './modules/lifeInsurance'
+import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
+import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
+import { PaymentFailed } from './modules/lifeInsuranceV2'
+import { AdditionalDocument } from './modules/lifeInsuranceV2/components/AdditionalDocument'
+import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/LifeInsuranceV2Stepper'
+import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
+import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
@@ -47,6 +44,7 @@ import {
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
+    MFSetupFormProvider,
     MutualFundsProvider,
 } from './providers'
 import { HealthProvider } from './providers/health'
@@ -114,8 +112,40 @@ function App() {
                                                     element={<Cart />}
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/setupForm"
-                                                    element={<FundSetupForm />}
+                                                    element={
+                                                        <MFSetupFormProvider />
+                                                    }
+                                                >
+                                                    <Route
+                                                        path="/:customerId/mutual-funds/setupForm"
+                                                        element={
+                                                            <FundSetupForm />
+                                                        }
+                                                    />
+                                                </Route>
+                                                <Route
+                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                    element={
+                                                        <CustomerAuthorisation />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/CustomerAuthorisation/TransactionSuccess"
+                                                    element={
+                                                        <TransactionSuccess />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                    element={
+                                                        <CustomerAuthorisation />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/CustomerAuthorisation/TransactionSuccess"
+                                                    element={
+                                                        <TransactionSuccess />
+                                                    }
                                                 />
                                             </Route>
                                             <Route
@@ -219,12 +249,6 @@ function App() {
                                                             <CustomizePlanDialog />
                                                         }
                                                     />
-                                                    <Route
-                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form/summary"
-                                                        element={
-                                                            <QuotationSummary />
-                                                        }
-                                                    />
                                                 </Route>
                                             </Route>
                                             <Route
@@ -254,6 +278,12 @@ function App() {
                                             <Route
                                                 path="/life-insurance/payment-fail"
                                                 element={<PaymentFailed />}
+                                            />
+                                        </Route>
+                                        <Route element={<GoalsProvider />}>
+                                            <Route
+                                                path="/:customerId/goals"
+                                                element={<Goals />}
                                             />
                                         </Route>
                                     </Route>

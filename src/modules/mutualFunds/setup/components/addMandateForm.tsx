@@ -67,10 +67,11 @@ export const AddMandateForm = ({
             >
                 <Stack width="100%">
                     <DropDown
-                        sx={{ backgroundColor: 'background.paper' }}
                         name="bankAccount"
                         label="Select Bank Account"
                         options={bankAccountOptions || []}
+                        placeholder="Select Bank Account"
+                        variant="light"
                     />
                 </Stack>
                 {/* <Stack direction="row" gap={3} alignSelf="end">
@@ -144,9 +145,10 @@ export const AddMandateForm = ({
             )}
             <Stack width="100%">
                 <DropDown
-                    sx={{ backgroundColor: 'background.paper' }}
                     label="Method"
                     name="paymentMethod"
+                    variant="light"
+                    placeholder="Select Payment Method"
                     options={paymentOptions}
                 />
                 <Typography variant="body2" fontSize={11} pt={2}>

@@ -1,9 +1,22 @@
+import { maxDOB } from 'src/modules/addClient/constant'
 import { panRegex, yup } from '..'
 
 const nomineeSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     relation: yup.string().required('Relationship is required'),
     dob: yup.date().required('Date of birth is required'),
+    guardianName: yup.string().when(['dob'], {
+        is: (dob: Date) => dob > maxDOB,
+        then: (schema) =>
+            schema.required('Guardian name is required if nominee is minor'),
+    }),
+    guardianPan: yup
+        .string()
+        .nullable()
+        .when(['dob'], {
+            is: (dob: Date) => dob > maxDOB,
+            then: (schema) => schema.matches(panRegex, 'Invalid PAN number'),
+        }),
     pan: yup
         .string()
         .required('PAN Number is required')

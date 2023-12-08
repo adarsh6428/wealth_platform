@@ -1,3 +1,4 @@
+import { maxDOB } from 'src/modules/addClient/constant'
 import { nameRegex, regEx, yup } from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
@@ -7,6 +8,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         state: yup.string().required('Required field'),
         city: yup.string().required('Required field'),
         pinCode: yup.string().required('Required field'),
+        countryName: yup.string().required('Required field'),
     })
 
     const documentResolver = yup.object().shape({
@@ -26,7 +28,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .required('Required field')
             .matches(regEx.pan, 'Invalid PAN number'),
 
-        dateOfBirth: yup.date().required('Required field'),
+        dateOfBirth: yup.date().max(maxDOB).required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),

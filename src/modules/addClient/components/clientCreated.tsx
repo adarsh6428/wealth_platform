@@ -12,7 +12,7 @@ import {
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext, useCustomerContext } from 'src/providers'
+import { useAddClientContext } from 'src/providers'
 
 const fnaBenefits = [
     { label: 'Suggesting appropriate products.', icon: <CategoryOutlined /> },
@@ -29,7 +29,7 @@ const fnaBenefits = [
 export function UserCreated() {
     const [isSkippingFna, setIsSkippingFna] = useState(false)
     const { setIsAddClientOpen } = useAddClientContext()
-    const { clientData } = useAddClientContext()
+    const { clientData, setClientData } = useAddClientContext()
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
 
@@ -65,6 +65,7 @@ export function UserCreated() {
                 onClick={() => {
                     setIsAddClientOpen(false)
                     setSearchParams()
+                    setClientData(null)
                 }}
                 variant="contained"
                 sx={{ backgroundColor: 'primary.main' }}
@@ -102,6 +103,7 @@ export function UserCreated() {
                         onClick={() => {
                             setIsAddClientOpen(false)
                             setSearchParams()
+                            setClientData(null)
                         }}
                         variant="contained"
                     >
@@ -154,7 +156,9 @@ export function UserCreated() {
             </UserCreatedStyled>
             <ButtonContainer noBackground>
                 <Button
-                    onClick={() => setIsSkippingFna(true)}
+                    onClick={() => {
+                        setIsSkippingFna(true)
+                    }}
                     variant="text"
                     color="secondary"
                     sx={{ flex: 1 }}

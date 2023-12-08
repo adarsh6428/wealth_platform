@@ -31,7 +31,7 @@ const politicalExposure = [
 interface IFatcaFormProps {
     fatcaRegistrationForm: UseFormReturn<
         {
-            communicationMode?: string | null | undefined
+            preferredCommunicationMode?: string | null | undefined
             dividendPayout?: string | null | undefined
             addressType: string
             birthPlace: string
@@ -60,11 +60,12 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
             <DropDown
                 label="Address Type"
                 name="addressType"
-                sx={{ backgroundColor: 'background.paper' }}
+                variant="light"
                 options={[
                     { label: 'Communication', value: '0' },
                     { label: 'Permanent', value: '1' },
                 ]}
+                placeholder="Enter Address Type"
             />
             <TextInput
                 variant="light"
@@ -187,6 +188,7 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
                                     options={fatcaIdentificationDocType}
                                     label="Identification Document Type"
                                     name={`taxResidenceCountry.${index}.identificationDocument`}
+                                    placeholder="Select Identification Document"
                                 />
                                 <TextInput
                                     variant="light"
@@ -199,16 +201,18 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
                     ))}
             </Stack>
             <DropDown
-                sx={{ backgroundColor: 'background.paper' }}
+                variant="light"
                 label="Source Of Wealth"
                 name="incomeSource"
                 options={sourceOfIncome}
+                placeholder="Select Source of Wealth"
             />
             <DropDown
-                sx={{ backgroundColor: 'background.paper' }}
                 label="Income Slab"
                 name="incomeSlab"
                 options={incomeSlabMasters}
+                placeholder="Select Income Slab"
+                variant="light"
             />
             <RadioButtons
                 options={politicalExposure}
@@ -223,7 +227,7 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
             </Typography>
             <RadioButtons
                 options={communicationModeMasters}
-                name="communicationMode"
+                name="preferredCommunicationMode"
                 label="Communication Method Preference"
                 variant="light"
                 divider

@@ -18,4 +18,5 @@ export const minorDetailsSchema = yup.object().shape({
         .string()
         .required('PAN Card number is required')
         .matches(panRegex, 'Invalid PAN number'),
+    taxStatus: yup.string().required('Tax status is required'),
 })

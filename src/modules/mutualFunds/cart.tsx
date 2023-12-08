@@ -11,7 +11,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import {
@@ -82,12 +82,32 @@ const AuthLinkDialog = ({
 }
 
 export function Cart() {
-    const { mutualFundsCart, removeFromCart, isMutualFundSetupComplete } =
-        useMutualFundsContext()
+    const {
+        mutualFundsCart,
+        removeFromCart,
+        selectMFCartForAuth,
+        unSelectMFCartForAuth,
+        isMutualFundSetupComplete,
+        sendAuthLink,
+    } = useMutualFundsContext()
     const { symbol } = useCountryContext()
     const navigate = useNavigate()
     const [showAuthLink, setShowAuthLink] = useState(false)
-    const { customerId } = useParams()
+    const [showSendAuthLink, setSendShowAuthLink] = useState(true)
+    const [selectedCarts, setSelectedCarts] = useState<number[]>([])
+    const { customerId, BSEStarClientCode } = useParams()
+    const [searchParam] = useSearchParams()
+
+    const checkboxHandler = (cartId: number) => {
+        const selectedArray = selectedCarts
+        if (!selectedArray.includes(cartId)) {
+            setSelectedCarts((prev) => [cartId, ...prev])
+            selectMFCartForAuth(cartId)
+        } else {
+            setSelectedCarts((prev) => prev.filter((el) => el !== cartId))
+            unSelectMFCartForAuth({ cartId: cartId.toString(), user: 'agent' })
+        }
+    }
 
     return (
         <Stack height="100vh">
@@ -117,7 +137,7 @@ export function Cart() {
                     </Typography>
                     {mutualFundsCart?.map((item) => (
                         <Card
-                            key={item.mstarid}
+                            key={item.cartid}
                             sx={{
                                 p: 2,
                                 backgroundColor: 'background.paper',
@@ -135,8 +155,16 @@ export function Cart() {
                                     gap={1}
                                     alignItems="center"
                                 >
-                                    <Checkbox sx={{ p: 0 }} />
-                                    <Typography variant="body2" fontSize={11}>
+                                    <Checkbox
+                                        sx={{ p: 0 }}
+                                        checked={selectedCarts.includes(
+                                            item.cartid
+                                        )}
+                                        onClick={() =>
+                                            checkboxHandler(item.cartid)
+                                        }
+                                    />
+                                    <Typography variant="caption" fontSize={11}>
                                         {item.goalorfinancialsecuritylink}
                                     </Typography>
                                 </Stack>
@@ -152,7 +180,7 @@ export function Cart() {
                             </Stack>
                             <Typography variant="h6">
                                 {' '}
-                                {item.mstarid}
+                                {item.fundname}
                             </Typography>
                             <Stack
                                 direction="row"
@@ -167,7 +195,7 @@ export function Cart() {
                                     </Typography>
                                     {item.type === 'SIP' && (
                                         <Typography
-                                            variant="body2"
+                                            variant="caption"
                                             fontSize={11}
                                         >
                                             monthly on{' '}
@@ -186,19 +214,27 @@ export function Cart() {
             </Stack>
 
             <ButtonContainer>
-                <Button
-                    onClick={() =>
-                        navigate(
-                            `/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`
-                        )
-                    }
-                    fullWidth
-                    variant="contained"
-                >
-                    {isMutualFundSetupComplete
-                        ? 'SEND AUTHORIZATION LINK'
-                        : 'START MUTUAL FUND SETUP'}
-                </Button>
+                {searchParam.get('bseId') ? (
+                    <Button
+                        key="sendAuthLink"
+                        onClick={sendAuthLink}
+                        fullWidth
+                        variant="contained"
+                        disabled={selectedCarts.length === 0}
+                    >
+                        SEND AUTHORIZATION LINK
+                    </Button>
+                ) : (
+                    <Button
+                        key="startMFSetup"
+                        href={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`}
+                        variant="contained"
+                        fullWidth
+                        disabled={selectedCarts.length === 0}
+                    >
+                        START MUTUAL FUND SETUP
+                    </Button>
+                )}
             </ButtonContainer>
         </Stack>
     )

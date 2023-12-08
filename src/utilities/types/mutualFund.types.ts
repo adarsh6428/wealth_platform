@@ -32,6 +32,7 @@ export interface ICartDetails {
         folio: string
         mandate: string
         goal: string
+        dividendreinestmentflag: string
     }
 }
 export interface ICart {
@@ -44,6 +45,8 @@ export interface ICart {
     sipfreq: string
     noOfInstallments: number
     folionumber: string
+    orderType: string
+    fundname: string
     mandateid: number
     mandatename: string
     mandateAccountno: string
@@ -54,6 +57,40 @@ export interface ICart {
     sipEndDate: string
     updatedAt: string
     createdAt: string
+    description: string
+    status: string
+}
+
+export interface IUnselectCart {
+    cartId: string
+    user: string
+}
+
+export interface IMFCartDetailForAuth {
+    customerid: string
+    urlId: number
+}
+
+export interface ISendOTP {
+    customerId?: string
+    cartIds?: number[]
+    emailOtpRefId?: number
+    mobileOtpRefId?: number
+    status?: string
+}
+
+export interface IVerifyOTP {
+    type?: string
+    otp?: string
+    otpRefId?: number
+    cartIds?: number[]
+    bseStarClientCode?: string
+    emailId?: string
+    phoneNo?: string
+    statusCode?: number
+    statusMsg?: string
+    errorMsg?: string
+    response?: ICart[]
 }
 
 export type IRiskProfile =
@@ -171,17 +208,70 @@ export interface IInvestmentOptionsDetails {
 }
 
 export interface IMinorClientDetails {
-    name: string
-    age: number
-    gender: string
-    country: string
-    relationship: string
-    idProof: string
+    customerId: string
+    fnaScore: null
+    fnaPercentCompletion: null
+    customerAddresses: IMinorClientAddress[]
+    bankDetails: BankDetail[]
+    title: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    emailId: string
     mobileNo: string
-    isMinorSetupComplete: boolean
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
+    countryCode: string
+    smokingStatus: boolean
+    assignedTo: null
+    occupation: null
+    taxStatus: null
+    parentCustomerId: string
+    parentRelationship: string
+    phoneNoBelongsTo: string
+    emailBelongsTo: string
+    countryOfResidence: string
+}
+export interface IMinorClientAddress {
+    customerAddressId: number
+    addressType: string
+    addressLine1: string
+    addressLine2: string
+    addressLine3: string
+    addressLine4: string
+    addressLine5: string
+    cityName: string
+    stateName: string
+    status: boolean
+    countryName: string
+    pinCode: string
 }
 
-export interface TaxResidency {
+export interface BankDetail {
+    customerBankdetailsId: number
+    customerId: string
+    accType: string
+    accHoldername: string
+    bankAccountNo: string
+    ifscCode: string
+    micrCode: string
+    branchCode: string
+    bankName: string
+    isPrimary: boolean
+    branchAddress: null
+    branchPin: null
+    branchCountry: null
+    branchState: null
+    branchCity: null
+    branchEmail: null
+    preferredCommunicationMode: string
+}
+
+interface TaxResidency {
+    taxResidencyId?: number
     countryCode: string
     identificationDocumentType: string
     identificationNumber: string
@@ -220,4 +310,106 @@ export interface IGetFatcaDetails {
     preferredCommunication: string | null
     dividendPayPreference: string | null
     taxResidencies: TaxResidency[]
+}
+
+interface Nominee {
+    nomineeName: string
+    relationshipwithcustomer: string
+    dob: string
+    pan: string
+    authenticationmode: string
+    sharevalue: number
+    leinumber: string | null
+    leivalidity: string | null
+    nomineeId: string | null
+    isactive: boolean
+}
+
+export interface NomineeDetails {
+    bseclientRegId: string
+    nominees: Nominee[]
+}
+
+export interface INomineeResponse {
+    customerid: string
+    isMinor: boolean
+    nomineeName: string
+    relationshipwithcustomer: string
+    dob: string
+    pan: string
+    authenticationmode: string
+    sharevalue: number
+    leinumber: null | string
+    leivalidity: null | string
+    nomineeId: string
+    isactive: boolean
+}
+
+export interface IBseClientDetails {
+    id: number
+    bseRegistrationId: string
+    parentCustomerId: string
+    selfCustomerId: string
+    minorCustomerId: string
+    jointLife1CustomerId: string
+    jointLife2CustomerId: string
+    requestString: string
+    responseString: string
+    failedMessage: string
+    isActive: boolean
+    registeredOnBse: boolean
+    lastUpdate: string
+    lastApiStatus: string
+    isNomineeAuthenticated: boolean
+    investingFor: string
+    nominees: Nominee[]
+    mandataregistrations: MandateRegistration[]
+    fatcaDeclarations: FatcaDeclaration[]
+}
+
+interface FatcaDeclaration {
+    fatcaId: number
+    bseClientRegId: string
+    customerId: string
+    requestString: string
+    responseString: string
+    failedMessage: string
+    isActive: boolean
+    isFatcaSuccess: boolean
+    lastUpdate: string
+    lastApiStatus: string
+    addressType: string
+    birthPlace: string
+    birthCountry: string
+    sourceOfWealth: string
+    incomeSlab: string
+    politicalExposure: string
+    preferredCommunication: string
+    dividendPayPreference: string
+    taxResidencies: TaxResidency[]
+}
+
+interface MandateRegistration {
+    amount: number
+    mandatetype: string
+    mandatename: string
+    accountno: string
+    accounttype: string
+    ifsccode: string
+    micrcode: string
+    startdate: string
+    enddate: string
+    addedon: string
+    isdeleted: boolean
+    status: string
+    updatedon: string
+    isMandateSuccess: boolean
+    requestString: string
+    responseString: string
+    bseclientRegistrationId: string
+    customerId: string
+    mandateStatus: string
+    bseRegisteredMandateid: number
+    mandateId: number
+    customerBankId: string
 }

@@ -3,47 +3,19 @@ import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
-import { TNomineeDetailsFormSchema, addNomineeSchema } from 'src/utilities'
+import {
+    INomineeResponse,
+    NomineeDetails,
+    TNomineeDetailsFormSchema,
+    addNomineeSchema,
+} from 'src/utilities'
 
-interface Nominee {
-    nomineeName: string
-    relationshipWithCustomer: string
-    dob: string
-    pan: string
-    authenticationMode: string
-    shareValue: number
-    leinumber: string | null
-    leivalidity: string | null
-    nomineeId: string | null
-    isActive: boolean
-}
-
-interface NomineeDetails {
-    customerId: string
-    nominees: Nominee[]
-}
-
-interface INomineeResponse {
-    customerid: string
-    isMinor: boolean
-    nomineeName: string
-    relationshipwithcustomer: string
-    dob: string
-    pan: string
-    authenticationmode: string
-    sharevalue: number
-    leinumber: null | string
-    leivalidity: null | string
-    nomineeId: string
-    isactive: boolean
-}
 export const useNomineeDetails = () => {
     const [searchParam] = useSearchParams()
     const bseClientCode = searchParam.get('bseId')
-    const { customerId } = useParams()
     const { setActiveFundSetupStep } = useMutualFundsContext()
     const nomineeDetailsForm = useForm<TNomineeDetailsFormSchema>({
         resolver: yupResolver(addNomineeSchema),
@@ -59,6 +31,8 @@ export const useNomineeDetails = () => {
                     nomineeId: null,
                     isActive: true,
                     isAuthenticated: false,
+                    guardianName: '',
+                    guardianPan: null,
                 },
             ],
         },
@@ -69,7 +43,7 @@ export const useNomineeDetails = () => {
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getCustomerNominees', {
-                    customerId: customerId ?? '',
+                    bseClientCode: bseClientCode ?? '',
                 })
             ),
         {
@@ -136,18 +110,18 @@ export const useNomineeDetails = () => {
         // }
         if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
-            customerId: customerId ?? '',
+            bseclientRegId: bseClientCode ?? '',
             nominees: values.nominees.map((nominee) => ({
-                authenticationMode: 'AU',
+                authenticationmode: 'AU',
                 dob: format(nominee.dob, 'yyyy-MM-dd'),
-                isActive: nominee.isActive ?? true,
+                isactive: nominee.isActive ?? true,
                 leinumber: null,
                 leivalidity: null,
                 nomineeId: nominee.nomineeId ?? null,
                 nomineeName: nominee.name,
                 pan: nominee.pan,
-                relationshipWithCustomer: nominee.relation,
-                shareValue: nominee.share,
+                relationshipwithcustomer: nominee.relation,
+                sharevalue: nominee.share,
             })),
         })
         // setIsMutualFundSetupComplete(true)

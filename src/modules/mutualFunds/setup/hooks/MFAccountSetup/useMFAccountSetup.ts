@@ -6,7 +6,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import {
     EFundSetupSteps,
     EMinorAccountSetupSteps,
-    useMutualFundsContext,
+    useMFSetupFormContext,
 } from 'src/providers'
 
 interface IInvestingAccountDetails {
@@ -17,15 +17,15 @@ interface IInvestingAccountDetails {
     jointLife2CustomerId?: string
 }
 export const useMFAccountSetup = () => {
+    const { jointAccountHolderDetails } = useMFSetupFormContext()
     const investingAccountForm = useForm({
         defaultValues: {
             investingFor: 'self',
         },
     })
-    const { customerId } = useParams()
-    const { setActiveFundSetupStep } = useMutualFundsContext()
-
     const [searchParam, setSearchParam] = useSearchParams()
+    const { customerId } = useParams()
+    const minorCustomerId = searchParam.get('minorClientId')
 
     const activeStep = (searchParam.get('minorSetupStep') ??
         EMinorAccountSetupSteps.detailsAndDocs) as EMinorAccountSetupSteps
@@ -46,8 +46,6 @@ export const useMFAccountSetup = () => {
             onSuccess: (res) => {
                 const param = new URLSearchParams(searchParam)
                 param.set('bseId', res.data.response.bseRegistrationId)
-                console.log(res.data.response.bseRegistrationId)
-
                 param.set('activeStep', EFundSetupSteps.nomineeDetails)
                 setSearchParam(param)
             },
@@ -57,10 +55,27 @@ export const useMFAccountSetup = () => {
     const handleAccountSetupSubmit = investingAccountForm.handleSubmit(
         (values) => {
             if (postInvestingAccountDetails.isLoading) return
-            postInvestingAccountDetails.mutate({
-                customerId: customerId ?? '',
-                investingFor: values.investingFor,
-            })
+            if (values.investingFor === 'minor' && minorCustomerId) {
+                postInvestingAccountDetails.mutate({
+                    customerId: customerId ?? '',
+                    investingFor: values.investingFor,
+                    minorCustomerId,
+                })
+            } else if (values.investingFor === 'self') {
+                postInvestingAccountDetails.mutate({
+                    customerId: customerId ?? '',
+                    investingFor: values.investingFor,
+                })
+            } else if (values.investingFor === 'joint') {
+                postInvestingAccountDetails.mutate({
+                    customerId: customerId ?? '',
+                    investingFor: values.investingFor,
+                    jointLife1CustomerId:
+                        jointAccountHolderDetails?.[0]?.customerId ?? undefined,
+                    jointLife2CustomerId:
+                        jointAccountHolderDetails?.[1]?.customerId ?? undefined,
+                })
+            }
         }
     )
 

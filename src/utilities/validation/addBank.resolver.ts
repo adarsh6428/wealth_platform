@@ -2,6 +2,7 @@ import { bankAccountRegex, ifscRegex, micrCodeRegex, nameRegex, yup } from '..'
 
 const bankAccountSchema = yup.object().shape({
     bankName: yup.string().required('Required field'),
+    preferredCommunicationMode: yup.string().required('Required field'),
     bankAccountHolder: yup
         .string()
         .required('Required field')
@@ -17,8 +18,8 @@ const bankAccountSchema = yup.object().shape({
     isPrimary: yup.boolean(),
     micrCode: yup
         .string()
-        .required('Required field')
-        .matches(micrCodeRegex, 'Invalid MICR Code'),
+        .matches(micrCodeRegex, 'Invalid MICR Code')
+        .nullable(),
     accountType: yup.string().required('Required field'),
     bankAddress: yup.string(),
     branchPin: yup.string(),
@@ -26,6 +27,7 @@ const bankAccountSchema = yup.object().shape({
     state: yup.string(),
     city: yup.string(),
     bankEmail: yup.string(),
+    id: yup.number().required(),
 })
 
 export const addBankSchema = yup.object().shape({

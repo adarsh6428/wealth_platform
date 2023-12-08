@@ -1,0 +1,508 @@
+import LaunchIcon from '@mui/icons-material/Launch'
+import {
+    Box,
+    Button,
+    Card,
+    Checkbox,
+    Divider,
+    Stack,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
+import { MuiOtpInput } from 'mui-one-time-password-input'
+import { FC, PropsWithChildren, useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { InputWrapper } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import {
+    useCountryContext,
+    useCustomerContext,
+    useMutualFundsContext,
+} from 'src/providers'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { maskEmail, maskPhoneNumber } from 'src/utilities/helpers/maskingData'
+import { getInitials } from 'src/utilities/helpers/nameInitials'
+import { CustomerAuthHeader } from './customerAuthHeader'
+
+interface Props {}
+
+export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
+    const { isDesktop } = useViewPort()
+    const { customerId, stepName, BSEStarClientCode } = useParams()
+    const theme = useTheme()
+    const [mobOtp, setMobOtp] = useState('')
+    const [emailOtp, setEmailOtp] = useState('')
+    const [otpType, setOtpType] = useState('')
+    const [cart, setCart] = useState()
+    const [selectedCarts, setSelectedCarts] = useState<number[]>([])
+    const {
+        getMutualFundCartDetailsForAuth,
+        sendOtpCustomerAuth,
+        verifyOtpCustomerAuth,
+        MFCartResponse,
+        selectMFCartForAuth,
+        unSelectMFCartForAuth,
+        sendOTPAPIResponse,
+        verifyOTPAPIResponse,
+    } = useMutualFundsContext()
+    const { formatCurrency } = useCountryContext()
+    const { customerData } = useCustomerContext()
+    const updateOtpType = (value: string, type: string) => {
+        if (type === 'Email') setEmailOtp(value)
+        else setMobOtp(value)
+        setOtpType(type)
+    }
+    const sendOTPButtonHandler = () => {
+        const value = {
+            customerId: customerId ?? '',
+            cartIds: selectedCarts ?? '',
+        }
+        sendOtpCustomerAuth(value)
+    }
+
+    const verifyOTPButtonHandler = () => {
+        const value = {
+            type: otpType,
+            otp: otpType === 'Email' ? emailOtp : mobOtp,
+            otpRefId:
+                (otpType === 'Email'
+                    ? sendOTPAPIResponse?.emailOtpRefId
+                    : sendOTPAPIResponse?.mobileOtpRefId) ?? 0,
+            cartIds: selectedCarts ?? '',
+            bseStarClientCode: BSEStarClientCode ?? '',
+            emailId: customerData.emailId ?? '',
+            phoneNo: customerData.mobileNo ?? '',
+        }
+        verifyOtpCustomerAuth(value)
+    }
+
+    const checkboxHandler = (cartId: number) => {
+        const selectedArray = selectedCarts
+        if (!selectedArray.includes(cartId)) {
+            setSelectedCarts((prev) => [cartId, ...prev])
+            selectMFCartForAuth(cartId)
+        } else {
+            setSelectedCarts((prev) => prev.filter((el) => el !== cartId))
+            unSelectMFCartForAuth({
+                cartId: cartId.toString(),
+                user: 'customer',
+            })
+        }
+    }
+
+    const { totalPurchase, totalRedeemtion } = useMemo(() => {
+        const calculateTotal = (type: string) =>
+            MFCartResponse &&
+            MFCartResponse.reduce((total, item) => {
+                if (item.orderType === type) {
+                    return total + item.amount
+                }
+                return total
+            }, 0)
+        const totalPurchase = calculateTotal('Purchase') ?? 0
+        const totalRedeemtion = calculateTotal('Redemption') ?? 0
+
+        return { totalPurchase, totalRedeemtion }
+    }, [MFCartResponse])
+
+    return (
+        <CustomerAuthStyled>
+            <CustomerAuthHeader />
+            <Stack sx={{ px: 2 }}>
+                <Card className="profile-box" sx={{ p: 2, my: 2 }}>
+                    <Stack direction="row">
+                        <Box component="div" className="avatar-container">
+                            <Box>
+                                {!!customerData.fullName &&
+                                    getInitials(customerData.fullName)}
+                            </Box>
+                        </Box>
+                        <Stack sx={{ ml: '5px' }}>
+                            <Typography fontWeight="bold" variant="overline">
+                                {!!customerData.fullName &&
+                                    customerData.fullName}
+                            </Typography>
+                            <Typography variant="caption">
+                                {!!customerData.emailId &&
+                                    maskEmail(customerData.emailId)}
+                            </Typography>
+                        </Stack>
+                    </Stack>
+                </Card>
+                {MFCartResponse?.map((item) => (
+                    <Card
+                        key={item.cartid}
+                        sx={{
+                            p: 2,
+                            my: 1,
+                            backgroundColor: 'background.paper',
+                            display: 'grid',
+                            gap: 1,
+                            borderRadius: 5,
+                        }}
+                    >
+                        <Stack
+                            direction="row"
+                            justifyContent="space-between"
+                            width="100%"
+                        >
+                            <Stack
+                                direction="row"
+                                gap={1}
+                                flex={1}
+                                alignItems="start"
+                            >
+                                <Checkbox
+                                    sx={{ p: 0 }}
+                                    checked={selectedCarts.includes(
+                                        item.cartid
+                                    )}
+                                    onClick={() => checkboxHandler(item.cartid)}
+                                />
+                                <Stack flex={1}>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Stack>
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight="bold"
+                                            >
+                                                Mutual Fund - {item.type}
+                                            </Typography>
+                                            <Typography
+                                                variant="h6"
+                                                width="98%"
+                                            >
+                                                {item.fundname}
+                                            </Typography>
+                                        </Stack>
+                                        <Stack>
+                                            <Typography
+                                                variant="caption"
+                                                textAlign="right"
+                                            >
+                                                {item.orderType}
+                                            </Typography>
+                                            <Typography
+                                                variant="overline"
+                                                textAlign="right"
+                                            >
+                                                {formatCurrency(item.amount)}
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                    <Stack>
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                Folio
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {item.folionumber}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                SIP Start Date
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {convertTimestamp(
+                                                    item.sipStartDate
+                                                )}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                SIP End Date
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {convertTimestamp(
+                                                    item.sipEndDate
+                                                )}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                Mandate Name
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {item.mandatename}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                Mandate Account
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {item.mandateAccountno}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                Mandate Method
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                {item.mandateType === 'X'
+                                                    ? 'Physical'
+                                                    : 'Netbanking'}
+                                            </Typography>
+                                        </Stack>
+                                        <Divider />
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography variant="body2">
+                                                Agent ARN
+                                            </Typography>
+                                            <Typography variant="overline">
+                                                ----------
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                </Stack>
+                            </Stack>
+                        </Stack>
+                    </Card>
+                ))}
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                >
+                    <Stack>
+                        <Typography variant="overline">
+                            Check NAV Disclamier
+                        </Typography>
+                    </Stack>
+                    <Box
+                        component="div"
+                        height="24px"
+                        // onClick={() => showTransactionSuccessPage()}
+                    >
+                        <LaunchIcon />
+                    </Box>
+                </Stack>
+                <Card sx={{ p: 2, mb: 2 }}>
+                    <Stack>
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Typography fontWeight="bold" variant="overline">
+                                Current Purchase - SIP
+                            </Typography>
+                            <Typography variant="overline">
+                                {formatCurrency(totalPurchase)}
+                            </Typography>
+                        </Stack>
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Typography fontWeight="bold" variant="overline">
+                                Total Redemption
+                            </Typography>
+                            <Typography variant="overline">
+                                {formatCurrency(totalRedeemtion)}
+                            </Typography>
+                        </Stack>
+                    </Stack>
+                </Card>
+
+                {sendOTPAPIResponse ? (
+                    <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
+                        <Typography fontWeight="bold" variant="h6">
+                            Email’s OTP
+                        </Typography>
+                        <Typography variant="body2">
+                            {!!customerData.emailId &&
+                                maskEmail(customerData.emailId)}
+                        </Typography>
+                        <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
+                            <MuiOtpInput
+                                TextFieldsProps={{
+                                    type: 'number',
+                                    error: !!false,
+                                }}
+                                length={6}
+                                value={emailOtp}
+                                onChange={(val) => updateOtpType(val, 'Email')}
+                                gap={1}
+                            />
+                            {/* {true ? (
+                                <FormHelperText error={true}>
+                                    Wrong something
+                                </FormHelperText>
+                            ) : null} */}
+                        </InputWrapper>
+                        <Button
+                            type="submit"
+                            className="button"
+                            variant="contained"
+                            fullWidth
+                            onClick={() => verifyOTPButtonHandler()}
+                            sx={{ flex: { xs: 1, md: 'none' }, mt: 3 }}
+                        >
+                            Submit Otp
+                        </Button>
+                        <Stack
+                            sx={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                my: 2,
+                            }}
+                        >
+                            <Box
+                                component="div"
+                                sx={{
+                                    flex: 1,
+                                    height: '1px',
+                                    backgroundColor: theme.palette.common.white,
+                                    mr: 1,
+                                }}
+                            />
+                            <Box
+                                component="div"
+                                sx={{
+                                    flex: 1,
+                                    height: '1px',
+                                    backgroundColor: theme.palette.common.white,
+                                    mr: 1,
+                                }}
+                            />
+                            <Typography variant="caption">OR</Typography>
+                            <Box
+                                component="div"
+                                sx={{
+                                    flex: 1,
+                                    height: '1px',
+                                    backgroundColor: theme.palette.common.white,
+                                    ml: 1,
+                                }}
+                            />
+                            <Box
+                                component="div"
+                                sx={{
+                                    flex: 1,
+                                    height: '1px',
+                                    backgroundColor: theme.palette.common.white,
+                                    ml: 1,
+                                }}
+                            />
+                        </Stack>
+                        <Typography fontWeight="bold" variant="h6">
+                            Phone’s OTP
+                        </Typography>
+                        <Typography variant="body2">+91 XXXXX X3339</Typography>
+                        <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
+                            <MuiOtpInput
+                                TextFieldsProps={{
+                                    type: 'number',
+                                    error: !!false,
+                                }}
+                                length={6}
+                                value={mobOtp}
+                                onChange={(val) => updateOtpType(val, 'Mobile')}
+                                gap={1}
+                            />
+                            {/* {true ? (
+                                <FormHelperText error={true}>
+                                    Wrong something
+                                </FormHelperText>
+                            ) : null} */}
+                        </InputWrapper>
+                        <Button
+                            type="submit"
+                            className="button"
+                            variant="contained"
+                            fullWidth
+                            onClick={() => verifyOTPButtonHandler()}
+                            sx={{ flex: { xs: 1, md: 'none' }, mt: 3 }}
+                        >
+                            Submit Otp
+                        </Button>
+                    </Card>
+                ) : (
+                    <Card sx={{ p: 2, my: 2, minHeight: '160px' }}>
+                        <Typography
+                            fontWeight="bold"
+                            variant="h5"
+                            sx={{ mb: 2 }}
+                        >
+                            OTP required for purchase
+                        </Typography>
+                        <Typography variant="body2">
+                            OTP to be sent on{' '}
+                            {!!customerData.mobileNo &&
+                                maskPhoneNumber(customerData.mobileNo)}
+                        </Typography>
+                        <Button
+                            type="submit"
+                            className="button"
+                            variant="contained"
+                            fullWidth
+                            onClick={() => sendOTPButtonHandler()}
+                            sx={{ flex: { xs: 1, md: 'none' }, mt: 3 }}
+                            disabled={selectedCarts.length === 0}
+                        >
+                            Send Otp
+                        </Button>
+                    </Card>
+                )}
+            </Stack>
+        </CustomerAuthStyled>
+    )
+}
+
+const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
+const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    '.profile-box': {
+        backgroundColor: 'black',
+    },
+    '.avatar-container': {
+        height: '57px',
+        width: '57px',
+        overflow: 'hidden',
+        backgroundColor: theme.palette.background.paper,
+        borderRadius: '50%',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+}))

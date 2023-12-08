@@ -18,6 +18,10 @@ import {
     IErrors,
 } from './context'
 
+export type addClientCallBack = {
+    callback: (data: IAddLeadContext['clientData']) => void
+}
+
 export const AddClientProvider: FC<PropsWithChildren> = () => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
@@ -41,6 +45,10 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         { value: EAddClientSteps.userCreated, label: 'User Created' },
     ])
 
+    const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
+        { callback: (data: IAddLeadContext['clientData']) => {} }
+    )
+
     const getCustomer = useQuery(
         ['getCustomerDetails', customerId],
         () =>
@@ -55,12 +63,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
                 setClientData(resData)
             },
             onError: (err) => console.log(err),
-            enabled:
-                !!customerId &&
-                !!(
-                    searchParams.get('addClientStep') === 'userCreated' &&
-                    !clientData
-                ),
+            enabled: !!customerId,
         }
     )
 
@@ -121,10 +124,14 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
     }, [])
 
     useEffect(() => {
-        if (activeStep === EAddClientSteps.addDetail && !clientData) {
+        if (
+            activeStep === EAddClientSteps.addDetail &&
+            !clientData &&
+            !customerId
+        ) {
             setActiveStep(EAddClientSteps.kyc)
         }
-    }, [activeStep, clientData, setActiveStep])
+    }, [activeStep, clientData, customerId, setActiveStep])
 
     const value = useMemo(
         () => ({
@@ -146,6 +153,8 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             updateErrors,
             isDeclarationsOpen,
             setIsDeclarationsOpen,
+            addClientSuccess,
+            setAddClientSuccess,
         }),
         [
             isAddClientOpen,
@@ -161,14 +170,10 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             updateErrorMessage,
             updateErrors,
             isDeclarationsOpen,
+            addClientSuccess,
         ]
     )
 
-    useEffect(() => {
-        if (activeStep === EAddClientSteps.addDetail && !clientData) {
-            setActiveStep(EAddClientSteps.kyc)
-        }
-    }, [activeStep, clientData, setActiveStep])
     return (
         <AddClientContext.Provider value={value}>
             <Outlet />

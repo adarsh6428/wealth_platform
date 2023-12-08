@@ -7,6 +7,9 @@ import {
     IFilterOptions,
     IFundDetails,
     IInvestmentOptionsDetails,
+    ISendOTP,
+    IUnselectCart,
+    IVerifyOTP,
 } from 'src/utilities'
 import { TMandateFormSchema } from '.'
 
@@ -30,9 +33,16 @@ export interface IMutualFundsContext {
     >
     showMandateResult: boolean
     setShowMandateResult: React.Dispatch<boolean>
-    addToCart: (values: ICartDetails) => void
+    addToCart: (values: ICartDetails, successCallback?: () => void) => void
     mutualFundsCart: ICart[] | undefined
+    MFCartResponse: ICart[] | undefined
     removeFromCart: (id: number) => void
+    selectMFCartForAuth: (cartId: number) => void
+    unSelectMFCartForAuth: (values: IUnselectCart) => void
+    sendAuthLink: () => void
+    getMutualFundCartDetailsForAuth: () => void
+    sendOtpCustomerAuth: (values: ISendOTP) => void
+    verifyOtpCustomerAuth: (values: IVerifyOTP) => void
     activeFundSetupStep: EFundSetupSteps
     setActiveFundSetupStep: (step: EFundSetupSteps) => void
     isFundSetupStatusOpen: boolean
@@ -40,6 +50,8 @@ export interface IMutualFundsContext {
     isMutualFundSetupComplete: boolean
     setIsMutualFundSetupComplete: React.Dispatch<React.SetStateAction<boolean>>
     funds: IFundDetails[]
+    sendOTPAPIResponse?: ISendOTP
+    verifyOTPAPIResponse?: IVerifyOTP
     setFunds: React.Dispatch<React.SetStateAction<IFundDetails[]>>
     investmentOptionsDetails?: IInvestmentOptionsDetails
     getRecommendedMutualFunds: UseQueryResult<AxiosResponse | null, unknown>
@@ -65,7 +77,14 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     setShowMandateResult: () => {},
     addToCart: () => {},
     mutualFundsCart: [] as ICart[],
+    MFCartResponse: [] as ICart[],
     removeFromCart: () => {},
+    selectMFCartForAuth: () => {},
+    unSelectMFCartForAuth: () => {},
+    sendAuthLink: () => {},
+    getMutualFundCartDetailsForAuth: () => {},
+    sendOtpCustomerAuth: () => {},
+    verifyOtpCustomerAuth: () => {},
     activeFundSetupStep: EFundSetupSteps.fatcaRegistration,
     setActiveFundSetupStep: (step: EFundSetupSteps) => {},
     isFundSetupStatusOpen: false,
@@ -73,6 +92,8 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     isMutualFundSetupComplete: false,
     setIsMutualFundSetupComplete: () => {},
     funds: [],
+    sendOTPAPIResponse: {},
+    verifyOTPAPIResponse: {},
     setFunds: () => {},
     investmentOptionsDetails: {} as IInvestmentOptionsDetails,
     getRecommendedMutualFunds: {} as UseQueryResult<

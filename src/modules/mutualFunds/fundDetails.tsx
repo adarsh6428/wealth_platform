@@ -22,7 +22,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import {
+    EFundSetupSteps,
+    useMutualFundsContext,
+} from 'src/providers/mutualFunds'
 import { FundGraph } from './fundDetailsGraph'
 import { useMinimumSipLumpsum, useMutualFundDetails } from './hooks'
 
@@ -560,7 +563,8 @@ export function FundDetails() {
             </Stack>
             <ButtonContainer noBackground={isDesktop} zIndex={100}>
                 <Link
-                    to={`/${customerId}/mutual-funds/${goalId}/${fundId}/invest`}
+                    to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}&goalId=${goalId}&fundId=${fundId}`}
+                    // to={`/${customerId}/mutual-funds/${goalId}/${fundId}/invest`}
                     style={{ textDecoration: 'none', width: '100%' }}
                 >
                     <Button

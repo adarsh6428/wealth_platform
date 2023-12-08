@@ -26,6 +26,7 @@ import {
     InputWrapper,
     TextInput,
 } from 'src/components'
+import { maxDOB } from 'src/modules/addClient/constant'
 import { TNomineeDetailsFormSchema, TNomineeSchema } from 'src/utilities'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 import { useNomineeDetails } from '..'
@@ -275,6 +276,7 @@ export const NomineeDetails = () => {
                                                 }
                                                 label="Relationship With User"
                                                 variant="dark"
+                                                placeholder="Select Relationship with user"
                                             />
                                             <DateInput
                                                 placeholder="Enter Date of birth"
@@ -282,6 +284,22 @@ export const NomineeDetails = () => {
                                                 name={`nominees.${id}.dob`}
                                                 disableFuture
                                             />
+                                            {nomineeDetailsForm.watch(
+                                                `nominees.${id}.dob`
+                                            ) > maxDOB ? (
+                                                <>
+                                                    <TextInput
+                                                        name={`nominees.${id}.guardianName`}
+                                                        label="Guardian' name"
+                                                        placeholder="Enter Guardian' Name"
+                                                    />
+                                                    <TextInput
+                                                        label="PAN"
+                                                        placeholder="Enter PAN"
+                                                        name={`nominees.${id}.guardianPan`}
+                                                    />
+                                                </>
+                                            ) : null}
                                             <TextInput
                                                 label="PAN"
                                                 placeholder="Enter PAN"
@@ -352,7 +370,7 @@ export const NomineeDetails = () => {
                                                 alignItems="center"
                                             >
                                                 <Typography variant="overline">
-                                                    ADD NOMINEE DETAILS
+                                                    VIEW / EDIT NOMINEE DETAILS
                                                 </Typography>
                                                 <NavigateNext />
                                             </Stack>
@@ -388,6 +406,8 @@ export const NomineeDetails = () => {
                                 isActive: true,
                                 nomineeId: null,
                                 isAuthenticated: false,
+                                guardianName: '',
+                                guardianPan: null,
                             },
                         ])
                     }}

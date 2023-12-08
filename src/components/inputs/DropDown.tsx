@@ -1,4 +1,4 @@
-import { MenuItem, Select, SelectProps } from '@mui/material'
+import { MenuItem, Select, SelectProps, alpha, useTheme } from '@mui/material'
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
@@ -14,6 +14,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     name = '',
     options,
     tooltip,
+    placeholder,
     hiddenOptions,
     variant = 'light',
     ...props
@@ -23,6 +24,9 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
         field,
         fieldState: { error },
     } = useController({ name, control })
+    const theme = useTheme()
+    const value =
+        field.value || (placeholder ? 'supersecretdefaultvalue' : field.value)
     return (
         <InputWrapper
             tooltip={tooltip}
@@ -37,10 +41,27 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                         variant === 'dark'
                             ? 'background.default'
                             : 'background.paper',
+
+                    color:
+                        value === 'supersecretdefaultvalue'
+                            ? alpha(theme.palette.common.white, 0.5)
+                            : 'common.white',
                 }}
                 {...props}
-                value={field.value}
+                value={value}
             >
+                {placeholder ? (
+                    <MenuItem
+                        sx={{
+                            position: 'absolute',
+                            visibility: 'hidden',
+                            zIndex: -1,
+                        }}
+                        value="supersecretdefaultvalue"
+                    >
+                        {placeholder}
+                    </MenuItem>
+                ) : null}
                 {options?.map((option) => (
                     <MenuItem
                         sx={{

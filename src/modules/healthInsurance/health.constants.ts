@@ -537,6 +537,25 @@ export const HospitalsInArea = [
 
 export const insureGroup = [
     {
+        label: 'User',
+        insurerCategory: 'user',
+        isActive: true,
+        insurerMember: [
+            {
+                label: 'You',
+                memberType: 'you',
+                dob: '',
+                isActive: true,
+            },
+            {
+                label: 'Spouse',
+                memberType: 'spouse',
+                dob: '',
+                isActive: false,
+            },
+        ],
+    },
+    {
         label: 'Children',
         insurerCategory: 'child',
         isActive: false,
@@ -544,13 +563,13 @@ export const insureGroup = [
             {
                 label: 'Son',
                 memberType: 'son',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
             {
                 label: 'Daughter',
                 memberType: 'daughter',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
         ],
@@ -563,13 +582,13 @@ export const insureGroup = [
             {
                 label: 'Father',
                 memberType: 'father',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
             {
                 label: 'Mother',
                 memberType: 'mother',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
         ],
@@ -582,13 +601,13 @@ export const insureGroup = [
             {
                 label: 'Grand Father',
                 memberType: 'gfather',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
             {
                 label: 'Grand Mother',
                 value: 'gmother',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
         ],
@@ -601,13 +620,13 @@ export const insureGroup = [
             {
                 label: 'Father in Law',
                 memberType: 'fatherinlaw',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
             {
                 label: 'Mother in Law',
                 memberType: 'motherinlaw',
-                ageValue: '',
+                dob: '',
                 isActive: false,
             },
         ],

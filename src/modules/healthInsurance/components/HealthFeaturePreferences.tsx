@@ -25,7 +25,8 @@ export const HealthFeaturePreferences: React.FC<
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
 
-    const { selectedFeatures, handleCheckboxChange } = useHealthContext()
+    const { selectedFeatures, handleCheckboxChange, healthCoverageSelection } =
+        useHealthContext()
 
     return (
         <Dialog
@@ -64,7 +65,7 @@ export const HealthFeaturePreferences: React.FC<
                         Features Preferences
                     </Typography>
                     <Typography variant="body2" className="text-content">
-                        Indemnity Health Coverage
+                        {healthCoverageSelection} Health Coverage
                     </Typography>
                 </Stack>
 

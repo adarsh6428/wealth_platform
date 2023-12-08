@@ -16,6 +16,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useHealthContext } from 'src/providers/health'
 import { diseases } from '../health.constants'
 
 export function HealthCoverage() {
@@ -23,12 +24,16 @@ export function HealthCoverage() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const { customerId } = useParams()
+    const { healthCoverageSelection } = useHealthContext() as {
+        healthCoverageSelection: string
+    }
+
     return (
         <>
             <Header
                 options={{
                     text: {
-                        title: 'Indemnity Health Coverage',
+                        title: `${healthCoverageSelection} Health Coverage`,
                         subtitle: 'Rohan Sharma - 32M - Mumbai',
                     },
                     icon: {
@@ -58,8 +63,6 @@ export function HealthCoverage() {
                             backgroundColor: theme.palette.background.paper,
                             borderRadius: '10px',
                             padding: '5px',
-                            paddingLeft: '15px',
-                            paddingRight: '15px',
                         }}
                     >
                         <Select
@@ -77,7 +80,7 @@ export function HealthCoverage() {
                         To-be insured member suffering from any of the following
                         diseases?
                     </Typography>
-                    <Card sx={{ paddingX: 2, paddingY: 1, borderRadius: 2 }}>
+                    <Card sx={{ px: 2, py: 1, borderRadius: 2 }}>
                         {diseases.map((dis, i) => (
                             <Box
                                 key={dis.value}
@@ -89,6 +92,11 @@ export function HealthCoverage() {
                                 <FormControlLabel
                                     control={<Checkbox value={dis.value} />}
                                     label={dis.label}
+                                    sx={{
+                                        '& .MuiButtonBase-root': {
+                                            color: theme.palette.common.white,
+                                        },
+                                    }}
                                 />
                             </Box>
                         ))}

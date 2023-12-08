@@ -1,9 +1,12 @@
-import { yup } from '..'
+import * as yup from 'yup'
 
 const insurerMemberSchema = yup.object().shape({
     isActive: yup.boolean(),
     label: yup.string(),
-    ageValue: yup.string().required('Required field'),
+    dob: yup.string().when(['isActive'], {
+        is: (isActive: boolean) => isActive,
+        then: (schema) => schema.required('Required Field'),
+    }),
     memberType: yup.string(),
 })
 

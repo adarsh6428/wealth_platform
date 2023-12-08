@@ -3,6 +3,7 @@ import SickOutlinedIcon from '@mui/icons-material/SickOutlined'
 import { Box, Button, Drawer, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useHealthContext } from 'src/providers/health'
 
 export interface IDrawerProps {
     modalBtnCaption?: string
@@ -15,12 +16,18 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
     const [open, setOpen] = useState(false)
     const navigate = useNavigate()
     const { customerId } = useParams()
+    const { setHealthCoverageSelection } = useHealthContext()
 
     const openDialog = () => {
         setOpen(true)
     }
     const closeDailog = () => {
         setOpen(false)
+    }
+
+    const handleHealthCoverageSelection = (coverage: string) => {
+        setHealthCoverageSelection(coverage)
+        navigate(`/${customerId}/health-insurance/coverage`)
     }
 
     return (
@@ -64,7 +71,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                         borderRadius={3}
                         style={{ backgroundColor: theme.palette.info.dark }}
                         onClick={() =>
-                            navigate(`/${customerId}/health-insurance/coverage`)
+                            handleHealthCoverageSelection('Indemnity')
                         }
                     >
                         <Box flexGrow={1}>
@@ -87,7 +94,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                         my={2}
                         style={{ backgroundColor: theme.palette.info.dark }}
                         onClick={() =>
-                            navigate(`/${customerId}/health-insurance/coverage`)
+                            handleHealthCoverageSelection('Critical Illness')
                         }
                     >
                         <Box flexGrow={1}>
@@ -107,7 +114,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
                         my={2}
                         style={{ backgroundColor: theme.palette.info.dark }}
                         onClick={() =>
-                            navigate(`/${customerId}/health-insurance/coverage`)
+                            handleHealthCoverageSelection('Personal Accident')
                         }
                     >
                         <Box flexGrow={1}>

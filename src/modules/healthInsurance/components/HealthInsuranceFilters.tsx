@@ -23,6 +23,7 @@ import {
 import { Fragment, useState } from 'react'
 import { DarkPaper, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useHealthContext } from 'src/providers/health'
 import {
     InsurerFilterOptions,
     SumAssuredOptions,
@@ -40,6 +41,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
     const { isMobile, isDesktop } = useViewPort()
     const [insuredFilterSearchText, setInsuredFilterSearchText] =
         useState<string>('Any')
+    const { healthCoverageSelection } = useHealthContext()
 
     const [isLabelExpanded, setIsLabelExpanded] = useState({
         isAssuredExpanded: false,
@@ -123,7 +125,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                 border={0}
             >
                 <Typography variant="h6" flex={1} className="text-content">
-                    Filter - Indemnity Health Coverage
+                    Filter - {healthCoverageSelection} Health Coverage
                 </Typography>
 
                 <IconButton onClick={() => onCloseDialog()}>

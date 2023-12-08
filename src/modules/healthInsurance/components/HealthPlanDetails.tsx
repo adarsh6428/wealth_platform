@@ -30,7 +30,7 @@ export const HealthPlanDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const { setActiveStep } = useHealthContext()
+    const { setActiveStep, healthCoverageSelection } = useHealthContext()
     const [openMenus, setOpenMenus] = useState<boolean[]>([true, true])
 
     const handleMenuToggle = (index: number) => {
@@ -95,7 +95,7 @@ export const HealthPlanDetails = () => {
                     },
                     text: {
                         title: 'Plan Details',
-                        subtitle: "Rohan's Indemnity Health Coverage",
+                        subtitle: `Rohan's ${healthCoverageSelection} Health Coverage`,
                     },
                 }}
             />

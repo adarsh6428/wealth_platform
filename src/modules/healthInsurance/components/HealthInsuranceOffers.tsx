@@ -8,6 +8,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Collapse,
     Container,
     Divider,
@@ -19,6 +20,7 @@ import {
     RadioGroup,
     Stack,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { SetStateAction, useEffect, useState } from 'react'
@@ -27,6 +29,7 @@ import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
 import { HealthOffers } from '../health.constants'
+import { useCustomApiRequest } from '../hooks/useCardsData'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
 import { HealthOffersList } from './HealthOffersList'
@@ -44,6 +47,7 @@ export const HealthInsuranceOffers = () => {
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
     const { setActiveStep, selectedFeatures } = useHealthContext()
     const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
+    const { healthCoverageSelection } = useHealthContext()
 
     const handleSearchIconClick = () => {
         setIsSearchExpanded(!isSearchExpanded)
@@ -75,10 +79,14 @@ export const HealthInsuranceOffers = () => {
         setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
     }
 
-    useEffect(() => setActiveStep(HealthInsuranceSteps.offersList))
+    const customApiMutation = useCustomApiRequest()
+
+    useEffect(() => {
+        setActiveStep(HealthInsuranceSteps.offersList)
+    }, [setActiveStep])
 
     return (
-        <>
+        <HealthInsuranceOffersStyle>
             <Header
                 options={{
                     icon: {
@@ -89,7 +97,7 @@ export const HealthInsuranceOffers = () => {
                         secondary: () => handleShowFeaturePreferencesTab(),
                     },
                     text: {
-                        title: 'Indemnity Health Coverage',
+                        title: `${healthCoverageSelection} Health Coverage`,
                         subtitle: '7 members',
                     },
                 }}
@@ -188,24 +196,18 @@ export const HealthInsuranceOffers = () => {
                     </Box>
                 )}
 
-                <Stack
-                    sx={{
-                        marginTop: 3,
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <Typography
-                        variant="body1"
-                        sx={{
-                            fontSize: '24',
-                            fontWeight: 700,
-                            lineHeight: 1.5,
-                            flex: 1,
-                        }}
-                    >
+                {customApiMutation.isLoading ? (
+                    <Box className="loader">
+                        <CircularProgress
+                            sx={{
+                                color: theme.palette.common.white,
+                            }}
+                        />
+                    </Box>
+                ) : null}
+
+                <Stack className="searchSectionOffers">
+                    <Typography variant="body1" className="search-title">
                         {filteredOfferList.length} offers found!
                     </Typography>
 
@@ -242,23 +244,7 @@ export const HealthInsuranceOffers = () => {
                 <HealthOffersList filteredOfferList={filteredOfferList} />
 
                 {/* Filter Buttons */}
-                <Stack
-                    sx={{
-                        gap: 1.5,
-                        position: isDesktop ? 'relative' : 'fixed',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        backgroundColor: isDesktop
-                            ? ''
-                            : theme.palette.common.black,
-                        padding: 1,
-                        justifyContent: isDesktop ? 'flex-end' : 'center',
-                        marginTop: isDesktop ? 2 : 0,
-                        alignItems: 'center',
-                        flexDirection: 'row',
-                    }}
-                >
+                <Stack>
                     <Button
                         sx={{ color: 'common.white', flex: 1 }}
                         variant="text"
@@ -279,23 +265,9 @@ export const HealthInsuranceOffers = () => {
                     open={isSortDialogOpen}
                     onClose={handleSortDialog}
                     anchor="bottom"
-                    PaperProps={{
-                        style: {
-                            borderRadius: '20px',
-                            padding: '12px',
-                            margin: '16px',
-                        },
-                    }}
+                    className="sort-drawer"
                 >
-                    <Stack
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            gap: 2,
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                        }}
-                    >
+                    <Stack className="sort-drawer-title-container">
                         <Typography
                             variant="h4"
                             sx={{ flex: 1, fontWeight: '700' }}
@@ -311,13 +283,7 @@ export const HealthInsuranceOffers = () => {
                         <FormControlLabel
                             value="Sum Assured - High to Low"
                             control={<Radio color="secondary" />}
-                            sx={{
-                                '& .MuiButtonBase-root': {
-                                    color: 'common.white',
-                                },
-                                marginRight: 0,
-                                padding: '8px 0',
-                            }}
+                            className="sort-drawer-radio-btns"
                             label="Sum Assured - High to Low"
                         />
 
@@ -326,11 +292,7 @@ export const HealthInsuranceOffers = () => {
                         <FormControlLabel
                             value="Premium - Low to High"
                             control={<Radio color="secondary" />}
-                            sx={{
-                                '& .MuiButtonBase-root': {
-                                    color: 'common.white',
-                                },
-                            }}
+                            className="sort-drawer-radio-btns"
                             label="Premium - Low to High"
                         />
                     </RadioGroup>
@@ -350,6 +312,68 @@ export const HealthInsuranceOffers = () => {
                     />
                 )}
             </Container>
-        </>
+        </HealthInsuranceOffersStyle>
     )
 }
+
+const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
+    '.loader': {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: theme.spacing(2),
+    },
+    '.searchSectionOffers': {
+        marginTop: theme.spacing(3),
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        '.search-title': {
+            fontSize: '24',
+            fontWeight: 700,
+            lineHeight: 1.5,
+            flex: 1,
+        },
+    },
+    '.filter-buttons-container': {
+        gap: theme.spacing(1.5),
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: theme.palette.common.black,
+        padding: theme.spacing(2),
+        justifyContent: 'center',
+        marginTop: 0,
+        alignItems: 'center',
+        flexDirection: 'row',
+        [theme.breakpoints.up('md')]: {
+            position: 'relative',
+            background: 'none',
+            justifyContent: 'flex-end',
+            marginTop: theme.spacing(2),
+        },
+    },
+    '.sort-drawer': {
+        '& .MuiDrawer-paper': {
+            borderRadius: '20px',
+            padding: '12px',
+            margin: '16px',
+        },
+        '.sort-drawer-title-container': {
+            display: 'flex',
+            flexDirection: 'row',
+            gap: 2,
+            justifyContent: 'space-between',
+            alignItems: 'center',
+        },
+        '.sort-drawer-radio-btns': {
+            '& .MuiButtonBase-root': {
+                color: 'common.white',
+            },
+            marginRight: 0,
+            padding: '8px 0',
+        },
+    },
+}))

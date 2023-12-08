@@ -198,7 +198,7 @@ export const AddAccounts = ({
                                                 name={`bankAccounts.${index}.bankAccountNumber`}
                                                 label="Account Number*"
                                                 placeholder="Enter Account Number"
-                                            />
+                                            />{' '}
                                             <TextInput
                                                 name={`bankAccounts.${index}.micrCode`}
                                                 label="MICR Code*"
@@ -208,12 +208,12 @@ export const AddAccounts = ({
                                                 name={`bankAccounts.${index}.ifscCode`}
                                                 label="IFSC Code*"
                                                 placeholder="Enter IFSC Code"
+                                                uppercaseOnly
                                             />
                                             <Divider sx={{ mt: 2, mb: 2 }} />
                                             <Typography variant="h6">
                                                 Branch&apos;s Details (optional)
                                             </Typography>
-
                                             <TextInput
                                                 name={`bankAccounts.${index}.bankAddress`}
                                                 label="Branch's Address"

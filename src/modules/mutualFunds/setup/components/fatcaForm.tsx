@@ -48,7 +48,13 @@ export const FatcaRegistration = () => {
             politicalExposure: userData?.politicalExposure ?? '',
             dividendPayout: userData?.dividendPayPreference ?? '',
             preferredCommunicationMode: userData?.preferredCommunication ?? '',
-            taxResidenceCountry: userData?.taxResidencies ?? [],
+            taxResidenceCountry:
+                userData?.taxResidencies?.map((item) => ({
+                    country: item.countryCode,
+                    identificationDocument:
+                        item.identificationDocumentType ?? '',
+                    identificationNumber: item.identificationNumber ?? '',
+                })) ?? [],
         })
     }
 

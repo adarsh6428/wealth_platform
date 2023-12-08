@@ -129,7 +129,13 @@ export function GoalFulfillment({
                                 Suggested Investment
                             </Typography>
                             <Typography variant="h6">
-                                {symbol} {selectedGoal?.newInvestmentValue}
+                                {symbol}{' '}
+                                {(
+                                    Number(
+                                        selectedGoal?.newInvestmentValue ?? 0
+                                    ) / 12
+                                ).toFixed(2)}{' '}
+                                /M
                             </Typography>
                         </Stack>
                     </Stack>

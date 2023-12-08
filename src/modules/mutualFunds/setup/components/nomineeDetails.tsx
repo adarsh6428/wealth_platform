@@ -304,6 +304,7 @@ export const NomineeDetails = () => {
                                                 label="PAN"
                                                 placeholder="Enter PAN"
                                                 name={`nominees.${id}.pan`}
+                                                uppercaseOnly
                                             />
 
                                             <Button

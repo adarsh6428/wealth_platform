@@ -21,6 +21,7 @@ import { makeBase64 } from 'src/utilities'
 import {
     countryMasters,
     emailPhoneBelongsToMasters,
+    occupationCodeMasters,
     taxStatusMasters,
 } from 'src/utilities/masters'
 import { useMinorDetailsAndDocs } from '..'
@@ -81,7 +82,11 @@ const documentTypeOptions = [
     },
 ]
 
-export const MinorDetailsAndDocs = () => {
+export const MinorDetailsAndDocs = ({
+    setIsAddingForMinor,
+}: {
+    setIsAddingForMinor: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
     const {
         minorAccountDetailsForm,
         handleMinorDetailsSubmit,
@@ -94,6 +99,13 @@ export const MinorDetailsAndDocs = () => {
         name: 'document',
         control: minorAccountDetailsForm.control,
     })
+
+    // [
+    //     {
+    //         label: 'New Folio Requested',
+    //         value: 0,
+    //     },
+    // ]
 
     return (
         <Stack>
@@ -158,6 +170,12 @@ export const MinorDetailsAndDocs = () => {
                         name="country"
                         options={countryMasters}
                         placeholder="Select Country of Residence"
+                    />
+                    <DropDown
+                        options={occupationCodeMasters}
+                        label="Occupation"
+                        name="occupation"
+                        placeholder="Select Occupation"
                     />
                     <DropDown
                         placeholder="Select Tax Status"
@@ -235,7 +253,11 @@ export const MinorDetailsAndDocs = () => {
                 </Stack>
             </FormProvider>
             <ButtonContainer>
-                <Button variant="outlined" fullWidth>
+                <Button
+                    onClick={() => setIsAddingForMinor(false)}
+                    variant="outlined"
+                    fullWidth
+                >
                     Save and Exit
                 </Button>
                 <Button

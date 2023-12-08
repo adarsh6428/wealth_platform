@@ -52,7 +52,9 @@ export const MinorAccountSetup = ({
                 }))}
             />
             {activeStep === EMinorAccountSetupSteps.detailsAndDocs && (
-                <MinorDetailsAndDocs />
+                <MinorDetailsAndDocs
+                    setIsAddingForMinor={setIsAddingForMinor}
+                />
             )}
             {activeStep === EMinorAccountSetupSteps.addBankAccount && (
                 <MinorBankAccountDetails

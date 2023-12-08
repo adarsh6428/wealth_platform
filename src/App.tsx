@@ -34,6 +34,7 @@ import {
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
+    MFSetupFormProvider,
     MutualFundsProvider,
 } from './providers'
 
@@ -99,8 +100,28 @@ function App() {
                                                     element={<Cart />}
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/setupForm"
-                                                    element={<FundSetupForm />}
+                                                    element={
+                                                        <MFSetupFormProvider />
+                                                    }
+                                                >
+                                                    <Route
+                                                        path="/:customerId/mutual-funds/setupForm"
+                                                        element={
+                                                            <FundSetupForm />
+                                                        }
+                                                    />
+                                                </Route>
+                                                <Route
+                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                    element={
+                                                        <CustomerAuthorisation />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/CustomerAuthorisation/TransactionSuccess"
+                                                    element={
+                                                        <TransactionSuccess />
+                                                    }
                                                 />
                                                 <Route
                                                     path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"

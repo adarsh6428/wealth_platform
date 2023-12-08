@@ -140,11 +140,15 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                     label="Dividend"
                     options={[
                         {
-                            label: 'Yes',
+                            label: 'Growth',
+                            value: 'Z',
+                        },
+                        {
+                            label: 'Dividend Reinvestment',
                             value: 'Y',
                         },
                         {
-                            label: 'No',
+                            label: 'Dividend Payout',
                             value: 'N',
                         },
                     ]}

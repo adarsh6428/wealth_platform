@@ -28,31 +28,6 @@ import {
 } from 'src/utilities/masters'
 import { useBankAccounts } from './useBankAccount'
 
-const bankAccountType = [
-    { value: 'Savings', label: 'Savings' },
-    { value: 'Current', label: 'Current' },
-    { value: 'Salary', label: 'Salary' },
-    { value: 'NRE', label: 'NRE' },
-    { value: 'NRO', label: 'NRO' },
-    { value: 'FCNR', label: 'FCNR' },
-    { value: 'FDC', label: 'FDC' },
-    { value: 'Recurring', label: 'Recurring' },
-    { value: 'Other', label: 'Other' },
-]
-const countryOptions = [
-    { value: 'india', label: 'India' },
-    { value: 'usa', label: 'USA' },
-    { value: 'uk', label: 'UK' },
-    { value: 'uae', label: 'UAE' },
-    { value: 'other', label: 'Other' },
-]
-const stateOptions = [
-    { value: 'delhi', label: 'Delhi' },
-    { value: 'up', label: 'UP' },
-    { value: 'mp', label: 'MP' },
-    { value: 'bihar', label: 'Bihar' },
-    { value: 'other', label: 'Other' },
-]
 const cityOptions = [
     { value: 'delhi', label: 'Delhi' },
     { value: 'noida', label: 'Noida' },
@@ -148,11 +123,14 @@ export const AddAccounts = ({
                                         {bankDetailsForm.watch(
                                             `bankAccounts.${index}.accountType`
                                         )
-                                            ? bankDetailsForm
-                                                  .watch(
-                                                      `bankAccounts.${index}.accountType`
+                                            ? accountTypeMasters
+                                                  .find(
+                                                      (item) =>
+                                                          bankDetailsForm.watch(
+                                                              `bankAccounts.${index}.accountType`
+                                                          ) === item.value
                                                   )
-                                                  .concat(' Account')
+                                                  ?.label.concat(' Account')
                                             : null}
                                     </Typography>
                                     <Typography variant="body2">
@@ -209,6 +187,7 @@ export const AddAccounts = ({
                                                 options={accountTypeMasters}
                                                 label="Account Type*"
                                                 name={`bankAccounts[${index}.accountType]`}
+                                                placeholder="Enter Bank Account Type"
                                             />
                                             <TextInput
                                                 name={`bankAccounts.${index}.bankAccountHolder`}
@@ -428,14 +407,14 @@ export const AddAccounts = ({
                 <Typography variant="body2" textAlign="center">
                     Up to {maxAccounts} accounts can be added
                 </Typography>
-                <Button
+                {/* <Button
                     onClick={skipForNowAction}
                     sx={{ mt: 8 }}
                     variant="text"
                     color="secondary"
                 >
                     SKIP FOR NOW
-                </Button>
+                </Button> */}
             </Stack>
 
             <ButtonContainer>

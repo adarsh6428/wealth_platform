@@ -84,13 +84,14 @@ export const useSuggestedFunds = (
                               Number(fund1.ratingOverall)
                       )
                 : sortBy === 'returns'
-                ? searchFilteredData
-                      .slice()
-                      .sort(
-                          (fund1: IFundDetails, fund2: IFundDetails) =>
-                              Number(fund2.return1Yr) - Number(fund1.return1Yr)
-                      )
-                : funds
+                  ? searchFilteredData
+                        .slice()
+                        .sort(
+                            (fund1: IFundDetails, fund2: IFundDetails) =>
+                                Number(fund2.return1Yr) -
+                                Number(fund1.return1Yr)
+                        )
+                  : funds
         return sortedData
     }, [funds, searchParam])
 

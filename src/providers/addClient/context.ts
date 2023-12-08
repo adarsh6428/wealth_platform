@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
 import { IFormStepperProps } from 'src/components'
 import { Nullable } from 'src/utilities'
+import { addClientCallBack } from '.'
 
 export interface IClientInfo {
+    customerId?: string
     fullName: string
     title: string
     aadharNumber: string
@@ -11,7 +13,7 @@ export interface IClientInfo {
     lastName: string
     middleName: string
     emailId: string
-    mobileNumber: number
+    mobileNo: number
     permanentCommonAddressSame: boolean
     countryCode?: string
     smokingStatus?: boolean
@@ -95,6 +97,8 @@ export interface IAddLeadContext {
     updateErrors: (errors: string[][]) => void
     isDeclarationsOpen: boolean
     setIsDeclarationsOpen: React.Dispatch<React.SetStateAction<boolean>>
+    addClientSuccess: addClientCallBack
+    setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     activeStep: EAddClientSteps.kyc,
@@ -120,5 +124,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     updateErrors: () => {},
     isDeclarationsOpen: false,
     setIsDeclarationsOpen: () => {},
+    addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
+    setAddClientSuccess: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

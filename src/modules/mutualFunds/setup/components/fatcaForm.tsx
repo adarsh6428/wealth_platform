@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer } from 'src/components'
-import { useCustomerContext } from 'src/providers'
+import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
 import { IGetFatcaDetails } from 'src/utilities'
 import { AddFatcaForm } from '.'
 import { useFatcaRegistration } from '..'
@@ -22,17 +22,22 @@ export const countryOptions = [
 export const FatcaRegistration = () => {
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
-    const { fatcaRegistrationForm, handleNext, addFatca, fatcaDetails } =
-        useFatcaRegistration({
-            setIsEditingFatca,
-            isEditingFatca,
-        })
+    const {
+        fatcaRegistrationForm,
+        handleNext,
+        addFatca,
+        fatcaDetails,
+        jointUserInfo,
+    } = useFatcaRegistration({
+        setIsEditingFatca,
+        isEditingFatca,
+    })
 
     const { reset } = fatcaRegistrationForm
-
+    const { minorDetails, bseClientDetails } = useMFSetupFormContext()
     const handleOnAddFatca = (id: string) => {
-        const resData: IGetFatcaDetails[] = fatcaDetails
-        const userData = resData.find((item) => item.customerId === id)
+        const resData: IGetFatcaDetails[] | undefined = fatcaDetails
+        const userData = resData?.find((item) => item.customerId === id)
         setIsEditingFatca(true)
         reset({
             addressType: userData?.addressType ?? '',
@@ -85,6 +90,76 @@ export const FatcaRegistration = () => {
                                 <ArrowForwardIos fontSize="small" />
                             </Stack>
                         </Card>
+                        {bseClientDetails?.minorCustomerId ? (
+                            <Card
+                                sx={{
+                                    p: 2,
+                                    display: 'grid',
+                                    gap: 2,
+                                    borderRadius: 6,
+                                }}
+                            >
+                                <Typography variant="h6">
+                                    {minorDetails?.fullName}
+                                </Typography>
+
+                                <Divider />
+                                <Stack
+                                    direction="row"
+                                    gap={2}
+                                    alignItems="center"
+                                >
+                                    <Button
+                                        onClick={() =>
+                                            handleOnAddFatca(
+                                                minorDetails?.customerId ?? ''
+                                            )
+                                        }
+                                        sx={{ p: 0 }}
+                                        variant="text"
+                                    >
+                                        Add Fatca
+                                    </Button>
+                                    <ArrowForwardIos fontSize="small" />
+                                </Stack>
+                            </Card>
+                        ) : jointUserInfo?.length ? (
+                            jointUserInfo.map((item) => (
+                                <Card
+                                    key={item.customerId}
+                                    sx={{
+                                        p: 2,
+                                        display: 'grid',
+                                        gap: 2,
+                                        borderRadius: 6,
+                                    }}
+                                >
+                                    <Typography variant="h6">
+                                        {item?.fullName}
+                                    </Typography>
+
+                                    <Divider />
+                                    <Stack
+                                        direction="row"
+                                        gap={2}
+                                        alignItems="center"
+                                    >
+                                        <Button
+                                            onClick={() =>
+                                                handleOnAddFatca(
+                                                    item?.customerId ?? ''
+                                                )
+                                            }
+                                            sx={{ p: 0 }}
+                                            variant="text"
+                                        >
+                                            Add Fatca
+                                        </Button>
+                                        <ArrowForwardIos fontSize="small" />
+                                    </Stack>
+                                </Card>
+                            ))
+                        ) : null}
                     </Stack>
                 ) : (
                     <AddFatcaForm

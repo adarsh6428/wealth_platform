@@ -13,16 +13,21 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { DarkPaper } from 'src/components'
-import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
 export const Declaration = () => {
-    const { setActiveStep, isDeclarationsOpen, setIsDeclarationsOpen } =
-        useAddClientContext()
+    const {
+        setActiveStep,
+        isDeclarationsOpen,
+        setIsDeclarationsOpen,
+        clientData,
+    } = useAddClientContext()
     const [isDeclarationAccepted, setIsDeclarationAccepted] = useState(false)
     const theme = useTheme()
-    const isDesktop = useViewPort()
+    const { addClientSuccess } = useAddClientContext()
+    const [searchParam] = useSearchParams()
     return (
         <Dialog open={isDeclarationsOpen} fullScreen PaperComponent={DarkPaper}>
             <DialogTitle
@@ -107,6 +112,7 @@ export const Declaration = () => {
                         onClick={() => {
                             setActiveStep(EAddClientSteps.userCreated)
                             setIsDeclarationsOpen(false)
+                            addClientSuccess?.callback(clientData)
                         }}
                         variant="contained"
                         color="info"

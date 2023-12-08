@@ -17,7 +17,7 @@ interface IBankAccount {
         bankAccountNo: string
         ifscCode: string
         isPrimary: boolean
-        micrCode: string
+        micrCode: string | null
         preferredCommunicationMode: string
         branchCode: string | undefined
         accType: string
@@ -44,7 +44,7 @@ export const useBankAccounts = ({
                     id: 1,
                     bankName: '',
                     accountType: '',
-                    micrCode: '',
+                    micrCode: null,
                     bankAccountHolder: '',
                     bankAccountNumber: '',
                     ifscCode: '',
@@ -71,7 +71,7 @@ export const useBankAccounts = ({
                     ifscCode: account.ifscCode,
                     isPrimary:
                         bankDetailsForm.watch('primaryBankAccount') === index,
-                    micrCode: account.micrCode,
+                    micrCode: account.micrCode ?? null,
                     preferredCommunicationMode:
                         account.preferredCommunicationMode,
                     branchCode: account.branchPin,

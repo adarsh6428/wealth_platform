@@ -2,6 +2,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     FormHelperText,
     Stack,
     Typography,
@@ -16,9 +17,13 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { EMinorAccountSetupSteps } from 'src/providers'
-import { IMinorClientDetails, Nullable, makeBase64 } from 'src/utilities'
-import { countryOptions, useMinorDetailsAndDocs } from '..'
+import { makeBase64 } from 'src/utilities'
+import {
+    countryMasters,
+    emailPhoneBelongsToMasters,
+    taxStatusMasters,
+} from 'src/utilities/masters'
+import { useMinorDetailsAndDocs } from '..'
 
 const relationshipOptions = [
     {
@@ -76,17 +81,12 @@ const documentTypeOptions = [
     },
 ]
 
-export const MinorDetailsAndDocs = ({
-    setActiveStep,
-    setMinorDetails,
-}: {
-    setActiveStep: (step: EMinorAccountSetupSteps) => void
-    setMinorDetails: React.Dispatch<
-        React.SetStateAction<Nullable<IMinorClientDetails>>
-    >
-}) => {
-    const { minorAccountDetailsForm, handleMinorDetailsSubmit } =
-        useMinorDetailsAndDocs({ setActiveStep, setMinorDetails })
+export const MinorDetailsAndDocs = () => {
+    const {
+        minorAccountDetailsForm,
+        handleMinorDetailsSubmit,
+        addMinorCustomer,
+    } = useMinorDetailsAndDocs()
 
     const {
         fieldState: { error },
@@ -94,26 +94,35 @@ export const MinorDetailsAndDocs = ({
         name: 'document',
         control: minorAccountDetailsForm.control,
     })
+
     return (
         <Stack>
             <FormProvider {...minorAccountDetailsForm}>
                 <Stack direction="column" p={2}>
-                    <TextInput name="name" label="Name" variant="light" />
+                    <TextInput
+                        name="name"
+                        label="Name"
+                        variant="light"
+                        placeholder="Enter Name"
+                    />
                     <DropDown
                         label="Relationship with you"
                         name="relationship"
                         options={relationshipOptions}
+                        placeholder="Select Relationship with user"
                     />
                     <TextInput
                         name="panCardNumber"
                         label="PAN Card Number"
                         variant="light"
                         maxLength={10}
+                        placeholder="Enter PAN Card Number"
                     />
                     <DropDown
                         label="Gender"
                         name="gender"
                         options={genderOptions}
+                        placeholder="Select Gender"
                     />
                     <DateInput
                         variant="light"
@@ -129,18 +138,33 @@ export const MinorDetailsAndDocs = ({
                     <DropDown
                         label="Phone Number belongs to"
                         name="phoneNoBelongsTo"
-                        options={relationshipOptions}
+                        options={emailPhoneBelongsToMasters}
+                        placeholder="Select Phone Holder"
                     />
-                    <TextInput name="email" label="Email" variant="light" />
+                    <TextInput
+                        name="email"
+                        label="Email"
+                        variant="light"
+                        placeholder="Enter Email"
+                    />
                     <DropDown
                         label="Email belongs to"
                         name="emailBelongsTo"
-                        options={relationshipOptions}
+                        options={emailPhoneBelongsToMasters}
+                        placeholder="Select Email Holder"
                     />
                     <DropDown
                         label="Country of Residence"
                         name="country"
-                        options={countryOptions}
+                        options={countryMasters}
+                        placeholder="Select Country of Residence"
+                    />
+                    <DropDown
+                        placeholder="Select Tax Status"
+                        options={taxStatusMasters}
+                        label="Tax Status"
+                        name="taxStatus"
+                        variant="light"
                     />
                     <RadioButtons
                         label="Document Type"
@@ -219,7 +243,11 @@ export const MinorDetailsAndDocs = ({
                     variant="contained"
                     fullWidth
                 >
-                    Next Step
+                    {addMinorCustomer.isLoading ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        ' Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

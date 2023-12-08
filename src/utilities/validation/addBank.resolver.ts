@@ -18,8 +18,8 @@ const bankAccountSchema = yup.object().shape({
     isPrimary: yup.boolean(),
     micrCode: yup
         .string()
-        .required('Required field')
-        .matches(micrCodeRegex, 'Invalid MICR Code'),
+        .matches(micrCodeRegex, 'Invalid MICR Code')
+        .nullable(),
     accountType: yup.string().required('Required field'),
     bankAddress: yup.string(),
     branchPin: yup.string(),

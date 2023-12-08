@@ -1,5 +1,5 @@
 import { Stack, Typography } from '@mui/material'
-import { useParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { AddAccounts } from 'src/components/shared'
 
 interface IMinorBankAccountDetailsProps {
@@ -10,7 +10,8 @@ export const MinorBankAccountDetails = ({
     onSuccessAction,
     skipForNowAction,
 }: IMinorBankAccountDetailsProps) => {
-    const { customerId } = useParams()
+    const [searcParam] = useSearchParams()
+    const customerId = searcParam.get('minorClientId') ?? ''
     return (
         <Stack>
             <Typography p={2} variant="h5" fontWeight={800}>
@@ -20,7 +21,7 @@ export const MinorBankAccountDetails = ({
                 maxAccounts={5}
                 onSuccessAction={() => onSuccessAction()}
                 skipForNowAction={() => skipForNowAction()}
-                customerId={customerId ?? ''}
+                customerId={customerId}
             />
         </Stack>
     )

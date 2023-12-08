@@ -69,6 +69,7 @@ const KYCForm = () => {
     const { isDesktop } = useViewPort()
     const { isSkippingKyc, setIsSkippingKyc, setClientData } =
         useAddClientContext()
+
     const handleSkipKyc = useCallback(() => {
         confirmBeforeAction(
             () => {

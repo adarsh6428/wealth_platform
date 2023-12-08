@@ -41,7 +41,6 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
 
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
-    console.log('verifyOTPAPIResponse', verifyOTPAPIResponse)
     return (
         <TransactionSuccessPageStyled>
             <CustomerAuthHeader />

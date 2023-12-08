@@ -49,6 +49,13 @@ export default function Home() {
             >
                 Life insurance
             </Button>
+            <Button
+                href={`/${CUSTOMER_ID}/health-insurance`}
+                variant="contained"
+                color="info"
+            >
+                Health Insurance
+            </Button>
         </Stack>
     )
 }

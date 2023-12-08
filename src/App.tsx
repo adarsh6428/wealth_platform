@@ -8,14 +8,28 @@ import { HomePage } from './modules/Home'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
 import { Fna, StepController } from './modules/fna'
-import { Policies } from './modules/lifeInsurance'
-import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
-import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
-import { PaymentFailed } from './modules/lifeInsuranceV2'
-import { AdditionalDocument } from './modules/lifeInsuranceV2/components/AdditionalDocument'
-import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/LifeInsuranceV2Stepper'
-import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
-import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
+import {
+    CustomiseHealthPlan,
+    HealthCoverage,
+    HealthInsuranceOffers,
+    HealthMemberStepper,
+    HealthPlanDetails,
+    InsuranceDisplay,
+    PremiumBreakup,
+    ProposalForm,
+} from './modules/healthInsurance'
+import {
+    CustomizePlanDialog,
+    LifeInsuranceWrapper,
+    Policies,
+} from './modules/lifeInsurance'
+import {
+    AdditionalDocument,
+    LifeInsuranceV2Stepper,
+    PaymentFailed,
+    PaymentSuccess,
+    ReviewProposal,
+} from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
@@ -31,6 +45,8 @@ import {
     FNAProvider,
     GlobalProvider,
     GoalsProvider,
+    HealthMemberProvider,
+    HealthProvider,
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
@@ -221,6 +237,53 @@ function App() {
                                                 path="/:customerId/goals"
                                                 element={<Goals />}
                                             />
+                                        </Route>
+
+                                        <Route element={<HealthProvider />}>
+                                            <Route
+                                                path="/:customerId/health-insurance"
+                                                element={<InsuranceDisplay />}
+                                            />
+                                            <Route
+                                                path="/:customerId/health-insurance/plans"
+                                                element={
+                                                    <HealthInsuranceOffers />
+                                                }
+                                            />
+                                            <Route
+                                                path="/:customerId/health-insurance/health-plan-details"
+                                                element={<HealthPlanDetails />}
+                                            />
+                                            <Route
+                                                path="/:customerId/health-insurance/customise-health-plan"
+                                                element={
+                                                    <CustomiseHealthPlan />
+                                                }
+                                            />
+                                            <Route
+                                                path="/:customerId/health-insurance/premium-breakup"
+                                                element={<PremiumBreakup />}
+                                            />
+                                            <Route
+                                                path="/:customerId/health-insurance/coverage"
+                                                element={<HealthCoverage />}
+                                            />
+                                            <Route
+                                                path="/health-proposal-form"
+                                                element={<ProposalForm />}
+                                            />
+                                            <Route
+                                                element={
+                                                    <HealthMemberProvider />
+                                                }
+                                            >
+                                                <Route
+                                                    path="/:customerId/health-insurance/coverage-steps"
+                                                    element={
+                                                        <HealthMemberStepper />
+                                                    }
+                                                />
+                                            </Route>
                                         </Route>
                                     </Route>
                                 </Route>

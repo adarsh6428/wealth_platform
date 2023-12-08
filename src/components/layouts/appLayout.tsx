@@ -176,6 +176,7 @@ const modulesWithNoAppBarInMobile = [
     '/goals',
     '/mutual-funds',
     '/recommendations',
+    '/health-insurance',
     '/CustomerAuthorisation',
     '/life-insurance',
 ]

@@ -81,14 +81,14 @@ export const useMutualFundDetails = ({
                 riskProfile?.toLowerCase() === 'very low risk'
                     ? 30
                     : riskProfile?.toLowerCase() === 'low to moderate risk'
-                      ? 60
-                      : riskProfile?.toLowerCase() === 'moderate risk'
-                        ? 90
-                        : riskProfile?.toLowerCase() === 'moderately high risk'
-                          ? 150
-                          : riskProfile?.toLowerCase() === 'very high risk'
-                            ? 180
-                            : 0
+                    ? 60
+                    : riskProfile?.toLowerCase() === 'moderate risk'
+                    ? 90
+                    : riskProfile?.toLowerCase() === 'moderately high risk'
+                    ? 150
+                    : riskProfile?.toLowerCase() === 'very high risk'
+                    ? 180
+                    : 0
             ),
         [riskProfile]
     )
@@ -99,16 +99,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.alpha1yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.alpha3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.alpha5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.alpha10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.alpha15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.alpha20yr
-                                  : 0
+                        ? fundDetails?.alpha3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.alpha5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.alpha10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.alpha15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.alpha20yr
+                        : 0
                 )
             ),
         [
@@ -128,16 +128,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.beta1yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.beta3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.beta5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.beta10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.beta15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.beta20yr
-                                  : 0
+                        ? fundDetails?.beta3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.beta5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.beta10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.beta15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.beta20yr
+                        : 0
                 )
             ),
         [
@@ -157,16 +157,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.trackingerror10yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.trackingerror3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.trackingerror5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.trackingerror10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.trackingerror15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.trackingerror20yr
-                                  : 0
+                        ? fundDetails?.trackingerror3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.trackingerror5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.trackingerror10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.trackingerror15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.trackingerror20yr
+                        : 0
                 )
             ),
         [
@@ -185,16 +185,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.treynorratio1yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.treynorratio3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.treynorratio5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.treynorratio10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.treynorratio15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.treynorratio20yr
-                                  : 0
+                        ? fundDetails?.treynorratio3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.treynorratio5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.treynorratio10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.treynorratio15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.treynorratio20yr
+                        : 0
                 )
             ),
         [
@@ -215,16 +215,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.sharperatio1yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.sharperatio3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.sharperatio5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.sharperatio10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.sharperatio15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.sharperatio20yr
-                                  : 0
+                        ? fundDetails?.sharperatio3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.sharperatio5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.sharperatio10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.sharperatio15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.sharperatio20yr
+                        : 0
                 )
             ),
         [
@@ -244,16 +244,16 @@ export const useMutualFundDetails = ({
                     selectedTechnicalDetailsTab === '1Y'
                         ? fundDetails?.stddev1yr
                         : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.stddev3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.stddev5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.stddev10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.stddev15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.stddev20yr
-                                  : 0
+                        ? fundDetails?.stddev3yr
+                        : selectedTechnicalDetailsTab === '5Y'
+                        ? fundDetails?.stddev5yr
+                        : selectedTechnicalDetailsTab === '10Y'
+                        ? fundDetails?.stddev10yr
+                        : selectedTechnicalDetailsTab === '15Y'
+                        ? fundDetails?.stddev15yr
+                        : selectedTechnicalDetailsTab === '20Y'
+                        ? fundDetails?.stddev20yr
+                        : 0
                 )
             ),
         [
@@ -304,133 +304,130 @@ export const useMutualFundDetails = ({
                       riskProfileText: riskProfile,
                   }
                 : selectedTechnicalDetailsTab === '3Y'
-                  ? {
-                        low: low52Week,
-                        high: high52Week,
-                        fundAge,
-                        rating,
-                        investmentTypes,
-                        alpha: alphaValue,
-                        beta: betaValue,
-                        trackingError: trackingErrorValue,
-                        treynorRatio: treynorRatioValue,
-                        sharpeRatio: sharpeRatioValue,
-                        standardDeviation: standardDeviationValue,
-                        minInvestmentLumpSum:
-                            fundDetails?.minimumLumpsumInvestment,
-                        minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                        exitLoad: 1.5,
-                        expenseRatio,
-                        riskometerAngle,
-                        riskProfileText: riskProfile,
-                    }
-                  : selectedTechnicalDetailsTab === '5Y'
-                    ? {
-                          low: low52Week,
-                          high: high52Week,
-                          fundAge,
-                          rating,
-                          investmentTypes,
-                          alpha: alphaValue,
-                          beta: betaValue,
-                          trackingError: trackingErrorValue,
-                          treynorRatio: treynorRatioValue,
-                          sharpeRatio: sharpeRatioValue,
-                          standardDeviation: standardDeviationValue,
-                          minInvestmentLumpSum:
-                              fundDetails?.minimumLumpsumInvestment,
-                          minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                          exitLoad: 2,
-                          expenseRatio,
-                          riskometerAngle,
-                          riskProfileText: riskProfile,
-                      }
-                    : selectedTechnicalDetailsTab === '10Y'
-                      ? {
-                            low: low52Week,
-                            high: high52Week,
-                            fundAge,
-                            rating,
-                            investmentTypes,
-                            alpha: alphaValue,
-                            beta: betaValue,
-                            trackingError: trackingErrorValue,
-                            treynorRatio: treynorRatioValue,
-                            sharpeRatio: sharpeRatioValue,
-                            standardDeviation: standardDeviationValue,
-                            minInvestmentLumpSum:
-                                fundDetails?.minimumLumpsumInvestment,
-                            minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                            exitLoad: 2.5,
-                            expenseRatio,
-                            riskometerAngle,
-                            riskProfileText: riskProfile,
-                        }
-                      : selectedTechnicalDetailsTab === '15Y'
-                        ? {
-                              low: low52Week,
-                              high: high52Week,
-                              fundAge,
-                              rating,
-                              investmentTypes,
-                              alpha: alphaValue,
-                              beta: betaValue,
-                              trackingError: trackingErrorValue,
-                              treynorRatio: treynorRatioValue,
-                              sharpeRatio: sharpeRatioValue,
-                              standardDeviation: standardDeviationValue,
-                              minInvestmentLumpSum:
-                                  fundDetails?.minimumLumpsumInvestment,
-                              minInvestmentSIP:
-                                  fundDetails?.minimumSipInvestment,
-                              exitLoad: 3,
-                              expenseRatio,
-                              riskometerAngle,
-                              riskProfileText: riskProfile,
-                          }
-                        : selectedTechnicalDetailsTab === '20Y'
-                          ? {
-                                low: low52Week,
-                                high: high52Week,
-                                fundAge,
-                                rating,
-                                investmentTypes,
-                                alpha: alphaValue,
-                                beta: betaValue,
-                                trackingError: trackingErrorValue,
-                                treynorRatio: treynorRatioValue,
-                                sharpeRatio: sharpeRatioValue,
-                                standardDeviation: standardDeviationValue,
-                                minInvestmentLumpSum:
-                                    fundDetails?.minimumLumpsumInvestment,
-                                minInvestmentSIP:
-                                    fundDetails?.minimumSipInvestment,
-                                exitLoad: 3.5,
-                                expenseRatio,
-                                riskometerAngle,
-                                riskProfileText: riskProfile,
-                            }
-                          : {
-                                low: low52Week,
-                                high: high52Week,
-                                fundAge,
-                                rating,
-                                investmentTypes,
-                                alpha: alphaValue,
-                                beta: betaValue,
-                                trackingError: trackingErrorValue,
-                                treynorRatio: treynorRatioValue,
-                                sharpeRatio: sharpeRatioValue,
-                                standardDeviation: standardDeviationValue,
-                                minInvestmentLumpSum:
-                                    fundDetails?.minimumLumpsumInvestment,
-                                minInvestmentSIP:
-                                    fundDetails?.minimumSipInvestment,
-                                exitLoad: 0,
-                                expenseRatio,
-                                riskometerAngle,
-                                riskProfileText: riskProfile,
-                            },
+                ? {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 1.5,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  }
+                : selectedTechnicalDetailsTab === '5Y'
+                ? {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 2,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  }
+                : selectedTechnicalDetailsTab === '10Y'
+                ? {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 2.5,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  }
+                : selectedTechnicalDetailsTab === '15Y'
+                ? {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 3,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  }
+                : selectedTechnicalDetailsTab === '20Y'
+                ? {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 3.5,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  }
+                : {
+                      low: low52Week,
+                      high: high52Week,
+                      fundAge,
+                      rating,
+                      investmentTypes,
+                      alpha: alphaValue,
+                      beta: betaValue,
+                      trackingError: trackingErrorValue,
+                      treynorRatio: treynorRatioValue,
+                      sharpeRatio: sharpeRatioValue,
+                      standardDeviation: standardDeviationValue,
+                      minInvestmentLumpSum:
+                          fundDetails?.minimumLumpsumInvestment,
+                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                      exitLoad: 0,
+                      expenseRatio,
+                      riskometerAngle,
+                      riskProfileText: riskProfile,
+                  },
         [
             alphaValue,
             betaValue,

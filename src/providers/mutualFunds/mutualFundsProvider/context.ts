@@ -36,6 +36,7 @@ export interface IMutualFundsContext {
     addToCart: (values: ICartDetails, successCallback?: () => void) => void
     mutualFundsCart: ICart[] | undefined
     MFCartResponse: ICart[] | undefined
+    // MFCartResponse: IMFResp | undefined
     removeFromCart: (id: number) => void
     selectMFCartForAuth: (cartId: number) => void
     unSelectMFCartForAuth: (values: IUnselectCart) => void
@@ -78,6 +79,7 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     addToCart: () => {},
     mutualFundsCart: [] as ICart[],
     MFCartResponse: [] as ICart[],
+    // MFCartResponse: [] as IMFResp,
     removeFromCart: () => {},
     selectMFCartForAuth: () => {},
     unSelectMFCartForAuth: () => {},

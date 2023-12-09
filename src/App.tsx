@@ -29,8 +29,12 @@ import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewPropo
 import Login from './modules/login/login'
 import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
+import { Holdings } from './modules/mutualFunds/holdings'
+import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
+import { Redemption } from './modules/mutualFunds/redemption'
 import { FundSetupForm } from './modules/mutualFunds/setup/mutualFundsSetup'
 import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
+import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
 import Goals from './pages/goals'
 import Home from './pages/home'
 import {
@@ -146,6 +150,24 @@ function App() {
                                                     element={
                                                         <TransactionSuccess />
                                                     }
+                                                />
+                                                <Route
+                                                    path="/:customerId/mutual-funds/:fundId/holdings/:BSEStarClientCode"
+                                                    element={<Holdings />}
+                                                />
+                                                <Route
+                                                    path="/:customerId/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
+                                                    element={
+                                                        <TransactionsPage />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:customerId/mutual-funds/:fundId/redemption/:BSEStarClientCode"
+                                                    element={<Redemption />}
+                                                />
+                                                <Route
+                                                    path="/:customerId/mutual-funds/:fundId/details/:BSEStarClientCode"
+                                                    element={<MFDetails />}
                                                 />
                                             </Route>
                                             <Route

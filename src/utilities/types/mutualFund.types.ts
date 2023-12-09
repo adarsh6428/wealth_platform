@@ -32,6 +32,8 @@ export interface ICartDetails {
         folio: string
         mandate: string
         goal: string
+        orderType?: string
+        allRedeem?: boolean
         dividendreinestmentflag: string
     }
 }
@@ -59,6 +61,12 @@ export interface ICart {
     createdAt: string
     description: string
     status: string
+}
+
+export interface IMFResp {
+    mobile: string
+    emailId: string
+    cartList: ICart[]
 }
 
 export interface IUnselectCart {

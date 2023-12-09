@@ -52,6 +52,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFatcaDetails: `${mutualFundsBaseURL}/MFSetup/GetFATCADeclaration/${apiArgs?.bseId}/${apiArgs?.customerId}`,
     addMinorClient: `${mutualFundsBaseURL}/MFSetup/CreateMinorDetails`,
     getBSEClientDetails: `${mutualFundsBaseURL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
+    transactionInProgress: `${mutualFundsBaseURL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
+    CustomerHoldings: `${mutualFundsBaseURL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

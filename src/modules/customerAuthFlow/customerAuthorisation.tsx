@@ -36,6 +36,9 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
     const [otpType, setOtpType] = useState('')
     const [cart, setCart] = useState()
     const [selectedCarts, setSelectedCarts] = useState<number[]>([])
+    const [selectedTab, setSelectedTab] = useState<'Group1' | 'Group2'>(
+        'Group1'
+    )
     const {
         getMutualFundCartDetailsForAuth,
         sendOtpCustomerAuth,
@@ -130,6 +133,49 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Stack>
                     </Stack>
                 </Card>
+                {/* 
+                <Stack height="100%">
+                    <TabContext value={selectedTab}>
+                        <Stack
+                            borderBottom="2px solid"
+                            bgcolor={theme.palette.background.paper}
+                        >
+                            <TabList
+                                textColor="secondary"
+                                indicatorColor="secondary"
+                                onChange={(_, newValue: 'Group1' | 'Group2') =>
+                                    setSelectedTab(newValue)
+                                }
+                                sx={{
+                                    '.MuiTabs-flexContainer': {
+                                        justifyContent: 'space-between  ',
+                                    },
+                                    ' .MuiTab-root': {
+                                        color: theme.palette.common.white,
+                                        textTransform: 'inherit',
+                                        flex: 1,
+                                        fontSize: 16,
+                                        padding: 0,
+                                        fontWeight: 400,
+                                    },
+                                }}
+                            >
+                                <Tab value="Group1" label="Group 1 " />
+                                <Tab value="Group2" label="Group 2 " />
+                            </TabList>
+                        </Stack>
+                        <TabPanel
+                            sx={{ padding: 2, height: '100%' }}
+                            value="SIP"
+                        ></TabPanel>
+                        <TabPanel
+                            sx={{ padding: 2, height: '100%' }}
+                            value="Lumpsum"
+                        >
+                            G222222
+                        </TabPanel>
+                    </TabContext>
+                </Stack> */}
                 {MFCartResponse?.map((item) => (
                     <Card
                         key={item.cartid}

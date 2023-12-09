@@ -194,7 +194,7 @@ export const useMandateRegistration = () => {
 
     const bankAccountOptions = useMemo(
         () =>
-            customerData.bankDetails?.map((bank) => ({
+            customerData?.bankDetails?.map((bank) => ({
                 label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
                 value: bank.customerBankdetailsId,
             })),

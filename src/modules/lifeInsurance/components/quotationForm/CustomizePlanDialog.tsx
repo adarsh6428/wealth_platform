@@ -2,7 +2,7 @@ import { ArrowBack, InfoOutlined } from '@mui/icons-material'
 import { Dialog } from '@mui/material'
 import { FC, PropsWithChildren } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { DarkPaper, FormStepper, Header } from 'src/components'
+import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
     EInsuranceSteps,
@@ -10,7 +10,6 @@ import {
 } from 'src/providers/lifeInsuranceQuotation'
 import { PremiumBreakUpDialog } from './components/PremiumBreakUpDialog'
 import { ProductInformation } from './components/ProductInformation'
-import { PlanDetailsForm } from './planDetails'
 
 interface Props {}
 
@@ -27,7 +26,7 @@ export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
         <Dialog PaperComponent={DarkPaper} open fullScreen={isMobile}>
             <PlanFormHeader />
             <PremiumBreakUpDialog />
-            <FormStepper
+            {/* <FormStepper
                 // disableNext
                 showControls
                 variant="secondary"
@@ -37,26 +36,27 @@ export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
                     value: step,
                 }))}
                 activeStep={activeStep}
-            />
-            {activeStep === EInsuranceSteps.planDetails && <PlanDetailsForm />}
+            /> */}
+            {/* {activeStep === EInsuranceSteps.planDetails && <PlanDetailsForm />} */}
             {/* {activeStep === EInsuranceSteps.personalDetails && (
                 <PersonalDetails />
             )} */}
-            {activeStep === EInsuranceSteps.additionalDetails && (
-                <ProductInformation />
-            )}
+            {/* {activeStep === EInsuranceSteps.additionalDetails && ( */}
+            <ProductInformation />
+            {/* )} */}
         </Dialog>
     )
 }
 
 export const PlanFormHeader = () => {
     const navigate = useNavigate()
+    const { productMaster } = useLifeInsuranceQuotationContext()
 
     return (
         <Header
             options={{
                 text: {
-                    title: 'Protect Super Life',
+                    title: productMaster?.ProductName ?? 'Life insurance Plan',
                     subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
                 },
                 icon: {

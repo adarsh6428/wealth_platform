@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { UseFormReturn } from 'react-hook-form'
+import { useCallback, useMemo, useState } from 'react'
+import { UseFormReturn, useWatch } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { Input, OptionLevel, OptionMaster, PtPptMaster } from 'src/utilities'
 import { IDynamicDropdown } from '../types'
@@ -26,6 +26,8 @@ export const useLoadOptions = ({
     form,
     masters,
 }: IUseLoadOptions) => {
+    const formValues = useWatch({ control: form.control })
+
     const [searchParams] = useSearchParams()
     const [dynamicDropdowns, setDynamicDropdowns] =
         useState<IDynamicDropdown[]>()
@@ -345,7 +347,7 @@ export const useLoadOptions = ({
                     ? FilterOptions(lvl, '', '0', '0', Sender, 0)
                     : FilterOptions(lvl, Parent, PT, PPT, Sender, ChangeLevel)
 
-            // const dlProd = form.getValues(`ddlOPT${Number(lvl) - 1}`)
+            // const dlProd = form.getValues(`ddlOPT${Number(lvl) - 1}`) // unused
             // const txtOpt = form.getValues(`txtOption${Number(lvl) - 1}`)
 
             // const divProd = form.getValues(`divoption${Number(lvl) - 1}`)
@@ -357,7 +359,7 @@ export const useLoadOptions = ({
                 if (productId !== '40009') {
                     // LoadPTValue() // Load PT Value
                 }
-                return []
+                return null
                 // eslint-disable-next-line no-else-return
             } else if (json?.length === 0) {
                 // disable & hide fields logicnolevels
@@ -389,35 +391,157 @@ export const useLoadOptions = ({
 
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
+        function OptionSelectChange(id: { id: string; value: string }) {
+            if (id.value === undefined) return
+            const OptionId = id.value
+            const lvl = Number(id.id.slice(6))
+
+            const opList = masters[0].OptionMaster?.find(
+                (n) => n.OptionId.toString() === OptionId
+            )
+
+            const options = LoadSubOptions(lvl + 2, 'Option', lvl + 1)
+            if (options == null) return
+
+            if (opList == null || opList.InputFieldType == null) {
+                setDynamicDropdowns(
+                    (prev) =>
+                        prev?.map((dropdown) => {
+                            if (
+                                dropdown.id === `ddlOpt${(lvl + 1).toString()}`
+                            ) {
+                                return { ...dropdown, options }
+                            }
+                            return dropdown
+                        })
+                )
+                return
+            }
+
+            const createInputField = (lvl: number, fieldType: string) => {
+                setDynamicDropdowns(
+                    (prev) =>
+                        prev?.map((dropdown) => {
+                            if (
+                                dropdown.id === `ddlOpt${(lvl + 1).toString()}`
+                            ) {
+                                const { onChange, options, ...rest } = dropdown
+                                return {
+                                    ...rest,
+                                    fieldType,
+                                }
+                            }
+                            return dropdown
+                        })
+                )
+            }
+
+            switch (opList.InputFieldType.toUpperCase()) {
+                case 'DOB':
+                    createInputField(lvl, 'dob')
+                    return
+                case 'STRING':
+                    createInputField(lvl, 'text')
+                    return
+                case 'CHECKBOX':
+                    createInputField(lvl, 'checkbox')
+                    return
+                default:
+                    createInputField(lvl, 'number')
+            }
+        }
         const json = masters[0].OptionLevel ?? []
 
-        const dynamicControl = json.map(
-            ({ ProductId, OptionLevelName }, index) => {
-                const getText = '' // HelpText
-                if (ProductId === 40009) {
-                    const id = `ddlOpt${index}`
-                    const label = OptionLevelName
-                    const options = LoadSubOptions(
-                        Number(index + 1),
-                        'Default',
-                        0
-                    )
-                    return {
-                        fieldType: 'dropdown' as const,
-                        id,
-                        label,
-                        options,
-                    }
-                }
-                const id = `ddlOpt${index}`
-                const options = LoadSubOptions(Number(index + 1), 'Default', 0)
-                const label = OptionLevelName
-                return { fieldType: 'dropdown' as const, id, label, options }
-            }
-        )
-        setDynamicDropdowns(dynamicControl)
-    }, [LoadSubOptions, masters])
-    console.log({ dynamicDropdowns })
+        const dynamicControl = json.map(({ OptionLevelName }, index) => {
+            const id = `ddlOpt${index}`
+            const options =
+                LoadSubOptions(Number(index + 1), 'Default', 0) ?? []
+            const label = OptionLevelName
 
-    return { LoadOptionMaster, LoadSubOptions, FilterOptions, dynamicDropdowns }
+            return {
+                fieldType: 'dropdown' as const,
+                id,
+                label,
+                options,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                onChange: (e: { target: any; type?: any }) => {
+                    form.register(id).onChange(e)
+                    OptionSelectChange({
+                        id,
+                        value: e?.target?.value?.toString(),
+                    })
+                },
+            }
+        })
+        setDynamicDropdowns(dynamicControl)
+    }, [LoadSubOptions, form, masters])
+
+    console.log({ formValues })
+
+    // useEffect(() => {
+    //     const options = Object.entries(formValues)
+    //         .filter(([key, value]) => key.startsWith('ddlOpt'))
+    //         .map(([key, value]) => ({ key, value }))
+    //     if (!options.length) return
+
+    //     options.forEach((option) => {
+    //         const result = OptionSelectChange({
+    //             id: option.key,
+    //             value: option.value?.toString() ?? '',
+    //         })
+    //         console.log(result)
+    //     })
+    // }, [OptionSelectChange, formValues])
+
+    // const updatedDynamicDropdowns = useMemo(() => {
+    //     const options = Object.entries(formValues)
+    //         .filter(([key, value]) => key.startsWith('ddlOpt'))
+    //         .map(([key, value]) => ({ key, value }))
+
+    //     const parentOptions = options.filter(
+    //         ({ value }) =>
+    //             masters[0].OptionMaster?.find(
+    //                 ({ OptionParent }) =>
+    //                     OptionParent?.toString() === value?.toString()
+    //             )
+    //     )
+    //     const getOptions = (id: string) => {
+    //         const options = masters[0].OptionMaster?.filter((option) => {
+    //             const filter1 = option.OptionLevelId.toString() === id
+    //             const parentOptionLevelId = masters[0].OptionMaster?.find(
+    //                 ({ OptionId }) =>
+    //                     OptionId.toString() === option.OptionParent
+    //             )?.OptionLevelId
+    //             const selectedParentOptionId =
+    //                 formValues[`ddlOpt${parentOptionLevelId}`]
+    //             return filter1
+    //         })
+    //     }
+    //     return dynamicDropdowns?.map((dropdown) => {
+    //         const { id } = dropdown
+    //         const options = getOptions(id)
+    //         return { ...dropdown, options }
+    //     })
+    // }, [dynamicDropdowns, formValues, masters])
+
+    const filteredDynamicDropdowns = useMemo(
+        () =>
+            dynamicDropdowns?.filter(({ options, id, fieldType }) => {
+                if (options?.length || fieldType !== 'dropdown') {
+                    return true
+                }
+                form.unregister(id) // remove from form
+                return false
+            }),
+        [dynamicDropdowns, form]
+    )
+
+    console.log({ dynamicDropdowns, filteredDynamicDropdowns })
+
+    return {
+        LoadOptionMaster,
+        LoadSubOptions,
+        FilterOptions,
+        dynamicDropdowns: filteredDynamicDropdowns,
+    }
 }

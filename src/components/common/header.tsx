@@ -42,8 +42,18 @@ export const Header: React.FC<IHeaderProps> = ({
                 {options?.icon?.primary ?? <ArrowBack />}
             </IconButton>
         )}
-        <Stack padding={1}>
-            <Typography variant="h6">{options?.text?.title}</Typography>
+        <Stack padding={1} alignItems="center" width="80%">
+            <Typography
+                sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '100%',
+                }}
+                variant="h6"
+            >
+                {options?.text?.title}
+            </Typography>
             <Typography variant="body2" fontSize={11}>
                 {options?.text?.subtitle}
             </Typography>

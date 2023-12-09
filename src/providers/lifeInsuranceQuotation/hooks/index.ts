@@ -1,3 +1,4 @@
+export * from './useGenerateBI'
 export * from './useLoadChannel'
 export * from './useLoadDynamicField'
 export * from './useLoadFundStrategy'

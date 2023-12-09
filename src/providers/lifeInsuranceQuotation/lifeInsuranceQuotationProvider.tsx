@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from 'axios'
+import axios, { AxiosError, AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,
@@ -16,6 +16,7 @@ import {
     InputValue,
     LabelWithValue,
     Nullable,
+    ProductInputResponse,
     fakeProductInputApiCall,
     parseNestedJson,
 } from 'src/utilities'
@@ -25,6 +26,7 @@ import {
     LifeInsuranceQuotationContext,
 } from './context'
 import {
+    useGenerateBI,
     useLoadChannel,
     useLoadDynamicField,
     useLoadFundStrategy,
@@ -53,7 +55,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         LabelWithValue<number>[]
     >([])
     const [productInputResponse, setProductInputResponse] =
-        useState<Nullable<ILifeInsuranceContext['productInputResponse']>>(null)
+        useState<Nullable<ProductInputResponse>>(null)
 
     // const productId = searchParams.get('planId')
     console.log({ productId })
@@ -117,18 +119,11 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
         {
             onSuccess: (res) => {
-                console.log(res.data.response)
+                const data = JSON.parse(res.data.response) as InputValue
+                setPlanInitialValues(data)
             },
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            onError: (err: any) => {
+            onError: (err: AxiosError) => {
                 console.log(err)
-                if (err?.request?.data.response) {
-                    const data = JSON.parse(
-                        JSON.parse(err?.request?.data.response)
-                    ) as InputValue
-                    setPlanInitialValues(data)
-                    console.log({ data })
-                }
             },
             enabled: !!productId,
         }
@@ -140,9 +135,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             try {
                 const data = fakeProductInputApiCall(productId)
                 const parsedJson = parseNestedJson(data)
-                setProductInputResponse(
-                    parsedJson as ILifeInsuranceContext['productInputResponse']
-                )
+                setProductInputResponse(parsedJson as ProductInputResponse)
                 console.log({ parsedJson })
             } catch (error) {
                 console.log({ error })
@@ -634,7 +627,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         dynamicKeywordList,
     })
 
-    const riders = useShowRiders({
+    const { riders, riderWithFields } = useShowRiders({
         riderDetails: masters[0].RiderDetails,
     })
     const { LoadFundValue, fundsTableData, totalFund } = useLoadFundValue({
@@ -736,7 +729,8 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         const sumAssured = {
             ...SUM_ASSURED,
             type: fields.ddlPR_SA ? 'dropdown' : 'number',
-            hidden: !fields.divSA,
+            hidden:
+                !fields.divSA || ReverseCalFieldKeywordNames.includes('@PR_SA'),
         }
         const samf = {
             ...SAMF,
@@ -758,6 +752,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         fields.divSAMF,
     ])
 
+    const onQuotationFormSubmit = useCallback(() => {
+        form.handleSubmit((data) => {
+            console.log({ data })
+        })
+    }, [form])
+
+    const { postGenerateBI, generateBIError } = useGenerateBI(form)
+
     useEffect(() => {
         if (!mainProduct) return
         EnableDisable()
@@ -772,9 +774,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
     const value: ILifeInsuranceContext = useMemo(
         () => ({
+            postGenerateBI,
             activeStep,
             setActiveStep,
-            productInputResponse,
             masters,
             policyTermOptions,
             premiumPaymentTermOptions,
@@ -786,14 +788,17 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             fundStrategyOptions,
             reverseCalcFields,
             sequencedFields,
-            riders,
+            riderWithFields,
             staticFields,
             openPremiumBreakDialog,
             setOpenPremiumBreakDialog,
+            onQuotationFormSubmit,
+            generateBIError,
+            productMaster: mainProduct?.Value?.ProductMaster,
         }),
         [
+            postGenerateBI,
             activeStep,
-            productInputResponse,
             masters,
             policyTermOptions,
             premiumPaymentTermOptions,
@@ -805,9 +810,12 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             fundStrategyOptions,
             reverseCalcFields,
             sequencedFields,
-            riders,
+            riderWithFields,
             staticFields,
             openPremiumBreakDialog,
+            onQuotationFormSubmit,
+            generateBIError,
+            mainProduct?.Value?.ProductMaster,
         ]
     )
     return (

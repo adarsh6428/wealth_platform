@@ -19,6 +19,7 @@ import {
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
+    Nullable,
     mandateRegistrationResolver,
     yup,
 } from 'src/utilities'
@@ -34,7 +35,7 @@ interface IAddToCartRequest {
     sipdate?: number
     sipfreq?: string
     noOfInstallments: number
-    folionumber: string
+    folioId: Nullable<string>
     mandateid?: number
     goalorfinancialsecuritylink: string
     dividendreinestmentflag: string
@@ -344,7 +345,10 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     sipdate: Number(values?.formValues?.date?.slice(-2)),
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
-                    folionumber: values?.formValues?.folio.toString(),
+                    folioId:
+                        values.formValues?.folio.toString() === '0'
+                            ? null
+                            : values?.formValues?.folio.toString(),
                     mandateid: Number(values?.formValues?.mandate),
                     noOfInstallments: Number(values?.formValues?.installments),
                     dividendreinestmentflag:

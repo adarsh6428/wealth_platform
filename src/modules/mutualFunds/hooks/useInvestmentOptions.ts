@@ -17,11 +17,17 @@ import {
 } from 'src/utilities'
 import { useMinimumSipLumpsum, useSIPInstallmentRange } from '.'
 
-interface IFolioDetails {
-    customerid: string
-    folioNumber: string
-    mstarid: string
-    amcName: string
+export interface IFolioDetails {
+    id: number
+    folionumber: string
+    amcname: string
+    addeddate: string
+    updateddate: string
+    groupid: number
+    mobile: string
+    email: string
+    bseclientcode: string
+    goal: string
 }
 
 export const useInvestmentOptions = () => {
@@ -50,12 +56,7 @@ export const useInvestmentOptions = () => {
             },
         ]
     )
-    const [folios, setFolios] = useState<LabelWithValue<string | number>[]>([
-        {
-            label: 'New Folio Requested',
-            value: 0,
-        },
-    ])
+    const [folios, setFolios] = useState<IFolioDetails[]>()
 
     const sipForm = useForm<TSipInvestmentSchema>({
         resolver: yupResolver(
@@ -145,27 +146,20 @@ export const useInvestmentOptions = () => {
     )
     const getFolioDetails = useQuery(
         ['getFolios'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getFolios', {
-                    customerId: customerId ?? '',
-                    fundId: fundId ?? '',
-                })
-            ),
+        () =>
+            authAxios.post(getApiUrl('getFolios'), {
+                bseClientCode: bseId ?? '',
+                goalId: goalId ?? null,
+                mStarId: fundId ?? '',
+            }),
         {
             onSuccess: (res) => {
-                res?.data?.response?.map((folio: IFolioDetails) =>
-                    setFolios((prev) => [
-                        ...prev,
-                        {
-                            label: folio?.folioNumber,
-                            value: folio?.folioNumber,
-                        },
-                    ])
-                )
+                const resData = res.data.response
+
+                setFolios(resData)
             },
             onError: (error) => console.log(error),
-            enabled: folios?.length === 1 && !!customerId && !!fundId,
+            enabled: !folios && !!customerId && !!fundId,
         }
     )
 
@@ -270,6 +264,17 @@ export const useInvestmentOptions = () => {
         [goals]
     )
 
+    const folioOptions = useMemo(
+        () => [
+            ...(folios?.map((folio) => ({
+                label: folio?.folionumber,
+                value: folio?.folionumber,
+            })) ?? []),
+            { label: 'New Folio Requested', value: 0 },
+        ],
+        [folios]
+    )
+
     return {
         sipForm,
         lumpsumForm,
@@ -284,5 +289,6 @@ export const useInvestmentOptions = () => {
         addToMutualFundCart,
         handleSubmit: handleInvestNow,
         goalOptions,
+        folioOptions,
     }
 }

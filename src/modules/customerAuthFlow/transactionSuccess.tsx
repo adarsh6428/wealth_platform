@@ -49,17 +49,17 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
                             <Box>
-                                {!!customerData.fullName &&
+                                {!!customerData?.fullName &&
                                     getInitials(customerData.fullName)}
                             </Box>
                         </Box>
                         <Stack sx={{ ml: '5px' }}>
                             <Typography fontWeight="bold" variant="overline">
-                                {!!customerData.fullName &&
+                                {!!customerData?.fullName &&
                                     customerData.fullName}
                             </Typography>
                             <Typography variant="caption">
-                                {!!customerData.emailId &&
+                                {!!customerData?.emailId &&
                                     maskEmail(customerData.emailId)}
                             </Typography>
                         </Stack>

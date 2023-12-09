@@ -66,6 +66,7 @@ export const useMinorDetailsAndDocs = () => {
             docType: '',
             document: '',
             panCardNumber: '',
+            occupation: '',
         },
     })
 
@@ -124,7 +125,7 @@ export const useMinorDetailsAndDocs = () => {
                     assignedTo: '',
                     phoneNoBelongsTo: values?.phoneNoBelongsTo,
                     emailBelongsTo: values?.emailBelongsTo,
-                    occupation: null,
+                    occupation: values?.occupation,
                     taxStatus: values?.taxStatus,
                     parentRelationship: values.relationship,
                     countryOfResidence: values?.country,

@@ -34,7 +34,7 @@ export const useLoadReverseCalc = ({
                             mapDynamicFieldType[
                                 FieldType.toUpperCase() as TDynamicFieldType
                             ] ?? 'text',
-                        id: `dyn${KeywordName}`,
+                        id: `${KeywordName}`,
                         label: FieldCaption,
                     })
                 ) ?? []
@@ -46,7 +46,7 @@ export const useLoadReverseCalc = ({
                             mapDynamicFieldType[
                                 inputField.FieldType.toUpperCase() as TDynamicFieldType
                             ] ?? 'text',
-                        id: `dyn${inputField.KeywordName}`,
+                        id: `${inputField.KeywordName}`,
                         label: inputField.FieldCaption,
                     },
                     ...outputFields,

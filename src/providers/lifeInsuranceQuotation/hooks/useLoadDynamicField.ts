@@ -159,5 +159,7 @@ export const useLoadDynamicField = ({
         setDynamicFields(fields)
     }, [dynamicKeywordList, form])
 
+    console.log({ dynamicFields })
+
     return { LoadDynamicField, dynamicFields }
 }

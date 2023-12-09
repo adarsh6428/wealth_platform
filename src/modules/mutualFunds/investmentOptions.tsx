@@ -25,6 +25,7 @@ import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
 import {
+    IFolioDetails,
     useInvestmentOptions,
     useMinimumSipLumpsum,
     useSIPInstallmentRange,
@@ -39,8 +40,13 @@ interface IFormProps {
         folioOptions?: LabelWithValue<string | number>[]
         goalOptions: LabelWithValue<string>[]
     }
+    folios: IFolioDetails[] | undefined
 }
-const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
+const InvestmentForm = ({
+    selectedTab,
+    dropdownOptions,
+    folios,
+}: IFormProps) => {
     const { currencyToWords, symbol } = useCountryContext()
     const formData = useFormContext()
     const numberToWords = currencyToWords.convert(
@@ -66,7 +72,6 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
     const maximumAmount =
         selectedTab === 'SIP' ? maximumSipAmount : maximumLumpsumAmount
-
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -168,6 +173,9 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                     value: 0,
                                 },
                             ]}
+                            onChange={(e) =>
+                                formData.register('folio').onChange(e)
+                            }
                         />
                     </Stack>
                     <Stack direction="row" gap={3} alignSelf="end">
@@ -285,6 +293,16 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                     name="goal"
                     options={dropdownOptions?.goalOptions}
                     label="Goal / Financial Security Link"
+                    disabled
+                    value={
+                        dropdownOptions?.goalOptions?.find(
+                            (goal) =>
+                                folios?.find(
+                                    (folio) =>
+                                        folio.id === formData?.watch('folio')
+                                )?.goal === goal.value
+                        )?.value
+                    }
                 />
             </Stack>
             <Stack direction="row" justifyContent="space-between" pt={5}>
@@ -311,12 +329,13 @@ export function InvestmentOptions() {
         sipFrequencyOptions,
         sipDateOptions,
         mandates,
-        folios,
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
         handleSubmit,
         goalOptions,
+        folioOptions,
+        folios,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -387,11 +406,12 @@ export function InvestmentOptions() {
                             >
                                 <InvestmentForm
                                     selectedTab={selectedTab}
+                                    folios={folios}
                                     dropdownOptions={{
                                         sipFrequencyOptions,
                                         sipDateOptions,
                                         mandateOptions: mandates,
-                                        folioOptions: folios,
+                                        folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
                                 />
@@ -406,11 +426,12 @@ export function InvestmentOptions() {
                             >
                                 <InvestmentForm
                                     selectedTab={selectedTab}
+                                    folios={folios}
                                     dropdownOptions={{
                                         sipFrequencyOptions,
                                         sipDateOptions,
                                         mandateOptions: mandates,
-                                        folioOptions: folios,
+                                        folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
                                 />

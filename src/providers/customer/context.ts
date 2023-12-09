@@ -5,12 +5,12 @@ import { ICustomer } from 'src/utilities'
 
 interface ICustomerContext {
     getCustomer: UseQueryResult<AxiosResponse | null, unknown>
-    customerData: ICustomer
-    setCustomerData: React.Dispatch<React.SetStateAction<ICustomer>>
+    customerData?: ICustomer
+    setCustomerData: React.Dispatch<React.SetStateAction<ICustomer | undefined>>
 }
 export const CustomerContext = createContext<ICustomerContext>({
     getCustomer: {} as UseQueryResult<AxiosResponse | null, unknown>,
-    customerData: {} as ICustomer,
+    customerData: undefined,
     setCustomerData: () => {},
 })
 export const useCustomerContext = () => useContext(CustomerContext)

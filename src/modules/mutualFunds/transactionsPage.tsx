@@ -1,8 +1,5 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import {
     Box,
-    Button,
-    Dialog,
     Divider,
     Stack,
     Typography,
@@ -10,11 +7,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
-import { DateInput, DropDown } from 'src/components'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { useTransaction } from './hooks/useTransaction'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -22,41 +15,41 @@ import { MutualFundsHeader } from './mutualFundsHeader'
 export function TransactionsPage() {
     const theme = useTheme()
     const [showShareTransacDialog, setShowShareTransacDialog] = useState(false)
-    const { formData } = useMutualFundsContext()
+    // const { formData } = useMutualFundsContext()
     const { transacInProgressResp, transactionInProgress } = useTransaction()
     const { fundId } = useParams()
     const showShareTransac = () => {
         setShowShareTransacDialog(true)
     }
-    const form = useForm({
-        defaultValues: {
-            fromDate: formData?.fromDate,
-            toDate: formData?.toDate,
-            transactionType: 0,
-            purpose: 0,
-        },
-        resolver: yupResolver(
-            yup.object({
-                dob: yup.date().required('Required Field'),
-                fromDate: yup.date().required('Required Field'),
-                toDate: yup.date().required('Required Field'),
-                transactionType: yup
-                    .number()
-                    .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
-                purpose: yup
-                    .number()
-                    .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
-            })
-        ),
-    })
+    // const form = useForm({
+    //     defaultValues: {
+    //         fromDate: formData?.fromDate,
+    //         toDate: formData?.toDate,
+    //         transactionType: 0,
+    //         purpose: 0,
+    //     },
+    //     resolver: yupResolver(
+    //         yup.object({
+    //             dob: yup.date().required('Required Field'),
+    //             fromDate: yup.date().required('Required Field'),
+    //             toDate: yup.date().required('Required Field'),
+    //             transactionType: yup
+    //                 .number()
+    //                 .transform((value) => (Number.isNaN(value) ? 0 : value))
+    //                 .min(0, 'Required Field'),
+    //             purpose: yup
+    //                 .number()
+    //                 .transform((value) => (Number.isNaN(value) ? 0 : value))
+    //                 .min(0, 'Required Field'),
+    //         })
+    //     ),
+    // })
 
     return (
         <>
             <MutualFundsHeader
-                showShareIcon
-                shareTransactionsCallback={() => showShareTransac()}
+            // showShareIcon
+            // shareTransactionsCallback={() => showShareTransac()}
             />
             <TransactionStyled>
                 {transacInProgressResp?.map((transaction, index) => (
@@ -123,7 +116,7 @@ export function TransactionsPage() {
                     </Box>
                 ))}
             </TransactionStyled>
-            <ReportsDialog
+            {/* <ReportsDialog
                 open={showShareTransacDialog}
                 PaperProps={{
                     sx: {
@@ -225,7 +218,7 @@ export function TransactionsPage() {
                         </Stack>
                     </Stack>
                 </FormProvider>
-            </ReportsDialog>
+            </ReportsDialog> */}
         </>
     )
 }
@@ -233,4 +226,4 @@ export function TransactionsPage() {
 const TransactionStyled = styled(Stack)(({ theme }) => ({
     paddingTop: 2,
 }))
-const ReportsDialog = styled(Dialog)(({ theme }) => ({}))
+// const ReportsDialog = styled(Dialog)(({ theme }) => ({}))

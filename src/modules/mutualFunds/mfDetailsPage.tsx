@@ -8,14 +8,17 @@ import {
     Dialog,
     Divider,
     IconButton,
+    Radio,
     Stack,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { ChangeEvent, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { DropDown, RadioButtons } from 'src/components'
+import { useNavigate, useParams } from 'react-router-dom'
+import { DropDown } from 'src/components'
+import { useCountryContext } from 'src/providers'
 import { yup } from 'src/utilities'
 import { MutualFundsHeader } from './mutualFundsHeader'
 
@@ -23,6 +26,10 @@ export function MFDetails() {
     const theme = useTheme()
     const [showMoreOptionDialog, setShowMoreOptionDialog] = useState(false)
     const [showRedeemDialog, setShowRedeemDialog] = useState(false)
+    const [selectedFolio, setSelectedFolio] = useState('')
+    const { formatCurrency } = useCountryContext()
+    const { fundId, BSEStarClientCode } = useParams()
+    const navigate = useNavigate()
     const form = useForm({
         defaultValues: {
             goalFinancialSecurityLink: 0,
@@ -49,6 +56,14 @@ export function MFDetails() {
             })
         ),
     })
+    const dummyData = [
+        { id: 1, folioNumber: '4289240000000', amount: 15300, type: 'SIP' },
+        { id: 2, folioNumber: '4289240001111', amount: 20360, type: 'SIP' },
+    ]
+    const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
+        setSelectedFolio(event.target.value)
+    }
+
     return (
         <>
             <MutualFundsHeader pageName="mfDetails" />
@@ -516,32 +531,49 @@ export function MFDetails() {
                             <Close />
                         </IconButton>
                     </Stack>
-                    <Stack direction="row">
-                        <FormProvider {...form}>
-                            <RadioButtons
-                                sx={{
-                                    p: 2,
-                                    gap: 0.5,
+                    <Stack direction="column">
+                        {dummyData.map((item) => (
+                            <>
+                                <Stack direction="row" gap={1}>
+                                    <Radio
+                                        sx={{ p: 0 }}
+                                        onChange={radioHandler}
+                                        value={item.folioNumber}
+                                        checked={
+                                            selectedFolio === item.folioNumber
+                                        }
+                                    />
+                                    <Stack width="100%">
+                                        <Typography>
+                                            FOLIO {item.folioNumber}
+                                        </Typography>
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                        >
+                                            <Typography>
+                                                {formatCurrency(item.amount)}
+                                            </Typography>
+                                            <Typography>{item.type}</Typography>
+                                        </Stack>
+                                    </Stack>
+                                </Stack>
+                                <Divider sx={{ my: theme.spacing(1) }} />
+                            </>
+                        ))}
+                        <Stack sx={{ mt: theme.spacing(2) }}>
+                            <Button
+                                variant="contained"
+                                disabled={selectedFolio === ''}
+                                onClick={() => {
+                                    navigate(
+                                        `/mutual-funds/${fundId}/redemption/${BSEStarClientCode}`
+                                    )
                                 }}
-                                divider
-                                variant="light"
-                                label="Choose Folio"
-                                name="folio"
-                                // options={[
-                                //     {
-                                //         folioNumber: 'FOLIO 4289240240240',
-                                //         folioAmount: '₹13,53,300',
-                                //         folioType: 'SIP',
-                                //     },
-                                //     {
-                                //         folioNumber: 'FOLIO 4289240240240',
-                                //         folioAmount: '₹23,53,300',
-                                //         folioType: 'SIP',
-                                //     },
-                                // ]}
-                                customLabelForRedeem
-                            />
-                        </FormProvider>
+                            >
+                                Confirm and Proceed
+                            </Button>
+                        </Stack>
                     </Stack>
                 </Stack>
             </RedeemActionDialog>

@@ -48,6 +48,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [sendOTPAPIResponse, setSendOTPAPIResponse] = useState<ISendOTP>()
     const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
         useState<IVerifyOTP>()
+    // const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [MFCartResponse, setMFCartResponse] = useState<ICart[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
     const [isFundSetupStatusOpen, setIsFundSetupStatusOpen] = useState(true)
@@ -348,7 +349,9 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     noOfInstallments: Number(values?.formValues?.installments),
                     dividendreinestmentflag:
                         values.formValues.dividendreinestmentflag,
-                    orderType: 'Purchase',
+                    orderType: values?.formValues?.orderType
+                        ? values?.formValues?.orderType
+                        : 'Purchase',
                     allRedeem: false,
                 },
                 {

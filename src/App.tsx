@@ -156,21 +156,21 @@ function App() {
                                                     }
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/holdings/:BSEStarClientCode"
+                                                    path="/:customerId/mutual-funds/:fundId/holdings/:BSEStarClientCode"
                                                     element={<Holdings />}
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
+                                                    path="/:customerId/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
                                                     element={
                                                         <TransactionsPage />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/redemption/:BSEStarClientCode"
+                                                    path="/:customerId/mutual-funds/:fundId/redemption/:BSEStarClientCode"
                                                     element={<Redemption />}
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/details"
+                                                    path="/:customerId/mutual-funds/:fundId/details/:BSEStarClientCode"
                                                     element={<MFDetails />}
                                                 />
                                             </Route>

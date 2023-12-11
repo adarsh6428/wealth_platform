@@ -96,10 +96,10 @@ $(document).ready(function () {
         step == 1
             ? $('.progress-bar').css({ width: '37%' })
             : step == 2
-              ? $('.progress-bar').css({ width: '48%' })
-              : step == 3
-                ? $('.progress-bar').css({ width: '62%' })
-                : ''
+            ? $('.progress-bar').css({ width: '48%' })
+            : step == 3
+            ? $('.progress-bar').css({ width: '62%' })
+            : ''
 
         //   var percent = (parseInt(step) / 4) * 100;
         //var p = $("#progressText_" + step);
@@ -301,16 +301,16 @@ $(document).ready(function () {
                             .text() == 'Male'
                             ? 9
                             : $('input[name="chkGender"]:checked')
-                                    .next()
-                                    .find('span:eq(1)')
-                                    .text() == 'Female'
-                              ? 10
-                              : $('input[name="chkGender"]:checked')
-                                      .next()
-                                      .find('span:eq(1)')
-                                      .text() == 'Third Gender'
-                                ? 11
-                                : ''
+                                  .next()
+                                  .find('span:eq(1)')
+                                  .text() == 'Female'
+                            ? 10
+                            : $('input[name="chkGender"]:checked')
+                                  .next()
+                                  .find('span:eq(1)')
+                                  .text() == 'Third Gender'
+                            ? 11
+                            : ''
                     $('#ddlOpt2')
                         .find("option[value='" + ProGender + "']")
                         .attr('selected', 'selected')
@@ -6425,16 +6425,16 @@ function LoadDefaultValue() {
                         .text() == 'Male'
                         ? 9
                         : $('input[name="chkGenderProposer"]:checked')
-                                .next()
-                                .find('span:eq(1)')
-                                .text() == 'Female'
-                          ? 10
-                          : $('input[name="chkGenderProposer"]:checked')
-                                  .next()
-                                  .find('span:eq(1)')
-                                  .text() == 'Third Gender'
-                            ? 11
-                            : ''
+                              .next()
+                              .find('span:eq(1)')
+                              .text() == 'Female'
+                        ? 10
+                        : $('input[name="chkGenderProposer"]:checked')
+                              .next()
+                              .find('span:eq(1)')
+                              .text() == 'Third Gender'
+                        ? 11
+                        : ''
                 let PROPOSER_NAME = $('#txtProposerfullName').val()
                 let PROPOSER_DOB = moment(
                     $('#txtProposerDOB').val(),
@@ -7073,8 +7073,8 @@ function Validate(isbi, e) {
             Masters[0].InputOutputFields.MI == 1
                 ? '#txtMI'.val().split(',').join('')
                 : Masters[0].InputOutputFields.MI == 3
-                  ? $('#ddlPR_MI').val()
-                  : ''
+                ? $('#ddlPR_MI').val()
+                : ''
         var SAMF =
             $('#txtSAMF').parent().parent().css('display') == 'none'
                 ? $('#ddlPR_SAMF').css('display') == 'none'

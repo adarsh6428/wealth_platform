@@ -134,39 +134,27 @@ function App() {
                                                     }
                                                 />
                                                 <Route
-                                                    path="/CustomerAuthorisation/TransactionSuccess"
+                                                    path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
                                                     element={
                                                         <TransactionSuccess />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
-                                                    element={
-                                                        <CustomerAuthorisation />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/CustomerAuthorisation/TransactionSuccess"
-                                                    element={
-                                                        <TransactionSuccess />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/:customerId/mutual-funds/:fundId/holdings/:BSEStarClientCode"
+                                                    path="/mutual-funds/:fundId/holdings/:BSEStarClientCode"
                                                     element={<Holdings />}
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
+                                                    path="/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
                                                     element={
                                                         <TransactionsPage />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:fundId/redemption/:BSEStarClientCode"
+                                                    path="/mutual-funds/:fundId/redemption/:BSEStarClientCode"
                                                     element={<Redemption />}
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:fundId/details/:BSEStarClientCode"
+                                                    path="/mutual-funds/:fundId/details/:BSEStarClientCode"
                                                     element={<MFDetails />}
                                                 />
                                             </Route>

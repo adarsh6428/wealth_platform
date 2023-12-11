@@ -298,9 +298,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                 </Card>
             </TransactionSuccessPageStyled>
             <Button
-                href={`/${customerId}/mutual-funds/abcd1234/holdings/${BSEStarClientCode}`}
+                href={`/mutual-funds/holdings/${customerId}/${BSEStarClientCode}`}
                 variant="text"
                 color="info"
+                sx={{ display: 'flex', justifyContent: 'end' }}
             >
                 Holdings
             </Button>

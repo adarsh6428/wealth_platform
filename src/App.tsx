@@ -140,7 +140,7 @@ function App() {
                                                     }
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/holdings/:BSEStarClientCode"
+                                                    path="/mutual-funds/holdings/:customerId/:BSEStarClientCode"
                                                     element={<Holdings />}
                                                 />
                                                 <Route

@@ -201,7 +201,7 @@ export const AddAccounts = ({
                                             />{' '}
                                             <TextInput
                                                 name={`bankAccounts.${index}.micrCode`}
-                                                label="MICR Code*"
+                                                label="MICR Code"
                                                 placeholder="Enter MICR Code"
                                             />
                                             <TextInput

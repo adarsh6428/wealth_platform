@@ -12,11 +12,9 @@ const nomineeSchema = yup.object().shape({
     }),
     guardianPan: yup
         .string()
-        .nullable()
-        .when(['dob'], {
-            is: (dob: Date) => dob > maxDOB,
-            then: (schema) => schema.matches(panRegex, 'Invalid PAN number'),
-        }),
+        .transform((originalValue) => originalValue || undefined)
+        .matches(panRegex, 'Invalid PAN number')
+        .nullable(),
     pan: yup
         .string()
         .required('PAN Number is required')

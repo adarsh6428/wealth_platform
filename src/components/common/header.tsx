@@ -42,7 +42,11 @@ export const Header: React.FC<IHeaderProps> = ({
                 {options?.icon?.primary ?? <ArrowBack />}
             </IconButton>
         )}
-        <Stack padding={1} alignItems="center" width="80%">
+        <Stack
+            padding={1}
+            alignItems={disableBack ? 'flex-start' : 'center'}
+            maxWidth="80%"
+        >
             <Typography
                 sx={{
                     overflow: 'hidden',

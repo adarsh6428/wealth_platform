@@ -70,7 +70,7 @@ const AdjustNomineeShare = ({
             }}
         >
             <InputWrapper label="" error={!!error} helperText={error?.message}>
-                <Stack p={2}>
+                <Stack p={2} key="editNomineeShare">
                     <Typography variant="h5" fontWeight={800}>
                         Edit Nominee Share{' '}
                     </Typography>
@@ -152,13 +152,13 @@ export const NomineeDetails = () => {
                     <Typography variant="h5" fontWeight={800}>
                         Nominee Details
                     </Typography>
-                    {nomineeDetailsForm.watch('nominees').length > 1 && (
-                        <Box
-                            component="img"
-                            src="/assets/icons/adjustIcon.svg"
-                            onClick={() => setIsEditNomineeShareOpen(true)}
-                        />
-                    )}
+                    {/* {nomineeDetailsForm.watch('nominees').length > 1 && ( */}
+                    <Box
+                        component="img"
+                        src="/assets/icons/adjustIcon.svg"
+                        onClick={() => setIsEditNomineeShareOpen(true)}
+                    />
+                    {/* )} */}
                 </Stack>
                 <FormProvider {...nomineeDetailsForm}>
                     <AdjustNomineeShare
@@ -198,12 +198,12 @@ export const NomineeDetails = () => {
                                             true
                                                 ? `Nominee ${index + 1}`
                                                 : nomineeDetailsForm?.watch(
-                                                      `nominees.${id}.name`
-                                                  )
-                                                ? `${nomineeDetailsForm?.watch(
-                                                      `nominees.${id}.name`
-                                                  )}`
-                                                : `Nominee ${index + 1}`}
+                                                        `nominees.${id}.name`
+                                                    )
+                                                  ? `${nomineeDetailsForm?.watch(
+                                                        `nominees.${id}.name`
+                                                    )}`
+                                                  : `Nominee ${index + 1}`}
                                         </Typography>
                                         {isNomineeDetailsExpanded[index] ===
                                             false && (
@@ -294,7 +294,7 @@ export const NomineeDetails = () => {
                                                         placeholder="Enter Guardian' Name"
                                                     />
                                                     <TextInput
-                                                        label="PAN"
+                                                        label="Guardian PAN"
                                                         placeholder="Enter PAN"
                                                         name={`nominees.${id}.guardianPan`}
                                                     />

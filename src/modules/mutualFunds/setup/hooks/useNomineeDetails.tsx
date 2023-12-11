@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { maxDOB } from 'src/modules/addClient/constant'
 import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
 import {
     INomineeResponse,
@@ -122,6 +123,9 @@ export const useNomineeDetails = () => {
                 pan: nominee.pan,
                 relationshipwithcustomer: nominee.relation,
                 sharevalue: nominee.share,
+                guardianName:
+                    nominee.dob > maxDOB ? nominee.guardianName : null,
+                guardianPan: nominee.dob > maxDOB ? nominee.guardianPan : null,
             })),
         })
         // setIsMutualFundSetupComplete(true)

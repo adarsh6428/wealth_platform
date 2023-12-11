@@ -5,7 +5,7 @@
         "source.fixAll": "never",
         "source.organizeImports": "explicit"
     },
-    "[typescriptreact]": {
+    "[typescriptreact, typescript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode"
     }
 }

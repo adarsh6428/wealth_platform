@@ -79,8 +79,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
             emailId: MFCartResponse?.[parseInt(selectedTab, 10)].emailId ?? '',
             phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)].mobile ?? '',
         }
-        console.log('VV', value)
-        // verifyOtpCustomerAuth(value)
+        verifyOtpCustomerAuth(value)
     }
 
     const checkboxHandler = (cartId: number) => {
@@ -154,9 +153,10 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                             <TabList
                                 textColor="secondary"
                                 indicatorColor="secondary"
-                                onChange={(_, newValue) =>
+                                onChange={(_, newValue) => {
+                                    setSelectedCarts([])
                                     setSelectedTab(newValue)
-                                }
+                                }}
                                 sx={{
                                     '.MuiTabs-flexContainer': {
                                         justifyContent: 'space-between  ',
@@ -419,7 +419,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     </Stack>
                 </Card>
 
-                {!sendOTPAPIResponse ? (
+                {sendOTPAPIResponse ? (
                     <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
                         <Typography fontWeight="bold" variant="h6">
                             Email’s OTP

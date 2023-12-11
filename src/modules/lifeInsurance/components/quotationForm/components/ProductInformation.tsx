@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { DropDown } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
+import { IGenerateBI } from 'src/providers/lifeInsuranceQuotation/generateBI.type'
 import { QuotationFooter } from '.'
 import { FundsTable } from './FundsTable'
 import { GenericPlanFields } from './GenericPlanFields'
@@ -31,6 +32,17 @@ export const ProductInformation = () => {
             ),
         [lifeInsuranceOffers, policyId]
     )
+
+    const handleNext = () => {
+        postGenerateBI?.mutate(undefined, {
+            onSuccess: (res) => {
+                const { response }: { response: IGenerateBI } = res.data
+                if (response?.status === 'Success') {
+                    navigate('summary')
+                }
+            },
+        })
+    }
 
     return (
         <Container
@@ -83,11 +95,7 @@ export const ProductInformation = () => {
             </Stack>
             <QuotationFooter
                 amount={selectedPolicy?.modalPremWithTax}
-                onClick={() =>
-                    postGenerateBI?.mutate(undefined, {
-                        onSuccess: () => navigate('summary'),
-                    })
-                }
+                onClick={handleNext}
             />
         </Container>
     )

@@ -185,6 +185,7 @@ const InvestmentForm = ({
                             ]}
                             onChange={(e) => {
                                 formData.register('folio').onChange(e)
+                                if (goalId) return
                                 formData.setValue(
                                     'goal',
                                     dropdownOptions?.goalOptions?.find(

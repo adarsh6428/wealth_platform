@@ -25,7 +25,7 @@ export function Holdings() {
     const [showShareDialog, setShowShareDialog] = useState(false)
     const theme = useTheme()
     const { holdings, CustomerHoldings } = useCustomerHoldings()
-    const { fundId } = useParams()
+    const { customerId, BSEStarClientCode } = useParams()
     const closeDialog = () => {}
     return (
         <>
@@ -222,7 +222,7 @@ export function Holdings() {
                         sx={{
                             m: theme.spacing(2),
                         }}
-                        href={`/mutual-funds/${fundId}/allTransactions`}
+                        href={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                     >
                         VIEW ALL TRANSACTIONS
                     </Button>

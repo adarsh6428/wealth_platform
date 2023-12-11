@@ -16,6 +16,7 @@ import {
     IFilterOptions,
     IFundDetails,
     IInvestmentOptionsDetails,
+    IMFResp,
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
@@ -49,8 +50,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [sendOTPAPIResponse, setSendOTPAPIResponse] = useState<ISendOTP>()
     const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
         useState<IVerifyOTP>()
-    // const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
-    const [MFCartResponse, setMFCartResponse] = useState<ICart[]>([])
+    const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
     const [isFundSetupStatusOpen, setIsFundSetupStatusOpen] = useState(true)
     const [searchParam, setSearchParam] = useSearchParams()
@@ -191,7 +191,9 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: (res) => {
                 setVerifyOTPAPIResponse(res.data)
-                navigate('/CustomerAuthorisation/TransactionSuccess')
+                navigate(
+                    `/CustomerAuthorisation/TransactionSuccess/${customerId}/${BSEStarClientCode}`
+                )
             },
             onError: (error) => console.log(error),
         }
@@ -370,6 +372,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             sendOtp.mutate({
                 customerId: customerId ?? '',
                 cartIds: values.cartIds,
+                emailId: values.emailId,
+                phoneNo: values.phoneNo,
             })
         },
         [customerId, sendOtp]

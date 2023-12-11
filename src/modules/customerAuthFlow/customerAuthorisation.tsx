@@ -1,4 +1,5 @@
 import LaunchIcon from '@mui/icons-material/Launch'
+import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
     Button,
@@ -6,6 +7,7 @@ import {
     Checkbox,
     Divider,
     Stack,
+    Tab,
     Typography,
     styled,
     useTheme,
@@ -21,7 +23,7 @@ import {
     useMutualFundsContext,
 } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { maskEmail, maskPhoneNumber } from 'src/utilities/helpers/maskingData'
+import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
@@ -36,9 +38,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
     const [otpType, setOtpType] = useState('')
     const [cart, setCart] = useState()
     const [selectedCarts, setSelectedCarts] = useState<number[]>([])
-    const [selectedTab, setSelectedTab] = useState<'Group1' | 'Group2'>(
-        'Group1'
-    )
+    const [selectedTab, setSelectedTab] = useState<string>('0')
     const {
         getMutualFundCartDetailsForAuth,
         sendOtpCustomerAuth,
@@ -60,6 +60,8 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
         const value = {
             customerId: customerId ?? '',
             cartIds: selectedCarts ?? '',
+            emailId: MFCartResponse?.[parseInt(selectedTab, 10)].emailId ?? '',
+            phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)].mobile ?? '',
         }
         sendOtpCustomerAuth(value)
     }
@@ -74,10 +76,11 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     : sendOTPAPIResponse?.mobileOtpRefId) ?? 0,
             cartIds: selectedCarts ?? '',
             bseStarClientCode: BSEStarClientCode ?? '',
-            emailId: customerData?.emailId ?? '',
-            phoneNo: customerData?.mobileNo ?? '',
+            emailId: MFCartResponse?.[parseInt(selectedTab, 10)].emailId ?? '',
+            phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)].mobile ?? '',
         }
-        verifyOtpCustomerAuth(value)
+        console.log('VV', value)
+        // verifyOtpCustomerAuth(value)
     }
 
     const checkboxHandler = (cartId: number) => {
@@ -93,21 +96,23 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
             })
         }
     }
-
     const { totalPurchase, totalRedeemtion } = useMemo(() => {
         const calculateTotal = (type: string) =>
             MFCartResponse &&
-            MFCartResponse.reduce((total, item) => {
-                if (item.orderType === type) {
-                    return total + item.amount
-                }
-                return total
-            }, 0)
+            MFCartResponse[parseInt(selectedTab, 10)]?.cartList?.reduce(
+                (total, item) => {
+                    if (item.orderType === type) {
+                        return total + item.amount
+                    }
+                    return total
+                },
+                0
+            )
         const totalPurchase = calculateTotal('Purchase') ?? 0
         const totalRedeemtion = calculateTotal('Redemption') ?? 0
 
         return { totalPurchase, totalRedeemtion }
-    }, [MFCartResponse])
+    }, [MFCartResponse, selectedTab])
 
     return (
         <CustomerAuthStyled>
@@ -127,13 +132,19 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     customerData.fullName}
                             </Typography>
                             <Typography variant="caption">
-                                {!!customerData?.emailId &&
-                                    maskEmail(customerData.emailId)}
+                                {!!MFCartResponse &&
+                                    !!MFCartResponse[parseInt(selectedTab, 10)]
+                                        ?.emailId &&
+                                    maskEmail(
+                                        MFCartResponse[
+                                            parseInt(selectedTab, 10)
+                                        ].emailId
+                                    )}
                             </Typography>
                         </Stack>
                     </Stack>
                 </Card>
-                {/* 
+
                 <Stack height="100%">
                     <TabContext value={selectedTab}>
                         <Stack
@@ -143,7 +154,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                             <TabList
                                 textColor="secondary"
                                 indicatorColor="secondary"
-                                onChange={(_, newValue: 'Group1' | 'Group2') =>
+                                onChange={(_, newValue) =>
                                     setSelectedTab(newValue)
                                 }
                                 sx={{
@@ -160,189 +171,207 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     },
                                 }}
                             >
-                                <Tab value="Group1" label="Group 1 " />
-                                <Tab value="Group2" label="Group 2 " />
+                                {MFCartResponse?.map((group, index) => (
+                                    <Tab
+                                        value={index.toString()}
+                                        label={`Group${index + 1} `}
+                                        key={group.mobile}
+                                    />
+                                ))}
                             </TabList>
                         </Stack>
-                        <TabPanel
-                            sx={{ padding: 2, height: '100%' }}
-                            value="SIP"
-                        ></TabPanel>
-                        <TabPanel
-                            sx={{ padding: 2, height: '100%' }}
-                            value="Lumpsum"
-                        >
-                            G222222
-                        </TabPanel>
-                    </TabContext>
-                </Stack> */}
-                {MFCartResponse?.map((item) => (
-                    <Card
-                        key={item.cartid}
-                        sx={{
-                            p: 2,
-                            my: 1,
-                            backgroundColor: 'background.paper',
-                            display: 'grid',
-                            gap: 1,
-                            borderRadius: 5,
-                        }}
-                    >
-                        <Stack
-                            direction="row"
-                            justifyContent="space-between"
-                            width="100%"
-                        >
-                            <Stack
-                                direction="row"
-                                gap={1}
-                                flex={1}
-                                alignItems="start"
+                        {MFCartResponse?.map((group, index) => (
+                            <TabPanel
+                                sx={{ padding: 2, height: '100%' }}
+                                value={index.toString()}
+                                key={group.mobile}
                             >
-                                <Checkbox
-                                    sx={{ p: 0 }}
-                                    checked={selectedCarts.includes(
-                                        item.cartid
-                                    )}
-                                    onClick={() => checkboxHandler(item.cartid)}
-                                />
-                                <Stack flex={1}>
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
+                                {group?.cartList?.map((item) => (
+                                    <Card
+                                        key={item.cartid}
+                                        sx={{
+                                            p: 2,
+                                            my: 1,
+                                            backgroundColor: 'background.paper',
+                                            display: 'grid',
+                                            gap: 1,
+                                            borderRadius: 5,
+                                        }}
                                     >
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                fontWeight="bold"
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            width="100%"
+                                        >
+                                            <Stack
+                                                direction="row"
+                                                gap={1}
+                                                flex={1}
+                                                alignItems="start"
                                             >
-                                                Mutual Fund - {item.type}
-                                            </Typography>
-                                            <Typography
-                                                variant="h6"
-                                                width="98%"
-                                            >
-                                                {item.fundname}
-                                            </Typography>
+                                                <Checkbox
+                                                    sx={{ p: 0 }}
+                                                    checked={selectedCarts.includes(
+                                                        item.cartid
+                                                    )}
+                                                    onClick={() =>
+                                                        checkboxHandler(
+                                                            item.cartid
+                                                        )
+                                                    }
+                                                />
+                                                <Stack flex={1}>
+                                                    <Stack
+                                                        direction="row"
+                                                        justifyContent="space-between"
+                                                    >
+                                                        <Stack>
+                                                            <Typography
+                                                                variant="caption"
+                                                                fontWeight="bold"
+                                                            >
+                                                                Mutual Fund -{' '}
+                                                                {item.type}
+                                                            </Typography>
+                                                            <Typography
+                                                                variant="h6"
+                                                                width="98%"
+                                                            >
+                                                                {item.fundname}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Stack>
+                                                            <Typography
+                                                                variant="caption"
+                                                                textAlign="right"
+                                                            >
+                                                                {item.orderType}
+                                                            </Typography>
+                                                            <Typography
+                                                                variant="overline"
+                                                                textAlign="right"
+                                                            >
+                                                                {formatCurrency(
+                                                                    item.amount
+                                                                )}
+                                                            </Typography>
+                                                        </Stack>
+                                                    </Stack>
+                                                    <Stack>
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                Folio
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {
+                                                                    item.folionumber
+                                                                }
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                SIP Start Date
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {convertTimestamp(
+                                                                    item.sipStartDate
+                                                                )}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                SIP End Date
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {convertTimestamp(
+                                                                    item.sipEndDate
+                                                                )}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                Mandate Name
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {
+                                                                    item.mandatename
+                                                                }
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                Mandate Account
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {
+                                                                    item.mandateAccountno
+                                                                }
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                Mandate Method
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                {item.mandateType ===
+                                                                'X'
+                                                                    ? 'Physical'
+                                                                    : 'Netbanking'}
+                                                            </Typography>
+                                                        </Stack>
+                                                        <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                        >
+                                                            <Typography variant="body2">
+                                                                Agent ARN
+                                                            </Typography>
+                                                            <Typography variant="overline">
+                                                                ----------
+                                                            </Typography>
+                                                        </Stack>
+                                                    </Stack>
+                                                </Stack>
+                                            </Stack>
                                         </Stack>
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                textAlign="right"
-                                            >
-                                                {item.orderType}
-                                            </Typography>
-                                            <Typography
-                                                variant="overline"
-                                                textAlign="right"
-                                            >
-                                                {formatCurrency(item.amount)}
-                                            </Typography>
-                                        </Stack>
-                                    </Stack>
-                                    <Stack>
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Folio
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.folionumber}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP Start Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipStartDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP End Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipEndDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Name
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandatename}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Account
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandateAccountno}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Method
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandateType === 'X'
-                                                    ? 'Physical'
-                                                    : 'Netbanking'}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Agent ARN
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                ----------
-                                            </Typography>
-                                        </Stack>
-                                    </Stack>
-                                </Stack>
-                            </Stack>
-                        </Stack>
-                    </Card>
-                ))}
+                                    </Card>
+                                ))}
+                            </TabPanel>
+                        ))}
+                    </TabContext>
+                </Stack>
+
                 <Stack
                     direction="row"
                     justifyContent="space-between"
@@ -390,14 +419,18 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     </Stack>
                 </Card>
 
-                {sendOTPAPIResponse ? (
+                {!sendOTPAPIResponse ? (
                     <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
                         <Typography fontWeight="bold" variant="h6">
                             Email’s OTP
                         </Typography>
                         <Typography variant="body2">
-                            {!!customerData?.emailId &&
-                                maskEmail(customerData.emailId)}
+                            {!!MFCartResponse?.[parseInt(selectedTab, 10)]
+                                ?.emailId &&
+                                maskEmail(
+                                    MFCartResponse?.[parseInt(selectedTab, 10)]
+                                        .emailId
+                                )}
                         </Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
                             <MuiOtpInput
@@ -515,8 +548,12 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Typography>
                         <Typography variant="body2">
                             OTP to be sent on{' '}
-                            {!!customerData?.mobileNo &&
-                                maskPhoneNumber(customerData.mobileNo)}
+                            {!!MFCartResponse?.[parseInt(selectedTab, 10)]
+                                ?.mobile &&
+                                maskEmail(
+                                    MFCartResponse?.[parseInt(selectedTab, 10)]
+                                        ?.mobile
+                                )}
                         </Typography>
                         <Button
                             type="submit"

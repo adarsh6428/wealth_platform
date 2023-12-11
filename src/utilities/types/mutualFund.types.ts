@@ -85,6 +85,8 @@ export interface ISendOTP {
     emailOtpRefId?: number
     mobileOtpRefId?: number
     status?: string
+    emailId?: string
+    phoneNo?: string
 }
 
 export interface IVerifyOTP {

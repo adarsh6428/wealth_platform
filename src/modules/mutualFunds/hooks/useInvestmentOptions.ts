@@ -268,7 +268,7 @@ export const useInvestmentOptions = () => {
         () => [
             ...(folios?.map((folio) => ({
                 label: folio?.folionumber,
-                value: folio?.folionumber,
+                value: folio?.id,
             })) ?? []),
             { label: 'New Folio Requested', value: 0 },
         ],

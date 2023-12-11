@@ -28,7 +28,7 @@ export function MFDetails() {
     const [showRedeemDialog, setShowRedeemDialog] = useState(false)
     const [selectedFolio, setSelectedFolio] = useState('')
     const { formatCurrency } = useCountryContext()
-    const { fundId, BSEStarClientCode } = useParams()
+    const { customerId, BSEStarClientCode } = useParams()
     const navigate = useNavigate()
     const form = useForm({
         defaultValues: {
@@ -567,7 +567,7 @@ export function MFDetails() {
                                 disabled={selectedFolio === ''}
                                 onClick={() => {
                                     navigate(
-                                        `/mutual-funds/${fundId}/redemption/${BSEStarClientCode}`
+                                        `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}`
                                     )
                                 }}
                             >

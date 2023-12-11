@@ -144,17 +144,17 @@ function App() {
                                                     element={<Holdings />}
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/allTransactions/:BSEStarClientCode"
+                                                    path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
                                                     element={
                                                         <TransactionsPage />
                                                     }
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/redemption/:BSEStarClientCode"
+                                                    path="/mutual-funds/redemption/:customerId/:BSEStarClientCode"
                                                     element={<Redemption />}
                                                 />
                                                 <Route
-                                                    path="/mutual-funds/:fundId/details/:BSEStarClientCode"
+                                                    path="/mutual-funds/details/:customerId/:BSEStarClientCode"
                                                     element={<MFDetails />}
                                                 />
                                             </Route>

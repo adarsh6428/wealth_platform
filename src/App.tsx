@@ -96,7 +96,7 @@ function App() {
                                                 />
 
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:goalId"
+                                                    path="/:customerId/mutual-funds/:goalId?"
                                                     element={
                                                         <SuggestedMutualFunds />
                                                     }
@@ -106,7 +106,7 @@ function App() {
                                                     element={<FundDetails />}
                                                 />
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:goalId/:fundId/invest"
+                                                    path="/:customerId/mutual-funds/:goalId?/:fundId/invest"
                                                     element={
                                                         <InvestmentOptions />
                                                     }

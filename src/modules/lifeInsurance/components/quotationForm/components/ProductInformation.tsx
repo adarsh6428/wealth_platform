@@ -32,7 +32,6 @@ export const ProductInformation = () => {
             ),
         [lifeInsuranceOffers, policyId]
     )
-
     const handleNext = () => {
         postGenerateBI?.mutate(undefined, {
             onSuccess: (res) => {
@@ -43,7 +42,6 @@ export const ProductInformation = () => {
             },
         })
     }
-
     return (
         <Container
             sx={{

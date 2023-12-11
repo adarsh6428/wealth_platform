@@ -62,7 +62,7 @@ const InvestmentForm = ({
     const { maximumInstallmentNo, minimumInstallmentNo } =
         useSIPInstallmentRange()
     const { confirmBeforeAction } = useGlobalContext()
-    const { fundId } = useParams()
+    const { fundId, goalId } = useParams()
     const { funds } = useMutualFundsContext()
     const amount = useWatch({ name: 'amount' })
 
@@ -72,6 +72,16 @@ const InvestmentForm = ({
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
     const maximumAmount =
         selectedTab === 'SIP' ? maximumSipAmount : maximumLumpsumAmount
+
+    const selectedFolio = useWatch({ control: formData.control, name: 'folio' })
+
+    const isGoalsDropdownDisabled = useMemo(
+        () =>
+            goalId !== undefined ||
+            folios?.find((folio) => folio.id === selectedFolio)?.goal !==
+                undefined,
+        [folios, goalId, selectedFolio]
+    )
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -173,9 +183,20 @@ const InvestmentForm = ({
                                     value: 0,
                                 },
                             ]}
-                            onChange={(e) =>
+                            onChange={(e) => {
                                 formData.register('folio').onChange(e)
-                            }
+                                formData.setValue(
+                                    'goal',
+                                    dropdownOptions?.goalOptions?.find(
+                                        (goal) =>
+                                            folios?.find(
+                                                (folio) =>
+                                                    folio.folionumber ===
+                                                    formData?.watch('folio')
+                                            )?.goal === goal.value
+                                    )?.value
+                                )
+                            }}
                         />
                     </Stack>
                     <Stack direction="row" gap={3} alignSelf="end">
@@ -293,16 +314,7 @@ const InvestmentForm = ({
                     name="goal"
                     options={dropdownOptions?.goalOptions}
                     label="Goal / Financial Security Link"
-                    disabled
-                    value={
-                        dropdownOptions?.goalOptions?.find(
-                            (goal) =>
-                                folios?.find(
-                                    (folio) =>
-                                        folio.id === formData?.watch('folio')
-                                )?.goal === goal.value
-                        )?.value
-                    }
+                    disabled={isGoalsDropdownDisabled}
                 />
             </Stack>
             <Stack direction="row" justifyContent="space-between" pt={5}>

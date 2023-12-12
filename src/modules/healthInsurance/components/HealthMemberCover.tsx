@@ -22,12 +22,12 @@ import {
 } from 'src/providers'
 import { insurerCoverMemberSchema } from 'src/utilities/validation/insurerMember.resolver'
 import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
-import useApiValues from '../hooks/useApiValues'
+import { useHealthApiValues } from '../hooks'
 
 export function HealthMemberCover() {
     const { isDesktop } = useViewPort()
 
-    const updateObject = useApiValues()
+    const updateObject = useHealthApiValues()
 
     const form = useForm({
         resolver: yupResolver(insurerCoverMemberSchema),
@@ -62,7 +62,7 @@ export function HealthMemberCover() {
                 }
             }
         }
-        // console.log('updated currentValues', currentValues);
+
         form.setValue('insurerMemberGroup', currentValues)
     }
 
@@ -355,7 +355,7 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
 const SwitchStyle = styled(Switch)(({ theme }) => ({
     size: 'small',
     '& .MuiSwitch-track': {
-        borderRadius: 26 / 2,
+        borderRadius: 13,
         opacity: 1,
         border: `1px solid ${theme.palette.common.white}`,
         transition: theme.transitions.create(['backgroundColor'], {

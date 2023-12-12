@@ -1,6 +1,8 @@
 type ApiArgs = Record<string, string>
 const mutualFundsBaseURL = 'https://dev.nvest.in:45690/api'
 const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
+const HEALTH_INSURANCE_BASE_URL = 'http://13.234.16.249:41693'
+
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
     mockGetApi: `/todos/${apiArgs?.id}`,
@@ -52,7 +54,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     addMinorClient: `${mutualFundsBaseURL}/MFSetup/CreateMinorDetails`,
     getBSEClientDetails: `${mutualFundsBaseURL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
 
-    healthGetProductSuggestion: `http://13.234.16.249:41693/NSureServices.svc/GetProductSuggestion`,
+    healthGetProductSuggestion: `${HEALTH_INSURANCE_BASE_URL}/NSureServices.svc/GetProductSuggestion`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

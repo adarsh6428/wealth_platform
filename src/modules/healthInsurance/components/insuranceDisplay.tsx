@@ -164,7 +164,7 @@ export const InsuranceDisplay = () => {
                                 <Typography>11.8L</Typography>
                             </Stack>
                         </Stack>
-                        <Divider />
+                        <Divider sx={{ background: theme.palette.divider }} />
                         <Stack>
                             <InsuranceFixDialog modalBtnCaption="FIX THIS!!!" />
                         </Stack>
@@ -242,7 +242,7 @@ export const InsuranceDisplay = () => {
                                 <Typography>11.8L</Typography>
                             </Stack>
                         </Stack>
-                        <Divider />
+                        <Divider sx={{ background: theme.palette.divider }} />
                         <Stack
                             display="flex"
                             direction="row"
@@ -303,7 +303,7 @@ export const InsuranceDisplay = () => {
                                 <Typography>11.8L</Typography>
                             </Stack>
                         </Stack>
-                        <Divider />
+                        <Divider sx={{ background: theme.palette.divider }} />
                         <Stack
                             display="flex"
                             direction="row"
@@ -364,7 +364,7 @@ export const InsuranceDisplay = () => {
                                 <Typography>11.8L</Typography>
                             </Stack>
                         </Stack>
-                        <Divider />
+                        <Divider sx={{ background: theme.palette.divider }} />
                         <Stack direction="row" gap={1} display="inline-flex">
                             <Typography>
                                 You need to increase your health cover by

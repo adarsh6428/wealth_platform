@@ -21,7 +21,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
 import { diseases } from '../health.constants'
-import useApiValues from '../hooks/useApiValues'
+import { useHealthApiValues } from '../hooks'
 
 export default function HealthInsuranceOtherDetails() {
     const theme = useTheme()
@@ -29,7 +29,7 @@ export default function HealthInsuranceOtherDetails() {
     const { isDesktop } = useViewPort()
     const { customerId } = useParams()
 
-    const updateObject = useApiValues()
+    const updateObject = useHealthApiValues()
     const { apiHeaderData } = useHealthContext()
 
     const handleCoverTypeChange = (
@@ -80,7 +80,9 @@ export default function HealthInsuranceOtherDetails() {
                                 label="Family Floater"
                                 className="other-form-radio-element"
                             />
-                            <Divider />
+                            <Divider
+                                sx={{ background: theme.palette.divider }}
+                            />
                             <FormControlLabel
                                 value="INDI"
                                 control={<Radio />}
@@ -125,6 +127,7 @@ export default function HealthInsuranceOtherDetails() {
                             left: 0,
                             right: 0,
                             padding: 2,
+                            background: theme.palette.common.black,
                         }}
                     >
                         <Button

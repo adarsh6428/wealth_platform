@@ -1,26 +1,30 @@
-import { useMutation } from 'react-query'
+import { AxiosError, AxiosResponse } from 'axios'
+import { useState } from 'react'
+import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { useHealthContext } from 'src/providers/health'
+import { useHealthContext } from 'src/providers'
 
 export const useCustomApiRequest = () => {
     const { apiHeaderData } = useHealthContext()
+    const [healthProductSuggestion, setHealthProductSuggestion] = useState({})
 
-    const customApiMutation = useMutation(
-        ['getProductSuggestions'],
-        () =>
+    const customProductSuggestion = useQuery(
+        ['healthGetProductSuggestion'],
+        (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
                 apiHeaderData
             ),
         {
-            onSuccess: ({ data }) => {
-                console.log('API Response:', data)
+            onSuccess: (res) => {
+                console.log(res)
+                setHealthProductSuggestion(res)
             },
-            onError: (error) => {
-                console.error('API Error:', error)
+            onError: (error: AxiosError) => {
+                console.log(error)
             },
         }
     )
 
-    return customApiMutation
+    return { healthProductSuggestion, customProductSuggestion }
 }

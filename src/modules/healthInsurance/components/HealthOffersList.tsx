@@ -8,24 +8,64 @@ import {
     Typography,
     useTheme,
 } from '@mui/material'
-import { Fragment } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
 interface Feature {
-    id: number
-    text: string
+    FeaturesName: string
+    FeatureID: string
+    SubFeatureID: string
+    FeaturePresent: string
+    NumInfo: string
+    SubFeatureName: string
+    ShortDescription: null | string
+    LongDescription: string
+    Description: string
+    TopFeatures: string
+    ProductSummary_Class: string
+    ProductSummary_Order: string
+    DetailPage_Class: string
+    DetailPage_Order: string
+    RoomCategory: string
 }
 
-interface IFilterOfferList {
-    id: number
-    name: string
-    feat: Feature[]
-    sumAssured: string
-    payInfo: string[]
+interface FinalPremiumTable {
+    BASE_PREM: number
+    MODAL_PREM_TAX: number
+    TAX_MP: number
+    BASE_PREM_UW: number
+    PT_DISC_AMOUNT: number
+    WORKSITE_DISC_AMOUNT: number
+    FAMILY_DISC_AMOUNT: number
+    MODAL_PREM: number
+    EMPLOYEE_DISC_AMOUNT: number
+    TOTAL_PEDREDCHARGE: number
+    RIDER_PREM_CI: number
+    RIDER_PREM_OPD: number
+    TOTAL_RIDER_PREM: number
+    TOTAL_GCD: number
+    TOTAL_ADDONS: number
+    TOTAL_DISCOUNT_AMOUNT: number
+    TOTAL_OPTIONAL_COVER: number
+}
+
+interface Product {
+    Status: string
+    ProductID: number
+    ProductName: string
+    CompanyName: string
+    AddOns: string[]
+    Riders: string[]
+    OptionalPackage: never[]
+    ProductFeatures: Feature[]
+    ErrorMessage: never[]
+    SuggestionCode: string
+    SuggestionName: string
+    PolicyTerm: string
+    FinalPremiumTable: FinalPremiumTable[]
 }
 
 interface HealthOffersListProps {
-    filteredOfferList: IFilterOfferList[]
+    filteredOfferList: Product[]
 }
 
 export const HealthOffersList: React.FC<HealthOffersListProps> = ({
@@ -37,81 +77,55 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
 
     return (
         <>
-            {filteredOfferList.map((item) => (
+            {filteredOfferList.map((healthOffer) => (
                 <Card
-                    sx={{
-                        borderRadius: 4,
-                        padding: 1.5,
-                        marginTop: 2,
-                        display: 'flex',
-                        flexDirection: 'column',
-                    }}
-                    key={item.id}
                     onClick={() =>
                         navigate(
-                            `/${customerId}/health-insurance/health-plan-details`
+                            `/${customerId}/health-insurance/health-plan-details?productID=${healthOffer.ProductID}`
                         )
                     }
+                    className="feature-health-card"
+                    key={healthOffer.SuggestionCode}
                 >
-                    <Stack
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            flexDirection: 'row',
-                            gap: 2,
-                        }}
-                    >
+                    <Stack className="card-title-block">
                         <Box
                             component="img"
                             src="https://picsum.photos/100/50"
-                            sx={{
-                                borderRadius: 2,
-                            }}
+                            sx={{ borderRadius: 2 }}
                         />
 
                         <Typography
                             variant="body1"
-                            fontSize={16}
-                            lineHeight={1.5}
-                            fontWeight={700}
-                            flex={1}
+                            className="card-title-block-heading"
                         >
-                            {item.name}
+                            {healthOffer.ProductName}
                         </Typography>
 
                         <MoreVertIcon />
                     </Stack>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        {item.feat.map(
-                            (featureItems: { id: number; text: string }) => (
-                                <Fragment key={featureItems.id}>
-                                    <Grid xs={6} item>
-                                        <Typography
-                                            sx={{
-                                                fontSize: '14px',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                display: '-webkit-box',
-                                                WebkitLineClamp: '1',
-                                                WebkitBoxOrient: 'vertical',
-                                            }}
-                                        >
-                                            {featureItems.text}
-                                        </Typography>
-                                    </Grid>
-                                </Fragment>
-                            )
-                        )}
+                        <Grid xs={6} item>
+                            <Typography className="card-features">
+                                {
+                                    healthOffer.ProductFeatures.find(
+                                        (feature) => feature.FeatureID === '17'
+                                    )?.LongDescription
+                                }
+                            </Typography>
+                        </Grid>
+                        <Grid xs={6} item>
+                            <Typography className="card-features">
+                                {`${healthOffer.ProductFeatures.find(
+                                    (feature) =>
+                                        feature.SubFeatureID === '26' &&
+                                        feature.FeatureID === '20'
+                                )?.LongDescription} Waiting Period`}
+                            </Typography>
+                        </Grid>
                     </Grid>
 
-                    <Stack
-                        sx={{
-                            display: 'flex',
-                            gap: 1.5,
-                            marginTop: 3,
-                        }}
-                    >
+                    <Stack className="card-buttons-container">
                         <Button
                             variant="outlined"
                             sx={{
@@ -121,11 +135,11 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                 color: theme.palette.common.white,
                             }}
                         >
-                            Sum Assured - {item.sumAssured}
+                            {`Sum Assured - ₹${healthOffer.FinalPremiumTable[0].MODAL_PREM.toLocaleString()}`}
                         </Button>
                         <Button
                             sx={{
-                                borderRadius: 2,
+                                borderRadius: 6,
                                 color: theme.palette.common.white,
                                 background: '#1B4753',
                             }}
@@ -140,16 +154,21 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                 <Typography
                                     sx={{
                                         fontSize: 14,
+                                        fontWeight: 700,
+                                        lineHeight: '24px',
                                     }}
                                 >
-                                    ₹{item.payInfo[0]} / M
+                                    {`₹${healthOffer.FinalPremiumTable[0].MODAL_PREM.toLocaleString()} / M`}
                                 </Typography>
                                 <Typography
                                     sx={{
                                         fontSize: 11,
                                     }}
                                 >
-                                    ₹{item.payInfo[1]} / Y
+                                    {`₹${(
+                                        healthOffer.FinalPremiumTable[0]
+                                            .MODAL_PREM * 12
+                                    ).toLocaleString()} / Y`}
                                 </Typography>
                             </Stack>
                         </Button>

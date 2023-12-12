@@ -282,7 +282,14 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                             (option, index) => (
                                                 <Fragment key={option}>
                                                     {index !== 0 ? (
-                                                        <Divider />
+                                                        <Divider
+                                                            sx={{
+                                                                background:
+                                                                    theme
+                                                                        .palette
+                                                                        .divider,
+                                                            }}
+                                                        />
                                                     ) : null}
                                                     <Stack
                                                         sx={{
@@ -381,7 +388,14 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                             (option, index) => (
                                                 <Fragment key={option}>
                                                     {index !== 0 ? (
-                                                        <Divider />
+                                                        <Divider
+                                                            sx={{
+                                                                background:
+                                                                    theme
+                                                                        .palette
+                                                                        .divider,
+                                                            }}
+                                                        />
                                                     ) : null}
 
                                                     <FormControlLabel

@@ -178,12 +178,14 @@ export const useInvestmentOptions = () => {
                 amount <= sip?.sipmaximuminstallmentamount
         )
         const filteredDateOptions = filteredOptions
-            ?.filter((option) => sipFrequency === option?.sipfrequency)[0]
+            ?.find((option) => sipFrequency === option?.sipfrequency)
             ?.sipdates?.split(',')
 
-        const sipFrequencyOptions = filteredOptions?.map((option) => ({
-            label: option?.sipfrequency,
-            value: option?.sipfrequency,
+        const sipFrequencyOptions = [
+            ...new Set(filteredOptions?.map((option) => option.sipfrequency)),
+        ].map((frequency) => ({
+            label: frequency,
+            value: frequency,
         }))
         const sipDateOptions = filteredDateOptions?.map((option) => ({
             label: option,

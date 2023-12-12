@@ -3,10 +3,13 @@ import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
+import { ProductSuggestionResponse } from 'src/utilities/types/healthInsurance.types'
 
-export const useCustomApiRequest = () => {
+export const useHealthApiRequest = () => {
     const { apiHeaderData } = useHealthContext()
-    const [healthProductSuggestion, setHealthProductSuggestion] = useState({})
+    const [healthProductSuggestion, setHealthProductSuggestion] = useState<
+        ProductSuggestionResponse['Card']
+    >([])
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],
@@ -17,11 +20,10 @@ export const useCustomApiRequest = () => {
             ),
         {
             onSuccess: (res) => {
-                console.log(res)
-                setHealthProductSuggestion(res)
+                setHealthProductSuggestion(res.data.Card)
             },
             onError: (error: AxiosError) => {
-                console.log(error)
+                console.error(error)
             },
         }
     )

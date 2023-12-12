@@ -10,7 +10,8 @@ import {
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
+import { useHealthContext } from 'src/providers/health'
+import { HealthInsuranceSteps } from 'src/utilities'
 
 export const PremiumBreakup = () => {
     const navigate = useNavigate()

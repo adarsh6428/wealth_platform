@@ -22,7 +22,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
+import { useHealthContext } from 'src/providers/health'
+import { HealthInsuranceSteps } from 'src/utilities'
 
 export const CustomiseHealthPlan = () => {
     const theme = useTheme()

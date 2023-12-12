@@ -27,8 +27,10 @@ import { SetStateAction, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
-import { HealthOffersAPI } from '../health.constants'
+import { useHealthContext } from 'src/providers/health'
+// import { useHealthApiRequest } from '../hooks'
+import { HealthInsuranceSteps, HealthProductCard } from 'src/utilities'
+import { useHealthApiRequest } from '../hooks'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
 import { HealthOffersList } from './HealthOffersList'
@@ -47,7 +49,7 @@ export const HealthInsuranceOffers = () => {
     const { setActiveStep, selectedFeatures } = useHealthContext()
     const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
     const { healthCoverageSelection } = useHealthContext()
-    const [healthOffers, setHealthOffers] = useState(HealthOffersAPI)
+    // const [healthOffers, setHealthOffers] = useState(HealthOffersAPI)
     const [sortCriteria, setSortCriteria] = useState<string | null>(null)
 
     const handleSearchIconClick = () => {
@@ -72,36 +74,35 @@ export const HealthInsuranceOffers = () => {
         setIsFilterDialogOpen(setting)
     }
 
-    const filteredOfferList = healthOffers.filter((offers) =>
-        offers.ProductName.toLowerCase().includes(searchValue.toLowerCase())
-    )
+    const { healthProductSuggestion, customProductSuggestion } =
+        useHealthApiRequest()
 
-    const sortData = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setSortCriteria(event.target.value)
-        sortFunction(event.target.value)
-    }
-
-    const sortFunction = (criteria: string | null) => {
-        if (criteria === 'Sum Assured - High to Low') {
-            console.log('Sum Assured')
-        } else if (criteria === 'Premium - Low to High') {
-            setHealthOffers(
-                [...healthOffers].sort(
-                    (a, b) =>
-                        a.FinalPremiumTable[0].MODAL_PREM -
-                        b.FinalPremiumTable[0].MODAL_PREM
+    const filteredAndSortedData: HealthProductCard[] = healthProductSuggestion
+        .filter(
+            (offer) =>
+                offer.ProductName?.toLowerCase().includes(
+                    searchValue.toLowerCase()
                 )
-            )
-        }
+        )
+        .sort((a, b) => {
+            if (sortCriteria === 'Sum Assured - High to Low') {
+                console.log('Sum Assured')
+            } else if (sortCriteria === 'Premium - Low to High') {
+                return (
+                    a.FinalPremiumTable[0].MODAL_PREM -
+                    b.FinalPremiumTable[0].MODAL_PREM
+                )
+            }
+            return 0
+        })
+
+    const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {
+        setSortCriteria(event.target.value)
     }
 
     const handleShowFeaturePreferencesTab = () => {
         setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
     }
-
-    // const { customProductSuggestion, healthProductSuggestion } =
-    //    useCustomApiRequest()
-    // console.log(healthProductSuggestion)
 
     useEffect(() => {
         setActiveStep(HealthInsuranceSteps.offersList)
@@ -192,69 +193,66 @@ export const HealthInsuranceOffers = () => {
                     </Box>
                 )}
 
-                {
-                    // customProductSuggestion.isLoading ? (
-                    !true ? (
-                        <Box className="loader">
-                            <CircularProgress
-                                sx={{
-                                    color: theme.palette.common.white,
-                                }}
-                            />
-                        </Box>
-                    ) : (
-                        <>
-                            <Stack className="searchSectionOffers">
-                                <Typography
-                                    variant="body1"
-                                    className="search-title"
-                                >
-                                    {filteredOfferList.length} result found!
-                                </Typography>
-                                <IconButton
-                                    type="button"
-                                    sx={{ p: '10px' }}
-                                    onClick={handleSearchIconClick}
-                                >
-                                    <SearchIcon />
-                                </IconButton>
-                                <IconButton type="button" sx={{ p: '10px' }}>
-                                    <ShareIcon />
-                                </IconButton>
+                {customProductSuggestion.isLoading ? (
+                    // !true ? (
+                    <Box className="loader">
+                        <CircularProgress
+                            sx={{
+                                color: theme.palette.common.white,
+                            }}
+                        />
+                    </Box>
+                ) : (
+                    <>
+                        <Stack className="searchSectionOffers">
+                            <Typography
+                                variant="body1"
+                                className="search-title"
+                            >
+                                {healthProductSuggestion.length} result found!
+                            </Typography>
+                            <IconButton
+                                type="button"
+                                sx={{ p: '10px' }}
+                                onClick={handleSearchIconClick}
+                            >
+                                <SearchIcon />
+                            </IconButton>
+                            <IconButton type="button" sx={{ p: '10px' }}>
+                                <ShareIcon />
+                            </IconButton>
+                        </Stack>
+                        <Collapse in={isSearchExpanded}>
+                            <Stack>
+                                <InputWrapper label="Search">
+                                    <OutlinedInput
+                                        type="text"
+                                        sx={{
+                                            backgroundColor:
+                                                theme.palette.background.paper,
+                                            borderRadius: 1.5,
+                                        }}
+                                        onChange={handleSearchInput}
+                                        endAdornment={
+                                            <SearchIcon color="secondary" />
+                                        }
+                                        placeholder="Search"
+                                    />
+                                </InputWrapper>
                             </Stack>
-                            <Collapse in={isSearchExpanded}>
-                                <Stack>
-                                    <InputWrapper label="Search">
-                                        <OutlinedInput
-                                            type="text"
-                                            sx={{
-                                                backgroundColor:
-                                                    theme.palette.background
-                                                        .paper,
-                                                borderRadius: 1.5,
-                                            }}
-                                            onChange={handleSearchInput}
-                                            endAdornment={
-                                                <SearchIcon color="secondary" />
-                                            }
-                                            placeholder="Search"
-                                        />
-                                    </InputWrapper>
-                                </Stack>
-                            </Collapse>
+                        </Collapse>
 
-                            {filteredOfferList.length > 0 ? (
-                                <HealthOffersList
-                                    filteredOfferList={filteredOfferList}
-                                />
-                            ) : (
-                                <Typography className="not-search-found">
-                                    Found no result
-                                </Typography>
-                            )}
-                        </>
-                    )
-                }
+                        {filteredAndSortedData.length > 0 ? (
+                            <HealthOffersList
+                                filteredOfferList={filteredAndSortedData}
+                            />
+                        ) : (
+                            <Typography className="not-search-found">
+                                Found no result
+                            </Typography>
+                        )}
+                    </>
+                )}
 
                 <Stack className="filter-buttons-container">
                     <Button
@@ -309,7 +307,7 @@ export const HealthInsuranceOffers = () => {
                     <RadioGroup
                         name="sort-group"
                         value={sortCriteria}
-                        onChange={sortData}
+                        onChange={handleSortCriteria}
                     >
                         <FormControlLabel
                             value="Sum Assured - High to Low"

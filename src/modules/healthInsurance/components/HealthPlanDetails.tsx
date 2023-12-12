@@ -7,6 +7,7 @@ import SlideshowIcon from '@mui/icons-material/Slideshow'
 import {
     Box,
     Button,
+    CircularProgress,
     Collapse,
     Container,
     Divider,
@@ -22,8 +23,9 @@ import {
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { HealthInsuranceSteps, useHealthContext } from 'src/providers/health'
-import { HealthOffersAPI } from '../health.constants'
+import { useHealthContext } from 'src/providers/health'
+import { HealthInsuranceSteps } from 'src/utilities'
+import { useHealthApiRequest } from '../hooks'
 import { CashLessHospitalComponent } from './CashLessHospitals'
 
 export const HealthPlanDetails = () => {
@@ -70,16 +72,16 @@ export const HealthPlanDetails = () => {
     const location = useLocation()
     const searchParams = new URLSearchParams(location.search)
     const productID = searchParams.get('productID')
-    const healthOfferPlan = HealthOffersAPI.find(
+
+    const { healthProductSuggestion, customProductSuggestion } =
+        useHealthApiRequest()
+    const healthOfferPlan = healthProductSuggestion.find(
         (item) => item.ProductID.toString() === productID
     )
 
     useEffect(() => {
         setActiveStep(HealthInsuranceSteps.planDetails)
-
-        if (healthOfferPlan === undefined)
-            navigate(`/${customerId}/health-insurance/coverage`)
-    }, [customerId, healthOfferPlan, navigate, setActiveStep])
+    }, [setActiveStep])
 
     return (
         <HealthPlanDetailsStyle>
@@ -97,146 +99,202 @@ export const HealthPlanDetails = () => {
                     },
                 }}
             />
-            <Container sx={{ px: 0 }}>
-                <Box sx={{ padding: '20px' }}>
-                    <Stack
+
+            {customProductSuggestion.isLoading ? (
+                <Box className="loader">
+                    <CircularProgress
                         sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            flexDirection: 'row',
-                            gap: 2,
+                            color: theme.palette.common.white,
                         }}
-                    >
-                        <Box
-                            component="img"
-                            sx={{ borderRadius: 1 }}
-                            src="https://picsum.photos/100/50"
-                        />
-
-                        <Typography
-                            variant="body1"
-                            fontSize={16}
-                            lineHeight={1.5}
-                            fontWeight={700}
-                            flex={1}
-                        >
-                            {healthOfferPlan?.ProductName}
-                        </Typography>
-                    </Stack>
-
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={6} component="div">
-                            <Typography className="plan-features">
-                                Co-pay
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                {
-                                    healthOfferPlan?.ProductFeatures.find(
-                                        (feature) => feature.FeatureID === '21'
-                                    )?.LongDescription
-                                }
-                            </Typography>
-                        </Grid>
-
-                        <Grid item xs={6} component="div">
-                            <Typography className="plan-features">
-                                Waiting Period
-                            </Typography>
-                            <Typography className="plan-features bold">
-                                {
-                                    healthOfferPlan?.ProductFeatures.find(
-                                        (feature) =>
-                                            feature.SubFeatureID === '26' &&
-                                            feature.FeatureID === '20'
-                                    )?.LongDescription
-                                }
-                            </Typography>
-                        </Grid>
-                    </Grid>
-                </Box>
-
-                <Stack className="action-buttons-container">
-                    <IconButton className="action-buttons">
-                        <SlideshowIcon />
-                    </IconButton>
-                    <Divider
-                        variant="middle"
-                        orientation="vertical"
-                        sx={{ backgroundColor: theme.palette.divider }}
-                        flexItem
                     />
-                    <IconButton className="action-buttons">
-                        <Box
-                            component="img"
-                            src="/assets/images/downloadOutlined.svg"
-                        />
-                    </IconButton>
-                </Stack>
-                <Box className="floating-box">
-                    <Tabs
-                        value={isPlanDetailsTabIndex}
-                        onChange={handlePlanTabChange}
-                        variant="scrollable"
-                        scrollButtons={false}
-                        textColor="secondary"
-                        indicatorColor="secondary"
-                        TabIndicatorProps={{}}
-                        className="tabs"
-                    >
-                        <Tab
-                            label="Features"
+                </Box>
+            ) : healthOfferPlan ? (
+                <Container sx={{ px: 0 }}>
+                    <Box sx={{ padding: '20px' }}>
+                        <Stack
                             sx={{
-                                fontWeight:
-                                    isPlanDetailsTabIndex !== 0 ? '400' : '700',
-                                color: theme.palette.common.white,
+                                display: 'flex',
+                                alignItems: 'center',
+                                flexDirection: 'row',
+                                gap: 2,
                             }}
-                        />
-                        <Tab
-                            label="Coverages"
-                            sx={{
-                                fontWeight:
-                                    isPlanDetailsTabIndex !== 1 ? '400' : '700',
-                                color: theme.palette.common.white,
-                            }}
-                        />
-                        <Tab
-                            label="Cashless Hospitals"
-                            sx={{
-                                fontWeight:
-                                    isPlanDetailsTabIndex !== 2 ? '400' : '700',
-                                color: theme.palette.common.white,
-                            }}
-                        />
-                    </Tabs>
+                        >
+                            <Box
+                                component="img"
+                                sx={{ borderRadius: 1 }}
+                                src="https://picsum.photos/100/50"
+                            />
 
-                    <CustomTabPanel value={isPlanDetailsTabIndex} index={0}>
-                        <Stack className="collapsible-feature-title">
                             <Typography
-                                variant="h6"
-                                className="plan-desc-title"
-                                gutterBottom
+                                variant="body1"
+                                fontSize={16}
+                                lineHeight={1.5}
+                                fontWeight={700}
+                                flex={1}
                             >
-                                Top Features
+                                {healthOfferPlan?.ProductName}
                             </Typography>
-                            <IconButton onClick={() => handleMenuToggle()}>
-                                {openMenus ? (
-                                    <ExpandLessIcon />
-                                ) : (
-                                    <ExpandMoreIcon />
-                                )}
-                            </IconButton>
                         </Stack>
 
-                        {healthOfferPlan?.ProductFeatures.map((item) =>
-                            item.FeaturePresent === '1' ? (
-                                <Collapse
-                                    className="collapse-item"
-                                    key={item.FeatureID}
-                                    in={openMenus}
+                        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                            <Grid item xs={6} component="div">
+                                <Typography className="plan-features">
+                                    Co-pay
+                                </Typography>
+                                <Typography className="plan-features bold">
+                                    {
+                                        healthOfferPlan?.ProductFeatures.find(
+                                            (feature) =>
+                                                feature.FeatureID === '21'
+                                        )?.LongDescription
+                                    }
+                                </Typography>
+                            </Grid>
+
+                            <Grid item xs={6} component="div">
+                                <Typography className="plan-features">
+                                    Waiting Period
+                                </Typography>
+                                <Typography className="plan-features bold">
+                                    {
+                                        healthOfferPlan?.ProductFeatures.find(
+                                            (feature) =>
+                                                feature.SubFeatureID === '26' &&
+                                                feature.FeatureID === '20'
+                                        )?.LongDescription
+                                    }
+                                </Typography>
+                            </Grid>
+                        </Grid>
+                    </Box>
+
+                    <Stack className="action-buttons-container">
+                        <IconButton className="action-buttons">
+                            <SlideshowIcon />
+                        </IconButton>
+                        <Divider
+                            variant="middle"
+                            orientation="vertical"
+                            sx={{ backgroundColor: theme.palette.divider }}
+                            flexItem
+                        />
+                        <IconButton className="action-buttons">
+                            <Box
+                                component="img"
+                                src="/assets/images/downloadOutlined.svg"
+                            />
+                        </IconButton>
+                    </Stack>
+                    <Box className="floating-box">
+                        <Tabs
+                            value={isPlanDetailsTabIndex}
+                            onChange={handlePlanTabChange}
+                            variant="scrollable"
+                            scrollButtons={false}
+                            textColor="secondary"
+                            indicatorColor="secondary"
+                            TabIndicatorProps={{}}
+                            className="tabs"
+                        >
+                            <Tab
+                                label="Features"
+                                sx={{
+                                    fontWeight:
+                                        isPlanDetailsTabIndex !== 0
+                                            ? '400'
+                                            : '700',
+                                    color: theme.palette.common.white,
+                                }}
+                            />
+                            <Tab
+                                label="Coverages"
+                                sx={{
+                                    fontWeight:
+                                        isPlanDetailsTabIndex !== 1
+                                            ? '400'
+                                            : '700',
+                                    color: theme.palette.common.white,
+                                }}
+                            />
+                            <Tab
+                                label="Cashless Hospitals"
+                                sx={{
+                                    fontWeight:
+                                        isPlanDetailsTabIndex !== 2
+                                            ? '400'
+                                            : '700',
+                                    color: theme.palette.common.white,
+                                }}
+                            />
+                        </Tabs>
+
+                        <CustomTabPanel value={isPlanDetailsTabIndex} index={0}>
+                            <Stack className="collapsible-feature-title">
+                                <Typography
+                                    variant="h6"
+                                    className="plan-desc-title"
+                                    gutterBottom
                                 >
-                                    <Stack className="plan-details">
+                                    Top Features
+                                </Typography>
+                                <IconButton onClick={() => handleMenuToggle()}>
+                                    {openMenus ? (
+                                        <ExpandLessIcon />
+                                    ) : (
+                                        <ExpandMoreIcon />
+                                    )}
+                                </IconButton>
+                            </Stack>
+
+                            {healthOfferPlan?.ProductFeatures.map((item) =>
+                                item.FeaturePresent === '1' ? (
+                                    <Collapse
+                                        className="collapse-item"
+                                        key={item.FeatureID}
+                                        in={openMenus}
+                                    >
+                                        <Stack className="plan-details">
+                                            <IconButton className="customIconButton">
+                                                <CheckIcon className="collapse-item" />
+                                            </IconButton>
+                                            <Box flex="1">
+                                                <Typography className="product-feature-subtitle">
+                                                    {item.FeaturesName}
+                                                </Typography>
+                                                <Typography className="product-feature-description">
+                                                    {item.Description}
+                                                </Typography>
+                                            </Box>
+                                        </Stack>
+                                    </Collapse>
+                                ) : null
+                            )}
+                        </CustomTabPanel>
+
+                        <CustomTabPanel value={isPlanDetailsTabIndex} index={1}>
+                            <Stack className="collapsible-feature-title">
+                                <Typography
+                                    variant="h6"
+                                    className="plan-desc-title"
+                                    gutterBottom
+                                >
+                                    What&apos;s Covered
+                                </Typography>
+                            </Stack>
+
+                            {healthOfferPlan?.ProductFeatures.map((item) =>
+                                item.ProductSummary_Class === '1' &&
+                                item.FeaturePresent === '1' ? (
+                                    <Stack
+                                        className="plan-details"
+                                        key={item.FeatureID}
+                                    >
                                         <IconButton className="customIconButton">
-                                            <CheckIcon className="collapse-item" />
+                                            <CheckIcon
+                                                sx={{
+                                                    fontSize: '16px',
+                                                }}
+                                            />
                                         </IconButton>
                                         <Box flex="1">
                                             <Typography className="product-feature-subtitle">
@@ -247,108 +305,74 @@ export const HealthPlanDetails = () => {
                                             </Typography>
                                         </Box>
                                     </Stack>
-                                </Collapse>
-                            ) : null
-                        )}
-                    </CustomTabPanel>
+                                ) : null
+                            )}
 
-                    <CustomTabPanel value={isPlanDetailsTabIndex} index={1}>
-                        <Stack className="collapsible-feature-title">
                             <Typography
                                 variant="h6"
                                 className="plan-desc-title"
                                 gutterBottom
                             >
-                                What&apos;s Covered
+                                What&apos;s Not Covered
                             </Typography>
-                        </Stack>
 
-                        {healthOfferPlan?.ProductFeatures.map((item) =>
-                            item.ProductSummary_Class === '1' &&
-                            item.FeaturePresent === '1' ? (
-                                <Stack
-                                    className="plan-details"
-                                    key={item.FeatureID}
-                                >
-                                    <IconButton className="customIconButton">
-                                        <CheckIcon
-                                            sx={{
-                                                fontSize: '16px',
-                                            }}
-                                        />
-                                    </IconButton>
-                                    <Box flex="1">
-                                        <Typography className="product-feature-subtitle">
-                                            {item.FeaturesName}
-                                        </Typography>
-                                        <Typography className="product-feature-description">
-                                            {item.Description}
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-                            ) : null
-                        )}
+                            {healthOfferPlan?.ProductFeatures.map((item) =>
+                                item.ProductSummary_Class === '2' &&
+                                item.FeaturePresent === '1' ? (
+                                    <Stack
+                                        className="plan-details"
+                                        key={item.FeatureID}
+                                    >
+                                        <IconButton className="customIconButton">
+                                            <CloseIcon className="collapse-item" />
+                                        </IconButton>
+                                        <Box flex="1">
+                                            <Typography className="product-feature-subtitle">
+                                                {item.FeaturesName}
+                                            </Typography>
+                                            <Typography className="product-feature-description">
+                                                {item.Description}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                ) : null
+                            )}
+                        </CustomTabPanel>
 
-                        <Typography
-                            variant="h6"
-                            className="plan-desc-title"
-                            gutterBottom
+                        <CustomTabPanel value={isPlanDetailsTabIndex} index={2}>
+                            <CashLessHospitalComponent />
+                        </CustomTabPanel>
+                    </Box>
+
+                    <Stack className="footer-container">
+                        <Button
+                            sx={{ flex: 1 }}
+                            variant="contained"
+                            color="info"
+                            onClick={() =>
+                                navigate(
+                                    `/${customerId}/health-insurance/customise-health-plan?productID=${productID}`
+                                )
+                            }
                         >
-                            What&apos;s Not Covered
+                            {`PURCHASE AT ₹${healthOfferPlan?.FinalPremiumTable[0].MODAL_PREM.toLocaleString()} / M`}
+                        </Button>
+                        <Typography className="footersubtitle">
+                            {healthOfferPlan.FinalPremiumTable[0].MODAL_PREM !==
+                            undefined
+                                ? `₹${(
+                                      healthOfferPlan.FinalPremiumTable[0]
+                                          .MODAL_PREM * 12
+                                  ).toLocaleString()} / YEAR`
+                                : ''}
                         </Typography>
-
-                        {healthOfferPlan?.ProductFeatures.map((item) =>
-                            item.ProductSummary_Class === '2' &&
-                            item.FeaturePresent === '1' ? (
-                                <Stack
-                                    className="plan-details"
-                                    key={item.FeatureID}
-                                >
-                                    <IconButton className="customIconButton">
-                                        <CloseIcon className="collapse-item" />
-                                    </IconButton>
-                                    <Box flex="1">
-                                        <Typography className="product-feature-subtitle">
-                                            {item.FeaturesName}
-                                        </Typography>
-                                        <Typography className="product-feature-description">
-                                            {item.Description}
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-                            ) : null
-                        )}
-                    </CustomTabPanel>
-
-                    <CustomTabPanel value={isPlanDetailsTabIndex} index={2}>
-                        <CashLessHospitalComponent />
-                    </CustomTabPanel>
-                </Box>
-
-                <Stack className="footer-container">
-                    <Button
-                        sx={{ flex: 1 }}
-                        variant="contained"
-                        color="info"
-                        onClick={() =>
-                            navigate(
-                                `/${customerId}/health-insurance/customise-health-plan?productID=${productID}`
-                            )
-                        }
-                    >
-                        {`PURCHASE AT ₹${healthOfferPlan?.FinalPremiumTable[0].MODAL_PREM.toLocaleString()} / M`}
-                    </Button>
-                    <Typography className="footersubtitle">
-                        {healthOfferPlan?.FinalPremiumTable[0]?.MODAL_PREM !==
-                        undefined
-                            ? `₹${(
-                                  healthOfferPlan.FinalPremiumTable[0]
-                                      .MODAL_PREM * 12
-                              ).toLocaleString()} / YEAR`
-                            : ''}
-                    </Typography>
-                </Stack>
-            </Container>
+                    </Stack>
+                </Container>
+            ) : (
+                <Container sx={{ px: 0, py: 2, textAlign: 'center' }}>
+                    <Typography>There is some problem fetching data</Typography>
+                </Container>
+            )}
         </HealthPlanDetailsStyle>
     )
 }

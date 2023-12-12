@@ -1,16 +1,13 @@
 import { Close, ExpandLess, ExpandMore } from '@mui/icons-material'
-import SearchIcon from '@mui/icons-material/Search'
 import {
     Box,
     Button,
     Card,
-    Checkbox,
     Collapse,
     Dialog,
     DialogTitle,
     Divider,
     FormControlLabel,
-    FormGroup,
     IconButton,
     OutlinedInput,
     Radio,
@@ -21,9 +18,10 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, useState } from 'react'
-import { DarkPaper, InputWrapper } from 'src/components'
+import { AutoCompleteInput, DarkPaper, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
+import { IHealthContext } from 'src/utilities'
 import {
     InsurerFilterOptions,
     SumAssuredOptions,
@@ -39,9 +37,11 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
 }) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
-    const [insuredFilterSearchText, setInsuredFilterSearchText] =
-        useState<string>('Any')
-    const { healthCoverageSelection } = useHealthContext()
+    const {
+        healthFilterValues,
+        setHealthFilterValues,
+        healthCoverageSelection,
+    } = useHealthContext() as IHealthContext
 
     const [isLabelExpanded, setIsLabelExpanded] = useState({
         isAssuredExpanded: false,
@@ -49,52 +49,18 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
         isInsurerExpanded: false,
     })
 
-    const [filterValues, setFilterValues] = useState({
-        sumAssured: 'Any',
-        waitingPeriod: 'Any',
-        insurer: ['Any'],
-    })
-
     const handleResetValues = () => {
-        setFilterValues(() => ({
+        setHealthFilterValues(() => ({
             sumAssured: 'Any',
             waitingPeriod: 'Any',
-            insurer: ['Any'],
+            insurer: [
+                {
+                    label: 'Any',
+                    value: 'Any',
+                },
+            ],
         }))
     }
-
-    const handleInsuredFilterSearchText = (event: {
-        target: { value: string }
-    }) => {
-        const inputValue = event.target.value
-        setInsuredFilterSearchText(inputValue)
-    }
-
-    const handleFilterCheckboxChange = (
-        event: React.ChangeEvent<HTMLInputElement>,
-        option: string
-    ) => {
-        setFilterValues((prevValues) => {
-            let updatedInsurer
-            if (event.target.checked) {
-                updatedInsurer = [...prevValues.insurer, option]
-            } else {
-                updatedInsurer = prevValues.insurer.filter(
-                    (insurerOption) => insurerOption !== option
-                )
-            }
-
-            return {
-                ...prevValues,
-                insurer: updatedInsurer,
-            }
-        })
-    }
-
-    const handleFilterSearchInsuredGroup = InsurerFilterOptions.filter(
-        (insure) =>
-            insure.toLowerCase().includes(insuredFilterSearchText.toLowerCase())
-    )
 
     return (
         <Dialog
@@ -152,7 +118,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                 variant="caption"
                                 className="filter-input-label"
                             >
-                                {filterValues.sumAssured}
+                                {healthFilterValues.sumAssured}
                             </Typography>
                             <Stack
                                 sx={{
@@ -187,7 +153,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                         <Radio
                                                             color="secondary"
                                                             checked={
-                                                                filterValues.sumAssured ===
+                                                                healthFilterValues.sumAssured ===
                                                                 option
                                                             }
                                                         />
@@ -199,7 +165,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                             },
                                                     }}
                                                     onChange={() =>
-                                                        setFilterValues(
+                                                        setHealthFilterValues(
                                                             (prevState) => ({
                                                                 ...prevState,
                                                                 sumAssured:
@@ -218,7 +184,8 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                     </Card>
                 </Box>
 
-                {filterValues.sumAssured === 'Choose Yours (Enter Value)' ? (
+                {healthFilterValues.sumAssured ===
+                'Choose Yours (Enter Value)' ? (
                     <Box sx={{ marginTop: 4 }}>
                         <InputWrapper fullWidth>
                             <OutlinedInput
@@ -253,7 +220,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                     variant="caption"
                                     className="filter-input-label"
                                 >
-                                    {filterValues.waitingPeriod}
+                                    {healthFilterValues.waitingPeriod}
                                 </Typography>
                                 <Stack
                                     sx={{
@@ -304,7 +271,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                                 <Radio
                                                                     color="secondary"
                                                                     checked={
-                                                                        filterValues.waitingPeriod ===
+                                                                        healthFilterValues.waitingPeriod ===
                                                                         option
                                                                     }
                                                                 />
@@ -316,7 +283,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                                                     },
                                                             }}
                                                             onChange={() =>
-                                                                setFilterValues(
+                                                                setHealthFilterValues(
                                                                     (
                                                                         prevState
                                                                     ) => ({
@@ -342,94 +309,26 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                 {isLabelExpanded.isAssuredExpanded ||
                 isLabelExpanded.isWaitingPeriodExpanded ? null : (
                     <Box sx={{ marginTop: 3 }}>
-                        <Typography variant="caption" className="filter-title">
-                            Insurer
-                        </Typography>
                         <Card className="collapse-card">
-                            <Stack className="collapse-flex">
-                                <InputWrapper fullWidth>
-                                    <OutlinedInput
-                                        type="text"
-                                        sx={{
-                                            backgroundColor:
-                                                theme.palette.background.paper,
-                                            border: 'none',
-                                            '& input': {
-                                                px: 0,
-                                                py: 0.5,
-                                            },
-                                            '& .MuiOutlinedInput-notchedOutline':
-                                                {
-                                                    border: 'none',
-                                                },
-                                        }}
-                                        value={insuredFilterSearchText}
-                                        onChange={(event) =>
-                                            handleInsuredFilterSearchText(event)
-                                        }
-                                    />
-                                </InputWrapper>
-                                <IconButton
-                                    onClick={() => {
-                                        setIsLabelExpanded((prevState) => ({
-                                            ...prevState,
-                                            isInsurerExpanded:
-                                                !isLabelExpanded.isInsurerExpanded,
-                                        }))
-                                    }}
-                                >
-                                    <SearchIcon />
-                                </IconButton>
-                            </Stack>
-                            <Collapse in={isLabelExpanded.isInsurerExpanded}>
-                                <Stack sx={{ px: 2, py: 1 }}>
-                                    <FormGroup sx={{ gap: 1 }}>
-                                        {handleFilterSearchInsuredGroup.map(
-                                            (option, index) => (
-                                                <Fragment key={option}>
-                                                    {index !== 0 ? (
-                                                        <Divider
-                                                            sx={{
-                                                                background:
-                                                                    theme
-                                                                        .palette
-                                                                        .divider,
-                                                            }}
-                                                        />
-                                                    ) : null}
-
-                                                    <FormControlLabel
-                                                        value={option}
-                                                        control={
-                                                            <Checkbox
-                                                                checked={filterValues.insurer.includes(
-                                                                    option
-                                                                )}
-                                                                onChange={(
-                                                                    event: React.ChangeEvent<HTMLInputElement>
-                                                                ) =>
-                                                                    handleFilterCheckboxChange(
-                                                                        event,
-                                                                        option
-                                                                    )
-                                                                }
-                                                                color="secondary"
-                                                            />
-                                                        }
-                                                        sx={{
-                                                            '& .MuiButtonBase-root':
-                                                                {
-                                                                    color: 'common.white',
-                                                                },
-                                                        }}
-                                                        label={option}
-                                                    />
-                                                </Fragment>
-                                            )
-                                        )}
-                                    </FormGroup>
-                                </Stack>
-                            </Collapse>
+                            <AutoCompleteInput
+                                limitTags={2}
+                                multiple
+                                label="Insurer"
+                                options={InsurerFilterOptions.map((item) => ({
+                                    value: item,
+                                    label: item,
+                                }))}
+                                value={healthFilterValues.insurer}
+                                onChange={(e, value) => {
+                                    setHealthFilterValues({
+                                        ...healthFilterValues,
+                                        insurer: value as {
+                                            label: string
+                                            value: string
+                                        }[],
+                                    })
+                                }}
+                            />
                         </Card>
                     </Box>
                 )}

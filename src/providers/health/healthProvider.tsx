@@ -1,10 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import {
-    ApiSetObjectState,
-    HealthContext,
-    HealthInsuranceSteps,
-} from './context'
+import { HealthInsuranceSteps, IFilterHealthValues } from 'src/utilities'
+import { ApiSetObjectState, HealthContext } from './context'
 
 export const HealthProvider: React.FC = () => {
     const [activeStep, setActiveStep] = useState<HealthInsuranceSteps>(
@@ -116,6 +113,18 @@ export const HealthProvider: React.FC = () => {
         InsuredDetails: [],
     })
 
+    const [healthFilterValues, setHealthFilterValues] =
+        useState<IFilterHealthValues>({
+            sumAssured: 'Any',
+            waitingPeriod: 'Any',
+            insurer: [
+                {
+                    label: 'Any',
+                    value: 'Any',
+                },
+            ],
+        })
+
     const value = useMemo(
         () => ({
             activeStep,
@@ -126,6 +135,8 @@ export const HealthProvider: React.FC = () => {
             setHealthCoverageSelection,
             apiHeaderData,
             setApiHeaderData,
+            healthFilterValues,
+            setHealthFilterValues,
         }),
         [
             activeStep,
@@ -133,6 +144,7 @@ export const HealthProvider: React.FC = () => {
             handleCheckboxChange,
             healthCoverageSelection,
             apiHeaderData,
+            healthFilterValues,
         ]
     )
     return (

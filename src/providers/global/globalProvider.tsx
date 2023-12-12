@@ -66,6 +66,10 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
         Omit<IConfirmationDialogProps, 'onClose'>
     >(initialConfirmationModalState)
 
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [location.pathname])
+
     const [documentDialogPreviewProps, setDocumentDialogPreviewProps] =
         useState<Omit<IDocumentDialogProps, 'onClose'>>(
             initialDocumentDialogState

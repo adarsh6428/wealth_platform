@@ -21,7 +21,7 @@ import {
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { FnaSteps, useCountryContext } from 'src/providers'
 import { Goal } from 'src/utilities'
 import { GoalFulfillment } from '.'
 import { useRecommendations } from './hooks'
@@ -100,7 +100,7 @@ export function Recommendations() {
 
     const { symbol } = useCountryContext()
     const securedFna = fna?.filter(
-        (item) => item?.completionPercentage && item?.completionPercentage > 50
+        (item) => item?.completionPercentage && (item?.fNAScore ?? 0) > 50
     )
     const totalInvestmentNeeded = goalsToBePlannedFor?.reduce(
         (acc, item) => acc + item.newInvestmentValue,
@@ -165,26 +165,34 @@ export function Recommendations() {
                                                 variant="determinate"
                                                 sx={{
                                                     color:
-                                                        (item?.completionPercentage ??
-                                                            0) > 50
+                                                        (item?.fNAScore ?? 0) >
+                                                        50
                                                             ? theme.palette
                                                                   .common
                                                                   .incomeLeft
                                                             : theme.palette
                                                                   .error.main,
                                                 }}
-                                                value={
-                                                    item.completionPercentage
-                                                }
+                                                value={item.fNAScore}
                                             />
-                                            {/* <Box
-                                        position="absolute"
-                                        zIndex={10}
-                                        top="31%"
-                                        left="33%"
-                                    >
-                                        {item.icon}
-                                    </Box> */}
+                                            <Box
+                                                position="absolute"
+                                                zIndex={10}
+                                                top={14}
+                                                left={14}
+                                                right={0}
+                                                bottom={0}
+                                                display="flex"
+                                                alignItems="center"
+                                                justifyContent="center"
+                                                height={22}
+                                                width={22}
+                                                component="img"
+                                                src={`/assets/images/${FnaSteps.find(
+                                                    (fna) =>
+                                                        fna.id === item.fnaId
+                                                )?.key}.svg`}
+                                            />
                                         </Box>
                                     </CardMedia>
                                     <CardContent className="card-content">
@@ -199,14 +207,14 @@ export function Recommendations() {
                                     <IconButton sx={{ padding: '10px 0 0 0' }}>
                                         <ArrowCircleRight />
                                     </IconButton>
-                                    {(item?.completionPercentage ?? 0) < 50 && (
+                                    {(item?.fNAScore ?? 0) > 50 && (
                                         <Typography
                                             variant="body2"
                                             fontSize={11}
                                             color="common.white"
                                             padding="10px 0 0 0"
                                         >
-                                            {item.fNAScore}
+                                            Score: {item.fNAScore}
                                         </Typography>
                                     )}
                                 </Card>

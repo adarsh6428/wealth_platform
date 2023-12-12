@@ -123,6 +123,7 @@ export interface IFundDetails {
 }
 
 export interface IFundInfo {
+    deferloadvalue: number
     mStarID: string
     sIPAvailability: boolean
     inceptionDate: string

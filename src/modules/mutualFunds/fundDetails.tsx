@@ -513,7 +513,7 @@ export function FundDetails() {
                         </Typography>
                     </Stack>
                     <Stack direction="row" gap={2}>
-                        {/* <Stack flex={1}>
+                        <Stack flex={1}>
                             <Stack
                                 direction="row"
                                 justifyContent="space-between"
@@ -524,9 +524,9 @@ export function FundDetails() {
                                 <InfoOutlined />
                             </Stack>
                             <Typography variant="h6">
-                                {dummyFundDetails?.exitLoad}
+                                {fundDetails?.deferloadvalue ?? '-'}
                             </Typography>
-                        </Stack> */}
+                        </Stack>
                         <Stack flex={1}>
                             <Stack
                                 flex={1}
@@ -539,7 +539,7 @@ export function FundDetails() {
                                 <InfoOutlined />
                             </Stack>
                             <Typography variant="h6">
-                                {fundDetailsToDisplay?.expenseRatio}
+                                {fundDetailsToDisplay?.expenseRatio ?? '-'}
                             </Typography>
                         </Stack>
                     </Stack>

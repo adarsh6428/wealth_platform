@@ -242,7 +242,7 @@ export function AppLayout() {
     ]
 
     return (
-        <Stack direction="column">
+        <Stack direction="column" minHeight="100dvh">
             {modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
             ) && !isDesktop ? null : (

@@ -323,21 +323,7 @@ export const KycSummaryDetails = () => {
                                     }
                                     label="State"
                                 />
-                                <DropDown
-                                    variant="dark"
-                                    options={CustomAddressCountryMasters}
-                                    // name="addresses[1].state"
-                                    disabled={
-                                        activeStep === EAddClientSteps.addDetail
-                                    }
-                                    label="State"
-                                    defaultValue={kycSummaryForm.watch(
-                                        'addresses.1.countryName'
-                                    )}
-                                    {...kycSummaryForm.register(
-                                        'addresses.1.countryName'
-                                    )}
-                                />
+
                                 <TextInput
                                     fullWidth
                                     name="addresses.1.city"

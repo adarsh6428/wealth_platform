@@ -18,7 +18,7 @@ export const getInvestOptionsSIPSchema = (
                     sips?.find(
                         (sip) =>
                             sip?.sipfrequency === frequency &&
-                            sip?.sipdates.includes(date)
+                            (!date?.length || sip?.sipdates?.includes(date))
                     )?.sipmultiplieramount ?? 0
 
                 if ((value ?? 0) % sipMultiplier !== 0)
@@ -30,7 +30,14 @@ export const getInvestOptionsSIPSchema = (
             })
             .required('Required field')
             .typeError('Required field'),
-        date: yup.string().required('Required field'),
+        date: yup
+            .string()
+            .nullable()
+            .when(['frequency'], {
+                is: (frequency: string) => frequency === 'DAILY',
+                then: (schema) => schema,
+                otherwise: (schema) => schema.required('Required field'),
+            }),
         frequency: yup.string().required('Required field'),
         installments: yup
             .number()

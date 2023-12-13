@@ -26,7 +26,7 @@ export interface ICartDetails {
     investmentType: 'SIP' | 'Lumpsum'
     formValues: {
         amount: number
-        date?: string
+        date?: Nullable<string>
         frequency?: string
         installments?: number
         folio: string

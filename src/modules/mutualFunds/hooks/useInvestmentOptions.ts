@@ -210,6 +210,7 @@ export const useInvestmentOptions = () => {
     const handleLumpsumFormSubmit = lumpsumForm.handleSubmit((values) => {
         navigate(`/${customerId}/mutual-funds/cart`)
     })
+
     const addToMutualFundCart = (successCallback?: () => void) => {
         if (selectedTab === 'SIP')
             addToCart(
@@ -219,7 +220,7 @@ export const useInvestmentOptions = () => {
                     investmentType: selectedTab,
                     formValues: {
                         amount: sipForm.watch('amount'),
-                        date: sipForm.watch('date'),
+                        date: sipForm.watch('date') ?? null,
                         frequency: sipForm.watch('frequency'),
                         installments: sipForm.watch('installments'),
                         folio: sipForm.watch('folio'),

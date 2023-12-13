@@ -33,7 +33,7 @@ interface IAddToCartRequest {
     mstarid?: string
     type: string
     amount: number
-    sipdate?: number
+    sipdate?: Nullable<number>
     sipfreq?: string
     noOfInstallments: number
     folioId: Nullable<string>
@@ -344,7 +344,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     mstarid: fundId,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
-                    sipdate: Number(values?.formValues?.date?.slice(-2)),
+                    sipdate: Number(values?.formValues?.date) || null,
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
                     folioId:

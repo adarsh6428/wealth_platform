@@ -123,13 +123,24 @@ const InvestmentForm = ({
                                         dropdownOptions?.sipFrequencyOptions
                                     }
                                     label="SIP Frequency"
+                                    placeholder="Frequency"
+                                    onChange={(e) => {
+                                        formData.register('date').onChange(e)
+                                        if (
+                                            formData?.watch('frequency') ===
+                                            'DAILY'
+                                        ) {
+                                            formData.setValue('date', null)
+                                        }
+                                    }}
                                 />
                             </Stack>
 
                             <Stack flex={1}>
                                 <DropDown
                                     disabled={
-                                        formData.watch('frequency') === ''
+                                        formData.watch('frequency') === '' ||
+                                        !dropdownOptions?.sipDateOptions?.length
                                     }
                                     sx={{ backgroundColor: 'background.paper' }}
                                     name="date"
@@ -209,7 +220,7 @@ const InvestmentForm = ({
                             sx={{ p: 0 }}
                             onClick={() => {
                                 confirmBeforeAction(
-                                    () => formData?.setValue('folio', 0),
+                                    () => formData?.setValue('folio', '0'),
                                     {
                                         title: 'Are you sure you want to register this purchase in a new folio?',
                                         description: `${fund?.fundName} SIP of ${formData?.watch(

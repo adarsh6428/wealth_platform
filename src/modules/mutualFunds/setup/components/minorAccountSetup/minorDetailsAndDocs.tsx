@@ -128,6 +128,7 @@ export const MinorDetailsAndDocs = ({
                         label="PAN Card Number"
                         variant="light"
                         maxLength={10}
+                        uppercaseOnly
                         placeholder="Enter PAN Card Number"
                     />
                     <DropDown

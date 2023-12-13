@@ -14,16 +14,39 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { PropsWithChildren, useState } from 'react'
+import { format } from 'date-fns'
+import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { GenderMap } from 'src/modules/addClient/constant'
+import {
+    useCountryContext,
+    useCustomerContext,
+    useLifeInsuranceQuotationContext,
+} from 'src/providers'
+import { getValueToDisplay } from '../helper'
+import { useGeneratedBIData } from '../hooks'
+import { QuotationPaymentSuccess } from './QuotationPaymentSuccess'
 import { QuotationFooter } from './quotationForm/components'
 
 export const QuotationSummary = () => {
-    const navigate = useNavigate()
-    const { symbol } = useCountryContext()
     const [openPayOptionsDialog, setOpenPayOptionsDialog] = useState(false)
+    const [openPaymentDialog, setOpenPaymentDialog] = useState(false)
+    const navigate = useNavigate()
+    const { formatCurrency } = useCountryContext()
+    const { planData, ridersData, totalPremium, totalSumAssured } =
+        useGeneratedBIData()
+    const { setShowSummary } = useLifeInsuranceQuotationContext()
+
+    const onPayNow = useCallback(() => {
+        setOpenPayOptionsDialog(false)
+        setOpenPaymentDialog(true)
+    }, [])
+
+    const handleCloseSummary = () => {
+        setShowSummary(false)
+    }
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -37,13 +60,18 @@ export const QuotationSummary = () => {
                         secondary: <Share />,
                     },
                     iconAction: {
-                        primary: () => navigate(-1),
+                        primary: handleCloseSummary,
                     },
                 }}
             />
             <PayOptionsDialog
+                onPayNow={onPayNow}
                 openPayOptionsDialog={openPayOptionsDialog}
                 onClose={() => setOpenPayOptionsDialog(false)}
+            />
+            <QuotationPaymentSuccess
+                openDialog={openPaymentDialog}
+                onClose={() => setOpenPaymentDialog(false)}
             />
             <Stack p={2} gap={2}>
                 <Card sx={{ borderRadius: 4 }}>
@@ -82,14 +110,8 @@ export const QuotationSummary = () => {
                             </Stack>
                         </Stack>
 
-                        <PlanDetail
-                            name="Protect Super Life"
-                            amount={1250}
-                            PTValue={10}
-                            PPTValue={5}
-                            benefitsValue={1.5}
-                        >
-                            <Stack
+                        <PlanDetail {...planData}>
+                            {/* <Stack
                                 direction="row"
                                 justifyContent="space-between"
                             >
@@ -112,9 +134,9 @@ export const QuotationSummary = () => {
                                     Increasing Life Cover
                                 </Typography>
                                 <Typography variant="body2">5% YoY</Typography>
-                            </Stack>
+                            </Stack> */}
                         </PlanDetail>
-                        {dummyRiderData.map((item) => (
+                        {ridersData?.map((item) => (
                             <PlanDetail key={item.name} {...item} />
                         ))}
                         <Stack gap={1}>
@@ -126,8 +148,10 @@ export const QuotationSummary = () => {
                                     Total Premium
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {symbol}
-                                    {(3450).toLocaleString()}/M
+                                    {formatCurrency(totalPremium, {
+                                        notation: 'compact',
+                                    })}
+                                    / M
                                 </Typography>
                             </Stack>
                             <Stack
@@ -138,7 +162,10 @@ export const QuotationSummary = () => {
                                     Total Benefits{' '}
                                 </Typography>
                                 <Typography variant="overline" lineHeight={1.5}>
-                                    {symbol}6.5/L
+                                    {formatCurrency(totalSumAssured, {
+                                        notation: 'compact',
+                                    })}
+                                    / M
                                 </Typography>
                             </Stack>
                         </Stack>
@@ -148,8 +175,8 @@ export const QuotationSummary = () => {
                 <TermsAndConditionsCard />
             </Stack>
             <QuotationFooter
-                btnText="PAY PREMIUM"
-                amount={6504 * 12}
+                btnContent="PAY PREMIUM"
+                amount={totalPremium}
                 onClick={() => setOpenPayOptionsDialog(true)}
             />
         </Container>
@@ -158,29 +185,31 @@ export const QuotationSummary = () => {
 
 interface IRiderProps {
     name: string
-    amount: number
-    PTValue: number
-    PPTValue: number
-    benefitsValue: number
+    modalPremium: number
+    policyTerm: number
+    premiumPaymentTerm: number
+    sumAssured: number
 }
 
 const PlanDetail = ({
     children,
     name,
-    amount,
-    PTValue,
-    PPTValue,
-    benefitsValue,
+    modalPremium,
+    policyTerm,
+    premiumPaymentTerm,
+    sumAssured,
 }: PropsWithChildren<IRiderProps>) => {
-    const { symbol } = useCountryContext()
+    const { formatCurrency } = useCountryContext()
     return (
         <>
             <Stack gap={1}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h6">{name}</Typography>
                     <Typography variant="overline" lineHeight={1.5}>
-                        {symbol}
-                        {amount.toLocaleString()}/M
+                        {formatCurrency(modalPremium, {
+                            notation: 'compact',
+                        })}
+                        /M
                     </Typography>
                 </Stack>
                 <Grid container>
@@ -193,7 +222,9 @@ const PlanDetail = ({
                         >
                             PT
                         </Typography>
-                        <Typography variant="body2">{PTValue} Years</Typography>
+                        <Typography variant="body2">
+                            {getValueToDisplay(policyTerm)} Years
+                        </Typography>
                     </Grid>
                     <Grid item xs={4} direction="column">
                         <Typography
@@ -205,7 +236,7 @@ const PlanDetail = ({
                             PPT
                         </Typography>
                         <Typography variant="body2">
-                            {PPTValue} Years
+                            {getValueToDisplay(premiumPaymentTerm)} Years
                         </Typography>
                     </Grid>
                     <Grid item xs={4} direction="column">
@@ -218,8 +249,9 @@ const PlanDetail = ({
                             Benefits
                         </Typography>
                         <Typography variant="body2">
-                            {symbol}
-                            {benefitsValue}L
+                            {formatCurrency(sumAssured, {
+                                notation: 'compact',
+                            })}
                         </Typography>
                     </Grid>
                 </Grid>
@@ -230,101 +262,124 @@ const PlanDetail = ({
     )
 }
 
-const dummyRiderData = [
-    {
-        name: 'Critical Illness',
-        amount: 450,
-        PTValue: 10,
-        PPTValue: 5,
-        benefitsValue: 1.5,
-    },
-    {
-        name: 'CritiCare Plus Benefit',
-        amount: 60,
-        PTValue: 10,
-        PPTValue: 5,
-        benefitsValue: 1.5,
-    },
-    {
-        name: 'Accidental Total and Permanent Disability Benefit',
-        amount: 1120,
-        PTValue: 10,
-        PPTValue: 5,
-        benefitsValue: 1.5,
-    },
-]
-
-const ClientDetail = () => (
-    <Card sx={{ borderRadius: 4 }}>
-        <Stack p={2} gap={2}>
-            <Typography variant="h6">Client Details </Typography>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Full Name
+const ClientDetail = () => {
+    const { customerData } = useCustomerContext()
+    const customerAddress = useMemo(() => {
+        const permanentAddress = customerData?.customerAddresses.find(
+            ({ addressType }) => addressType === 'Permanent'
+        )
+        if (!permanentAddress) return '-'
+        const {
+            addressLine1,
+            addressLine2,
+            addressLine3,
+            addressLine4,
+            addressLine5,
+            cityName,
+            stateName,
+            countryName,
+            pinCode,
+        } = permanentAddress
+        const address = [
+            addressLine1,
+            addressLine2,
+            addressLine3,
+            addressLine4,
+            addressLine5,
+            cityName,
+            stateName,
+            countryName,
+            pinCode,
+        ]
+            .filter((value) => !!value)
+            .join(', ')
+        return address
+    }, [customerData?.customerAddresses])
+    return (
+        <Card sx={{ borderRadius: 4 }}>
+            <Stack p={2} gap={2}>
+                <Typography variant="h6" fontSize={18}>
+                    Client Details{' '}
                 </Typography>
-                <Typography variant="h6">Rohan Sharma</Typography>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Full Name
+                    </Typography>
+                    <Typography variant="h6">
+                        {customerData?.fullName}
+                    </Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Date of Birth
+                    </Typography>
+                    <Typography variant="h6">
+                        {format(
+                            new Date(customerData?.dob ?? ''),
+                            'dd/mm/yyyy'
+                        )}
+                    </Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Gender
+                    </Typography>
+                    <Typography variant="h6" textTransform="capitalize">
+                        {GenderMap[
+                            (customerData?.gender ??
+                                '') as keyof typeof GenderMap
+                        ] ?? '-'}
+                    </Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Address
+                    </Typography>
+                    <Typography variant="h6">{customerAddress}</Typography>
+                </Stack>
+                <Divider />
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Smoking Status
+                    </Typography>
+                    <Typography variant="h6">
+                        {customerData?.smokingStatus ? 'Smoker' : 'Non-Smoker'}
+                    </Typography>
+                </Stack>
+                {/* <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Education Qualification
+                    </Typography>
+                    <Typography variant="h6"> Post Graduate</Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Income Stability
+                    </Typography>
+                    <Typography variant="h6">Somewhat Stable</Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Annual Income
+                    </Typography>
+                    <Typography variant="h6"> Above ₹20L</Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        COVID Vaccination
+                    </Typography>
+                    <Typography variant="h6"> Yes, 2 Doses</Typography>
+                </Stack>
+                <Stack gap={0.5}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        Marriage Status
+                    </Typography>
+                    <Typography variant="h6"> Unmarried</Typography>
+                </Stack> */}
             </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Date of Birth
-                </Typography>
-                <Typography variant="h6">16/01/1992</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Gender
-                </Typography>
-                <Typography variant="h6">Male</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Address
-                </Typography>
-                <Typography variant="h6">
-                    123, Mittal Tower, C Wing, 12th Floor Nariman Point, Mumbai,
-                    Maharashtra 400 021.
-                </Typography>
-            </Stack>
-            <Divider />
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Smoking Status
-                </Typography>
-                <Typography variant="h6">Non-Smoker</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Education Qualification
-                </Typography>
-                <Typography variant="h6"> Post Graduate</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Income Stability
-                </Typography>
-                <Typography variant="h6">Somewhat Stable</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Annual Income
-                </Typography>
-                <Typography variant="h6"> Above ₹20L</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    COVID Vaccination
-                </Typography>
-                <Typography variant="h6"> Yes, 2 Doses</Typography>
-            </Stack>
-            <Stack gap={0.5}>
-                <Typography variant="body1" color="common.lightgrey">
-                    Marriage Status
-                </Typography>
-                <Typography variant="h6"> Unmarried</Typography>
-            </Stack>
-        </Stack>
-    </Card>
-)
+        </Card>
+    )
+}
 
 const TermsAndConditionsCard = () => (
     <Card sx={{ borderRadius: 4, p: 2, pt: 1 }}>
@@ -353,50 +408,46 @@ const TermsAndConditionsCard = () => (
 interface IPayOptionsDialogProps {
     openPayOptionsDialog: boolean
     onClose: () => void
+    onPayNow: () => void
 }
 
 const PayOptionsDialog = ({
     openPayOptionsDialog,
     onClose,
-}: IPayOptionsDialogProps) => {
-    const navigate = useNavigate()
-    return (
-        <Dialog
-            open={openPayOptionsDialog}
-            onClose={onClose}
-            PaperProps={{
-                sx: {
-                    position: 'absolute',
-                    bottom: 0,
-                    borderRadius: 4,
-                    p: 2,
-                    width: 'calc(100% - 32px)',
-                    my: 2,
-                },
-            }}
+    onPayNow,
+}: IPayOptionsDialogProps) => (
+    <Dialog
+        open={openPayOptionsDialog}
+        onClose={onClose}
+        PaperProps={{
+            sx: {
+                position: 'absolute',
+                bottom: 0,
+                borderRadius: 4,
+                p: 2,
+                width: 'calc(100% - 32px)',
+                my: 2,
+            },
+        }}
+    >
+        <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            mb={2}
         >
-            <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={2}
-            >
-                <Typography variant="h4">Pay Options</Typography>
-                <IconButton onClick={onClose}>
-                    <Close />
-                </IconButton>
-            </Stack>
-            <Stack gap={2}>
-                <Button
-                    variant="contained"
-                    onClick={() => navigate(`/life-insurance/life-insurance`)}
-                >
-                    Pay Now - Send Link to Client
-                </Button>
-                <Button variant="outlined" onClick={onClose}>
-                    Pay Later
-                </Button>
-            </Stack>
-        </Dialog>
-    )
-}
+            <Typography variant="h4">Pay Options</Typography>
+            <IconButton onClick={onClose}>
+                <Close />
+            </IconButton>
+        </Stack>
+        <Stack gap={2}>
+            <Button variant="contained" onClick={onPayNow}>
+                Pay Now - Send Link to Client
+            </Button>
+            <Button variant="outlined" onClick={onClose}>
+                Pay Later
+            </Button>
+        </Stack>
+    </Dialog>
+)

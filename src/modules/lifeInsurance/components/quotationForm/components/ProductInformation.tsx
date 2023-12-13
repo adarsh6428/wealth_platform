@@ -1,6 +1,6 @@
-import { Container, Stack, Typography } from '@mui/material'
+import { CircularProgress, Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { DropDown } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
@@ -21,8 +21,8 @@ export const ProductInformation = () => {
         staticFields,
         postGenerateBI,
         generateBIError,
+        setShowSummary,
     } = useLifeInsuranceQuotationContext()
-    const navigate = useNavigate()
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { policyId } = useParams()
     const selectedPolicy = useMemo(
@@ -37,7 +37,7 @@ export const ProductInformation = () => {
             onSuccess: (res) => {
                 const { response }: { response: IGenerateBI } = res.data
                 if (response?.status === 'Success') {
-                    navigate('summary')
+                    setShowSummary(true)
                 }
             },
         })
@@ -92,8 +92,19 @@ export const ProductInformation = () => {
                 </Typography>
             </Stack>
             <QuotationFooter
+                btnContent={
+                    postGenerateBI?.isLoading ? (
+                        <CircularProgress
+                            color="secondary"
+                            size={20}
+                            sx={{ mx: 2.5 }}
+                        />
+                    ) : (
+                        'Next'
+                    )
+                }
                 amount={selectedPolicy?.modalPremWithTax}
-                onClick={handleNext}
+                onClick={!postGenerateBI?.isLoading ? handleNext : undefined}
             />
         </Container>
     )

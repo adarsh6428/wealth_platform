@@ -26,7 +26,10 @@ export const useLoadOptions = ({
     form,
     masters,
 }: IUseLoadOptions) => {
-    const formValues = useWatch({ control: form.control })
+    const [formPTValue] = useWatch({
+        control: form.control,
+        name: ['ddlPT'],
+    })
 
     const [searchParams] = useSearchParams()
     const [dynamicDropdowns, setDynamicDropdowns] =
@@ -389,6 +392,21 @@ export const useLoadOptions = ({
         ]
     )
 
+    // check if options for a dropdown depend on a pt value
+    const checkOptionDependentOnPT = useCallback(
+        (OptionLevelId: number) => {
+            const opList = masters[0].OptionMaster.filter(
+                (n) => n.OptionLevelId === OptionLevelId
+            ).map((p) => p.OptionId)
+            const isPTDependent = masters[0].PtPptMaster.some(
+                (n) =>
+                    n.OptionId != null && opList.some((q) => n.OptionId === q)
+            )
+            return isPTDependent
+        },
+        [masters]
+    )
+
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
         function OptionSelectChange(id: { id: string; value: string }) {
@@ -452,96 +470,70 @@ export const useLoadOptions = ({
         }
         const json = masters[0].OptionLevel ?? []
 
-        const dynamicControl = json.map(({ OptionLevelName }, index) => {
-            const id = `ddlOpt${index}`
-            const options =
-                LoadSubOptions(Number(index + 1), 'Default', 0) ?? []
-            const label = OptionLevelName
-
-            return {
-                fieldType: 'dropdown' as const,
-                id,
-                label,
-                options,
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                onChange: (e: { target: any; type?: any }) => {
-                    form.register(id).onChange(e)
-                    OptionSelectChange({
-                        id,
-                        value: e?.target?.value?.toString(),
-                    })
-                },
+        const dynamicControl = json.map(
+            ({ OptionLevelName, OptionLevelId }, index) => {
+                const id = `ddlOpt${index}`
+                const options =
+                    LoadSubOptions(Number(index + 1), 'Default', 0) ?? []
+                const label = OptionLevelName
+                const isPTDependent = checkOptionDependentOnPT(OptionLevelId)
+                return {
+                    level: OptionLevelId,
+                    fieldType: 'dropdown' as const,
+                    id,
+                    isPTDependent,
+                    label,
+                    options,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    onChange: (e: { target: any; type?: any }) => {
+                        form.register(id).onChange(e)
+                        OptionSelectChange({
+                            id,
+                            value: e?.target?.value?.toString(),
+                        })
+                    },
+                }
             }
-        })
+        )
         setDynamicDropdowns(dynamicControl)
-    }, [LoadSubOptions, form, masters])
+    }, [LoadSubOptions, checkOptionDependentOnPT, form, masters])
 
-    console.log({ formValues })
-
-    // useEffect(() => {
-    //     const options = Object.entries(formValues)
-    //         .filter(([key, value]) => key.startsWith('ddlOpt'))
-    //         .map(([key, value]) => ({ key, value }))
-    //     if (!options.length) return
-
-    //     options.forEach((option) => {
-    //         const result = OptionSelectChange({
-    //             id: option.key,
-    //             value: option.value?.toString() ?? '',
-    //         })
-    //         console.log(result)
-    //     })
-    // }, [OptionSelectChange, formValues])
-
-    // const updatedDynamicDropdowns = useMemo(() => {
-    //     const options = Object.entries(formValues)
-    //         .filter(([key, value]) => key.startsWith('ddlOpt'))
-    //         .map(([key, value]) => ({ key, value }))
-
-    //     const parentOptions = options.filter(
-    //         ({ value }) =>
-    //             masters[0].OptionMaster?.find(
-    //                 ({ OptionParent }) =>
-    //                     OptionParent?.toString() === value?.toString()
-    //             )
+    // ---MOVE THIS LOGIC TO checkOptionDependentOnPT function---
+    // const OptionOnPtPPt = () => {
+    //     const PTFormula = form.getValues('ddlPT')
+    //     const OptionParent = masters[0].PtPptMaster.filter(
+    //         (master) => master.PTFormula === PTFormula && !!master.OptionId
     //     )
-    //     const getOptions = (id: string) => {
-    //         const options = masters[0].OptionMaster?.filter((option) => {
-    //             const filter1 = option.OptionLevelId.toString() === id
-    //             const parentOptionLevelId = masters[0].OptionMaster?.find(
-    //                 ({ OptionId }) =>
-    //                     OptionId.toString() === option.OptionParent
-    //             )?.OptionLevelId
-    //             const selectedParentOptionId =
-    //                 formValues[`ddlOpt${parentOptionLevelId}`]
-    //             return filter1
-    //         })
+    //     if (OptionParent.length) {
+    //         const a = ''
     //     }
-    //     return dynamicDropdowns?.map((dropdown) => {
-    //         const { id } = dropdown
-    //         const options = getOptions(id)
-    //         return { ...dropdown, options }
-    //     })
-    // }, [dynamicDropdowns, formValues, masters])
+    // }
 
     const filteredDynamicDropdowns = useMemo(
         () =>
-            dynamicDropdowns?.filter(({ options, id, fieldType }) => {
-                if (options?.length || fieldType !== 'dropdown') {
-                    return true
-                }
-                form.unregister(id) // remove from form
-                return false
-            }),
-        [dynamicDropdowns, form]
+            dynamicDropdowns
+                ?.map((field) => {
+                    if (formPTValue !== undefined && field.isPTDependent) {
+                        const options = LoadSubOptions(field.level, 'PT', 0)
+                        return { ...field, options: options ?? [] }
+                    }
+                    return field
+                })
+                .filter(({ options, id, fieldType }) => {
+                    if (options?.length || fieldType !== 'dropdown') {
+                        return true
+                    }
+                    form.unregister(id) // remove from form
+                    return false
+                }),
+        [LoadSubOptions, dynamicDropdowns, form, formPTValue]
     )
-
-    console.log({ dynamicDropdowns, filteredDynamicDropdowns })
 
     return {
         LoadOptionMaster,
         LoadSubOptions,
         FilterOptions,
+        setDynamicDropdowns,
         dynamicDropdowns: filteredDynamicDropdowns,
     }
 }

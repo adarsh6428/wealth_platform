@@ -12,6 +12,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
     const { policyId } = useParams()
+
     const GetBIParams = () => {
         const { getValues } = form
         const values = getValues()
@@ -28,7 +29,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 // LI_SALUTATION: customerData.title,
                 // hardcoded
                 NSAP_FLAG: '0',
-                PR_OPTION_1: '2',
+                // PR_OPTION_1: '2',
                 // ----
                 LI_FNAME: customerData.firstName,
                 LI_MNAME: customerData.middleName || '',
@@ -65,71 +66,88 @@ export const useGenerateBI = (form: UseFormReturn) => {
 
             // DISPLAY_INPUT_MODE: values.dynInput_Mode || 'NA',
         }
-        const BIParamsObj: Record<string, string> = {
-            ...customerBIParams,
-            ...staticFieldsBIParams,
-        }
-        const dynamicControlBIArray = Object.entries(values)
+        const dynamicControlBIObj = Object.entries(values)
             .filter(
                 ([key]) =>
                     key.startsWith('dyn') && !key.includes('dynInput_Mode')
             )
-            .map(([key, value]) => ({
-                key: `@${key.slice(3)}`,
-                value: value?.toString(),
-            }))
-        console.log({ dynamicControlBIArray })
-
-        // const FundStrategyBIArray = Object.entries(values) // TODO: FundStrategyBIArray
-
-        const dynamicOptionsBIArray = Object.entries(values)
+            .reduce(
+                (acc, [key, value]) => ({
+                    ...acc,
+                    [key.slice(3)]: value?.toString(),
+                }),
+                {} as Record<string, string>
+            )
+        console.log({ dynamicControlBIObj })
+        const dynamicOptionsBIObj = Object.entries(values)
             .filter(([key, value]) => key.startsWith('ddlOpt') && value != null)
-            .map(([key, value]) => ({
-                // key: `@PR_OPTION_${
-                //     1 +
-                //     (Number.isNaN(Number(key.slice(6) ?? 0))
-                //         ? 0
-                //         : Number(key.slice(6) ?? 0))
-                // }`, // TODO: check this functionality
-                key: `@OPTION_VALUE_${
-                    1 +
-                    (Number.isNaN(Number(key.slice(6) ?? 0))
-                        ? 0
-                        : Number(key.slice(6) ?? 0))
-                }`,
-                value: '', // value?.toString() ?? '',
-            }))
+            .reduce(
+                (acc, [key, value]) => ({
+                    ...acc,
+                    [`PR_OPTION_${
+                        1 +
+                        (Number.isNaN(Number(key.slice(6) ?? 0))
+                            ? 0
+                            : Number(key.slice(6) ?? 0))
+                    }`]: value?.toString() ?? '',
+                }),
+                {} as Record<string, string>
+            )
 
-        const ridersBI = Object.entries(values)
+        const ridersBIObj = Object.entries(values)
             .filter(
                 ([key, value]) =>
                     (key.startsWith('RD') || key.startsWith('rSA')) &&
                     value != null
             )
-            .map(([key, value]) => {
-                if (key.startsWith('RD_ID_')) {
-                    return {
-                        key: `@${key}`,
-                        value: value ? key.slice(6) : '',
+            .reduce(
+                (acc, [key, value]) => {
+                    if (key.startsWith('RD_ID_')) {
+                        return {
+                            ...acc,
+                            [`${key}`]: value ? key.slice(6) : '',
+                        }
                     }
-                }
-                return {
-                    key: key.startsWith('rSA')
-                        ? `@RD_SA_${key.slice(3)}`
-                        : `@${key}`,
-                    value: value?.toString(),
-                }
-            })
+                    const keyName = key.startsWith('rSA')
+                        ? `RD_SA_${key.slice(3)}`
+                        : `${key}`
+                    return {
+                        ...acc,
+                        [keyName]: value?.toString(),
+                    }
+                },
+                {} as Record<string, string>
+            )
+        let fundBIObj = {}
+        if (values?.funds) {
+            const { funds } = values
+            fundBIObj = Object.entries(funds).reduce(
+                (acc, [key, value]) => ({
+                    ...acc,
+                    [key]: value,
+                }),
+                {}
+            )
+        }
 
-        const BIParamsArray = [
-            ...Object.entries(BIParamsObj).map(([key, value]) => ({
+        const BIParamsObj: Record<string, string> = {
+            ...customerBIParams,
+            ...staticFieldsBIParams,
+            ...dynamicControlBIObj,
+            ...dynamicOptionsBIObj,
+            ...fundBIObj,
+            ...ridersBIObj,
+        }
+
+        // const FundStrategyBIArray = Object.entries(values) // TODO: FundStrategyBIArray
+
+        const BIParamsArray = Object.entries(BIParamsObj).map(
+            ([key, value]) => ({
                 key: `@${key}`,
                 value,
-            })),
-            ...dynamicControlBIArray,
-            ...dynamicOptionsBIArray,
-            ...ridersBI,
-        ]
+            })
+        )
+
         return BIParamsArray
     }
 
@@ -139,9 +157,9 @@ export const useGenerateBI = (form: UseFormReturn) => {
         {
             onSuccess: (res) => {
                 const { response }: { response: IGenerateBI } = res.data
-                console.log({ response })
                 setGeneratedBI(response)
                 if (response.status === 'Success') {
+                    setGenerateBIError([])
                     return
                 }
                 const { message } = response
@@ -152,15 +170,12 @@ export const useGenerateBI = (form: UseFormReturn) => {
                             status.errorMessage.map(({ value }) => value)
                         ),
                     ]
-                    console.log({ errMsgs })
                     setGenerateBIError(errMsgs)
                     return
                 }
                 if (message) {
                     setGenerateBIError([message])
-                    return
                 }
-                setGenerateBIError([])
             },
             onError: (error) => {
                 console.log(error)

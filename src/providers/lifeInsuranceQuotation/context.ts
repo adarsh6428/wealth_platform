@@ -1,7 +1,8 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseMutationResult } from 'react-query'
-import { InputValue, LabelWithValue, ProductMaster } from 'src/utilities'
+import { LabelWithValue, ProductMaster } from 'src/utilities'
+import { IGenerateBI } from './generateBI.type'
 import {
     IDynamicDropdown,
     IFundsTableData,
@@ -15,25 +16,6 @@ export enum EInsuranceSteps {
 export interface ILifeInsuranceContext {
     activeStep: EInsuranceSteps
     setActiveStep: (step: EInsuranceSteps) => void
-    masters: Partial<
-        Pick<
-            InputValue,
-            | 'OptionMaster'
-            | 'OptionLevel'
-            | 'PtPptMasters'
-            | 'DynamicKeywordList'
-            | 'InputOutputFields'
-            | 'Modes'
-            | 'Funds'
-            | 'Riders'
-            | 'RiderDetails'
-            | 'FundStrategy'
-            | 'ReverseCalcIO'
-        > & { InputKeywordDependency: never[] }
-    >[]
-    policyTermOptions: LabelWithValue<string | number>[]
-    premiumPaymentTermOptions: LabelWithValue<string>[]
-    modeListOptions: LabelWithValue<number>[]
     dynamicDropdowns: IDynamicDropdown[] | undefined
     dynamicFields: IGenericInsuranceField[]
     fundsTableData: IFundsTableData | undefined
@@ -54,15 +36,14 @@ export interface ILifeInsuranceContext {
     postGenerateBI?: UseMutationResult<AxiosResponse, unknown, void>
     generateBIError: string[]
     productMaster?: ProductMaster
+    generatedBI?: IGenerateBI
+    setShowSummary: React.Dispatch<React.SetStateAction<boolean>>
+    showSummary: boolean
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
         activeStep: EInsuranceSteps.planDetails,
         setActiveStep: () => {},
-        masters: [],
-        policyTermOptions: [],
-        premiumPaymentTermOptions: [],
-        modeListOptions: [],
         dynamicDropdowns: undefined,
         dynamicFields: [],
         fundsTableData: undefined,
@@ -75,6 +56,8 @@ export const LifeInsuranceQuotationContext =
         openPremiumBreakDialog: false,
         onQuotationFormSubmit: () => {},
         generateBIError: [],
+        setShowSummary: () => {},
+        showSummary: false,
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

@@ -1,30 +1,19 @@
 import { ArrowBack, InfoOutlined } from '@mui/icons-material'
 import { Dialog } from '@mui/material'
-import { FC, PropsWithChildren } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import {
-    EInsuranceSteps,
-    useLifeInsuranceQuotationContext,
-} from 'src/providers/lifeInsuranceQuotation'
+import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
+import { QuotationSummary } from '..'
 import { PremiumBreakUpDialog } from './components/PremiumBreakUpDialog'
 import { ProductInformation } from './components/ProductInformation'
 
-interface Props {}
-
-const insuranceSteps = [
-    'Plan Details',
-    'Additional Details',
-] as EInsuranceSteps[]
-
-export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
-    const { activeStep, setActiveStep } = useLifeInsuranceQuotationContext()
+export const CustomizePlanDialog = () => {
     const { isMobile } = useViewPort()
+    const { showSummary } = useLifeInsuranceQuotationContext()
 
     return (
         <Dialog PaperComponent={DarkPaper} open fullScreen={isMobile}>
-            <PlanFormHeader />
             <PremiumBreakUpDialog />
             {/* <FormStepper
                 // disableNext
@@ -42,7 +31,14 @@ export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
                 <PersonalDetails />
             )} */}
             {/* {activeStep === EInsuranceSteps.additionalDetails && ( */}
-            <ProductInformation />
+            {showSummary ? (
+                <QuotationSummary />
+            ) : (
+                <>
+                    <PlanFormHeader />
+                    <ProductInformation />
+                </>
+            )}
             {/* )} */}
         </Dialog>
     )

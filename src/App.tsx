@@ -18,7 +18,7 @@ import {
     PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
-import { Policies, QuotationSummary } from './modules/lifeInsurance'
+import { Policies } from './modules/lifeInsurance'
 import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
 import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
 import { PaymentFailed } from './modules/lifeInsuranceV2'
@@ -205,12 +205,6 @@ function App() {
                                                         path="/:customerId/life-insurance/policies/:policyId/quotation-form"
                                                         element={
                                                             <CustomizePlanDialog />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form/summary"
-                                                        element={
-                                                            <QuotationSummary />
                                                         }
                                                     />
                                                 </Route>

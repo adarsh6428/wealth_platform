@@ -1,3 +1,5 @@
+import { Nullable } from 'src/utilities'
+
 export interface IGenerateBI {
     status: string
     step: string
@@ -14,7 +16,7 @@ export interface IGenerateBI {
     pdfData: null
     dataBytes: null
     inputJson: string
-    quotationData: null
+    quotationData: Nullable<{ key: string; value: string }[]>
 }
 
 export interface InputValidationStatus {

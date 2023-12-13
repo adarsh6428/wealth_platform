@@ -9,17 +9,9 @@ import {
 } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import { Outlet, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import {
-    Input,
-    InputValue,
-    LabelWithValue,
-    Nullable,
-    ProductInputResponse,
-    fakeProductInputApiCall,
-    parseNestedJson,
-} from 'src/utilities'
+import { Input, InputValue, LabelWithValue, Nullable } from 'src/utilities'
 import {
     EInsuranceSteps,
     ILifeInsuranceContext,
@@ -39,7 +31,6 @@ import { useLoadSequencingFields } from './hooks/useLoadSequencingFields'
 import { IGenericInsuranceField } from './types'
 
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
-    const [searchParams, setSearchParams] = useSearchParams()
     const { policyId: productId } = useParams()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const form = useForm<any>()
@@ -54,11 +45,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const [modeListOptions, setModeListOptions] = useState<
         LabelWithValue<number>[]
     >([])
-    const [productInputResponse, setProductInputResponse] =
-        useState<Nullable<ProductInputResponse>>(null)
+    const [showSummary, setShowSummary] = useState(false)
 
     // const productId = searchParams.get('planId')
-    console.log({ productId })
     const [planInitialValues, setPlanInitialValues] =
         useState<Nullable<InputValue>>(null)
 
@@ -105,8 +94,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         []
     )
 
-    console.log({ productId })
-
     const getLifePlanInitial = useQuery(
         ['getLifePlanInitialValues'],
         (): Promise<AxiosResponse> =>
@@ -116,7 +103,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     id: (0).toString(),
                 })
             ),
-
         {
             onSuccess: (res) => {
                 const data = JSON.parse(res.data.response) as InputValue
@@ -129,20 +115,21 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
     )
 
-    useEffect(() => {
-        if (!productId) return
-        const fetchProductInputData = async () => {
-            try {
-                const data = fakeProductInputApiCall(productId)
-                const parsedJson = parseNestedJson(data)
-                setProductInputResponse(parsedJson as ProductInputResponse)
-                console.log({ parsedJson })
-            } catch (error) {
-                console.log({ error })
-            }
-        }
-        fetchProductInputData()
-    }, [productId])
+    // MOCK DATA
+    // useEffect(() => {
+    //     if (!productId) return
+    //     const fetchProductInputData = async () => {
+    //         try {
+    //             const data = fakeProductInputApiCall(productId)
+    //             const parsedJson = parseNestedJson(data)
+    //             setProductInputResponse(parsedJson as ProductInputResponse)
+    //             console.log({ parsedJson })
+    //         } catch (error) {
+    //             console.log({ error })
+    //         }
+    //     }
+    //     fetchProductInputData()
+    // }, [productId])
 
     const masters = useMemo(
         () => [
@@ -544,6 +531,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     json = json.filter((el) => Number(el[0]) <= Number(maxPPT))
                 }
             }
+            if (json[0][1]) {
+                form.setValue('ddlPPT', json[0][1])
+            }
             setPremiumPaymentTermOptions(
                 json.map(([label, value]) => ({ label, value }))
             )
@@ -627,7 +617,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         dynamicKeywordList,
     })
 
-    const { riders, riderWithFields } = useShowRiders({
+    const { riderWithFields } = useShowRiders({
         riderDetails: masters[0].RiderDetails,
     })
     const { LoadFundValue, fundsTableData, totalFund } = useLoadFundValue({
@@ -758,7 +748,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         })
     }, [form])
 
-    const { postGenerateBI, generateBIError } = useGenerateBI(form)
+    const { postGenerateBI, generateBIError, generatedBI } = useGenerateBI(form)
 
     useEffect(() => {
         if (!mainProduct) return
@@ -777,10 +767,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             postGenerateBI,
             activeStep,
             setActiveStep,
-            masters,
-            policyTermOptions,
-            premiumPaymentTermOptions,
-            modeListOptions,
             dynamicDropdowns,
             dynamicFields,
             fundsTableData,
@@ -794,15 +780,14 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             setOpenPremiumBreakDialog,
             onQuotationFormSubmit,
             generateBIError,
+            generatedBI,
             productMaster: mainProduct?.Value?.ProductMaster,
+            showSummary,
+            setShowSummary,
         }),
         [
             postGenerateBI,
             activeStep,
-            masters,
-            policyTermOptions,
-            premiumPaymentTermOptions,
-            modeListOptions,
             dynamicDropdowns,
             dynamicFields,
             fundsTableData,
@@ -815,7 +800,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             openPremiumBreakDialog,
             onQuotationFormSubmit,
             generateBIError,
+            generatedBI,
             mainProduct?.Value?.ProductMaster,
+            showSummary,
         ]
     )
     return (

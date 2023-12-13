@@ -16,6 +16,7 @@ export const GenericPlanFields = ({
         <>
             {fieldType === 'dropdown' && (
                 <DropDown
+                    // placeholder="Select an option"
                     disabled={disabled}
                     label={label}
                     name={name}

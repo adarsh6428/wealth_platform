@@ -141,7 +141,7 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="body1" fontSize={11}>
                         Exp. Ratio&nbsp;
-                        {fund.netExpenseRatio}%
+                        {Number(fund.netExpenseRatio).toFixed(2)}%
                     </Typography>
                     <Stack direction="row">
                         {Array.from(

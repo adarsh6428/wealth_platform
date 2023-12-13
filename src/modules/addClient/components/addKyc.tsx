@@ -1,5 +1,6 @@
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
 import {
+    Box,
     Button,
     Card,
     Checkbox,
@@ -235,32 +236,35 @@ const KYCForm = () => {
                                 ) : null}
                             </Card>
                         </Stack>
-                        {isOtpSent ? null : watch('consentForKyc') &&
-                          isValid ? (
-                            <ButtonContainer>
-                                <Button
-                                    type="submit"
-                                    className="button"
-                                    variant="contained"
-                                    onClick={requestOtpForKyc}
-                                    sx={{ flex: { xs: 1, md: 'none' } }}
-                                >
-                                    Send Otp
-                                </Button>
-                            </ButtonContainer>
-                        ) : (
-                            <ButtonContainer>
-                                <Button
-                                    className="button"
-                                    variant="contained"
-                                    onClick={handleSkipKyc}
-                                    sx={{
-                                        flex: { xs: 1, md: 'none' },
-                                    }}
-                                >
-                                    Skip Kyc
-                                </Button>
-                            </ButtonContainer>
+                        {isOtpSent ? null : (
+                            <Box>
+                                {watch('consentForKyc') && isValid ? (
+                                    <ButtonContainer>
+                                        <Button
+                                            type="submit"
+                                            className="button"
+                                            variant="contained"
+                                            onClick={requestOtpForKyc}
+                                            sx={{ flex: { xs: 1, md: 'none' } }}
+                                        >
+                                            Send Otp
+                                        </Button>
+                                    </ButtonContainer>
+                                ) : (
+                                    <ButtonContainer>
+                                        <Button
+                                            className="button"
+                                            variant="contained"
+                                            onClick={handleSkipKyc}
+                                            sx={{
+                                                flex: { xs: 1, md: 'none' },
+                                            }}
+                                        >
+                                            Skip Kyc
+                                        </Button>
+                                    </ButtonContainer>
+                                )}
+                            </Box>
                         )}
                     </>
                 </FormProvider>

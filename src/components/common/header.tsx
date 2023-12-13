@@ -2,7 +2,7 @@ import { ArrowBack } from '@mui/icons-material'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import React from 'react'
 
-interface IHeaderProps {
+export interface IHeaderProps {
     disableBack?: boolean
     centerAligned?: boolean
     options?: {
@@ -58,7 +58,16 @@ export const Header: React.FC<IHeaderProps> = ({
             >
                 {options?.text?.title}
             </Typography>
-            <Typography variant="body2" fontSize={11}>
+            <Typography
+                sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '100%',
+                }}
+                variant="body2"
+                fontSize={11}
+            >
                 {options?.text?.subtitle}
             </Typography>
         </Stack>

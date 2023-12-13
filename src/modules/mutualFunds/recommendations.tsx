@@ -108,7 +108,7 @@ export function Recommendations() {
     )
 
     return (
-        <Stack height="100vh">
+        <Stack height="100dvh">
             <GoalFulfillment
                 showGoalFulfillmentOptions={showGoalFulfillmentOptions}
                 setShowGoalFulfillmentOptions={setShowGoalFulfillmentOptions}

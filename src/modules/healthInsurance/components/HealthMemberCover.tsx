@@ -22,7 +22,7 @@ import {
 } from 'src/providers'
 import { insurerCoverMemberSchema } from 'src/utilities/validation/insurerMember.resolver'
 import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
-import { useHealthApiValues } from '../hooks'
+import { calculateAge, useHealthApiValues } from '../hooks'
 
 export function HealthMemberCover() {
     const { isDesktop } = useViewPort()
@@ -85,11 +85,18 @@ export function HealthMemberCover() {
                 if (group.isActive && group.insurerMember) {
                     group.insurerMember.forEach((member) => {
                         if (member.isActive) {
+                            const age = calculateAge(member.dob)
                             const dob = member.dob ? new Date(member.dob) : null
+                            const formattedDOB = dob
+                                ? `${dob.getDate()}/${
+                                      dob.getMonth() + 1
+                                  }/${dob.getFullYear()}`
+                                : ''
+
                             const insuredInputs: InsuredInput[] = [
                                 {
                                     key: '@INSUREDDOB',
-                                    value: dob?.toISOString() || '',
+                                    value: formattedDOB,
                                 },
                                 {
                                     key: '@INSUREDGENDER',
@@ -101,7 +108,10 @@ export function HealthMemberCover() {
                                             ? 'F'
                                             : 'M',
                                 },
-                                { key: '@INSUREDCATEGORY', value: 'A' },
+                                {
+                                    key: '@INSUREDCATEGORY',
+                                    value: age < 18 ? 'C' : 'A',
+                                },
                                 {
                                     key: '@INSUREDRELATIONSHIP',
                                     value:
@@ -159,23 +169,21 @@ export function HealthMemberCover() {
                                             />
 
                                             {group.insurerCategory && (
-                                                <Box flexGrow={1}>
-                                                    <DateInput
-                                                        name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
-                                                        disabled={
-                                                            !member.isActive
-                                                        }
-                                                        value={
-                                                            member.dob
-                                                                ? new Date(
-                                                                      member.dob
-                                                                  )
-                                                                : null
-                                                        }
-                                                        placeholder="Date of Birth"
-                                                        disableFuture
-                                                    />
-                                                </Box>
+                                                <DateInput
+                                                    name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
+                                                    disabled={!member.isActive}
+                                                    value={
+                                                        member.dob
+                                                            ? new Date(
+                                                                  member.dob
+                                                              )
+                                                            : null
+                                                    }
+                                                    className="date-group"
+                                                    placeholder="Date of Birth"
+                                                    closeOnSelect
+                                                    disableFuture
+                                                />
                                             )}
                                         </Card>
                                     ))
@@ -236,20 +244,23 @@ export function HealthMemberCover() {
                                                             label={member.label}
                                                         />
 
-                                                        {group.insurerCategory &&
-                                                            member.isActive && (
-                                                                <Box
-                                                                    flexGrow={1}
-                                                                >
+                                                        <Box
+                                                            display="flex"
+                                                            justifyContent="flex-end"
+                                                            alignItems="center"
+                                                            gap={2}
+                                                        >
+                                                            {group.insurerCategory &&
+                                                                member.isActive && (
                                                                     <DateInput
                                                                         name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
                                                                         disabled={
                                                                             !member.isActive
                                                                         }
-                                                                        format="dd/mm/yyyy"
                                                                         placeholder="Date of Birth"
                                                                         disableFuture
                                                                         closeOnSelect
+                                                                        className="date-group"
                                                                         value={
                                                                             member.dob
                                                                                 ? new Date(
@@ -258,18 +269,12 @@ export function HealthMemberCover() {
                                                                                 : null
                                                                         }
                                                                     />
-                                                                </Box>
-                                                            )}
-                                                        {group.insurerCategory &&
-                                                            member.isActive &&
-                                                            insureGroupAllowDuplicate.includes(
-                                                                group.insurerCategory
-                                                            ) && (
-                                                                <Box
-                                                                    flexShrink={
-                                                                        1
-                                                                    }
-                                                                >
+                                                                )}
+                                                            {group.insurerCategory &&
+                                                                member.isActive &&
+                                                                insureGroupAllowDuplicate.includes(
+                                                                    group.insurerCategory
+                                                                ) && (
                                                                     <CopyAllOutlined
                                                                         onClick={() =>
                                                                             handleDuplicate(
@@ -278,14 +283,25 @@ export function HealthMemberCover() {
                                                                             )
                                                                         }
                                                                     />
-                                                                </Box>
-                                                            )}
+                                                                )}
+                                                        </Box>
                                                     </Card>
                                                 )
                                             )}
                                     </Fragment>
                                 )
                             )}
+
+                        {form.formState.errors.insurerMemberGroup?.root
+                            ?.message ? (
+                            <Typography className="error-text">
+                                {
+                                    form.formState.errors.insurerMemberGroup
+                                        ?.root?.message
+                                }
+                            </Typography>
+                        ) : null}
+
                         <Stack className="footer-next-button">
                             <Button
                                 sx={{ flex: 1 }}
@@ -314,6 +330,7 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
         gap: theme.spacing(1),
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'space-between',
         backgroundColor: '',
         padding: theme.spacing(1),
         borderRadius: theme.spacing(2),
@@ -321,6 +338,9 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
         marginBottom: theme.spacing(1),
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(2),
+    },
+    '.date-group': {
+        maxWidth: '200px',
     },
     '.form-group-title': {
         borderTop: `1px solid ${theme.palette.common.white}`,
@@ -337,6 +357,10 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(2),
         paddingLeft: theme.spacing(2),
         paddingRight: theme.spacing(2),
+    },
+    '.error-text': {
+        color: '#ED4D46',
+        fontSize: '14px',
     },
     '.footer-next-button': {
         position: 'fixed',

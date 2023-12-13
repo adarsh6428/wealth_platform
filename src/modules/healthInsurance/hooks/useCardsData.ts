@@ -1,8 +1,9 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
+import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useHealthContext } from 'src/providers'
+import { ApiSetObjectState, useHealthContext } from 'src/providers'
 import { ProductSuggestionResponse } from 'src/utilities/types/healthInsurance.types'
 
 export const useHealthApiRequest = () => {
@@ -10,6 +11,8 @@ export const useHealthApiRequest = () => {
     const [healthProductSuggestion, setHealthProductSuggestion] = useState<
         ProductSuggestionResponse['Card']
     >([])
+
+    const [healthProductInput, setHealthProductInput] = useState()
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],
@@ -28,5 +31,44 @@ export const useHealthApiRequest = () => {
         }
     )
 
-    return { healthProductSuggestion, customProductSuggestion }
+    return {
+        healthProductSuggestion,
+        customProductSuggestion,
+    }
+}
+
+export const useCustomHealthProductRequest = () => {
+    const { apiHeaderData } = useHealthContext()
+    const [healthProductInput, setHealthProductInput] = useState()
+
+    const location = useLocation()
+    const searchParams = new URLSearchParams(location.search)
+    const productID = searchParams.get('productID')
+
+    const customHealthProductRequest = useQuery(
+        ['healthProductInput'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('healthProductInput', {
+                    productID: productID ?? '',
+                }),
+                {
+                    headers: {
+                        APIKey: (apiHeaderData as ApiSetObjectState)?.APIKey,
+                    },
+                }
+            ),
+
+        {
+            onSuccess: (res) => {
+                console.log(res.data.response)
+                setHealthProductInput(res.data)
+            },
+            onError: (err: AxiosError) => {
+                console.log(err)
+            },
+        }
+    )
+
+    return { healthProductInput, customHealthProductRequest }
 }

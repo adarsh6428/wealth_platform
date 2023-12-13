@@ -18,7 +18,30 @@ const insurerGroupSchema = yup.object().shape({
 })
 
 export const insurerCoverMemberSchema = yup.object().shape({
-    insurerMemberGroup: yup.array().of(insurerGroupSchema),
+    insurerMemberGroup: yup
+        .array()
+        .of(insurerGroupSchema)
+        .test(
+            'atLeastOneActiveCheckbox',
+            'At least 1 Member needs to be Selected',
+            (value) => {
+                if (!value || value.length === 0) {
+                    return false
+                }
+
+                return value.every((group) => {
+                    if (
+                        !group.isActive ||
+                        !group.insurerMember ||
+                        group.insurerMember.length === 0
+                    ) {
+                        return true
+                    }
+
+                    return group.insurerMember.some((member) => member.isActive)
+                })
+            }
+        ),
 })
 
 export type TInsurerMemberFormSchema = yup.InferType<

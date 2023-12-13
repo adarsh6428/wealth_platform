@@ -368,11 +368,7 @@ export const HealthPlanDetails = () => {
                         </Typography>
                     </Stack>
                 </Container>
-            ) : (
-                <Container sx={{ px: 0, py: 2, textAlign: 'center' }}>
-                    <Typography>There is some problem fetching data</Typography>
-                </Container>
-            )}
+            ) : null}
         </HealthPlanDetailsStyle>
     )
 }

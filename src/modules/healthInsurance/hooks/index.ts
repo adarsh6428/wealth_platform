@@ -1,2 +1,3 @@
-export * from './useHealthApiValues'
 export * from './useCardsData'
+export * from './useHealthApiValues'
+export * from './useHealthFuntions'

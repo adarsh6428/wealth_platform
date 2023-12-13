@@ -19,11 +19,12 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
 import { HealthInsuranceSteps } from 'src/utilities'
+import { useHealthApiRequest } from '../hooks'
 
 export const CustomiseHealthPlan = () => {
     const theme = useTheme()
@@ -38,9 +39,17 @@ export const CustomiseHealthPlan = () => {
         const inputValue = event.target.value
         const numericValue = inputValue.replace(/[^\d]/g, '')
         const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
-
         setSumAssured(parsedValue)
     }
+
+    const location = useLocation()
+    const searchParams = new URLSearchParams(location.search)
+    const productID = searchParams.get('productID')
+
+    const { healthProductSuggestion } = useHealthApiRequest()
+    const healthOfferPlan = healthProductSuggestion.find(
+        (item) => item.ProductID.toString() === productID
+    )
 
     useEffect(() => setActiveStep(HealthInsuranceSteps.customisePlan))
 
@@ -348,15 +357,15 @@ export const CustomiseHealthPlan = () => {
                         </Typography>
 
                         <Box className="button-grid">
-                            <Button color="info" variant="contained">
-                                Personal Accident
-                            </Button>
-                            <Button
-                                variant="contained"
-                                sx={{ background: '#1CC7F4' }}
-                            >
-                                Critical Illness
-                            </Button>
+                            {healthOfferPlan?.AddOns.map((addon) => (
+                                <Button
+                                    color="info"
+                                    key={addon}
+                                    variant="contained"
+                                >
+                                    {addon}
+                                </Button>
+                            ))}
                         </Box>
 
                         <DividerElement />

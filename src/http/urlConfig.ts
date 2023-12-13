@@ -55,6 +55,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBSEClientDetails: `${mutualFundsBaseURL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
 
     healthGetProductSuggestion: `${HEALTH_INSURANCE_BASE_URL}/NSureServices.svc/GetProductSuggestion`,
+    healthProductInput: `${HEALTH_INSURANCE_BASE_URL}/NsureServices.svc/ProductInput?ProductID=${apiArgs?.productID}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

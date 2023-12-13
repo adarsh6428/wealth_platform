@@ -2,6 +2,7 @@ import BorderColorOutlinedIcon from '@mui/icons-material/BorderColorOutlined'
 import CloseIcon from '@mui/icons-material/Close'
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
 import {
+    Box,
     Button,
     Dialog,
     DialogContent,
@@ -15,12 +16,22 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, SetStateAction, useState } from 'react'
+import { ApiSetObjectState, useHealthContext } from 'src/providers'
 import { HospitalsInArea } from '../health.constants'
 
 export const CashLessHospitalComponent = () => {
     const theme = useTheme()
     const [searchInput, setSearchInput] = useState<string>('')
-    const [userPinCode, setUserPinCode] = useState<number>(123456)
+
+    const { apiHeaderData } = useHealthContext()
+
+    const pinObject = (apiHeaderData as ApiSetObjectState)?.PolicyDetails.find(
+        (item: { key: string; value: string }) => item.key === '@PINCODE'
+    )
+
+    const [userPinCode, setUserPinCode] = useState<number | undefined>(
+        pinObject ? Number(pinObject.value) : undefined
+    )
 
     const handleSearchChange = (event: {
         target: { value: SetStateAction<string> }
@@ -50,14 +61,7 @@ export const CashLessHospitalComponent = () => {
 
     return (
         <HealthCashlessHospitalStyle>
-            <Stack
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    flexDirection: 'row',
-                }}
-            >
+            <Stack className="cashless-title-container">
                 <Typography
                     variant="h6"
                     className="plan-desc-title"
@@ -171,7 +175,18 @@ export const CashLessHospitalComponent = () => {
     )
 }
 
-const HealthCashlessHospitalStyle = styled(Stack)(() => ({
+const HealthCashlessHospitalStyle = styled(Box)(() => ({
+    '.cashless-title-container': {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 2,
+        flexDirection: 'row',
+    },
+    '.cashless-dialog-title-container': {
+        display: 'flex',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
     '.hospital-name': {
         fontSize: '14px',
         fontWeight: '700',

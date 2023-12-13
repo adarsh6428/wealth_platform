@@ -17,6 +17,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
@@ -47,6 +48,12 @@ export default function HealthInsuranceOtherDetails() {
         updateObject('PolicyDetails', updatedPolicyDetails)
     }
 
+    const [selectedCoverType, setSelectedCoverType] = useState(
+        (apiHeaderData as ApiSetObjectState).PolicyDetails.find(
+            (item) => item.key === '@COVERAGETYPE'
+        )?.value || ''
+    )
+
     return (
         <HealthOtherDetailsStyle>
             <Container>
@@ -54,7 +61,11 @@ export default function HealthInsuranceOtherDetails() {
                     <Box className="other-heading-title">Other Details</Box>
                     <Box className="other-details-box">Propser</Box>
                     <FormControl fullWidth className="other-select-dropdown">
-                        <Select variant="standard" defaultValue={1}>
+                        <Select
+                            variant="standard"
+                            defaultValue={1}
+                            disableUnderline
+                        >
                             <MenuItem value={1} selected>
                                 TestUser (self)
                             </MenuItem>

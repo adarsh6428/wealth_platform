@@ -101,15 +101,15 @@ export function AddDetail() {
 
                             <DropDown
                                 placeholder="Select Occupation"
-                                sx={{ backgroundColor: 'background.default' }}
                                 options={occupationCodeMasters}
+                                variant="dark"
                                 label="Occupation"
                                 name="occupation"
                             />
                             <DropDown
                                 placeholder="Select Tax Status"
-                                sx={{ backgroundColor: 'background.default' }}
                                 options={taxStatusMasters}
+                                variant="dark"
                                 label="Tax Status"
                                 name="taxStatus"
                             />
@@ -129,9 +129,7 @@ export function AddDetail() {
                                 />
                                 <DropDown
                                     placeholder="Select Phone Holder"
-                                    sx={{
-                                        backgroundColor: 'background.default',
-                                    }}
+                                    variant="dark"
                                     options={emailPhoneBelongsToMasters}
                                     label="Phone No. belongs to"
                                     name="phoneNoBelongsTo"
@@ -144,9 +142,7 @@ export function AddDetail() {
                                 />
                                 <DropDown
                                     placeholder="Select Email's Holder"
-                                    sx={{
-                                        backgroundColor: 'background.default',
-                                    }}
+                                    variant="dark"
                                     options={emailPhoneBelongsToMasters}
                                     label="Email belongs to"
                                     name="emailBelongsTo"

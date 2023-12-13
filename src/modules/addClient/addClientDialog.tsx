@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { DarkPaper, FormStepper } from 'src/components'
 
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
@@ -30,6 +31,11 @@ export function AddClientDialog() {
         setIsSkippingKyc,
     } = useAddClientContext()
     const [searchParams, setSearchParams] = useSearchParams()
+    const ref = useRef<HTMLDivElement | null>(null)
+
+    useEffect(() => {
+        ref.current?.scrollTo(0, 0)
+    }, [activeStep])
 
     return (
         <Dialog
@@ -39,6 +45,7 @@ export function AddClientDialog() {
             fullScreen={isMobile}
             open={isAddClientOpen}
             onClose={() => setIsAddClientOpen(false)}
+            PaperProps={{ ref }}
         >
             <DialogTitle
                 component={Stack}

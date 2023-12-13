@@ -24,7 +24,7 @@ const monthlySpend = [
     { label: '₹25K to ₹50K', value: 37500 },
     { label: '₹50K to ₹1L', value: 75000 },
     { label: '₹1L to ₹2L', value: 150000 },
-    { label: 'Above ₹1L', value: 300000 },
+    { label: 'Above ₹2L', value: 300000 },
 ]
 const bankBalance = [
     { label: 'Up to ₹1L', value: 50000 },

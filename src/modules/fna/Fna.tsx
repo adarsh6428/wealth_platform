@@ -96,15 +96,19 @@ export const Fna: FC<PropsWithChildren<Props>> = () => {
                                                             {
                                                                 'not-pending':
                                                                     fnaDetail.score >
-                                                                    0,
+                                                                        0 ||
+                                                                    !!fnaDetail.fnaId,
                                                             }
                                                         )}
                                                         label={
-                                                            fnaDetail.score > 0
+                                                            fnaDetail.score >
+                                                                0 ||
+                                                            !!fnaDetail.fnaId
                                                                 ? `${fnaDetail.score} / 20`
                                                                 : 'pending'
                                                         }
                                                     />
+
                                                     <Typography
                                                         variant="h4"
                                                         className="card-heading"

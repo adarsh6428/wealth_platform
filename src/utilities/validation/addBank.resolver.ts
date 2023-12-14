@@ -33,7 +33,7 @@ const bankAccountSchema = yup.object().shape({
 })
 
 export const addBankSchema = yup.object().shape({
-    bankAccounts: yup.array().of(bankAccountSchema),
+    bankAccounts: yup.array().of(bankAccountSchema).min(1),
     primaryBankAccount: yup.number(),
 })
 export type TBankAccountSchema = yup.InferType<typeof bankAccountSchema>

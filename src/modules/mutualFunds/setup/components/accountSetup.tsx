@@ -269,8 +269,10 @@ export const MutualFundsAccountSetup = () => {
                 </Button>
                 <Button
                     disabled={
-                        investingAccountForm?.watch('investingFor') ===
-                            'minor' && !minorDetails
+                        (investingAccountForm?.watch('investingFor') ===
+                            'minor' &&
+                            !minorDetails) ||
+                        !jointAccountHolderDetails?.length
                     }
                     fullWidth
                     variant="contained"

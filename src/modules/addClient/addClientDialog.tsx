@@ -78,7 +78,7 @@ export function AddClientDialog() {
                     onClick={() => {
                         if (activeStep === EAddClientSteps.userCreated) {
                             setClientData(null)
-                            // setActiveStep(EAddClientSteps.kyc)
+                            setActiveStep(EAddClientSteps.kyc)
                             setIsSkippingKyc(false)
                             const urlParams = new URLSearchParams(searchParams)
                             urlParams.delete('addClientStep')

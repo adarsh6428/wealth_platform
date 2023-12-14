@@ -103,7 +103,7 @@ const KYCForm = () => {
                                             <PasswordInput
                                                 name="panCardNumber"
                                                 label="PAN"
-                                                placeholder="DCFRXXXXXX"
+                                                placeholder="XXXXXX456H"
                                                 fullWidth
                                                 maxLength={10}
                                                 disabled={
@@ -122,6 +122,16 @@ const KYCForm = () => {
                                                 }}
                                                 {...register('panNotAvailable')}
                                                 onChange={(e) => {
+                                                    if (
+                                                        !watch(
+                                                            'panNotAvailable'
+                                                        )
+                                                    ) {
+                                                        form.setValue(
+                                                            'panCardNumber',
+                                                            ''
+                                                        )
+                                                    }
                                                     register(
                                                         'panNotAvailable'
                                                     ).onChange(e)
@@ -129,13 +139,16 @@ const KYCForm = () => {
                                                         'panCardNumber'
                                                     )
                                                 }}
+                                                checked={watch(
+                                                    'panNotAvailable'
+                                                )}
                                             />
                                         </Stack>
                                         <Stack gap={2}>
                                             <PasswordInput
                                                 name="aadhaarNumber"
                                                 label="Aadhaar Number"
-                                                placeholder="8888 8888 XXXX"
+                                                placeholder="XXXX XXXX 1940"
                                                 fullWidth
                                                 type="number"
                                                 maxLength={12}
@@ -161,6 +174,7 @@ const KYCForm = () => {
                                                     fontWeight: 700,
                                                 },
                                             }}
+                                            checked={!!watch('consentForKyc')}
                                             control={<Checkbox />}
                                             label="I CONSENT SUMMIT-ADVISORS TO FETCH MY DATA FROM GIVEN DETAILS"
                                         />

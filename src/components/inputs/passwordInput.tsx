@@ -19,6 +19,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     tooltip,
     type,
     uppercaseOnly,
+    disabled,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -44,9 +45,13 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                 type={showPassword ? 'password' : type ?? 'text'}
                 endAdornment={
                     <IconButton
-                        onClick={() =>
+                        disabled={disabled}
+                        onClick={() => {
+                            if (disabled) {
+                                return
+                            }
                             setShowPassword((prev: boolean) => !prev)
-                        }
+                        }}
                     >
                         {showPassword ? (
                             <VisibilityOffOutlined />
@@ -79,6 +84,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                 }}
                 inputProps={{ maxLength }}
                 {...props}
+                disabled={disabled}
             />
         </InputWrapper>
     )

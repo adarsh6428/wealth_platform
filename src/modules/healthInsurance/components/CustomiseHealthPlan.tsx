@@ -8,11 +8,9 @@ import {
     Divider,
     FormControlLabel,
     IconButton,
-    MenuItem,
     OutlinedInput,
     Radio,
     RadioGroup,
-    Select,
     Stack,
     Typography,
     styled,
@@ -22,8 +20,9 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers/health'
+import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
 import { HealthInsuranceSteps } from 'src/utilities'
+import { ProductRiderMap } from '../health.constants'
 import { useHealthApiRequest } from '../hooks'
 
 export const CustomiseHealthPlan = () => {
@@ -31,7 +30,7 @@ export const CustomiseHealthPlan = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { isDesktop } = useViewPort()
-    const { setActiveStep } = useHealthContext()
+    const { setActiveStep, apiHeaderData } = useHealthContext()
 
     const [sumAssured, setSumAssured] = useState<number>(10000000)
 
@@ -41,6 +40,13 @@ export const CustomiseHealthPlan = () => {
         const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
         setSumAssured(parsedValue)
     }
+
+    const selectedCoverType =
+        (apiHeaderData as ApiSetObjectState).PolicyDetails.find(
+            (item) => item.key === '@COVERAGETYPE'
+        )?.value || ''
+
+    console.log(selectedCoverType)
 
     const location = useLocation()
     const searchParams = new URLSearchParams(location.search)
@@ -218,7 +224,40 @@ export const CustomiseHealthPlan = () => {
                             Riders
                         </Typography>
 
-                        <Box>
+                        {ProductRiderMap.map((rider) =>
+                            rider.CoverageType === selectedCoverType ? (
+                                <Box key={rider.ProductName}>
+                                    <Stack className="card-checkbox-grid">
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox color="secondary" />
+                                            }
+                                            sx={{
+                                                '& .MuiButtonBase-root': {
+                                                    color: 'common.white',
+                                                },
+                                            }}
+                                            label=""
+                                        />
+                                        <Typography className="side-text">
+                                            TO BE CALCULATED
+                                        </Typography>
+                                    </Stack>
+
+                                    <Typography fontWeight={700}>
+                                        {rider.ProductName}
+                                    </Typography>
+                                    <Typography
+                                        fontSize={14}
+                                        sx={{ marginTop: '5px' }}
+                                    >
+                                        Test
+                                    </Typography>
+                                </Box>
+                            ) : null
+                        )}
+
+                        {/* <Box>
                             <Stack className="card-checkbox-grid">
                                 <FormControlLabel
                                     control={<Checkbox color="secondary" />}
@@ -348,7 +387,7 @@ export const CustomiseHealthPlan = () => {
                             <Typography fontSize={14} sx={{ marginTop: '5px' }}>
                                 Get health checkup and vaccination cover
                             </Typography>
-                        </Box>
+                        </Box> */}
                     </Card>
 
                     <Card className="customise-plan-card">

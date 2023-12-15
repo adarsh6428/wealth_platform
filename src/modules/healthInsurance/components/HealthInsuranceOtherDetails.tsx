@@ -45,6 +45,7 @@ export default function HealthInsuranceOtherDetails() {
                 : entry
         )
 
+        setSelectedCoverType(updatedValue)
         updateObject('PolicyDetails', updatedPolicyDetails)
     }
 
@@ -77,13 +78,7 @@ export default function HealthInsuranceOtherDetails() {
                             aria-labelledby="Cover Type"
                             name="covertype"
                             onChange={(event) => handleCoverTypeChange(event)}
-                            defaultValue={
-                                (
-                                    apiHeaderData as ApiSetObjectState
-                                ).PolicyDetails.find(
-                                    (item) => item.key === '@COVERAGETYPE'
-                                )?.value || ''
-                            }
+                            value={selectedCoverType}
                         >
                             <FormControlLabel
                                 value="INFF"

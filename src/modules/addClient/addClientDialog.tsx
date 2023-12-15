@@ -9,7 +9,7 @@ import {
 } from '@mui/material'
 import { DarkPaper, FormStepper } from 'src/components'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
@@ -35,6 +35,26 @@ export function AddClientDialog() {
 
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
+    }, [activeStep])
+
+    const disabledPrev = useMemo(() => {
+        const stepMap = {
+            [EAddClientSteps.kyc]: true,
+            [EAddClientSteps.addDetail]: false,
+            [EAddClientSteps.addDoc]: true,
+            [EAddClientSteps.addBankAccounts]: false,
+        }
+        return stepMap[activeStep as keyof typeof stepMap] ?? false
+    }, [activeStep])
+
+    const disabledNext = useMemo(() => {
+        const stepMap = {
+            [EAddClientSteps.kyc]: true,
+            [EAddClientSteps.addDetail]: true,
+            [EAddClientSteps.addDoc]: false,
+            [EAddClientSteps.addBankAccounts]: true,
+        }
+        return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
 
     return (
@@ -99,6 +119,8 @@ export function AddClientDialog() {
                     )}
                     showControls
                     activeStep={activeStep}
+                    disableNext={disabledNext}
+                    disablePrev={disabledPrev}
                 />
             )}
 

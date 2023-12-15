@@ -113,7 +113,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
                     param.set(key, value)
                 )
             }
-            setSearchParams(param, { replace: true })
+            setSearchParams(param)
         },
         [searchParams, setSearchParams]
     )

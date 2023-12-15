@@ -59,7 +59,7 @@ export const useNomineeDetails = () => {
                         share: nominee.sharevalue,
                         id: index,
                         isActive: nominee.isactive,
-                        nomineeId: nominee.nomineeId,
+                        nomineeId: nominee.nomineepId,
                     })),
                 })
             },

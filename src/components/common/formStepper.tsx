@@ -14,10 +14,11 @@ import {
 import clsx from 'clsx'
 import { LabelWithValue } from 'src/utilities'
 
+export interface ISteps<T> extends LabelWithValue<T> {
+    state?: 'done' | 'in-progress' | 'not-done'
+}
 export interface IFormStepperProps<T> {
-    steps: Array<
-        LabelWithValue<T> & { state?: 'done' | 'in-progress' | 'not-done' }
-    >
+    steps: ISteps<T>[]
     activeStep: T
     onChange?: (step: T) => void
     showControls?: boolean

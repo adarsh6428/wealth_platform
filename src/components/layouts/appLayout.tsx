@@ -179,6 +179,7 @@ const modulesWithNoAppBarInMobile = [
     '/health-insurance',
     '/CustomerAuthorisation',
     '/life-insurance',
+    '/proposal-form',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

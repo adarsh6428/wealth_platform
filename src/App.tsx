@@ -35,6 +35,7 @@ import { Redemption } from './modules/mutualFunds/redemption'
 import { FundSetupForm } from './modules/mutualFunds/setup/mutualFundsSetup'
 import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
 import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
+import { Proposal } from './modules/proposalForm'
 import Goals from './pages/goals'
 import Home from './pages/home'
 import {
@@ -82,6 +83,10 @@ function App() {
                                             <Route
                                                 path="/"
                                                 element={<HomePage />}
+                                            />
+                                            <Route
+                                                path="/:customerId/proposal-form"
+                                                element={<Proposal />}
                                             />
                                             <Route
                                                 element={

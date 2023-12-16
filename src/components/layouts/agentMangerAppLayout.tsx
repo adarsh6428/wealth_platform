@@ -1,0 +1,328 @@
+import {
+    AccountBalanceOutlined,
+    AddCircleOutline,
+    CurrencyRupeeOutlined,
+    DashboardOutlined,
+    NotificationsNoneOutlined,
+    Person,
+    School,
+    Storefront,
+} from '@mui/icons-material'
+import {
+    Badge,
+    BottomNavigation,
+    BottomNavigationAction,
+    Box,
+    Button,
+    Container,
+    Drawer,
+    IconButton,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Paper,
+    Stack,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
+import { useAddClientContext } from 'src/providers'
+
+interface IProps {
+    selectedTab: number
+    setSelectedTab: React.Dispatch<React.SetStateAction<number>>
+    sidebarContents: {
+        value: string
+        icon: JSX.Element
+        onClick: () => void
+    }[]
+}
+
+const AgentManagerHeader = () => {
+    const { isDesktop } = useViewPort()
+    const location = useLocation()
+    const { pathname } = location
+
+    return (
+        <AMHeaderStyle direction="row">
+            <Container className="header-container">
+                <Box className="logo-container">
+                    {!isDesktop && (
+                        <Box component="img" src="/assets/images/logo.svg" />
+                    )}
+                    <Typography variant="h6">
+                        {pathname === '/agent-manager/hiring' && 'Hiring'}
+                    </Typography>
+                </Box>
+
+                <Box className="icon-container">
+                    <Button
+                        sx={{
+                            background: '#0A5F75 !important',
+                        }}
+                    >
+                        ONBOARD NEW AGENT
+                    </Button>
+                    <IconButton>
+                        <CurrencyRupeeOutlined />
+                    </IconButton>
+                    <Badge max={99} color="error">
+                        <IconButton>
+                            <NotificationsNoneOutlined />
+                        </IconButton>
+                    </Badge>
+                    <IconButton>
+                        <Person />
+                    </IconButton>
+                </Box>
+            </Container>
+        </AMHeaderStyle>
+    )
+}
+
+function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
+    const theme = useTheme()
+    const location = useLocation()
+    const { pathname } = location
+
+    useEffect(() => {
+        if (pathname === '/agent-manager/hiring') {
+            setSelectedTab(2)
+        }
+    }, [pathname, setSelectedTab])
+
+    return (
+        <Drawer
+            sx={{
+                width: 100,
+                flexShrink: 0,
+                '& .MuiDrawer-paper': {
+                    width: 100,
+                    boxSizing: 'border-box',
+                    backgroundColor: theme.palette.background.default,
+                    border: 0,
+                },
+            }}
+            variant="permanent"
+            anchor="left"
+        >
+            <List sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                {sidebarContents.map((item, index) => (
+                    <ListItem disablePadding key={item.value}>
+                        <ListItemButton
+                            onClick={() => {
+                                setSelectedTab(index)
+                                if (item.onClick) {
+                                    item.onClick()
+                                }
+                            }}
+                            sx={{
+                                display: 'grid',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                            }}
+                        >
+                            <ListItemIcon
+                                sx={{
+                                    color:
+                                        index === selectedTab
+                                            ? 'common.white'
+                                            : '#f3f3f3',
+                                    justifyContent: 'center',
+                                    background:
+                                        index === 0
+                                            ? 'none'
+                                            : index === selectedTab
+                                              ? '#0A5F75'
+                                              : theme.palette.background.paper,
+                                    width: '60px',
+                                    height: '60px',
+                                    alignItems: 'center',
+                                    borderRadius: '50%',
+                                }}
+                            >
+                                {item.icon}
+                            </ListItemIcon>
+                            <ListItemText
+                                sx={{
+                                    textAlign: 'center',
+                                    color: 'common.white',
+                                    '& span': {
+                                        fontSize: '11px',
+                                    },
+                                }}
+                                primary={item.value}
+                            />
+                        </ListItemButton>
+                    </ListItem>
+                ))}
+            </List>
+        </Drawer>
+    )
+}
+
+const BottomBar = ({
+    selectedTab,
+    setSelectedTab,
+    sidebarContents,
+}: IProps) => (
+    <BottomNavigation
+        sx={{
+            backgroundColor: 'common.black',
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+        }}
+        component={Paper}
+        showLabels
+        value={selectedTab}
+        onChange={(event, newValue) => {
+            setSelectedTab(newValue)
+        }}
+    >
+        {sidebarContents.map((item) => {
+            if (item.value === '') {
+                return null
+            }
+            return (
+                <BottomNavigationAction
+                    key={item.value}
+                    onClick={item.onClick}
+                    LinkComponent={Link}
+                    label={item.value}
+                    icon={item.icon}
+                />
+            )
+        })}
+    </BottomNavigation>
+)
+const modulesWithNoAppBarInMobile = ['/test']
+
+export function AgentManagerLayout() {
+    const { pathname } = useLocation()
+    const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
+    const [selectedTab, setSelectedTab] = useState(0)
+    const { setIsAddClientOpen } = useAddClientContext()
+
+    const sidebarContents = [
+        {
+            value: '',
+            icon: (
+                <Box
+                    height={45}
+                    width={44}
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/images/logo.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('image clicked')
+            },
+        },
+        {
+            value: 'Dashboard',
+            icon: <DashboardOutlined />,
+            onClick: () => {
+                console.log('home clicked')
+            },
+        },
+        {
+            value: 'Hiring',
+            icon: <Storefront />,
+            onClick: () => {
+                navigate('/agent-manager/hiring')
+            },
+        },
+        {
+            value: 'My Agents',
+            icon: <AddCircleOutline />,
+            onClick: () => {
+                setIsAddClientOpen(true)
+                console.log('add client clicked')
+            },
+        },
+        {
+            value: 'Portfolio',
+            icon: <AccountBalanceOutlined />,
+            onClick: () => {
+                console.log('service clicked')
+            },
+        },
+        {
+            value: 'Activities',
+            icon: <School />,
+            onClick: () => {
+                console.log('learn clicked')
+            },
+        },
+    ]
+
+    return (
+        <Stack direction="column" minHeight="100dvh">
+            {modulesWithNoAppBarInMobile?.some(
+                (item) => pathname?.includes(item)
+            ) && !isDesktop ? null : (
+                <AgentManagerHeader />
+            )}
+            <Box
+                component="main"
+                sx={{ paddingLeft: { xs: 0, md: '100px' } }}
+                minHeight="100vh"
+                // justifyContent="center"
+                // display="flex"
+            >
+                <Outlet />
+            </Box>
+            {isDesktop ? (
+                <SideBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            ) : modulesWithNoAppBarInMobile?.some(
+                  (item) => pathname?.includes(item)
+              ) ? null : (
+                <BottomBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            )}
+        </Stack>
+    )
+}
+
+const AMHeaderStyle = styled(Stack)(({ theme }) => ({
+    backgroundColor: theme.palette.common.black,
+    height: 55,
+    position: 'sticky',
+    zIndex: 100,
+    top: 0,
+    [theme.breakpoints.up('md')]: {
+        paddingLeft: '100px',
+    },
+    '.header-container': {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    '.logo-container': {
+        display: 'flex',
+        gap: theme.spacing(1),
+    },
+    '.icon-container': {
+        display: 'flex',
+        gap: theme.spacing(2),
+        '& button': {
+            background: theme.palette.background.paper,
+        },
+    },
+}))

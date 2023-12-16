@@ -4,6 +4,7 @@ import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { AppLayout } from './components'
+import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
 import { HomePage } from './modules/Home'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
@@ -53,6 +54,7 @@ import {
     MFSetupFormProvider,
     MutualFundsProvider,
 } from './providers'
+import { HiringAgent } from './AgentManagerModules'
 
 function App() {
     return (
@@ -292,6 +294,16 @@ function App() {
                                             </Route>
                                         </Route>
                                     </Route>
+                                </Route>
+
+                                <Route
+                                    path="/agent-manager"
+                                    element={<AgentManagerLayout />}
+                                >
+                                    <Route
+                                        path="/agent-manager/hiring"
+                                        element={<HiringAgent />}
+                                    />
                                 </Route>
                             </Routes>
                         </CountryProvider>

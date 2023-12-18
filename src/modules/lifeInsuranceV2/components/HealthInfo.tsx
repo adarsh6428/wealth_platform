@@ -35,10 +35,10 @@ export function HealthInfo() {
     return (
         <Container sx={{ padding: 0, margin: 0 }}>
             <Stack>
-                <Typography fontSize={30} fontWeight="fontWeightBold" mx={2}>
+                <Typography variant="h5" m={2}>
                     Health Questions
                 </Typography>
-                <Typography mx={2}>
+                <Typography variant="body2" mx={2}>
                     You will need to fill in Information about the risk you are
                     insuring e.g. the rebuild cost of your house or ca...
                 </Typography>

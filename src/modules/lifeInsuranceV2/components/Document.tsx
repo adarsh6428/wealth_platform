@@ -42,21 +42,20 @@ export function Document() {
     return (
         <Container sx={{ px: 0 }}>
             <Stack px={2} pb={2}>
-                <Typography fontSize={30} fontWeight="fontWeightBold">
+                <Typography variant="h5" my={2}>
                     Documents
                 </Typography>
-                <Typography>
+                <Typography variant="body2">
                     You will need to fill in information about the risk you are
                     insuring e.g. the rebuild cost of your house or ca.. READ
                     MORE
                 </Typography>
                 <Box
-                    my={2}
+                    mt={2}
                     sx={{
                         backgroundColor: theme.palette.background.paper,
-                        padding: 1,
+                        paddingX: 1,
                         borderRadius: 7,
-                        marginX: 2,
                     }}
                 >
                     <Tabs

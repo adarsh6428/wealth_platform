@@ -12,7 +12,6 @@ import {
     Box,
     Button,
     Collapse,
-    Container,
     Dialog,
     DialogActions,
     DialogContent,
@@ -76,13 +75,13 @@ export function PersonalInfo() {
     return (
         <Stack>
             <Stack px={2} pb={1}>
-                <Box fontSize={20} fontWeight={900} py={2}>
+                <Typography variant="h5" my={2}>
                     Personal Information
-                </Box>
-                <Box fontSize={13}>
+                </Typography>
+                <Typography variant="body2">
                     You will need to fill in information about the risk you are
                     insuring e.g. the rebuild cost of your house or...
-                </Box>
+                </Typography>
                 <Box
                     display="flex"
                     alignContent="center"

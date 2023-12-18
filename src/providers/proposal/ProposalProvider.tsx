@@ -30,6 +30,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const PQueryConditionMaster = JSON.parse(
                     response.PQueryConditionMaster
                 )
+                const defaultValue = JSON.parse(response.defaultValue)
 
                 console.log({
                     APIResponse: response,
@@ -38,6 +39,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     PQueryConditionMaster,
                     ProdPremDetals,
                     SavedInfo,
+                    defaultValue,
                 })
                 setPForm(pForm)
             },

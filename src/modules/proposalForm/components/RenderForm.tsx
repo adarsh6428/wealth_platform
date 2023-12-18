@@ -25,29 +25,44 @@ export const RenderForm = () => {
         if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
     }
 
+    const onCollapse = (id: string) => {
+        setIsExpanded((p) => ({
+            ...p,
+            [id]: !p[id],
+        }))
+    }
+
     console.log({ currentStepGroupPages })
 
     return (
         <>
             <Stack p={2}>
-                {currentStepGroupPages?.map((page) => {
+                {currentStepGroupPages?.map((page, index) => {
                     const title = page.StepGroupName
                     return (
-                        <Stack gap={2} key={page.ControlId}>
-                            <Typography mt={1} fontSize={18} variant="h6">
-                                {title}
-                            </Typography>
-                            <Typography
-                                sx={{
-                                    display: '-webkit-box',
-                                    '-webkit-box-orient': 'vertical',
-                                    '-webkit-line-clamp': '2',
-                                    overflow: 'hidden',
-                                }}
-                                variant="caption"
-                            >
-                                {page.MainDescription}
-                            </Typography>
+                        <Stack gap={2} mb={2} key={page.ControlId}>
+                            {index === 0 && (
+                                <>
+                                    <Typography
+                                        mt={1}
+                                        fontSize={18}
+                                        variant="h6"
+                                    >
+                                        {title}
+                                    </Typography>
+                                    <Typography
+                                        sx={{
+                                            display: '-webkit-box',
+                                            '-webkit-box-orient': 'vertical',
+                                            '-webkit-line-clamp': '2',
+                                            overflow: 'hidden',
+                                        }}
+                                        variant="caption"
+                                    >
+                                        {page.MainDescription}
+                                    </Typography>
+                                </>
+                            )}
                             {groupsByPage?.[page.ControlId]?.map((group) => {
                                 const groupTitle = group.Caption
                                 return (
@@ -60,6 +75,9 @@ export const RenderForm = () => {
                                         key={group.ControlId}
                                     >
                                         <Stack
+                                            onClick={() =>
+                                                onCollapse(group.ControlId)
+                                            }
                                             direction="row"
                                             justifyContent="space-between"
                                         >
@@ -70,17 +88,10 @@ export const RenderForm = () => {
                                             >
                                                 {groupTitle}
                                             </Typography>
-                                            <IconButton
-                                                onClick={() =>
-                                                    setIsExpanded((p) => ({
-                                                        ...p,
-                                                        [group.ControlId]:
-                                                            !p[group.ControlId],
-                                                    }))
-                                                }
-                                            >
+                                            <IconButton>
                                                 <ExpandMore
                                                     sx={{
+                                                        color: 'info.light',
                                                         transform: isExpanded[
                                                             group.ControlId
                                                         ]
@@ -92,7 +103,7 @@ export const RenderForm = () => {
                                             </IconButton>
                                         </Stack>
                                         <Collapse
-                                            in={!isExpanded[group.ControlId]}
+                                            in={isExpanded[group.ControlId]}
                                         >
                                             <Stack>
                                                 <Typography variant="body2">

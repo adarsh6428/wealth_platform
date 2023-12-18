@@ -22,7 +22,7 @@ export const RenderForm = () => {
     const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
 
     const handleNext = () => {
-        setActiveStep((p) => (p !== stepGroups?.length ? p + 1 : p))
+        if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
     }
 
     console.log({ currentStepGroupPages })
@@ -79,7 +79,16 @@ export const RenderForm = () => {
                                                     }))
                                                 }
                                             >
-                                                <ExpandMore />
+                                                <ExpandMore
+                                                    sx={{
+                                                        transform: isExpanded[
+                                                            group.ControlId
+                                                        ]
+                                                            ? 'rotateX(180deg)'
+                                                            : '',
+                                                        transition: '0.1s ease',
+                                                    }}
+                                                />
                                             </IconButton>
                                         </Stack>
                                         <Collapse

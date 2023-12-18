@@ -41,7 +41,7 @@ export const GenericProposalField = (props: IPForm) => {
                     disabled={!!disabled}
                     label={label}
                     name={name}
-                    options={[]}
+                    options={dummyOptions}
                     // onChange={onChange}
                     variant="dark"
                     placeholder={placeholder}
@@ -59,7 +59,7 @@ export const GenericProposalField = (props: IPForm) => {
                     row
                     label={label}
                     name={name}
-                    options={[]}
+                    options={dummyOptions}
                     placeholder={placeholder}
                 />
             )}
@@ -107,3 +107,14 @@ export const GenericProposalField = (props: IPForm) => {
         </>
     )
 }
+
+const dummyOptions = [
+    {
+        label: 'Yes',
+        value: 'Y',
+    },
+    {
+        label: 'No',
+        value: 'N',
+    },
+]

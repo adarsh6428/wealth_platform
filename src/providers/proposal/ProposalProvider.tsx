@@ -24,7 +24,21 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const response = mockData as IInitialProposalData
                 setInitialDataResponse(response)
                 const pForm = JSON.parse(response.PForm)
-                console.log({ response, pForm })
+                const pValue = JSON.parse(response.PValue)
+                const ProdPremDetals = JSON.parse(response.ProdPremDetals)
+                const SavedInfo = JSON.parse(response.SavedInfo)
+                const PQueryConditionMaster = JSON.parse(
+                    response.PQueryConditionMaster
+                )
+
+                console.log({
+                    APIResponse: response,
+                    pForm,
+                    pValue,
+                    PQueryConditionMaster,
+                    ProdPremDetals,
+                    SavedInfo,
+                })
                 setPForm(pForm)
             },
             onError: (error) => console.log(error),

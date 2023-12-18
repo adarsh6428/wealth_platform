@@ -18,7 +18,7 @@ export const FieldTypeMap = [
     'RepeaterInGroup',
 ] as const
 
-export const GenericProposalFields = (props: IPForm) => {
+export const GenericProposalField = (props: IPForm) => {
     const {
         ControlType,
         VisibleCondition,
@@ -31,7 +31,7 @@ export const GenericProposalFields = (props: IPForm) => {
     >
 
     const placeholder = PlaceHolder ?? undefined
-    const disabled = true
+    const disabled = false
     if (!ControlType) return
     return (
         <>

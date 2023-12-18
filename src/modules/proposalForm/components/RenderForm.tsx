@@ -2,7 +2,7 @@ import { ExpandMore } from '@mui/icons-material'
 import { Card, Collapse, IconButton, Stack, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
-import { GenericProposalFields } from './GenericProposalField'
+import { GenericProposalField } from './GenericProposalField'
 import { InfoBottomBar } from './InfoBottomBar'
 
 export const RenderForm = () => {
@@ -15,7 +15,7 @@ export const RenderForm = () => {
         stepGroups,
     } = useProposalContext()
 
-    const contentToDisplay = useMemo(
+    const currentStepGroupPages = useMemo(
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
         [pages, activeStep]
     )
@@ -25,14 +25,16 @@ export const RenderForm = () => {
         setActiveStep((p) => (p !== stepGroups?.length ? p + 1 : p))
     }
 
+    console.log({ currentStepGroupPages })
+
     return (
         <>
             <Stack p={2}>
-                {contentToDisplay?.map((page) => {
+                {currentStepGroupPages?.map((page) => {
                     const title = page.StepGroupName
                     return (
                         <Stack gap={2} key={page.ControlId}>
-                            <Typography my={1} fontSize={18} variant="h6">
+                            <Typography mt={1} fontSize={18} variant="h6">
                                 {title}
                             </Typography>
                             <Typography
@@ -42,7 +44,7 @@ export const RenderForm = () => {
                                     '-webkit-line-clamp': '2',
                                     overflow: 'hidden',
                                 }}
-                                variant="body2"
+                                variant="caption"
                             >
                                 {page.MainDescription}
                             </Typography>
@@ -77,16 +79,7 @@ export const RenderForm = () => {
                                                     }))
                                                 }
                                             >
-                                                <ExpandMore
-                                                // sx={{
-                                                //     transform: isExpanded[
-                                                //         group.ControlId
-                                                //     ]
-                                                //         ? 'rotateX(180deg)'
-                                                //         : '',
-                                                //     transition: '0.5s ease',
-                                                // }}
-                                                />
+                                                <ExpandMore />
                                             </IconButton>
                                         </Stack>
                                         <Collapse
@@ -99,7 +92,7 @@ export const RenderForm = () => {
                                                 {fieldsByGroup?.[
                                                     group.ControlId
                                                 ]?.map((field) => (
-                                                    <GenericProposalFields
+                                                    <GenericProposalField
                                                         key={field.ControlId}
                                                         {...field}
                                                     />

@@ -1,25 +1,17 @@
 import { Stack, Typography } from '@mui/material'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
 
 export const RenderForm = () => {
-    const {
-        setActiveStep,
-        activeStep,
-        pages,
-        groupsByPage,
-        fieldsByGroup,
-        stepGroups,
-    } = useProposalContext()
+    const { setActiveStep, activeStep, pages, groupsByPage, stepGroups } =
+        useProposalContext()
 
     const currentStepGroupPages = useMemo(
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
         [pages, activeStep]
     )
-    const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
-
     const handleNext = () => {
         if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
     }
@@ -31,6 +23,7 @@ export const RenderForm = () => {
             <Stack p={2}>
                 {currentStepGroupPages?.map((page, index) => {
                     const title = page.StepGroupName
+                    if (!page.VisibleCondition) return null
                     return (
                         <Stack gap={2} mb={2} key={page.ControlId}>
                             {index === 0 && (

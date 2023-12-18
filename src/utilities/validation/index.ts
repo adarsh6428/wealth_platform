@@ -1,9 +1,12 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
+export * from './LifeInsuranceV2Details.resolver'
 export * from './addBank.resolver'
 export * from './addDetails.resolver'
 export * from './addMinorDetails.resolver'
 export * from './addNominee.resolver'
 export * from './fatca.resolver'
+export * from './insurerMember.resolver'
 export * from './investmentOptions.resolver'
 export * from './kycSummary.resolver'
 export * from './mandateRegistration.resolver'
+export * from './proposal.resolver'

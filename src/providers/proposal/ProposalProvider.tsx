@@ -12,7 +12,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
 
-    const form = useForm<Record<string, string | number>>()
+    const form = useForm<Record<string, string | number>>({
+        // resolver: yupResolver(getProposalFormSchema(pForm)),
+    })
 
     const createSavedInfoByControlId = useCallback(
         (savedInfo: ISavedInfo[]) =>
@@ -26,17 +28,21 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         []
     )
 
-    const createPValueByControlId = useCallback(
-        (pValue: IPValue[]) =>
-            pValue?.reduce(
-                (acc, curr) => {
-                    acc[curr.ControlId] = [...(acc[curr.ControlId] ?? []), curr]
-                    return acc
-                },
-                {} as Record<string, IPValue[]>
-            ),
-        []
-    )
+    const createPValueByControlId = useCallback((pValue: IPValue[]) => {
+        const pValueByControlIdSorted = pValue?.reduce(
+            (acc, curr) => {
+                acc[curr.ControlId] = [...(acc[curr.ControlId] ?? []), curr]
+                return acc
+            },
+            {} as Record<string, IPValue[]>
+        )
+        Object.entries(pValueByControlIdSorted).forEach(([key, value]) => {
+            pValueByControlIdSorted[key] = value.sort(
+                (a, b) => a.DisplaySequence - b.DisplaySequence
+            )
+        })
+        return pValueByControlIdSorted
+    }, [])
 
     const handleResetFormWithDefaultValues = (
         initialData: IInitialProposalData
@@ -123,42 +129,52 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         [pForm]
     )
 
-    const groupsByPage = useMemo(
-        () =>
-            pForm?.reduce(
-                (acc, current) => {
-                    if (current.ControlType === 'Group') {
-                        acc[current.ParentId] = [
-                            ...(acc[current.ParentId] ?? []),
-                            current,
-                        ]
-                    }
-                    return acc
-                },
-                {} as Record<string, IPForm[]>
-            ),
-        [pForm]
-    )
+    const groupsByPage = useMemo(() => {
+        if (!pForm) return
+        const groupsByPageSorted = pForm?.reduce(
+            (acc, current) => {
+                if (current.ControlType === 'Group') {
+                    acc[current.ParentId] = [
+                        ...(acc[current.ParentId] ?? []),
+                        current,
+                    ]
+                }
+                return acc
+            },
+            {} as Record<string, IPForm[]>
+        )
+        Object.entries(groupsByPageSorted).forEach(([key, value]) => {
+            groupsByPageSorted[key] = value.sort(
+                (a, b) => a.Sequence - b.Sequence
+            )
+        })
+        return groupsByPageSorted
+    }, [pForm])
 
-    const fieldsByGroup = useMemo(
-        () =>
-            pForm?.reduce(
-                (acc, current) => {
-                    if (
-                        current.ControlType &&
-                        FieldTypeArray.includes(current.ControlType)
-                    ) {
-                        acc[current.ParentId] = [
-                            ...(acc[current.ParentId] ?? []),
-                            current,
-                        ]
-                    }
-                    return acc
-                },
-                {} as Record<string, IPForm[]>
-            ),
-        [pForm]
-    )
+    const fieldsByGroup = useMemo(() => {
+        if (!pForm) return
+        const fieldsByGroupSorted = pForm?.reduce(
+            (acc, current) => {
+                if (
+                    current.ControlType &&
+                    FieldTypeArray.includes(current.ControlType)
+                ) {
+                    acc[current.ParentId] = [
+                        ...(acc[current.ParentId] ?? []),
+                        current,
+                    ]
+                }
+                return acc
+            },
+            {} as Record<string, IPForm[]>
+        )
+        Object.entries(fieldsByGroupSorted).forEach(([key, value]) => {
+            fieldsByGroupSorted[key] = value.sort(
+                (a, b) => a.Sequence - b.Sequence
+            )
+        })
+        return fieldsByGroupSorted
+    }, [pForm])
 
     const value = useMemo(
         () => ({

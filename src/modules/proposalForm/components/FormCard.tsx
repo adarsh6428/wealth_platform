@@ -15,6 +15,7 @@ export const FormCard = ({ group }: IFormCardProps) => {
         setIsExpanded((p) => !p)
     }
     const { fieldsByGroup } = useProposalContext()
+    if (!group.VisibleCondition) return
     return (
         <Card
             sx={{

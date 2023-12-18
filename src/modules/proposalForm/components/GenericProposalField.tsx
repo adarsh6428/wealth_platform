@@ -1,7 +1,7 @@
 import {
     DateInput,
     DropDown,
-    MultiSelectInput,
+    MultiSelectInputV2,
     RadioButtons,
     TextInput,
 } from 'src/components'
@@ -9,21 +9,7 @@ import { CheckboxInput } from 'src/components/inputs/checkboxInput'
 import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
-
-export const FieldTypeMap = [
-    'CheckBox',
-    'Date',
-    'DOB',
-    'Dropdown',
-    'Label',
-    'Mobile',
-    'MultiSelDropdown',
-    'Radio',
-    'Text',
-    'Time',
-    'Repeater',
-    'RepeaterInGroup',
-] as const
+import { FieldTypeMap } from '../constant'
 
 export const GenericProposalField = (props: IPForm) => {
     const { pValueByControlId } = useProposalContext()
@@ -31,8 +17,11 @@ export const GenericProposalField = (props: IPForm) => {
         ControlType,
         VisibleCondition,
         ControlId: name,
-        Caption: label,
+        Caption,
         PlaceHolder,
+        RequiredFieldCondition,
+        EnableCondition,
+        ShowCaption,
     } = props
     const fieldType = ControlType?.toLowerCase() as Lowercase<
         ArrayElement<typeof FieldTypeMap>
@@ -44,9 +33,18 @@ export const GenericProposalField = (props: IPForm) => {
             value: item.Value,
         })) ?? dummyOptions
 
+    const getLabel = () => {
+        if (!ShowCaption) return ''
+        if (RequiredFieldCondition === 1) {
+            return `${Caption} *`
+        }
+        return Caption ?? ''
+    }
+    const label = getLabel()
+
     const placeholder = PlaceHolder ?? undefined
-    const disabled = false
-    if (!ControlType) return
+    const disabled = EnableCondition === 0
+    if (!ControlType || VisibleCondition === 0) return
     return (
         <>
             {fieldType === 'dropdown' && (
@@ -60,7 +58,7 @@ export const GenericProposalField = (props: IPForm) => {
                 />
             )}
             {fieldType === 'multiseldropdown' && (
-                <MultiSelectInput
+                <MultiSelectInputV2
                     disabled={!!disabled}
                     label={label ?? ''}
                     name={name}

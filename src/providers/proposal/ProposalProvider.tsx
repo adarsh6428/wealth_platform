@@ -1,20 +1,66 @@
-import { PropsWithChildren, useMemo, useState } from 'react'
+import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { LabelWithValue } from 'src/utilities'
 import { ProposalContext } from '.'
 import { FieldTypeArray } from './constants'
 import { mockData } from './mockData'
-import { IInitialProposalData, IPForm } from './types'
+import { IInitialProposalData, IPForm, IPValue, ISavedInfo } from './types'
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [pForm, setPForm] = useState<IPForm[]>()
-    const [initialDataResponse, setInitialDataResponse] =
-        useState<IInitialProposalData>()
+    const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const form = useForm<any>()
+    const form = useForm<Record<string, string | number>>()
+
+    const createSavedInfoByControlId = useCallback(
+        (savedInfo: ISavedInfo[]) =>
+            savedInfo?.reduce(
+                (acc, curr) => {
+                    acc[curr.PControlId] = curr.PValue
+                    return acc
+                },
+                {} as Record<string, string>
+            ),
+        []
+    )
+
+    const createPValueByControlId = useCallback(
+        (pValue: IPValue[]) =>
+            pValue?.reduce(
+                (acc, curr) => {
+                    acc[curr.ControlId] = [...(acc[curr.ControlId] ?? []), curr]
+                    return acc
+                },
+                {} as Record<string, IPValue[]>
+            ),
+        []
+    )
+
+    const handleResetFormWithDefaultValues = (
+        initialData: IInitialProposalData
+    ) => {
+        if (!initialData?.PValue) return
+
+        const pValue: IPValue[] = JSON.parse(initialData?.PValue)
+        const pValueByControlId = createPValueByControlId(pValue)
+
+        const defaultValues = Object.entries(pValueByControlId).reduce(
+            (acc, [key, value]) => {
+                const defaultSelected = value.find(
+                    (item) => item.DefaultSelected
+                )
+                if (!defaultSelected) return acc
+                acc[key] = defaultSelected.Value
+                return acc
+            },
+            {} as Record<string, string | number>
+        )
+        const savedInfo = JSON.parse(initialData?.SavedInfo)
+        const savedValues = createSavedInfoByControlId(savedInfo)
+        form.reset({ ...defaultValues, ...savedValues })
+    }
 
     const getInitalProposalValues = useQuery(
         ['getProposalInitialData'],
@@ -22,7 +68,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         {
             onSuccess: () => {
                 const response = mockData as IInitialProposalData
-                setInitialDataResponse(response)
+                setInitialData(response)
                 const pForm = JSON.parse(response.PForm)
                 const pValue = JSON.parse(response.PValue)
                 const ProdPremDetals = JSON.parse(response.ProdPremDetals)
@@ -42,10 +88,18 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     defaultValue,
                 })
                 setPForm(pForm)
+                handleResetFormWithDefaultValues(response)
             },
             onError: (error) => console.log(error),
         }
     )
+
+    const pValueByControlId = useMemo(() => {
+        if (!initialData?.PValue) return
+
+        const pValue: IPValue[] = JSON.parse(initialData?.PValue)
+        return createPValueByControlId(pValue)
+    }, [createPValueByControlId, initialData?.PValue])
 
     const stepGroups = useMemo(
         () =>
@@ -114,8 +168,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             fieldsByGroup,
             activeStep,
             setActiveStep,
+            pValueByControlId,
         }),
-        [activeStep, fieldsByGroup, groupsByPage, pages, stepGroups]
+        [
+            activeStep,
+            fieldsByGroup,
+            groupsByPage,
+            pValueByControlId,
+            pages,
+            stepGroups,
+        ]
     )
     return (
         <ProposalContext.Provider value={value}>

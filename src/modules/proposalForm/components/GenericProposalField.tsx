@@ -1,5 +1,12 @@
-import { DateInput, DropDown, RadioButtons, TextInput } from 'src/components'
+import {
+    DateInput,
+    DropDown,
+    MultiSelectInput,
+    RadioButtons,
+    TextInput,
+} from 'src/components'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
+import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
 
@@ -19,6 +26,7 @@ export const FieldTypeMap = [
 ] as const
 
 export const GenericProposalField = (props: IPForm) => {
+    const { pValueByControlId } = useProposalContext()
     const {
         ControlType,
         VisibleCondition,
@@ -30,6 +38,12 @@ export const GenericProposalField = (props: IPForm) => {
         ArrayElement<typeof FieldTypeMap>
     >
 
+    const options =
+        pValueByControlId?.[name]?.map((item) => ({
+            label: item.Display,
+            value: item.Value,
+        })) ?? dummyOptions
+
     const placeholder = PlaceHolder ?? undefined
     const disabled = false
     if (!ControlType) return
@@ -37,13 +51,20 @@ export const GenericProposalField = (props: IPForm) => {
         <>
             {fieldType === 'dropdown' && (
                 <DropDown
-                    // placeholder="Select an option"
                     disabled={!!disabled}
                     label={label}
                     name={name}
-                    options={dummyOptions}
-                    // onChange={onChange}
+                    options={options}
                     variant="dark"
+                    placeholder={placeholder}
+                />
+            )}
+            {fieldType === 'multiseldropdown' && (
+                <MultiSelectInput
+                    disabled={!!disabled}
+                    label={label ?? ''}
+                    name={name}
+                    options={options}
                     placeholder={placeholder}
                 />
             )}
@@ -59,7 +80,7 @@ export const GenericProposalField = (props: IPForm) => {
                     row
                     label={label}
                     name={name}
-                    options={dummyOptions}
+                    options={options}
                     placeholder={placeholder}
                 />
             )}

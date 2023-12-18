@@ -1,8 +1,7 @@
-import { ExpandMore } from '@mui/icons-material'
-import { Card, Collapse, IconButton, Stack, Typography } from '@mui/material'
+import { Stack, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
-import { GenericProposalField } from './GenericProposalField'
+import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
 
 export const RenderForm = () => {
@@ -23,13 +22,6 @@ export const RenderForm = () => {
 
     const handleNext = () => {
         if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
-    }
-
-    const onCollapse = (id: string) => {
-        setIsExpanded((p) => ({
-            ...p,
-            [id]: !p[id],
-        }))
     }
 
     console.log({ currentStepGroupPages })
@@ -63,65 +55,9 @@ export const RenderForm = () => {
                                     </Typography>
                                 </>
                             )}
-                            {groupsByPage?.[page.ControlId]?.map((group) => {
-                                const groupTitle = group.Caption
-                                return (
-                                    <Card
-                                        sx={{
-                                            p: 2,
-                                            pb: 3,
-                                            borderRadius: 4,
-                                        }}
-                                        key={group.ControlId}
-                                    >
-                                        <Stack
-                                            onClick={() =>
-                                                onCollapse(group.ControlId)
-                                            }
-                                            direction="row"
-                                            justifyContent="space-between"
-                                        >
-                                            <Typography
-                                                my={1}
-                                                fontSize={18}
-                                                variant="h6"
-                                            >
-                                                {groupTitle}
-                                            </Typography>
-                                            <IconButton>
-                                                <ExpandMore
-                                                    sx={{
-                                                        color: 'info.light',
-                                                        transform: isExpanded[
-                                                            group.ControlId
-                                                        ]
-                                                            ? 'rotateX(180deg)'
-                                                            : '',
-                                                        transition: '0.1s ease',
-                                                    }}
-                                                />
-                                            </IconButton>
-                                        </Stack>
-                                        <Collapse
-                                            in={isExpanded[group.ControlId]}
-                                        >
-                                            <Stack>
-                                                <Typography variant="body2">
-                                                    {group.MainDescription}
-                                                </Typography>
-                                                {fieldsByGroup?.[
-                                                    group.ControlId
-                                                ]?.map((field) => (
-                                                    <GenericProposalField
-                                                        key={field.ControlId}
-                                                        {...field}
-                                                    />
-                                                ))}
-                                            </Stack>
-                                        </Collapse>
-                                    </Card>
-                                )
-                            })}
+                            {groupsByPage?.[page.ControlId]?.map((group) => (
+                                <FormCard key={group.ControlId} group={group} />
+                            ))}
                         </Stack>
                     )
                 })}

@@ -109,3 +109,21 @@ export enum StepGroupName {
     HealthAndLifestyleQuestions = 'Health and Lifestyle Questions',
     OtherDetails = 'Other Details',
 }
+
+export interface IPValue {
+    Id: number
+    ProductId: number
+    ControlId: string
+    Display: string
+    Value: string
+    DefaultSelected: boolean
+    DisplaySequence: number
+    StepID: number
+}
+export interface ISavedInfo {
+    PIId: number
+    PControlId: string
+    PValue: string
+    ProductID: null
+    StepID: number
+}

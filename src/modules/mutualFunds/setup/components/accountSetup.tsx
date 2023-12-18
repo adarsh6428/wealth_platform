@@ -272,7 +272,9 @@ export const MutualFundsAccountSetup = () => {
                         (investingAccountForm?.watch('investingFor') ===
                             'minor' &&
                             !minorDetails) ||
-                        !jointAccountHolderDetails?.length
+                        (investingAccountForm?.watch('investingFor') ===
+                            'joint' &&
+                            !jointAccountHolderDetails?.length)
                     }
                     fullWidth
                     variant="contained"

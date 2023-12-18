@@ -66,6 +66,9 @@ export const TextInput: FC<ITextInputProps> = ({
                         : field?.value ?? ''
                 }
                 onChange={(e) => {
+                    if (e.target.value.length === 1) {
+                        return field.onChange(e.target.value.trim())
+                    }
                     if (maxLength && e.target.value.length >= maxLength) {
                         const newValue = e.target.value.slice(0, maxLength)
                         if (uppercaseOnly)

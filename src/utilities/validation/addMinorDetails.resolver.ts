@@ -1,4 +1,4 @@
-import { panRegex, yup } from '..'
+import { indianPhoneNumberRegex, panRegex, yup } from '..'
 
 export const minorDetailsSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -8,7 +8,8 @@ export const minorDetailsSchema = yup.object().shape({
     phoneNo: yup.string().required('Phone number is required'),
     phoneNoBelongsTo: yup
         .string()
-        .required('Phone number belongs to is required'),
+        .required('Phone number belongs to is required')
+        .matches(indianPhoneNumberRegex, 'Invalid phone number'),
     email: yup.string().required('Email is required'),
     emailBelongsTo: yup.string().required('Email belongs to is required'),
     country: yup.string().required('Country is required'),

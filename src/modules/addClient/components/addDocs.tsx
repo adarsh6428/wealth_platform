@@ -137,7 +137,11 @@ export function AddDocuments() {
                                     <ExpandMore color="secondary" />
                                 ) : null
                             }
-                            sx={{ padding: 0, margin: { xs: 0, md: '-11px' } }}
+                            sx={{
+                                padding: 0,
+                                bgcolor: 'background.default',
+                                margin: { xs: 0, md: '-11px' },
+                            }}
                         >
                             <Typography variant="h5" fontWeight={800}>
                                 Fetched Documents

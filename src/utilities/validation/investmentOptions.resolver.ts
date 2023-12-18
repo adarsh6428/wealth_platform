@@ -11,7 +11,11 @@ export const getInvestOptionsSIPSchema = (
         amount: yup
             .number()
             .min(minAmount, '')
-            .max(maxAmount, '')
+            .when({
+                is: () => !!maxAmount,
+                then: (schema) => schema.max(maxAmount, ''),
+                otherwise: (schema) => schema,
+            })
             .test((value, { parent, createError }) => {
                 const { frequency, date } = parent
                 const sipMultiplier =
@@ -67,7 +71,11 @@ export const getInvestOptionsLumpSumSchema = (
         amount: yup
             .number()
             .min(minAmount, '')
-            .max(maxAmount, '')
+            .when({
+                is: () => !!maxAmount,
+                then: (schema) => schema.max(maxAmount, ''),
+                otherwise: (schema) => schema,
+            })
             .required('Required field')
             .test((value, { createError }) => {
                 const lumpsumMultiplier =

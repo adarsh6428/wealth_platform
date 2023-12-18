@@ -319,6 +319,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 params.set('risk', appliedRiskOptions?.join(',') ?? '')
                 params.set('rating', appliedRatingOptions?.join(',') ?? '')
                 params.set('AMC', appliedAMCOptions.join(','))
+                params.set('sortBy', 'returns')
                 setSearchParam(params, { replace: true })
             },
             onError: (error) => {

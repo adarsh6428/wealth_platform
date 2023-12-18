@@ -96,12 +96,18 @@ const InvestmentForm = ({
                     variant="light"
                     fullWidth
                 />
-                {(amount > maximumAmount || amount < minimumAmount) && (
-                    <Typography color="error" variant="caption">
-                        Amount must be between {minimumAmount} and{' '}
-                        {maximumAmount}
-                    </Typography>
-                )}
+                {maximumAmount !== 0
+                    ? (amount > maximumAmount || amount < minimumAmount) && (
+                          <Typography color="error" variant="caption">
+                              Amount must be between {minimumAmount} and{' '}
+                              {maximumAmount}
+                          </Typography>
+                      )
+                    : amount < minimumAmount && (
+                          <Typography color="error" variant="caption">
+                              Amount must be greater than {minimumAmount}
+                          </Typography>
+                      )}
                 {!!formData.watch('amount') && (
                     <Typography variant="h6" fontSize={11}>
                         {numberToWords}

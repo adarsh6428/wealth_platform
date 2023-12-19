@@ -141,6 +141,7 @@ export function AddDocuments() {
                                 padding: 0,
                                 bgcolor: 'background.default',
                                 margin: { xs: 0, md: '-11px' },
+                                border: 'transparent',
                             }}
                         >
                             <Typography variant="h5" fontWeight={800}>
@@ -148,12 +149,25 @@ export function AddDocuments() {
                             </Typography>
                         </AccordionSummary>
 
-                        <AccordionDetails sx={{ padding: 0 }}>
-                            <Box className="accDetails-container">
+                        <AccordionDetails
+                            sx={{
+                                padding: 0,
+                                backgroundColor: 'background.default',
+                            }}
+                        >
+                            <Stack direction="column" gap={2}>
                                 {fetchedDocsFormat?.map((card) => (
                                     <Card
                                         key={card?.shortname}
                                         className="card"
+                                        sx={{
+                                            display: 'flex',
+                                            padding: 1,
+                                            paddingLeft: 2,
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            gap: 2,
+                                        }}
                                     >
                                         <Box>
                                             <Typography
@@ -193,7 +207,7 @@ export function AddDocuments() {
                                         </IconButton>
                                     </Card>
                                 ))}
-                            </Box>
+                            </Stack>
                         </AccordionDetails>
                     </Accordion>
 
@@ -314,9 +328,9 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
             gap: theme.spacing(2),
 
             '.card': {
-                flex: 1,
                 display: 'flex',
                 padding: theme.spacing(1),
+                paddingLeft: theme.spacing(2),
                 justifyContent: 'space-between',
                 alignItems: 'center',
             },

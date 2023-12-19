@@ -101,11 +101,14 @@ export const useDocs = ({
 
         {
             onSuccess: (res) => {
-                handleGetRequiredDocument()
-                setClientData({
-                    ...clientData!,
-                    docs: res?.data?.response,
+                setClientData((prev) => {
+                    if (!prev) return null
+                    return {
+                        ...(prev as IClientInfo),
+                        docs: res?.data?.response,
+                    }
                 })
+                handleGetRequiredDocument()
             },
             onError: (err) => console.log(err),
             enabled: !clientData?.docs && !!customerId,
@@ -118,8 +121,9 @@ export const useDocs = ({
             authAxios.post(getApiUrl('submitDocs'), data),
         {
             onSuccess: () => {
-                getFetchedDocuments.refetch()
-                setActiveStep(EAddClientSteps.addBankAccounts)
+                getFetchedDocuments.refetch().then(() => {
+                    setActiveStep(EAddClientSteps.addBankAccounts)
+                })
             },
             onError: (err) => console.log(err),
         }

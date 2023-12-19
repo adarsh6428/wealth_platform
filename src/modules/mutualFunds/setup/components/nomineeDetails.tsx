@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { NavigateNext } from '@mui/icons-material'
 import {
     Box,
@@ -11,23 +12,21 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
     FormProvider,
     useController,
+    useForm,
     useFormContext,
     useWatch,
 } from 'react-hook-form'
-import {
-    ButtonContainer,
-    DarkPaper,
-    DateInput,
-    DropDown,
-    InputWrapper,
-    TextInput,
-} from 'src/components'
+import { ButtonContainer, DateInput, DropDown, TextInput } from 'src/components'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { TNomineeDetailsFormSchema, TNomineeSchema } from 'src/utilities'
+import {
+    TNomineeDetailsFormSchema,
+    TNomineeSchema,
+    shareValueResolver,
+} from 'src/utilities'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 import { useNomineeDetails } from '..'
 
@@ -38,39 +37,71 @@ const AdjustNomineeShare = ({
     isEditNomineeShareOpen: boolean
     setIsEditNomineeShareOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) => {
-    const { watch, trigger, control } =
+    const { watch, control, setValue } =
         useFormContext<TNomineeDetailsFormSchema>()
+    const shareForm = useForm<Record<string, number>>({
+        resolver: yupResolver(shareValueResolver),
+    })
 
-    const {
-        fieldState: { error },
-    } = useController({ name: 'nominees', control })
-    const nominee = useWatch({ name: 'nominees' })
+    const nomineeShares = useWatch({ control: shareForm.control })
+    const nomineeDetails = useWatch({ name: 'nominees', control })
+
+    const handleReset = useCallback(() => {
+        const shareValues = watch('nominees')?.reduce(
+            (acc, nominee: TNomineeSchema) => {
+                if (!nominee.isActive) return acc
+                return {
+                    ...acc,
+                    [nominee.id]: Number(watch(`nominees.${nominee.id}.share`)),
+                }
+            },
+            {}
+        )
+        shareForm.reset(shareValues)
+    }, [shareForm, watch])
+
+    useEffect(() => {
+        handleReset()
+    }, [handleReset, isEditNomineeShareOpen])
+
+    const onSubmit = (values: Record<string, number>) => {
+        watch('nominees')?.map((nominee: TNomineeSchema) =>
+            setValue(`nominees.${nominee.id}.share`, values[nominee.id] ?? 1)
+        )
+        setIsEditNomineeShareOpen(false)
+    }
+
     const total = useMemo(
         () =>
-            nominee
-                ?.filter((nominee: TNomineeSchema) => nominee.isActive)
-                ?.reduce(
-                    (acc: number, curr: TNomineeSchema) =>
-                        acc + Number(curr.share),
-                    0
-                ),
-        [nominee]
+            Object.entries(nomineeShares)?.reduce(
+                (acc: number, [key, value]: [string, number | undefined]) => {
+                    if (
+                        nomineeDetails.find(
+                            (nominee) => nominee.id === Number(key)
+                        )?.isActive
+                    )
+                        return acc + Number(value ?? 0)
+                    return acc
+                },
+                0
+            ),
+        [nomineeDetails, nomineeShares]
     )
 
     return (
         <Dialog
             open={isEditNomineeShareOpen}
-            PaperComponent={DarkPaper}
             fullWidth
             PaperProps={{
                 sx: {
-                    height: '60%',
+                    backgroundColor: 'background.default',
                     overflowY: 'scroll',
+                    borderRadius: 4,
                 },
             }}
         >
-            <InputWrapper label="" error={!!error} helperText={error?.message}>
-                <Stack p={2} key="editNomineeShare">
+            <FormProvider {...shareForm}>
+                <Stack p={2}>
                     <Typography variant="h5" fontWeight={800}>
                         Edit Nominee Share{' '}
                     </Typography>
@@ -82,14 +113,24 @@ const AdjustNomineeShare = ({
                                 {watch(`nominees.${id}.name`) && (
                                     <TextInput
                                         label={watch(`nominees.${id}.name`)}
-                                        name={`nominees.${id}.share`}
+                                        name={`${id}`}
                                         variant="light"
                                         type="number"
+                                        maxLength={3}
                                     />
                                 )}
                             </Stack>
                         ))}
-                    <Stack direction="row" justifyContent="space-between">
+                    {total !== 100 && (
+                        <Typography color="error">
+                            Total Must be 100%{' '}
+                        </Typography>
+                    )}
+                    <Stack
+                        mt={5}
+                        direction="row"
+                        justifyContent="space-between"
+                    >
                         <Typography variant="body1">Total</Typography>
                         <Typography
                             variant="h6"
@@ -97,39 +138,31 @@ const AdjustNomineeShare = ({
                                 total !== 100 ? 'error.main' : 'common.white'
                             }
                         >
-                            {total > 100 ? '100' : total}%
+                            {total}%
                         </Typography>
                     </Stack>
                 </Stack>
-                <ButtonContainer noBackground>
-                    <Button
-                        onClick={() => setIsEditNomineeShareOpen(false)}
-                        fullWidth
-                        variant="text"
-                        color="secondary"
-                    >
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={async (e) => {
-                            // if (total !== 100) {
-                            //     setError('nominees', {
-                            //         message: 'Total share must be 100%',
-                            //     })
-                            // }
-                            const err = await trigger('nominees')
-
-                            if (err) {
-                                setIsEditNomineeShareOpen(false)
-                            }
-                        }}
-                        fullWidth
-                        variant="contained"
-                    >
-                        Save
-                    </Button>
-                </ButtonContainer>
-            </InputWrapper>
+            </FormProvider>
+            <ButtonContainer noBackground>
+                <Button
+                    onClick={() => {
+                        handleReset()
+                        setIsEditNomineeShareOpen(false)
+                    }}
+                    fullWidth
+                    variant="text"
+                    color="secondary"
+                >
+                    Cancel
+                </Button>
+                <Button
+                    onClick={shareForm.handleSubmit(onSubmit)}
+                    fullWidth
+                    variant="contained"
+                >
+                    Save
+                </Button>
+            </ButtonContainer>
         </Dialog>
     )
 }
@@ -145,20 +178,25 @@ export const NomineeDetails = () => {
     const [isNomineeDetailsExpanded, setIsNomineeDetailsExpanded] = useState(
         Array(maxNominees).fill(false)
     )
+    const {
+        fieldState: { error: nomineesError },
+    } = useController({
+        name: 'nominees',
+        control: nomineeDetailsForm.control,
+    })
+
     return (
-        <Stack height="100vh">
-            <Stack p={2} direction="column" gap={2}>
+        <Stack flex={1}>
+            <Stack p={2} flex={1} direction="column" gap={2}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h5" fontWeight={800}>
                         Nominee Details
                     </Typography>
-                    {/* {nomineeDetailsForm.watch('nominees').length > 1 && ( */}
                     <Box
                         component="img"
                         src="/assets/icons/adjustIcon.svg"
                         onClick={() => setIsEditNomineeShareOpen(true)}
                     />
-                    {/* )} */}
                 </Stack>
                 <FormProvider {...nomineeDetailsForm}>
                     <AdjustNomineeShare
@@ -175,7 +213,7 @@ export const NomineeDetails = () => {
                         nomineeDetailsForm
                             .watch('nominees')
                             .filter((nominee) => nominee.isActive)
-                            .map(({ id }, index) => (
+                            .map(({ id, nomineeId }, index) => (
                                 <Card
                                     key={id}
                                     sx={{
@@ -221,6 +259,23 @@ export const NomineeDetails = () => {
                                                     //                 item.id ===
                                                     //                 nominee.id
                                                     //         )
+                                                    if (nomineeId == null) {
+                                                        const filteredNominees =
+                                                            nomineeDetailsForm
+                                                                .watch(
+                                                                    'nominees'
+                                                                )
+                                                                .filter(
+                                                                    (nominee) =>
+                                                                        nominee.id !==
+                                                                        id
+                                                                )
+                                                        nomineeDetailsForm.setValue(
+                                                            'nominees',
+                                                            filteredNominees
+                                                        )
+                                                        return
+                                                    }
                                                     nomineeDetailsForm.setValue(
                                                         `nominees.${id}.isActive`,
                                                         false
@@ -391,6 +446,9 @@ export const NomineeDetails = () => {
                         maxNominees - 1
                     }
                     onClick={() => {
+                        const newId =
+                            (nomineeDetailsForm?.getValues('nominees')?.at(-1)
+                                ?.id ?? 0) + 1
                         nomineeDetailsForm.setValue('nominees', [
                             ...nomineeDetailsForm.watch('nominees'),
                             {
@@ -402,8 +460,8 @@ export const NomineeDetails = () => {
                                     nomineeDetailsForm.watch('nominees')
                                         .length === 0
                                         ? 100
-                                        : 0,
-                                id: nomineeDetailsForm.watch('nominees').length,
+                                        : 1,
+                                id: newId,
                                 isActive: true,
                                 nomineeId: null,
                                 isAuthenticated: false,
@@ -426,6 +484,14 @@ export const NomineeDetails = () => {
                         .filter((nominee) => nominee.isActive).length === 0
                         ? 'At least One Nominee is required'
                         : `Up to ${maxNominees} nominees can be added`}
+                </Typography>
+                <Typography
+                    mt="auto"
+                    variant="body2"
+                    textAlign="center"
+                    color="error"
+                >
+                    {nomineesError?.root?.message}
                 </Typography>
             </Stack>
             <ButtonContainer>

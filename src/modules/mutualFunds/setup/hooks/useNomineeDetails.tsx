@@ -60,6 +60,8 @@ export const useNomineeDetails = () => {
                         id: index,
                         isActive: nominee.isactive,
                         nomineeId: nominee.nomineeId,
+                        guardianName: nominee.guardianName,
+                        guardianPan: nominee.guardianPan,
                     })),
                 })
             },

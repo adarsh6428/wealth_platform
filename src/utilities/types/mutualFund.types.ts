@@ -354,6 +354,8 @@ export interface INomineeResponse {
     leivalidity: null | string
     nomineeId: string
     isactive: boolean
+    guardianName: Nullable<string>
+    guardianPan: Nullable<string>
 }
 
 export interface IBseClientDetails {

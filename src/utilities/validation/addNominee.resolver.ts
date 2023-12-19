@@ -8,13 +8,16 @@ const nomineeSchema = yup.object().shape({
         .matches(/^[A-Za-z]+$/, 'Name should only contain letters'),
     relation: yup.string().required('Relationship is required'),
     dob: yup.date().required('Date of birth is required'),
-    guardianName: yup.string().when(['dob'], {
-        is: (dob: Date) => dob > maxDOB,
-        then: (schema) =>
-            schema
-                .required('Guardian name is required if nominee is minor')
-                .matches(/^[A-Za-z]+$/, 'Name should only contain letters'),
-    }),
+    guardianName: yup
+        .string()
+        .nullable()
+        .when(['dob'], {
+            is: (dob: Date) => dob > maxDOB,
+            then: (schema) =>
+                schema
+                    .required('Guardian name is required if nominee is minor')
+                    .matches(/^[A-Za-z]+$/, 'Name should only contain letters'),
+        }),
     guardianPan: yup
         .string()
         .transform((originalValue) => originalValue || undefined)
@@ -28,7 +31,7 @@ const nomineeSchema = yup.object().shape({
         .number()
         .required('Share is required')
         .max(100, 'Share cannot be more than 100%')
-        .min(0, 'Should be atleast 0%'),
+        .min(1, 'Should be atleast 1%'),
     id: yup.number().required(),
     nomineeId: yup.string().nullable(),
     isActive: yup.boolean(),

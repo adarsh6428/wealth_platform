@@ -1,6 +1,6 @@
 import { InfoOutlined } from '@mui/icons-material'
-import { Box } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { Stack } from '@mui/material'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FormStepper, Header } from 'src/components'
 import {
     EFundSetupSteps,
@@ -27,8 +27,10 @@ export const FundSetupForm = () => {
         isMutualFundSetupComplete,
     } = useMutualFundsContext()
     const navigate = useNavigate()
+    const [searchParam] = useSearchParams()
+    const BseId = searchParam.get('bseId')
     return (
-        <Box>
+        <Stack height="100dvh">
             <MutualFundsSetupStatus isPending={!isMutualFundSetupComplete} />
             <Header
                 options={{
@@ -55,6 +57,7 @@ export const FundSetupForm = () => {
                     label: steps,
                     value: steps,
                 }))}
+                disableNext={!BseId}
             />
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
                 <MutualFundsAccountSetup />
@@ -68,6 +71,6 @@ export const FundSetupForm = () => {
             {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
                 <FatcaRegistration />
             )}
-        </Box>
+        </Stack>
     )
 }

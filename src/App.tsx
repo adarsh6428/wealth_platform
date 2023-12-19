@@ -3,8 +3,13 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import { HiringAgent } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
+import {
+    AgentOnboardingLogin,
+    OnboardingStepperForm,
+} from './modules/AgentOnboardingLogin'
 import { HomePage } from './modules/Home'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
@@ -40,6 +45,7 @@ import Goals from './pages/goals'
 import Home from './pages/home'
 import {
     AddClientProvider,
+    AgentOnboardingProvider,
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
@@ -54,7 +60,6 @@ import {
     MFSetupFormProvider,
     MutualFundsProvider,
 } from './providers'
-import { HiringAgent } from './AgentManagerModules'
 
 function App() {
     return (
@@ -303,6 +308,17 @@ function App() {
                                     <Route
                                         path="/agent-manager/hiring"
                                         element={<HiringAgent />}
+                                    />
+                                </Route>
+
+                                <Route element={<AgentOnboardingProvider />}>
+                                    <Route
+                                        path="/:customerId/agent-onboarding-login"
+                                        element={<AgentOnboardingLogin />}
+                                    />
+                                    <Route
+                                        path="/:customerId/agent-onboarding-kyc"
+                                        element={<OnboardingStepperForm />}
                                     />
                                 </Route>
                             </Routes>

@@ -117,9 +117,9 @@ export const HiringAgent = () => {
             align: 'right',
             renderCell: (params) =>
                 params.value ? (
-                    <NotificationsActiveOutlinedIcon className="table-text" />
+                    <NotificationsActiveOutlinedIcon className="blue-text" />
                 ) : (
-                    <Typography className="table-text">SEND FORM</Typography>
+                    <Typography className="blue-text">SEND FORM</Typography>
                 ),
         },
         {
@@ -254,17 +254,6 @@ export const HiringAgent = () => {
                                         ),
                                     }}
                                 />
-
-                                {/* <OutlinedInput
-                                    type="text"
-                                    placeholder="search"
-                                    className="search-item"
-                                    endAdornment={
-                                        <IconButton>
-                                            <SearchOutlinedIcon />
-                                        </IconButton>
-                                    }
-                                /> */}
                             </Stack>
                         </Stack>
 
@@ -280,182 +269,6 @@ export const HiringAgent = () => {
                                 pageSizeOptions={[25]}
                                 disableRowSelectionOnClick
                             />
-
-                            <Drawer
-                                open={hiringUserDrawerOpen}
-                                onClose={handleHiringUserDrawer}
-                                anchor="right"
-                                PaperProps={{
-                                    sx: {
-                                        background: theme.palette.common.black,
-                                        padding: '20px',
-                                        width: '100%',
-                                        maxWidth: '400px',
-                                    },
-                                }}
-                                sx={{
-                                    '& > .MuiBackdrop-root': {
-                                        background: 'none',
-                                    },
-                                }}
-                            >
-                                <Stack
-                                    sx={{
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        gap: theme.spacing(2),
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <Typography>More Details</Typography>
-                                    <IconButton
-                                        onClick={handleHiringUserDrawer}
-                                        type="button"
-                                    >
-                                        <Close />
-                                    </IconButton>
-                                </Stack>
-
-                                <Stack
-                                    sx={{
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        gap: theme.spacing(2),
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <Typography>
-                                        {agentDetails?.name}
-                                    </Typography>
-                                    <Chip
-                                        label={agentDetails?.status}
-                                        sx={{
-                                            background:
-                                                chipStatusColors[
-                                                    agentDetails.status as keyof StatusColors
-                                                ] || null,
-                                        }}
-                                    />
-                                </Stack>
-
-                                <Box>
-                                    <Stack
-                                        flexDirection="row"
-                                        alignItems="center"
-                                        display="flex"
-                                        gap={2}
-                                    >
-                                        <IconButton>
-                                            <PhoneOutlinedIcon />
-                                        </IconButton>
-                                        <Typography>
-                                            {agentDetails.phone}
-                                        </Typography>
-                                    </Stack>
-                                    <Divider />
-                                    <Stack
-                                        flexDirection="row"
-                                        alignItems="center"
-                                        display="flex"
-                                        gap={2}
-                                    >
-                                        <IconButton>
-                                            <EmailOutlinedIcon />
-                                        </IconButton>
-                                        <Typography>
-                                            {agentDetails.email}
-                                        </Typography>
-                                    </Stack>
-                                </Box>
-
-                                <Box>
-                                    <Typography>
-                                        Why do they want to join WealthRight?
-                                    </Typography>
-                                    <Typography>
-                                        {agentDetails.whyTheyWantToJoin}
-                                    </Typography>
-
-                                    <Grid
-                                        container
-                                        spacing={1}
-                                        sx={{ marginTop: 2 }}
-                                    >
-                                        <Grid xs={6} item>
-                                            <Typography>
-                                                Requested Role
-                                            </Typography>
-                                            <Typography
-                                                sx={{
-                                                    fontSize: '14px',
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    display: '-webkit-box',
-                                                    webkitLineClamp: 1,
-                                                    webkitBoxOrient: 'vertical',
-                                                }}
-                                            >
-                                                {agentDetails.role}
-                                            </Typography>
-                                        </Grid>
-                                        <Grid xs={6} item>
-                                            <Typography>Source</Typography>
-                                            <Typography
-                                                sx={{
-                                                    fontSize: '14px',
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    display: '-webkit-box',
-                                                    WebkitLineClamp: '1',
-                                                    WebkitBoxOrient: 'vertical',
-                                                }}
-                                            >
-                                                {agentDetails.source}
-                                            </Typography>
-                                        </Grid>
-                                        <Grid xs={6} item>
-                                            <Typography>
-                                                Originated On
-                                            </Typography>
-                                            <Typography
-                                                sx={{
-                                                    fontSize: '14px',
-                                                    overflow: 'hidden',
-                                                    textOverflow: 'ellipsis',
-                                                    display: '-webkit-box',
-                                                    WebkitLineClamp: '1',
-                                                    WebkitBoxOrient: 'vertical',
-                                                }}
-                                            >
-                                                {agentDetails.originSource}
-                                            </Typography>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-
-                                <Stack
-                                    sx={{
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        gap: theme.spacing(2),
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                    }}
-                                >
-                                    <Typography>Confidence Score</Typography>
-                                    <Chip
-                                        label={agentDetails.confidenceScore}
-                                        sx={{
-                                            background:
-                                                chipStatusColors[
-                                                    agentDetails.status as keyof StatusColors
-                                                ] || null,
-                                        }}
-                                    />
-                                </Stack>
-                            </Drawer>
                         </Box>
                     </TabPanel>
 
@@ -463,6 +276,214 @@ export const HiringAgent = () => {
                         Item Two
                     </TabPanel>
                 </TabContext>
+
+                <Drawer
+                    open={hiringUserDrawerOpen}
+                    onClose={handleHiringUserDrawer}
+                    anchor="right"
+                    PaperProps={{
+                        sx: {
+                            background: theme.palette.common.black,
+                            padding: '20px',
+                            width: '100%',
+                            maxWidth: '450px',
+                        },
+                    }}
+                    sx={{
+                        '& > .MuiBackdrop-root': {
+                            background: 'none',
+                        },
+                    }}
+                >
+                    <Stack
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: theme.spacing(2),
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Typography>More Details</Typography>
+                        <IconButton
+                            onClick={handleHiringUserDrawer}
+                            type="button"
+                        >
+                            <Close />
+                        </IconButton>
+                    </Stack>
+
+                    <Stack
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: theme.spacing(2),
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            mt: 1,
+                        }}
+                    >
+                        <Typography>{agentDetails?.name}</Typography>
+                        <Chip
+                            label={agentDetails?.status}
+                            sx={{
+                                background:
+                                    chipStatusColors[
+                                        agentDetails.status as keyof StatusColors
+                                    ] || null,
+                            }}
+                        />
+                    </Stack>
+
+                    <Stack gap={1}>
+                        <Stack
+                            flexDirection="row"
+                            alignItems="center"
+                            display="flex"
+                            gap={2}
+                            mt={1}
+                        >
+                            <IconButton>
+                                <PhoneOutlinedIcon
+                                    sx={{
+                                        color: theme.palette.info.main,
+                                    }}
+                                />
+                            </IconButton>
+                            <Typography>{agentDetails.phone}</Typography>
+                        </Stack>
+                        <Divider />
+                        <Stack
+                            flexDirection="row"
+                            alignItems="center"
+                            display="flex"
+                            gap={2}
+                        >
+                            <IconButton>
+                                <EmailOutlinedIcon
+                                    sx={{
+                                        color: theme.palette.info.main,
+                                    }}
+                                />
+                            </IconButton>
+                            <Typography>{agentDetails.email}</Typography>
+                        </Stack>
+                    </Stack>
+
+                    <Box>
+                        <Typography
+                            sx={{
+                                fontSize: '18px',
+                                fontWeight: '800',
+                                marginTop: 2,
+                            }}
+                        >
+                            Why do they want to join WealthRight?
+                        </Typography>
+                        <Typography
+                            sx={{
+                                marginTop: 1,
+                                fontSize: '14px',
+                            }}
+                        >
+                            {agentDetails.whyTheyWantToJoin}
+                        </Typography>
+
+                        <Grid container spacing={2} sx={{ marginTop: 2 }}>
+                            <Grid xs={6} item>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        color: theme.palette.common.lightgrey,
+                                        mb: 0.5,
+                                    }}
+                                >
+                                    Requested Role
+                                </Typography>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        webkitLineClamp: 1,
+                                        webkitBoxOrient: 'vertical',
+                                    }}
+                                >
+                                    {agentDetails.role}
+                                </Typography>
+                            </Grid>
+                            <Grid xs={6} item>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        color: theme.palette.common.lightgrey,
+                                        mb: 0.5,
+                                    }}
+                                >
+                                    Source
+                                </Typography>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: '1',
+                                        WebkitBoxOrient: 'vertical',
+                                    }}
+                                >
+                                    {agentDetails.source}
+                                </Typography>
+                            </Grid>
+                            <Grid xs={6} item>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        color: theme.palette.common.lightgrey,
+                                        mb: 0.5,
+                                    }}
+                                >
+                                    Originated On
+                                </Typography>
+                                <Typography
+                                    sx={{
+                                        fontSize: '14px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: '1',
+                                        WebkitBoxOrient: 'vertical',
+                                    }}
+                                >
+                                    {agentDetails.originSource}
+                                </Typography>
+                            </Grid>
+                        </Grid>
+                    </Box>
+
+                    <Stack
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: theme.spacing(2),
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            mt: 2,
+                        }}
+                    >
+                        <Typography>Confidence Score</Typography>
+                        <Chip
+                            label={agentDetails.confidenceScore}
+                            sx={{
+                                background:
+                                    chipStatusColors[
+                                        agentDetails.status as keyof StatusColors
+                                    ] || null,
+                            }}
+                        />
+                    </Stack>
+                </Drawer>
             </Container>
         </HiringAgentStyle>
     )
@@ -542,7 +563,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
             outline: 'none',
         },
     },
-    '.table-text': {
+    '.blue-text': {
         color: theme.palette.info.main,
     },
     '.MuiDataGrid-virtualScrollerRenderZone': {

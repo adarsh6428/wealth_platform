@@ -30,6 +30,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { OnboardNewAgentDialog } from 'src/AgentManagerModules/HiringAgent/OnboardNewAgentDialog'
 import { useViewPort } from 'src/hooks'
 import { useAddClientContext } from 'src/providers'
 
@@ -44,9 +45,12 @@ interface IProps {
 }
 
 const AgentManagerHeader = () => {
+    const theme = useTheme()
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
+
+    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
     return (
         <AMHeaderStyle direction="row">
@@ -62,24 +66,39 @@ const AgentManagerHeader = () => {
 
                 <Box className="icon-container">
                     <Button
-                        sx={{
-                            background: '#0A5F75 !important',
-                        }}
+                        className="blue-block-bg"
+                        onClick={() => setShowOnboardAgentDialog(true)}
                     >
                         ONBOARD NEW AGENT
                     </Button>
-                    <IconButton>
+                    <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>
-                    <Badge max={99} color="error">
-                        <IconButton>
+                    <Badge
+                        badgeContent={4}
+                        color="error"
+                        sx={{
+                            '.MuiBadge-badge': {
+                                top: '5px',
+                                right: '5px',
+                                color: theme.palette.common.white,
+                            },
+                        }}
+                    >
+                        <IconButton className="blue-block-bg">
                             <NotificationsNoneOutlined />
                         </IconButton>
                     </Badge>
-                    <IconButton>
+                    <IconButton className="blue-block-bg">
                         <Person />
                     </IconButton>
                 </Box>
+
+                {showOnboardAgentDialog && (
+                    <OnboardNewAgentDialog
+                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                    />
+                )}
             </Container>
         </AMHeaderStyle>
     )
@@ -93,6 +112,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     useEffect(() => {
         if (pathname === '/agent-manager/hiring') {
             setSelectedTab(2)
+            console.log('test')
         }
     }, [pathname, setSelectedTab])
 
@@ -104,8 +124,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 '& .MuiDrawer-paper': {
                     width: 100,
                     boxSizing: 'border-box',
-                    backgroundColor: theme.palette.background.default,
+                    backgroundColor: '#003A4A',
                     border: 0,
+                    borderRight: `1px solid ${theme.palette.info.main}`,
                 },
             }}
             variant="permanent"
@@ -301,13 +322,16 @@ export function AgentManagerLayout() {
 }
 
 const AMHeaderStyle = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.common.black,
+    backgroundColor: '#003A4A',
     height: 55,
     position: 'sticky',
     zIndex: 100,
     top: 0,
     [theme.breakpoints.up('md')]: {
         paddingLeft: '100px',
+    },
+    '.blue-block-bg': {
+        background: '#0A5F75 !important',
     },
     '.header-container': {
         display: 'flex',

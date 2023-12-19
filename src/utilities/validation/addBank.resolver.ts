@@ -1,7 +1,10 @@
 import { bankAccountRegex, ifscRegex, micrCodeRegex, nameRegex, yup } from '..'
 
 const bankAccountSchema = yup.object().shape({
-    bankName: yup.string().required('Required field'),
+    bankName: yup
+        .string()
+        .required('Required field')
+        .matches(nameRegex, 'Enter valid Bank name'),
     preferredCommunicationMode: yup.string().required('Required field'),
     bankAccountHolder: yup
         .string()

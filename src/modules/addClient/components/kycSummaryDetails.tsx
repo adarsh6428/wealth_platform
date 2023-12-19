@@ -275,7 +275,7 @@ export const KycSummaryDetails = () => {
                                             },
                                         }
                                     )}
-                                    control={<Checkbox />}
+                                    control={<Checkbox checked />}
                                     label="Is this address same as current / communication address?"
                                 />
                             </Box>

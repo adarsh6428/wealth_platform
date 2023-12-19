@@ -181,7 +181,6 @@ export const AddAccounts = ({
                                                 name={`bankAccounts.${index}.bankName`}
                                                 label="Bank Name*"
                                                 placeholder="Enter Bank Name"
-                                                maxLength={50}
                                             />
                                             <DropDown
                                                 variant="dark"

@@ -9,7 +9,12 @@ export const addDetailSchema = yup.object().shape({
         .string()
         .required('Required field')
         .matches(indianPhoneNumberRegex, 'Invalid phone number'),
-    emailId: yup.string().matches(emailRegex, 'Invalid email'),
+    emailId: yup.string().test('email', 'Invalid email', (value) => {
+        if (!value) {
+            return true
+        }
+        return emailRegex.test(value)
+    }),
     smokingStatus: yup.string().required('Required field'),
     // primaryBankAccount: yup.string(),
 })

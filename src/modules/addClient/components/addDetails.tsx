@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
 import {
     ButtonContainer,
     DropDown,
@@ -22,6 +23,7 @@ import {
     TextInput,
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
+import { ESmokingStatus } from 'src/utilities'
 import {
     emailPhoneBelongsToMasters,
     occupationCodeMasters,
@@ -37,9 +39,11 @@ export function AddDetail() {
     )
     const { setIsAddClientOpen, isSkippingKyc } = useAddClientContext()
     const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
+    const navigate = useNavigate()
 
     const onSaveAndExit = () => {
         setIsAddClientOpen(false)
+        navigate(-1)
     }
 
     return (
@@ -95,6 +99,7 @@ export function AddDetail() {
                                     name="smokingStatus"
                                     row
                                     options={SmokingStatusOption}
+                                    defaultValue={ESmokingStatus.nonSmoker}
                                 />
                             </Stack>
                             <Divider variant="fullWidth" />
@@ -139,6 +144,7 @@ export function AddDetail() {
                                     fullWidth
                                     name="emailId"
                                     placeholder="Enter email address"
+                                    maxLength={50}
                                 />
                                 <DropDown
                                     placeholder="Select Email's Holder"

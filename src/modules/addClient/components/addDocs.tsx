@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
@@ -262,12 +263,39 @@ export function AddDocuments() {
 
                                         <VisuallyHiddenInput
                                             type="file"
-                                            accept="image/*"
+                                            accept="image/* , application/pdf"
                                             onChange={(e) => {
                                                 if (
                                                     e.target.files &&
                                                     e.target.files[0]
                                                 ) {
+                                                    const allowedTypes = [
+                                                        'image/jpeg',
+                                                        'image/jpg',
+                                                        'image/png',
+                                                        'application/pdf',
+                                                    ]
+                                                    const selectedFileType =
+                                                        e.target.files[0].type
+
+                                                    if (
+                                                        !allowedTypes.includes(
+                                                            selectedFileType
+                                                        )
+                                                    ) {
+                                                        return toast.error(
+                                                            'Invalid File Type'
+                                                        )
+                                                    }
+                                                    if (
+                                                        e.target.files[0].size >
+                                                        5000000
+                                                    ) {
+                                                        return toast.error(
+                                                            'Maximum Image size is 5MB'
+                                                        )
+                                                    }
+
                                                     handleSetUploadedDocs({
                                                         img: e.target.files[0],
                                                         value: card,

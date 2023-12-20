@@ -2,6 +2,7 @@ import { AxiosResponse } from 'axios'
 import { useCallback } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -124,6 +125,7 @@ export const useDocs = ({
                 getFetchedDocuments.refetch().then(() => {
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
+                toast.success('Documents uploaded successfully')
             },
             onError: (err) => console.log(err),
         }

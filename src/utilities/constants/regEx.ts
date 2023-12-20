@@ -13,3 +13,4 @@ export const bankAccountRegex = /^[0-9]{9,18}$/
 export const nameRegex = /^[A-Za-z\s]*$/
 export const emailRegex =
     /^([a-zA-Z][\w+-]+(?:\.\w+)?)@([\w-]+(?:\.[a-zA-Z]{2,10})+)$/
+export const fullNameRegex = /^[a-zA-Z ]*$/

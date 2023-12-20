@@ -259,23 +259,7 @@ export const NomineeDetails = () => {
                                                     //                 item.id ===
                                                     //                 nominee.id
                                                     //         )
-                                                    if (nomineeId == null) {
-                                                        const filteredNominees =
-                                                            nomineeDetailsForm
-                                                                .watch(
-                                                                    'nominees'
-                                                                )
-                                                                .filter(
-                                                                    (nominee) =>
-                                                                        nominee.id !==
-                                                                        id
-                                                                )
-                                                        nomineeDetailsForm.setValue(
-                                                            'nominees',
-                                                            filteredNominees
-                                                        )
-                                                        return
-                                                    }
+
                                                     nomineeDetailsForm.setValue(
                                                         `nominees.${id}.isActive`,
                                                         false
@@ -414,7 +398,7 @@ export const NomineeDetails = () => {
                                                     }
                                                 )
                                                 nomineeDetailsForm.setValue(
-                                                    `nominees.${index}.isAuthenticated`,
+                                                    `nominees.${id}.isAuthenticated`,
                                                     false
                                                 )
                                             }}
@@ -448,7 +432,7 @@ export const NomineeDetails = () => {
                     onClick={() => {
                         const newId =
                             (nomineeDetailsForm?.getValues('nominees')?.at(-1)
-                                ?.id ?? 0) + 1
+                                ?.id ?? -1) + 1
                         nomineeDetailsForm.setValue('nominees', [
                             ...nomineeDetailsForm.watch('nominees'),
                             {

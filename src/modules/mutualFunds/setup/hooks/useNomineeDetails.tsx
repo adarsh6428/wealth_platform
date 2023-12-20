@@ -28,7 +28,7 @@ export const useNomineeDetails = () => {
                     dob: new Date(),
                     pan: '',
                     share: 100,
-                    id: 1,
+                    id: 0,
                     nomineeId: null,
                     isActive: true,
                     isAuthenticated: false,

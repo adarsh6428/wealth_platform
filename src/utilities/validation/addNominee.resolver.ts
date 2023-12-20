@@ -1,11 +1,11 @@
 import { maxDOB } from 'src/modules/addClient/constant'
-import { panRegex, yup } from '..'
+import { fullNameRegex, panRegex, yup } from '..'
 
 const nomineeSchema = yup.object().shape({
     name: yup
         .string()
         .required('Name is required')
-        .matches(/^[A-Za-z]+$/, 'Name should only contain letters'),
+        .matches(fullNameRegex, 'Name should only contain letters'),
     relation: yup.string().required('Relationship is required'),
     dob: yup.date().required('Date of birth is required'),
     guardianName: yup
@@ -16,7 +16,7 @@ const nomineeSchema = yup.object().shape({
             then: (schema) =>
                 schema
                     .required('Guardian name is required if nominee is minor')
-                    .matches(/^[A-Za-z]+$/, 'Name should only contain letters'),
+                    .matches(fullNameRegex, 'Name should only contain letters'),
         }),
     guardianPan: yup
         .string()

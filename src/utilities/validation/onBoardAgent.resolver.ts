@@ -7,6 +7,7 @@ export const onBoardAgentSchema = yup.object().shape({
         .matches(indianPhoneNumberRegex, 'Phone number is not valid')
         .required('Phone is required'),
     email: yup.string().email('Invalid email').required('Email is required'),
+    role: yup.string().required('Role is required'),
 })
 
 export type TonboardAgentFormSchema = yup.InferType<typeof onBoardAgentSchema>

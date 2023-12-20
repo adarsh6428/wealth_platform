@@ -32,7 +32,6 @@ import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules/HiringAgent/OnboardNewAgentDialog'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -230,7 +229,6 @@ export function AgentManagerLayout() {
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
-    const { setIsAddClientOpen } = useAddClientContext()
 
     const sidebarContents = [
         {
@@ -266,7 +264,6 @@ export function AgentManagerLayout() {
             value: 'My Agents',
             icon: <AddCircleOutline />,
             onClick: () => {
-                setIsAddClientOpen(true)
                 console.log('add client clicked')
             },
         },

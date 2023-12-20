@@ -12,6 +12,8 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { useCallback, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { FormStepper } from 'src/components'
 import { OnboardingAgentSteps, useOnboardingAgentContext } from 'src/providers'
 import { AddAgentKyc, AddBankAccount } from '.'
@@ -21,7 +23,25 @@ export const OnboardingSteps = [
     'Bank Account Details',
 ] as OnboardingAgentSteps[]
 export const OnboardingStepperForm = () => {
+    const [searchParams, setSearchParams] = useSearchParams()
     const { activeStep, setActiveStep } = useOnboardingAgentContext()
+
+    const updateURLParams = useCallback(
+        (key: string, value: string) => {
+            searchParams.set(key, value)
+            setSearchParams(searchParams)
+        },
+        [searchParams, setSearchParams]
+    )
+
+    useEffect(() => {
+        updateURLParams('activeStep', activeStep)
+        if (searchParams.get('activeStep') === 'Bank Account Details') {
+            setActiveStep(OnboardingAgentSteps.bankAccount)
+        } else if (searchParams.get('activeStep') === 'KYC') {
+            setActiveStep(OnboardingAgentSteps.kyc)
+        }
+    }, [activeStep, searchParams, setActiveStep, updateURLParams])
 
     return (
         <OnboardingStepperFormStyles

@@ -10,6 +10,9 @@ import {
     Divider,
     FormControlLabel,
     IconButton,
+    List,
+    ListItem,
+    ListItemText,
     Stack,
     Switch,
     Typography,
@@ -34,7 +37,7 @@ export const AddAgentKyc = () => {
     const [showNextStep, setShowNextStep] = useState<boolean>(false)
     const [isKycFetched, setIsKycFetched] = useState<boolean>(false)
     const [searchParams, setSearchParams] = useSearchParams()
-    const { activeStep, setActiveStep } = useOnboardingAgentContext()
+    const { setActiveStep } = useOnboardingAgentContext()
 
     const form = useForm({
         defaultValues: {
@@ -72,7 +75,6 @@ export const AddAgentKyc = () => {
     } = form
 
     const onFormSubmit = () => {
-        console.log('test')
         updateURLParams('isOTPSent', 'true')
         setIsOtpSent(true)
     }
@@ -179,27 +181,50 @@ export const AddAgentKyc = () => {
                                     <Typography className="kyc-details-title">
                                         Documents
                                     </Typography>
-                                    <Box className="kyc-details">
-                                        <Box className="document-title-container">
-                                            <Typography>
-                                                Aadhaar Card
-                                            </Typography>
-                                            <IconButton>
-                                                <OpenInFullOutlinedIcon />
-                                            </IconButton>
-                                        </Box>
-                                        <Box className="document-title-container">
-                                            <Typography>Voting Card</Typography>
-                                            <IconButton>
-                                                <OpenInFullOutlinedIcon />
-                                            </IconButton>
-                                        </Box>
-                                        <Box className="document-title-container">
-                                            <Typography>PAN Card</Typography>
-                                            <IconButton>
-                                                <OpenInFullOutlinedIcon />
-                                            </IconButton>
-                                        </Box>
+                                    <Box
+                                        sx={{ padding: '0 !important' }}
+                                        className="kyc-details"
+                                    >
+                                        <List>
+                                            <ListItem
+                                                secondaryAction={
+                                                    <IconButton
+                                                        edge="end"
+                                                        aria-label="Aadhaar Card"
+                                                    >
+                                                        <OpenInFullOutlinedIcon />
+                                                    </IconButton>
+                                                }
+                                            >
+                                                <ListItemText primary="Aadhar Card" />
+                                            </ListItem>
+                                            <Divider variant="middle" />
+                                            <ListItem
+                                                secondaryAction={
+                                                    <IconButton
+                                                        edge="end"
+                                                        aria-label="Voting Card"
+                                                    >
+                                                        <OpenInFullOutlinedIcon />
+                                                    </IconButton>
+                                                }
+                                            >
+                                                <ListItemText primary="Voting Card" />
+                                            </ListItem>
+                                            <Divider variant="middle" />
+                                            <ListItem
+                                                secondaryAction={
+                                                    <IconButton
+                                                        edge="end"
+                                                        aria-label="PAN Card"
+                                                    >
+                                                        <OpenInFullOutlinedIcon />
+                                                    </IconButton>
+                                                }
+                                            >
+                                                <ListItemText primary="PAN Card" />
+                                            </ListItem>
+                                        </List>
                                     </Box>
                                 </Box>
                             </Box>

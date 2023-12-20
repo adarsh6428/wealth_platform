@@ -45,7 +45,6 @@ import Goals from './pages/goals'
 import Home from './pages/home'
 import {
     AddClientProvider,
-    AgentOnboardingProvider,
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
@@ -80,7 +79,11 @@ function App() {
                         <CountryProvider>
                             <Routes>
                                 <Route path="/" element={<AppLayout />}>
-                                    <Route element={<AddClientProvider />}>
+                                    <Route
+                                        element={
+                                            <AddClientProvider userType="client" />
+                                        }
+                                    >
                                         <Route element={<CustomerProvider />}>
                                             <Route
                                                 path="/"
@@ -311,13 +314,17 @@ function App() {
                                     />
                                 </Route>
 
-                                <Route element={<AgentOnboardingProvider />}>
+                                <Route
+                                    element={
+                                        <AddClientProvider userType="agent" />
+                                    }
+                                >
                                     <Route
-                                        path="/:customerId/agent-onboarding-login"
+                                        path="/agent-onboarding-login"
                                         element={<AgentOnboardingLogin />}
                                     />
                                     <Route
-                                        path="/:customerId/agent-onboarding-kyc"
+                                        path="/agent-onboarding-kyc"
                                         element={<OnboardingStepperForm />}
                                     />
                                 </Route>

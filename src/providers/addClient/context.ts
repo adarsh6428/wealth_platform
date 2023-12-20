@@ -73,6 +73,7 @@ export enum EAddClientSteps {
     userCreated = 'userCreated',
 }
 export interface IAddLeadContext {
+    userType: string
     isAddClientOpen: boolean
     setIsAddClientOpen: React.Dispatch<React.SetStateAction<boolean>>
     activeStep: EAddClientSteps
@@ -101,6 +102,7 @@ export interface IAddLeadContext {
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
+    userType: '',
     activeStep: EAddClientSteps.kyc,
     setActiveStep: () => {},
     isAddClientOpen: false,

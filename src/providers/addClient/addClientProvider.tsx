@@ -22,7 +22,11 @@ export type addClientCallBack = {
     callback: (data: IAddLeadContext['clientData']) => void
 }
 
-export const AddClientProvider: FC<PropsWithChildren> = () => {
+interface AddClientProviderProps extends PropsWithChildren {
+    userType: string
+}
+
+export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [isSkippingKyc, setIsSkippingKyc] = useState(false)
@@ -135,6 +139,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
+            userType,
             isAddClientOpen,
             setIsAddClientOpen,
             activeStep,
@@ -157,6 +162,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             setAddClientSuccess,
         }),
         [
+            userType,
             isAddClientOpen,
             activeStep,
             setActiveStep,

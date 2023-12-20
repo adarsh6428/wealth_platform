@@ -12,36 +12,46 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useCallback, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef } from 'react'
 import { FormStepper } from 'src/components'
-import { OnboardingAgentSteps, useOnboardingAgentContext } from 'src/providers'
-import { AddAgentKyc, AddBankAccount } from '.'
+import { useViewPort } from 'src/hooks'
+import {
+    AddBankAccounts,
+    AddDetail,
+    AddDocuments,
+    AddKyc,
+    UserCreated,
+} from 'src/modules/addClient/components'
+import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
-export const OnboardingSteps = [
-    'KYC',
-    'Bank Account Details',
-] as OnboardingAgentSteps[]
 export const OnboardingStepperForm = () => {
-    const [searchParams, setSearchParams] = useSearchParams()
-    const { activeStep, setActiveStep } = useOnboardingAgentContext()
-
-    const updateURLParams = useCallback(
-        (key: string, value: string) => {
-            searchParams.set(key, value)
-            setSearchParams(searchParams)
-        },
-        [searchParams, setSearchParams]
-    )
+    const { isDesktop } = useViewPort()
+    const { activeStep, formSteps, setActiveStep } = useAddClientContext()
+    const ref = useRef<HTMLDivElement | null>(null)
 
     useEffect(() => {
-        updateURLParams('activeStep', activeStep)
-        if (searchParams.get('activeStep') === 'Bank Account Details') {
-            setActiveStep(OnboardingAgentSteps.bankAccount)
-        } else if (searchParams.get('activeStep') === 'KYC') {
-            setActiveStep(OnboardingAgentSteps.kyc)
+        ref.current?.scrollTo(0, 0)
+    }, [activeStep])
+
+    const disabledPrev = useMemo(() => {
+        const stepMap = {
+            [EAddClientSteps.kyc]: true,
+            [EAddClientSteps.addDetail]: false,
+            [EAddClientSteps.addDoc]: true,
+            [EAddClientSteps.addBankAccounts]: false,
         }
-    }, [activeStep, searchParams, setActiveStep, updateURLParams])
+        return stepMap[activeStep as keyof typeof stepMap] ?? false
+    }, [activeStep])
+
+    const disabledNext = useMemo(() => {
+        const stepMap = {
+            [EAddClientSteps.kyc]: true,
+            [EAddClientSteps.addDetail]: true,
+            [EAddClientSteps.addDoc]: false,
+            [EAddClientSteps.addBankAccounts]: true,
+        }
+        return stepMap[activeStep as keyof typeof stepMap] ?? false
+    }, [activeStep])
 
     return (
         <OnboardingStepperFormStyles
@@ -52,96 +62,102 @@ export const OnboardingStepperForm = () => {
             }}
             minHeight="100vh"
         >
-            <Box className="login-sidebar">
-                <Box>
-                    <img
-                        src="/public/assets/images/logo.svg"
-                        className="logo"
-                        alt="WealthRight Logo"
-                    />
+            {isDesktop ? (
+                <Box className="login-sidebar">
+                    <Box>
+                        <img
+                            src="/public/assets/images/logo.svg"
+                            className="logo"
+                            alt="WealthRight Logo"
+                        />
 
-                    <Typography className="sidebar-main-title">
-                        Welcome to WealthRight, Rohan!
-                    </Typography>
-                    <Typography className="link-with-icon">
-                        KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
-                    </Typography>
+                        <Typography className="sidebar-main-title">
+                            Welcome to WealthRight, Rohan!
+                        </Typography>
+                        <Typography className="link-with-icon">
+                            KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
+                        </Typography>
+                    </Box>
+
+                    <Box>
+                        <Chip
+                            className="sidebar-roles-chip"
+                            label="Role - Broker Qualified Person"
+                        />
+                        <Typography className="sidebar-resp-title">
+                            You&apos;ll be able to perform the following
+                            activities on the platform...
+                        </Typography>
+
+                        <List>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Sell pre-underwritten Insurance policies"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Sell complex insurance policies via BQP"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Onboard more agents"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Another feature that could be decided later"
+                                />
+                            </ListItem>
+                        </List>
+
+                        <Divider sx={{ marginTop: 1 }} />
+
+                        <Typography className="link-with-icon">
+                            Contact Support <HelpOutlineOutlinedIcon />
+                        </Typography>
+                    </Box>
                 </Box>
-
-                <Box>
-                    <Chip
-                        className="sidebar-roles-chip"
-                        label="Role - Broker Qualified Person"
-                    />
-                    <Typography className="sidebar-resp-title">
-                        You&apos;ll be able to perform the following activities
-                        on the platform...
-                    </Typography>
-
-                    <List>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Sell pre-underwritten Insurance policies"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Sell complex insurance policies via BQP"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Onboard more agents"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Another feature that could be decided later"
-                            />
-                        </ListItem>
-                    </List>
-
-                    <Divider sx={{ marginTop: 1 }} />
-
-                    <Typography className="link-with-icon">
-                        Contact Support <HelpOutlineOutlinedIcon />
-                    </Typography>
-                </Box>
-            </Box>
+            ) : null}
 
             <Box sx={{ background: '#1A2A30' }}>
-                <FormStepper
-                    disableNext={activeStep !== OnboardingAgentSteps.kyc}
-                    showControls
-                    variant="primary"
-                    onChange={(step) => setActiveStep(step)}
-                    steps={OnboardingSteps.map((step) => ({
-                        label: step,
-                        value: step,
-                    }))}
-                    activeStep={activeStep}
-                />
-
-                {activeStep === OnboardingAgentSteps.kyc && <AddAgentKyc />}
-                {activeStep === OnboardingAgentSteps.bankAccount && (
-                    <AddBankAccount />
+                {activeStep !== EAddClientSteps.userCreated && (
+                    <FormStepper
+                        onChange={(step) => setActiveStep(step)}
+                        steps={formSteps.filter(
+                            ({ value }) => value !== EAddClientSteps.userCreated
+                        )}
+                        showControls
+                        activeStep={activeStep}
+                        disableNext={disabledNext}
+                        disablePrev={disabledPrev}
+                    />
                 )}
+
+                {activeStep === EAddClientSteps.kyc && <AddKyc />}
+                {activeStep === EAddClientSteps.addDetail && <AddDetail />}
+                {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
+                {activeStep === EAddClientSteps.addBankAccounts && (
+                    <AddBankAccounts />
+                )}
+                {activeStep === EAddClientSteps.userCreated && <UserCreated />}
             </Box>
         </OnboardingStepperFormStyles>
     )
@@ -151,6 +167,9 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
     '.login-sidebar': {
         padding: theme.spacing(5),
         width: '100%',
+        height: '100vh',
+        position: 'sticky',
+        top: '0',
         backgroundColor: '#003A4A',
         display: 'flex',
         flexDirection: 'column',

@@ -341,7 +341,7 @@ export interface NomineeDetails {
     nominees: Nominee[]
 }
 
-export interface INomineeResponse {
+export interface INomineeDetailsResponse {
     customerid: string
     isMinor: boolean
     nomineeName: string

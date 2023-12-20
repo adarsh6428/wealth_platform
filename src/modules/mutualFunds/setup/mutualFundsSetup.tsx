@@ -13,6 +13,7 @@ import {
     MutualFundsAccountSetup,
     NomineeDetails,
 } from './components'
+import { NomineeWrapper } from './components/NomineeWrapper'
 
 export const fundSetupSteps = [
     'Investing Account Details',
@@ -63,7 +64,7 @@ export const FundSetupForm = () => {
                 <MutualFundsAccountSetup />
             )}
             {activeFundSetupStep === EFundSetupSteps.nomineeDetails && (
-                <NomineeDetails />
+                <NomineeWrapper />
             )}
             {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
                 <MandateRegistration />

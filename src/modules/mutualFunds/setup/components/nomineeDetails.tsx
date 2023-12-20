@@ -21,6 +21,7 @@ import {
     useWatch,
 } from 'react-hook-form'
 import { ButtonContainer, DateInput, DropDown, TextInput } from 'src/components'
+import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { maxDOB } from 'src/modules/addClient/constant'
 import {
     TNomineeDetailsFormSchema,
@@ -76,7 +77,7 @@ const AdjustNomineeShare = ({
             Object.entries(nomineeShares)?.reduce(
                 (acc: number, [key, value]: [string, number | undefined]) => {
                     if (
-                        nomineeDetails.find(
+                        nomineeDetails?.find(
                             (nominee) => nominee.id === Number(key)
                         )?.isActive
                     )
@@ -185,6 +186,8 @@ export const NomineeDetails = () => {
         control: nomineeDetailsForm.control,
     })
 
+    const { handleExternalSiteRedirect } = useFlutterLoopBack(() => {})
+
     return (
         <Stack flex={1}>
             <Stack p={2} flex={1} direction="column" gap={2}>
@@ -213,7 +216,7 @@ export const NomineeDetails = () => {
                         nomineeDetailsForm
                             .watch('nominees')
                             .filter((nominee) => nominee.isActive)
-                            .map(({ id, nomineeId }, index) => (
+                            .map(({ id }, index) => (
                                 <Card
                                     key={id}
                                     sx={{
@@ -233,15 +236,21 @@ export const NomineeDetails = () => {
                                             fontWeight={800}
                                         >
                                             {isNomineeDetailsExpanded[index] ===
-                                            true
-                                                ? `Nominee ${index + 1}`
-                                                : nomineeDetailsForm?.watch(
+                                            true ? (
+                                                `Nominee ${index + 1}`
+                                            ) : (
+                                                <Box>
+                                                    {nomineeDetailsForm?.watch(
                                                         `nominees.${id}.name`
                                                     )
-                                                  ? `${nomineeDetailsForm?.watch(
-                                                        `nominees.${id}.name`
-                                                    )}`
-                                                  : `Nominee ${index + 1}`}
+                                                        ? `${nomineeDetailsForm?.watch(
+                                                              `nominees.${id}.name`
+                                                          )}`
+                                                        : `Nominee ${
+                                                              index + 1
+                                                          }`}
+                                                </Box>
+                                            )}
                                         </Typography>
                                         {isNomineeDetailsExpanded[index] ===
                                             false && (
@@ -367,16 +376,6 @@ export const NomineeDetails = () => {
                                                                 return newExpanded
                                                             }
                                                         )
-                                                        if (
-                                                            nomineeDetailsForm
-                                                                .formState
-                                                                .isDirty
-                                                        ) {
-                                                            nomineeDetailsForm.setValue(
-                                                                `nominees.${id}.isAuthenticated`,
-                                                                false
-                                                            )
-                                                        }
                                                     }
                                                 }}
                                             >
@@ -396,10 +395,6 @@ export const NomineeDetails = () => {
                                                             true
                                                         return newExpanded
                                                     }
-                                                )
-                                                nomineeDetailsForm.setValue(
-                                                    `nominees.${id}.isAuthenticated`,
-                                                    false
                                                 )
                                             }}
                                         >
@@ -448,7 +443,6 @@ export const NomineeDetails = () => {
                                 id: newId,
                                 isActive: true,
                                 nomineeId: null,
-                                isAuthenticated: false,
                                 guardianName: '',
                                 guardianPan: null,
                             },
@@ -462,6 +456,28 @@ export const NomineeDetails = () => {
                 >
                     ADD ANOTHER NOMINEE
                 </Button>
+                {!nomineeDetailsForm.watch('isAuthenticated') &&
+                    nomineeDetailsForm.watch('returnUrl') && (
+                        <Button
+                            onClick={() => {
+                                if (window.flutter_inappwebview) {
+                                    handleExternalSiteRedirect(
+                                        nomineeDetailsForm.watch('returnUrl') ??
+                                            ''
+                                    )
+                                } else
+                                    window.open(
+                                        nomineeDetailsForm.watch('returnUrl') ??
+                                            '',
+                                        '_blank'
+                                    )
+                            }}
+                            variant="contained"
+                            fullWidth
+                        >
+                            Authenticate Nominees
+                        </Button>
+                    )}
                 <Typography variant="body2" textAlign="center">
                     {nomineeDetailsForm
                         .watch('nominees')

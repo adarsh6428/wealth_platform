@@ -1,7 +1,7 @@
 import { maxDOB } from 'src/modules/addClient/constant'
 import { fullNameRegex, panRegex, yup } from '..'
 
-const nomineeSchema = yup.object().shape({
+export const nomineeSchema = yup.object().shape({
     name: yup
         .string()
         .required('Name is required')
@@ -35,7 +35,6 @@ const nomineeSchema = yup.object().shape({
     id: yup.number().required(),
     nomineeId: yup.string().nullable(),
     isActive: yup.boolean(),
-    isAuthenticated: yup.boolean(),
 })
 export const addNomineeSchema = yup.object().shape({
     nominees: yup
@@ -50,6 +49,8 @@ export const addNomineeSchema = yup.object().shape({
                 .reduce((acc, curr) => acc + Number(curr.share), 0)
             return totalShare === 100
         }),
+    isAuthenticated: yup.boolean(),
+    returnUrl: yup.string().nullable(),
 })
 
 export type TNomineeDetailsFormSchema = yup.InferType<typeof addNomineeSchema>

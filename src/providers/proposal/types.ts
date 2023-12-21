@@ -17,6 +17,10 @@ export interface IInitialProposalData {
     postQuotationData: { [key: string]: string }
 }
 
+export interface ILocalPForm extends IPForm {
+    onChange: () => void
+}
+
 export interface IPForm {
     Id: number
     ProductId: number
@@ -126,4 +130,25 @@ export interface ISavedInfo {
     PValue: string
     ProductID: null
     StepID: number
+}
+
+export interface IPQueryConditionMaster {
+    Id: number
+    FKProposalType_ID: number
+    ControlIdChange: string
+    ControlIdAction: string
+    Action: string
+    PrePopulate: boolean
+    PrePopulateValue: null | string
+    Query: string
+    ProductId: number
+}
+
+export enum Action {
+    Attribute = 'attribute',
+    Copy = 'copy',
+    Disable = 'disable',
+    DisableCopy = 'disable|copy',
+    Hide = 'hide',
+    Required = 'required',
 }

@@ -5,8 +5,20 @@ import { LabelWithValue } from 'src/utilities'
 import { ProposalContext } from '.'
 import { FieldTypeArray } from './constants'
 import { mockData } from './mockData'
-import { IInitialProposalData, IPForm, IPValue, ISavedInfo } from './types'
+import {
+    IInitialProposalData,
+    ILocalPForm,
+    IPForm,
+    IPQueryConditionMaster,
+    IPValue,
+    ISavedInfo,
+} from './types'
 
+type updateFormKey = keyof Pick<
+    IPForm,
+    'VisibleCondition' | 'EnableCondition' | 'RequiredFieldCondition'
+>
+type PartialRecord<K extends updateFormKey, T> = Partial<Record<K, T>>
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [pForm, setPForm] = useState<IPForm[]>()
     const [initialData, setInitialData] = useState<IInitialProposalData>()
@@ -151,6 +163,92 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         return groupsByPageSorted
     }, [pForm])
 
+    const pQueryConditionMasterObj = useMemo(() => {
+        if (!initialData?.PQueryConditionMaster) return
+        const PQueryConditionMaster = JSON.parse(
+            initialData?.PQueryConditionMaster
+        ) as IPQueryConditionMaster[]
+        return PQueryConditionMaster.reduce(
+            (acc, curr) => {
+                acc[curr.ControlIdChange] = curr
+                return acc
+            },
+            {} as Record<string, IPQueryConditionMaster>
+        )
+    }, [initialData?.PQueryConditionMaster])
+
+    const handleControlChange = useCallback(
+        (ControlId: string) => {
+            let newPForm = pForm
+            const queryMaster = pQueryConditionMasterObj?.[ControlId]
+            if (!queryMaster) return
+
+            const operationList = queryMaster?.Action?.split('|')
+            const { Query } = queryMaster
+            // const result = eval(Query)
+            const result = true
+
+            const updateForm = (
+                update: PartialRecord<updateFormKey, number>
+            ) => {
+                newPForm = pForm?.map((item) => {
+                    if (item.ControlId !== queryMaster.ControlIdAction) {
+                        return item
+                    }
+                    return {
+                        ...item,
+                        ...update,
+                    }
+                })
+            }
+            operationList.forEach((operation) => {
+                if (operation === 'attribute') {
+                    // Do something with Query
+                    console.log(Query)
+                } else {
+                    // eslint-disable-next-line no-lonely-if
+                    if (result) {
+                        switch (operation) {
+                            case 'show':
+                                updateForm({ VisibleCondition: 1 })
+                                break
+                            case 'hide':
+                                updateForm({ VisibleCondition: 0 })
+
+                                break
+                            case 'enable':
+                                updateForm({ EnableCondition: 1 })
+                                break
+                            case 'disable':
+                                updateForm({ EnableCondition: 0 })
+                                break
+                            case 'required':
+                                updateForm({ RequiredFieldCondition: 1 })
+                                break
+                            case 'notrequired':
+                                updateForm({ RequiredFieldCondition: 0 })
+                                break
+                            case 'copy':
+                                console.log('copy')
+
+                                break
+                            case 'calculate':
+                                console.log('calculate')
+
+                                break
+                            default:
+                                break
+                        }
+                    } else {
+                        // Do something when result is false
+                    }
+                }
+            })
+            setPForm(newPForm)
+        },
+        [pForm, pQueryConditionMasterObj]
+    )
+
     const fieldsByGroup = useMemo(() => {
         if (!pForm) return
         const fieldsByGroupSorted = pForm?.reduce(
@@ -161,12 +259,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 ) {
                     acc[current.ParentId] = [
                         ...(acc[current.ParentId] ?? []),
-                        current,
+                        {
+                            ...current,
+                            onChange: () =>
+                                handleControlChange(current.ControlId),
+                        },
                     ]
                 }
                 return acc
             },
-            {} as Record<string, IPForm[]>
+            {} as Record<string, ILocalPForm[]>
         )
         Object.entries(fieldsByGroupSorted).forEach(([key, value]) => {
             fieldsByGroupSorted[key] = value.sort(
@@ -174,7 +276,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             )
         })
         return fieldsByGroupSorted
-    }, [pForm])
+    }, [handleControlChange, pForm])
 
     const value = useMemo(
         () => ({

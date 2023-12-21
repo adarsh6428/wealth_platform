@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { LabelWithValue } from 'src/utilities'
-import { IPForm, IPValue } from './types'
+import { ILocalPForm, IPForm, IPValue } from './types'
 
 export interface IProposalContext {
     setActiveStep: React.Dispatch<React.SetStateAction<number>>
@@ -8,7 +8,7 @@ export interface IProposalContext {
     stepGroups?: LabelWithValue<number>[]
     groupsByPage?: Record<string, IPForm[]>
     pages?: IPForm[]
-    fieldsByGroup?: Record<string, IPForm[]>
+    fieldsByGroup?: Record<string, ILocalPForm[]>
     pValueByControlId?: Record<string, IPValue[]>
 }
 

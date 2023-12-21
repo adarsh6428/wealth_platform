@@ -1,3 +1,4 @@
+import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
     DropDown,
@@ -7,11 +8,11 @@ import {
 } from 'src/components'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
 import { useProposalContext } from 'src/providers/proposal'
-import { IPForm } from 'src/providers/proposal/types'
+import { ILocalPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
 
-export const GenericProposalField = (props: IPForm) => {
+export const GenericProposalField = (props: ILocalPForm) => {
     const { pValueByControlId } = useProposalContext()
     const {
         ControlType,
@@ -22,11 +23,13 @@ export const GenericProposalField = (props: IPForm) => {
         RequiredFieldCondition,
         EnableCondition,
         ShowCaption,
+        onChange,
     } = props
     const fieldType = ControlType?.toLowerCase() as Lowercase<
         ArrayElement<typeof FieldTypeMap>
     >
 
+    const form = useFormContext()
     const options =
         pValueByControlId?.[name]?.map((item) => ({
             label: item.Display,
@@ -44,6 +47,11 @@ export const GenericProposalField = (props: IPForm) => {
 
     const placeholder = PlaceHolder ?? undefined
     const disabled = EnableCondition === 0
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleChange = (e: any) => {
+        form.register(name).onChange(e)
+        onChange()
+    }
     if (!ControlType || VisibleCondition === 0) return
     return (
         <>
@@ -55,6 +63,7 @@ export const GenericProposalField = (props: IPForm) => {
                     options={options}
                     variant="dark"
                     placeholder={placeholder}
+                    onChange={handleChange}
                 />
             )}
             {fieldType === 'multiseldropdown' && (
@@ -64,6 +73,7 @@ export const GenericProposalField = (props: IPForm) => {
                     name={name}
                     options={options}
                     placeholder={placeholder}
+                    onChange={handleChange}
                 />
             )}
             {fieldType === 'checkbox' && (
@@ -71,6 +81,7 @@ export const GenericProposalField = (props: IPForm) => {
                     disabled={!!disabled}
                     label={label}
                     name={name}
+                    onChange={handleChange}
                 />
             )}
             {fieldType === 'radio' && (
@@ -80,6 +91,7 @@ export const GenericProposalField = (props: IPForm) => {
                     name={name}
                     options={options}
                     placeholder={placeholder}
+                    onChange={handleChange}
                 />
             )}
             {fieldType === 'dob' && (
@@ -113,6 +125,7 @@ export const GenericProposalField = (props: IPForm) => {
                     label={label}
                     name={name}
                     type="text"
+                    onChange={handleChange}
                 />
             )}
             {/* {fieldType === 'number' && (

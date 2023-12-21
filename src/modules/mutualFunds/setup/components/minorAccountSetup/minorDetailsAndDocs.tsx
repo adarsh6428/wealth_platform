@@ -91,6 +91,7 @@ export const MinorDetailsAndDocs = ({
         minorAccountDetailsForm,
         handleMinorDetailsSubmit,
         addMinorCustomer,
+        setDocument,
     } = useMinorDetailsAndDocs()
 
     const {
@@ -230,6 +231,7 @@ export const MinorDetailsAndDocs = ({
                                     const base64File = await makeBase64(
                                         e.target.files[0]
                                     )
+                                    setDocument(base64File)
                                     minorAccountDetailsForm.setValue(
                                         'document',
                                         base64File

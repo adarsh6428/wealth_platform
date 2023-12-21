@@ -33,7 +33,12 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
-        fullName: yup.string().matches(nameRegex, 'Enter valid name'),
+        fullName: yup
+            .string()
+            .required('Name is required')
+            .min(3, 'Name must be at least 3 characters')
+            .max(50, 'Name cannot exceed 50 characters')
+            .matches(nameRegex, 'Enter valid name'),
     })
 
     return {

@@ -18,7 +18,6 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     })
 
     const PersonalDetailFormSchema = yup.object().shape({
-        title: yup.string(),
         aadhaarNo: yup
             .string()
             .required('Required field')
@@ -28,11 +27,15 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .required('Required field')
             .matches(regEx.pan, 'Invalid PAN number'),
 
-        dateOfBirth: yup.date().max(maxDOB).required('Required field'),
+        dateOfBirth: yup
+            .date()
+            .max(maxDOB.getFullYear())
+            .required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
+        userTitle: yup.string().required('Required field'),
         fullName: yup
             .string()
             .required('Name is required')

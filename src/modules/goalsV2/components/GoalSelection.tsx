@@ -5,7 +5,8 @@ import {
     Grid,
     Typography,
 } from '@mui/material'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback } from 'react'
+import { toast } from 'react-toastify'
 import { useViewPort } from 'src/hooks'
 import { EGoalSteps, useGoalsContext } from 'src/providers/goalsV2'
 import { GoalsSchema, LifeStageOptions } from '../goals.constants'
@@ -21,16 +22,9 @@ export const GoalSelection: React.FC = () => {
     } = useGoalsContext()
     const { goalOptions } =
         LifeStageOptions.find((item) => item.value === selectedLifeStage) ?? {}
-    const [error, setError] = useState<string>()
-    const bottomRef = useRef<HTMLDivElement>(null)
-    useEffect(() => {
-        if (bottomRef.current) {
-            bottomRef.current.scrollIntoView({ behavior: 'smooth' })
-        }
-    }, [error])
     const handleSubmit = () => {
         if (selectedGoalValues.length === 0) {
-            setError('Please select at least one goal.')
+            toast('Please select at least one goal.')
             return
         }
 
@@ -107,16 +101,6 @@ export const GoalSelection: React.FC = () => {
                         )
                     })}
                 </Grid>
-                {error && (
-                    <Typography
-                        variant="body2"
-                        color="error"
-                        sx={{ paddingTop: '5px' }}
-                        ref={bottomRef}
-                    >
-                        {error}
-                    </Typography>
-                )}
             </Container>
             <NextButton onClick={handleSubmit} />
         </form>

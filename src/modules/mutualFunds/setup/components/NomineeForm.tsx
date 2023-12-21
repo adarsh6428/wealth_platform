@@ -126,6 +126,7 @@ export const NomineeForm = ({
                                     label="Guardian PAN"
                                     placeholder="Enter PAN"
                                     name="guardianPan"
+                                    uppercaseOnly
                                 />
                             </>
                         ) : null}

@@ -29,7 +29,6 @@ const bankAccountSchema = yup.object().shape({
     isPrimary: yup.boolean(),
     micrCode: yup
         .string()
-        .required('Required field')
         .transform((originalValue) => originalValue || undefined)
         .matches(micrCodeRegex, 'Invalid MICR Code')
         .nullable(),
@@ -39,10 +38,7 @@ const bankAccountSchema = yup.object().shape({
         .string()
         .max(250, 'Bank Address cannot exceed 250 Charaters'),
 
-    branchPin: yup
-        .string()
-        .min(6, 'Invalid Branch Pin')
-        .max(6, 'Invalid Branch Pin'),
+    branchPin: yup.string().length(6, 'Invalid Branch Pin'),
 
     country: yup.string(),
     state: yup.string(),

@@ -197,7 +197,7 @@ export const useDetails = () => {
             lastName: clientData?.lastName ?? '',
             middleName: clientData?.middleName ?? '',
             fullName,
-            emailId: values?.emailId,
+            emailId: values?.emailId ?? '',
             mobileNo: values?.mobileNo,
             panNumber: clientData?.panNumber ?? '',
             aadharNumber: clientData?.aadharNumber ?? '',

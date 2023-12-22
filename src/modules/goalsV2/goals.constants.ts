@@ -603,7 +603,7 @@ export const getFormValidationSchema = (
                         ? schema.required('Required')
                         : schema
                 ),
-            invertorType: yup
+            investorType: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
@@ -811,33 +811,29 @@ export const getFormValidationSchema = (
                         ? schema.required('Required')
                         : schema
                 ),
-            youngerAge: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        : schema
-                ),
-            youngerMarriageAge: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        : schema
-                ),
-            youngerMarriageExpense: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        : schema
-                ),
-            youngerSavings: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        : schema
-                ),
+            youngerAge: yup.string().when(['count'], {
+                is: (count: string) =>
+                    count === '2' && goalsWithValues.includes('CM'),
+                then: (schema) => schema.required('Required'),
+                otherwise: (schema) => schema,
+            }),
+            youngerMarriageAge: yup.string().when(['count'], {
+                is: (count: string) =>
+                    count === '2' && goalsWithValues.includes('CM'),
+                then: (schema) => schema.required('Required'),
+                otherwise: (schema) => schema,
+            }),
+            youngerMarriageExpense: yup.string().when(['count'], {
+                is: (count: string) =>
+                    count === '2' && goalsWithValues.includes('CM'),
+                then: (schema) => schema.required('Required'),
+                otherwise: (schema) => schema,
+            }),
+            youngerSavings: yup.string().when(['count'], {
+                is: (count: string) =>
+                    count === '2' && goalsWithValues.includes('CM'),
+                then: (schema) => schema.required('Required'),
+                otherwise: (schema) => schema,
+            }),
         }),
     })

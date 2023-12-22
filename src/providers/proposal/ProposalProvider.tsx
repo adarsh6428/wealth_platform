@@ -201,6 +201,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     }
                 })
             }
+            const handleCopy = () => {
+                form.setValue(
+                    queryMaster.ControlIdAction,
+                    form.getValues('ControlId')
+                )
+            }
             operationList.forEach((operation) => {
                 if (operation === 'attribute') {
                     // Do something with Query
@@ -229,12 +235,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                                 updateForm({ RequiredFieldCondition: 0 })
                                 break
                             case 'copy':
-                                console.log('copy')
-
+                                handleCopy()
                                 break
                             case 'calculate':
                                 console.log('calculate')
-
                                 break
                             default:
                                 break
@@ -246,7 +250,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             })
             setPForm(newPForm)
         },
-        [pForm, pQueryConditionMasterObj]
+        [form, pForm, pQueryConditionMasterObj]
     )
 
     const fieldsByGroup = useMemo(() => {

@@ -14,6 +14,7 @@ export const CountrySelect: FC = () => {
                     width: '150px',
                     marginX: 'auto',
                 }}
+                className="country-select"
                 color="info"
                 variant="contained"
                 onClick={() => setIsMenuOpen((p) => !p)}
@@ -22,7 +23,7 @@ export const CountrySelect: FC = () => {
                     <Box
                         sx={{ width: 20, background: 'white' }}
                         component="img"
-                        src={`public/assets/flags/${country}.svg`}
+                        src={`/public/assets/flags/${country}.svg`}
                     />
                 }
                 endIcon={isMenuOpen ? <ArrowDropUp /> : <ArrowDropDown />}
@@ -50,7 +51,7 @@ export const CountrySelect: FC = () => {
                         <Box
                             sx={{ width: 20, background: 'white' }}
                             component="img"
-                            src={`public/assets/flags/${value}.svg`}
+                            src={`/public/assets/flags/${value}.svg`}
                         />
                         <Typography>{label}</Typography>
                     </MenuItem>

@@ -3,7 +3,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import { HiringAgent } from './AgentManagerModules'
+import { AdminLogin, HiringAgent } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
 import {
@@ -314,6 +314,11 @@ function App() {
                                         element={<HiringAgent />}
                                     />
                                 </Route>
+
+                                <Route
+                                    path="/agent-manager/login"
+                                    element={<AdminLogin />}
+                                />
 
                                 <Route
                                     element={

@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
 import { nameRegex, regEx, yup } from '..'
 
@@ -32,7 +33,13 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
 
         dateOfBirth: yup
             .date()
-            .max(maxDOB, 'Date of Birth field must be at earlier than 2005')
+            .max(
+                maxDOB,
+                `Date of Birth field must be earlier than ${format(
+                    maxDOB,
+                    'yyyy'
+                )}`
+            )
             .required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),

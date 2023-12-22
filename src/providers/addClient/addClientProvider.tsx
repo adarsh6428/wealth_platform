@@ -123,6 +123,15 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
     }, [])
 
+    const reset = useCallback(() => {
+        setClientData(null)
+        setActiveStep(EAddClientSteps.kyc)
+        setIsSkippingKyc(false)
+        const urlParams = new URLSearchParams(searchParams)
+        urlParams.delete('addClientStep')
+        setIsAddClientOpen(false)
+        setSearchParams(urlParams)
+    }, [searchParams, setActiveStep, setSearchParams])
     useEffect(() => {
         if (
             activeStep === EAddClientSteps.addDetail &&
@@ -155,6 +164,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             setIsDeclarationsOpen,
             addClientSuccess,
             setAddClientSuccess,
+            reset,
         }),
         [
             isAddClientOpen,
@@ -171,6 +181,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             updateErrors,
             isDeclarationsOpen,
             addClientSuccess,
+            reset,
         ]
     )
 

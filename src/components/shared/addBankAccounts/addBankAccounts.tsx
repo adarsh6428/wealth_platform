@@ -198,6 +198,7 @@ export const AddAccounts = ({
                                                 name={`bankAccounts.${index}.bankAccountNumber`}
                                                 label="Account Number*"
                                                 placeholder="Enter Account Number"
+                                                type="number"
                                             />{' '}
                                             <TextInput
                                                 name={`bankAccounts.${index}.micrCode`}

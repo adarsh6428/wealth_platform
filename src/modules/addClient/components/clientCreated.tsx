@@ -28,8 +28,7 @@ const fnaBenefits = [
 ]
 export function UserCreated() {
     const [isSkippingFna, setIsSkippingFna] = useState(false)
-    const { setIsAddClientOpen } = useAddClientContext()
-    const { clientData, setClientData } = useAddClientContext()
+    const { clientData, reset } = useAddClientContext()
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
 
@@ -63,9 +62,8 @@ export function UserCreated() {
             <Button
                 href={`${searchParams.get('id')}/fna`}
                 onClick={() => {
-                    setIsAddClientOpen(false)
                     setSearchParams()
-                    setClientData(null)
+                    reset()
                 }}
                 variant="contained"
                 sx={{ backgroundColor: 'primary.main' }}
@@ -101,9 +99,8 @@ export function UserCreated() {
                 <Stack gap={1}>
                     <Button
                         onClick={() => {
-                            setIsAddClientOpen(false)
                             setSearchParams()
-                            setClientData(null)
+                            reset()
                         }}
                         variant="contained"
                     >

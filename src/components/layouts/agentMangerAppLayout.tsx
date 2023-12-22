@@ -1,12 +1,9 @@
 import {
     AccountBalanceOutlined,
-    AddCircleOutline,
     CurrencyRupeeOutlined,
     DashboardOutlined,
     NotificationsNoneOutlined,
     Person,
-    School,
-    Storefront,
 } from '@mui/icons-material'
 import {
     Badge,
@@ -158,7 +155,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                                         index === 0
                                             ? 'none'
                                             : index === selectedTab
-                                              ? '#0A5F75'
+                                              ? theme.palette.info.main
                                               : theme.palette.background.paper,
                                     width: '60px',
                                     height: '60px',
@@ -255,14 +252,26 @@ export function AgentManagerLayout() {
         },
         {
             value: 'Hiring',
-            icon: <Storefront />,
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/hiringAgent.svg"
+                />
+            ),
             onClick: () => {
                 navigate('/agent-manager/hiring')
             },
         },
         {
             value: 'My Agents',
-            icon: <AddCircleOutline />,
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/myAgents.svg"
+                />
+            ),
             onClick: () => {
                 console.log('add client clicked')
             },
@@ -276,7 +285,13 @@ export function AgentManagerLayout() {
         },
         {
             value: 'Activities',
-            icon: <School />,
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/activities.svg"
+                />
+            ),
             onClick: () => {
                 console.log('learn clicked')
             },

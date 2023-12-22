@@ -23,11 +23,13 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { hiringAgentData } from './hiring.constants'
 
 export const HiringAgent = () => {
     const theme = useTheme()
+    const [searchParams, setSearchParams] = useSearchParams()
     const [tabValue, setTabValue] = useState('1')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
         useState('All')
@@ -37,6 +39,7 @@ export const HiringAgent = () => {
 
     const handleCurrentHiringActiveChip = (chipValue: string) => {
         setCurrentHiringActiveChip(chipValue)
+        updateURLParams('category', chipValue)
     }
 
     const handleHiringUserDrawer = () => {
@@ -44,6 +47,7 @@ export const HiringAgent = () => {
     }
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
+        updateURLParams('tab', newValue === '1' ? 'active' : 'disqualified')
         setTabValue(newValue)
     }
 
@@ -177,6 +181,23 @@ export const HiringAgent = () => {
         handleHiringUserDrawer()
     }
 
+    const updateURLParams = (key: string, value: string) => {
+        searchParams.set(key, value)
+        setSearchParams(searchParams)
+    }
+
+    useEffect(() => {
+        if (searchParams.get('tab') === 'active') {
+            setTabValue('1')
+        } else if (searchParams.get('tab') === 'disqualified') {
+            setTabValue('2')
+        }
+
+        if (searchParams.get('category')) {
+            setCurrentHiringActiveChip(searchParams.get('category') || '')
+        }
+    }, [searchParams])
+
     return (
         <HiringAgentStyle>
             <Container>
@@ -273,7 +294,22 @@ export const HiringAgent = () => {
                     </TabPanel>
 
                     <TabPanel className="tab" value="2">
-                        Item Two
+                        <Box className="hiring-agent-table-data">
+                            <DataGrid
+                                rows={hiringAgentData.filter(
+                                    (employee) =>
+                                        employee.status === 'Disqualified'
+                                )}
+                                columns={agentTableColumns}
+                                className="hiring-data-table"
+                                onRowClick={(rowData) =>
+                                    handleRowClick(rowData)
+                                }
+                                disableVirtualization
+                                pageSizeOptions={[25]}
+                                disableRowSelectionOnClick
+                            />
+                        </Box>
                     </TabPanel>
                 </TabContext>
 
@@ -493,6 +529,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
     '.hiring-tabs-container': {
         color: theme.palette.background.default,
         borderBottom: '1px solid #0A5F75',
+        marginTop: theme.spacing(1),
         '& .MuiTabs-indicator': {
             background: '#1CC7F4',
         },
@@ -509,6 +546,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
     '.chip-filter-container': {
         flexDirection: 'row',
         justifyContent: 'space-between',
+        marginTop: theme.spacing(2),
     },
     '.chip-container': {
         flexDirection: 'row',

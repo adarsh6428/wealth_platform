@@ -7,6 +7,7 @@ import { HiringAgent } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
 import {
+    AddKycCertiticates,
     AgentOnboardingLogin,
     OnboardingStepperForm,
 } from './modules/AgentOnboardingLogin'
@@ -320,12 +321,16 @@ function App() {
                                     }
                                 >
                                     <Route
-                                        path="/agent-onboarding-login"
+                                        path="/agent-onboarding/login"
                                         element={<AgentOnboardingLogin />}
                                     />
                                     <Route
-                                        path="/agent-onboarding-kyc"
+                                        path="/agent-onboarding/kyc"
                                         element={<OnboardingStepperForm />}
+                                    />
+                                    <Route
+                                        path="/agent-onboarding/certificate"
+                                        element={<AddKycCertiticates />}
                                     />
                                 </Route>
                             </Routes>

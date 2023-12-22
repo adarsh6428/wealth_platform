@@ -29,7 +29,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
 
         dateOfBirth: yup
             .date()
-            .max(maxDOB.getFullYear())
+            .max(maxDOB, 'InValid DOB')
             .required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),

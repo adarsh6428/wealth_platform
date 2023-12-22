@@ -1,6 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
 import { format } from 'date-fns'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -50,6 +51,7 @@ export const useMinorDetailsAndDocs = () => {
     const { dialCode } = useCountryContext()
     const { customerId } = useParams()
     const [searchParam, setSearchParam] = useSearchParams()
+    const [document, setDocument] = useState<string>('')
     const minorAccountDetailsForm = useForm({
         resolver: yupResolver(minorDetailsSchema),
         defaultValues: {
@@ -133,16 +135,14 @@ export const useMinorDetailsAndDocs = () => {
                 },
                 documents: [
                     {
-                        imagefile: values?.document.slice(
-                            values.document.indexOf(',') + 1
-                        ),
+                        imagefile: document.slice(document.indexOf(',') + 1),
                         type: values?.docType,
                         subtype: values?.docType,
                         label: '',
                         isOcrchecked: true,
-                        contentyype: values?.document.substring(
-                            values.document.indexOf('data:') + 5,
-                            values.document.indexOf(';')
+                        contentyype: document.substring(
+                            document.indexOf('data:') + 5,
+                            document.indexOf(';')
                         ),
                     },
                 ],
@@ -163,5 +163,6 @@ export const useMinorDetailsAndDocs = () => {
         minorAccountDetailsForm,
         handleMinorDetailsSubmit,
         addMinorCustomer,
+        setDocument,
     }
 }

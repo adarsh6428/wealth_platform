@@ -44,6 +44,7 @@ export const GenericGoalQuestions = ({ fields }: IGoalQuestionsProps) => (
                 )}
                 {type === 'dropDown' && (
                     <DropDown
+                        variant="dark"
                         label={label}
                         name={name}
                         options={options}

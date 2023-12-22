@@ -17,7 +17,6 @@ const bankAccountSchema = yup.object().shape({
     preferredCommunicationMode: yup.string().required('Required field'),
     bankAccountHolder: yup
         .string()
-        .max(50, 'Name cannot exceed 50 characters')
         .required('Required field')
         .matches(nameRegex, 'Enter valid name'),
     bankAccountNumber: yup

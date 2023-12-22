@@ -119,13 +119,15 @@ export const NomineeForm = ({
                             <>
                                 <TextInput
                                     name="guardianName"
-                                    label="Guardian' name"
+                                    label="Guardian name"
                                     placeholder="Enter Guardian' Name"
                                 />
                                 <TextInput
                                     label="Guardian PAN"
                                     placeholder="Enter PAN"
                                     name="guardianPan"
+                                    uppercaseOnly
+                                    maxLength={10}
                                 />
                             </>
                         ) : null}
@@ -134,6 +136,7 @@ export const NomineeForm = ({
                             placeholder="Enter PAN"
                             name="pan"
                             uppercaseOnly
+                            maxLength={10}
                         />
 
                         <Button

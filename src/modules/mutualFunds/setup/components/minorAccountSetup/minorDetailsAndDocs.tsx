@@ -8,6 +8,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { startOfDay, subYears } from 'date-fns'
 import { FormProvider, useController } from 'react-hook-form'
 import {
     ButtonContainer,
@@ -91,6 +92,7 @@ export const MinorDetailsAndDocs = ({
         minorAccountDetailsForm,
         handleMinorDetailsSubmit,
         addMinorCustomer,
+        setDocument,
     } = useMinorDetailsAndDocs()
 
     const {
@@ -100,12 +102,8 @@ export const MinorDetailsAndDocs = ({
         control: minorAccountDetailsForm.control,
     })
 
-    // [
-    //     {
-    //         label: 'New Folio Requested',
-    //         value: 0,
-    //     },
-    // ]
+    const minDate = subYears(new Date(), 18)
+    const formattedMinDate = startOfDay(minDate)
 
     return (
         <Stack>
@@ -142,6 +140,7 @@ export const MinorDetailsAndDocs = ({
                         name="dob"
                         label="Date of Birth"
                         disableFuture
+                        minDate={formattedMinDate}
                     />
                     <PhoneInput
                         type="number"
@@ -230,6 +229,7 @@ export const MinorDetailsAndDocs = ({
                                     const base64File = await makeBase64(
                                         e.target.files[0]
                                     )
+                                    setDocument(base64File)
                                     minorAccountDetailsForm.setValue(
                                         'document',
                                         base64File

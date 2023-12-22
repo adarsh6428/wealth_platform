@@ -35,7 +35,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
-        userTitle: yup.string().required('Required field'),
+        title: yup.string().required('Required field'),
         fullName: yup
             .string()
             .required('Name is required')

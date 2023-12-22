@@ -1,10 +1,18 @@
-import { bankAccountRegex, ifscRegex, micrCodeRegex, nameRegex, yup } from '..'
+import {
+    bankAccountRegex,
+    branchPinRegex,
+    emailRegex,
+    ifscRegex,
+    micrCodeRegex,
+    nameRegex,
+    yup,
+} from '..'
 
 const bankAccountSchema = yup.object().shape({
     bankName: yup
         .string()
         .required('Required field')
-        .max(50, 'Bank name should be 50 Charaters')
+        .max(50, 'Bank name cannot exceed 50 Charaters')
         .matches(nameRegex, 'Enter valid Bank name'),
     preferredCommunicationMode: yup.string().required('Required field'),
     bankAccountHolder: yup
@@ -23,17 +31,30 @@ const bankAccountSchema = yup.object().shape({
     isPrimary: yup.boolean(),
     micrCode: yup
         .string()
+        .required('Required field')
         .transform((originalValue) => originalValue || undefined)
         .matches(micrCodeRegex, 'Invalid MICR Code')
         .nullable(),
 
     accountType: yup.string().required('Required field'),
-    bankAddress: yup.string(),
-    branchPin: yup.string(),
+    bankAddress: yup
+        .string()
+        .required('Required field')
+        .max(250, 'Bank Address cannot exceed 250 Charaters'),
+
+    branchPin: yup
+        .string()
+        .required('Required field')
+        .matches(branchPinRegex, 'Invalid Branch Pin'),
+
     country: yup.string(),
     state: yup.string(),
     city: yup.string(),
-    bankEmail: yup.string(),
+    bankEmail: yup
+        .string()
+        .required('Required field')
+        .max(50, 'Bank Email cannot exceed 50 Charaters')
+        .matches(emailRegex, 'Invalid Bank Email'),
     id: yup.number().required(),
 })
 

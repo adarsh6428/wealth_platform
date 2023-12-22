@@ -77,7 +77,7 @@ export const KycSummaryDetails = () => {
                     <Card className="personal-info-card">
                         <Stack direction="row" gap={2} width="100%">
                             <DropDown
-                                name="userTitle"
+                                name="title"
                                 label="Title"
                                 disabled={
                                     activeStep === EAddClientSteps.addDetail

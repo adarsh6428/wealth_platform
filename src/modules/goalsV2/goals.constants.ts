@@ -1,4 +1,4 @@
-import { yup } from 'src/utilities'
+import { childAgeRegex, yup } from 'src/utilities'
 
 export const GoalsSchema = {
     DH: {
@@ -542,14 +542,18 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderCollegeAge: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderCollegeFee: yup
@@ -570,14 +574,18 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             youngerCollegeAge: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             youngerCollegeFee: yup

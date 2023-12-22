@@ -1,6 +1,5 @@
 import {
     bankAccountRegex,
-    branchPinRegex,
     emailRegex,
     ifscRegex,
     micrCodeRegex,
@@ -38,20 +37,18 @@ const bankAccountSchema = yup.object().shape({
     accountType: yup.string().required('Required field'),
     bankAddress: yup
         .string()
-        .required('Required field')
         .max(250, 'Bank Address cannot exceed 250 Charaters'),
 
     branchPin: yup
         .string()
-        .required('Required field')
-        .matches(branchPinRegex, 'Invalid Branch Pin'),
+        .min(6, 'Invalid Branch Pin')
+        .max(6, 'Invalid Branch Pin'),
 
     country: yup.string(),
     state: yup.string(),
     city: yup.string(),
     bankEmail: yup
         .string()
-        .required('Required field')
         .max(50, 'Bank Email cannot exceed 50 Charaters')
         .matches(emailRegex, 'Invalid Bank Email'),
     id: yup.number().required(),

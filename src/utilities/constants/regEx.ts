@@ -15,4 +15,3 @@ export const emailRegex =
     /^([a-zA-Z][\w+-]+(?:\.\w+)?)@([\w-]+(?:\.[a-zA-Z]{2,10})+)$/
 export const fullNameRegex = /^[a-zA-Z ]*$/
 export const childAgeRegex = /^(?!0\d*$)\d{1,2}(\.\d+)?$/
-export const branchPinRegex = /^\d{6}$/

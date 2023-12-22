@@ -700,7 +700,7 @@ export const getFormValidationSchema = (
                         : schema
                 ),
         }),
-        DW: yup.object().shape({
+        WC: yup.object().shape({
             investments: yup
                 .string()
                 .when([], (_, schema) =>

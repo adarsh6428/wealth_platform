@@ -7,7 +7,11 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         line2: yup.string().required('Required field'),
         state: yup.string().required('Required field'),
         city: yup.string().required('Required field'),
-        pinCode: yup.string().required('Required field'),
+        pinCode: yup
+            .string()
+            .required('Required field')
+            .min(6, 'Invalid Pin Code')
+            .max(6, 'Invalid Pin Code'),
         countryName: yup.string().required('Required field'),
     })
 

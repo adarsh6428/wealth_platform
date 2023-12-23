@@ -9,16 +9,15 @@ import {
     CircularProgress,
     Container,
     IconButton,
-    InputAdornment,
+    OutlinedInput,
     Stack,
     Tab,
-    TextField,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import { useEffect, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAgentHiringData } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
@@ -40,15 +39,22 @@ export const chipStatusColors: StatusColors = {
 export const HiringAgent = () => {
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
-    const [tabValue, setTabValue] = useState('1')
+    const [tabValue, setTabValue] = useState<string>('1')
+    const [searchValue, setSearchValue] = useState<string>('')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
-        useState('All')
+        useState<string>('All')
     const [hiringUserDrawerOpen, setHiringUserDrawerOpen] =
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
 
     const { hiringAgentDataAPI, getAgentHiringData } = useAgentHiringData()
+
+    const handleSearchValue = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
 
     const handleCurrentHiringActiveChip = (chipValue: string) => {
         setCurrentHiringActiveChip(chipValue)
@@ -72,7 +78,7 @@ export const HiringAgent = () => {
             disableColumnMenu: true,
             flex: 4,
             headerClassName: 'hiring-table-header',
-            width: 150,
+            minWidth: 180,
             valueGetter: (params) =>
                 `${params.row.firstName} ${params.row.lastName}`,
         },
@@ -82,6 +88,7 @@ export const HiringAgent = () => {
             sortable: true,
             disableColumnMenu: true,
             flex: 3,
+            minWidth: 150,
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Chip
@@ -101,6 +108,7 @@ export const HiringAgent = () => {
             sortable: true,
             disableColumnMenu: true,
             flex: 3,
+            minWidth: 150,
             headerClassName: 'hiring-table-header',
         },
         {
@@ -109,6 +117,7 @@ export const HiringAgent = () => {
             sortable: true,
             disableColumnMenu: true,
             flex: 2,
+            minWidth: 120,
             headerClassName: 'hiring-table-header',
             renderCell: (params) =>
                 params.value.length === 0 ? '-' : params.value,
@@ -119,6 +128,7 @@ export const HiringAgent = () => {
             sortable: false,
             disableColumnMenu: true,
             flex: 2,
+            minWidth: 120,
             headerClassName: 'hiring-table-header',
             align: 'right',
             renderCell: (params) =>
@@ -172,10 +182,24 @@ export const HiringAgent = () => {
     const sortedHiringAgentData =
         currentHiringActiveChip === 'All'
             ? hiringAgentDataAPI.filter(
-                  (employee) => employee.stageName !== 'Disqualified'
+                  (employee) =>
+                      employee.stageName !== 'Disqualified' &&
+                      (employee.firstName
+                          .toLowerCase()
+                          .includes(searchValue.toLowerCase()) ||
+                          employee.lastName
+                              .toLowerCase()
+                              .includes(searchValue.toLowerCase()))
               )
             : hiringAgentDataAPI.filter(
-                  (employee) => employee.stageName === currentHiringActiveChip
+                  (employee) =>
+                      employee.stageName === currentHiringActiveChip &&
+                      (employee.firstName
+                          .toLowerCase()
+                          .includes(searchValue.toLowerCase()) ||
+                          employee.lastName
+                              .toLowerCase()
+                              .includes(searchValue.toLowerCase()))
               )
 
     const agentDetails = hiringAgentDataAPI.filter(
@@ -281,19 +305,17 @@ export const HiringAgent = () => {
                                         className="filter-chip-item"
                                     />
 
-                                    <TextField
-                                        hiddenLabel
-                                        id="filled-hidden-label-normal"
-                                        placeholder="Search"
-                                        variant="filled"
+                                    <OutlinedInput
+                                        type="text"
+                                        placeholder="search"
                                         className="search-item"
-                                        InputProps={{
-                                            endAdornment: (
-                                                <InputAdornment position="end">
-                                                    <SearchOutlinedIcon />
-                                                </InputAdornment>
-                                            ),
-                                        }}
+                                        value={searchValue}
+                                        onChange={handleSearchValue}
+                                        endAdornment={
+                                            <IconButton>
+                                                <SearchOutlinedIcon />
+                                            </IconButton>
+                                        }
                                     />
                                 </Stack>
                             </Stack>
@@ -375,6 +397,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
     '.chip-container': {
         flexDirection: 'row',
         gap: theme.spacing(2),
+        overflow: 'auto',
         '& .chip-item': {
             background: theme.palette.background.paper,
         },
@@ -392,8 +415,8 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
     },
     '.search-item': {
         background: theme.palette.background.paper,
+        borderRadius: theme.spacing(2),
         '& input': {
-            borderRadius: theme.spacing(2),
             padding: 0,
             paddingRight: theme.spacing(0.5),
             paddingLeft: theme.spacing(1.5),

@@ -4,6 +4,7 @@ import {
     DashboardOutlined,
     NotificationsNoneOutlined,
     Person,
+    PersonAdd,
 } from '@mui/icons-material'
 import {
     Badge,
@@ -65,7 +66,7 @@ const AgentManagerHeader = () => {
                         className="blue-block-bg"
                         onClick={() => setShowOnboardAgentDialog(true)}
                     >
-                        ONBOARD NEW AGENT
+                        {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
                     </Button>
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />

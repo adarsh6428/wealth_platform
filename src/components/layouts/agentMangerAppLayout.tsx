@@ -62,12 +62,14 @@ const AgentManagerHeader = () => {
                 </Box>
 
                 <Box className="icon-container">
-                    <Button
-                        className="blue-block-bg"
-                        onClick={() => setShowOnboardAgentDialog(true)}
-                    >
-                        {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
-                    </Button>
+                    {pathname === '/agent-manager/hiring' && (
+                        <Button
+                            className="blue-block-bg"
+                            onClick={() => setShowOnboardAgentDialog(true)}
+                        >
+                            {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
+                        </Button>
+                    )}
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>
@@ -108,7 +110,6 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     useEffect(() => {
         if (pathname === '/agent-manager/hiring') {
             setSelectedTab(2)
-            console.log('test')
         }
     }, [pathname, setSelectedTab])
 

@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import DoneIcon from '@mui/icons-material/Done'
 import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
 import {
@@ -13,19 +14,128 @@ import {
     ListItemIcon,
     ListItemText,
     Stack,
-    TextField,
     Typography,
     styled,
 } from '@mui/material'
-import { useState } from 'react'
-import { SuccessOrientation } from '.'
+import { ChangeEvent, useRef, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { yup } from 'src/utilities'
 
 export const AddKycCertiticates = () => {
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
 
+    const [formCertificateNumber, setFormCertificateNumber] =
+        useState<number>(0)
+    const maxCertificatesLength = 5
+
+    const form = useForm({
+        defaultValues: {
+            certificates: [
+                {
+                    name: 'IRDAI Agent Pre-Licensing Certificate',
+                    file: '',
+                },
+                {
+                    name: 'IC-38 Certification',
+                    file: '',
+                },
+                {
+                    name: 'Motor Insurance Agent Exam (MIAE)',
+                    file: '',
+                },
+            ],
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                certificates: yup.array().of(
+                    yup.object().shape({
+                        name: yup
+                            .string()
+                            .required('Certificate name is required'),
+                        file: yup.string().required('Please upload a file'),
+                    })
+                ),
+            })
+        ),
+    })
+
+    const handleAddCertificate = () => {
+        const currentValues = form.getValues('certificates')
+
+        if (currentValues) {
+            const newCertificateNumber = currentValues.length + 1
+            const newCertificate = {
+                name: `certificate ${newCertificateNumber}`,
+                file: '',
+            }
+            form.setValue('certificates', [...currentValues, newCertificate])
+        }
+    }
+
+    const handleShowCertificate = (value: number) => {
+        setFormCertificateNumber(value)
+    }
+
+    const [isDragging, setIsDragging] = useState(false)
+
+    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault()
+        setIsDragging(true)
+    }
+
+    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault()
+        setIsDragging(false)
+    }
+
+    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault()
+    }
+
+    const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault()
+        setIsDragging(false)
+
+        const { files } = e.dataTransfer
+        if (files.length > 0) {
+            const file: File = files[0]
+            const base64String = await convertFileToBase64(file)
+            form.setValue(
+                `certificates.${formCertificateNumber}.file`,
+                base64String
+            )
+        }
+    }
+
+    const convertFileToBase64 = (file: File): Promise<string> =>
+        new Promise((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onloadend = () => resolve(reader.result as string)
+            reader.onerror = reject
+            reader.readAsDataURL(file)
+        })
+
+    const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const { files } = e.target
+        if (files && files.length > 0) {
+            handleFileDrop(files)
+        }
+    }
+
+    const handleFileDrop = async (files: FileList) => {
+        const file = files[0]
+        const base64String = await convertFileToBase64(file)
+        form.setValue(
+            `certificates.${formCertificateNumber}.file`,
+            base64String
+        )
+    }
+
+    const fileInputRef = useRef<HTMLInputElement | null>(null)
+
     return (
-        <AddKycCertiticatesStyles>
+        <>
             <Dialog
                 fullWidth
                 maxWidth="md"
@@ -106,188 +216,249 @@ export const AddKycCertiticates = () => {
                 </AddCertificateDialogStyles>
             </Dialog>
 
-            <Box className="header-container">
-                <Container>
-                    <Stack className="header">
-                        <Typography className="header-title">
-                            Hey Rohan, let&apos;s complete some essentials...
-                        </Typography>
-                        <Stack className="header-links">
-                            <Button variant="text">CONTACT SUPPORT</Button>
-                            <Divider
-                                orientation="vertical"
-                                variant="middle"
-                                flexItem
-                            />
-                            <Button variant="text">LOG OUT</Button>
+            <AddKycCertiticatesStyles>
+                <Box className="header-container">
+                    <Container>
+                        <Stack className="header">
+                            <Typography className="header-title">
+                                Hey Rohan, let&apos;s complete some
+                                essentials...
+                            </Typography>
+                            <Stack className="header-links">
+                                <Button variant="text">CONTACT SUPPORT</Button>
+                                <Divider
+                                    orientation="vertical"
+                                    variant="middle"
+                                    flexItem
+                                />
+                                <Button variant="text">LOG OUT</Button>
+                            </Stack>
                         </Stack>
-                    </Stack>
-                </Container>
-            </Box>
+                    </Container>
+                </Box>
 
-            <Container className="main-page-container">
-                <Box>
-                    <Stack className="step one">
+                <Container className="main-page-container">
+                    <Box>
+                        <Stack className="step one">
+                            <IconButton className="step-icon">
+                                <Box
+                                    width="100%"
+                                    height="92px"
+                                    component="img"
+                                    src="/assets/icons/agent-certificate.svg"
+                                />
+                            </IconButton>
+                            <Stack className="steps-title-container">
+                                <Typography className="step-title">
+                                    1. Following Certificates Required!
+                                </Typography>
+                                <Typography className="step-text">
+                                    You can complete the necessary courses at
+                                    your convenience, and then upload the
+                                    certificates too.
+                                </Typography>
+                            </Stack>
+                        </Stack>
+
+                        <FormProvider {...form}>
+                            <Box className="certificates-container">
+                                <Stack className="certificate-list">
+                                    {form
+                                        .watch('certificates')
+                                        ?.map((item, index) => (
+                                            <Stack
+                                                key={item.name}
+                                                className="certificate-list-item"
+                                            >
+                                                <Typography className="title">
+                                                    {item.name}
+                                                </Typography>
+                                                <Typography className="required-text">
+                                                    Required
+                                                </Typography>
+                                                <Divider flexItem />
+                                                <Button
+                                                    variant="text"
+                                                    className="certificate-list-btn"
+                                                    onClick={() =>
+                                                        handleShowCertificate(
+                                                            index
+                                                        )
+                                                    }
+                                                >
+                                                    Add Certificate
+                                                    <NavigateNextOutlinedIcon />
+                                                </Button>
+                                            </Stack>
+                                        ))}
+
+                                    {(form.getValues()?.certificates?.length ??
+                                        0) < maxCertificatesLength && (
+                                        <Button
+                                            className="add-more-btn"
+                                            onClick={() =>
+                                                handleAddCertificate()
+                                            }
+                                        >
+                                            Add More Certificates
+                                        </Button>
+                                    )}
+                                </Stack>
+
+                                {form.watch('certificates')?.map(
+                                    (item, index) =>
+                                        index === formCertificateNumber && (
+                                            <Stack
+                                                key={item.name}
+                                                className="upload-section"
+                                            >
+                                                <Typography className="title">
+                                                    {item.name}
+                                                </Typography>
+                                                <Box
+                                                    className="upload-doc"
+                                                    onDragEnter={
+                                                        handleDragEnter
+                                                    }
+                                                    onDragLeave={
+                                                        handleDragLeave
+                                                    }
+                                                    onDragOver={handleDragOver}
+                                                    onDrop={(e) =>
+                                                        handleDrop(e)
+                                                    }
+                                                    onClick={() =>
+                                                        fileInputRef?.current?.click()
+                                                    }
+                                                >
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        ref={fileInputRef}
+                                                        style={{
+                                                            display: 'none',
+                                                        }}
+                                                        onChange={(e) =>
+                                                            handleFileInputChange(
+                                                                e
+                                                            )
+                                                        }
+                                                    />
+                                                    {item.file ? (
+                                                        <img
+                                                            src={
+                                                                item.file.startsWith(
+                                                                    'data:'
+                                                                )
+                                                                    ? item.file
+                                                                    : `data:image/png;base64,${item.file}`
+                                                            }
+                                                            alt="Uploaded"
+                                                            style={{
+                                                                maxWidth:
+                                                                    '100%',
+                                                                maxHeight:
+                                                                    '350px',
+                                                                objectFit:
+                                                                    'contain',
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <>
+                                                            <Box
+                                                                width="24"
+                                                                component="img"
+                                                                className="upload-doc-img"
+                                                                src="/assets/icons/upload-doc.svg"
+                                                            />
+                                                            <Typography className="upload-doc-text">
+                                                                {isDragging
+                                                                    ? 'Drop here to upload'
+                                                                    : 'Drag & Drop / Click to Upload'}
+                                                            </Typography>
+                                                        </>
+                                                    )}
+                                                </Box>
+                                                <Typography className="required-text end">
+                                                    SKIP FOR NOW
+                                                </Typography>
+                                            </Stack>
+                                        )
+                                )}
+                            </Box>
+                        </FormProvider>
+                    </Box>
+
+                    <Stack className="step two">
                         <IconButton className="step-icon">
                             <Box
                                 width="100%"
                                 height="92px"
                                 component="img"
-                                src="/assets/icons/agent-certificate.svg"
+                                src="/assets/icons/course-book.svg"
                             />
                         </IconButton>
                         <Stack className="steps-title-container">
                             <Typography className="step-title">
-                                1. Following Certificates Required!
-                            </Typography>
-                            <Typography className="step-text">
-                                You can complete the necessary courses at your
-                                convenience, and then upload the certificates
-                                too.
+                                2. Mandatory Training To Be Completed!
                             </Typography>
                         </Stack>
+                        <List>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="App Walkthrough"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Initiating Sales"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Service Requests"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Culture and WealthRight"
+                                />
+                            </ListItem>
+                            <ListItem className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <DoneIcon />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary="Ethical Advisory"
+                                />
+                            </ListItem>
+                        </List>
+                        <Button variant="outlined">
+                            VISIT LEARNING PORTAL
+                        </Button>
                     </Stack>
+                </Container>
 
-                    <Box className="certificates-container">
-                        <Stack className="certificate-list">
-                            <Stack className="certificate-list-item">
-                                <Typography className="title">
-                                    IRDAI Agent Pre-Licensing Certificate
-                                </Typography>
-                                <Typography className="required-text">
-                                    Required
-                                </Typography>
-                                <Divider flexItem />
-                                <Button
-                                    variant="text"
-                                    className="certificate-list-btn"
-                                >
-                                    Add Certificate <NavigateNextOutlinedIcon />
-                                </Button>
-                            </Stack>
-                            <Stack className="certificate-list-item">
-                                <Typography className="title">
-                                    IC-38 Certification
-                                </Typography>
-                                <Typography className="required-text">
-                                    Required
-                                </Typography>
-                                <Divider flexItem />
-                                <Button
-                                    variant="text"
-                                    className="certificate-list-btn"
-                                >
-                                    Add Certificate <NavigateNextOutlinedIcon />
-                                </Button>
-                            </Stack>
-                            <Stack className="certificate-list-item">
-                                <Typography className="title">
-                                    Motor Insurance Agent Exam (MIAE)
-                                </Typography>
-                                <Typography className="required-text">
-                                    Required
-                                </Typography>
-                                <Divider flexItem />
-                                <Button
-                                    variant="text"
-                                    className="certificate-list-btn"
-                                >
-                                    Add Certificate <NavigateNextOutlinedIcon />
-                                </Button>
-                            </Stack>
-                            <Button className="add-more-btn">
-                                Add More Certificates
-                            </Button>
-                        </Stack>
-
-                        <Stack className="upload-section">
-                            <Typography className="title">
-                                IRDAI Agent Pre-Licensing Certification
-                            </Typography>
-                            <Box className="upload-doc">
-                                <TextField type="file" />
-                                <Button
-                                    variant="contained"
-                                    color="primary"
-                                    component="span"
-                                >
-                                    Upload
-                                </Button>
-                            </Box>
-                            <Typography className="required-text end">
-                                SKIP FOR NOW
-                            </Typography>
-                        </Stack>
-                    </Box>
-                </Box>
-
-                <Stack className="step two">
-                    <IconButton className="step-icon">
-                        <Box
-                            width="100%"
-                            height="92px"
-                            component="img"
-                            src="/assets/icons/course-book.svg"
-                        />
-                    </IconButton>
-                    <Stack className="steps-title-container">
-                        <Typography className="step-title">
-                            2. Mandatory Training To Be Completed!
-                        </Typography>
-                    </Stack>
-                    <List>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="App Walkthrough"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Initiating Sales"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Service Requests"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Culture and WealthRight"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Ethical Advisory"
-                            />
-                        </ListItem>
-                    </List>
-                    <Button variant="outlined">VISIT LEARNING PORTAL</Button>
-                </Stack>
-            </Container>
-
-            <SuccessOrientation />
-        </AddKycCertiticatesStyles>
+                {/* <SuccessOrientation /> */}
+            </AddKycCertiticatesStyles>
+        </>
     )
 }
 
@@ -363,7 +534,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 gap: theme.spacing(2),
             },
             '& .certificate-list-item': {
-                background: theme.palette.background.paper,
+                background: theme.palette.background.default,
                 borderRadius: theme.spacing(2),
                 padding: theme.spacing(1.5),
                 gap: theme.spacing(1),
@@ -396,11 +567,12 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 background: 'none',
             },
             '& .upload-section': {
-                background: theme.palette.background.paper,
+                background: '#09161C',
                 padding: theme.spacing(2),
                 borderRadius: theme.spacing(1.5),
                 flexDirection: 'column',
                 gap: theme.spacing(1.5),
+                height: 'min-content',
             },
         },
         '& .required-text': {
@@ -422,6 +594,18 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         '& .form-list-item-text span': {
             fontSize: '13px',
         },
+    },
+    '.upload-doc': {
+        border: `1px dashed ${theme.palette.info.light}`,
+        background: theme.palette.background.paper,
+        minHeight: '180px',
+        padding: theme.spacing(2),
+        borderRadius: theme.spacing(2),
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 }))
 

@@ -27,7 +27,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { OnboardNewAgentDialog } from 'src/AgentManagerModules/HiringAgent/Components/OnboardNewAgentDialog'
+import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 
 interface IProps {

@@ -18,7 +18,7 @@ import {
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { SuccessOrientation } from './SuccessOrientation'
+import { SuccessOrientation } from '.'
 
 export const AddKycCertiticates = () => {
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =

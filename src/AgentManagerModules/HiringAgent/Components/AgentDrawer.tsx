@@ -11,7 +11,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { HiringAgentData } from 'src/utilities/types/hiringAgent.types'
+import { HiringAgentData } from 'src/utilities'
 import { StatusColors, chipStatusColors } from '.'
 
 interface AgentDrawerProps {

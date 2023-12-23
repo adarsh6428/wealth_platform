@@ -17,7 +17,7 @@ import {
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { DropDown, TextInput } from 'src/components'
-import { useRoleMasterData, useSaveUserData } from '../Hooks'
+import { useRoleMasterData, useSaveUserData } from '..'
 
 interface OnboardNewAgentDialogProps {
     showOnboardAgentDialog: boolean

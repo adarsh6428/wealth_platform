@@ -1,8 +1,14 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useForm } from 'react-hook-form'
+import { useMutation, useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { HiringAgentData, RoleMasterData } from 'src/utilities'
+import {
+    HiringAgentData,
+    RoleMasterData,
+    onBoardAgentSchema,
+} from 'src/utilities'
 
 export const useAgentHiringData = () => {
     const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
@@ -68,4 +74,56 @@ export const useRoleMasterData = () => {
     )
 
     return { roleMasterData, getRoleMasterData }
+}
+
+interface ISaveAgentMasterData {
+    firstName: string
+    lastName: string
+    mobileNumber: string
+    emailId: string
+    roleCode: string
+}
+
+export const useSaveUserData = () => {
+    const saveUserDataForm = useForm({
+        defaultValues: {
+            name: '',
+            phone: '',
+            email: '',
+            role: '',
+        },
+        resolver: yupResolver(onBoardAgentSchema),
+    })
+    const [submitSuccess, setSubmitSuccess] = useState<boolean>(false)
+
+    const handleFormSubmit = saveUserDataForm.handleSubmit((data) => {
+        console.log(data)
+        useSaveAgentUserData.mutate({
+            firstName: saveUserDataForm.getValues().name?.split(' ')[0] ?? '',
+            lastName: saveUserDataForm.getValues().name?.split(' ')[1] ?? '',
+            mobileNumber: saveUserDataForm.getValues().phone,
+            emailId: saveUserDataForm.getValues().email,
+            roleCode: saveUserDataForm.getValues().role,
+        })
+    })
+
+    const useSaveAgentUserData = useMutation(
+        ['saveAgentUserMaster'],
+        (values: ISaveAgentMasterData) =>
+            authAxios.post(getApiUrl('saveAgentUserMaster'), values),
+        {
+            onSuccess: (data) => {
+                setSubmitSuccess(true)
+            },
+            onError: (error: AxiosError) => {
+                setSubmitSuccess(false)
+            },
+        }
+    )
+
+    return {
+        saveUserDataForm,
+        handleFormSubmit,
+        submitSuccess,
+    }
 }

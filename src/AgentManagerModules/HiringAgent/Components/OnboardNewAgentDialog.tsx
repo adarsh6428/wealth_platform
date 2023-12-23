@@ -1,4 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup'
+import CloseIcon from '@mui/icons-material/Close'
 import DoneIcon from '@mui/icons-material/Done'
 import {
     Box,
@@ -14,11 +14,10 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { useEffect, useState } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { DropDown, TextInput } from 'src/components'
-import { onBoardAgentSchema } from 'src/utilities'
-import { useRoleMasterData } from '../Hooks'
+import { useRoleMasterData, useSaveUserData } from '../Hooks'
 
 interface OnboardNewAgentDialogProps {
     showOnboardAgentDialog: boolean
@@ -32,23 +31,24 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
 
-    const form = useForm({
-        defaultValues: {
-            name: '',
-            phone: '',
-            email: '',
-            role: '',
-        },
-        resolver: yupResolver(onBoardAgentSchema),
-    })
-
-    const handleFormSubmit = form.handleSubmit((data) => {
-        console.log(data)
-        setIsOnboardLintSentDialog(true)
-        onCloseDialog()
-    })
+    const { saveUserDataForm, handleFormSubmit, submitSuccess } =
+        useSaveUserData()
 
     const { roleMasterData, getRoleMasterData } = useRoleMasterData()
+
+    const findRoleByCode = (roleCode: string) =>
+        roleMasterData.find((role) => role.rolecode === roleCode) || {}
+
+    const role = findRoleByCode(saveUserDataForm.getValues().role)
+
+    useEffect(() => {
+        if (submitSuccess) {
+            setIsOnboardLintSentDialog(true)
+            onCloseDialog()
+        } else {
+            setIsOnboardLintSentDialog(false)
+        }
+    }, [onCloseDialog, submitSuccess])
 
     return (
         <>
@@ -63,7 +63,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                     },
                 }}
             >
-                <FormProvider {...form}>
+                <FormProvider {...saveUserDataForm}>
                     <form onSubmit={handleFormSubmit}>
                         <DialogStyles>
                             <Box className="onboard-form-container">
@@ -183,22 +183,28 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 }}
             >
                 <LinkSentDialogSpeed>
+                    <IconButton
+                        className="close-icon-btn"
+                        onClick={() => setIsOnboardLintSentDialog(false)}
+                    >
+                        <CloseIcon />
+                    </IconButton>
                     <IconButton className="big-tick-icon">
                         <DoneIcon />
                     </IconButton>
 
                     <Typography className="dialog-title">
                         {`Onboarding link successfully sent to 
-                        ${form.getValues().name}!`}
+                        ${saveUserDataForm.getValues().name}!`}
                     </Typography>
 
                     <Typography>
-                        {`${form.getValues().name} | ${
-                            form.getValues().phone
-                        } | ${form.getValues().email}`}
+                        {`${saveUserDataForm.getValues().name} | ${
+                            saveUserDataForm.getValues().phone
+                        } | ${saveUserDataForm.getValues().email}`}
                     </Typography>
                     <Chip
-                        label="Broker Qualified Person"
+                        label={role.roleName}
                         sx={{
                             background: '#003A4A',
                         }}
@@ -304,7 +310,12 @@ const LinkSentDialogSpeed = styled(Stack)(({ theme }) => ({
     padding: '100px 0',
     '.big-tick-icon': {
         padding: theme.spacing(4),
-        background: theme.palette.common.lightGreen,
+        background: '#5ecc76',
+    },
+    '.close-icon-btn': {
+        position: 'absolute',
+        top: 20,
+        right: 24,
     },
     '.dialog-title': {
         fontSize: theme.spacing(4),

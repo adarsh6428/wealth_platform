@@ -23,3 +23,25 @@ export interface IHiringAgentAPIData {
         userData: HiringAgentData[]
     }
 }
+
+export interface RoleMasterData {
+    roleId: number
+    roleName: string
+    levelId: number | null
+    channelId: number | null
+    dateUpdated: string | null
+    effectiveFrom: string | null
+    stoppedDate: string | null
+    roletype: string
+    rolecode: string
+    agentPropspects: []
+    channel: string | null
+    level: string | null
+}
+
+export interface IRoleMasterAPIData {
+    statusCode: number
+    statusMsg: string
+    errorMsg: string | null
+    response: RoleMasterData[]
+}

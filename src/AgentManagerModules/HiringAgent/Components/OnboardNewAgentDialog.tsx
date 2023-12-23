@@ -3,53 +3,59 @@ import DoneIcon from '@mui/icons-material/Done'
 import {
     Box,
     Chip,
+    CircularProgress,
     Dialog,
     IconButton,
     List,
     ListItem,
     ListItemIcon,
     ListItemText,
-    MenuItem,
-    OutlinedInput,
-    Select,
     Stack,
     Typography,
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { InputWrapper } from 'src/components'
-import { TonboardAgentFormSchema, onBoardAgentSchema } from 'src/utilities'
+import { FormProvider, useForm } from 'react-hook-form'
+import { DropDown, TextInput } from 'src/components'
+import { onBoardAgentSchema } from 'src/utilities'
+import { useRoleMasterData } from '../Hooks'
 
 interface OnboardNewAgentDialogProps {
+    showOnboardAgentDialog: boolean
     onCloseDialog: () => void
 }
 
 export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
+    showOnboardAgentDialog,
     onCloseDialog,
 }) => {
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
 
-    const {
-        handleSubmit,
-        register,
-        formState: { errors },
-    } = useForm({
+    const form = useForm({
+        defaultValues: {
+            name: '',
+            phone: '',
+            email: '',
+            role: '',
+        },
         resolver: yupResolver(onBoardAgentSchema),
     })
 
-    const onSubmit = (data: TonboardAgentFormSchema) => {
+    const handleFormSubmit = form.handleSubmit((data) => {
         console.log(data)
         setIsOnboardLintSentDialog(true)
-    }
+        onCloseDialog()
+    })
+
+    const { roleMasterData, getRoleMasterData } = useRoleMasterData()
 
     return (
         <>
             <Dialog
                 fullWidth
                 maxWidth="md"
-                open
+                open={showOnboardAgentDialog}
                 onClose={onCloseDialog}
                 PaperProps={{
                     style: {
@@ -57,142 +63,112 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                     },
                 }}
             >
-                <form onSubmit={handleSubmit(onSubmit)}>
-                    <DialogStyles>
-                        <Box className="onboard-form-container">
-                            <Typography className="form-title">
-                                Onboard New Agent
-                            </Typography>
-                            <Typography className="form-subtitle">
-                                Name and Contact Details
-                            </Typography>
-
-                            <Box className="agent-onboard-form">
-                                <InputWrapper
-                                    className="form-input"
-                                    label="Name"
-                                >
-                                    <OutlinedInput
-                                        type="text"
-                                        {...register('name')}
-                                        className="input-dark-bg"
-                                        placeholder="Enter Full Name"
-                                    />
-                                    {errors.name?.message && (
-                                        <p className="error-text">
-                                            {errors.name.message}
-                                        </p>
-                                    )}
-                                </InputWrapper>
-                                <InputWrapper label="Phone">
-                                    <OutlinedInput
-                                        type="text"
-                                        {...register('phone')}
-                                        className="input-dark-bg"
-                                        placeholder="Enter Phone"
-                                    />
-                                    {errors.phone?.message && (
-                                        <p className="error-text">
-                                            {errors.phone.message}
-                                        </p>
-                                    )}
-                                </InputWrapper>
-
-                                <InputWrapper label="Email">
-                                    <OutlinedInput
-                                        type="text"
-                                        {...register('email')}
-                                        className="input-dark-bg"
-                                        placeholder="Enter Email"
-                                    />
-                                    {errors.email?.message && (
-                                        <p className="error-text">
-                                            {errors.email?.message}
-                                        </p>
-                                    )}
-                                </InputWrapper>
-                                <Typography className="form-text">
-                                    Onboarding link will be sent on the above
-                                    contact details.
+                <FormProvider {...form}>
+                    <form onSubmit={handleFormSubmit}>
+                        <DialogStyles>
+                            <Box className="onboard-form-container">
+                                <Typography className="form-title">
+                                    Onboard New Agent
                                 </Typography>
-                                <button
-                                    className="submit-agent-boarding-btn"
-                                    type="submit"
-                                >
-                                    SEND ONBOARDING LINK
-                                </button>
+                                <Typography className="form-subtitle">
+                                    Name and Contact Details
+                                </Typography>
+
+                                <Box className="agent-onboard-form">
+                                    <TextInput
+                                        name="name"
+                                        label="Name"
+                                        placeholder="Enter Full Name"
+                                        className="input-dark-bg"
+                                    />
+                                    <TextInput
+                                        name="phone"
+                                        label="Phone"
+                                        placeholder="Enter Phone"
+                                        className="input-dark-bg"
+                                    />
+                                    <TextInput
+                                        name="email"
+                                        label="Email"
+                                        placeholder="Enter Email"
+                                        className="input-dark-bg"
+                                    />
+
+                                    <Typography className="form-text">
+                                        Onboarding link will be sent on the
+                                        above contact details.
+                                    </Typography>
+                                    <button
+                                        className="submit-agent-boarding-btn"
+                                        type="submit"
+                                    >
+                                        SEND ONBOARDING LINK
+                                    </button>
+                                </Box>
                             </Box>
-                        </Box>
-                        <Box className="onboard-form-container info-side">
-                            <Select
-                                variant="standard"
-                                className="form-list-item-dropdown"
-                                defaultValue={1}
-                                disableUnderline
-                                {...register('role')}
-                            >
-                                <MenuItem value={1} selected>
-                                    Broker Qualified Person
-                                </MenuItem>
-
-                                <MenuItem value={2} selected>
-                                    Point of Sales Person
-                                </MenuItem>
-
-                                <MenuItem value={3} selected>
-                                    Insurance Manager
-                                </MenuItem>
-
-                                <MenuItem value={4} selected>
-                                    RMF Employee
-                                </MenuItem>
-
-                                <MenuItem value={5} selected>
-                                    Anything Else
-                                </MenuItem>
-                            </Select>
-
-                            <List>
-                                <ListItem className="form-list-item">
-                                    <ListItemIcon className="form-list-item-icon">
-                                        <DoneIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="form-list-item-text"
-                                        primary="Sell pre-underwritten Insurance policies"
+                            <Box className="onboard-form-container info-side">
+                                {getRoleMasterData.isLoading ? (
+                                    <Box>
+                                        <CircularProgress />
+                                    </Box>
+                                ) : (
+                                    <DropDown
+                                        placeholder="Select Role"
+                                        options={roleMasterData.map(
+                                            (roleItem) => ({
+                                                label: roleItem.roleName,
+                                                value: roleItem.rolecode,
+                                            })
+                                        )}
+                                        label="Role and Permissions"
+                                        name="role"
+                                        required
+                                        className="form-list-item-dropdown"
                                     />
-                                </ListItem>
-                                <ListItem className="form-list-item">
-                                    <ListItemIcon className="form-list-item-icon">
-                                        <DoneIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="form-list-item-text"
-                                        primary="Sell complex insurance policies via BQP"
-                                    />
-                                </ListItem>
-                                <ListItem className="form-list-item">
-                                    <ListItemIcon className="form-list-item-icon">
-                                        <DoneIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="form-list-item-text"
-                                        primary="Onboard more agents"
-                                    />
-                                </ListItem>
-                                <ListItem className="form-list-item">
-                                    <ListItemIcon className="form-list-item-icon">
-                                        <DoneIcon />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="form-list-item-text"
-                                        primary="Another feature that could be decided later"
-                                    />
-                                </ListItem>
-                            </List>
-                        </Box>
-                    </DialogStyles>
-                </form>
+                                )}
+
+                                <List>
+                                    <ListItem className="form-list-item">
+                                        <ListItemIcon className="form-list-item-icon">
+                                            <DoneIcon />
+                                        </ListItemIcon>
+                                        <ListItemText
+                                            className="form-list-item-text"
+                                            primary="Sell pre-underwritten Insurance policies"
+                                        />
+                                    </ListItem>
+                                    <ListItem className="form-list-item">
+                                        <ListItemIcon className="form-list-item-icon">
+                                            <DoneIcon />
+                                        </ListItemIcon>
+                                        <ListItemText
+                                            className="form-list-item-text"
+                                            primary="Sell complex insurance policies via BQP"
+                                        />
+                                    </ListItem>
+                                    <ListItem className="form-list-item">
+                                        <ListItemIcon className="form-list-item-icon">
+                                            <DoneIcon />
+                                        </ListItemIcon>
+                                        <ListItemText
+                                            className="form-list-item-text"
+                                            primary="Onboard more agents"
+                                        />
+                                    </ListItem>
+                                    <ListItem className="form-list-item">
+                                        <ListItemIcon className="form-list-item-icon">
+                                            <DoneIcon />
+                                        </ListItemIcon>
+                                        <ListItemText
+                                            className="form-list-item-text"
+                                            primary="Another feature that could be decided later"
+                                        />
+                                    </ListItem>
+                                </List>
+                            </Box>
+                        </DialogStyles>
+                    </form>
+                </FormProvider>
             </Dialog>
 
             <Dialog
@@ -212,12 +188,14 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                     </IconButton>
 
                     <Typography className="dialog-title">
-                        Onboarding link successfully sent to Rohan!
+                        {`Onboarding link successfully sent to 
+                        ${form.getValues().name}!`}
                     </Typography>
 
                     <Typography>
-                        Rohan Vikram Sharma | 93831 49494 |
-                        rohan.sharma@gmail.com
+                        {`${form.getValues().name} | ${
+                            form.getValues().phone
+                        } | ${form.getValues().email}`}
                     </Typography>
                     <Chip
                         label="Broker Qualified Person"
@@ -300,11 +278,11 @@ const DialogStyles = styled(Box)(({ theme }) => ({
     },
     '.form-list-item-dropdown': {
         background: '#003A4A',
-        padding: '2px 24px',
+        padding: '0 24px',
         fontSize: '13px',
         borderRadius: '20px',
-        '& .MuiSelect-iconStandard': {
-            right: theme.spacing(1),
+        '& .MuiSelect-select': {
+            padding: '8px 20px',
         },
     },
     '.form-list-item': {

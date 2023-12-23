@@ -2,7 +2,7 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { HiringAgentData } from 'src/utilities'
+import { HiringAgentData, RoleMasterData } from 'src/utilities'
 
 export const useAgentHiringData = () => {
     const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
@@ -32,7 +32,6 @@ export const useAgentHiringData = () => {
                         })
                     )
                 )
-                console.log(res.data.response.userData)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -44,4 +43,29 @@ export const useAgentHiringData = () => {
         hiringAgentDataAPI,
         getAgentHiringData,
     }
+}
+
+export const useRoleMasterData = () => {
+    const [roleType, setRoleType] = useState<string>('HIER')
+    const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
+
+    const getRoleMasterData = useQuery(
+        ['getRoleMasterData'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getRoleMasterData', {
+                    roleType,
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setRoleMasterData(res.data.response)
+            },
+            onError: (error: AxiosError) => {
+                console.error(error)
+            },
+        }
+    )
+
+    return { roleMasterData, getRoleMasterData }
 }

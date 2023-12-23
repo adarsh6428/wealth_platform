@@ -90,11 +90,10 @@ const AgentManagerHeader = () => {
                     </IconButton>
                 </Box>
 
-                {showOnboardAgentDialog && (
-                    <OnboardNewAgentDialog
-                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
-                    />
-                )}
+                <OnboardNewAgentDialog
+                    showOnboardAgentDialog={showOnboardAgentDialog}
+                    onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                />
             </Container>
         </AMHeaderStyle>
     )

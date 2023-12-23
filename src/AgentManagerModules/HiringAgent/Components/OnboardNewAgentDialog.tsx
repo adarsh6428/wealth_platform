@@ -37,9 +37,11 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     const { roleMasterData, getRoleMasterData } = useRoleMasterData()
 
     const findRoleByCode = (roleCode: string) =>
-        roleMasterData.find((role) => role.rolecode === roleCode) || {}
+        roleMasterData.find((role) => role.rolecode === roleCode)
 
-    const role = findRoleByCode(saveUserDataForm.getValues().role)
+    const role: { roleName: string } | undefined = findRoleByCode(
+        saveUserDataForm.getValues().role
+    )
 
     useEffect(() => {
         if (submitSuccess) {
@@ -204,7 +206,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                         } | ${saveUserDataForm.getValues().email}`}
                     </Typography>
                     <Chip
-                        label={role.roleName}
+                        label={role ? role.roleName : ''}
                         sx={{
                             background: '#003A4A',
                         }}

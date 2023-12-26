@@ -58,6 +58,7 @@ const AgentManagerHeader = () => {
                     )}
                     <Typography variant="h6">
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
+                        {pathname === '/agent-manager/my-agents' && 'My Agents'}
                     </Typography>
                 </Box>
 
@@ -110,6 +111,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     useEffect(() => {
         if (pathname === '/agent-manager/hiring') {
             setSelectedTab(2)
+        }
+        if (pathname === '/agent-manager/my-agents') {
+            setSelectedTab(3)
         }
     }, [pathname, setSelectedTab])
 
@@ -274,7 +278,7 @@ export function AgentManagerLayout() {
                 />
             ),
             onClick: () => {
-                console.log('add client clicked')
+                navigate('/agent-manager/my-agents')
             },
         },
         {

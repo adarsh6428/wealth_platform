@@ -35,14 +35,17 @@ export const AddKycCertiticates = () => {
                 {
                     name: 'IRDAI Agent Pre-Licensing Certificate',
                     file: '',
+                    isRequired: true,
                 },
                 {
                     name: 'IC-38 Certification',
                     file: '',
+                    isRequired: true,
                 },
                 {
                     name: 'Motor Insurance Agent Exam (MIAE)',
                     file: '',
+                    isRequired: true,
                 },
             ],
         },
@@ -54,6 +57,7 @@ export const AddKycCertiticates = () => {
                             .string()
                             .required('Certificate name is required'),
                         file: yup.string().required('Please upload a file'),
+                        isRequired: yup.boolean(),
                     })
                 ),
             })
@@ -68,6 +72,7 @@ export const AddKycCertiticates = () => {
             const newCertificate = {
                 name: `certificate ${newCertificateNumber}`,
                 file: '',
+                isRequired: false,
             }
             form.setValue('certificates', [...currentValues, newCertificate])
         }
@@ -273,9 +278,11 @@ export const AddKycCertiticates = () => {
                                                 <Typography className="title">
                                                     {item.name}
                                                 </Typography>
-                                                <Typography className="required-text">
-                                                    Required
-                                                </Typography>
+                                                {item.isRequired && (
+                                                    <Typography className="required-text">
+                                                        Required
+                                                    </Typography>
+                                                )}
                                                 <Divider flexItem />
                                                 {item.file === '' ? (
                                                     <Button

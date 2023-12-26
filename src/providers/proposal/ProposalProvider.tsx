@@ -175,10 +175,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         ) as IPQueryConditionMaster[]
         return PQueryConditionMaster.reduce(
             (acc, curr) => {
-                acc[curr.ControlIdChange] = curr
+                acc[curr.ControlIdChange] = [
+                    ...(acc[curr.ControlIdChange] ?? []),
+                    curr,
+                ]
                 return acc
             },
-            {} as Record<string, IPQueryConditionMaster>
+            {} as Record<string, IPQueryConditionMaster[]>
         )
     }, [initialData?.PQueryConditionMaster])
 
@@ -214,81 +217,85 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const handleControlChange = useCallback(
         (ControlId: string) => {
             let updatedPForm = pForm
-            const queryMaster = pQueryConditionMasterObj?.[ControlId]
-            if (!queryMaster) return
+            const queryMasterList = pQueryConditionMasterObj?.[ControlId]
+            if (!queryMasterList) return
 
-            const operationList = queryMaster?.Action?.split('|')
-            const { Query } = queryMaster
+            queryMasterList.forEach((queryMaster) => {
+                const operationList = queryMaster?.Action?.split('|')
+                const { Query } = queryMaster
 
-            const pFormWithValue = updatedPForm?.map((item) => ({
-                ...item,
-                value: form.getValues(item.ControlId),
-            }))
+                const pFormWithValue = updatedPForm?.map((item) => ({
+                    ...item,
+                    value: form.getValues(item.ControlId),
+                }))
 
-            let result = false
-            if (operationList.includes('attribute')) {
-                const { updatedData, res } = handleAttributeExecution(
-                    pFormWithValue ?? [],
-                    Query
-                )
-                result = res
-                updatedPForm = updatedData
-            } else {
-                result = handleQueryExecution(pFormWithValue ?? [], Query)
-            }
+                let result = false
+                if (operationList.includes('attribute')) {
+                    const { updatedData, res } = handleAttributeExecution(
+                        pFormWithValue ?? [],
+                        Query
+                    )
+                    result = res
+                    updatedPForm = updatedData
+                } else {
+                    result = handleQueryExecution(pFormWithValue ?? [], Query)
+                }
 
-            const updateForm = (
-                update: PartialRecord<updateFormKey, number>
-            ) => {
-                updatedPForm = updatedPForm?.map((item) => {
-                    if (item.ControlId !== queryMaster.ControlIdAction) {
-                        return item
+                const updateForm = (
+                    update: PartialRecord<updateFormKey, number>
+                ) => {
+                    updatedPForm = updatedPForm?.map((item) => {
+                        if (item.ControlId !== queryMaster.ControlIdAction) {
+                            return item
+                        }
+                        return {
+                            ...item,
+                            ...update,
+                        }
+                    })
+                }
+                const handleCopy = () => {
+                    const value = form.getValues(
+                        queryMaster.PrePopulateValue ?? ''
+                    )
+                    if (value !== undefined) {
+                        form.setValue(queryMaster.ControlIdAction, value)
                     }
-                    return {
-                        ...item,
-                        ...update,
+                }
+
+                operationList.forEach((operation) => {
+                    if (operation !== 'attribute') {
+                        if (result) {
+                            switch (operation) {
+                                case 'show':
+                                    updateForm({ VisibleCondition: 1 })
+                                    break
+                                case 'hide':
+                                    updateForm({ VisibleCondition: 0 })
+                                    break
+                                case 'enable':
+                                    updateForm({ EnableCondition: 1 })
+                                    break
+                                case 'disable':
+                                    updateForm({ EnableCondition: 0 })
+                                    break
+                                case 'required':
+                                    updateForm({ RequiredFieldCondition: 1 })
+                                    break
+                                case 'notrequired':
+                                    updateForm({ RequiredFieldCondition: 0 })
+                                    break
+                                case 'copy':
+                                    handleCopy()
+                                    break
+                                default:
+                                    break
+                            }
+                        } else {
+                            // Do something when result is false
+                        }
                     }
                 })
-            }
-            const handleCopy = () => {
-                const value = form.getValues(queryMaster.PrePopulateValue ?? '')
-                if (value !== undefined) {
-                    form.setValue(queryMaster.ControlIdAction, value)
-                }
-            }
-
-            operationList.forEach((operation) => {
-                if (operation !== 'attribute') {
-                    if (result) {
-                        switch (operation) {
-                            case 'show':
-                                updateForm({ VisibleCondition: 1 })
-                                break
-                            case 'hide':
-                                updateForm({ VisibleCondition: 0 })
-                                break
-                            case 'enable':
-                                updateForm({ EnableCondition: 1 })
-                                break
-                            case 'disable':
-                                updateForm({ EnableCondition: 0 })
-                                break
-                            case 'required':
-                                updateForm({ RequiredFieldCondition: 1 })
-                                break
-                            case 'notrequired':
-                                updateForm({ RequiredFieldCondition: 0 })
-                                break
-                            case 'copy':
-                                handleCopy()
-                                break
-                            default:
-                                break
-                        }
-                    } else {
-                        // Do something when result is false
-                    }
-                }
             })
             setPForm(updatedPForm)
         },

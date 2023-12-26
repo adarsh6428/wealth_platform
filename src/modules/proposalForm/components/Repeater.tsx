@@ -7,12 +7,11 @@ import {
     TableHead,
     TableRow,
 } from '@mui/material'
-import { Fragment } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useProposalContext } from 'src/providers/proposal'
-import { ILocalPForm } from 'src/providers/proposal/types'
+import { IPForm } from 'src/providers/proposal/types'
 
-export const Repeater = ({ ControlId, Caption }: ILocalPForm) => {
+export const Repeater = ({ ControlId, Caption }: IPForm) => {
     const { fieldsByParentId } = useProposalContext()
     const repeaterFields = fieldsByParentId?.[ControlId]
     const form = useFormContext()
@@ -29,20 +28,22 @@ export const Repeater = ({ ControlId, Caption }: ILocalPForm) => {
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    <TableRow
-                        sx={{
-                            '&:last-child td, &:last-child th': {
-                                border: 0,
-                            },
-                        }}
-                    >
-                        {repeaterFields.map((field) => (
-                            <Fragment key={field.ControlId}>
-                                <TableCell>{field.Caption}</TableCell>
-                                <TableCell>{form.watch(ControlId)}</TableCell>
-                            </Fragment>
-                        ))}
-                    </TableRow>
+                    {[].map((item) => (
+                        <TableRow
+                            key={item}
+                            sx={{
+                                '&:last-child td, &:last-child th': {
+                                    border: 0,
+                                },
+                            }}
+                        >
+                            {repeaterFields.map((field) => (
+                                <TableCell key={field.ControlId}>
+                                    {form.watch(field.ControlId)}
+                                </TableCell>
+                            ))}
+                        </TableRow>
+                    ))}
                 </TableBody>
             </Table>
         </TableContainer>

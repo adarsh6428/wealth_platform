@@ -3,7 +3,6 @@ import { Card, Collapse, IconButton, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
 import { IPForm } from 'src/providers/proposal/types'
-import { Repeater } from '.'
 import { GenericProposalField } from './GenericProposalField'
 
 interface IFormCardProps {
@@ -15,8 +14,7 @@ export const FormCard = ({ group }: IFormCardProps) => {
     const onCollapse = () => {
         setIsExpanded((p) => !p)
     }
-    const { fieldsByParentId: fieldsByGroup } = useProposalContext()
-    if (group.ControlType === 'Repeater') console.log({ repeater: group })
+    const { fieldsByParentId } = useProposalContext()
 
     if (!group.VisibleCondition) return
 
@@ -52,17 +50,12 @@ export const FormCard = ({ group }: IFormCardProps) => {
                     <Typography variant="body2">
                         {group.MainDescription}
                     </Typography>
-                    {fieldsByGroup?.[group.ControlId]?.map((field) => {
-                        if (field.ControlType === 'Repeater') {
-                            return <Repeater key={field.ControlId} {...field} />
-                        }
-                        return (
-                            <GenericProposalField
-                                key={field.ControlId}
-                                {...field}
-                            />
-                        )
-                    })}
+                    {fieldsByParentId?.[group.ControlId]?.map((field) => (
+                        <GenericProposalField
+                            key={field.ControlId}
+                            {...field}
+                        />
+                    ))}
                 </Stack>
             </Collapse>
         </Card>

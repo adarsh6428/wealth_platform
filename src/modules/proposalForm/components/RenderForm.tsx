@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
+import { RepeaterCard } from './RepeaterCard'
 
 export const RenderForm = () => {
     const {
@@ -54,12 +55,22 @@ export const RenderForm = () => {
                                 </>
                             )}
                             {groupAndRepeaterByPage?.[page.ControlId]?.map(
-                                (group) => (
-                                    <FormCard
-                                        key={group.ControlId}
-                                        group={group}
-                                    />
-                                )
+                                (group) => {
+                                    if (group.ControlType === 'Repeater') {
+                                        return (
+                                            <RepeaterCard
+                                                key={group.ControlId}
+                                                repeater={group}
+                                            />
+                                        )
+                                    }
+                                    return (
+                                        <FormCard
+                                            key={group.ControlId}
+                                            group={group}
+                                        />
+                                    )
+                                }
                             )}
                         </Stack>
                     )

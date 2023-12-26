@@ -254,7 +254,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             const handleCopy = () => {
                 form.setValue(
                     queryMaster.ControlIdAction,
-                    form.getValues(ControlId)
+                    form.getValues(queryMaster.PrePopulateValue ?? '')
                 )
             }
 

@@ -1,3 +1,4 @@
+import { SelectChangeEvent } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
@@ -52,6 +53,14 @@ export const GenericProposalField = (props: ILocalPForm) => {
         form.register(name).onChange(e)
         onChange()
     }
+    const handleMultiSelectChange = (
+        e: SelectChangeEvent<(string | number)[]>
+    ) => {
+        const value =
+            typeof e.target.value !== 'string' ? e.target.value.join(',') : ''
+        form.setValue(name, value)
+        onChange()
+    }
     if (!ControlType || VisibleCondition === 0) return
     return (
         <>
@@ -73,7 +82,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     name={name}
                     options={options}
                     placeholder={placeholder}
-                    onChange={handleChange}
+                    onChange={handleMultiSelectChange}
                 />
             )}
             {fieldType === 'checkbox' && (

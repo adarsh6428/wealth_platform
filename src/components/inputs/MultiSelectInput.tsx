@@ -4,51 +4,70 @@ import {
     MenuItem,
     Select,
     SelectProps,
+    alpha,
+    useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
-interface IMultiselectInputProps extends SelectProps<(string | number)[]> {
+interface IMultiselectInputProps
+    extends Omit<SelectProps<(string | number)[]>, 'variant'> {
     label: React.ReactNode
     options: LabelWithValue<string | number>[]
-    updateParams?: boolean
+    name: string
+    variant?: 'light' | 'dark'
 }
 export function MultiSelectInputV2({
     label,
     options,
-    updateParams = false,
-    value,
+    placeholder,
+    name,
+    variant = 'dark',
     ...props
 }: IMultiselectInputProps) {
-    const [selectedOptions, setSelectedOptions] = useState<(string | number)[]>(
-        []
-    )
+    const { control, register, setValue } = useFormContext()
+    const {
+        field,
+        fieldState: { error },
+    } = useController({ name, control })
+    const fieldValue = field.value.split(',')
+    const value =
+        fieldValue || (placeholder ? 'supersecretdefaultvalue' : fieldValue)
+    const theme = useTheme()
 
     return (
-        <InputWrapper label={label}>
+        <InputWrapper label={label} error={!!error} helperText={error?.message}>
             <Select<(string | number)[]>
                 sx={{
-                    backgroundColor: 'background.paper',
-                    borderRadius: 4,
+                    backgroundColor:
+                        variant === 'dark'
+                            ? 'background.default'
+                            : 'background.paper',
+
+                    color:
+                        value === 'supersecretdefaultvalue'
+                            ? alpha(theme.palette.common.white, 0.5)
+                            : 'common.white',
                 }}
                 multiple
-                onChange={(event) => {
-                    setSelectedOptions(
-                        typeof event.target.value === 'string'
-                            ? event.target.value.split(',')
-                            : (event.target.value as (string | number)[])
+                {...register(name)}
+                onChange={(e) =>
+                    setValue(
+                        name,
+                        typeof e.target.value !== 'string'
+                            ? e.target.value.join(',')
+                            : []
                     )
-                }}
-                value={value !== undefined ? value : selectedOptions}
-                {...props}
+                }
+                value={value}
                 renderValue={(selected) =>
                     options
                         .filter((opt) => selected.includes(opt.value))
                         .map((opt) => opt.label)
                         .join(', ')
                 }
-                defaultValue={[]}
+                {...props}
             >
                 {options?.map((option, optionIndex) => (
                     <MenuItem
@@ -65,8 +84,7 @@ export function MultiSelectInputV2({
                             checked={
                                 value !== undefined && value !== ''
                                     ? value.includes(option.value)
-                                    : selectedOptions.indexOf(option?.label) >
-                                      -1
+                                    : false
                             }
                         />
                         <ListItemText primary={option?.label} />

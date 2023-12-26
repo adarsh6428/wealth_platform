@@ -27,7 +27,7 @@ export const AddKycCertiticates = () => {
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
-    const maxCertificatesLength = 5
+    const maxCertificatesLength = 10
 
     const form = useForm({
         defaultValues: {
@@ -281,6 +281,7 @@ export const AddKycCertiticates = () => {
                                                     <Button
                                                         variant="text"
                                                         className="certificate-list-btn"
+                                                        disableRipple
                                                         onClick={() =>
                                                             handleShowCertificate(
                                                                 index
@@ -294,6 +295,7 @@ export const AddKycCertiticates = () => {
                                                     <Button
                                                         variant="text"
                                                         className="certificate-list-green-btn"
+                                                        disableRipple
                                                         onClick={() =>
                                                             handleShowCertificate(
                                                                 index
@@ -537,6 +539,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
             '&.two': {
                 flexDirection: 'column',
                 gap: theme.spacing(2),
+                height: 'min-content',
             },
         },
         '& .certificates-container': {
@@ -544,6 +547,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
             gridTemplateColumns: '300px 1fr',
             gap: theme.spacing(2.5),
             marginTop: theme.spacing(2),
+            marginBottom: theme.spacing(2),
             '& .certificate-list': {
                 flexDirection: 'column',
                 gap: theme.spacing(2),

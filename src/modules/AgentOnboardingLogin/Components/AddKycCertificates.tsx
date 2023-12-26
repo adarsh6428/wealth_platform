@@ -277,18 +277,33 @@ export const AddKycCertiticates = () => {
                                                     Required
                                                 </Typography>
                                                 <Divider flexItem />
-                                                <Button
-                                                    variant="text"
-                                                    className="certificate-list-btn"
-                                                    onClick={() =>
-                                                        handleShowCertificate(
-                                                            index
-                                                        )
-                                                    }
-                                                >
-                                                    Add Certificate
-                                                    <NavigateNextOutlinedIcon />
-                                                </Button>
+                                                {item.file === '' ? (
+                                                    <Button
+                                                        variant="text"
+                                                        className="certificate-list-btn"
+                                                        onClick={() =>
+                                                            handleShowCertificate(
+                                                                index
+                                                            )
+                                                        }
+                                                    >
+                                                        Add Certificate
+                                                        <NavigateNextOutlinedIcon />
+                                                    </Button>
+                                                ) : (
+                                                    <Button
+                                                        variant="text"
+                                                        className="certificate-list-green-btn"
+                                                        onClick={() =>
+                                                            handleShowCertificate(
+                                                                index
+                                                            )
+                                                        }
+                                                    >
+                                                        View / Edit Certificate
+                                                        <NavigateNextOutlinedIcon />
+                                                    </Button>
+                                                )}
                                             </Stack>
                                         ))}
 
@@ -551,6 +566,13 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                     justifyContent: 'flex-start',
                     padding: 0,
                     fontSize: '14px',
+                    alignItems: 'center',
+                    gap: theme.spacing(1),
+                },
+                '& .certificate-list-green-btn': {
+                    color: '#5ecc76',
+                    padding: 0,
+                    justifyContent: 'flex-start',
                     alignItems: 'center',
                     gap: theme.spacing(1),
                 },

@@ -94,10 +94,12 @@ const AgentManagerHeader = () => {
                     </IconButton>
                 </Box>
 
-                <OnboardNewAgentDialog
-                    showOnboardAgentDialog={showOnboardAgentDialog}
-                    onCloseDialog={() => setShowOnboardAgentDialog(false)}
-                />
+                {pathname === '/agent-manager/hiring' && (
+                    <OnboardNewAgentDialog
+                        showOnboardAgentDialog={showOnboardAgentDialog}
+                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                    />
+                )}
             </Container>
         </AMHeaderStyle>
     )

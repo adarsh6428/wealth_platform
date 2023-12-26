@@ -83,7 +83,9 @@ export const useAgentLogin = () => {
         {
             onSuccess: (data) => {
                 if (data.data.response === 'Verified') {
-                    navigate('/agent-onboarding/kyc')
+                    navigate(
+                        `/agent-onboarding/kyc?userId=${agentOnboardApiResp?.userId}`
+                    )
                 }
             },
             onError: (error: AxiosError) => {

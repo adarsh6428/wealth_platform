@@ -97,13 +97,12 @@ export const useSaveUserData = () => {
     const [submitSuccess, setSubmitSuccess] = useState<boolean>(false)
 
     const handleFormSubmit = saveUserDataForm.handleSubmit((data) => {
-        console.log(data)
         useSaveAgentUserData.mutate({
-            firstName: saveUserDataForm.getValues().name?.split(' ')[0] ?? '',
-            lastName: saveUserDataForm.getValues().name?.split(' ')[1] ?? '',
-            mobileNumber: saveUserDataForm.getValues().phone,
-            emailId: saveUserDataForm.getValues().email,
-            roleCode: saveUserDataForm.getValues().role,
+            firstName: data.name?.split(' ')[0] ?? '',
+            lastName: data.name?.split(' ')[1] ?? '',
+            mobileNumber: data.phone,
+            emailId: data.email,
+            roleCode: data.role,
         })
     })
 
@@ -112,10 +111,10 @@ export const useSaveUserData = () => {
         (values: ISaveAgentMasterData) =>
             authAxios.post(getApiUrl('saveAgentUserMaster'), values),
         {
-            onSuccess: (data) => {
+            onSuccess: () => {
                 setSubmitSuccess(true)
             },
-            onError: (error: AxiosError) => {
+            onError: () => {
                 setSubmitSuccess(false)
             },
         }
@@ -125,5 +124,6 @@ export const useSaveUserData = () => {
         saveUserDataForm,
         handleFormSubmit,
         submitSuccess,
+        setSubmitSuccess,
     }
 }

@@ -86,7 +86,7 @@ export const NomineeWrapper = () => {
                 >
                     ADD ANOTHER NOMINEE
                 </Button>
-                {!nominees?.nomineeAuthenticationDetails?.isAuthenticated &&
+                {/* {!nominees?.nomineeAuthenticationDetails?.isAuthenticated &&
                     nominees?.nomineeAuthenticationDetails?.returnUrl && (
                         <Button
                             onClick={handleAuthenticateNominee}
@@ -95,7 +95,7 @@ export const NomineeWrapper = () => {
                         >
                             Authenticate Nominees
                         </Button>
-                    )}
+                    )} */}
                 <Typography variant="body2" textAlign="center">
                     {!activeNominees.length
                         ? 'At least One Nominee is required'

@@ -2,6 +2,7 @@
 export * from './addClient.types'
 export * from './customer.types'
 export * from './generic.types'
+export * from './hiringAgent.types'
 export * from './insurance.types'
 export * from './mutualFund.types'
 export * from './policies.types'

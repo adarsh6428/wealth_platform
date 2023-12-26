@@ -4,6 +4,7 @@ import {
     DashboardOutlined,
     NotificationsNoneOutlined,
     Person,
+    PersonAdd,
 } from '@mui/icons-material'
 import {
     Badge,
@@ -27,7 +28,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { OnboardNewAgentDialog } from 'src/AgentManagerModules/HiringAgent/OnboardNewAgentDialog'
+import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 
 interface IProps {
@@ -57,16 +58,19 @@ const AgentManagerHeader = () => {
                     )}
                     <Typography variant="h6">
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
+                        {pathname === '/agent-manager/my-agents' && 'My Agents'}
                     </Typography>
                 </Box>
 
                 <Box className="icon-container">
-                    <Button
-                        className="blue-block-bg"
-                        onClick={() => setShowOnboardAgentDialog(true)}
-                    >
-                        ONBOARD NEW AGENT
-                    </Button>
+                    {pathname === '/agent-manager/hiring' && (
+                        <Button
+                            className="blue-block-bg"
+                            onClick={() => setShowOnboardAgentDialog(true)}
+                        >
+                            {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
+                        </Button>
+                    )}
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>
@@ -90,11 +94,10 @@ const AgentManagerHeader = () => {
                     </IconButton>
                 </Box>
 
-                {showOnboardAgentDialog && (
-                    <OnboardNewAgentDialog
-                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
-                    />
-                )}
+                <OnboardNewAgentDialog
+                    showOnboardAgentDialog={showOnboardAgentDialog}
+                    onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                />
             </Container>
         </AMHeaderStyle>
     )
@@ -108,7 +111,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     useEffect(() => {
         if (pathname === '/agent-manager/hiring') {
             setSelectedTab(2)
-            console.log('test')
+        }
+        if (pathname === '/agent-manager/my-agents') {
+            setSelectedTab(3)
         }
     }, [pathname, setSelectedTab])
 
@@ -273,7 +278,7 @@ export function AgentManagerLayout() {
                 />
             ),
             onClick: () => {
-                console.log('add client clicked')
+                navigate('/agent-manager/my-agents')
             },
         },
         {

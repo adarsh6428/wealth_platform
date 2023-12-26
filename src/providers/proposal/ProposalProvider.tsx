@@ -1,3 +1,4 @@
+/* eslint-disable no-eval */
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
@@ -129,6 +130,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                             (item) => item.StepGroupID === curr.StepGroupID
                         )
                 )
+                .sort((a, b) => a.Sequence - b.Sequence)
                 .map(({ StepGroupID, StepGroupName }) => ({
                     label: StepGroupName,
                     value: StepGroupID,
@@ -180,21 +182,66 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         )
     }, [initialData?.PQueryConditionMaster])
 
+    const handleQueryExecution = useCallback(
+        (data: (IPForm & { value: string | number })[], query: string) => {
+            const values = data.reduce(
+                (acc, current) => ({ ...acc, [current.ControlId]: current }),
+                {}
+            )
+            const result = eval(query)
+            // return !!result
+            return true
+        },
+        []
+    )
+
+    const handleAttributeExecution = useCallback(
+        (data: (IPForm & { value: string | number })[], query: string) => {
+            const values = data.reduce(
+                (acc, current) => ({ ...acc, [current.ControlId]: current }),
+                {} as Record<string, IPForm & { value: string | number }>
+            )
+            const res = eval(query)
+            const updatedData = Object.entries(values).map(([key, field]) => {
+                const { value, ...rest } = field
+                form.setValue(key, field.value)
+                return rest
+            })
+            return { updatedData, res: true }
+        },
+        [form]
+    )
+
     const handleControlChange = useCallback(
         (ControlId: string) => {
-            let newPForm = pForm
+            let updatedPForm = pForm
             const queryMaster = pQueryConditionMasterObj?.[ControlId]
             if (!queryMaster) return
 
             const operationList = queryMaster?.Action?.split('|')
             const { Query } = queryMaster
-            // const result = eval(Query)
-            const result = true
+
+            const pFormWithValue = updatedPForm?.map((item) => ({
+                ...item,
+                value: form.getValues(item.ControlId),
+            }))
+
+            let result = false
+            if (operationList.includes('attribute')) {
+                const { updatedData, res } = handleAttributeExecution(
+                    pFormWithValue ?? [],
+                    Query
+                )
+                result = res
+                updatedPForm = updatedData
+            } else {
+                result = handleQueryExecution(pFormWithValue ?? [], Query)
+            }
 
             const updateForm = (
                 update: PartialRecord<updateFormKey, number>
             ) => {
-                newPForm = pForm?.map((item) => {
+                updatedPForm = updatedPForm?.map((item) => {
                     if (item.ControlId !== queryMaster.ControlIdAction) {
                         return item
                     }
@@ -207,14 +254,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             const handleCopy = () => {
                 form.setValue(
                     queryMaster.ControlIdAction,
-                    form.getValues('ControlId')
+                    form.getValues(ControlId)
                 )
             }
 
             operationList.forEach((operation) => {
                 if (operation === 'attribute') {
                     // Do something with Query
-                    console.log(Query)
+                    // console.log(Query)
                 } else {
                     // eslint-disable-next-line no-lonely-if
                     if (result) {
@@ -224,7 +271,6 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                                 break
                             case 'hide':
                                 updateForm({ VisibleCondition: 0 })
-
                                 break
                             case 'enable':
                                 updateForm({ EnableCondition: 1 })
@@ -242,6 +288,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                                 handleCopy()
                                 break
                             case 'calculate':
+                                // CalculateFormula doesn't exit in queryMaster
                                 console.log('calculate')
                                 break
                             default:
@@ -252,9 +299,15 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     }
                 }
             })
-            setPForm(newPForm)
+            setPForm(updatedPForm)
         },
-        [form, pForm, pQueryConditionMasterObj]
+        [
+            form,
+            handleAttributeExecution,
+            handleQueryExecution,
+            pForm,
+            pQueryConditionMasterObj,
+        ]
     )
 
     const fieldsByParentId = useMemo(() => {

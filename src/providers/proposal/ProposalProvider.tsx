@@ -188,9 +188,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
                 {}
             )
-            const result = eval(query)
-            // return !!result
-            return true
+            const result = eval(`true`)
+            return !!result
         },
         []
     )
@@ -201,13 +200,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
                 {} as Record<string, IPForm & { value: string | number }>
             )
-            const res = eval(query)
+            const res = eval(`true`)
             const updatedData = Object.entries(values).map(([key, field]) => {
                 const { value, ...rest } = field
                 form.setValue(key, field.value)
                 return rest
             })
-            return { updatedData, res: true }
+            return { updatedData, res }
         },
         [form]
     )
@@ -252,18 +251,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 })
             }
             const handleCopy = () => {
-                form.setValue(
-                    queryMaster.ControlIdAction,
-                    form.getValues(queryMaster.PrePopulateValue ?? '')
-                )
+                const value = form.getValues(queryMaster.PrePopulateValue ?? '')
+                if (value !== undefined) {
+                    form.setValue(queryMaster.ControlIdAction, value)
+                }
             }
 
             operationList.forEach((operation) => {
-                if (operation === 'attribute') {
-                    // Do something with Query
-                    // console.log(Query)
-                } else {
-                    // eslint-disable-next-line no-lonely-if
+                if (operation !== 'attribute') {
                     if (result) {
                         switch (operation) {
                             case 'show':
@@ -286,10 +281,6 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                                 break
                             case 'copy':
                                 handleCopy()
-                                break
-                            case 'calculate':
-                                // CalculateFormula doesn't exit in queryMaster
-                                console.log('calculate')
                                 break
                             default:
                                 break

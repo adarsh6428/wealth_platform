@@ -128,6 +128,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     onChange={handleChange}
                 />
             )}
+            {/* {fieldType === 'repeater' && <Repeater {...props} />} */}
             {/* {fieldType === 'number' && (
                     <TextInput
                         disabled={!!disabled}

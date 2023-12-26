@@ -6,9 +6,9 @@ export interface IProposalContext {
     setActiveStep: React.Dispatch<React.SetStateAction<number>>
     activeStep: number
     stepGroups?: LabelWithValue<number>[]
-    groupsByPage?: Record<string, IPForm[]>
+    groupAndRepeaterByPage?: Record<string, IPForm[]>
     pages?: IPForm[]
-    fieldsByGroup?: Record<string, ILocalPForm[]>
+    fieldsByParentId?: Record<string, ILocalPForm[]>
     pValueByControlId?: Record<string, IPValue[]>
 }
 

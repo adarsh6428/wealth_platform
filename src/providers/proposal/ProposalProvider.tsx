@@ -141,11 +141,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         [pForm]
     )
 
-    const groupsByPage = useMemo(() => {
+    const groupAndRepeaterByPage = useMemo(() => {
         if (!pForm) return
         const groupsByPageSorted = pForm?.reduce(
             (acc, current) => {
-                if (current.ControlType === 'Group') {
+                if (
+                    current.ControlType === 'Group' ||
+                    current.ControlType === 'Repeater'
+                ) {
                     acc[current.ParentId] = [
                         ...(acc[current.ParentId] ?? []),
                         current,
@@ -207,6 +210,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     form.getValues('ControlId')
                 )
             }
+
             operationList.forEach((operation) => {
                 if (operation === 'attribute') {
                     // Do something with Query
@@ -253,7 +257,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         [form, pForm, pQueryConditionMasterObj]
     )
 
-    const fieldsByGroup = useMemo(() => {
+    const fieldsByParentId = useMemo(() => {
         if (!pForm) return
         const fieldsByGroupSorted = pForm?.reduce(
             (acc, current) => {
@@ -285,17 +289,17 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const value = useMemo(
         () => ({
             stepGroups,
-            groupsByPage,
+            groupAndRepeaterByPage,
             pages,
-            fieldsByGroup,
+            fieldsByParentId,
             activeStep,
             setActiveStep,
             pValueByControlId,
         }),
         [
             activeStep,
-            fieldsByGroup,
-            groupsByPage,
+            fieldsByParentId,
+            groupAndRepeaterByPage,
             pValueByControlId,
             pages,
             stepGroups,

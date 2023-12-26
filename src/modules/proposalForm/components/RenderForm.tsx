@@ -5,8 +5,13 @@ import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
 
 export const RenderForm = () => {
-    const { setActiveStep, activeStep, pages, groupsByPage, stepGroups } =
-        useProposalContext()
+    const {
+        setActiveStep,
+        activeStep,
+        pages,
+        groupAndRepeaterByPage,
+        stepGroups,
+    } = useProposalContext()
 
     const currentStepGroupPages = useMemo(
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
@@ -48,9 +53,14 @@ export const RenderForm = () => {
                                     </Typography>
                                 </>
                             )}
-                            {groupsByPage?.[page.ControlId]?.map((group) => (
-                                <FormCard key={group.ControlId} group={group} />
-                            ))}
+                            {groupAndRepeaterByPage?.[page.ControlId]?.map(
+                                (group) => (
+                                    <FormCard
+                                        key={group.ControlId}
+                                        group={group}
+                                    />
+                                )
+                            )}
                         </Stack>
                     )
                 })}

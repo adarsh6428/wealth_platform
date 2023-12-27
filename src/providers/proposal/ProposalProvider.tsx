@@ -188,23 +188,31 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const handleQueryExecution = useCallback(
         (data: (IPForm & { value: string | number })[], query: string) => {
             const values = data.reduce(
-                (acc, current) => ({ ...acc, [current.ControlId]: current }),
+                (acc, current) => ({
+                    ...acc,
+                    [current.ControlId]: current.value,
+                }),
                 {}
             )
-            const result = eval(`true`)
-            return !!result
+            try {
+                const result = eval(`true`)
+                return !!result
+            } catch (error) {
+                console.log(error)
+                return false
+            }
         },
         []
     )
 
     const handleAttributeExecution = useCallback(
         (data: (IPForm & { value: string | number })[], query: string) => {
-            const values = data.reduce(
+            const formValues = data.reduce(
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
                 {} as Record<string, IPForm & { value: string | number }>
             )
-            const { show, enable, required, value } = data.reduce(
-                ({ show, enable, required, value }, current) => ({
+            const { show, enable, required, values } = data.reduce(
+                ({ show, enable, required, values }, current) => ({
                     show: {
                         ...show,
                         [current.ControlId]: current.VisibleCondition === 1,
@@ -218,8 +226,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         [current.ControlId]:
                             current.RequiredFieldCondition === 1,
                     },
-                    value: {
-                        ...value,
+                    values: {
+                        ...values,
                         [current.ControlId]: current.value,
                     },
                 }),
@@ -227,24 +235,32 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     show: {} as Record<string, boolean>,
                     enable: {} as Record<string, boolean>,
                     required: {} as Record<string, boolean>,
-                    value: {} as Record<string, string | number>,
+                    values: {} as Record<string, string | number>,
                 }
             )
-            const res = eval(`true`)
-            const updatedData = Object.entries(values).map(([key, field]) => {
-                form.setValue(key, value[key])
-                const { value: fieldValue, ...rest } = field
+            let res = false
+            try {
+                res = !!eval(`true`)
+            } catch (error) {
+                console.log(error)
+                res = false
+            }
+            const updatedData = Object.entries(formValues).map(
+                ([key, field]) => {
+                    form.setValue(key, values[key])
+                    const { value: fieldValue, ...rest } = field
 
-                const VisibleCondition = show[key] ? 1 : 0
-                const EnableCondition = enable[key] ? 1 : 0
-                const RequiredFieldCondition = required[key] ? 1 : 0
-                return {
-                    ...rest,
-                    VisibleCondition,
-                    EnableCondition,
-                    RequiredFieldCondition,
+                    const VisibleCondition = show[key] ? 1 : 0
+                    const EnableCondition = enable[key] ? 1 : 0
+                    const RequiredFieldCondition = required[key] ? 1 : 0
+                    return {
+                        ...rest,
+                        VisibleCondition,
+                        EnableCondition,
+                        RequiredFieldCondition,
+                    }
                 }
-            })
+            )
             return { updatedData, res }
         },
         [form]

@@ -134,7 +134,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     type="text"
-                    onChange={handleChange}
+                    // onChange={handleChange}
+                    onBlur={(e) => {
+                        form.register(name).onBlur?.(e)
+                        onChange()
+                    }}
                 />
             )}
             {/* {fieldType === 'repeater' && <Repeater {...props} />} */}

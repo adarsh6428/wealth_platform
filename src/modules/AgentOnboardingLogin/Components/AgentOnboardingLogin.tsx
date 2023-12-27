@@ -1,35 +1,12 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { Box, Typography, styled } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider } from 'react-hook-form'
 import { CountrySelect, TextInput } from 'src/components'
-import { indianPhoneNumberRegex, yup } from 'src/utilities'
+import { useAgentLogin } from '..'
 
 export const AgentOnboardingLogin = () => {
-    const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-    const [otp, setOtp] = useState<string>('')
-
-    const form = useForm({
-        defaultValues: {
-            phoneNumber: '',
-        },
-        resolver: yupResolver(
-            yup.object({
-                phoneNumber: yup
-                    .string()
-                    .matches(
-                        indianPhoneNumberRegex,
-                        'Phone number is not valid'
-                    ),
-            })
-        ),
-    })
-
-    const onFormSubmit = form.handleSubmit((data) => {
-        console.log(data)
-        setIsOtpSent(true)
-    })
+    const { agentLoginForm, onFormSubmit, isOtpSent, otp, setOtp } =
+        useAgentLogin()
 
     return (
         <AgentOnboardingLoginStyles>
@@ -40,7 +17,7 @@ export const AgentOnboardingLogin = () => {
                 src="/assets/images/AgentOnBoardingLogin.png"
             />
             <Box className="login-page-container">
-                <FormProvider {...form}>
+                <FormProvider {...agentLoginForm}>
                     <CountrySelect />
                     <img
                         src="/public/assets/images/logo.svg"
@@ -81,7 +58,7 @@ export const AgentOnboardingLogin = () => {
                             <>
                                 <TextInput
                                     label="Phone Number"
-                                    name="phoneNumber"
+                                    name="mobileNumber"
                                     className="input-dark-bg input"
                                     placeholder="Enter Phone Number"
                                 />

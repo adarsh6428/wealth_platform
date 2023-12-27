@@ -100,6 +100,7 @@ export interface IAddLeadContext {
     setIsDeclarationsOpen: React.Dispatch<React.SetStateAction<boolean>>
     addClientSuccess: addClientCallBack
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
+    reset: () => void
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: '',
@@ -128,5 +129,6 @@ export const AddClientContext = createContext<IAddLeadContext>({
     setIsDeclarationsOpen: () => {},
     addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
     setAddClientSuccess: () => {},
+    reset: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

@@ -8,12 +8,21 @@ import { authAxios, getApiUrl } from 'src/http'
 import { maxDOB } from 'src/modules/addClient/constant'
 import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
 import {
-    INomineeResponse,
+    INomineeDetailsResponse,
     NomineeDetails,
+    Nullable,
     TNomineeDetailsFormSchema,
     addNomineeSchema,
 } from 'src/utilities'
 
+interface INomineeResponse {
+    bseclientRegId: string
+    nominees: INomineeDetailsResponse[]
+    nomineeAuthenticationDetails: {
+        isAuthenticated: boolean
+        returnUrl: Nullable<string>
+    }
+}
 export const useNomineeDetails = () => {
     const [searchParam] = useSearchParams()
     const bseClientCode = searchParam.get('bseId')
@@ -21,6 +30,8 @@ export const useNomineeDetails = () => {
     const nomineeDetailsForm = useForm<TNomineeDetailsFormSchema>({
         resolver: yupResolver(addNomineeSchema),
         defaultValues: {
+            isAuthenticated: false,
+            returnUrl: null,
             nominees: [
                 {
                     name: '',
@@ -28,10 +39,9 @@ export const useNomineeDetails = () => {
                     dob: new Date(),
                     pan: '',
                     share: 100,
-                    id: 1,
+                    id: 0,
                     nomineeId: null,
                     isActive: true,
-                    isAuthenticated: false,
                     guardianName: '',
                     guardianPan: null,
                 },
@@ -49,9 +59,12 @@ export const useNomineeDetails = () => {
             ),
         {
             onSuccess: (res) => {
-                const resData: INomineeResponse[] = res.data.response.nominees
+                const resData: INomineeResponse = res.data.response
                 nomineeDetailsForm.reset({
-                    nominees: resData?.map((nominee, index) => ({
+                    isAuthenticated:
+                        resData?.nomineeAuthenticationDetails?.isAuthenticated,
+                    returnUrl: resData?.nomineeAuthenticationDetails?.returnUrl,
+                    nominees: resData?.nominees?.map((nominee, index) => ({
                         name: nominee.nomineeName,
                         relation: nominee.relationshipwithcustomer,
                         dob: new Date(nominee.dob),
@@ -60,6 +73,8 @@ export const useNomineeDetails = () => {
                         id: index,
                         isActive: nominee.isactive,
                         nomineeId: nominee.nomineeId,
+                        guardianName: nominee.guardianName,
+                        guardianPan: nominee.guardianPan,
                     })),
                 })
             },
@@ -87,7 +102,7 @@ export const useNomineeDetails = () => {
             onSuccess: (res) => {
                 // authenticateNominee.refetch()
                 getCustomerNominees.refetch()
-                const resData: INomineeResponse = res.data.response
+                const resData: INomineeDetailsResponse = res.data.response
                 nomineeDetailsForm
                     .watch('nominees')
                     .map((_, index) =>

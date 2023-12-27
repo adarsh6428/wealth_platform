@@ -26,14 +26,17 @@ export const GoalsDetail: FC<PropsWithChildren<Props>> = () => {
         setActiveStep,
         calculateInvestmentForGoals,
         setSelectedGoalValues,
+        handleDeleteGoal,
     } = useGoalsContext()
     const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
 
     const form = useFormContext()
     const handleSubmit = form.handleSubmit(() => {
         calculateInvestmentForGoals()
+        handleDeleteGoal()
         setActiveStep(EGoalSteps.riskProfile)
     })
+
     return (
         <Stack gap={2} p={2}>
             {selectedGoalValues?.map((item) => {

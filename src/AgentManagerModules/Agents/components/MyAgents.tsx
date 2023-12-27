@@ -64,13 +64,28 @@ export const MyAgents = () => {
         setCurrentHiringActiveChip(value)
     }
 
-    const dataActiveCategory = hiringAgentData.filter(
-        (agent) => agent.isMailSent === true
+    const [dataActiveCategory, setDataActiveCategory] = useState(
+        hiringAgentData.filter((agent) => agent.isMailSent === true)
     )
 
-    const dataArchiveCategory = hiringAgentData.filter(
-        (agent) => agent.isMailSent === false
+    const [dataArchiveCategory, setDataArchiveCategory] = useState(
+        hiringAgentData.filter((agent) => agent.isMailSent === false)
     )
+
+    const moveAgentToArchive = (agentIds: number[]) => {
+        const updatedActiveCategory = dataActiveCategory.filter(
+            (agent) => !agentIds.includes(agent.id)
+        )
+
+        const movedAgents = dataActiveCategory.filter((agent) =>
+            agentIds.includes(agent.id)
+        )
+
+        setDataActiveCategory(updatedActiveCategory)
+        setDataArchiveCategory([...dataArchiveCategory, ...movedAgents])
+
+        setRowSelectionModel([])
+    }
 
     const agentTableColumns: GridColDef[] = [
         {
@@ -151,8 +166,11 @@ export const MyAgents = () => {
                         className="menu-options"
                         onClose={handleClose}
                     >
-                        <MenuItem className="menu-item" onClick={handleClose}>
-                            Archive {params.row.id}
+                        <MenuItem
+                            className="menu-item"
+                            onClick={() => moveAgentToArchive([params.row.id])}
+                        >
+                            Archive
                         </MenuItem>
                         <MenuItem className="menu-item" onClick={handleClose}>
                             Assign to else
@@ -226,6 +244,13 @@ export const MyAgents = () => {
                                 className="selected-items-btn"
                                 variant="text"
                                 disableRipple
+                                onClick={() =>
+                                    moveAgentToArchive(
+                                        rowSelectionModel.map((id) =>
+                                            Number(id)
+                                        )
+                                    )
+                                }
                             >
                                 ARCHIVE
                             </Button>
@@ -278,7 +303,6 @@ export const MyAgents = () => {
                             ) => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
-                            checkboxSelection
                             disableRowSelectionOnClick
                         />
                     )}

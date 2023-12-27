@@ -24,12 +24,12 @@ export interface IMutualFundsContext {
             startDate: Date
             endDate: Date
             paymentMethod: string
-            newAccount: {
-                ifscCode: string
-                bankName: string
-                accountNumber: string
-                accHolderName: string
-            } | null
+            // newAccount: {
+            //     ifscCode: string
+            //     bankName: string
+            //     accountNumber: string
+            //     accHolderName: string
+            // } | null
         }>
     >
     showMandateResult: boolean

@@ -123,6 +123,7 @@ export interface IFundDetails {
 }
 
 export interface IFundInfo {
+    categoryId: string
     deferloadvalue: number
     mStarID: string
     sIPAvailability: boolean
@@ -425,4 +426,10 @@ interface MandateRegistration {
     bseRegisteredMandateid: number
     mandateId: number
     customerBankId: string
+}
+
+export interface IAddMandateSignedForm {
+    fileBytes: string
+    imageType: string
+    mandateId: number
 }

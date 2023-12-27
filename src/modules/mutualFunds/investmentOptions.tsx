@@ -78,10 +78,10 @@ const InvestmentForm = ({
     const isGoalsDropdownDisabled = useMemo(
         () =>
             goalId !== undefined ||
-            folios?.find((folio) => folio.id === selectedFolio)?.goal !==
-                undefined,
+            !!folios?.find((folio) => folio.id === selectedFolio)?.goal,
         [folios, goalId, selectedFolio]
     )
+
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -95,6 +95,7 @@ const InvestmentForm = ({
                     label="Amount"
                     variant="light"
                     fullWidth
+                    placeholder="Enter Amount"
                 />
                 {maximumAmount !== 0
                     ? (amount > maximumAmount || amount < minimumAmount) && (
@@ -123,7 +124,6 @@ const InvestmentForm = ({
                                         dropdownOptions?.sipFrequencyOptions
                                             ?.length === 0
                                     }
-                                    sx={{ backgroundColor: 'background.paper' }}
                                     name="frequency"
                                     options={
                                         dropdownOptions?.sipFrequencyOptions
@@ -148,10 +148,10 @@ const InvestmentForm = ({
                                         formData.watch('frequency') === '' ||
                                         !dropdownOptions?.sipDateOptions?.length
                                     }
-                                    sx={{ backgroundColor: 'background.paper' }}
                                     name="date"
                                     options={dropdownOptions?.sipDateOptions}
                                     label="SIP Date"
+                                    placeholder=" Date"
                                 />
                             </Stack>
                         </Stack>
@@ -161,6 +161,7 @@ const InvestmentForm = ({
                             label="Number of Installments"
                             type="number"
                             variant="light"
+                            placeholder="Enter Number of installments"
                         />
                         <Typography variant="caption">
                             ( Min {minimumInstallmentNo} , Max{' '}
@@ -170,6 +171,7 @@ const InvestmentForm = ({
                 )}
                 <DropDown
                     label="Dividend"
+                    placeholder="Select dividend option"
                     options={[
                         {
                             label: 'Growth',
@@ -190,7 +192,8 @@ const InvestmentForm = ({
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
                         <DropDown
-                            sx={{ backgroundColor: 'background.paper' }}
+                            variant="light"
+                            placeholder="Select Folio"
                             name="folio"
                             options={dropdownOptions?.folioOptions ?? []}
                             label="Folio"
@@ -269,7 +272,7 @@ const InvestmentForm = ({
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
                         <DropDown
-                            sx={{ backgroundColor: 'background.paper' }}
+                            placeholder="Select Mandate"
                             name="mandate"
                             options={dropdownOptions?.mandateOptions}
                             label="Mandate"
@@ -328,8 +331,9 @@ const InvestmentForm = ({
                     </Stack>
                 </Stack>
                 <DropDown
-                    sx={{ backgroundColor: 'background.paper' }}
+                    variant="light"
                     name="goal"
+                    placeholder="Enter Goal"
                     options={dropdownOptions?.goalOptions}
                     label="Goal / Financial Security Link"
                     disabled={isGoalsDropdownDisabled}

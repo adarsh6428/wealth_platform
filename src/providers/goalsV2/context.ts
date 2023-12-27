@@ -46,6 +46,7 @@ export interface IGoalsContext {
     >
     isReadyToInitiate: boolean
     setIsReadyToInitiate: React.Dispatch<React.SetStateAction<boolean>>
+    handleDeleteGoal: () => void
 }
 const initialGoalsContext: IGoalsContext = {
     activeStep: EGoalSteps.lifeStage,
@@ -70,6 +71,7 @@ const initialGoalsContext: IGoalsContext = {
         goalsDetails: [],
     },
     setClientGoalsData: () => {},
+    handleDeleteGoal: () => {},
 }
 export const GoalsContext = createContext<IGoalsContext>(initialGoalsContext)
 export const useGoalsContext = () => useContext(GoalsContext)

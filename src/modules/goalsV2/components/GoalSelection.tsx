@@ -30,6 +30,7 @@ export const GoalSelection: React.FC = () => {
 
         setActiveStep(EGoalSteps.goalDetails)
     }
+
     const toggleSelectedGoal = useCallback(
         (goalValue: keyof typeof GoalsSchema) => {
             if (selectedGoalValues.includes(goalValue)) {

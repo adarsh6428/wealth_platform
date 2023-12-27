@@ -14,6 +14,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postAddress: '/customers/address',
     postGoals: '/Insertgoalsdetails',
     getGoals: `/Getgoaldetails/${apiArgs?.customerId}`,
+    deleteGoal: `/deleteGoals/customer/${apiArgs?.customerId}/goal/${apiArgs?.goalId}`,
     customerfna: `/customerfna`,
     postBankAccounts: '/customers/bank/Addbankdetails',
     getFetchedDocuments: `/GetDocs/${apiArgs?.customerId}`,

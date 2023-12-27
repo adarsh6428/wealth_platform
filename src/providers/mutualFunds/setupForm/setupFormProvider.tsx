@@ -19,7 +19,6 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
     const [searchParams] = useSearchParams()
     const bseId = searchParams.get('bseId')
     const minorClientId = searchParams.get('minorClientId')
-    const [userType, setUserType] = useState<string>('')
     const getBSeCustomerDetails = useQuery(
         ['getBSEClientDetails', bseId],
         (): Promise<AxiosResponse> =>
@@ -79,10 +78,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
             setMinorDetails,
             jointAccountHolderDetails,
             setJointAccountHolderDetails,
-            setUserType,
-            userType,
         }),
-        [bseClientDetails, userType, jointAccountHolderDetails, minorDetails]
+        [bseClientDetails, jointAccountHolderDetails, minorDetails]
     )
     return (
         <MFSetupFormContext.Provider value={value}>

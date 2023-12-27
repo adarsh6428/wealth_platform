@@ -5,7 +5,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FormStepper, Header } from 'src/components'
 import {
     EFundSetupSteps,
-    useMFSetupFormContext,
     useMutualFundsContext,
 } from 'src/providers/mutualFunds'
 import { MutualFundsSetupStatus } from '.'
@@ -28,9 +27,9 @@ export const FundSetupForm = () => {
         setActiveFundSetupStep,
         isMutualFundSetupComplete,
     } = useMutualFundsContext()
-    const { userType } = useMFSetupFormContext()
     const navigate = useNavigate()
     const [searchParam] = useSearchParams()
+    const userType = searchParam.get('investingFor')
     const BseId = searchParam.get('bseId')
     const filteredFundSetupSteps = useMemo(() => {
         const userTypeSteps = {

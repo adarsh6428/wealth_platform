@@ -17,15 +17,16 @@ interface IInvestingAccountDetails {
     jointLife2CustomerId?: string
 }
 export const useMFAccountSetup = () => {
-    const { jointAccountHolderDetails, userType } = useMFSetupFormContext()
+    const [searchParam, setSearchParam] = useSearchParams()
+    const { customerId } = useParams()
+    const minorCustomerId = searchParam.get('minorClientId')
+    const { jointAccountHolderDetails } = useMFSetupFormContext()
+    const userType = searchParam.get('investingFor') ?? ''
     const investingAccountForm = useForm({
         defaultValues: {
             investingFor: userType,
         },
     })
-    const [searchParam, setSearchParam] = useSearchParams()
-    const { customerId } = useParams()
-    const minorCustomerId = searchParam.get('minorClientId')
 
     const activeStep = (searchParam.get('minorSetupStep') ??
         EMinorAccountSetupSteps.detailsAndDocs) as EMinorAccountSetupSteps

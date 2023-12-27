@@ -118,7 +118,12 @@ export const AccountDetailsCard = ({
                     </Card>
                     {jointAccountHolderDetails?.map((item) => (
                         <Card
-                            sx={{ p: 2, display: 'grid', gap: 1 }}
+                            sx={{
+                                borderRadius: 4,
+                                p: 2,
+                                display: 'grid',
+                                gap: 1,
+                            }}
                             key={item?.customerId}
                         >
                             <Stack

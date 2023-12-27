@@ -19,12 +19,7 @@ export const ReverseGenderMap = {
     transgender: 't',
 }
 
-export const CustomAddressCountryMasters = countryMasters.map((country) => {
-    if (country.label === 'India') {
-        return {
-            ...country,
-            value: 'India',
-        }
-    }
-    return country
-})
+export const CustomAddressCountryMasters = countryMasters.map((country) => ({
+    label: country.label,
+    value: country.label,
+}))

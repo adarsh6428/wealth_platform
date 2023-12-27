@@ -263,7 +263,15 @@ export const KycSummaryDetails = () => {
                                             },
                                         }
                                     )}
-                                    control={<Checkbox />}
+                                    control={
+                                        <Checkbox
+                                            checked={
+                                                kycSummaryForm.watch(
+                                                    'permanentCommonAddressSame'
+                                                ) || false
+                                            }
+                                        />
+                                    }
                                     label="Is this address same as current / communication address?"
                                 />
                             </Box>

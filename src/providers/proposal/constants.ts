@@ -10,6 +10,4 @@ export const FieldTypeArray = [
     'Radio',
     'Text',
     'Time',
-    'Repeater',
-    'RepeaterInGroup',
 ]

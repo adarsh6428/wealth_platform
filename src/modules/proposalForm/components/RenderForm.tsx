@@ -1,5 +1,6 @@
 import { Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
+import { useFormContext } from 'react-hook-form'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
 import { InfoBottomBar } from './InfoBottomBar'
@@ -18,7 +19,12 @@ export const RenderForm = () => {
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
         [pages, activeStep]
     )
+    const form = useFormContext()
     const handleNext = () => {
+        form.handleSubmit(
+            (data) => console.log({ formSubmitData: data }),
+            (err) => console.log({ formSubmitError: err })
+        )()
         if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
     }
 

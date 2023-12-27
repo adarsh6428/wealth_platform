@@ -1,8 +1,9 @@
 /* eslint-disable no-eval */
+import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
-import { LabelWithValue } from 'src/utilities'
+import { LabelWithValue, getProposalFormSchema } from 'src/utilities'
 import { ProposalContext } from '.'
 import { FieldTypeArray } from './constants'
 import { mockData } from './mockData'
@@ -25,8 +26,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
 
-    const form = useForm<Record<string, string | number>>({
-        // resolver: yupResolver(getProposalFormSchema(pForm)),
+    const form = useForm<Record<string, string | number | undefined>>({
+        resolver: yupResolver(getProposalFormSchema(pForm)),
     })
 
     const createSavedInfoByControlId = useCallback(
@@ -186,7 +187,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     }, [initialData?.PQueryConditionMaster])
 
     const handleQueryExecution = useCallback(
-        (data: (IPForm & { value: string | number })[], query: string) => {
+        (
+            data: (IPForm & { value: string | number | undefined })[],
+            query: string
+        ) => {
             const values = data.reduce(
                 (acc, current) => ({
                     ...acc,
@@ -206,10 +210,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     )
 
     const handleAttributeExecution = useCallback(
-        (data: (IPForm & { value: string | number })[], query: string) => {
+        (
+            data: (IPForm & { value: string | number | undefined })[],
+            query: string
+        ) => {
             const formValues = data.reduce(
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
-                {} as Record<string, IPForm & { value: string | number }>
+                {} as Record<
+                    string,
+                    IPForm & { value: string | number | undefined }
+                >
             )
             const { show, enable, required, values } = data.reduce(
                 ({ show, enable, required, values }, current) => ({
@@ -235,7 +245,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     show: {} as Record<string, boolean>,
                     enable: {} as Record<string, boolean>,
                     required: {} as Record<string, boolean>,
-                    values: {} as Record<string, string | number>,
+                    values: {} as Record<string, string | number | undefined>,
                 }
             )
             let res = false

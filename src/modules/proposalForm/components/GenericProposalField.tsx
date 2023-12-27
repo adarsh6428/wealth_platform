@@ -25,6 +25,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
         EnableCondition,
         ShowCaption,
         onChange,
+        Keyword,
     } = props
     const fieldType = ControlType?.toLowerCase() as Lowercase<
         ArrayElement<typeof FieldTypeMap>
@@ -127,7 +128,21 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     name={name}
                 />
             )}
-            {fieldType === 'text' && (
+            {fieldType === 'text' && Keyword === 'number' && (
+                <TextInput
+                    placeholder={placeholder}
+                    disabled={!!disabled}
+                    label={label}
+                    name={name}
+                    type="number"
+                    // onChange={handleChange}
+                    onBlur={(e) => {
+                        form.register(name).onBlur?.(e)
+                        onChange()
+                    }}
+                />
+            )}
+            {fieldType === 'text' && Keyword !== 'number' && (
                 <TextInput
                     placeholder={placeholder}
                     disabled={!!disabled}

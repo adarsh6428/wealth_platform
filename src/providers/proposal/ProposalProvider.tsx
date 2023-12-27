@@ -203,11 +203,47 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
                 {} as Record<string, IPForm & { value: string | number }>
             )
+            const { show, enable, required, value } = data.reduce(
+                ({ show, enable, required, value }, current) => ({
+                    show: {
+                        ...show,
+                        [current.ControlId]: current.VisibleCondition === 1,
+                    },
+                    enable: {
+                        ...enable,
+                        [current.ControlId]: current.EnableCondition === 1,
+                    },
+                    required: {
+                        ...required,
+                        [current.ControlId]:
+                            current.RequiredFieldCondition === 1,
+                    },
+                    value: {
+                        ...value,
+                        [current.ControlId]: current.value,
+                    },
+                }),
+                {
+                    show: {} as Record<string, boolean>,
+                    enable: {} as Record<string, boolean>,
+                    required: {} as Record<string, boolean>,
+                    value: {} as Record<string, string | number>,
+                }
+            )
             const res = eval(`true`)
             const updatedData = Object.entries(values).map(([key, field]) => {
-                const { value, ...rest } = field
-                form.setValue(key, field.value)
-                return rest
+                form.setValue(key, value[key])
+                const { value: fieldValue, ...rest } = field
+
+                const VisibleCondition = show[key] ? 1 : 0
+                const EnableCondition = enable[key] ? 1 : 0
+                const RequiredFieldCondition = required[key] ? 1 : 0
+                return {
+                    ...rest,
+                    VisibleCondition,
+                    EnableCondition,
+                    RequiredFieldCondition,
+                }
             })
             return { updatedData, res }
         },

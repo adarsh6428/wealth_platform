@@ -17,10 +17,10 @@ interface IInvestingAccountDetails {
     jointLife2CustomerId?: string
 }
 export const useMFAccountSetup = () => {
-    const { jointAccountHolderDetails } = useMFSetupFormContext()
+    const { jointAccountHolderDetails, userType } = useMFSetupFormContext()
     const investingAccountForm = useForm({
         defaultValues: {
-            investingFor: 'self',
+            investingFor: userType,
         },
     })
     const [searchParam, setSearchParam] = useSearchParams()
@@ -46,7 +46,11 @@ export const useMFAccountSetup = () => {
             onSuccess: (res) => {
                 const param = new URLSearchParams(searchParam)
                 param.set('bseId', res.data.response.bseRegistrationId)
-                param.set('activeStep', EFundSetupSteps.nomineeDetails)
+                if (userType === 'minor') {
+                    param.set('activeStep', EFundSetupSteps.mandateRegistration)
+                } else {
+                    param.set('activeStep', EFundSetupSteps.nomineeDetails)
+                }
                 setSearchParam(param)
             },
             onError: (err) => console.log(err),

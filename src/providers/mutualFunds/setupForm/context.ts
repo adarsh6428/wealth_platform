@@ -12,6 +12,8 @@ interface IMFSetupForm {
     setJointAccountHolderDetails: React.Dispatch<
         React.SetStateAction<Nullable<IClientInfo>[] | undefined>
     >
+    setUserType: React.Dispatch<React.SetStateAction<string>>
+    userType: string
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
@@ -20,5 +22,7 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
     setMinorDetails: () => {},
     jointAccountHolderDetails: undefined,
     setJointAccountHolderDetails: () => {},
+    userType: '',
+    setUserType: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

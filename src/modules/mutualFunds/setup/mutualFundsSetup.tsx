@@ -1,9 +1,11 @@
 import { InfoOutlined } from '@mui/icons-material'
 import { Stack } from '@mui/material'
+import { useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FormStepper, Header } from 'src/components'
 import {
     EFundSetupSteps,
+    useMFSetupFormContext,
     useMutualFundsContext,
 } from 'src/providers/mutualFunds'
 import { MutualFundsSetupStatus } from '.'
@@ -11,7 +13,6 @@ import {
     FatcaRegistration,
     MandateRegistration,
     MutualFundsAccountSetup,
-    NomineeDetails,
 } from './components'
 import { NomineeWrapper } from './components/NomineeWrapper'
 
@@ -27,9 +28,25 @@ export const FundSetupForm = () => {
         setActiveFundSetupStep,
         isMutualFundSetupComplete,
     } = useMutualFundsContext()
+    const { userType } = useMFSetupFormContext()
     const navigate = useNavigate()
     const [searchParam] = useSearchParams()
     const BseId = searchParam.get('bseId')
+    const filteredFundSetupSteps = useMemo(() => {
+        const userTypeSteps = {
+            self: fundSetupSteps,
+            minor: fundSetupSteps.filter(
+                (step) => step !== EFundSetupSteps.nomineeDetails
+            ),
+            joint: fundSetupSteps,
+        }
+
+        return (
+            userTypeSteps[userType as keyof typeof userTypeSteps] ??
+            fundSetupSteps
+        )
+    }, [userType])
+
     return (
         <Stack height="100dvh">
             <MutualFundsSetupStatus isPending={!isMutualFundSetupComplete} />
@@ -54,9 +71,9 @@ export const FundSetupForm = () => {
                     setActiveFundSetupStep(step)
                 }
                 activeStep={activeFundSetupStep}
-                steps={fundSetupSteps.map((steps) => ({
-                    label: steps,
-                    value: steps,
+                steps={filteredFundSetupSteps.map((step) => ({
+                    label: step,
+                    value: step,
                 }))}
                 disableNext={!BseId}
             />

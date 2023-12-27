@@ -52,6 +52,7 @@ export const MutualFundsAccountSetup = () => {
         minorDetails,
         jointAccountHolderDetails,
         setJointAccountHolderDetails,
+        setUserType,
     } = useMFSetupFormContext()
     const [isAddingForMinor, setIsAddingForMinor] = useState(false)
 
@@ -87,6 +88,9 @@ export const MutualFundsAccountSetup = () => {
                             gap: 1,
                             padding: 2,
                         }}
+                        onChange={(e) => {
+                            setUserType(e.target.value)
+                        }}
                     />
                 </FormProvider>
                 {investingAccountForm?.watch('investingFor') === 'minor' ? (
@@ -121,10 +125,10 @@ export const MutualFundsAccountSetup = () => {
                                 )}
                                 {minorDetails.gender?.toUpperCase()} |{' '}
                                 {
-                                    countryMasters.find(
+                                    countryMasters?.find(
                                         (country) =>
-                                            country.value ===
-                                            minorDetails.countryOfResidence
+                                            country?.value ===
+                                            minorDetails?.countryOfResidence
                                     )?.label
                                 }
                             </Typography>
@@ -145,11 +149,11 @@ export const MutualFundsAccountSetup = () => {
                                 parseISO(customerData?.dob ?? '')
                             )}
                             {customerData?.gender?.toUpperCase()} |{' '}
-                            {countryMasters.find(
+                            {countryMasters?.find(
                                 (country) =>
-                                    country.value ===
+                                    country?.value ===
                                     customerData?.customerAddresses?.[0]
-                                        .countryName
+                                        ?.countryName
                             )?.label ?? 'India '}
                             ,
                             {
@@ -212,11 +216,11 @@ export const MutualFundsAccountSetup = () => {
                                     )}
                                     {item?.gender?.toUpperCase()} |{' '}
                                     {
-                                        countryMasters.find(
+                                        countryMasters?.find(
                                             (country) =>
-                                                country.value ===
+                                                country?.value ===
                                                 item?.customerAddresses?.[0]
-                                                    .countryName
+                                                    ?.countryName
                                         )?.label
                                     }
                                     ,

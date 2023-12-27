@@ -64,6 +64,14 @@ export const MyAgents = () => {
         setCurrentHiringActiveChip(value)
     }
 
+    const dataActiveCategory = hiringAgentData.filter(
+        (agent) => agent.isMailSent === true
+    )
+
+    const dataArchiveCategory = hiringAgentData.filter(
+        (agent) => agent.isMailSent === false
+    )
+
     const agentTableColumns: GridColDef[] = [
         {
             field: 'name',
@@ -162,7 +170,7 @@ export const MyAgents = () => {
                     <Stack className="chip-filter-container">
                         <Stack className="chip-container">
                             <Chip
-                                label="Active"
+                                label={`Active (${dataActiveCategory.length})`}
                                 className={`chip-item ${
                                     currentHiringActiveChip === 'Active'
                                         ? 'active'
@@ -171,7 +179,10 @@ export const MyAgents = () => {
                                 onClick={() => handleCurrentActiveTab('Active')}
                             />
                             <Chip
-                                label="Archived"
+                                label={`Archived (${
+                                    hiringAgentData.length -
+                                    dataActiveCategory.length
+                                })`}
                                 className={`chip-item ${
                                     currentHiringActiveChip === 'Archived'
                                         ? 'active'
@@ -236,20 +247,41 @@ export const MyAgents = () => {
                 )}
 
                 <Box className="hiring-agent-table-data">
-                    <DataGrid
-                        rows={hiringAgentData}
-                        columns={agentTableColumns}
-                        className="hiring-data-table"
-                        disableVirtualization
-                        pageSizeOptions={[25]}
-                        rowHeight={68}
-                        rowSelectionModel={rowSelectionModel}
-                        onRowSelectionModelChange={(newRowSelectionModel) => {
-                            setRowSelectionModel(newRowSelectionModel)
-                        }}
-                        checkboxSelection
-                        disableRowSelectionOnClick
-                    />
+                    {currentHiringActiveChip === 'Active' ? (
+                        <DataGrid
+                            rows={dataActiveCategory}
+                            columns={agentTableColumns}
+                            className="hiring-data-table"
+                            disableVirtualization
+                            pageSizeOptions={[25]}
+                            rowHeight={68}
+                            rowSelectionModel={rowSelectionModel}
+                            onRowSelectionModelChange={(
+                                newRowSelectionModel
+                            ) => {
+                                setRowSelectionModel(newRowSelectionModel)
+                            }}
+                            checkboxSelection
+                            disableRowSelectionOnClick
+                        />
+                    ) : (
+                        <DataGrid
+                            rows={dataArchiveCategory}
+                            columns={agentTableColumns}
+                            className="hiring-data-table"
+                            disableVirtualization
+                            pageSizeOptions={[25]}
+                            rowHeight={68}
+                            rowSelectionModel={rowSelectionModel}
+                            onRowSelectionModelChange={(
+                                newRowSelectionModel
+                            ) => {
+                                setRowSelectionModel(newRowSelectionModel)
+                            }}
+                            checkboxSelection
+                            disableRowSelectionOnClick
+                        />
+                    )}
                 </Box>
             </Container>
         </AgentListStyles>

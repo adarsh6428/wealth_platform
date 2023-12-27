@@ -15,7 +15,7 @@ interface ILoginAgentData {
 interface IuseAgentLoginAPIData {
     mobilenumber: string
     refId: string
-    userId: string
+    userid: string
 }
 
 export const useAgentLogin = () => {
@@ -84,7 +84,7 @@ export const useAgentLogin = () => {
             onSuccess: (data) => {
                 if (data.data.response === 'Verified') {
                     navigate(
-                        `/agent-onboarding/kyc?userId=${agentOnboardApiResp?.userId}`
+                        `/agent-onboarding/kyc?userId=${agentOnboardApiResp?.userid}`
                     )
                 }
             },

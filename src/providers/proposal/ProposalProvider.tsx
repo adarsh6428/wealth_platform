@@ -228,6 +228,19 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     IPForm & { value: string | number | undefined }
                 >
             )
+            const showerroroncontrol = (
+                ControlId: string,
+                message: string,
+                isErrorFromConditionMaster: boolean
+            ) => {
+                const error = {
+                    message,
+                }
+                form.setError(ControlId, error)
+            }
+            const removeerroroncontrol = (ControlId: string) => {
+                form.setError(ControlId, {})
+            }
             const { show, enable, required, val } = data.reduce(
                 ({ show, enable, required, val }, current) => ({
                     show: {

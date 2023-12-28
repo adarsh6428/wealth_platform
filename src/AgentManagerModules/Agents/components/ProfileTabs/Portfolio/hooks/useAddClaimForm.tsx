@@ -13,9 +13,17 @@ export const useAddClaimForm = () => {
         resolver: yupResolver(
             yup.object({
                 causeOfDeath: yup.string(),
-                nameOfNominee: yup.string().required(),
-                relationshipWithInsured: yup.string().required(),
-                phoneNumberNominee: yup.string().required(),
+                nameOfNominee: yup
+                    .string()
+                    .required(
+                        'Name of Nominee is Required is a required field'
+                    ),
+                relationshipWithInsured: yup
+                    .string()
+                    .required('Relationship With Insured is a required field'),
+                phoneNumberNominee: yup
+                    .string()
+                    .required('Phone Number of Nominee is a required field'),
             })
         ),
     })

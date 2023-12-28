@@ -18,10 +18,14 @@ import { useAddClaimForm } from '../hooks/useAddClaimForm'
 import { PortfolioItem } from '../portfolio.constants'
 
 interface IPortfolioDetailsDrawerProps {
+    showClaimDialog: boolean
+    handleShowClaimDialog: () => void
     portfolioInfo: PortfolioItem
 }
 
 export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
+    showClaimDialog,
+    handleShowClaimDialog,
     portfolioInfo,
 }) => {
     const theme = useTheme()
@@ -30,7 +34,8 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
     return (
         <Dialog
             fullScreen
-            open
+            open={showClaimDialog}
+            onClose={handleShowClaimDialog}
             PaperProps={{
                 style: {
                     width: '100%',
@@ -44,7 +49,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                         <Typography className="dialog-title">
                             More Details
                         </Typography>
-                        <IconButton>
+                        <IconButton onClick={() => handleShowClaimDialog()}>
                             <CloseIcon />
                         </IconButton>
                     </Stack>
@@ -66,7 +71,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                             className="claim-input"
                                         />
                                     </Stack>
-                                    <Stack>
+                                    <Stack flexDirection="row" gap={2} mt={2}>
                                         <TextInput
                                             label="Name of nominee / beneficiary"
                                             name="nameOfNominee"
@@ -80,13 +85,16 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                             className="claim-input"
                                         />
                                         <TextInput
-                                            label="Phone number of nomineee"
+                                            label="Phone number of nominee"
                                             name="phoneNumberNominee"
                                             placeholder="Enter Phone number of nomineee"
                                             className="claim-input"
                                         />
                                     </Stack>
-                                    <Typography className="details-title">
+                                    <Typography
+                                        className="details-title"
+                                        mt={2}
+                                    >
                                         Required Documents
                                     </Typography>
                                     <Stack className="content-between doc-upload-container mtb">
@@ -266,7 +274,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
         '& .details-container': {
             display: 'flex',
             flexDirection: 'column',
-            minHeight: 'calc(100vh - 56px)',
+            minHeight: 'calc(100vh - 58px)',
             '& .details-box': {
                 flex: 1,
                 padding: theme.spacing(3.5),
@@ -276,6 +284,13 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 fontSize: '36px',
                 fontWeight: 700,
             },
+            '& label': {
+                lineHeight: 2,
+                fontSize: '13px !important',
+            },
+            '& .claim-input': {
+                background: theme.palette.background.paper,
+            },
             '& .submit-btn-container': {
                 padding: theme.spacing(2),
                 display: 'flex',
@@ -284,5 +299,8 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 background: '#1B4753',
             },
         },
+    },
+    '.client-details-container': {
+        marginTop: theme.spacing(2),
     },
 }))

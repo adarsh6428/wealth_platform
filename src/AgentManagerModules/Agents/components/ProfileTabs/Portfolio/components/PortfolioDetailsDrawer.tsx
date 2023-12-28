@@ -56,10 +56,8 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                     <Typography className="drawer-title">
                         More Details
                     </Typography>
-                    <IconButton>
-                        <CloseIcon
-                            onClick={() => handlePortfolioDetailsDrawer()}
-                        />
+                    <IconButton onClick={() => handlePortfolioDetailsDrawer()}>
+                        <CloseIcon />
                     </IconButton>
                 </Stack>
                 <Divider className="divider" />
@@ -149,7 +147,11 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                     </Button>
                 </Stack>
 
-                <AddClaimDialog portfolioInfo={portfolioInfo} />
+                <AddClaimDialog
+                    showClaimDialog={showClaimDialog}
+                    handleShowClaimDialog={handleShowClaimDialog}
+                    portfolioInfo={portfolioInfo}
+                />
             </PortfolioDetailsDrawerStyles>
         </Drawer>
     )

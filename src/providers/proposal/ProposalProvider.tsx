@@ -216,12 +216,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     //     []
     // )
 
-    const handleQueryExecution = useCallback(
-        (
+    const handleControlChange = useMemo(() => {
+        function handleQueryExecution(
             data: (IPForm & { value: string | number | undefined })[],
             query: string,
             isAttribute: boolean = false
-        ) => {
+        ) {
             const formValues = data.reduce(
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
                 {} as Record<
@@ -229,6 +229,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     IPForm & { value: string | number | undefined }
                 >
             )
+            const change = (ControlId: string) => handleCtrlChange(ControlId)
             const showerroroncontrol = (
                 ControlId: string,
                 message: string,
@@ -295,12 +296,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 }
             )
             return { updatedData, result }
-        },
-        [form]
-    )
-
-    const handleControlChange = useCallback(
-        (ControlId: string) => {
+        }
+        function handleCtrlChange(ControlId: string) {
             let updatedPForm = pForm
             const queryMasterList = pQueryConditionMasterObj?.[ControlId]
             if (!queryMasterList) return
@@ -393,15 +390,197 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 })
             })
             setPForm(updatedPForm)
-        },
-        [
-            form,
-            handleQueryExecution,
-            pForm,
-            pFormDefaultValues,
-            pQueryConditionMasterObj,
-        ]
-    )
+        }
+        return handleCtrlChange
+    }, [form, pForm, pFormDefaultValues, pQueryConditionMasterObj])
+
+    // const handleQueryExecution = useCallback(
+    //     (
+    //         data: (IPForm & { value: string | number | undefined })[],
+    //         query: string,
+    //         isAttribute: boolean = false
+    //     ) => {
+    //         const formValues = data.reduce(
+    //             (acc, current) => ({ ...acc, [current.ControlId]: current }),
+    //             {} as Record<
+    //                 string,
+    //                 IPForm & { value: string | number | undefined }
+    //             >
+    //         )
+    //         // const change = (ControlId: string) => handleControlChange(ControlId)
+    //         const showerroroncontrol = (
+    //             ControlId: string,
+    //             message: string,
+    //             isErrorFromConditionMaster: boolean
+    //         ) => {
+    //             const error = {
+    //                 message,
+    //             }
+    //             form.setError(ControlId, error)
+    //         }
+    //         const removeerroroncontrol = (ControlId: string) => {
+    //             form.setError(ControlId, {})
+    //         }
+    //         const { show, enable, required, val } = data.reduce(
+    //             ({ show, enable, required, val }, current) => ({
+    //                 show: {
+    //                     ...show,
+    //                     [current.ControlId]: current.VisibleCondition !== 0,
+    //                 },
+    //                 enable: {
+    //                     ...enable,
+    //                     [current.ControlId]: current.EnableCondition !== 0,
+    //                 },
+    //                 required: {
+    //                     ...required,
+    //                     [current.ControlId]:
+    //                         current.RequiredFieldCondition !== 0,
+    //                 },
+    //                 val: {
+    //                     ...val,
+    //                     [current.ControlId]: current.value,
+    //                 },
+    //             }),
+    //             {
+    //                 show: {} as Record<string, boolean>,
+    //                 enable: {} as Record<string, boolean>,
+    //                 required: {} as Record<string, boolean>,
+    //                 val: {} as Record<string, string | number | undefined>,
+    //             }
+    //         )
+    //         let result = false
+    //         try {
+    //             result = !!eval(query)
+    //         } catch (error) {
+    //             console.log(error)
+    //             result = false
+    //         }
+    //         if (!isAttribute) return { result }
+
+    //         const updatedData = Object.entries(formValues).map(
+    //             ([key, field]) => {
+    //                 form.setValue(key, val[key])
+    //                 const { value: fieldValue, ...rest } = field
+
+    //                 const VisibleCondition = show[key] ? 1 : 0
+    //                 const EnableCondition = enable[key] ? 1 : 0
+    //                 const RequiredFieldCondition = required[key] ? 1 : 0
+    //                 return {
+    //                     ...rest,
+    //                     VisibleCondition,
+    //                     EnableCondition,
+    //                     RequiredFieldCondition,
+    //                 }
+    //             }
+    //         )
+    //         return { updatedData, result }
+    //     },
+    //     [form]
+    // )
+
+    // const handleControlChange = useCallback(
+    //     (ControlId: string) => {
+    //         let updatedPForm = pForm
+    //         const queryMasterList = pQueryConditionMasterObj?.[ControlId]
+    //         if (!queryMasterList) return
+
+    //         queryMasterList.forEach((queryMaster) => {
+    //             const operationList = queryMaster?.Action?.split('|')
+    //             const { Query } = queryMaster
+
+    //             const pFormWithValue = updatedPForm?.map((item) => ({
+    //                 ...item,
+    //                 value: form.getValues(item.ControlId),
+    //             }))
+
+    //             // if (operationList.includes('attribute')) {
+    //             const { updatedData, result } = handleQueryExecution(
+    //                 pFormWithValue ?? [],
+    //                 Query,
+    //                 operationList.includes('attribute')
+    //             )
+    //             if (updatedData) updatedPForm = updatedData
+
+    //             const onHide = (
+    //                 update: PartialRecord<updateFormKey, number>
+    //             ) => {
+    //                 updateForm(update)
+    //                 const defaultValue =
+    //                     pFormDefaultValues?.[queryMaster.ControlIdAction]
+    //                 if (defaultValue !== undefined) {
+    //                     form.setValue(queryMaster.ControlIdAction, defaultValue)
+    //                 }
+    //             }
+    //             const updateForm = (
+    //                 update: PartialRecord<updateFormKey, number>
+    //             ) => {
+    //                 updatedPForm = updatedPForm?.map((item) => {
+    //                     if (item.ControlId !== queryMaster.ControlIdAction) {
+    //                         return item
+    //                     }
+    //                     return {
+    //                         ...item,
+    //                         ...update,
+    //                     }
+    //                 })
+    //             }
+    //             const handleCopy = () => {
+    //                 const value = form.getValues(
+    //                     queryMaster.PrePopulateValue ?? ''
+    //                 )
+    //                 if (value !== undefined) {
+    //                     form.setValue(queryMaster.ControlIdAction, value)
+    //                 }
+    //             }
+
+    //             operationList.forEach((operation) => {
+    //                 if (operation !== 'attribute') {
+    //                     if (result) {
+    //                         switch (operation) {
+    //                             case 'show':
+    //                                 updateForm({ VisibleCondition: 1 })
+    //                                 break
+    //                             case 'hide':
+    //                                 onHide({ VisibleCondition: 0 })
+    //                                 break
+    //                             case 'enable':
+    //                                 updateForm({ EnableCondition: 1 })
+    //                                 break
+    //                             case 'disable':
+    //                                 updateForm({ EnableCondition: 0 })
+    //                                 break
+    //                             case 'required':
+    //                                 updateForm({ RequiredFieldCondition: 1 })
+    //                                 break
+    //                             case 'notrequired':
+    //                                 updateForm({ RequiredFieldCondition: 0 })
+    //                                 break
+    //                             case 'copy':
+    //                                 handleCopy()
+    //                                 break
+    //                             default:
+    //                                 break
+    //                         }
+    //                     } else {
+    //                         // Do something when result is false
+    //                         updateForm({
+    //                             VisibleCondition: 1,
+    //                             EnableCondition: 1,
+    //                         })
+    //                     }
+    //                 }
+    //             })
+    //         })
+    //         setPForm(updatedPForm)
+    //     },
+    //     [
+    //         form,
+    //         handleQueryExecution,
+    //         pForm,
+    //         pFormDefaultValues,
+    //         pQueryConditionMasterObj,
+    //     ]
+    // )
 
     const fieldsByParentId = useMemo(() => {
         if (!pForm) return

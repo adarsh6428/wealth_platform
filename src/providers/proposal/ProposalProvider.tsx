@@ -6,6 +6,7 @@ import { useQuery } from 'react-query'
 import { LabelWithValue, getProposalFormSchema } from 'src/utilities'
 import { ProposalContext } from '.'
 import { FieldTypeArray } from './constants'
+import { newPQueryConditionMaster } from './masters'
 import { mockData } from './mockData'
 import {
     IInitialProposalData,
@@ -175,9 +176,11 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
     const pQueryConditionMasterObj = useMemo(() => {
         if (!initialData?.PQueryConditionMaster) return
-        const PQueryConditionMaster = JSON.parse(
-            initialData?.PQueryConditionMaster
-        ) as IPQueryConditionMaster[]
+        const PQueryConditionMaster =
+            newPQueryConditionMaster as IPQueryConditionMaster[]
+        // const PQueryConditionMaster = JSON.parse(
+        //     initialData?.PQueryConditionMaster
+        // ) as IPQueryConditionMaster[]
         return PQueryConditionMaster.reduce(
             (acc, curr) => {
                 acc[curr.ControlIdChange] = [
@@ -195,7 +198,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             data: (IPForm & { value: string | number | undefined })[],
             query: string
         ) => {
-            const values = data.reduce(
+            const val = data.reduce(
                 (acc, current) => ({
                     ...acc,
                     [current.ControlId]: current.value,
@@ -203,7 +206,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 {}
             )
             try {
-                const result = eval(`true`)
+                const result = eval(query)
                 return !!result
             } catch (error) {
                 console.log(error)
@@ -254,7 +257,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             )
             let res = false
             try {
-                res = !!eval(`true`)
+                res = !!eval(query)
             } catch (error) {
                 console.log(error)
                 res = false

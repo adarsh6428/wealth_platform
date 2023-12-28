@@ -25,8 +25,7 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
         name: ControlId,
     })
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const repeaterArray: any[] =
+    const repeaterArray: Record<'id', string>[] =
         typeof fields === 'string' ? JSON.parse(fields) || [] : fields || []
 
     const handleAddBtn = async () => {
@@ -34,13 +33,15 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
             repeaterFields?.map(({ ControlId }) => ControlId)
         )
         if (!isValid) return
-        const fields = repeaterFields?.reduce(
-            (acc, { ControlId }) => ({
-                ...acc,
-                [ControlId]: form.getValues(ControlId),
-            }),
-            {}
-        )
+        const fields = repeaterFields
+            ?.filter(({ VisibleCondition }) => !!VisibleCondition)
+            ?.reduce(
+                (acc, { ControlId }) => ({
+                    ...acc,
+                    [ControlId]: form.getValues(ControlId),
+                }),
+                {}
+            )
         append(fields)
         const defaultFields = repeaterFields?.reduce(
             (acc, { ControlId }) => ({
@@ -66,6 +67,8 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
     }
 
     if (!repeaterFields) return
+
+    console.log({ repeaterFields })
 
     return (
         <Stack gap={2}>

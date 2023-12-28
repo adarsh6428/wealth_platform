@@ -193,33 +193,34 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         )
     }, [initialData?.PQueryConditionMaster])
 
+    // const handleQueryExecution = useCallback(
+    //     (
+    //         data: (IPForm & { value: string | number | undefined })[],
+    //         query: string
+    //     ) => {
+    //         const val = data.reduce(
+    //             (acc, current) => ({
+    //                 ...acc,
+    //                 [current.ControlId]: current.value,
+    //             }),
+    //             {}
+    //         )
+    //         try {
+    //             const result = eval(query)
+    //             return !!result
+    //         } catch (error) {
+    //             console.log(error)
+    //             return false
+    //         }
+    //     },
+    //     []
+    // )
+
     const handleQueryExecution = useCallback(
         (
             data: (IPForm & { value: string | number | undefined })[],
-            query: string
-        ) => {
-            const val = data.reduce(
-                (acc, current) => ({
-                    ...acc,
-                    [current.ControlId]: current.value,
-                }),
-                {}
-            )
-            try {
-                const result = eval(query)
-                return !!result
-            } catch (error) {
-                console.log(error)
-                return false
-            }
-        },
-        []
-    )
-
-    const handleAttributeExecution = useCallback(
-        (
-            data: (IPForm & { value: string | number | undefined })[],
-            query: string
+            query: string,
+            isAttribute: boolean = false
         ) => {
             const formValues = data.reduce(
                 (acc, current) => ({ ...acc, [current.ControlId]: current }),
@@ -245,16 +246,16 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 ({ show, enable, required, val }, current) => ({
                     show: {
                         ...show,
-                        [current.ControlId]: current.VisibleCondition === 1,
+                        [current.ControlId]: current.VisibleCondition !== 0,
                     },
                     enable: {
                         ...enable,
-                        [current.ControlId]: current.EnableCondition === 1,
+                        [current.ControlId]: current.EnableCondition !== 0,
                     },
                     required: {
                         ...required,
                         [current.ControlId]:
-                            current.RequiredFieldCondition === 1,
+                            current.RequiredFieldCondition !== 0,
                     },
                     val: {
                         ...val,
@@ -268,13 +269,15 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     val: {} as Record<string, string | number | undefined>,
                 }
             )
-            let res = false
+            let result = false
             try {
-                res = !!eval(query)
+                result = !!eval(query)
             } catch (error) {
                 console.log(error)
-                res = false
+                result = false
             }
+            if (!isAttribute) return { result }
+
             const updatedData = Object.entries(formValues).map(
                 ([key, field]) => {
                     form.setValue(key, val[key])
@@ -291,7 +294,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     }
                 }
             )
-            return { updatedData, res }
+            return { updatedData, result }
         },
         [form]
     )
@@ -311,18 +314,24 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     value: form.getValues(item.ControlId),
                 }))
 
-                let result = false
-                if (operationList.includes('attribute')) {
-                    const { updatedData, res } = handleAttributeExecution(
-                        pFormWithValue ?? [],
-                        Query
-                    )
-                    result = res
-                    updatedPForm = updatedData
-                } else {
-                    result = handleQueryExecution(pFormWithValue ?? [], Query)
-                }
+                // if (operationList.includes('attribute')) {
+                const { updatedData, result } = handleQueryExecution(
+                    pFormWithValue ?? [],
+                    Query,
+                    operationList.includes('attribute')
+                )
+                if (updatedData) updatedPForm = updatedData
 
+                const onHide = (
+                    update: PartialRecord<updateFormKey, number>
+                ) => {
+                    updateForm(update)
+                    const defaultValue =
+                        pFormDefaultValues?.[queryMaster.ControlIdAction]
+                    if (defaultValue !== undefined) {
+                        form.setValue(queryMaster.ControlIdAction, defaultValue)
+                    }
+                }
                 const updateForm = (
                     update: PartialRecord<updateFormKey, number>
                 ) => {
@@ -353,7 +362,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                                     updateForm({ VisibleCondition: 1 })
                                     break
                                 case 'hide':
-                                    updateForm({ VisibleCondition: 0 })
+                                    onHide({ VisibleCondition: 0 })
                                     break
                                 case 'enable':
                                     updateForm({ EnableCondition: 1 })
@@ -375,6 +384,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                             }
                         } else {
                             // Do something when result is false
+                            updateForm({
+                                VisibleCondition: 1,
+                                EnableCondition: 1,
+                            })
                         }
                     }
                 })
@@ -383,9 +396,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         },
         [
             form,
-            handleAttributeExecution,
             handleQueryExecution,
             pForm,
+            pFormDefaultValues,
             pQueryConditionMasterObj,
         ]
     )

@@ -7,7 +7,8 @@ export const getProposalFormSchema = (pForm: IPForm[] | undefined) => {
         (acc, field) => {
             if (
                 !field.ControlType ||
-                !FieldTypeArray.includes(field.ControlType)
+                !FieldTypeArray.includes(field.ControlType) ||
+                !field.VisibleCondition
             )
                 return acc
 

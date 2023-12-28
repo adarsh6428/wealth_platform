@@ -1,4 +1,4 @@
-import { childAgeRegex, yup } from 'src/utilities'
+import { MinTwoDigitRegex, childAgeRegex, positiveRegexNum, yup } from 'src/utilities'
 
 export const GoalsSchema = {
     DH: {
@@ -561,6 +561,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
                         ? schema.required('Required')
+                        .matches(positiveRegexNum,'Enter valid Fees')
                         : schema
                 ),
             elderSavings: yup
@@ -568,6 +569,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
                         ? schema.required('Required')
+                        .matches(positiveRegexNum,'Enter valid Savings')
                         : schema
                 ),
             youngerAge: yup
@@ -609,6 +611,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
                         ? schema.required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             investorType: yup
@@ -623,6 +626,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
                         ? schema.required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             annualExpenses: yup
@@ -630,6 +634,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
                         ? schema.required('Required')
+                        .matches(positiveRegexNum, 'Enter valid expenses')
                         : schema
                 ),
             PFMonthly: yup
@@ -637,6 +642,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
                         ? schema.required('Required')
+                        .matches(positiveRegexNum, 'Enter valid PF')
                         : schema
                 ),
             PFTillDate: yup
@@ -796,6 +802,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
                         ? schema.required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderMarriageAge: yup
@@ -803,6 +810,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
                         ? schema.required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderMarriageExpense: yup
@@ -817,6 +825,7 @@ export const getFormValidationSchema = (
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
                         ? schema.required('Required')
+                        .matches(MinTwoDigitRegex, 'Enter valid savings')
                         : schema
                 ),
             youngerAge: yup.string().when(['count'], {

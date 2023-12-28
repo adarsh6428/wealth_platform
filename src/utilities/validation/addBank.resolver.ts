@@ -38,7 +38,11 @@ const bankAccountSchema = yup.object().shape({
         .string()
         .max(250, 'Bank Address cannot exceed 250 Charaters'),
 
-    branchPin: yup.string().length(6, 'Invalid Branch Pin'),
+    branchPin: yup
+        .string()
+        .length(6, 'Invalid Branch Pin')
+        .nullable()
+        .transform((originalValue) => originalValue || undefined),
 
     country: yup.string(),
     state: yup.string(),
@@ -46,7 +50,9 @@ const bankAccountSchema = yup.object().shape({
     bankEmail: yup
         .string()
         .max(50, 'Bank Email cannot exceed 50 Charaters')
-        .matches(emailRegex, 'Invalid Bank Email'),
+        .matches(emailRegex, 'Invalid Bank Email')
+        .nullable()
+        .transform((originalValue) => originalValue || undefined),
     id: yup.number().required(),
 })
 

@@ -4,7 +4,6 @@ import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
 import {
     Box,
     Chip,
-    Container,
     IconButton,
     OutlinedInput,
     Stack,
@@ -159,72 +158,66 @@ export const Portfolio = () => {
         ))
     return (
         <PortfolioTabStyle>
-            <Container>
-                <Stack className="chip-filter-container">
-                    <Stack className="chip-container">
-                        <RenderChips />
-                    </Stack>
-
-                    <Stack className="filter-search-container">
-                        <Chip
-                            label="Filters"
-                            icon={<FilterListIcon />}
-                            className="filter-chip-item"
-                        />
-
-                        <OutlinedInput
-                            type="text"
-                            placeholder="search"
-                            className="search-item"
-                            value={searchValue}
-                            onChange={handleSearchValue}
-                            endAdornment={
-                                <IconButton>
-                                    <SearchOutlinedIcon />
-                                </IconButton>
-                            }
-                        />
-                    </Stack>
+            <Stack className="chip-filter-container">
+                <Stack className="chip-container">
+                    <RenderChips />
                 </Stack>
 
-                <Stack className="sales-info-container">
-                    <Stack className="sales-info">
-                        <Typography className="title-text">
-                            New Sales
-                        </Typography>
-                        <Typography className="text-value">₹13,150</Typography>
-                    </Stack>
-                    <Stack className="sales-info">
-                        <Typography className="title-text">Renewals</Typography>
-                        <Typography className="text-value">₹13,150</Typography>
-                    </Stack>
-                    <Stack className="sales-info">
-                        <Typography className="title-text">
-                            Total Sales
-                        </Typography>
-                        <Typography className="text-value">₹13,150</Typography>
-                    </Stack>
-                </Stack>
-
-                <Box className="hiring-agent-table-data">
-                    <DataGrid
-                        rows={PortfolioContentData}
-                        columns={portfolioTableColumns}
-                        className="hiring-data-table"
-                        rowHeight={68}
-                        onRowClick={(rowData) => handleRowClick(rowData)}
-                        disableVirtualization
-                        pageSizeOptions={[25]}
-                        disableRowSelectionOnClick
+                <Stack className="filter-search-container">
+                    <Chip
+                        label="Filters"
+                        icon={<FilterListIcon />}
+                        className="filter-chip-item"
                     />
-                </Box>
 
-                <PortfolioDetailsDrawer
-                    portfolioDetailsOpen={portfolioDetailsOpen}
-                    handlePortfolioDetailsDrawer={handlePortfolioDetailsDrawer}
-                    portfolioInfo={portfolioInfo}
+                    <OutlinedInput
+                        type="text"
+                        placeholder="search"
+                        className="search-item"
+                        value={searchValue}
+                        onChange={handleSearchValue}
+                        endAdornment={
+                            <IconButton>
+                                <SearchOutlinedIcon />
+                            </IconButton>
+                        }
+                    />
+                </Stack>
+            </Stack>
+
+            <Stack className="sales-info-container">
+                <Stack className="sales-info">
+                    <Typography className="title-text">New Sales</Typography>
+                    <Typography className="text-value">₹13,150</Typography>
+                </Stack>
+                <Stack className="sales-info">
+                    <Typography className="title-text">Renewals</Typography>
+                    <Typography className="text-value">₹13,150</Typography>
+                </Stack>
+                <Stack className="sales-info">
+                    <Typography className="title-text">Total Sales</Typography>
+                    <Typography className="text-value">₹13,150</Typography>
+                </Stack>
+            </Stack>
+
+            <Box className="hiring-agent-table-data">
+                <DataGrid
+                    rows={PortfolioContentData}
+                    columns={portfolioTableColumns}
+                    className="hiring-data-table"
+                    rowHeight={68}
+                    onRowClick={(rowData) => handleRowClick(rowData)}
+                    disableVirtualization
+                    pageSizeOptions={[25]}
+                    disableRowSelectionOnClick
                 />
-            </Container>
+            </Box>
+
+            <PortfolioDetailsDrawer
+                portfolioDetailsOpen={portfolioDetailsOpen}
+                handlePortfolioDetailsDrawer={handlePortfolioDetailsDrawer}
+                portfolioInfo={portfolioInfo}
+            />
         </PortfolioTabStyle>
     )
 }

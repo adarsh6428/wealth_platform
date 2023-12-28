@@ -25,7 +25,7 @@ const chipStatusColors: StatusColors = {
     Inactive: '#671A1A',
 }
 
-export const Portfolio = () => {
+export const ProfilePortfolio = () => {
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
         useState<number>(0)
@@ -208,7 +208,7 @@ export const Portfolio = () => {
                     rowHeight={68}
                     onRowClick={(rowData) => handleRowClick(rowData)}
                     disableVirtualization
-                    pageSizeOptions={[25]}
+                    pageSizeOptions={[100]}
                     disableRowSelectionOnClick
                 />
             </Box>
@@ -226,7 +226,6 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
     '.chip-filter-container': {
         flexDirection: 'column',
         justifyContent: 'space-between',
-        marginTop: theme.spacing(2),
         gap: theme.spacing(2),
         [theme.breakpoints.up('md')]: {
             flexDirection: 'row',
@@ -330,6 +329,5 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
         '.MuiDataGrid-virtualScrollerContent': {
             height: 'auto !important',
         },
-        '& .menu-options': {},
     },
 }))

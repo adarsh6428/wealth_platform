@@ -16,12 +16,19 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid'
+import {
+    DataGrid,
+    GridColDef,
+    GridRowParams,
+    GridRowSelectionModel,
+} from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { hiringAgentData } from '../../hiring.constants'
 
 export const MyAgents = () => {
     const theme = useTheme()
+    const navigate = useNavigate()
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
         useState<string>('Active')
@@ -32,6 +39,10 @@ export const MyAgents = () => {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
+    }
+
+    const handleRowClick = (rowData: GridRowParams) => {
+        navigate(`/agent-manager/my-agents/agent-profile?agentId=${rowData.id}`)
     }
 
     const [currentActiveMenu, setCurrentActiveMenu] =
@@ -153,9 +164,10 @@ export const MyAgents = () => {
             renderCell: (params) => (
                 <>
                     <IconButton
-                        onClick={(event) =>
+                        onClick={(event) => {
+                            event.stopPropagation()
                             handleMenuClick(event, params.row.id)
-                        }
+                        }}
                     >
                         <MoreVertIcon />
                     </IconButton>
@@ -278,9 +290,10 @@ export const MyAgents = () => {
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization
-                            pageSizeOptions={[25]}
+                            pageSizeOptions={[100]}
                             rowHeight={68}
                             rowSelectionModel={rowSelectionModel}
+                            onRowClick={(rowData) => handleRowClick(rowData)}
                             onRowSelectionModelChange={(
                                 newRowSelectionModel
                             ) => {
@@ -295,7 +308,7 @@ export const MyAgents = () => {
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization
-                            pageSizeOptions={[25]}
+                            pageSizeOptions={[100]}
                             rowHeight={68}
                             rowSelectionModel={rowSelectionModel}
                             onRowSelectionModelChange={(

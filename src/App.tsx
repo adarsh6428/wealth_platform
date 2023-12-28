@@ -8,10 +8,6 @@ import {
     AgentProfile,
     HiringAgent,
     MyAgents,
-    Portfolio,
-    ProfileBankDetails,
-    ProfileCertificates,
-    ProfileDocuments,
 } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
@@ -327,24 +323,8 @@ function App() {
                                         element={<MyAgents />}
                                     />
                                     <Route
-                                        path="/agent-manager/agent-profile"
+                                        path="/agent-manager/my-agents/agent-profile"
                                         element={<AgentProfile />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents/portfolio"
-                                        element={<Portfolio />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents/documents"
-                                        element={<ProfileDocuments />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents/certificates"
-                                        element={<ProfileCertificates />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents/bank-details"
-                                        element={<ProfileBankDetails />}
                                     />
                                 </Route>
 

@@ -1,18 +1,9 @@
 import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
-import {
-    Box,
-    Button,
-    Divider,
-    Grid,
-    Stack,
-    Typography,
-    useTheme,
-} from '@mui/material'
+import { Box, Button, Divider, Grid, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { AgentDocumentStyles } from '../..'
 
 export const ProfileBankDetails = () => {
-    const theme = useTheme()
     const [activeDocNumber, setActiveDocNumber] = useState<number>(0)
 
     const handleShowCertificate = (value: number) => {
@@ -65,7 +56,7 @@ export const ProfileBankDetails = () => {
                 <Stack className="certificate-list">
                     {bankDetails.map((item, index) => (
                         <Stack
-                            key={item.accountHolderName}
+                            key={item.id}
                             className={`document-list-item ${
                                 activeDocNumber === index ? 'active' : ''
                             }`}
@@ -90,10 +81,7 @@ export const ProfileBankDetails = () => {
                 {bankDetails.map(
                     (item, index) =>
                         index === activeDocNumber && (
-                            <Stack
-                                key={item.accountHolderName}
-                                className="image-container"
-                            >
+                            <Stack key={item.id} className="image-container">
                                 <Typography className="title">
                                     Account Details
                                 </Typography>

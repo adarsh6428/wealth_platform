@@ -56,6 +56,13 @@ export default function Home() {
             >
                 Health Insurance
             </Button>
+            <Button
+                href={`/${CUSTOMER_ID}/proposal-form`}
+                variant="contained"
+                color="info"
+            >
+                Proposal Form
+            </Button>
         </Stack>
     )
 }

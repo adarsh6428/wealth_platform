@@ -17,7 +17,7 @@ import { IPForm } from 'src/providers/proposal/types'
 import { GenericProposalField } from '.'
 
 export const Repeater = ({ ControlId, Caption }: IPForm) => {
-    const { fieldsByParentId } = useProposalContext()
+    const { fieldsByParentId, pFormDefaultValues } = useProposalContext()
     const repeaterFields = fieldsByParentId?.[ControlId]
     const form = useFormContext()
 
@@ -42,6 +42,16 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
             {}
         )
         append(fields)
+        const defaultFields = repeaterFields?.reduce(
+            (acc, { ControlId }) => ({
+                ...acc,
+                [ControlId]: pFormDefaultValues?.[ControlId] ?? '',
+            }),
+            {}
+        )
+        Object.entries(defaultFields ?? {}).forEach(([key, value]) => {
+            form.setValue(key, value)
+        })
     }
 
     const onDelete = (index: number) => {
@@ -67,49 +77,59 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
             <Button onClick={handleAddBtn} variant="contained">
                 Add
             </Button>
-            <TableContainer component={Paper} title={Caption ?? ''}>
-                <Table aria-label="simple table">
-                    <TableHead>
-                        <TableRow>
-                            {repeaterFields.map(({ ControlId, Caption }) => (
-                                <TableCell key={ControlId}>{Caption}</TableCell>
-                            ))}
-                            <TableCell key={ControlId}>Action</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {repeaterArray?.map(({ id }, index) => (
-                            <TableRow
-                                key={id}
-                                sx={{
-                                    '&:last-child td, &:last-child th': {
-                                        border: 0,
-                                    },
-                                }}
-                            >
-                                {repeaterFields.map((field) => (
-                                    <TableCell key={field.ControlId}>
-                                        {form.watch(
-                                            `${ControlId}.${index}.${field.ControlId}`
-                                        )}
-                                    </TableCell>
-                                ))}
-                                <TableCell
-                                    key={ControlId}
-                                    sx={{ display: 'flex' }}
-                                >
-                                    <IconButton onClick={() => onEdit(index)}>
-                                        <Edit />
-                                    </IconButton>
-                                    <IconButton onClick={() => onDelete(index)}>
-                                        <Delete />
-                                    </IconButton>
-                                </TableCell>
+            {!!repeaterArray.length && (
+                <TableContainer component={Paper} title={Caption ?? ''}>
+                    <Table aria-label="simple table">
+                        <TableHead>
+                            <TableRow>
+                                {repeaterFields.map(
+                                    ({ ControlId, Caption }) => (
+                                        <TableCell key={ControlId}>
+                                            {Caption}
+                                        </TableCell>
+                                    )
+                                )}
+                                <TableCell key={ControlId}>Action</TableCell>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                        </TableHead>
+                        <TableBody>
+                            {repeaterArray?.map(({ id }, index) => (
+                                <TableRow
+                                    key={id}
+                                    sx={{
+                                        '&:last-child td, &:last-child th': {
+                                            border: 0,
+                                        },
+                                    }}
+                                >
+                                    {repeaterFields.map((field) => (
+                                        <TableCell key={field.ControlId}>
+                                            {form.watch(
+                                                `${ControlId}.${index}.${field.ControlId}`
+                                            )}
+                                        </TableCell>
+                                    ))}
+                                    <TableCell
+                                        key={ControlId}
+                                        sx={{ display: 'flex' }}
+                                    >
+                                        <IconButton
+                                            onClick={() => onEdit(index)}
+                                        >
+                                            <Edit />
+                                        </IconButton>
+                                        <IconButton
+                                            onClick={() => onDelete(index)}
+                                        >
+                                            <Delete />
+                                        </IconButton>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            )}
         </Stack>
     )
 }

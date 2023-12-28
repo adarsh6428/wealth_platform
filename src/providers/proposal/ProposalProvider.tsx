@@ -25,6 +25,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [pForm, setPForm] = useState<IPForm[]>()
     const [initialData, setInitialData] = useState<IInitialProposalData>()
     const [activeStep, setActiveStep] = useState<number>(1)
+    const [pFormDefaultValues, setPFormDefaultValues] =
+        useState<Record<string, string | number>>()
 
     const form = useForm<Record<string, string | number | undefined>>({
         resolver: yupResolver(getProposalFormSchema(pForm)),
@@ -77,6 +79,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             },
             {} as Record<string, string | number>
         )
+
+        setPFormDefaultValues(defaultValues)
         const savedInfo = JSON.parse(initialData?.SavedInfo)
         const savedValues = createSavedInfoByControlId(savedInfo)
         form.reset({ ...defaultValues, ...savedValues })
@@ -408,11 +412,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             activeStep,
             setActiveStep,
             pValueByControlId,
+            pFromDefaultValues: pFormDefaultValues,
         }),
         [
             activeStep,
             fieldsByParentId,
             groupAndRepeaterByPage,
+            pFormDefaultValues,
             pValueByControlId,
             pages,
             stepGroups,

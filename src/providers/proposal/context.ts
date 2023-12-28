@@ -10,6 +10,7 @@ export interface IProposalContext {
     pages?: IPForm[]
     fieldsByParentId?: Record<string, ILocalPForm[]>
     pValueByControlId?: Record<string, IPValue[]>
+    pFormDefaultValues?: Record<string, string | number>
 }
 
 const initialProposal: IProposalContext = {

@@ -14,7 +14,6 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import {
     ButtonContainer,
     DropDown,
@@ -22,7 +21,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { useAddClientContext, useCustomerContext } from 'src/providers'
+import { useAddClientContext } from 'src/providers'
 import { ESmokingStatus } from 'src/utilities'
 import {
     emailPhoneBelongsToMasters,
@@ -37,16 +36,9 @@ export function AddDetail() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { setIsAddClientOpen, clientData, isSkippingKyc, setClientData } =
-        useAddClientContext()
-    const { customerData } = useCustomerContext()
-    const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
-    const navigate = useNavigate()
-
-    const onSaveAndExit = () => {
-        setIsAddClientOpen(false)
-        navigate(-1)
-    }
+    const { clientData, isSkippingKyc } = useAddClientContext()
+    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
+        useDetails()
 
     const PANOptions = useMemo(() => {
         const panChar = clientData?.panNumber?.charAt(3) ?? ''

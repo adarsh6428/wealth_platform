@@ -10,14 +10,22 @@ import {
 const bankAccountSchema = yup.object().shape({
     bankName: yup
         .string()
+        .required('Required field')
         .max(50, 'Bank name cannot exceed 50 Charaters')
         .matches(nameRegex, 'Enter valid Bank name'),
     preferredCommunicationMode: yup.string().required('Required field'),
-    bankAccountHolder: yup.string().matches(nameRegex, 'Enter valid name'),
+    bankAccountHolder: yup
+        .string()
+        .required('Required field')
+        .matches(nameRegex, 'Enter valid name'),
     bankAccountNumber: yup
         .string()
+        .required('Required field')
         .matches(bankAccountRegex, 'Invalid bank account number'),
-    ifscCode: yup.string().matches(ifscRegex, 'Invalid IFSC code'),
+    ifscCode: yup
+        .string()
+        .required('Required field')
+        .matches(ifscRegex, 'Invalid IFSC code'),
     isPrimary: yup.boolean(),
     micrCode: yup
         .string()

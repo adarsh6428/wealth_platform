@@ -225,8 +225,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     IPForm & { value: string | number | undefined }
                 >
             )
-            const { show, enable, required, values } = data.reduce(
-                ({ show, enable, required, values }, current) => ({
+            const { show, enable, required, val } = data.reduce(
+                ({ show, enable, required, val }, current) => ({
                     show: {
                         ...show,
                         [current.ControlId]: current.VisibleCondition === 1,
@@ -240,8 +240,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         [current.ControlId]:
                             current.RequiredFieldCondition === 1,
                     },
-                    values: {
-                        ...values,
+                    val: {
+                        ...val,
                         [current.ControlId]: current.value,
                     },
                 }),
@@ -249,7 +249,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     show: {} as Record<string, boolean>,
                     enable: {} as Record<string, boolean>,
                     required: {} as Record<string, boolean>,
-                    values: {} as Record<string, string | number | undefined>,
+                    val: {} as Record<string, string | number | undefined>,
                 }
             )
             let res = false
@@ -261,7 +261,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             }
             const updatedData = Object.entries(formValues).map(
                 ([key, field]) => {
-                    form.setValue(key, values[key])
+                    form.setValue(key, val[key])
                     const { value: fieldValue, ...rest } = field
 
                     const VisibleCondition = show[key] ? 1 : 0

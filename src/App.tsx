@@ -5,6 +5,7 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import {
     AdminLogin,
+    AgentProfile,
     HiringAgent,
     MyAgents,
     Portfolio,
@@ -324,6 +325,10 @@ function App() {
                                     <Route
                                         path="/agent-manager/my-agents"
                                         element={<MyAgents />}
+                                    />
+                                    <Route
+                                        path="/agent-manager/agent-profile"
+                                        element={<AgentProfile />}
                                     />
                                     <Route
                                         path="/agent-manager/my-agents/portfolio"

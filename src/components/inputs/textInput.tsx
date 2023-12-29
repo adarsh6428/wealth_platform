@@ -66,10 +66,12 @@ export const TextInput: FC<ITextInputProps> = ({
                 }
                 onChange={(e) => {
                     let value = e.target.value.trimStart()
-                    if (type === 'number') {
-                        if (!numberRegex.test(value) && value !== '')
-                            return field.onChange(field.value)
-                    }
+                    if (
+                        type === 'number' &&
+                        !numberRegex.test(value) &&
+                        value !== ''
+                    )
+                        return field.onChange(field.value)
                     if (maxLength && e.target.value.length >= maxLength) {
                         value = value.slice(0, maxLength)
                     }

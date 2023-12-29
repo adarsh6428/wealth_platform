@@ -12,8 +12,8 @@ export const panRegex =
 export const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/
 export const bankAccountRegex = /^(?!0+$)[0-9]{9,18}$/
 export const nameRegex = /^[A-Za-z\s]*$/
-export const emailRegex =
-    /^([a-zA-Z][\w+-]+(?:\.\w+)?)@([\w-]+(?:\.[a-zA-Z]{2,10})+)$/
+export const emailRegex =    /^([a-zA-Z][\w+-]+(?:\.\w+)?)@([\w-]+(?:\.[a-zA-Z]{2,10})+)$/
 export const fullNameRegex = /^[a-zA-Z ]*$/
-export const childAgeRegex = /^(?!0\d*$)\d{1,2}(\.\d+)?$/
-export const pinCodeRegex = /^(?!000000)\d{6}$/
+export const childAgeRegex = /^([1-9][0-9]{0,1})$/
+export const positiveRegexNum = /^[1-9]+[0-9]*$/
+export const MinTwoDigitRegex = /^([1-9]+[0-9]{2,})*$/

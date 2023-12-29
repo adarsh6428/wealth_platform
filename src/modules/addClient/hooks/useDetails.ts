@@ -240,6 +240,7 @@ export const useDetails = () => {
                 phoneNoBelongsTo: watch('phoneNoBelongsTo'),
                 emailId: watch('emailId') ?? '',
                 emailBelongsTo: watch('emailBelongsTo'),
+                smokingStatus: watch('smokingStatus') === ESmokingStatus.smoker,
                 fullName: prev.fullName,
                 title: prev.title,
                 aadharNumber: prev.aadharNumber,

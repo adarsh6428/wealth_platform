@@ -74,7 +74,7 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
         <Stack gap={2}>
             <Stack>
                 {repeaterFields.map((field) => (
-                    <GenericProposalField key={ControlId} {...field} />
+                    <GenericProposalField key={field.ControlId} {...field} />
                 ))}
             </Stack>
             <Button onClick={handleAddBtn} variant="contained">

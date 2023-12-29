@@ -51,19 +51,15 @@ export const CurrencyInput: FC<
                     inputMode: 'numeric',
                 }}
                 onChange={(e) => {
-                    if (
-                        e.target.value === '' ||
-                        e.target.value.match(numberRegex)
-                    ) {
-                        if (e.target.value !== '') {
-                            return setValue(
-                                name,
-                                Math.abs(Number(e.target.value))
-                            )
-                        }
-                        return setValue(name, e.target.value)
+                    if (!e.target.value) {
+                        setValue(name, e.target.value)
+                        return
                     }
-                    return field.value
+                    if (numberRegex.test(e.target.value)) {
+                        setValue(name, Math.abs(Number(e.target.value)))
+                        return
+                    }
+                    setValue(name, field.value)
                 }}
                 value={field.value}
                 startAdornment={Icon || null}

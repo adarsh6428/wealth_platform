@@ -6,6 +6,7 @@ import {
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
+import { numberRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 export const CurrencyInput: FC<
@@ -44,14 +45,25 @@ export const CurrencyInput: FC<
                             ? 'background.default'
                             : 'background.paper',
                 }}
-                type="number"
+                type="text"
                 {...register(name)}
+                inputProps={{
+                    inputMode: 'numeric',
+                }}
                 onChange={(e) => {
-                    if (e.target.value !== '') {
-                        setValue(name, Math.abs(Number(e.target.value)))
-                        return
+                    if (
+                        e.target.value === '' ||
+                        e.target.value.match(numberRegex)
+                    ) {
+                        if (e.target.value !== '') {
+                            return setValue(
+                                name,
+                                Math.abs(Number(e.target.value))
+                            )
+                        }
+                        return setValue(name, e.target.value)
                     }
-                    setValue(name, e.target.value)
+                    return field.value
                 }}
                 value={field.value}
                 startAdornment={Icon || null}

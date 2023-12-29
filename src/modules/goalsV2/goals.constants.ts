@@ -1,4 +1,9 @@
-import { MinTwoDigitRegex, childAgeRegex, positiveRegexNum, yup } from 'src/utilities'
+import {
+    MinTwoDigitRegex,
+    childAgeRegex,
+    positiveRegexNum,
+    yup,
+} from 'src/utilities'
 
 export const GoalsSchema = {
     DH: {
@@ -560,40 +565,54 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
-                        .matches(positiveRegexNum,'Enter valid Fees')
+                        ? schema
+                              .required('Required')
+                              .matches(positiveRegexNum, 'Enter valid Fees')
                         : schema
                 ),
             elderSavings: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CE')
-                        ? schema.required('Required')
-                        .matches(positiveRegexNum,'Enter valid Savings')
+                        ? schema
+                              .required('Required')
+                              .matches(positiveRegexNum, 'Enter valid Savings')
                         : schema
                 ),
             youngerAge: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age'),
                 otherwise: (schema) => schema,
             }),
             youngerCollegeAge: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age'),
                 otherwise: (schema) => schema,
             }),
             youngerCollegeFee: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(positiveRegexNum, 'Enter valid Savings'),
                 otherwise: (schema) => schema,
             }),
             youngerSavings: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(positiveRegexNum, 'Enter valid Savings'),
                 otherwise: (schema) => schema,
             }),
         }),
@@ -602,8 +621,9 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
-                        ? schema.required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             investorType: yup
@@ -617,24 +637,27 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
-                        ? schema.required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             annualExpenses: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
-                        ? schema.required('Required')
-                        .matches(positiveRegexNum, 'Enter valid expenses')
+                        ? schema
+                              .required('Required')
+                              .matches(positiveRegexNum, 'Enter valid expenses')
                         : schema
                 ),
             PFMonthly: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('RE')
-                        ? schema.required('Required')
-                        .matches(positiveRegexNum, 'Enter valid PF')
+                        ? schema
+                              .required('Required')
+                              .matches(positiveRegexNum, 'Enter valid PF')
                         : schema
                 ),
             PFTillDate: yup
@@ -781,7 +804,7 @@ export const getFormValidationSchema = (
                         : schema
                 ),
         }),
-        
+
         CM: yup.object().shape({
             count: yup
                 .string()
@@ -794,58 +817,73 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderMarriageAge: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
+                        ? schema
+                              .required('Required')
+                              .matches(childAgeRegex, 'Enter valid Age')
                         : schema
                 ),
             elderMarriageExpense: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .matches(positiveRegexNum, 'Enter valid expenses')
                         : schema
                 ),
             elderSavings: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CM')
-                        ? schema.required('Required')
-                        .matches(MinTwoDigitRegex, 'Enter valid savings')
+                        ? schema
+                              .required('Required')
+                              .matches(MinTwoDigitRegex, 'Enter valid savings')
                         : schema
                 ),
             youngerAge: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CM'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age'),
                 otherwise: (schema) => schema,
             }),
             youngerMarriageAge: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CM'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(childAgeRegex, 'Enter valid Age'),
                 otherwise: (schema) => schema,
             }),
             youngerMarriageExpense: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CM'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(positiveRegexNum, 'Enter valid expenses'),
                 otherwise: (schema) => schema,
             }),
             youngerSavings: yup.string().when(['count'], {
                 is: (count: string) =>
                     count === '2' && goalsWithValues.includes('CM'),
-                then: (schema) => schema.required('Required'),
+                then: (schema) =>
+                    schema
+                        .required('Required')
+                        .matches(MinTwoDigitRegex, 'Enter valid savings'),
                 otherwise: (schema) => schema,
             }),
         }),
     })
-
-    

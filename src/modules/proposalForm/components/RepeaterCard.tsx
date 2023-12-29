@@ -13,7 +13,6 @@ export const RepeaterCard = ({ repeater }: IFormCardProps) => {
     const onCollapse = () => {
         setIsExpanded((p) => !p)
     }
-    if (repeater.ControlType === 'Repeater') console.log({ repeater })
 
     if (!repeater.VisibleCondition) return
 

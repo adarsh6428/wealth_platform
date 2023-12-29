@@ -3,7 +3,6 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Avatar,
     Box,
-    CircularProgress,
     Container,
     Grid,
     IconButton,
@@ -14,6 +13,7 @@ import {
 import { styled } from '@mui/material/styles'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { PerformanceProgress } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
     ProfileBankDetails,
@@ -195,31 +195,10 @@ export const AgentProfile = () => {
                                     </Stack>
                                 </Grid>
                                 <Grid xs={4} item>
-                                    <Box
-                                        position="relative"
-                                        display="inline-flex"
-                                        className="agent-tabs-padding"
-                                    >
-                                        <CircularProgress
-                                            variant="determinate"
-                                            value={100}
-                                            sx={{
-                                                position: 'absolute',
-                                                left: 0,
-                                            }}
-                                            thickness={8}
-                                            size={60}
-                                        />
-                                        <CircularProgress
-                                            thickness={8}
-                                            size={60}
-                                            variant="determinate"
-                                            sx={{
-                                                color: '#268653',
-                                            }}
-                                            value={60}
-                                        />
-                                    </Box>
+                                    <PerformanceProgress
+                                        progressValue={713}
+                                        maxValue={900}
+                                    />
                                 </Grid>
                             </Grid>
                             <Box className="userInfoTopBorder agent-tabs-padding-sm">
@@ -374,5 +353,25 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
             background: theme.palette.info.light,
             height: theme.spacing(0.5),
         },
+    },
+    '.overview-card': {
+        padding: theme.spacing(2),
+        borderRadius: theme.spacing(2),
+    },
+    '.overview-card-center': {
+        textAlign: 'center',
+    },
+    '.overview-card-rightSide-border': {
+        borderTop: '1px solid #0A5F75',
+        borderBottom: '1px solid #0A5F75',
+        paddingTop: theme.spacing(1),
+        paddingBottom: theme.spacing(1),
+        marginTop: theme.spacing(1),
+        marginBottom: theme.spacing(1),
+    },
+    '.overview-font-sm': {
+        fontSize: '14px',
+        fontWeight: '400',
+        color: '#94A3B8',
     },
 }))

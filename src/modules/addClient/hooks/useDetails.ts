@@ -139,6 +139,10 @@ export const useDetails = () => {
             emailId: clientData?.emailId ?? '',
             emailBelongsTo: clientData?.emailBelongsTo ?? '',
             taxStatus: clientData?.taxStatus ?? taxStatusMasters[0].value, // Individual Status by default
+            smokingStatus:
+                clientData?.smokingStatus === true
+                    ? ESmokingStatus.smoker
+                    : ESmokingStatus.nonSmoker ?? '',
         },
     })
     const { watch } = clientDetailsForm

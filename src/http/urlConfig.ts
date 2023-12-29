@@ -60,6 +60,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getHiringAgentData: `${AgentManagerBaseURL}/GetALLUserMaster/${apiArgs?.stageCode}/${apiArgs?.pageIndex}/${apiArgs?.pageSize}`,
     getRoleMasterData: `${AgentManagerBaseURL}/GetRoleMaster/${apiArgs?.roleType}`,
     saveAgentUserMaster: `${AgentManagerBaseURL}/SaveUserMaster`,
+    getAgentOnboardLogin: `${AgentManagerBaseURL}/ValidateUser`,
+    getOTPvalidation: `${AgentManagerBaseURL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

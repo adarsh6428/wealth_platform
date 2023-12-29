@@ -1,18 +1,31 @@
-import React, { useState } from 'react'
-import { styled } from '@mui/material/styles'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
-    Box,
-    Grid,
-    Tab,
-    Card,
-    Stack,
     Avatar,
+    Box,
+    Container,
+    Grid,
+    IconButton,
+    Stack,
+    Tab,
     Typography,
-    CircularProgress,
 } from '@mui/material'
+import { styled } from '@mui/material/styles'
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PerformanceProgress } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import {
+    ProfileBankDetails,
+    ProfileCertificates,
+    ProfileDocuments,
+    ProfileOverview,
+    ProfilePortfolio,
+} from '.'
 
 export const AgentProfile = () => {
+    const { isDesktop } = useViewPort()
+    const navigate = useNavigate()
     const [value, setValue] = useState('1')
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
@@ -21,10 +34,36 @@ export const AgentProfile = () => {
 
     return (
         <AgentProfileStyle>
-            <Box sx={{ flexGrow: 1 }}>
-                <Grid container spacing={2}>
-                    <Grid item xs={3.4}>
-                        <Card className="agent-tabs-container">
+            <StyledHeader>
+                <Container className="container">
+                    <IconButton onClick={() => navigate(-1)}>
+                        <ArrowBackIcon />
+                    </IconButton>
+                    {isDesktop && (
+                        <Typography variant="h6" className="text-content">
+                            |
+                        </Typography>
+                    )}
+                    <Stack className="header-container">
+                        <Typography variant="h6" className="text-content">
+                            My Agents
+                        </Typography>
+                        {isDesktop && (
+                            <Typography variant="h6" className="text-content">
+                                {'>'}
+                            </Typography>
+                        )}
+
+                        <Typography variant={isDesktop ? 'h6' : 'caption'}>
+                            Rohan Vikram Sharma
+                        </Typography>
+                    </Stack>
+                </Container>
+            </StyledHeader>
+            <Container className="container">
+                <Grid container>
+                    <Grid item xs={3}>
+                        <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
                                 <Avatar
                                     alt="Travis Howard"
@@ -35,8 +74,8 @@ export const AgentProfile = () => {
                                 Rohan Vikram Sharma
                             </Typography>
                             <Grid container>
-                                <Grid xs={8}>
-                                    <Card className="agent-tabs-padding agent-tabs-padding-bottom">
+                                <Grid xs={8} item>
+                                    <Box className="agent-tabs-padding agent-tabs-padding-bottom">
                                         <Typography>
                                             Activities Closed
                                         </Typography>
@@ -46,10 +85,10 @@ export const AgentProfile = () => {
                                         <Typography>
                                             Productivity Rank
                                         </Typography>
-                                    </Card>
+                                    </Box>
                                 </Grid>
-                                <Grid xs={4}>
-                                    <Card className="agent-tabs-padding agent-tabs-padding-bottom">
+                                <Grid xs={4} item>
+                                    <Box className="agent-tabs-padding agent-tabs-padding-bottom">
                                         <Stack flexDirection="row">
                                             <Typography>03</Typography>/06
                                         </Stack>
@@ -60,7 +99,7 @@ export const AgentProfile = () => {
                                             <Typography>12</Typography>/36
                                         </Stack>
                                         <Stack>#02</Stack>
-                                    </Card>
+                                    </Box>
                                 </Grid>
                             </Grid>
 
@@ -140,7 +179,7 @@ export const AgentProfile = () => {
                                 container
                                 className="userInfoTopBorder agent-tabs-padding-sm"
                             >
-                                <Grid xs={8}>
+                                <Grid xs={8} item>
                                     <Stack>
                                         <Typography variant="h5">
                                             CIBIL Score
@@ -155,32 +194,11 @@ export const AgentProfile = () => {
                                         </Stack>
                                     </Stack>
                                 </Grid>
-                                <Grid xs={4}>
-                                    <Box
-                                        position="relative"
-                                        display="inline-flex"
-                                        className="agent-tabs-padding"
-                                    >
-                                        <CircularProgress
-                                            variant="determinate"
-                                            value={100}
-                                            sx={{
-                                                position: 'absolute',
-                                                left: 0,
-                                            }}
-                                            thickness={8}
-                                            size={60}
-                                        />
-                                        <CircularProgress
-                                            thickness={8}
-                                            size={60}
-                                            variant="determinate"
-                                            sx={{
-                                                color: '#268653',
-                                            }}
-                                            value={60}
-                                        />
-                                    </Box>
+                                <Grid xs={4} item>
+                                    <PerformanceProgress
+                                        progressValue={713}
+                                        maxValue={900}
+                                    />
                                 </Grid>
                             </Grid>
                             <Box className="userInfoTopBorder agent-tabs-padding-sm">
@@ -188,126 +206,120 @@ export const AgentProfile = () => {
                                     MORE OPTIONS
                                 </Typography>
                             </Box>
-                        </Card>
+                        </Box>
                     </Grid>
-                    <Grid item xs={8.6}>
-                        <Box sx={{ width: '100%', typography: 'body1' }}>
+                    <Grid item xs={9}>
+                        <Box>
                             <TabContext value={value}>
-                                <Box
-                                    sx={{
-                                        borderBottom: 1,
-                                        borderColor: 'divider',
-                                    }}
-                                >
+                                <Box>
                                     <TabList
                                         onChange={handleChange}
-                                        aria-label="lab API tabs example"
+                                        indicatorColor="secondary"
+                                        className="tab-list-container"
                                     >
-                                        <Tab label="Overview" value="1" />
-                                        <Tab label="Portfolio" value="2" />
-                                        <Tab label="Documents" value="3" />
-                                        <Tab label="Certificates" value="4" />
-                                        <Tab label="Bank Details" value="5" />
-                                        <Tab label="Nominees" value="6" />
+                                        <Tab
+                                            label="Overview"
+                                            value="1"
+                                            className="tab-btn"
+                                        />
+                                        <Tab
+                                            label="Portfolio"
+                                            value="2"
+                                            className="tab-btn"
+                                        />
+                                        <Tab
+                                            label="Documents"
+                                            value="3"
+                                            className="tab-btn"
+                                        />
+                                        <Tab
+                                            label="Certificates"
+                                            value="4"
+                                            className="tab-btn"
+                                        />
+                                        <Tab
+                                            label="Bank Details"
+                                            value="5"
+                                            className="tab-btn"
+                                        />
+                                        <Tab
+                                            label="Nominees"
+                                            value="6"
+                                            className="tab-btn"
+                                        />
                                     </TabList>
                                 </Box>
                                 <TabPanel value="1">
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={6}>
-                                            <Typography>
-                                                This Month’s Sales Performance
-                                            </Typography>
-                                            <Card>
-                                                <Box>
-                                                    <Typography>
-                                                        Longest Sales Streak: 5
-                                                        days
-                                                    </Typography>
-                                                </Box>
-                                            </Card>
-                                        </Grid>
-                                        <Grid item xs={6}>
-                                            <Typography>
-                                                Progress on Goals
-                                            </Typography>
-                                            <Card>
-                                                <Stack flexDirection="row">
-                                                    <Typography>1</Typography>/3
-                                                </Stack>
-                                                <Typography>
-                                                    Goals Acheived
-                                                </Typography>
-                                                <Stack
-                                                    flexDirection="row"
-                                                    gap={2}
-                                                >
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                    <Typography>
-                                                        Training and
-                                                        Certification
-                                                    </Typography>
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                </Stack>
-                                                <Stack
-                                                    flexDirection="row"
-                                                    gap={2}
-                                                >
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                    <Typography>
-                                                        Average Premium Increase
-                                                    </Typography>
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                </Stack>
-                                                <Stack
-                                                    flexDirection="row"
-                                                    gap={2}
-                                                >
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                    <Typography>
-                                                        Cross-Selling Objective
-                                                    </Typography>
-                                                    <Box
-                                                        component="img"
-                                                        src="/assets/icons/home.svg"
-                                                    />
-                                                </Stack>
-                                            </Card>
-                                        </Grid>
-                                    </Grid>
+                                    <ProfileOverview />
                                 </TabPanel>
-                                <TabPanel value="2">Item Two</TabPanel>
-                                <TabPanel value="3">Item Three</TabPanel>
-                                <TabPanel value="4">Item Four</TabPanel>
-                                <TabPanel value="5">Item Five</TabPanel>
+                                <TabPanel value="2">
+                                    <ProfilePortfolio />
+                                </TabPanel>
+                                <TabPanel value="3">
+                                    <ProfileDocuments />
+                                </TabPanel>
+                                <TabPanel value="4">
+                                    <ProfileCertificates />
+                                </TabPanel>
+                                <TabPanel value="5">
+                                    <ProfileBankDetails />
+                                </TabPanel>
                                 <TabPanel value="6">Item Six</TabPanel>
                             </TabContext>
                         </Box>
                     </Grid>
                 </Grid>
-            </Box>
+            </Container>
         </AgentProfileStyle>
     )
 }
 
+const StyledHeader = styled(Box)(({ theme }) => ({
+    backgroundColor: 'black',
+    position: 'sticky',
+    top: 0,
+    zIndex: 1,
+
+    '>div': {
+        height: theme.spacing(6.25),
+        paddingRight: theme.spacing(5),
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing(2),
+        img: {
+            width: theme.spacing(4),
+            aspectRatio: '1/1',
+            objectFit: 'contain',
+        },
+        '.header-container': {
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            justifyContent: 'space-around',
+            alignItems: 'center',
+            textAlign: 'center',
+            [theme.breakpoints.up('md')]: {
+                textAlign: 'left',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                flexDirection: 'row',
+                gap: theme.spacing(2),
+            },
+        },
+    },
+}))
+
 const AgentProfileStyle = styled(Box)(({ theme }) => ({
+    '.container': {
+        [theme.breakpoints.up('lg')]: {
+            maxWidth: '1400px',
+        },
+    },
     '.agent-tabs-container': {
         padding: theme.spacing(2),
-        width: '320px',
+        borderRadius: 0,
+
         '& .userInfoTopBorder': {
             borderTop: '1px solid #0A5F75',
         },
@@ -326,5 +338,40 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
     '.agent-tabs-padding-sm': {
         paddingTop: theme.spacing(1),
         paddingBottom: theme.spacing(1),
+    },
+    '.tab-list-container': {
+        background: theme.palette.background.paper,
+        '& .tab-btn': {
+            padding: `${theme.spacing(2)} ${theme.spacing(2.5)}`,
+            color: theme.palette.common.white,
+            fontWeight: 400,
+            '&.Mui-selected': {
+                fontWeight: 700,
+            },
+        },
+        '& .MuiTabs-indicator': {
+            background: theme.palette.info.light,
+            height: theme.spacing(0.5),
+        },
+    },
+    '.overview-card': {
+        padding: theme.spacing(2),
+        borderRadius: theme.spacing(2),
+    },
+    '.overview-card-center': {
+        textAlign: 'center',
+    },
+    '.overview-card-rightSide-border': {
+        borderTop: '1px solid #0A5F75',
+        borderBottom: '1px solid #0A5F75',
+        paddingTop: theme.spacing(1),
+        paddingBottom: theme.spacing(1),
+        marginTop: theme.spacing(1),
+        marginBottom: theme.spacing(1),
+    },
+    '.overview-font-sm': {
+        fontSize: '14px',
+        fontWeight: '400',
+        color: '#94A3B8',
     },
 }))

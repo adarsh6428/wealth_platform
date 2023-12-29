@@ -58,7 +58,8 @@ const AgentManagerHeader = () => {
                     )}
                     <Typography variant="h6">
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
-                        {pathname === '/agent-manager/my-agents' && 'My Agents'}
+                        {pathname.includes('/agent-manager/my-agents') &&
+                            'My Agents'}
                     </Typography>
                 </Box>
 
@@ -94,10 +95,12 @@ const AgentManagerHeader = () => {
                     </IconButton>
                 </Box>
 
-                <OnboardNewAgentDialog
-                    showOnboardAgentDialog={showOnboardAgentDialog}
-                    onCloseDialog={() => setShowOnboardAgentDialog(false)}
-                />
+                {pathname === '/agent-manager/hiring' && (
+                    <OnboardNewAgentDialog
+                        showOnboardAgentDialog={showOnboardAgentDialog}
+                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                    />
+                )}
             </Container>
         </AMHeaderStyle>
     )
@@ -109,10 +112,10 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     const { pathname } = location
 
     useEffect(() => {
-        if (pathname === '/agent-manager/hiring') {
+        if (pathname.includes('/agent-manager/hiring')) {
             setSelectedTab(2)
         }
-        if (pathname === '/agent-manager/my-agents') {
+        if (pathname.includes('/agent-manager/my-agents')) {
             setSelectedTab(3)
         }
     }, [pathname, setSelectedTab])

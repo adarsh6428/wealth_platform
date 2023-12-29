@@ -323,7 +323,7 @@ function App() {
                                         element={<MyAgents />}
                                     />
                                     <Route
-                                        path="/agent-manager/agent-profile"
+                                        path="/agent-manager/my-agents/agent-profile"
                                         element={<AgentProfile />}
                                     />
                                 </Route>

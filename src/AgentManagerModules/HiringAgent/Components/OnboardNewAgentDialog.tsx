@@ -31,10 +31,20 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
 
-    const { saveUserDataForm, handleFormSubmit, submitSuccess } =
-        useSaveUserData()
+    const {
+        saveUserDataForm,
+        handleFormSubmit,
+        submitSuccess,
+        setSubmitSuccess,
+    } = useSaveUserData()
 
     const { roleMasterData, getRoleMasterData } = useRoleMasterData()
+
+    const handleCloseSuccessDialog = () => {
+        setIsOnboardLintSentDialog(false)
+        setSubmitSuccess(false)
+        saveUserDataForm.reset()
+    }
 
     const findRoleByCode = (roleCode: string) =>
         roleMasterData.find((role) => role.rolecode === roleCode)
@@ -124,7 +134,6 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         )}
                                         label="Role and Permissions"
                                         name="role"
-                                        required
                                         className="form-list-item-dropdown"
                                     />
                                 )}
@@ -177,7 +186,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 fullWidth
                 maxWidth="md"
                 open={isOnboardLinkSentDialog}
-                onClose={() => setIsOnboardLintSentDialog(false)}
+                onClose={() => handleCloseSuccessDialog()}
                 PaperProps={{
                     style: {
                         background: '#268653',
@@ -187,7 +196,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 <LinkSentDialogSpeed>
                     <IconButton
                         className="close-icon-btn"
-                        onClick={() => setIsOnboardLintSentDialog(false)}
+                        onClick={() => handleCloseSuccessDialog()}
                     >
                         <CloseIcon />
                     </IconButton>

@@ -45,7 +45,6 @@ export const CurrencyInput: FC<
                             ? 'background.default'
                             : 'background.paper',
                 }}
-                type="text"
                 {...register(name)}
                 inputProps={{
                     inputMode: 'numeric',
@@ -64,6 +63,7 @@ export const CurrencyInput: FC<
                 value={field.value}
                 startAdornment={Icon || null}
                 {...props}
+                type="text"
             />
         </InputWrapper>
     )

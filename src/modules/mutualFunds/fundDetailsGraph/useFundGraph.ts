@@ -11,9 +11,18 @@ interface INavGraphData {
     nav: number
     date: string
 }
-export const useFundGraph = (selectedGraphTab: TGraphTabs) => {
+export const useFundGraph = ({
+    selectedGraphTab,
+    categoryId,
+}: {
+    categoryId: string
+    selectedGraphTab: TGraphTabs
+}) => {
     const [navGraphPoints, setNavGraphPoints] =
         useState<Nullable<INavGraphData[]>>()
+    const [navAverageGraphPoints, setNavAverageGraphPoints] =
+        useState<Nullable<INavGraphData[]>>()
+
     const { fundId } = useParams()
 
     const getNavGraphValues = useQuery(
@@ -26,6 +35,18 @@ export const useFundGraph = (selectedGraphTab: TGraphTabs) => {
             onSuccess: (res) => setNavGraphPoints(res?.data.response),
             onError: (error) => console.log(error),
             enabled: !navGraphPoints && !!fundId,
+        }
+    )
+    const getAverageNavGraphValues = useQuery(
+        ['getAverageNavGraphValues'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAverageNavGraphValues', { fundId: fundId ?? '' })
+            ),
+        {
+            onSuccess: (res) => setNavAverageGraphPoints(res?.data.response),
+            onError: (error) => console.log(error),
+            enabled: !navAverageGraphPoints && !!fundId,
         }
     )
 
@@ -55,15 +76,22 @@ export const useFundGraph = (selectedGraphTab: TGraphTabs) => {
         }
     }, [selectedGraphTab, todayDateIndex])
 
-    const { dates, dataPoints } = useMemo(() => {
+    const { dates, dataPoints, categoryAverageDataPoints } = useMemo(() => {
         const slicedArray = navGraphPoints?.slice(
             todayDateIndex - rangeValue,
             todayDateIndex
         )
         const dataPoints = slicedArray?.map((value) => value.nav)
         const dates = slicedArray?.map((value) => value.date)
-        return { dates, dataPoints }
-    }, [navGraphPoints, rangeValue, todayDateIndex])
+        const averageSlicedArray = navAverageGraphPoints?.slice(
+            todayDateIndex - rangeValue,
+            todayDateIndex
+        )
+        const categoryAverageDataPoints = averageSlicedArray?.map(
+            (value) => value.nav
+        )
+        return { dates, dataPoints, categoryAverageDataPoints }
+    }, [navAverageGraphPoints, navGraphPoints, rangeValue, todayDateIndex])
 
-    return { navGraphPoints, dates, dataPoints }
+    return { navGraphPoints, dates, dataPoints, categoryAverageDataPoints }
 }

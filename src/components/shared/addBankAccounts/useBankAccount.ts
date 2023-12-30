@@ -19,13 +19,13 @@ interface IBankAccount {
         isPrimary: boolean
         micrCode: string | null
         preferredCommunicationMode: string
-        branchCode: string | undefined
+        branchCode: string | undefined | null
         accType: string
-        bankAddress: string | undefined
-        country: string | undefined
-        state: string | undefined
-        city: string | undefined
-        bankEmail: string | undefined
+        bankAddress: string | undefined | null
+        country: string | undefined | null
+        state: string | undefined | null
+        city: string | undefined | null
+        bankEmail: string | undefined | null
     }[]
 }
 export const useBankAccounts = ({
@@ -98,7 +98,6 @@ export const useBankAccounts = ({
     )
 
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
-        console.log('values', values)
         addBankAccounts.mutate({
             customerId,
             primaryBankAccount: values.primaryBankAccount ?? 0,

@@ -22,6 +22,10 @@ export interface IClientInfo {
     kycType?: string
     cKycNumber?: string
     Address?: string
+    occupation?: string
+    taxStatus?: string
+    phoneNoBelongsTo?: string
+    emailBelongsTo?: string
     customerAddresses: {
         addressType: string
         addressLine1: string

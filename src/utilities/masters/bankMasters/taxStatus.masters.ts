@@ -60,6 +60,12 @@ export const taxStatusMasters = [
     { label: 'Local Authority', value: '79', key: 'L' },
 ]
 
+export const minorTaxStatusMasters = [
+    { label: 'On behalf of minor', value: '02', key: 'P' },
+    { label: 'NRI Child', value: '26', key: 'P' },
+    { label: 'NRI - Minor (NRO)', value: '28', key: 'P' },
+]
+
 export const filterTaxStatusMasters = (ch: string) => {
     const filteredTaxStatusMasters = taxStatusMasters.filter(
         (item) => item.key === ch || item.key === 'Any' || item.key.includes(ch)

@@ -3,6 +3,7 @@ import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
+import { useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -117,21 +118,34 @@ export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
         value: ESmokingStatus.smoker,
     },
 ]
+
 export const useDetails = () => {
+    const { dialCode } = useCountryContext()
+    const navigate = useNavigate()
+
+    const {
+        setActiveStep,
+        clientData,
+        updateErrorMessage,
+        setIsAddClientOpen,
+        setClientData,
+    } = useAddClientContext()
     const clientDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
-            occupation: '',
-            mobileNo: '',
-            phoneNoBelongsTo: '',
-            emailId: '',
-            emailBelongsTo: '',
-            taxStatus: taxStatusMasters[0].value, // Individual Status by default
+            occupation: clientData?.occupation ?? '',
+            mobileNo: clientData?.mobileNo?.toString() ?? '',
+            phoneNoBelongsTo: clientData?.phoneNoBelongsTo ?? '',
+            emailId: clientData?.emailId ?? '',
+            emailBelongsTo: clientData?.emailBelongsTo ?? '',
+            taxStatus: clientData?.taxStatus ?? taxStatusMasters[0].value, // Individual Status by default
+            smokingStatus:
+                clientData?.smokingStatus === true
+                    ? ESmokingStatus.smoker
+                    : ESmokingStatus.nonSmoker ?? '',
         },
     })
-    const { dialCode } = useCountryContext()
-    const { setActiveStep, clientData, updateErrorMessage } =
-        useAddClientContext()
+    const { watch } = clientDetailsForm
 
     const addAddresses = useMutation(
         ['postAddress'],
@@ -219,5 +233,26 @@ export const useDetails = () => {
         })
     })
 
-    return { clientDetailsForm, onUserDetailsSubmit }
+    const onSaveAndExit = () => {
+        setClientData((prev) => {
+            if (!prev) return null
+            return {
+                ...prev,
+                occupation: watch('occupation'),
+                taxStatus: watch('taxStatus'),
+                mobileNo: Number(watch('mobileNo')),
+                phoneNoBelongsTo: watch('phoneNoBelongsTo'),
+                emailId: watch('emailId') ?? '',
+                emailBelongsTo: watch('emailBelongsTo'),
+                smokingStatus: watch('smokingStatus') === ESmokingStatus.smoker,
+                fullName: prev.fullName,
+                title: prev.title,
+                aadharNumber: prev.aadharNumber,
+                panNumber: prev.panNumber,
+            }
+        })
+        setIsAddClientOpen(false)
+    }
+
+    return { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit }
 }

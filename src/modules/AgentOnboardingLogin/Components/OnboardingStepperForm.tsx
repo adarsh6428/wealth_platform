@@ -172,7 +172,7 @@ export const OnboardingSuccessDialog = () => (
     <Dialog
         fullWidth
         maxWidth="md"
-        open={false}
+        open
         PaperProps={{
             style: {
                 background: '#003A4A',
@@ -207,7 +207,11 @@ export const OnboardingSuccessDialog = () => (
                 Stay tuned for further updates on your email and SMS.
             </Typography>
 
-            <Button variant="text" className="close-item">
+            <Button
+                variant="text"
+                className="close-item"
+                href="/agent-onboarding/login"
+            >
                 LOG OUT
             </Button>
         </OnboardingSuccessDialogStyles>

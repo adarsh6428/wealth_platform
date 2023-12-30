@@ -215,7 +215,11 @@ export const AddKycCertiticates = () => {
                         GET STARTED
                     </Button>
 
-                    <Button variant="text" className="close-item">
+                    <Button
+                        variant="text"
+                        className="close-item"
+                        href="/agent-onboarding/login"
+                    >
                         LOG OUT
                     </Button>
                 </AddCertificateDialogStyles>
@@ -236,7 +240,12 @@ export const AddKycCertiticates = () => {
                                     variant="middle"
                                     flexItem
                                 />
-                                <Button variant="text">LOG OUT</Button>
+                                <Button
+                                    variant="text"
+                                    href="/agent-onboarding/login"
+                                >
+                                    LOG OUT
+                                </Button>
                             </Stack>
                         </Stack>
                     </Container>

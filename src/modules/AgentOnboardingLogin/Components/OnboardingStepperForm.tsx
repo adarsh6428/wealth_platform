@@ -69,7 +69,7 @@ export const OnboardingStepperForm = () => {
                 <Box className="login-sidebar">
                     <Box>
                         <img
-                            src="/public/assets/images/logo.svg"
+                            src="/assets/images/logo.svg"
                             className="logo"
                             alt="WealthRight Logo"
                         />

@@ -81,6 +81,28 @@ export const useAddKyc = () => {
             },
         }
     )
+    // const sendValuesForAgentKyc = useMutation(
+    //     ['postDataForAgentKyc'],
+    //     (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
+    //         authAxios.post(getApiUrl('postDataForAgentKyc'), values),
+    //     {
+    //         onSuccess: (res) => {
+    //             console.log('ress', res.data.response)
+    //             // const outputData = res.data.response
+    //             // setSendOtpResponse({
+    //             //     mobileNumber: outputData.mobileNumber,
+    //             //     refId: outputData.refId,
+    //             // })
+    //             const newSearchParams = new URLSearchParams(searchParam)
+    //             newSearchParams.set('otpSent', 'true')
+    //             setSearchParam(newSearchParams)
+    //         },
+
+    //         onError: (error: AxiosError) => {
+    //             updateErrorMessage(error?.message)
+    //         },
+    //     }
+    // )
 
     const verifyOtp = useMutation(
         ['otpVerification'],

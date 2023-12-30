@@ -1,11 +1,25 @@
+import {
+    CakeOutlined,
+    ContactMailOutlined,
+    EmailOutlined,
+    HomeOutlined,
+    LocalPhoneOutlined,
+    MaleOutlined,
+} from '@mui/icons-material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Avatar,
     Box,
+    Chip,
     Container,
+    Divider,
     Grid,
     IconButton,
+    List,
+    ListItem,
+    ListItemIcon,
+    ListItemText,
     Stack,
     Tab,
     Typography,
@@ -62,7 +76,7 @@ export const AgentProfile = () => {
             </StyledHeader>
             <Container className="container">
                 <Grid container>
-                    <Grid item xs={3}>
+                    <Grid item xs={12} md={4} lg={3}>
                         <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
                                 <Avatar
@@ -70,111 +84,100 @@ export const AgentProfile = () => {
                                     src="/assets/images/userProfile.svg"
                                 />
                             </Stack>
-                            <Typography variant="h5">
+                            <Typography variant="h5" className="user-name">
                                 Rohan Vikram Sharma
                             </Typography>
-                            <Grid container>
-                                <Grid xs={8} item>
-                                    <Box className="agent-tabs-padding agent-tabs-padding-bottom">
-                                        <Typography>
-                                            Activities Closed
-                                        </Typography>
-                                        <Typography className="agent-tabs-padding-sm">
-                                            Sales This Month
-                                        </Typography>
-                                        <Typography>
-                                            Productivity Rank
-                                        </Typography>
-                                    </Box>
-                                </Grid>
-                                <Grid xs={4} item>
-                                    <Box className="agent-tabs-padding agent-tabs-padding-bottom">
-                                        <Stack flexDirection="row">
-                                            <Typography>03</Typography>/06
-                                        </Stack>
-                                        <Stack
-                                            flexDirection="row"
-                                            className="agent-tabs-padding-sm"
-                                        >
-                                            <Typography>12</Typography>/36
-                                        </Stack>
-                                        <Stack>#02</Stack>
-                                    </Box>
-                                </Grid>
-                            </Grid>
-
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="userInfoTopBorder agent-tabs-padding"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/contact_mail.svg"
-                                />
-                                <Typography>42024-223</Typography>
+                            <Stack className="performance-sidebar">
+                                <Stack className="content-between">
+                                    <Typography className="performance-title light-text">
+                                        Activities Closed
+                                    </Typography>
+                                    <Stack className="content-between performance-stats">
+                                        <Typography>03</Typography>
+                                        <Typography>/ 06</Typography>
+                                    </Stack>
+                                </Stack>
+                                <Stack className="content-between">
+                                    <Typography className="performance-title light-text">
+                                        Sales This Month
+                                    </Typography>
+                                    <Stack className="content-between performance-stats">
+                                        <Typography>03</Typography>
+                                        <Typography>/ 06</Typography>
+                                    </Stack>
+                                </Stack>
+                                <Stack className="content-between">
+                                    <Typography className="performance-title light-text">
+                                        Productivity Rank
+                                    </Typography>
+                                    <Stack className="content-between performance-stats">
+                                        <Typography>03</Typography>
+                                        <Typography>/ 06</Typography>
+                                    </Stack>
+                                </Stack>
                             </Stack>
 
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="agent-tabs-padding"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/call.svg"
-                                />
-                                <Typography>+91 89391 48440</Typography>
-                            </Stack>
+                            <Divider className="divider" />
 
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="agent-tabs-padding"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/mail.svg"
-                                />
-                                <Typography>rohanvsharma@gmail.com</Typography>
-                            </Stack>
+                            <List className="agent-profile-info" dense>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <ContactMailOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="42024-223"
+                                    />
+                                </ListItem>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <LocalPhoneOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="+91 89391 48440"
+                                    />
+                                </ListItem>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <EmailOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="rohanvsharma@gmail.com"
+                                    />
+                                </ListItem>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <MaleOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="28, Male"
+                                    />
+                                </ListItem>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <CakeOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="03rd May, 1995"
+                                    />
+                                </ListItem>
+                                <ListItem disableGutters>
+                                    <ListItemIcon>
+                                        <HomeOutlined className="white-icon" />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="light-text"
+                                        primary="123, Mittal Tower, C Wing, 12th Floor Nariman Point, Mumbai, Maharashtra 400 021."
+                                    />
+                                </ListItem>
+                            </List>
 
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="agent-tabs-padding"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/male.svg"
-                                />
-                                <Typography>28, Male</Typography>
-                            </Stack>
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="agent-tabs-padding"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/cake.svg"
-                                />
-                                <Typography>03rd May, 1995</Typography>
-                            </Stack>
-                            <Stack
-                                flexDirection="row"
-                                gap={2}
-                                className="agent-tabs-padding agent-tabs-padding-bottom"
-                            >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/home.svg"
-                                />
-                                <Typography>
-                                    123, Mittal Tower, C Wing, 12th Floor
-                                    Nariman Point, Mumbai, Maharashtra 400 021.
-                                </Typography>
-                            </Stack>
+                            <Divider className="divider" />
+
                             <Grid
                                 container
                                 className="userInfoTopBorder agent-tabs-padding-sm"
@@ -184,7 +187,10 @@ export const AgentProfile = () => {
                                         <Typography variant="h5">
                                             CIBIL Score
                                         </Typography>
-                                        <Typography>Good</Typography>
+                                        <Chip
+                                            label="Good"
+                                            className="overview-chip"
+                                        />
                                         <Stack flexDirection="row">
                                             <Typography>FULL REPORT</Typography>
                                             <Box
@@ -201,6 +207,7 @@ export const AgentProfile = () => {
                                     />
                                 </Grid>
                             </Grid>
+                            <Divider className="divider" />
                             <Box className="userInfoTopBorder agent-tabs-padding-sm">
                                 <Typography className="moreInfo">
                                     MORE OPTIONS
@@ -208,7 +215,7 @@ export const AgentProfile = () => {
                             </Box>
                         </Box>
                     </Grid>
-                    <Grid item xs={9}>
+                    <Grid item xs={12} md={8} lg={9}>
                         <Box>
                             <TabContext value={value}>
                                 <Box>
@@ -319,14 +326,48 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
     '.agent-tabs-container': {
         padding: theme.spacing(2),
         borderRadius: 0,
+        background: theme.palette.background.default,
 
-        '& .userInfoTopBorder': {
-            borderTop: '1px solid #0A5F75',
+        '& .user-name': {
+            fontSize: '20px',
+            fontWeight: 700,
+            marginTop: theme.spacing(2),
         },
         '& .moreInfo': {
             color: '#33BADD',
             textAlign: 'center',
             textDecoration: 'underline',
+        },
+        '& .performance-sidebar': {
+            gap: theme.spacing(2),
+            marginTop: theme.spacing(2),
+            '& .content-between': {
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+            },
+        },
+        '& .performance-stats': {
+            gap: theme.spacing(1),
+        },
+        '& .divider': {
+            marginTop: theme.spacing(2.5),
+            marginBottom: theme.spacing(2.5),
+        },
+        '& .agent-profile-info': {
+            padding: '0 !important',
+            '& .white-icon': {
+                color: theme.palette.common.white,
+            },
+        },
+        '.overview-chip': {
+            background: '#185A27',
+            fontWeight: 700,
+            width: 'min-content',
+            marginTop: theme.spacing(1),
+            marginBottom: theme.spacing(1.5),
+        },
+        '.light-text': {
+            opacity: 0.7,
         },
     },
     '.agent-tabs-padding': {

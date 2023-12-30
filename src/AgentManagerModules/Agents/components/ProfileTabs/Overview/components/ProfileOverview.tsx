@@ -46,8 +46,8 @@ export const ProfileOverview = () => {
                         <Card className="overview-card overview-card-center">
                             <SemiPerformanceProgress
                                 size={250}
-                                progressValue={21}
-                                maxValue={30}
+                                progressValue={26}
+                                maxValue={40}
                                 thickness={2}
                             />
 

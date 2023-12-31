@@ -18,7 +18,8 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect } from 'react'
-import { useAgentDetails } from '../Hooks/useAgentDetails'
+import { useAgentBoardingContext } from 'src/providers'
+import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
     hiringUserDrawerOpen: boolean
@@ -32,7 +33,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     agentDetailsId,
 }) => {
     const theme = useTheme()
-    const { agentDetailAPI, setSearchText } = useAgentDetails()
+    const { setSearchText } = useAgentDetails()
     // const timestamp = new Date(agentDetails?.createdon ?? new Date())
     // const formattedDate = new Intl.DateTimeFormat('en-US', {
     //     year: 'numeric',
@@ -43,6 +44,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     useEffect(() => {
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
+    const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
         <Drawer

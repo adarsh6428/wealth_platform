@@ -2,19 +2,13 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { IagentDetails } from 'src/utilities'
+import { useAgentBoardingContext } from 'src/providers'
 
 export const useAgentDetails = () => {
-    const [agentDetailAPI, setAgentDetailAPI] = useState<IagentDetails>()
+    const { setAgentDetailAPI } = useAgentBoardingContext()
     const [searchText, setSearchText] = useState<string>('')
     const [searchType, setSearchType] = useState<string>('USERID')
-    console.log(searchText)
-    console.log(
-        getApiUrl('getAgentUserDetail', {
-            searchText,
-            searchType,
-        })
-    )
+
     const getAgentDetails = useQuery(
         ['getAgentUserDetail'],
         (): Promise<AxiosResponse> =>
@@ -36,8 +30,8 @@ export const useAgentDetails = () => {
     )
 
     return {
-        agentDetailAPI,
         getAgentDetails,
         setSearchText,
+        setSearchType,
     }
 }

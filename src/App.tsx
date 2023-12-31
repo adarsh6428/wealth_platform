@@ -51,6 +51,7 @@ import Goals from './pages/goals'
 import Home from './pages/home'
 import {
     AddClientProvider,
+    AgentOnboardingProvider,
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
@@ -310,46 +311,48 @@ function App() {
                                     </Route>
                                 </Route>
 
-                                <Route
-                                    path="/agent-manager"
-                                    element={<AgentManagerLayout />}
-                                >
+                                <Route element={<AgentOnboardingProvider />}>
                                     <Route
-                                        path="/agent-manager/hiring"
-                                        element={<HiringAgent />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents"
-                                        element={<MyAgents />}
-                                    />
-                                    <Route
-                                        path="/agent-manager/my-agents/agent-profile"
-                                        element={<AgentProfile />}
-                                    />
-                                </Route>
+                                        path="/agent-manager"
+                                        element={<AgentManagerLayout />}
+                                    >
+                                        <Route
+                                            path="/agent-manager/hiring"
+                                            element={<HiringAgent />}
+                                        />
+                                        <Route
+                                            path="/agent-manager/my-agents"
+                                            element={<MyAgents />}
+                                        />
+                                        <Route
+                                            path="/agent-manager/my-agents/agent-profile"
+                                            element={<AgentProfile />}
+                                        />
+                                    </Route>
 
-                                <Route
-                                    path="/agent-manager/login"
-                                    element={<AdminLogin />}
-                                />
+                                    <Route
+                                        path="/agent-manager/login"
+                                        element={<AdminLogin />}
+                                    />
 
-                                <Route
-                                    element={
-                                        <AddClientProvider userType="agent" />
-                                    }
-                                >
                                     <Route
-                                        path="/agent-onboarding/login"
-                                        element={<AgentOnboardingLogin />}
-                                    />
-                                    <Route
-                                        path="/agent-onboarding/kyc"
-                                        element={<OnboardingStepperForm />}
-                                    />
-                                    <Route
-                                        path="/agent-onboarding/certificate"
-                                        element={<AddKycCertiticates />}
-                                    />
+                                        element={
+                                            <AddClientProvider userType="agent" />
+                                        }
+                                    >
+                                        <Route
+                                            path="/agent-onboarding/login"
+                                            element={<AgentOnboardingLogin />}
+                                        />
+                                        <Route
+                                            path="/agent-onboarding/kyc"
+                                            element={<OnboardingStepperForm />}
+                                        />
+                                        <Route
+                                            path="/agent-onboarding/certificate/:userid"
+                                            element={<AddKycCertiticates />}
+                                        />
+                                    </Route>
                                 </Route>
                             </Routes>
                         </CountryProvider>

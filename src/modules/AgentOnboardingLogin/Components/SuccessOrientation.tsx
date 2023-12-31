@@ -1,23 +1,28 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { Button, IconButton, Stack, Typography, styled } from '@mui/material'
+import { useAgentBoardingContext } from 'src/providers'
 
-export const SuccessOrientation = () => (
-    <SuccessOrientationStyles>
-        <IconButton>
-            <CheckCircleIcon />
-        </IconButton>
-        <Typography className="text">
-            👋 Congratulations Rohan, you have completed the orientation too!
-        </Typography>
-        <Button className="green-btn">Access Full App</Button>
-    </SuccessOrientationStyles>
-)
+export const SuccessOrientation = () => {
+    const { agentDetailAPI } = useAgentBoardingContext()
+    return (
+        <SuccessOrientationStyles>
+            <IconButton>
+                <CheckCircleIcon />
+            </IconButton>
+            <Typography className="text">
+                👋 Congratulations {agentDetailAPI?.firstName}, you have
+                completed the orientation too!
+            </Typography>
+            <Button className="green-btn">Access Full App</Button>
+        </SuccessOrientationStyles>
+    )
+}
 
 const SuccessOrientationStyles = styled(Stack)(({ theme }) => ({
     background: '#268653',
     borderRadius: theme.spacing(4),
-    position: 'absolute',
-    bottom: '15%',
+    position: 'fixed',
+    bottom: '10%',
     left: '50%',
     transform: 'translateX(-50%)',
     flexDirection: 'column',

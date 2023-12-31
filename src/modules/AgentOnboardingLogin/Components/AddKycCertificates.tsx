@@ -1,13 +1,14 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import DoneIcon from '@mui/icons-material/Done'
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
+import { Check, Delete, Done, NavigateNextOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
+    Card,
     Chip,
+    CircularProgress,
     Container,
     Dialog,
     Divider,
+    Icon,
     IconButton,
     List,
     ListItem,
@@ -17,9 +18,20 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { ChangeEvent, useRef, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { yup } from 'src/utilities'
+import { ChangeEvent, useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { useAdminDocs, useAgentDetails } from 'src/AgentManagerModules'
+import { useAgentBoardingContext } from 'src/providers'
+import { SuccessOrientation } from '.'
+
+interface FileData {
+    name: string
+    subtype: string
+    file: string
+    fileName: string
+    userDocId: number
+    isRequired: boolean
+}
 
 export const AddKycCertiticates = () => {
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
@@ -29,53 +41,60 @@ export const AddKycCertiticates = () => {
         useState<number>(0)
     const maxCertificatesLength = 10
 
-    const form = useForm({
-        defaultValues: {
-            certificates: [
-                {
-                    name: 'IRDAI Agent Pre-Licensing Certificate',
-                    file: '',
-                    isRequired: true,
-                },
-                {
-                    name: 'IC-38 Certification',
-                    file: '',
-                    isRequired: true,
-                },
-                {
-                    name: 'Motor Insurance Agent Exam (MIAE)',
-                    file: '',
-                    isRequired: true,
-                },
-            ],
+    const { userid } = useParams()
+    const { setSearchText } = useAgentDetails()
+    const { agentDetailAPI } = useAgentBoardingContext()
+
+    const { saveAdminDocs } = useAdminDocs()
+
+    const [filesData, setFilesData] = useState<FileData[]>([
+        {
+            name: 'IRDAI Agent Pre-Licensing Certificate',
+            subtype: 'IGRP',
+            file: '',
+            fileName: '',
+            userDocId: 1,
+            isRequired: true,
         },
-        resolver: yupResolver(
-            yup.object().shape({
-                certificates: yup.array().of(
-                    yup.object().shape({
-                        name: yup
-                            .string()
-                            .required('Certificate name is required'),
-                        file: yup.string().required('Please upload a file'),
-                        isRequired: yup.boolean(),
-                    })
-                ),
-            })
-        ),
-    })
+        {
+            name: 'IC-38 Certification',
+            subtype: 'IC',
+            file: '',
+            fileName: '',
+            userDocId: 1,
+            isRequired: true,
+        },
+        {
+            name: 'Motor Insurance Agent Exam (MIAE)',
+            subtype: 'MT',
+            file: '',
+            fileName: '',
+            userDocId: 1,
+            isRequired: true,
+        },
+    ])
+
+    const checkFilesValidity = (files: FileData[]): boolean =>
+        files.every((file) => !file.isRequired || file.file !== '')
+    const isValid = checkFilesValidity(filesData)
+
+    const handleDeleteCertificate = (id: number) => {
+        console.log(id)
+    }
 
     const handleAddCertificate = () => {
-        const currentValues = form.getValues('certificates')
-
-        if (currentValues) {
-            const newCertificateNumber = currentValues.length + 1
+        setFilesData((prevFilesData) => {
+            const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `certificate ${newCertificateNumber}`,
+                name: `certificate ${newCertificateNumber + 1}`,
+                subtype: 'other',
                 file: '',
+                fileName: '',
+                userDocId: newCertificateNumber,
                 isRequired: false,
             }
-            form.setValue('certificates', [...currentValues, newCertificate])
-        }
+            return [...prevFilesData, newCertificate]
+        })
     }
 
     const handleShowCertificate = (value: number) => {
@@ -83,6 +102,7 @@ export const AddKycCertiticates = () => {
     }
 
     const [isDragging, setIsDragging] = useState(false)
+    const [isFileLoading, setIsFileLoading] = useState(false)
 
     const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
@@ -101,15 +121,31 @@ export const AddKycCertiticates = () => {
     const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
         setIsDragging(false)
+        setIsFileLoading(true)
 
         const { files } = e.dataTransfer
         if (files.length > 0) {
             const file: File = files[0]
             const base64String = await convertFileToBase64(file)
-            form.setValue(
-                `certificates.${formCertificateNumber}.file`,
-                base64String
-            )
+
+            if (userid) {
+                saveAdminDocs.mutate({
+                    userid: userid as string,
+                    artifacts: [
+                        {
+                            imagefile: base64String.slice(
+                                base64String.indexOf(',') + 1
+                            ),
+                            type: 'USER_TRAINING',
+                            subtype: filesData[formCertificateNumber].subtype,
+                            label: file.name,
+                            isOcrchecked: true,
+                            contentyype: file.type,
+                        },
+                    ],
+                })
+                setIsFileLoading(false)
+            }
         }
     }
 
@@ -117,7 +153,7 @@ export const AddKycCertiticates = () => {
         new Promise((resolve, reject) => {
             const reader = new FileReader()
             reader.onloadend = () => resolve(reader.result as string)
-            reader.onerror = reject
+            reader.onerror = (error) => reject(error)
             reader.readAsDataURL(file)
         })
 
@@ -131,13 +167,95 @@ export const AddKycCertiticates = () => {
     const handleFileDrop = async (files: FileList) => {
         const file = files[0]
         const base64String = await convertFileToBase64(file)
-        form.setValue(
-            `certificates.${formCertificateNumber}.file`,
-            base64String
-        )
+        setIsFileLoading(true)
+
+        if (userid) {
+            saveAdminDocs.mutate({
+                userid: userid as string,
+                artifacts: [
+                    {
+                        imagefile: base64String.slice(
+                            base64String.indexOf(',') + 1
+                        ),
+                        type: 'USER_TRAINING',
+                        subtype: filesData[formCertificateNumber].subtype,
+                        label: file.name,
+                        isOcrchecked: true,
+                        contentyype: file.type,
+                    },
+                ],
+            })
+            setIsFileLoading(false)
+        }
     }
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
+    const filesDataRef = useRef(filesData)
+
+    useEffect(() => {
+        setSearchText(userid as string)
+    }, [setSearchText, userid])
+
+    useEffect(() => {
+        filesDataRef.current = filesData
+    }, [filesData])
+
+    useEffect(() => {
+        if (agentDetailAPI?.userDocs) {
+            setFilesData((prevFilesData) => {
+                const filteredPrevFilesData = prevFilesData.filter(
+                    (fileData) => fileData.subtype !== 'other'
+                )
+
+                const updatedFilesData = filteredPrevFilesData.map(
+                    (fileData) => {
+                        const matchingUserDoc = agentDetailAPI.userDocs.find(
+                            (userDoc) => userDoc.shortname === fileData.subtype
+                        )
+
+                        if (matchingUserDoc) {
+                            return {
+                                ...fileData,
+                                file: matchingUserDoc.docpath || '',
+                                fileName: matchingUserDoc.label || '',
+                                userDocId: matchingUserDoc.userDocId || 0,
+                            }
+                        }
+
+                        return fileData
+                    }
+                )
+
+                const existingOtherSubtypes = new Set(
+                    updatedFilesData
+                        .filter((fileData) => fileData.subtype === 'other')
+                        .map((fileData) => fileData.name)
+                )
+
+                ;(agentDetailAPI.userDocs || [])
+                    .filter((userDoc) => userDoc.shortname === 'other')
+                    .forEach((otherData) => {
+                        const existingName = otherData.label || ''
+
+                        if (!existingOtherSubtypes.has(existingName)) {
+                            const newOtherSubtype: FileData = {
+                                name: `certificate ${otherData.userDocId}`,
+                                subtype: 'other',
+                                file: otherData.docpath || '',
+                                fileName: otherData.label || '',
+                                userDocId: otherData.userDocId || 0,
+                                isRequired: false,
+                            }
+
+                            updatedFilesData.push(newOtherSubtype)
+                            existingOtherSubtypes.add(existingName)
+                        }
+                    })
+
+                return updatedFilesData
+            })
+        }
+    }, [agentDetailAPI?.userDocs])
 
     return (
         <>
@@ -161,7 +279,8 @@ export const AddKycCertiticates = () => {
                     />
 
                     <Typography className="dialog-title">
-                        Congratulations on completing your onboarding, Rohan!
+                        {`Congratulations on completing your onboarding, 
+                        ${agentDetailAPI?.firstName}!`}
                     </Typography>
 
                     <Chip
@@ -172,7 +291,7 @@ export const AddKycCertiticates = () => {
                     <List>
                         <ListItem className="form-list-item">
                             <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
+                                <Done />
                             </ListItemIcon>
                             <ListItemText
                                 className="form-list-item-text"
@@ -181,7 +300,7 @@ export const AddKycCertiticates = () => {
                         </ListItem>
                         <ListItem className="form-list-item">
                             <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
+                                <Done />
                             </ListItemIcon>
                             <ListItemText
                                 className="form-list-item-text"
@@ -190,7 +309,7 @@ export const AddKycCertiticates = () => {
                         </ListItem>
                         <ListItem className="form-list-item">
                             <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
+                                <Done />
                             </ListItemIcon>
                             <ListItemText
                                 className="form-list-item-text"
@@ -199,7 +318,7 @@ export const AddKycCertiticates = () => {
                         </ListItem>
                         <ListItem className="form-list-item">
                             <ListItemIcon className="form-list-item-icon">
-                                <DoneIcon />
+                                <Done />
                             </ListItemIcon>
                             <ListItemText
                                 className="form-list-item-text"
@@ -230,8 +349,8 @@ export const AddKycCertiticates = () => {
                     <Container>
                         <Stack className="header">
                             <Typography className="header-title">
-                                Hey Rohan, let&apos;s complete some
-                                essentials...
+                                Hey {agentDetailAPI?.firstName}, let&apos;s
+                                complete some essentials...
                             </Typography>
                             <Stack className="header-links">
                                 <Button variant="text">CONTACT SUPPORT</Button>
@@ -254,14 +373,25 @@ export const AddKycCertiticates = () => {
                 <Container className="main-page-container">
                     <Box>
                         <Stack className="step one">
-                            <IconButton className="step-icon">
-                                <Box
-                                    width="100%"
-                                    height="92px"
-                                    component="img"
-                                    src="/assets/icons/agent-certificate.svg"
-                                />
-                            </IconButton>
+                            {isValid ? (
+                                <Icon className="step-icon success">
+                                    <Check
+                                        width="100%"
+                                        height="92px"
+                                        fontSize="large"
+                                    />
+                                </Icon>
+                            ) : (
+                                <IconButton className="step-icon">
+                                    <Box
+                                        width="100%"
+                                        height="92px"
+                                        component="img"
+                                        src="/assets/icons/agent-certificate.svg"
+                                    />
+                                </IconButton>
+                            )}
+
                             <Stack className="steps-title-container">
                                 <Typography className="step-title">
                                     1. Following Certificates Required!
@@ -274,82 +404,110 @@ export const AddKycCertiticates = () => {
                             </Stack>
                         </Stack>
 
-                        <FormProvider {...form}>
-                            <Box className="certificates-container">
-                                <Stack className="certificate-list">
-                                    {form
-                                        .watch('certificates')
-                                        ?.map((item, index) => (
-                                            <Stack
-                                                key={item.name}
-                                                className="certificate-list-item"
-                                            >
-                                                <Typography className="title">
-                                                    {item.name}
+                        <Box className="certificates-container">
+                            <Stack className="certificate-list">
+                                {filesData.map((item, index) => (
+                                    <Stack
+                                        key={item.name}
+                                        className="certificate-list-item"
+                                    >
+                                        <Typography className="title">
+                                            {item.name}
+                                        </Typography>
+                                        {item.isRequired &&
+                                            (item.file.length > 0 ? (
+                                                <Typography variant="body2">
+                                                    Uploaded, Approval Pending
                                                 </Typography>
-                                                {item.isRequired && (
-                                                    <Typography className="required-text">
-                                                        Required
-                                                    </Typography>
-                                                )}
-                                                <Divider flexItem />
-                                                {item.file === '' ? (
-                                                    <Button
-                                                        variant="text"
-                                                        className="certificate-list-btn"
-                                                        disableRipple
-                                                        onClick={() =>
-                                                            handleShowCertificate(
-                                                                index
-                                                            )
-                                                        }
-                                                    >
-                                                        Add Certificate
-                                                        <NavigateNextOutlinedIcon />
-                                                    </Button>
-                                                ) : (
-                                                    <Button
-                                                        variant="text"
-                                                        className="certificate-list-green-btn"
-                                                        disableRipple
-                                                        onClick={() =>
-                                                            handleShowCertificate(
-                                                                index
-                                                            )
-                                                        }
-                                                    >
-                                                        View / Edit Certificate
-                                                        <NavigateNextOutlinedIcon />
-                                                    </Button>
-                                                )}
-                                            </Stack>
-                                        ))}
+                                            ) : (
+                                                <Typography className="required-text">
+                                                    Required
+                                                </Typography>
+                                            ))}
+                                        <Divider flexItem />
+                                        {item.file === '' ? (
+                                            <Button
+                                                variant="text"
+                                                className="certificate-list-btn"
+                                                disableRipple
+                                                onClick={() =>
+                                                    handleShowCertificate(index)
+                                                }
+                                            >
+                                                Add Certificate
+                                                <NavigateNextOutlined />
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                variant="text"
+                                                className="certificate-list-green-btn"
+                                                disableRipple
+                                                onClick={() =>
+                                                    handleShowCertificate(index)
+                                                }
+                                            >
+                                                View / Edit Certificate
+                                                <NavigateNextOutlined />
+                                            </Button>
+                                        )}
+                                    </Stack>
+                                ))}
 
-                                    {(form.getValues()?.certificates?.length ??
-                                        0) < maxCertificatesLength && (
-                                        <Button
-                                            className="add-more-btn"
-                                            onClick={() =>
-                                                handleAddCertificate()
-                                            }
+                                {filesData.length < maxCertificatesLength && (
+                                    <Button
+                                        className="add-more-btn"
+                                        onClick={() => handleAddCertificate()}
+                                    >
+                                        Add More Certificates
+                                    </Button>
+                                )}
+                            </Stack>
+
+                            {filesData.map(
+                                (item, index) =>
+                                    index === formCertificateNumber && (
+                                        <Stack
+                                            key={item.name}
+                                            className="upload-section"
                                         >
-                                            Add More Certificates
-                                        </Button>
-                                    )}
-                                </Stack>
+                                            <Typography className="title">
+                                                {item.name}
+                                            </Typography>
 
-                                {form.watch('certificates')?.map(
-                                    (item, index) =>
-                                        index === formCertificateNumber && (
-                                            <Stack
-                                                key={item.name}
-                                                className="upload-section"
-                                            >
-                                                <Typography className="title">
-                                                    {item.name}
-                                                </Typography>
+                                            {item.file ? (
+                                                <Card className="img-show">
+                                                    <img
+                                                        src={item.file}
+                                                        alt="Uploaded"
+                                                        style={{
+                                                            maxWidth: '100%',
+                                                            maxHeight: '350px',
+                                                            objectFit:
+                                                                'contain',
+                                                        }}
+                                                    />
+                                                    <Stack className="name-container">
+                                                        <Typography variant="body2">
+                                                            {item.fileName}
+                                                        </Typography>
+                                                        <IconButton
+                                                            onClick={() =>
+                                                                handleDeleteCertificate(
+                                                                    item.userDocId
+                                                                )
+                                                            }
+                                                        >
+                                                            <Delete />
+                                                        </IconButton>
+                                                    </Stack>
+                                                </Card>
+                                            ) : (
                                                 <Box
-                                                    className="upload-doc"
+                                                    className={`upload-doc ${
+                                                        isDragging
+                                                            ? 'dragging'
+                                                            : ''
+                                                    }`}
                                                     onDragEnter={
                                                         handleDragEnter
                                                     }
@@ -364,40 +522,28 @@ export const AddKycCertiticates = () => {
                                                         fileInputRef?.current?.click()
                                                     }
                                                 >
-                                                    <input
-                                                        type="file"
-                                                        accept="image/*"
-                                                        ref={fileInputRef}
-                                                        style={{
-                                                            display: 'none',
-                                                        }}
-                                                        onChange={(e) =>
-                                                            handleFileInputChange(
-                                                                e
-                                                            )
-                                                        }
-                                                    />
-                                                    {item.file ? (
-                                                        <img
-                                                            src={
-                                                                item.file.startsWith(
-                                                                    'data:'
-                                                                )
-                                                                    ? item.file
-                                                                    : `data:image/png;base64,${item.file}`
-                                                            }
-                                                            alt="Uploaded"
-                                                            style={{
-                                                                maxWidth:
-                                                                    '100%',
-                                                                maxHeight:
-                                                                    '350px',
-                                                                objectFit:
-                                                                    'contain',
-                                                            }}
-                                                        />
+                                                    {isFileLoading ? (
+                                                        <Box>
+                                                            <CircularProgress color="secondary" />
+                                                        </Box>
                                                     ) : (
                                                         <>
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                ref={
+                                                                    fileInputRef
+                                                                }
+                                                                style={{
+                                                                    display:
+                                                                        'none',
+                                                                }}
+                                                                onChange={(e) =>
+                                                                    handleFileInputChange(
+                                                                        e
+                                                                    )
+                                                                }
+                                                            />
                                                             <Box
                                                                 width="24"
                                                                 component="img"
@@ -412,25 +558,37 @@ export const AddKycCertiticates = () => {
                                                         </>
                                                     )}
                                                 </Box>
+                                            )}
+                                            {!item.isRequired && (
                                                 <Typography className="required-text end">
                                                     SKIP FOR NOW
                                                 </Typography>
-                                            </Stack>
-                                        )
-                                )}
-                            </Box>
-                        </FormProvider>
+                                            )}
+                                        </Stack>
+                                    )
+                            )}
+                        </Box>
                     </Box>
 
                     <Stack className="step two">
-                        <IconButton className="step-icon">
-                            <Box
-                                width="100%"
-                                height="92px"
-                                component="img"
-                                src="/assets/icons/course-book.svg"
-                            />
-                        </IconButton>
+                        {isValid ? (
+                            <Icon className="step-icon success">
+                                <Check
+                                    width="100%"
+                                    height="92px"
+                                    fontSize="large"
+                                />
+                            </Icon>
+                        ) : (
+                            <IconButton className="step-icon">
+                                <Box
+                                    width="100%"
+                                    height="92px"
+                                    component="img"
+                                    src="/assets/icons/course-book.svg"
+                                />
+                            </IconButton>
+                        )}
                         <Stack className="steps-title-container">
                             <Typography className="step-title">
                                 2. Mandatory Training To Be Completed!
@@ -439,7 +597,7 @@ export const AddKycCertiticates = () => {
                         <List>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -448,7 +606,7 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -457,7 +615,7 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -466,7 +624,7 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -475,7 +633,7 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -489,7 +647,7 @@ export const AddKycCertiticates = () => {
                     </Stack>
                 </Container>
 
-                {/* <SuccessOrientation /> */}
+                {isValid && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )
@@ -546,6 +704,10 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 borderRadius: '50%',
                 background: theme.palette.info.dark,
                 padding: theme.spacing(2),
+                '&.success': {
+                    background: '#5ecc76',
+                    padding: theme.spacing(1.5),
+                },
             },
             '&.one': {
                 flexDirection: 'row',
@@ -648,6 +810,27 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         gap: theme.spacing(2),
         alignItems: 'center',
         justifyContent: 'center',
+        transition: '0.1s',
+        '&.dragging': {
+            background: theme.palette.background.default,
+        },
+    },
+    '.img-show': {
+        padding: theme.spacing(2),
+        textAlign: 'center',
+    },
+    '.name-container': {
+        background: theme.palette.background.default,
+        marginTop: theme.spacing(2),
+        borderRadius: theme.spacing(1),
+        padding: `${theme.spacing(1.5)} ${theme.spacing(2)}`,
+        gap: theme.spacing(2),
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        '& button': {
+            padding: 0,
+        },
     },
 }))
 

@@ -1,0 +1,84 @@
+import { AxiosError, AxiosResponse } from 'axios'
+import { useMutation, useQuery } from 'react-query'
+import { authAxios, getApiUrl } from 'src/http'
+import { useAgentBoardingContext } from 'src/providers'
+import { IagentDetails, UserDoc } from 'src/utilities'
+
+interface AddDocs {
+    userid: string
+    artifacts: [
+        {
+            imagefile: string
+            type: string
+            subtype: string
+            label: string
+            contentyype: string
+            isOcrchecked: true
+        },
+    ]
+}
+
+export const useAdminDocs = () => {
+    const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
+
+    const saveAdminDocs = useMutation(
+        ['addAgentDocs'],
+        (values: AddDocs) => authAxios.post(getApiUrl('addAgentDocs'), values),
+        {
+            onSuccess: (res) => {
+                setAgentDetailAPI((prevState) => {
+                    if (!prevState) {
+                        return {
+                            userDocs: res.data.response as UserDoc[],
+                        } as IagentDetails
+                    }
+
+                    return {
+                        ...prevState,
+                        userDocs: res.data.response as UserDoc[],
+                    }
+                })
+            },
+            onError: (err) => {
+                console.log(err)
+            },
+        }
+    )
+
+    const getAdminDocs = useQuery(
+        ['getAgentDocs'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAgentDocs', {
+                    userId: agentDetailAPI?.userId ?? '',
+                })
+            ),
+
+        {
+            onSuccess: (res) => {
+                const resData = res?.data.response
+            },
+            onError: (error: AxiosError) => console.log(error),
+            enabled: (agentDetailAPI?.userId ?? '').length > 0,
+        }
+    )
+
+    const deleteAdminDocs = useMutation(
+        ['deleteAgentDocs'],
+        (docId: string) => authAxios.delete(getApiUrl(`deleteAgentDocs`)),
+        {
+            onSuccess: (res) => {
+                console.log(res)
+            },
+            onError: (err) => {
+                console.error(err)
+            },
+        }
+    )
+
+    return {
+        saveAdminDocs,
+        getAdminDocs,
+        deleteAdminDocs,
+    }
+}

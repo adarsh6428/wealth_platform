@@ -1,14 +1,13 @@
 import {
+    Check,
     Close,
     EmailOutlined,
-    PhoneOutlined,
     OpenInFull,
-    Check,
+    PhoneOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Card,
-    Chip,
     Divider,
     Drawer,
     Grid,
@@ -18,28 +17,32 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { HiringAgentData } from 'src/utilities'
-import { StatusColors, chipStatusColors } from '.'
+import { useEffect } from 'react'
+import { useAgentDetails } from '../Hooks/useAgentDetails'
 
 interface AgentDrawerProps {
     hiringUserDrawerOpen: boolean
     handleHiringUserDrawer: () => void
-    agentDetails: HiringAgentData
+    agentDetailsId: string
 }
 
 export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     hiringUserDrawerOpen,
     handleHiringUserDrawer,
-    agentDetails,
+    agentDetailsId,
 }) => {
     const theme = useTheme()
-
-    const timestamp = new Date(agentDetails?.createdon ?? new Date())
-    const formattedDate = new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    }).format(timestamp)
+    const { agentDetailAPI, setSearchText } = useAgentDetails()
+    // const timestamp = new Date(agentDetails?.createdon ?? new Date())
+    // const formattedDate = new Intl.DateTimeFormat('en-US', {
+    //     year: 'numeric',
+    //     month: 'short',
+    //     day: 'numeric',
+    // }).format(timestamp)
+    // console.log(agentDetailAPI)
+    useEffect(() => {
+        setSearchText(agentDetailsId)
+    }, [agentDetailsId, setSearchText])
 
     return (
         <Drawer
@@ -69,16 +72,16 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                 </Stack>
 
                 <Stack className="details">
-                    <Typography>{`${agentDetails?.firstName} ${agentDetails?.lastName}`}</Typography>
-                    <Chip
-                        label={agentDetails?.stageName}
+                    <Typography>{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
+                    {/* <Chip
+                        label={agentDetailAPI?.stageName}
                         sx={{
                             background:
                                 chipStatusColors[
-                                    agentDetails?.stageName as keyof StatusColors
+                                    agentDetailAPI?.stageName as keyof StatusColors
                                 ] || null,
                         }}
-                    />
+                    /> */}
                 </Stack>
 
                 <Stack gap={1}>
@@ -92,7 +95,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         <IconButton disableRipple>
                             <PhoneOutlined className="blue-text" />
                         </IconButton>
-                        <Typography>{agentDetails?.mobileNumber}</Typography>
+                        <Typography>{agentDetailAPI?.mobileNumber}</Typography>
                     </Stack>
                     <Divider />
                     <Stack
@@ -104,7 +107,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         <IconButton disableRipple>
                             <EmailOutlined className="blue-text" />
                         </IconButton>
-                        <Typography>{agentDetails?.emailId}</Typography>
+                        <Typography>{agentDetailAPI?.emailId}</Typography>
                     </Stack>
                 </Stack>
 
@@ -113,7 +116,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         Why do they want to join WealthRight?
                     </Typography>
                     <Typography className="description-text">
-                        {agentDetails?.description}
+                        {agentDetailAPI?.description}
                     </Typography>
 
                     <Grid container spacing={2} sx={{ marginTop: 2 }}>
@@ -121,16 +124,16 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                             <Typography className="details-item">
                                 Requested Role
                             </Typography>
-                            <Typography className="details-text">
-                                {agentDetails?.roleName}
-                            </Typography>
+                            {/* <Typography className="details-text">
+                                {agentDetailAPI?.roleName}
+                            </Typography> */}
                         </Grid>
                         <Grid xs={6} item>
                             <Typography className="details-item">
                                 Source
                             </Typography>
                             <Typography className="details-text">
-                                {agentDetails?.source}
+                                {agentDetailAPI?.source}
                             </Typography>
                         </Grid>
                     </Grid>
@@ -141,7 +144,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 Originated On
                             </Typography>
                             <Typography className="details-text">
-                                {formattedDate}
+                                {/* {formattedDate} */}
                             </Typography>
                         </Grid>
                         <Grid xs={6} item>
@@ -149,7 +152,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 Form completed on
                             </Typography>
                             <Typography className="details-text">
-                                {formattedDate}
+                                {/* {formattedDate} */}
                             </Typography>
                         </Grid>
                     </Grid>
@@ -157,188 +160,212 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
 
                 <Stack className="confidence-container">
                     <Typography>Confidence Score</Typography>
-                    <Chip
-                        label={agentDetails?.confidenceScore}
+                    {/* <Chip
+                        label={agentDetailAPI?.confidenceScore}
                         sx={{
                             background:
                                 chipStatusColors[
-                                    agentDetails?.stageName as keyof StatusColors
+                                    agentDetailAPI?.stageName as keyof StatusColors
                                 ] || null,
                         }}
-                    />
+                    /> */}
                 </Stack>
+                {agentDetailAPI?.stageName === 'KYC Completed' && (
+                    <Box>
+                        <Box className="drayer-border">
+                            <Typography className="description-que">
+                                KYC Verified Data
+                            </Typography>
 
-                <Box className="drayer-border">
-                    <Typography className="description-que">
-                        KYC Verified Data
-                    </Typography>
+                            <Grid container spacing={2} sx={{ marginTop: 0.5 }}>
+                                <Grid xs={6} item>
+                                    <Typography className="details-item">
+                                        Date of Birth
+                                    </Typography>
+                                    <Typography className="dryer-text-md">
+                                        16th Aug, 1976
+                                    </Typography>
+                                </Grid>
+                                <Grid xs={6} item>
+                                    <Typography className="details-item">
+                                        Gender
+                                    </Typography>
+                                    <Typography className="dryer-text-md">
+                                        Male
+                                    </Typography>
+                                </Grid>
+                            </Grid>
 
-                    <Grid container spacing={2} sx={{ marginTop: 2 }}>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Date of Birth
-                            </Typography>
-                            <Typography className="dryer-text-md">
-                                16th Aug, 1976
-                            </Typography>
-                        </Grid>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Gender
-                            </Typography>
-                            <Typography className="dryer-text-md">
-                                Male
-                            </Typography>
-                        </Grid>
-                    </Grid>
+                            <Box sx={{ marginTop: 2 }}>
+                                <Typography className="details-item">
+                                    Address
+                                </Typography>
+                                <Typography className="dryer-text-md">
+                                    123, Mittal Tower, C Wing, 12th Floor
+                                    Nariman Point, Mumbai, Maharashtra 400 021.
+                                </Typography>
+                            </Box>
+                        </Box>
 
-                    <Box sx={{ marginTop: 2 }}>
-                        <Typography className="details-item">
-                            Address
-                        </Typography>
-                        <Typography className="dryer-text-md">
-                            123, Mittal Tower, C Wing, 12th Floor Nariman Point,
-                            Mumbai, Maharashtra 400 021.
-                        </Typography>
+                        <Card className="kyc-documents-card card-redius">
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                            >
+                                <Typography>KYC Documents (4)</Typography>
+                                <OpenInFull className="check-color" />
+                            </Stack>
+                        </Card>
+
+                        <Card className="kyc-documents-card card-redius">
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                            >
+                                <Typography className="heading-drayer">
+                                    Overall Confidence Score
+                                </Typography>
+                                <Box>
+                                    <Typography className="heading-drayer">
+                                        81%
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                            <Stack flexDirection="row">
+                                <Check className="check-color" />
+                                <Typography className="text-sm-gray details-item">
+                                    Good credit score
+                                </Typography>
+                            </Stack>
+                            <Stack flexDirection="row">
+                                <Check className="check-color" />
+                                <Typography className="text-sm-gray details-item">
+                                    5+ years of experience
+                                </Typography>
+                            </Stack>
+                            <Stack flexDirection="row">
+                                <Check className="check-color" />
+                                <Typography className="text-sm-gray details-item">
+                                    Good credit score
+                                </Typography>
+                            </Stack>
+                            <Box className="drayer-border">
+                                <Stack
+                                    flexDirection="row"
+                                    justifyContent="space-between"
+                                    className="border-padding"
+                                >
+                                    <Typography className="heading-drayer">
+                                        Psychometric Analysis Results
+                                    </Typography>
+                                    <OpenInFull className="check-color" />
+                                </Stack>
+                                <Box>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography className="heading-drayer text-alignment-drawer-head">
+                                            Grit
+                                        </Typography>
+                                        <Box className="drawer-precent-btn-green">
+                                            <Typography className="heading-drayer">
+                                                93%
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                    <Typography className="details-item drayer-analysis-results-border">
+                                        Persistent in overcoming challenges for
+                                        sales success.
+                                    </Typography>
+                                </Box>
+
+                                <Box>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography className="heading-drayer text-alignment-drawer-head">
+                                            Extraversion
+                                        </Typography>
+                                        <Box className="drawer-precent-btn-green">
+                                            <Typography className="heading-drayer">
+                                                93%
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                    <Typography className="details-item drayer-analysis-results-border">
+                                        Outgoing and sociable, fostering
+                                        positive connections.
+                                    </Typography>
+                                </Box>
+
+                                <Box>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography className="heading-drayer text-alignment-drawer-head">
+                                            Persuasion
+                                        </Typography>
+                                        <Box className="drawer-precent-btn-green">
+                                            <Typography className="heading-drayer">
+                                                93%
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                    <Typography className="details-item drayer-analysis-results-border">
+                                        Effective communicator, adept at
+                                        conveying product value.
+                                    </Typography>
+                                </Box>
+
+                                <Box>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography className="heading-drayer text-alignment-drawer-head">
+                                            Growth Mindset
+                                        </Typography>
+                                        <Box className="drawer-precent-btn-green">
+                                            <Typography className="heading-drayer">
+                                                91%
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                    <Typography className="details-item">
+                                        Embraces learning and adapts for ongoing
+                                        sales improvement.
+                                    </Typography>
+                                </Box>
+                            </Box>
+                        </Card>
+
+                        <Box className="drawer-precent-btn-green margin-top-bottom">
+                            <Typography className="btn-font">
+                                APPROVE CANDIDATE
+                            </Typography>
+                        </Box>
+                        <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
+                            <Typography className="btn-font">
+                                DENY CANDIDATE
+                            </Typography>
+                        </Box>
                     </Box>
-                </Box>
-
-                <Card className="kyc-documents-card card-redius">
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Typography>KYC Documents (4)</Typography>
-                        <OpenInFull className="check-color" />
-                    </Stack>
-                </Card>
-
-                <Card className="kyc-documents-card card-redius">
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Typography className="heading-drayer">
-                            Overall Confidence Score
-                        </Typography>
-                        <Box>
-                            <Typography className="heading-drayer">
-                                81%
+                )}
+                {agentDetailAPI?.stageName === 'New User' && (
+                    <Box className="onboarding-link-marginTop">
+                        <Box className="drawer-precent-btn-green margin-top-bottom onboarding-link">
+                            <Typography className="btn-font">
+                                SEND ONBOARDING LINK
                             </Typography>
                         </Box>
-                    </Stack>
-                    <Stack flexDirection="row">
-                        <Check className="check-color" />
-                        <Typography className="text-sm-gray details-item">
-                            Good credit score
-                        </Typography>
-                    </Stack>
-                    <Stack flexDirection="row">
-                        <Check className="check-color" />
-                        <Typography className="text-sm-gray details-item">
-                            5+ years of experience
-                        </Typography>
-                    </Stack>
-                    <Stack flexDirection="row">
-                        <Check className="check-color" />
-                        <Typography className="text-sm-gray details-item">
-                            Good credit score
-                        </Typography>
-                    </Stack>
-                    <Box className="drayer-border">
-                        <Stack
-                            flexDirection="row"
-                            justifyContent="space-between"
-                            className="border-padding"
-                        >
-                            <Typography className="heading-drayer">
-                                Psychometric Analysis Results
-                            </Typography>
-                            <OpenInFull className="check-color" />
-                        </Stack>
-                        <Box>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography className="heading-drayer text-alignment-drawer-head">
-                                    Grit
-                                </Typography>
-                                <Box className="drawer-precent-btn-green">
-                                    <Typography className="heading-drayer">
-                                        93%
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                            <Typography className="details-item drayer-analysis-results-border">
-                                Persistent in overcoming challenges for sales
-                                success.
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography className="heading-drayer text-alignment-drawer-head">
-                                    Extraversion
-                                </Typography>
-                                <Box className="drawer-precent-btn-green">
-                                    <Typography className="heading-drayer">
-                                        93%
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                            <Typography className="details-item drayer-analysis-results-border">
-                                Outgoing and sociable, fostering positive
-                                connections.
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography className="heading-drayer text-alignment-drawer-head">
-                                    Persuasion
-                                </Typography>
-                                <Box className="drawer-precent-btn-green">
-                                    <Typography className="heading-drayer">
-                                        93%
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                            <Typography className="details-item drayer-analysis-results-border">
-                                Effective communicator, adept at conveying
-                                product value.
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography className="heading-drayer text-alignment-drawer-head">
-                                    Growth Mindset
-                                </Typography>
-                                <Box className="drawer-precent-btn-green">
-                                    <Typography className="heading-drayer">
-                                        91%
-                                    </Typography>
-                                </Box>
-                            </Stack>
-                            <Typography className="details-item">
-                                Embraces learning and adapts for ongoing sales
-                                improvement.
-                            </Typography>
+                        <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
+                            <Typography className="btn-font">DENY</Typography>
                         </Box>
                     </Box>
-                </Card>
-                <Box className="drawer-precent-btn-green margin-top-bottom">
-                    <Typography className="btn-font">
-                        APPROVE CANDIDATE
-                    </Typography>
-                </Box>
-                <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
-                    <Typography className="btn-font">DENY CANDIDATE</Typography>
-                </Box>
+                )}
             </AgentDrawerStyles>
         </Drawer>
     )
@@ -448,5 +475,11 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     },
     '.card-redius': {
         borderRadius: '18px',
+    },
+    '.onboarding-link': {
+        background: '#0A5F75',
+    },
+    '.onboarding-link-marginTop': {
+        marginTop: theme.spacing(5),
     },
 }))

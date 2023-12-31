@@ -202,9 +202,9 @@ export const HiringAgent = () => {
                               .includes(searchValue.toLowerCase()))
               )
 
-    const agentDetails = hiringAgentDataAPI.filter(
-        (agent) => agent.userId === currentSelectedAgent
-    )[0]
+    // const agentDetailsId = hiringAgentDataAPI.filter(
+    //     (agent) => agent.userId === currentSelectedAgent
+    // )[0].userId
 
     const handleRowClick = (agentData: GridRowParams) => {
         setCurrentSelectedAgent(agentData.id.toString())
@@ -356,12 +356,13 @@ export const HiringAgent = () => {
                         </TabPanel>
                     </TabContext>
                 )}
-
-                <AgentDrawer
-                    hiringUserDrawerOpen={hiringUserDrawerOpen}
-                    handleHiringUserDrawer={handleHiringUserDrawer}
-                    agentDetails={agentDetails}
-                />
+                {hiringUserDrawerOpen && (
+                    <AgentDrawer
+                        hiringUserDrawerOpen={hiringUserDrawerOpen}
+                        handleHiringUserDrawer={handleHiringUserDrawer}
+                        agentDetailsId={currentSelectedAgent}
+                    />
+                )}
             </Container>
         </HiringAgentStyle>
     )

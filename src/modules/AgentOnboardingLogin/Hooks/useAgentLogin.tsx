@@ -1,29 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
 import { useNavigate } from 'react-router-dom'
-import { authAxios, getApiUrl } from 'src/http'
+import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
 import { indianPhoneNumberRegex, yup } from 'src/utilities'
-
-interface ILoginAgentData {
-    mobileNumber: string
-    loginUserType: string
-}
-
-interface IuseAgentLoginAPIData {
-    mobilenumber: string
-    refId: string
-    userid: string
-}
 
 export const useAgentLogin = () => {
     const navigate = useNavigate()
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const [agentOnboardApiResp, setAgentOnboardApiResp] =
-        useState<IuseAgentLoginAPIData | null>(null)
+        useState<IAgentLoginAPIData | null>(null)
+
+    const { sendAgentOTP, verifyAgentOtp } = useAgentOnboardAuth()
 
     const agentLoginForm = useForm({
         defaultValues: {
@@ -46,53 +35,32 @@ export const useAgentLogin = () => {
 
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyAgentOtp.mutate()
-        } else {
-            useSaveAgentUserData.mutate({
-                mobileNumber: data.mobileNumber ?? '',
-                loginUserType: data.loginUserType ?? '',
+            verifyAgentOtp?.mutate(otp, {
+                onSuccess: (res) => {
+                    if (res.data.response === 'Verified') {
+                        navigate(
+                            `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
+                        )
+                    }
+                },
             })
+        } else {
+            sendAgentOTP?.mutate(
+                {
+                    mobileNumber: data.mobileNumber ?? '',
+                    loginUserType: data.loginUserType ?? '',
+                },
+                {
+                    onSuccess: (res) => {
+                        if (res.data.response?.userid) {
+                            setIsOtpSent(true)
+                            setAgentOnboardApiResp(res.data.response)
+                        }
+                    },
+                }
+            )
         }
     })
-
-    const useSaveAgentUserData = useMutation(
-        ['getAgentOnboardLogin'],
-        (values: ILoginAgentData) =>
-            authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
-        {
-            onSuccess: (data) => {
-                setIsOtpSent(true)
-                setAgentOnboardApiResp(data.data.response)
-            },
-            onError: (error: AxiosError) => {
-                console.log(error)
-            },
-        }
-    )
-
-    const verifyAgentOtp = useMutation(
-        ['getOTPvalidation'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getOTPvalidation', {
-                    otp,
-                    refId: agentOnboardApiResp?.refId ?? '',
-                    otpScreen: 'AGNT',
-                })
-            ),
-        {
-            onSuccess: (data) => {
-                if (data.data.response === 'Verified') {
-                    navigate(
-                        `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
-                    )
-                }
-            },
-            onError: (error: AxiosError) => {
-                console.log(error)
-            },
-        }
-    )
 
     return {
         agentLoginForm,
@@ -100,6 +68,5 @@ export const useAgentLogin = () => {
         isOtpSent,
         otp,
         setOtp,
-        agentOnboardApiResp,
     }
 }

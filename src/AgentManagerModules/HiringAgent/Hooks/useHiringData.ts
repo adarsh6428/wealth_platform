@@ -10,10 +10,16 @@ import {
     onBoardAgentSchema,
 } from 'src/utilities'
 
+interface Label {
+    labelCode: string
+    labelCount: number
+}
+
 export const useAgentHiringData = () => {
     const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
         HiringAgentData[]
     >([])
+    const [hiringRowsCount, setHiringRowsCount] = useState<Label[]>()
     const [stageCode, setStageCode] = useState<string>('ALL')
     const [pageIndex, setPageIndex] = useState<number>(0)
     const [pageSize, setPageSize] = useState<number>(10)
@@ -38,6 +44,7 @@ export const useAgentHiringData = () => {
                         })
                     )
                 )
+                setHiringRowsCount(res.data.response.rowsCount)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -47,6 +54,7 @@ export const useAgentHiringData = () => {
 
     return {
         hiringAgentDataAPI,
+        hiringRowsCount,
         getAgentHiringData,
     }
 }

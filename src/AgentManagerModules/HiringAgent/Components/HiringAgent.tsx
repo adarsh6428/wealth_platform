@@ -48,7 +48,8 @@ export const HiringAgent = () => {
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
 
-    const { hiringAgentDataAPI, getAgentHiringData } = useAgentHiringData()
+    const { hiringAgentDataAPI, getAgentHiringData, hiringRowsCount } =
+        useAgentHiringData()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -268,12 +269,9 @@ export const HiringAgent = () => {
                                     />
 
                                     <Chip
-                                        label={`New Lead (${
-                                            hiringAgentDataAPI.filter(
-                                                (agent) =>
-                                                    agent.stageCode === 'NEW'
-                                            ).length
-                                        })`}
+                                        label={`New Lead (${hiringRowsCount?.find(
+                                            (rows) => rows.labelCode === 'NEW'
+                                        )?.labelCount})`}
                                         sx={{
                                             background:
                                                 currentHiringActiveChip ===
@@ -289,12 +287,9 @@ export const HiringAgent = () => {
                                         }
                                     />
                                     <Chip
-                                        label={`Onboarding Started (${
-                                            hiringAgentDataAPI.filter(
-                                                (agent) =>
-                                                    agent.stageCode === 'ONBD'
-                                            ).length
-                                        })`}
+                                        label={`Onboarding Started (${hiringRowsCount?.find(
+                                            (rows) => rows.labelCode === 'ONBD'
+                                        )?.labelCount})`}
                                         sx={{
                                             background:
                                                 currentHiringActiveChip ===
@@ -310,12 +305,9 @@ export const HiringAgent = () => {
                                         }
                                     />
                                     <Chip
-                                        label={`Documentation Pending (${
-                                            hiringAgentDataAPI.filter(
-                                                (agent) =>
-                                                    agent.stageCode === ''
-                                            ).length
-                                        })`}
+                                        label={`Documentation Pending (${hiringRowsCount?.find(
+                                            (rows) => rows.labelCode === 'DP'
+                                        )?.labelCount})`}
                                         sx={{
                                             background:
                                                 currentHiringActiveChip ===
@@ -331,12 +323,9 @@ export const HiringAgent = () => {
                                         }
                                     />
                                     <Chip
-                                        label={`Approval Pending (${
-                                            hiringAgentDataAPI.filter(
-                                                (agent) =>
-                                                    agent.stageCode === 'APED'
-                                            ).length
-                                        })`}
+                                        label={`Approval Pending (${hiringRowsCount?.find(
+                                            (rows) => rows.labelCode === 'APED'
+                                        )?.labelCount})`}
                                         sx={{
                                             background:
                                                 currentHiringActiveChip ===

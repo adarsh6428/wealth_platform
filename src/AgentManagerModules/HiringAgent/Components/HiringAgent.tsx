@@ -154,31 +154,6 @@ export const HiringAgent = () => {
         },
     ]
 
-    const uniqueStageName = Array.from(
-        new Set(hiringAgentDataAPI.map((agent) => agent.stageName))
-    ).filter((stageName) => stageName !== 'Disqualified')
-
-    const RenderChips = uniqueStageName.map((stageName) => {
-        const statusCount = hiringAgentDataAPI.filter(
-            (employee) => employee.stageName === stageName
-        ).length
-
-        return (
-            <Chip
-                key={stageName}
-                label={`${stageName} (${statusCount})`}
-                className=""
-                sx={{
-                    background:
-                        currentHiringActiveChip === stageName
-                            ? '#009CC5'
-                            : theme.palette.background.paper,
-                }}
-                onClick={() => handleCurrentHiringActiveChip(stageName)}
-            />
-        )
-    })
-
     const sortedHiringAgentData =
         currentHiringActiveChip === 'All'
             ? hiringAgentDataAPI.filter(
@@ -201,10 +176,6 @@ export const HiringAgent = () => {
                               .toLowerCase()
                               .includes(searchValue.toLowerCase()))
               )
-
-    // const agentDetailsId = hiringAgentDataAPI.filter(
-    //     (agent) => agent.userId === currentSelectedAgent
-    // )[0].userId
 
     const handleRowClick = (agentData: GridRowParams) => {
         setCurrentSelectedAgent(agentData.id.toString())
@@ -295,7 +266,91 @@ export const HiringAgent = () => {
                                             handleCurrentHiringActiveChip('All')
                                         }
                                     />
-                                    {RenderChips}
+
+                                    <Chip
+                                        label={`New Lead (${
+                                            hiringAgentDataAPI.filter(
+                                                (agent) =>
+                                                    agent.stageCode === 'NEW'
+                                            ).length
+                                        })`}
+                                        sx={{
+                                            background:
+                                                currentHiringActiveChip ===
+                                                'New Lead'
+                                                    ? '#009CC5'
+                                                    : theme.palette.background
+                                                          .paper,
+                                        }}
+                                        onClick={() =>
+                                            handleCurrentHiringActiveChip(
+                                                'New Lead'
+                                            )
+                                        }
+                                    />
+                                    <Chip
+                                        label={`Onboarding Started (${
+                                            hiringAgentDataAPI.filter(
+                                                (agent) =>
+                                                    agent.stageCode === 'ONBD'
+                                            ).length
+                                        })`}
+                                        sx={{
+                                            background:
+                                                currentHiringActiveChip ===
+                                                'Onboarding Started'
+                                                    ? '#009CC5'
+                                                    : theme.palette.background
+                                                          .paper,
+                                        }}
+                                        onClick={() =>
+                                            handleCurrentHiringActiveChip(
+                                                'Onboarding Started'
+                                            )
+                                        }
+                                    />
+                                    <Chip
+                                        label={`Documentation Pending (${
+                                            hiringAgentDataAPI.filter(
+                                                (agent) =>
+                                                    agent.stageCode === ''
+                                            ).length
+                                        })`}
+                                        sx={{
+                                            background:
+                                                currentHiringActiveChip ===
+                                                'Documentation Pending'
+                                                    ? '#009CC5'
+                                                    : theme.palette.background
+                                                          .paper,
+                                        }}
+                                        onClick={() =>
+                                            handleCurrentHiringActiveChip(
+                                                'Documentation Pending'
+                                            )
+                                        }
+                                    />
+                                    <Chip
+                                        label={`Approval Pending (${
+                                            hiringAgentDataAPI.filter(
+                                                (agent) =>
+                                                    agent.stageCode === 'APED'
+                                            ).length
+                                        })`}
+                                        sx={{
+                                            background:
+                                                currentHiringActiveChip ===
+                                                'Approval Pending'
+                                                    ? '#009CC5'
+                                                    : theme.palette.background
+                                                          .paper,
+                                        }}
+                                        onClick={() =>
+                                            handleCurrentHiringActiveChip(
+                                                'Approval Pending'
+                                            )
+                                        }
+                                    />
                                 </Stack>
 
                                 <Stack className="filter-search-container">

@@ -345,7 +345,7 @@ function App() {
                                             element={<AgentOnboardingLogin />}
                                         />
                                         <Route
-                                            path="/agent-onboarding/kyc"
+                                            path="/agent-onboarding/kyc/:userid"
                                             element={<OnboardingStepperForm />}
                                         />
                                         <Route

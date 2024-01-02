@@ -66,6 +66,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     addAgentDocs: `${AgentManagerBaseURL}/SubmitDocs`,
     getAgentDocs: `${AgentManagerBaseURL}/GetDocs/${apiArgs?.userId}`,
     deleteAgentDocs: `${AgentManagerBaseURL}/DeleteDocs/${apiArgs?.userdocid}`,
+    sendOnboarding: `${AgentManagerBaseURL}/ShareMessage/${apiArgs?.userid}/${apiArgs?.statuscode}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

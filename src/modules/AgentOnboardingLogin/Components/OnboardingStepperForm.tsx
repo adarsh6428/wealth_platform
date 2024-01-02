@@ -16,6 +16,8 @@ import {
     styled,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
+import { useParams } from 'react-router-dom'
+import { useAgentDetails } from 'src/AgentManagerModules'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -25,12 +27,24 @@ import {
     AddKyc,
     UserCreated,
 } from 'src/modules/addClient/components'
-import { EAddClientSteps, useAddClientContext } from 'src/providers'
+import {
+    EAddClientSteps,
+    useAddClientContext,
+    useAgentBoardingContext,
+} from 'src/providers'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
     const { activeStep, formSteps, setActiveStep } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
+
+    const { userid } = useParams()
+    const { setSearchText } = useAgentDetails()
+    const { agentDetailAPI } = useAgentBoardingContext()
+
+    useEffect(() => {
+        setSearchText(userid as string)
+    }, [setSearchText, userid])
 
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
@@ -75,7 +89,7 @@ export const OnboardingStepperForm = () => {
                         />
 
                         <Typography className="sidebar-main-title">
-                            Welcome to WealthRight, Rohan!
+                            Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
                         <Typography className="link-with-icon">
                             KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
@@ -172,7 +186,7 @@ export const OnboardingSuccessDialog = () => (
     <Dialog
         fullWidth
         maxWidth="md"
-        open
+        open={false}
         PaperProps={{
             style: {
                 background: '#003A4A',

@@ -7,6 +7,7 @@ import {
 } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Card,
     Divider,
     Drawer,
@@ -19,6 +20,7 @@ import {
 } from '@mui/material'
 import { useEffect } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
+import { useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
@@ -34,17 +36,23 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
 }) => {
     const theme = useTheme()
     const { setSearchText } = useAgentDetails()
-    // const timestamp = new Date(agentDetails?.createdon ?? new Date())
-    // const formattedDate = new Intl.DateTimeFormat('en-US', {
-    //     year: 'numeric',
-    //     month: 'short',
-    //     day: 'numeric',
-    // }).format(timestamp)
-    // console.log(agentDetailAPI)
+
     useEffect(() => {
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
     const { agentDetailAPI } = useAgentBoardingContext()
+    const timestamp = new Date(agentDetailAPI?.createdon ?? new Date())
+    const formattedDate = new Intl.DateTimeFormat('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    }).format(timestamp)
+
+    const { triggerSendOnboarding } = useSendOnboarding()
+
+    const handleSendonboarding = () => {
+        triggerSendOnboarding()
+    }
 
     return (
         <Drawer
@@ -146,33 +154,13 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 Originated On
                             </Typography>
                             <Typography className="details-text">
-                                {/* {formattedDate} */}
-                            </Typography>
-                        </Grid>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Form completed on
-                            </Typography>
-                            <Typography className="details-text">
-                                {/* {formattedDate} */}
+                                {formattedDate}
                             </Typography>
                         </Grid>
                     </Grid>
                 </Box>
 
-                <Stack className="confidence-container">
-                    <Typography>Confidence Score</Typography>
-                    {/* <Chip
-                        label={agentDetailAPI?.confidenceScore}
-                        sx={{
-                            background:
-                                chipStatusColors[
-                                    agentDetailAPI?.stageName as keyof StatusColors
-                                ] || null,
-                        }}
-                    /> */}
-                </Stack>
-                {agentDetailAPI?.stageName === 'KYC Completed' && (
+                {agentDetailAPI?.stageName === 'Approval Pending' && (
                     <Box>
                         <Box className="drayer-border">
                             <Typography className="description-que">
@@ -356,17 +344,23 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         </Box>
                     </Box>
                 )}
-                {agentDetailAPI?.stageName === 'New User' && (
-                    <Box className="onboarding-link-marginTop">
-                        <Box className="drawer-precent-btn-green margin-top-bottom onboarding-link">
-                            <Typography className="btn-font">
-                                SEND ONBOARDING LINK
-                            </Typography>
-                        </Box>
-                        <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
-                            <Typography className="btn-font">DENY</Typography>
-                        </Box>
-                    </Box>
+
+                {agentDetailAPI?.stagecode === 'NEW' && (
+                    <Stack className="onboarding-link-marginTop">
+                        <Button
+                            className="btn-font onboarding-link"
+                            onClick={handleSendonboarding}
+                        >
+                            SEND ONBOARDING LINK
+                        </Button>
+                        <Button
+                            variant="text"
+                            color="error"
+                            className="btn-font"
+                        >
+                            DENY
+                        </Button>
+                    </Stack>
                 )}
             </AgentDrawerStyles>
         </Drawer>
@@ -374,6 +368,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
 }
 
 const AgentDrawerStyles = styled(Box)(({ theme }) => ({
+    height: '100%',
     '.header': {
         display: 'flex',
         flexDirection: 'row',
@@ -468,8 +463,8 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         paddingLeft: theme.spacing(1),
     },
     '.margin-top-bottom': {
-        marginTop: theme.spacing(1.5),
-        marginBottom: theme.spacing(1.5),
+        marginTop: theme.spacing(0.5),
+        marginBottom: theme.spacing(0.5),
     },
     '.btn-deny-candidate': {
         background: 'none',
@@ -478,10 +473,11 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     '.card-redius': {
         borderRadius: '18px',
     },
-    '.onboarding-link': {
-        background: '#0A5F75',
-    },
     '.onboarding-link-marginTop': {
-        marginTop: theme.spacing(5),
+        position: 'absolute',
+        width: '100%',
+        left: 0,
+        padding: theme.spacing(2),
+        bottom: 0,
     },
 }))

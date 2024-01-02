@@ -79,6 +79,7 @@ export interface UserBankDetail {
 }
 
 export interface UserDoc {
+    id: string
     userDocId: number
     userId: string
     shortname: string

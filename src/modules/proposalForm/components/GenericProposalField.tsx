@@ -142,6 +142,20 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     }}
                 />
             )}
+            {fieldType === 'mobile' && (
+                <TextInput
+                    placeholder={placeholder}
+                    disabled={!!disabled}
+                    label={label}
+                    name={name}
+                    type="number"
+                    // onChange={handleChange}
+                    onBlur={(e) => {
+                        form.register(name).onBlur?.(e)
+                        onChange()
+                    }}
+                />
+            )}
             {fieldType === 'text' && Keyword !== 'number' && (
                 <TextInput
                     placeholder={placeholder}

@@ -98,20 +98,8 @@ export enum ControlType {
     Time = 'Time',
 }
 
-export enum MaxValueMessage {
-    MaxValueMessagePleaseCheckMaximumValue = 'Please check maximum value',
-    PleaseCheckMaximumValue = 'Please check Maximum value',
-}
-
-export enum MinValueMessage {
-    MinValueMessagePleaseCheckMinimumValue = 'Please check minimum value ',
-    PleaseCheckMinimumValue = 'Please check minimum value',
-}
-
-export enum StepGroupName {
-    BasicInformation = 'Basic Information',
-    HealthAndLifestyleQuestions = 'Health and Lifestyle Questions',
-    OtherDetails = 'Other Details',
+export interface ILocalPValue extends IPValue {
+    show: boolean
 }
 
 export interface IPValue {
@@ -142,13 +130,4 @@ export interface IPQueryConditionMaster {
     PrePopulateValue: null | string
     Query: string
     ProductId: number
-}
-
-export enum Action {
-    Attribute = 'attribute',
-    Copy = 'copy',
-    Disable = 'disable',
-    DisableCopy = 'disable|copy',
-    Hide = 'hide',
-    Required = 'required',
 }

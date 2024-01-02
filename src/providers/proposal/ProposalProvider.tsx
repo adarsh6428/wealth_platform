@@ -12,6 +12,7 @@ import { mockData } from './mockData'
 import {
     IInitialProposalData,
     ILocalPForm,
+    ILocalPValue,
     IPForm,
     IPQueryConditionMaster,
     IPValue,
@@ -29,6 +30,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [activeStep, setActiveStep] = useState<number>(1)
     const [pFormDefaultValues, setPFormDefaultValues] =
         useState<Record<string, string | number>>()
+    const [pValueByControlId, setPValueByControlId] =
+        useState<Record<string, ILocalPValue[]>>()
 
     const form = useForm<Record<string, string | number | undefined>>({
         resolver: yupResolver(getProposalFormSchema(pForm)),
@@ -49,10 +52,13 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const createPValueByControlId = useCallback((pValue: IPValue[]) => {
         const pValueByControlIdSorted = pValue?.reduce(
             (acc, curr) => {
-                acc[curr.ControlId] = [...(acc[curr.ControlId] ?? []), curr]
+                acc[curr.ControlId] = [
+                    ...(acc[curr.ControlId] ?? []),
+                    { ...curr, show: true },
+                ]
                 return acc
             },
-            {} as Record<string, IPValue[]>
+            {} as Record<string, ILocalPValue[]>
         )
         Object.entries(pValueByControlIdSorted).forEach(([key, value]) => {
             pValueByControlIdSorted[key] = value.sort(
@@ -96,7 +102,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const response = mockData as IInitialProposalData
                 setInitialData(response)
                 const pForm = JSON.parse(response.PForm)
-                const pValue = JSON.parse(response.PValue)
+                const pValue: IPValue[] = JSON.parse(response.PValue)
                 const ProdPremDetals = JSON.parse(response.ProdPremDetals)
                 const SavedInfo = JSON.parse(response.SavedInfo)
                 const PQueryConditionMaster = JSON.parse(
@@ -115,17 +121,18 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 })
                 setPForm(pForm)
                 handleResetFormWithDefaultValues(response)
+                setPValueByControlId(createPValueByControlId(pValue))
             },
             onError: (error) => console.log(error),
         }
     )
 
-    const pValueByControlId = useMemo(() => {
-        if (!initialData?.PValue) return
+    // const pValueByControlId = useMemo(() => {
+    //     if (!initialData?.PValue) return
 
-        const pValue: IPValue[] = JSON.parse(initialData?.PValue)
-        return createPValueByControlId(pValue)
-    }, [createPValueByControlId, initialData?.PValue])
+    //     const pValue: IPValue[] = JSON.parse(initialData?.PValue)
+    //     return createPValueByControlId(pValue)
+    // }, [createPValueByControlId, initialData?.PValue])
 
     const stepGroups = useMemo(
         () =>

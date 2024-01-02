@@ -13,7 +13,7 @@ interface ILoginAgentData {
     password: string
 }
 
-interface IuseAgentLoginAPIData {
+export interface IuseAgentLoginAPIData {
     mobilenumber: string
     refId: string
     userid: string
@@ -25,7 +25,7 @@ export const useAgentManagerLogin = () => {
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const [agentOnboardApiResp, setAgentOnboardApiResp] =
         useState<IuseAgentLoginAPIData | null>(null)
-
+    // AgentManagerContext
     const agentManagerLoginForm = useForm({
         defaultValues: {
             userId: '',

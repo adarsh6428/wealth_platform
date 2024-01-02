@@ -65,9 +65,27 @@ export const useAdminDocs = () => {
 
     const deleteAdminDocs = useMutation(
         ['deleteAgentDocs'],
-        (docId: string) => authAxios.delete(getApiUrl(`deleteAgentDocs`)),
+        (values: { docId: number }) =>
+            authAxios.delete(
+                getApiUrl(`deleteAgentDocs`, {
+                    userdocid: values.docId.toString(),
+                })
+            ),
         {
-            onSuccess: (res) => {
+            onSuccess: (res, values) => {
+                const userDocIdToRemove = values?.docId
+
+                if (userDocIdToRemove && agentDetailAPI?.userDocs) {
+                    const updatedUserDocs = agentDetailAPI.userDocs.filter(
+                        (doc) => doc.userDocId !== userDocIdToRemove
+                    )
+
+                    setAgentDetailAPI({
+                        ...agentDetailAPI,
+                        userDocs: updatedUserDocs,
+                    })
+                }
+
                 console.log(res)
             },
             onError: (err) => {

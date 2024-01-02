@@ -45,7 +45,7 @@ export const AddKycCertiticates = () => {
     const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
 
-    const { saveAdminDocs } = useAdminDocs()
+    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
     const [filesData, setFilesData] = useState<FileData[]>([
         {
@@ -79,7 +79,9 @@ export const AddKycCertiticates = () => {
     const isValid = checkFilesValidity(filesData)
 
     const handleDeleteCertificate = (id: number) => {
-        console.log(id)
+        deleteAdminDocs.mutate({
+            docId: id,
+        })
     }
 
     const handleAddCertificate = () => {
@@ -198,7 +200,7 @@ export const AddKycCertiticates = () => {
 
     useEffect(() => {
         filesDataRef.current = filesData
-    }, [filesData])
+    }, [filesData, agentDetailAPI])
 
     useEffect(() => {
         if (agentDetailAPI?.userDocs) {
@@ -255,7 +257,7 @@ export const AddKycCertiticates = () => {
                 return updatedFilesData
             })
         }
-    }, [agentDetailAPI?.userDocs])
+    }, [agentDetailAPI])
 
     return (
         <>

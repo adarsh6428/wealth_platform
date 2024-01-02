@@ -131,3 +131,9 @@ export interface IPQueryConditionMaster {
     Query: string
     ProductId: number
 }
+export interface IPFormObj {
+    show: Record<string, boolean>
+    enable: Record<string, boolean>
+    required: Record<string, boolean>
+    val: Record<string, string | number | undefined>
+}

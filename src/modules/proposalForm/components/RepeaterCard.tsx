@@ -14,7 +14,7 @@ export const RepeaterCard = ({ repeater }: IFormCardProps) => {
         setIsExpanded((p) => !p)
     }
 
-    if (!repeater.VisibleCondition) return
+    if (repeater.VisibleCondition === 0) return
 
     return (
         <Card

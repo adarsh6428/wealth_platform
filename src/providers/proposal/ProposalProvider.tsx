@@ -14,6 +14,7 @@ import {
     ILocalPForm,
     ILocalPValue,
     IPForm,
+    IPFormObj,
     IPQueryConditionMaster,
     IPValue,
     ISavedInfo,
@@ -203,7 +204,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
     const { handleControlChange, queryMasterListExecution } = useMemo(() => {
         const handleQueryExecution = (
-            data: (IPForm & { value: string | number | undefined })[],
+            pFormObj: IPFormObj,
             query: string,
             isAttribute: boolean = false
         ) => {
@@ -223,7 +224,116 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 form.setError(ControlId, {})
             }
 
-            const { show, enable, required, val } = data.reduce(
+            const { show, enable, required, val } = pFormObj
+            let result = false
+            try {
+                result = !!eval(query)
+            } catch (error) {
+                console.log('error', query, { isAttribute }, error)
+                result = false
+            }
+            if (!isAttribute) {
+                const end = performance.now()
+                console.log({ QueryExecutionTime: end - start })
+
+                return { result }
+            }
+            const end = performance.now()
+            console.log({ QueryExecutionTimeWithAttribute: end - start })
+            return { updatedDataObj: pFormObj, result }
+        }
+        const queryMasterListExecution = (
+            ControlId: string,
+            pFormObj: IPFormObj
+        ) => {
+            let updatedPFormObj = pFormObj
+            const queryMasterList = pQueryConditionMasterObj?.[ControlId]
+            if (!queryMasterList) return updatedPFormObj
+
+            const onHide = (queryMaster: IPQueryConditionMaster) => {
+                updatedPFormObj.show[queryMaster.ControlIdAction] = false
+                const defaultValue =
+                    pFormDefaultValues?.[queryMaster.ControlIdAction]
+                if (defaultValue !== undefined) {
+                    updatedPFormObj.val[queryMaster.ControlIdAction] =
+                        defaultValue
+                }
+            }
+            const handleCopy = (queryMaster: IPQueryConditionMaster) => {
+                const value = updatedPFormObj.val[ControlId]
+                if (value !== undefined) {
+                    updatedPFormObj.val[queryMaster.ControlIdAction] = value
+                }
+            }
+            queryMasterList.forEach((queryMaster) => {
+                const operationList = queryMaster?.Action?.split('|')
+                const { Query } = queryMaster
+
+                const { updatedDataObj, result } = handleQueryExecution(
+                    updatedPFormObj,
+                    Query,
+                    operationList.includes('attribute')
+                )
+                if (updatedDataObj) updatedPFormObj = updatedDataObj
+
+                operationList.forEach((operation) => {
+                    if (operation !== 'attribute') {
+                        if (result) {
+                            switch (operation) {
+                                case 'show':
+                                    updatedPFormObj.show[
+                                        queryMaster.ControlIdAction
+                                    ] = true
+                                    break
+                                case 'hide':
+                                    onHide(queryMaster)
+                                    break
+                                case 'enable':
+                                    updatedPFormObj.enable[
+                                        queryMaster.ControlIdAction
+                                    ] = true
+                                    break
+                                case 'disable':
+                                    updatedPFormObj.enable[
+                                        queryMaster.ControlIdAction
+                                    ] = false
+
+                                    break
+                                case 'required':
+                                    updatedPFormObj.required[
+                                        queryMaster.ControlIdAction
+                                    ] = true
+                                    break
+                                case 'notrequired':
+                                    updatedPFormObj.enable[
+                                        queryMaster.ControlIdAction
+                                    ] = false
+
+                                    break
+                                case 'copy':
+                                    handleCopy(queryMaster)
+                                    break
+                                default:
+                                    break
+                            }
+                        } else {
+                            // Do something when result is false
+                            updatedPFormObj.show[queryMaster.ControlIdAction] =
+                                true
+                            updatedPFormObj.enable[
+                                queryMaster.ControlIdAction
+                            ] = true
+                        }
+                    }
+                })
+            })
+            return updatedPFormObj
+        }
+        const handleControlChange = (ControlId: string) => {
+            const queryMasterList = pQueryConditionMasterObj?.[ControlId]
+            if (!queryMasterList) return
+            const values = form.getValues()
+            const pFormObj: IPFormObj = (pForm ?? []).reduce(
                 ({ show, enable, required, val }, current) => ({
                     show: {
                         ...show,
@@ -240,7 +350,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     },
                     val: {
                         ...val,
-                        [current.ControlId]: current.value,
+                        [current.ControlId]: values[current.ControlId],
                     },
                 }),
                 {
@@ -250,150 +360,30 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     val: {} as Record<string, string | number | undefined>,
                 }
             )
-            let result = false
-            try {
-                result = !!eval(`true`)
-            } catch (error) {
-                console.log('error', query, { isAttribute }, error)
-                result = false
-            }
-            if (!isAttribute) {
-                const end = performance.now()
-                console.log({ QueryExecutionTime: end - start })
-
-                return { result }
-            }
-            const updatedData = data.map((field) => {
+            const updatedPFormObj = queryMasterListExecution(
+                ControlId,
+                pFormObj
+            )
+            const updatedFormData = pForm?.map((field) => {
                 const key = field.ControlId
-                // form.setValue(key, val[key])
-                const { value: fieldValue, ...rest } = field
 
-                const VisibleCondition = show[key] ? 1 : 0
-                const EnableCondition = enable[key] ? 1 : 0
-                const RequiredFieldCondition = required[key] ? 1 : 0
+                const VisibleCondition = updatedPFormObj.show[key] ? 1 : 0
+                const EnableCondition = updatedPFormObj.enable[key] ? 1 : 0
+                const RequiredFieldCondition = updatedPFormObj.required[key]
+                    ? 1
+                    : 0
                 return {
-                    ...rest,
+                    ...field,
                     VisibleCondition,
                     EnableCondition,
                     RequiredFieldCondition,
                 }
             })
-            form.reset(val)
-            const end = performance.now()
-            console.log({ QueryExecutionTimeWithAttribute: end - start })
-            return { updatedData, result }
-        }
-        const queryMasterListExecution = (
-            ControlId: string,
-            pform: IPForm[]
-        ) => {
-            let updatedPForm = pform
-            const queryMasterList = pQueryConditionMasterObj?.[ControlId]
-            if (!queryMasterList) return updatedPForm
-            const formValues = form.getValues()
-
-            const pFormWithValue = updatedPForm?.map((item) => ({
-                ...item,
-                value: formValues[item.ControlId],
-            }))
-            const updateForm = (
-                queryMaster: IPQueryConditionMaster,
-                update: PartialRecord<updateFormKey, number>
-            ) => {
-                updatedPForm = updatedPForm?.map((item) => {
-                    if (item.ControlId !== queryMaster.ControlIdAction) {
-                        return item
-                    }
-                    return {
-                        ...item,
-                        ...update,
-                    }
-                })
-            }
-            const onHide = (
-                queryMaster: IPQueryConditionMaster,
-                update: PartialRecord<updateFormKey, number>
-            ) => {
-                updateForm(queryMaster, update)
-                const defaultValue =
-                    pFormDefaultValues?.[queryMaster.ControlIdAction]
-                if (defaultValue !== undefined) {
-                    form.setValue(queryMaster.ControlIdAction, defaultValue)
-                }
-            }
-            const handleCopy = (queryMaster: IPQueryConditionMaster) => {
-                const value = form.getValues(queryMaster.PrePopulateValue ?? '')
-                if (value !== undefined) {
-                    form.setValue(queryMaster.ControlIdAction, value)
-                }
-            }
-            queryMasterList.forEach((queryMaster) => {
-                const operationList = queryMaster?.Action?.split('|')
-                const { Query } = queryMaster
-
-                const { updatedData, result } = handleQueryExecution(
-                    pFormWithValue ?? [],
-                    Query,
-                    operationList.includes('attribute')
-                )
-                if (updatedData) updatedPForm = updatedData
-
-                operationList.forEach((operation) => {
-                    if (operation !== 'attribute') {
-                        if (result) {
-                            switch (operation) {
-                                case 'show':
-                                    updateForm(queryMaster, {
-                                        VisibleCondition: 1,
-                                    })
-                                    break
-                                case 'hide':
-                                    onHide(queryMaster, { VisibleCondition: 0 })
-                                    break
-                                case 'enable':
-                                    updateForm(queryMaster, {
-                                        EnableCondition: 1,
-                                    })
-                                    break
-                                case 'disable':
-                                    updateForm(queryMaster, {
-                                        EnableCondition: 0,
-                                    })
-                                    break
-                                case 'required':
-                                    updateForm(queryMaster, {
-                                        RequiredFieldCondition: 1,
-                                    })
-                                    break
-                                case 'notrequired':
-                                    updateForm(queryMaster, {
-                                        RequiredFieldCondition: 0,
-                                    })
-                                    break
-                                case 'copy':
-                                    handleCopy(queryMaster)
-                                    break
-                                default:
-                                    break
-                            }
-                        } else {
-                            // Do something when result is false
-                            updateForm(queryMaster, {
-                                VisibleCondition: 1,
-                                EnableCondition: 1,
-                            })
-                        }
-                    }
-                })
+            form.reset(updatedPFormObj.val, {
+                keepErrors: true,
+                keepTouched: true,
             })
-            return updatedPForm
-        }
-        const handleControlChange = (ControlId: string) => {
-            const updatedPForm = queryMasterListExecution(
-                ControlId,
-                pForm ?? []
-            )
-            setPForm(updatedPForm)
+            setPForm(updatedFormData)
         }
         return {
             handleControlChange,
@@ -402,33 +392,66 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     }, [form, pForm, pFormDefaultValues, pQueryConditionMasterObj])
 
     const handleBulkChangeAction = useCallback(async () => {
-        let updatedPForm = pForm ?? []
         const fields = pForm?.filter(
             (item) =>
                 item.VisibleCondition !== 0 &&
                 FieldTypeArray.includes(item.ControlType ?? '')
         )
 
+        const values = form.getValues()
+        let pFormObj: IPFormObj = (pForm ?? []).reduce(
+            ({ show, enable, required, val }, current) => ({
+                show: {
+                    ...show,
+                    [current.ControlId]: current.VisibleCondition !== 0,
+                },
+                enable: {
+                    ...enable,
+                    [current.ControlId]: current.EnableCondition !== 0,
+                },
+                required: {
+                    ...required,
+                    [current.ControlId]: current.RequiredFieldCondition !== 0,
+                },
+                val: {
+                    ...val,
+                    [current.ControlId]: values[current.ControlId],
+                },
+            }),
+            {
+                show: {} as Record<string, boolean>,
+                enable: {} as Record<string, boolean>,
+                required: {} as Record<string, boolean>,
+                val: {} as Record<string, string | number | undefined>,
+            }
+        )
+
         fields?.forEach((field, index) => {
             console.log(index)
-
             try {
-                const start = performance.now()
-                updatedPForm = queryMasterListExecution(
-                    field.ControlId,
-                    updatedPForm
-                )
-                const end = performance.now()
-                console.log({ time: end - start })
-
-                // await new Promise((resolve) => setTimeout(resolve, 10))
+                pFormObj = queryMasterListExecution(field.ControlId, pFormObj)
             } catch (error) {
-                console.log('for loop error', error)
+                console.log('error in bulk change', error)
             }
         })
-        console.log({ length: fields?.length, updatedPForm })
-        setPForm(updatedPForm)
-    }, [queryMasterListExecution, pForm])
+        const updatedFormData = pForm?.map((field) => {
+            const key = field.ControlId
+
+            const VisibleCondition = pFormObj.show[key] ? 1 : 0
+            const EnableCondition = pFormObj.enable[key] ? 1 : 0
+            const RequiredFieldCondition = pFormObj.required[key] ? 1 : 0
+            return {
+                ...field,
+                VisibleCondition,
+                EnableCondition,
+                RequiredFieldCondition,
+            }
+        })
+
+        form.reset(pFormObj.val, { keepErrors: true, keepTouched: true })
+        console.log({ length: fields?.length, pFormObj })
+        setPForm(updatedFormData)
+    }, [pForm, form, queryMasterListExecution])
 
     const fieldsByParentId = useMemo(() => {
         if (!pForm) return

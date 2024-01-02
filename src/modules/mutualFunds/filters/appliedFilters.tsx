@@ -17,6 +17,15 @@ export const AppliedFilters = () => {
 
     const { confirmBeforeAction } = useGlobalContext()
 
+    const removeFiltersOnly = () => {
+        setSearchParams(
+            { sortBy: searchParams.get('sortBy') ?? 'returns' },
+            {
+                replace: true,
+            }
+        )
+    }
+
     return (
         <AppliedFiltersStyled direction="column">
             <Stack direction="row" justifyContent="space-between">
@@ -28,9 +37,11 @@ export const AppliedFilters = () => {
                         if (searchParams.get('recommended') === 'true') {
                             confirmBeforeAction(
                                 () => {
-                                    setSearchParams(undefined, {
-                                        replace: true,
-                                    })
+                                    // setSearchParams(undefined, {
+                                    //     replace: true,
+                                    // })
+                                    removeFiltersOnly()
+
                                     setFilterOptions({
                                         Category: [],
                                         subCategory: [],
@@ -65,7 +76,7 @@ export const AppliedFilters = () => {
                                 }
                             )
                         } else {
-                            setSearchParams(undefined, { replace: true })
+                            removeFiltersOnly()
                             setFilterOptions({
                                 Category: [],
                                 subCategory: [],

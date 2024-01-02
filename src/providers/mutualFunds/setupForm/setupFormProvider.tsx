@@ -1,10 +1,16 @@
 import { AxiosResponse } from 'axios'
 import { FC, PropsWithChildren, useEffect, useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { IAddMandate } from 'src/modules/mutualFunds'
 import { IAddLeadContext, useAddClientContext } from 'src/providers'
-import { IBseClientDetails, IMinorClientDetails, Nullable } from 'src/utilities'
+import {
+    IAddMandateSignedForm,
+    IBseClientDetails,
+    IMinorClientDetails,
+    Nullable,
+} from 'src/utilities'
 import { MFSetupFormContext } from './context'
 
 export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
@@ -70,6 +76,15 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
             enabled: !!minorClientId,
         }
     )
+    const addMandate = useMutation(['addMandate'], (data: IAddMandate) =>
+        authAxios.post(getApiUrl('addMandate'), data)
+    )
+
+    const uploadPhysicalMandate = useMutation(
+        ['uploadPhysicalMandateForm'],
+        (data: IAddMandateSignedForm) =>
+            authAxios.post(getApiUrl('uploadPhysicalMandateForm'), data)
+    )
 
     const value = useMemo(
         () => ({
@@ -78,8 +93,16 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
             setMinorDetails,
             jointAccountHolderDetails,
             setJointAccountHolderDetails,
+            addMandate,
+            uploadPhysicalMandate,
         }),
-        [bseClientDetails, jointAccountHolderDetails, minorDetails]
+        [
+            addMandate,
+            bseClientDetails,
+            jointAccountHolderDetails,
+            minorDetails,
+            uploadPhysicalMandate,
+        ]
     )
     return (
         <MFSetupFormContext.Provider value={value}>

@@ -1,7 +1,7 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { maskString } from 'src/utilities'
+import { maskString, numberRegex } from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
@@ -21,7 +21,7 @@ export const TextInput: FC<ITextInputProps> = ({
     tooltip,
     maxLength,
     formControlProps,
-    // type,
+    type,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -42,7 +42,6 @@ export const TextInput: FC<ITextInputProps> = ({
         >
             <OutlinedInput
                 {...register(name, {
-                    // valueAsNumber: type === 'number',
                     setValueAs: (value) =>
                         uppercaseOnly ? value?.toUpperCase() : value,
                 })}
@@ -66,23 +65,26 @@ export const TextInput: FC<ITextInputProps> = ({
                         : field?.value ?? ''
                 }
                 onChange={(e) => {
-                    if (e.target.value.length === 1) {
-                        return field.onChange(e.target.value.trim())
-                    }
+                    let value = e.target.value.trimStart()
+                    if (
+                        type === 'number' &&
+                        !numberRegex.test(value) &&
+                        value !== ''
+                    )
+                        return field.onChange(field.value)
                     if (maxLength && e.target.value.length >= maxLength) {
-                        const newValue = e.target.value.slice(0, maxLength)
-                        if (uppercaseOnly)
-                            return field.onChange(newValue.toUpperCase())
-
-                        return field.onChange(newValue)
+                        value = value.slice(0, maxLength)
                     }
                     if (uppercaseOnly) {
-                        return field.onChange(e.target.value.toUpperCase())
+                        value = value.toUpperCase()
                     }
-
-                    field.onChange(e)
+                    return field.onChange(value)
                 }}
-                inputProps={{ maxLength }}
+                inputProps={{
+                    maxLength,
+                    inputMode: type === 'number' ? 'numeric' : 'text',
+                }}
+                type="text"
                 {...props}
             />
         </InputWrapper>

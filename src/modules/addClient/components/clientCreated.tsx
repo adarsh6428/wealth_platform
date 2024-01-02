@@ -10,7 +10,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext } from 'src/providers'
 
@@ -26,14 +26,13 @@ const fnaBenefits = [
         icon: <Box component="img" src="/assets/icons/jump_to_element.svg" />,
     },
 ]
-export function UserCreated() {
-    const [isSkippingFna, setIsSkippingFna] = useState(false)
-    const { setIsAddClientOpen } = useAddClientContext()
-    const { clientData, setClientData } = useAddClientContext()
-    const theme = useTheme()
+const FnaRecommendedDialog = () => {
+    const { reset } = useAddClientContext()
     const [searchParams, setSearchParams] = useSearchParams()
+    const { pathname } = useLocation()
+    const isAddingJointHolders = pathname.includes('mutual-funds')
 
-    const FnaRecommendedDialog = () => (
+    return (
         <FnaRecommendedStyled>
             <Box display="flex" justifyContent="space-between">
                 <Typography variant="h6">Financial Need Analysis</Typography>
@@ -60,22 +59,33 @@ export function UserCreated() {
                 financial situation and offer personalized recommendations to
                 achieve their financial goals.
             </Typography>
-            <Button
-                href={`${searchParams.get('id')}/fna`}
-                onClick={() => {
-                    setIsAddClientOpen(false)
-                    setSearchParams()
-                    setClientData(null)
-                }}
-                variant="contained"
-                sx={{ backgroundColor: 'primary.main' }}
-            >
-                Start FNA
-            </Button>
+            {!isAddingJointHolders && (
+                <Button
+                    href={`${searchParams.get('id')}/fna`}
+                    onClick={() => {
+                        setSearchParams()
+                        reset()
+                    }}
+                    variant="contained"
+                    sx={{ backgroundColor: 'primary.main' }}
+                >
+                    Start FNA
+                </Button>
+            )}
         </FnaRecommendedStyled>
     )
-
-    const SkipFNA = () => (
+}
+const SkipFNA = ({
+    isSkippingFna,
+    setIsSkippingFna,
+}: {
+    isSkippingFna: boolean
+    setIsSkippingFna: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
+    const { reset } = useAddClientContext()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const theme = useTheme()
+    return (
         <SkipFnaStyled open={isSkippingFna}>
             <Stack className="dialog-content" direction="column">
                 <Typography variant="h5" fontWeight={800}>
@@ -101,9 +111,8 @@ export function UserCreated() {
                 <Stack gap={1}>
                     <Button
                         onClick={() => {
-                            setIsAddClientOpen(false)
                             setSearchParams()
-                            setClientData(null)
+                            reset()
                         }}
                         variant="contained"
                     >
@@ -124,6 +133,13 @@ export function UserCreated() {
             </Stack>
         </SkipFnaStyled>
     )
+}
+export function UserCreated() {
+    const [isSkippingFna, setIsSkippingFna] = useState(false)
+    const { clientData, setIsAddClientOpen, reset } = useAddClientContext()
+    const [searchParams] = useSearchParams()
+    const { pathname } = useLocation()
+    const isAddingJointHolders = pathname.includes('mutual-funds')
 
     return (
         <Stack height="100%" bgcolor="#1A2A30">
@@ -152,19 +168,29 @@ export function UserCreated() {
                         #{searchParams?.get('id')}
                     </Typography>
                 </Stack>
-                {!isSkippingFna ? <FnaRecommendedDialog /> : <SkipFNA />}
+
+                {!isSkippingFna ? (
+                    <FnaRecommendedDialog />
+                ) : (
+                    <SkipFNA
+                        isSkippingFna={isSkippingFna}
+                        setIsSkippingFna={setIsSkippingFna}
+                    />
+                )}
             </UserCreatedStyled>
             <ButtonContainer noBackground>
                 <Button
                     onClick={() => {
-                        setIsSkippingFna(true)
+                        if (!isAddingJointHolders) return setIsSkippingFna(true)
+                        setIsAddClientOpen(false)
+                        reset()
                     }}
                     variant="text"
                     color="secondary"
                     sx={{ flex: 1 }}
                 >
                     {' '}
-                    Skip FNA
+                    {!isAddingJointHolders ? 'Skip FNA' : 'Next'}
                 </Button>
             </ButtonContainer>
         </Stack>

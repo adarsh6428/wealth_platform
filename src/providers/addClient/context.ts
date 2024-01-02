@@ -22,6 +22,10 @@ export interface IClientInfo {
     kycType?: string
     cKycNumber?: string
     Address?: string
+    occupation?: string
+    taxStatus?: string
+    phoneNoBelongsTo?: string
+    emailBelongsTo?: string
     customerAddresses: {
         addressType: string
         addressLine1: string
@@ -99,6 +103,7 @@ export interface IAddLeadContext {
     setIsDeclarationsOpen: React.Dispatch<React.SetStateAction<boolean>>
     addClientSuccess: addClientCallBack
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
+    reset: () => void
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     activeStep: EAddClientSteps.kyc,
@@ -126,5 +131,6 @@ export const AddClientContext = createContext<IAddLeadContext>({
     setIsDeclarationsOpen: () => {},
     addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
     setAddClientSuccess: () => {},
+    reset: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

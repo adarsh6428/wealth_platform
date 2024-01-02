@@ -3,7 +3,7 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { differenceInYears } from 'date-fns'
 import React, { useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { calculateInvestment } from 'src/modules/goalsV2/goals.calculation'
@@ -53,6 +53,30 @@ export const GoalsProvider: React.FC = () => {
     const [skippedGoals, setSkippedGoals] = useState<
         IGoalsContext['skippedGoals']
     >([])
+
+    const deleteGoals = useMutation(['deleteGoals'], (id: string) =>
+        authAxios.put(
+            getApiUrl('deleteGoal', {
+                customerId: customerId ?? '',
+                goalId: id,
+            })
+        )
+    )
+    const handleDeleteGoal = useCallback(() => {
+        const goalsToDelete = clientGoalsData?.goalsDetails?.filter(
+            (goal) =>
+                !selectedGoalValues.includes(goal.goalId) &&
+                !skippedGoals.includes(goal.goalId)
+        )
+        const deletedGoalIDs = goalsToDelete?.map((goal) => goal.goalId)
+        deletedGoalIDs?.map((id) => deleteGoals.mutate(id))
+    }, [
+        clientGoalsData?.goalsDetails,
+        deleteGoals,
+        selectedGoalValues,
+        skippedGoals,
+    ])
+
     const [isReadyToInitiate, setIsReadyToInitiate] = useState(false)
     const [goalsCalculatedResult, setGoalsCalculatedResult] = useState<
         Nullable<
@@ -346,6 +370,7 @@ export const GoalsProvider: React.FC = () => {
             setIsReadyToInitiate,
             clientGoalsData,
             setClientGoalsData,
+            handleDeleteGoal,
         }),
         [
             activeStep,
@@ -358,6 +383,7 @@ export const GoalsProvider: React.FC = () => {
             selectedRiskProfile,
             isReadyToInitiate,
             clientGoalsData,
+            handleDeleteGoal,
         ]
     )
     return (

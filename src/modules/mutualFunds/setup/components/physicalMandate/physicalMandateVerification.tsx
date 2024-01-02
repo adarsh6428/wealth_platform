@@ -1,0 +1,211 @@
+import {
+    Button,
+    Card,
+    CardProps,
+    CircularProgress,
+    Fab,
+    Stack,
+    Typography,
+    styled,
+} from '@mui/material'
+import { AxiosResponse } from 'axios'
+import { format } from 'date-fns'
+import { FC, useState } from 'react'
+import { useFormContext } from 'react-hook-form'
+import { UseQueryResult } from 'react-query'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import { useMFSetupFormContext } from 'src/providers'
+import { makeBase64 } from 'src/utilities'
+import { PhysicalMandateForm } from '.'
+import { IMandateDetail } from '../..'
+
+export const PhysicalMandateVerification: FC<
+    CardProps & {
+        formLink: string
+        setIsDetailEditable: React.Dispatch<React.SetStateAction<boolean>>
+        getMandatesFromBse: UseQueryResult<AxiosResponse, unknown>
+    }
+> = ({ formLink, setIsDetailEditable, getMandatesFromBse, sx, ...props }) => {
+    const [isAddingPhysicalMandate, setIsAddingPhysicalMandate] =
+        useState(false)
+    const { handleSubmit, setValue, watch, reset, formState } = useFormContext()
+    const { customerId } = useParams()
+    const [searchParam] = useSearchParams()
+    const bseClientRegistrationId = searchParam.get('bseId') ?? ''
+    const { addMandate, uploadPhysicalMandate } = useMFSetupFormContext()
+    const [showFileTypeError, setShowFileTypeError] = useState(false)
+
+    const handlePhysicalFormSubmit = handleSubmit((values) => {
+        addMandate.mutate(
+            {
+                customerID: customerId ?? '',
+                bseClientRegistrationId,
+                addedBy: null,
+                amount: values.maxLimit,
+                customer_bankdetailId: values.bankAccount,
+                bseRegMandateId: values.id?.toString() ?? null,
+                endDate: format(values.endDate, 'yyyy-MM-dd'),
+                isDeleted: false,
+                mandateName: values.name,
+                mandateType: values.paymentMethod,
+                startDate: format(values.startDate, 'yyyy-MM-dd'),
+            },
+            {
+                onSuccess: (res) => {
+                    const resData: IMandateDetail = res.data.response
+                    setIsAddingPhysicalMandate(true)
+                    setValue('physicalAuthUrl', resData.mandateFormUrl)
+                    setValue('id', resData.bseRegisteredMandateid)
+                    getMandatesFromBse.refetch()
+                },
+            }
+        )
+    })
+
+    return (
+        <Card sx={{ p: 2, display: 'grid', gap: 2, mt: 2, ...sx }} {...props}>
+            <PhysicalMandateForm
+                isAddingPhysicalMandate={isAddingPhysicalMandate}
+                setIsAddingPhysicalMandate={setIsAddingPhysicalMandate}
+                formLink={formLink}
+            />
+            <Typography fontSize={18} fontWeight={800}>
+                A physical form needs to be signed by the client.
+            </Typography>
+            <Stack direction="column" gap={2}>
+                <Stack direction="row">
+                    <Fab
+                        sx={{
+                            height: 35,
+                            width: 35,
+                            zIndex: 0,
+                        }}
+                    >
+                        <Typography variant="h6">1</Typography>
+                    </Fab>
+                    <Stack gap={1} flex={1} direction="column">
+                        <Typography pl={2} variant="body1">
+                            Confirm details above, generate & share with client.
+                        </Typography>
+                        <Button
+                            variant="contained"
+                            onClick={() => {
+                                if (!watch('physicalAuthUrl')) {
+                                    handlePhysicalFormSubmit()
+                                } else {
+                                    setIsAddingPhysicalMandate(true)
+                                }
+                            }}
+                        >
+                            {addMandate.isLoading ? (
+                                <CircularProgress size={20} color="secondary" />
+                            ) : (
+                                'Generate and Share Form'
+                            )}
+                        </Button>
+                    </Stack>
+                </Stack>
+                <Stack direction="row">
+                    <Fab
+                        sx={{
+                            height: 35,
+                            width: 35,
+                            zIndex: 0,
+                        }}
+                    >
+                        <Typography variant="h6">2</Typography>
+                    </Fab>
+                    <Stack gap={1} flex={1} direction="column">
+                        <Typography pl={2} variant="body1">
+                            Upload signed version once client shares back.
+                        </Typography>
+                        <Button
+                            disabled={!watch('physicalAuthUrl')}
+                            variant="contained"
+                            component="label"
+                        >
+                            {uploadPhysicalMandate.isLoading ? (
+                                <CircularProgress size={25} color="secondary" />
+                            ) : (
+                                'Upload Signed Photocopy'
+                            )}
+                            <VisuallyHiddenInput
+                                id="upload-signed-photocopy"
+                                type="file"
+                                accept="image/jpeg, image/tiff"
+                                onChange={async (
+                                    e: React.ChangeEvent<HTMLInputElement>
+                                ) => {
+                                    if (
+                                        e?.target?.files?.[0]?.type !==
+                                            'image/jpeg' &&
+                                        e?.target?.files?.[0]?.type !==
+                                            'image/tiff'
+                                    ) {
+                                        setShowFileTypeError(true)
+                                        return
+                                    }
+                                    if (e.target.files && e.target.files[0]) {
+                                        const base64File = await makeBase64(
+                                            e.target.files[0]
+                                        )
+                                        setValue(
+                                            'physicalMandateSignedForm',
+                                            base64File
+                                        )
+                                        uploadPhysicalMandate.mutate(
+                                            {
+                                                fileBytes: base64File.slice(
+                                                    base64File.indexOf(',') + 1
+                                                ),
+                                                mandateId: watch('id'),
+                                                imageType: base64File.substring(
+                                                    base64File.indexOf(
+                                                        'data:'
+                                                    ) + 5,
+                                                    base64File.indexOf(';')
+                                                ),
+                                            },
+                                            {
+                                                onSuccess: () => {
+                                                    if (setIsDetailEditable)
+                                                        setIsDetailEditable(
+                                                            false
+                                                        )
+                                                    reset({
+                                                        '': '',
+                                                    })
+                                                    toast.success(
+                                                        'Successfully Uploaded'
+                                                    )
+                                                },
+                                            }
+                                        )
+                                    }
+                                }}
+                            />
+                        </Button>
+                    </Stack>
+                </Stack>
+            </Stack>
+            {showFileTypeError && (
+                <Typography justifySelf="center" color="error">
+                    Image should be in jpeg or tiff format
+                </Typography>
+            )}
+        </Card>
+    )
+}
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

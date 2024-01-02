@@ -567,6 +567,7 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('CE')
                         ? schema
                               .required('Required')
+                              .max(18, 'maximum limit is 18')
                               .matches(positiveRegexNum, 'Enter valid Fees')
                         : schema
                 ),
@@ -576,6 +577,7 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('CE')
                         ? schema
                               .required('Required')
+                              .max(18, 'maximum limit is 18')
                               .matches(positiveRegexNum, 'Enter valid Savings')
                         : schema
                 ),
@@ -603,6 +605,7 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
+                        .max(18, 'maximum limit is 18')
                         .matches(positiveRegexNum, 'Enter valid Savings'),
                 otherwise: (schema) => schema,
             }),
@@ -612,6 +615,7 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
+                        .max(18, 'maximum limit is 18')
                         .matches(positiveRegexNum, 'Enter valid Savings'),
                 otherwise: (schema) => schema,
             }),
@@ -837,6 +841,8 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('CM')
                         ? schema
                               .required('Required')
+                              .max(18, 'maximum limit is 18')
+                              .min(0)
                               .matches(positiveRegexNum, 'Enter valid expenses')
                         : schema
                 ),
@@ -846,6 +852,8 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('CM')
                         ? schema
                               .required('Required')
+                              .max(18, 'maximum limit is 18')
+                              .min(0)
                               .matches(MinTwoDigitRegex, 'Enter valid savings')
                         : schema
                 ),
@@ -873,6 +881,8 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
+                        .max(18, 'maximum limit is 18')
+                        .min(0)
                         .matches(positiveRegexNum, 'Enter valid expenses'),
                 otherwise: (schema) => schema,
             }),
@@ -882,6 +892,8 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
+                        .max(18, 'maximum limit is 18')
+                        .min(0)
                         .matches(MinTwoDigitRegex, 'Enter valid savings'),
                 otherwise: (schema) => schema,
             }),

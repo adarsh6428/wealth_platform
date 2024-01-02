@@ -7,6 +7,7 @@ import { useLogin } from './useLogin'
 
 export default function Login() {
     const [showOtp, setShowOtp] = useState(false)
+    const [showFace, setShowFace] = useState(false)
     const { loginForm } = useLogin()
     const [timeRemaining, setTimeRemaining] = useState(30)
     const { register, watch, setValue } = loginForm
@@ -36,57 +37,84 @@ export default function Login() {
                             component="img"
                             src="/assets/images/logo.png"
                         />
-                        <Typography variant="h3" className="title">
-                            Login to WealthRight
-                        </Typography>
-                        <Card className="card">
-                            {!showOtp ? (
-                                <>
-                                    <PhoneInput
-                                        name="phoneNumber"
-                                        label="Phone"
-                                    />
-                                    <Button
-                                        onClick={() => setShowOtp(true)}
-                                        color="info"
-                                        variant="contained"
-                                    >
-                                        Send OTP
-                                    </Button>
-                                </>
-                            ) : (
-                                <>
-                                    <InputWrapper label="OTP">
-                                        <MuiOtpInput
-                                            length={6}
-                                            value={watch('otpValue')}
-                                            onChange={(values) => {
-                                                setValue('otpValue', values)
-                                            }}
-                                            gap={1}
-                                        />
-                                    </InputWrapper>
 
-                                    <Button color="info" variant="contained">
-                                        Login
+                        {showFace ? (
+                            <Card className="faceIdVarification">
+                                <Box className="biometric">
+                                    <Box className="biometric-options">
+                                        <Box
+                                            component="img"
+                                            src="/assets/images/faceID.png"
+                                        />
+                                    </Box>
+                                    <Typography variant="h6">
+                                        FACE ID
+                                    </Typography>
+                                </Box>
+                            </Card>
+                        ) : (
+                            <>
+                                <Typography variant="h3" className="title">
+                                    Login to WealthRight
+                                </Typography>
+                                <Card className="card">
+                                    {!showOtp ? (
+                                        <>
+                                            <PhoneInput
+                                                name="phoneNumber"
+                                                label="Phone"
+                                            />
+                                            <Button
+                                                onClick={() => setShowOtp(true)}
+                                                color="info"
+                                                variant="contained"
+                                            >
+                                                Send OTP
+                                            </Button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <InputWrapper label="OTP">
+                                                <MuiOtpInput
+                                                    length={6}
+                                                    value={watch('otpValue')}
+                                                    onChange={(values) => {
+                                                        setValue(
+                                                            'otpValue',
+                                                            values
+                                                        )
+                                                    }}
+                                                    gap={1}
+                                                />
+                                            </InputWrapper>
+
+                                            <Button
+                                                color="info"
+                                                variant="contained"
+                                            >
+                                                Login
+                                            </Button>
+                                        </>
+                                    )}
+                                </Card>
+                                {showOtp && (
+                                    <Typography>
+                                        Resend available in {timeRemaining}{' '}
+                                        seconds
+                                    </Typography>
+                                )}
+                                {showOtp && timeRemaining === 0 && (
+                                    <Button variant="contained" color="info">
+                                        Resend Otp
                                     </Button>
-                                </>
-                            )}
-                        </Card>
-                        {showOtp && (
-                            <Typography>
-                                Resend available in {timeRemaining} seconds
-                            </Typography>
-                        )}
-                        {showOtp && timeRemaining === 0 && (
-                            <Button variant="contained" color="info">
-                                Resend Otp
-                            </Button>
+                                )}
+                            </>
                         )}
                     </Box>
                     <Box className="biometric">
                         <Box className="biometric-options">
                             <Box
+                                onClick={() => setShowFace(true)}
                                 component="img"
                                 src="/assets/images/faceID.png"
                             />
@@ -109,7 +137,7 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: '100vh',
+    height: '85vh',
     padding: theme.spacing(2, 0),
     flexDirection: 'column',
     [theme.breakpoints.up('md')]: {
@@ -168,5 +196,13 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
             gap: theme.spacing(2),
             justifyContent: 'center',
         },
+    },
+
+    '.faceIdVarification': {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '290px',
+        width: '100%',
     },
 }))

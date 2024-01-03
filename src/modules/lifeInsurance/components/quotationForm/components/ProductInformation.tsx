@@ -59,20 +59,6 @@ export const ProductInformation = () => {
                     {sequencedFields?.map((props) => (
                         <GenericPlanFields key={props.id} {...props} />
                     ))}
-                    {fundsTableData && (
-                        <FundsTable
-                            fundsTableData={fundsTableData}
-                            totalFund={totalFund}
-                        />
-                    )}
-                    {!!fundStrategyOptions.length && (
-                        <DropDown
-                            label="Fund Strategy"
-                            name="ddlFundStrategy"
-                            options={fundStrategyOptions}
-                            // check onchange functionality FuddlFundStrategye();
-                        />
-                    )}
                     {reverseCalcFields && (
                         <ReverseCalFields
                             reverseCalFields={reverseCalcFields}
@@ -81,6 +67,22 @@ export const ProductInformation = () => {
                     {staticFields?.map((props) => (
                         <GenericPlanFields key={props.id} {...props} />
                     ))}
+                    {fundStrategyOptions?.length > 1 && (
+                        <DropDown
+                            label="Fund Strategy"
+                            name="ddlFundStrategy"
+                            options={fundStrategyOptions}
+                            variant="dark"
+
+                            // check onchange functionality FuddlFundStrategye();
+                        />
+                    )}
+                    {fundsTableData && (
+                        <FundsTable
+                            fundsTableData={fundsTableData}
+                            totalFund={totalFund}
+                        />
+                    )}
                 </Stack>
                 <Riders />
                 <Typography variant="body2" my={2} color="error">

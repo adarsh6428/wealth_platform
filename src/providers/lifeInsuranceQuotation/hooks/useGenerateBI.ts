@@ -28,22 +28,22 @@ export const useGenerateBI = (form: UseFormReturn) => {
             customerBIParams = {
                 // LI_SALUTATION: customerData.title,
                 // hardcoded
-                NSAP_FLAG: '0',
+                '@NSAP_FLAG': '0',
                 // PR_OPTION_1: '2',
                 // ----
-                LI_FNAME: customerData.firstName,
-                LI_MNAME: customerData.middleName || '',
-                LI_LNAME: customerData.lastName,
-                LI_ENTRY_AGE: ageOfCustomer.toString(),
-                LI_DOB: format(new Date(customerData.dob), 'dd MMM yyyy'),
-                LI_GENDER: customerData.gender.toUpperCase() ?? 'NA',
-                LI_STATE: '-1',
-                AGE_PROOF: '-1',
-                COUNTRY: '-1',
-                BANK_NAME: '-1',
-                OCCUPATION: customerData.occupation ?? '',
+                '@LI_FNAME': customerData.firstName,
+                '@LI_MNAME': customerData.middleName || '',
+                '@LI_LNAME': customerData.lastName,
+                '@LI_ENTRY_AGE': ageOfCustomer.toString(),
+                '@LI_DOB': format(new Date(customerData.dob), 'dd MMM yyyy'),
+                '@LI_GENDER': customerData.gender.toUpperCase() ?? 'NA',
+                '@LI_STATE': '-1',
+                '@AGE_PROOF': '-1',
+                '@COUNTRY': '-1',
+                '@BANK_NAME': '-1',
+                '@OCCUPATION': customerData.occupation ?? '',
                 // LI_SMOKE: customerData.smokingStatus ? '0' : '1',
-                LI_MOBILENO: customerData.mobileNo,
+                '@LI_MOBILENO': customerData.mobileNo,
                 // Pincode:
                 //     customerData.customerAddresses.find(
                 //         ({ addressType }) => addressType === 'Permanent'
@@ -52,20 +52,35 @@ export const useGenerateBI = (form: UseFormReturn) => {
         }
 
         const staticFieldsBIParams: Record<string, string> = {
-            PR_ID: policyId ?? '',
-            PR_PT: values.ddlPT || '0',
-            PR_PPT: values.ddlPPT || '0',
-            INPUT_MODE: values.dynInput_Mode || '0',
-            PR_SA: values['@PR_SA'] || values.txtSA || '0',
-            PR_MI: values.txtMI || '0',
-            PR_ModalPrem: values['@PR_MODALPREM'] || values.txtMP || '',
-            PR_SAMF: values.txtSAMF || '0',
-            PR_ANNPREM: values.txtAP || '',
-            DISPLAY_PR_PT: values.ddlPT || 'NA',
-            DISPLAY_PR_PPT: values.ddlPPT || 'NA',
+            '@PR_ID': policyId ?? '',
+            '@PR_PT': values['@PR_PT'] || '0',
+            '@PR_PPT': values['@PR_PPT'] || '0',
+            '@INPUT_MODE': values['@INPUT_MODE'] || '0',
+            '@PR_SA': values['@PR_SA'] || values.txtSA || '0',
+            '@PR_MI': values['@PR_MI'] || '0',
+            '@PR_ModalPrem': values['@PR_MODALPREM'] || values.txtMP || '',
+            '@PR_SAMF': values['@PR_SAMF'] || '0',
+            '@PR_ANNPREM': values['@PR_ANNPREM'] || '',
+            '@DISPLAY_PR_PT': values['@PR_PT'] || 'NA',
+            '@DISPLAY_PR_PPT': values['@PR_PPT'] || 'NA',
+            // '@PR_OPTION_1': values['@PR_OPTION_0'].toString() || '',
 
             // DISPLAY_INPUT_MODE: values.dynInput_Mode || 'NA',
         }
+        const requiredObj = {
+            ...customerBIParams,
+            ...values,
+            ...staticFieldsBIParams,
+        }
+        delete requiredObj['@PR_MODALPREM']
+        // delete requiredObj['@PR_OPTION_0']
+        const requiredArray = Object.entries(requiredObj)?.map(
+            ([key, value]) => ({
+                key,
+                value: value?.toString() ?? '',
+            })
+        )
+        return requiredArray ?? []
         const dynamicControlBIObj = Object.entries(values)
             .filter(
                 ([key]) =>

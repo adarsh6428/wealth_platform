@@ -39,11 +39,13 @@ export const AddKycCertiticates = () => {
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
+    const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
     const { userid } = useParams()
     const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
+    console.log(agentDetailAPI)
 
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
@@ -253,7 +255,15 @@ export const AddKycCertiticates = () => {
 
             return updatedFilesData
         })
+
+        setDeletionStatus(true)
     }, [agentDetailAPI])
+
+    useEffect(() => {
+        if (deletionStatus) {
+            setDeletionStatus(false)
+        }
+    }, [deletionStatus])
 
     return (
         <>
@@ -283,7 +293,7 @@ export const AddKycCertiticates = () => {
 
                     <Chip
                         className="roles-chip"
-                        label="Broker Qualified Person"
+                        label={agentDetailAPI?.roleName}
                     />
 
                     <List>

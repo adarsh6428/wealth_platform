@@ -1,7 +1,9 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import {
+    FilterList,
+    MoreVert,
+    NotificationsActiveOutlined,
+    SearchOutlined,
+} from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -173,7 +175,7 @@ export const HiringAgent = () => {
             align: 'right',
             renderCell: (params) =>
                 params.value ? (
-                    <NotificationsActiveOutlinedIcon className="blue-text" />
+                    <NotificationsActiveOutlined className="blue-text" />
                 ) : (
                     <Typography className="blue-text">SEND FORM</Typography>
                 ),
@@ -188,7 +190,7 @@ export const HiringAgent = () => {
             width: 50,
             renderCell: () => (
                 <IconButton>
-                    <MoreVertIcon />
+                    <MoreVert />
                 </IconButton>
             ),
         },
@@ -332,7 +334,7 @@ export const HiringAgent = () => {
                                 <Stack className="filter-search-container">
                                     <Chip
                                         label="Filters"
-                                        icon={<FilterListIcon />}
+                                        icon={<FilterList />}
                                         className="filter-chip-item"
                                     />
 
@@ -344,7 +346,7 @@ export const HiringAgent = () => {
                                         onChange={handleSearchValue}
                                         endAdornment={
                                             <IconButton>
-                                                <SearchOutlinedIcon />
+                                                <SearchOutlined />
                                             </IconButton>
                                         }
                                     />

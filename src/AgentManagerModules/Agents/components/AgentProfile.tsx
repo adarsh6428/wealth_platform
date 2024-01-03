@@ -1,4 +1,5 @@
 import {
+    ArrowBack,
     CakeOutlined,
     Close,
     ContactMailOutlined,
@@ -8,7 +9,6 @@ import {
     LocalPhoneOutlined,
     MaleOutlined,
 } from '@mui/icons-material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Avatar,
@@ -73,7 +73,7 @@ export const AgentProfile = () => {
             <StyledHeader>
                 <Container className="container">
                     <IconButton onClick={() => navigate(-1)}>
-                        <ArrowBackIcon />
+                        <ArrowBack />
                     </IconButton>
                     {isDesktop && (
                         <Typography variant="h6" className="text-content">
@@ -310,7 +310,7 @@ export const AgentProfile = () => {
                 open={open}
             >
                 <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-                    Rohan’s Credit Report
+                    Rohan&apos;s Credit Report
                 </DialogTitle>
                 <Box
                     sx={{

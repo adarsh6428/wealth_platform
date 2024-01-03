@@ -1,5 +1,4 @@
-import CloseIcon from '@mui/icons-material/Close'
-import DoneIcon from '@mui/icons-material/Done'
+import { Close, Done } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -80,6 +79,12 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 <FormProvider {...saveUserDataForm}>
                     <form onSubmit={handleFormSubmit}>
                         <DialogStyles>
+                            <IconButton
+                                className="close-item"
+                                onClick={onCloseDialog}
+                            >
+                                <Close />
+                            </IconButton>
                             <Box className="onboard-form-container">
                                 <Typography className="form-title">
                                     Onboard New Agent
@@ -145,7 +150,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                 <List>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -154,7 +159,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -163,7 +168,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -172,7 +177,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -210,10 +215,10 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                         className="close-icon-btn"
                         onClick={() => handleCloseSuccessDialog()}
                     >
-                        <CloseIcon />
+                        <Close />
                     </IconButton>
                     <IconButton className="big-tick-icon">
-                        <DoneIcon />
+                        <Done />
                     </IconButton>
 
                     <Typography className="dialog-title">
@@ -245,6 +250,14 @@ const DialogStyles = styled(Box)(({ theme }) => ({
     background: '#003A4A',
     [theme.breakpoints.up('md')]: {
         gridTemplateColumns: '3fr 2fr',
+    },
+    '.close-item': {
+        position: 'absolute',
+        top: '16px',
+        right: '16px',
+        fontSize: '13px',
+        fontWeight: 700,
+        color: theme.palette.common.white,
     },
     '.onboard-form-container': {
         borderRadius: 'unset',

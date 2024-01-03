@@ -1,4 +1,4 @@
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
+import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography } from '@mui/material'
 import { ChangeEvent, useRef, useState } from 'react'
 import { AgentDocumentStyles } from '../..'
@@ -120,7 +120,7 @@ export const ProfileCertificates = () => {
                                         }
                                     >
                                         Add Certificate
-                                        <NavigateNextOutlinedIcon />
+                                        <NavigateNextOutlined />
                                     </Button>
                                 ) : (
                                     <Button
@@ -132,7 +132,7 @@ export const ProfileCertificates = () => {
                                         }
                                     >
                                         View / Edit Certificate
-                                        <NavigateNextOutlinedIcon />
+                                        <NavigateNextOutlined />
                                     </Button>
                                 )}
                             </Stack>

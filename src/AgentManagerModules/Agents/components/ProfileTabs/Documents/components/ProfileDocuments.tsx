@@ -1,4 +1,4 @@
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
+import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography, styled } from '@mui/material'
 import { useState } from 'react'
 
@@ -45,7 +45,7 @@ export const ProfileDocuments = () => {
                                 onClick={() => handleShowCertificate(index)}
                             >
                                 View Document
-                                <NavigateNextOutlinedIcon />
+                                <NavigateNextOutlined />
                             </Button>
                         </Stack>
                     ))}

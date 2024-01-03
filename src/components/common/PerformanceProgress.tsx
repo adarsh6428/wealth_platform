@@ -17,6 +17,8 @@ interface PerformanceProgressProps extends CircularProgressProps {
     thickness?: number
     isBlock?: boolean
     showPercentage?: boolean
+    hideContent?: boolean
+    background?: string
 }
 
 export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
@@ -31,6 +33,8 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
         thickness,
         isBlock,
         showPercentage,
+        hideContent,
+        background,
         ...circularProps
     } = props
 
@@ -39,7 +43,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
             <CircularProgress
                 variant="determinate"
                 sx={{
-                    color: theme.palette.background.default,
+                    color: background || theme.palette.background.default,
                     [`& .${circularProgressClasses.circle}`]: {
                         strokeLinecap: isBlock ? '' : 'round',
                     },
@@ -66,19 +70,21 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                 thickness={thickness || 5}
                 {...circularProps}
             />
-            <Box className="performance-progress-content">
-                <Stack className="performance-progress-item">
-                    <Typography className="performance-progress-data">
-                        {progressValue}
-                        {showPercentage && '%'}
-                    </Typography>
-                    {showMaxValue && (
-                        <Typography className="performance-progress-text">
-                            / {maxValue}
+            {!hideContent && (
+                <Box className="performance-progress-content">
+                    <Stack className="performance-progress-item">
+                        <Typography className="performance-progress-data">
+                            {progressValue}
+                            {showPercentage && '%'}
                         </Typography>
-                    )}
-                </Stack>
-            </Box>
+                        {showMaxValue && (
+                            <Typography className="performance-progress-text">
+                                / {maxValue}
+                            </Typography>
+                        )}
+                    </Stack>
+                </Box>
+            )}
         </PerformanceProgressStyles>
     )
 }

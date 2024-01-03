@@ -32,12 +32,13 @@ export const GenericProposalField = (props: ILocalPForm) => {
     >
 
     const form = useFormContext()
-    const options = pValueByControlId?.[name]
-        ?.filter((item) => item.show !== false)
-        .map((item) => ({
-            label: item.Display,
-            value: item.Value,
-        }))
+    const options =
+        pValueByControlId?.[name]
+            ?.filter((item) => item.show !== false)
+            .map((item) => ({
+                label: item.Display,
+                value: item.Value,
+            })) ?? []
 
     const getLabel = () => {
         if (!ShowCaption) return ''

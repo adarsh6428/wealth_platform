@@ -17,7 +17,7 @@ export interface IClientFna {
 }
 
 interface IFnaResponse {
-    custFnaResponse?: FnaData[]
+    custFNAList?: FnaData[]
     custFnaScore?: number
     custFnaComplPercent?: number
 }
@@ -60,7 +60,7 @@ export const useRecommendations = () => {
             onSuccess: (res) => {
                 const resData: IFnaResponse = res?.data.response
                 const newFnaData =
-                    resData?.custFnaResponse?.map((fna) => ({
+                    resData?.custFNAList?.map((fna) => ({
                         customerId,
                         fnaId: fna?.fnaId,
                         fnaName: FnaSteps.find((item) => item.id === fna?.fnaId)

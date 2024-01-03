@@ -63,7 +63,7 @@ export const useSuggestedFunds = (
 
     const filteredFunds = useMemo(() => {
         const searchBy = searchParam.get('search')
-        const sortBy = searchParam.get('sortBy') ?? undefined
+        const sortBy = searchParam.get('sortBy') ?? 'returns'
         if (searchBy === null && !sortBy) return funds
 
         const searchFilteredData = funds?.filter((fund) => {

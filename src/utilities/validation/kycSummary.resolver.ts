@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { nameRegex, regEx, yup } from '..'
+import { nameRegex, pinCodeRegex, regEx, yup } from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     const addressResolver = yup.object().shape({
@@ -10,8 +10,8 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         city: yup.string().required('Required field'),
         pinCode: yup
             .string()
-            .required('Required field')
-            .length(6, 'Invalid Pin Code'),
+            .matches(pinCodeRegex, 'Invalid Pin Code')
+            .required('Required field'),
         countryName: yup.string().required('Required field'),
     })
 

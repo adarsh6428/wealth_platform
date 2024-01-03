@@ -1,6 +1,11 @@
 import { createContext, useContext } from 'react'
 import { LabelWithValue } from 'src/utilities'
-import { ILocalPForm, IPForm, IPValue } from './types'
+import {
+    BulkChangeActionProps,
+    ILocalPForm,
+    ILocalPValue,
+    IPForm,
+} from './types'
 
 export interface IProposalContext {
     setActiveStep: React.Dispatch<React.SetStateAction<number>>
@@ -9,13 +14,17 @@ export interface IProposalContext {
     groupAndRepeaterByPage?: Record<string, IPForm[]>
     pages?: IPForm[]
     fieldsByParentId?: Record<string, ILocalPForm[]>
-    pValueByControlId?: Record<string, IPValue[]>
+    pValueByControlId?: Record<string, ILocalPValue[]>
     pFormDefaultValues?: Record<string, string | number>
+    handleBulkChangeAction: ({
+        fieldIds,
+    }: BulkChangeActionProps) => Promise<void>
 }
 
 const initialProposal: IProposalContext = {
     setActiveStep: () => {},
     activeStep: 1,
+    handleBulkChangeAction: async () => {},
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

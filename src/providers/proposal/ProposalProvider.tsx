@@ -43,18 +43,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
         const pValue: IPValue[] = JSON.parse(initialData?.PValue)
         const pValueByControlId = createPValueByControlId(pValue)
-
-        const defaultValues = Object.entries(pValueByControlId).reduce(
-            (acc, [key, value]) => {
-                const defaultSelected = value.find(
-                    (item) => item.DefaultSelected
-                )
-                if (!defaultSelected) return acc
-                acc[key] = defaultSelected.Value
-                return acc
-            },
-            {} as Record<string, string | number>
-        )
+        const defaultValues = createDefaultPValue(pValueByControlId)
 
         setPFormDefaultValues(defaultValues)
         const savedInfo = JSON.parse(initialData?.SavedInfo)
@@ -92,13 +81,15 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const defaultValues = createDefaultPValue(pValueByControlId)
                 setPValueByControlId(pValueByControlId)
                 handleResetFormWithDefaultValues(response)
-                handleBulkChangeAction(
-                    pForm,
-                    createPQueryConditionMasterByControlId(
-                        newPQueryConditionMaster
-                    ),
-                    defaultValues
-                )
+                handleBulkChangeAction({
+                    pFormParam: pForm,
+                    pQueryConditionMasterParam:
+                        createPQueryConditionMasterByControlId(
+                            newPQueryConditionMaster
+                        ),
+                    pFormDefaultValuesParam: defaultValues,
+                    pValueByControlIdParam: pValueByControlId,
+                })
             },
             onError: (error) => console.log(error),
         }
@@ -175,6 +166,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         pFormDefaultValues,
         form,
         setPForm,
+        pValueByControlId,
+        setPValueByControlId,
     })
 
     const fieldsByParentId = useMemo(() => {
@@ -216,6 +209,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             setActiveStep,
             pValueByControlId,
             pFormDefaultValues,
+            handleBulkChangeAction,
         }),
         [
             activeStep,
@@ -225,6 +219,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             pValueByControlId,
             pages,
             stepGroups,
+            handleBulkChangeAction,
         ]
     )
     return (

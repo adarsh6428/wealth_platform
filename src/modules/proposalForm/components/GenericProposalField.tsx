@@ -32,11 +32,12 @@ export const GenericProposalField = (props: ILocalPForm) => {
     >
 
     const form = useFormContext()
-    const options =
-        pValueByControlId?.[name]?.map((item) => ({
+    const options = pValueByControlId?.[name]
+        ?.filter((item) => item.show !== false)
+        .map((item) => ({
             label: item.Display,
             value: item.Value,
-        })) ?? dummyOptions
+        }))
 
     const getLabel = () => {
         if (!ShowCaption) return ''
@@ -63,6 +64,11 @@ export const GenericProposalField = (props: ILocalPForm) => {
         onChange()
     }
     if (!ControlType || VisibleCondition === 0) return
+    if (
+        ['dropdown', 'multiseldropdown', 'radio'].includes(fieldType) &&
+        !options?.length
+    )
+        return
     return (
         <>
             {fieldType === 'dropdown' && (

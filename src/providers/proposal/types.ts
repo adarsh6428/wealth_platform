@@ -136,4 +136,13 @@ export interface IPFormObj {
     enable: Record<string, boolean>
     required: Record<string, boolean>
     val: Record<string, string | number | undefined>
+    options: Record<string, Record<string, boolean>>
+}
+
+export interface BulkChangeActionProps {
+    fieldIds?: string[]
+    pFormParam?: IPForm[]
+    pQueryConditionMasterParam?: Record<string, IPQueryConditionMaster[]>
+    pFormDefaultValuesParam?: Record<string, string | number>
+    pValueByControlIdParam?: Record<string, ILocalPValue[]>
 }

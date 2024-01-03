@@ -4,6 +4,7 @@ import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
+export const PLACEHOLDER_VALUE = 'supersecretdefaultvalue'
 type IDropDownProps = Omit<SelectProps, 'children' | 'variant'> & {
     options?: LabelWithValue<string | number>[]
     hiddenOptions?: LabelWithValue[]
@@ -25,8 +26,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
         fieldState: { error },
     } = useController({ name, control })
     const theme = useTheme()
-    const value =
-        field.value || (placeholder ? 'supersecretdefaultvalue' : field.value)
+    const value = field.value || (placeholder ? PLACEHOLDER_VALUE : field.value)
     return (
         <InputWrapper
             tooltip={tooltip}
@@ -43,7 +43,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             : 'background.paper',
 
                     color:
-                        value === 'supersecretdefaultvalue'
+                        value === PLACEHOLDER_VALUE
                             ? alpha(theme.palette.common.white, 0.5)
                             : 'common.white',
                 }}
@@ -57,7 +57,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             visibility: 'hidden',
                             zIndex: -1,
                         }}
-                        value="supersecretdefaultvalue"
+                        value={PLACEHOLDER_VALUE}
                     >
                         {placeholder}
                     </MenuItem>

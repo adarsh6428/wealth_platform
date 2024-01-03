@@ -17,7 +17,7 @@ import { IPForm } from 'src/providers/proposal/types'
 import { GenericProposalField } from '.'
 
 export const Repeater = ({ ControlId, Caption }: IPForm) => {
-    const { fieldsByParentId, pFormDefaultValues } = useProposalContext()
+    const { fieldsByParentId, handleBulkChangeAction } = useProposalContext()
     const repeaterFields = fieldsByParentId?.[ControlId]
     const form = useFormContext()
 
@@ -43,16 +43,24 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
                 {}
             )
         append(fields)
-        const defaultFields = repeaterFields?.reduce(
-            (acc, { ControlId }) => ({
-                ...acc,
-                [ControlId]: pFormDefaultValues?.[ControlId] ?? '',
-            }),
-            {}
-        )
-        Object.entries(defaultFields ?? {}).forEach(([key, value]) => {
-            form.setValue(key, value)
+        repeaterFields?.forEach(({ ControlId }) => {
+            form.setValue(ControlId, '')
         })
+        // --default values set logic--
+        // const defaultFields = repeaterFields?.reduce(
+        //     (acc, { ControlId }) => ({
+        //         ...acc,
+        //         [ControlId]: pFormDefaultValues?.[ControlId] ?? '',
+        //     }),
+        //     {}
+        // )
+        // const fieldIds = Object.entries(defaultFields ?? {}).map(
+        //     ([key, value]) => {
+        //         form.setValue(key, undefined)
+        //         return key
+        //     }
+        // )
+        // handleBulkChangeAction({ fieldIds })
     }
 
     const onDelete = (index: number) => {
@@ -60,9 +68,11 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
     }
     const onEdit = (index: number) => {
         const fields = repeaterArray?.[index]
-        Object.entries(fields ?? {}).forEach(([key, value]) => {
+        const fieldIds = Object.entries(fields ?? {}).map(([key, value]) => {
             form.setValue(key, value)
+            return key
         })
+        handleBulkChangeAction({ fieldIds })
         remove(index)
     }
 

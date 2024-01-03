@@ -1,6 +1,8 @@
 import {
     CakeOutlined,
+    Close,
     ContactMailOutlined,
+    Download,
     EmailOutlined,
     HomeOutlined,
     LocalPhoneOutlined,
@@ -13,6 +15,9 @@ import {
     Box,
     Chip,
     Container,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     Divider,
     Grid,
     IconButton,
@@ -23,8 +28,8 @@ import {
     Stack,
     Tab,
     Typography,
+    styled,
 } from '@mui/material'
-import { styled } from '@mui/material/styles'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PerformanceProgress } from 'src/components'
@@ -41,11 +46,28 @@ export const AgentProfile = () => {
     const { isDesktop } = useViewPort()
     const navigate = useNavigate()
     const [value, setValue] = useState('1')
+    const [open, setOpen] = useState(false)
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValue(newValue)
     }
 
+    const handleClickOpen = () => {
+        setOpen(true)
+    }
+    const handleClose = () => {
+        setOpen(false)
+    }
+    const downloadPDF = () => {
+        const iframe = document.querySelector('iframe[title="Document Viewer"]')
+        if (iframe instanceof HTMLIFrameElement) {
+            const iframeWindow = iframe.contentWindow
+            if (iframeWindow) {
+                iframeWindow.location.href =
+                    'https://www.clickdimensions.com/links/TestPDFfile.pdf'
+            }
+        }
+    }
     return (
         <AgentProfileStyle>
             <StyledHeader>
@@ -191,8 +213,13 @@ export const AgentProfile = () => {
                                             label="Good"
                                             className="overview-chip"
                                         />
-                                        <Stack flexDirection="row">
-                                            <Typography>FULL REPORT</Typography>
+                                        <Stack
+                                            flexDirection="row"
+                                            onClick={handleClickOpen}
+                                        >
+                                            <Typography className="fullReportCibilScore">
+                                                FULL REPORT
+                                            </Typography>
                                             <Box
                                                 component="img"
                                                 src="/assets/icons/open_in_new.svg"
@@ -277,6 +304,43 @@ export const AgentProfile = () => {
                     </Grid>
                 </Grid>
             </Container>
+            <BootstrapDialog
+                onClose={handleClose}
+                aria-labelledby="customized-dialog-title"
+                open={open}
+            >
+                <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
+                    Rohan’s Credit Report
+                </DialogTitle>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        right: 8,
+                        top: 8,
+                    }}
+                >
+                    <IconButton onClick={downloadPDF}>
+                        <Download />
+                    </IconButton>
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleClose}
+                        sx={{
+                            color: (theme) => theme.palette.grey[500],
+                        }}
+                    >
+                        <Close />
+                    </IconButton>
+                </Box>
+                <DialogContent dividers>
+                    <iframe
+                        title="Document Viewer"
+                        src="https://www.clickdimensions.com/links/TestPDFfile.pdf"
+                        width="100%"
+                        height="500"
+                    />
+                </DialogContent>
+            </BootstrapDialog>
         </AgentProfileStyle>
     )
 }
@@ -316,7 +380,14 @@ const StyledHeader = styled(Box)(({ theme }) => ({
         },
     },
 }))
-
+const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+    '& .MuiDialogContent-root': {
+        padding: theme.spacing(2),
+    },
+    '& .MuiDialogActions-root': {
+        padding: theme.spacing(1),
+    },
+}))
 const AgentProfileStyle = styled(Box)(({ theme }) => ({
     '.container': {
         [theme.breakpoints.up('lg')]: {
@@ -414,5 +485,12 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
         fontSize: '14px',
         fontWeight: '400',
         color: '#94A3B8',
+    },
+    '.fullReportCibilScore': {
+        color: '#33BADD',
+        fontSize: '18px',
+        fontWeight: '700',
+        marginRight: '10px',
+        cursor: 'pointer',
     },
 }))

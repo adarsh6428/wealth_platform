@@ -77,6 +77,25 @@ export const HiringAgent = () => {
         setTabValue(newValue)
     }
 
+    const TabsData = [
+        {
+            name: 'New Lead',
+            id: 'NEW',
+        },
+        {
+            name: 'Onboarding Started',
+            id: 'ONBD',
+        },
+        {
+            name: 'Documentation Pending',
+            id: 'DP',
+        },
+        {
+            name: 'Approval Pending',
+            id: 'APED',
+        },
+    ]
+
     const agentTableColumns: GridColDef[] = [
         {
             field: 'name',
@@ -282,82 +301,32 @@ export const HiringAgent = () => {
                                         }
                                     />
 
-                                    <Chip
-                                        label={`New Lead (${
-                                            hiringRowsCount?.find(
-                                                (rows) =>
-                                                    rows.labelCode === 'NEW'
-                                            )?.labelCount ?? '0'
-                                        }) `}
-                                        sx={{
-                                            background:
-                                                stageCode === 'NEW'
-                                                    ? '#009CC5'
-                                                    : theme.palette.background
-                                                          .paper,
-                                        }}
-                                        onClick={() =>
-                                            handleCurrentHiringActiveChip('NEW')
-                                        }
-                                    />
-                                    <Chip
-                                        label={`Onboarding Started (${
-                                            hiringRowsCount?.find(
-                                                (rows) =>
-                                                    rows.labelCode === 'ONBD'
-                                            )?.labelCount ?? '0'
-                                        }) `}
-                                        sx={{
-                                            background:
-                                                stageCode === 'ONBD'
-                                                    ? '#009CC5'
-                                                    : theme.palette.background
-                                                          .paper,
-                                        }}
-                                        onClick={() =>
-                                            handleCurrentHiringActiveChip(
-                                                'ONBD'
-                                            )
-                                        }
-                                    />
-                                    <Chip
-                                        label={`Documentation Pending (${
-                                            hiringRowsCount?.find(
-                                                (rows) =>
-                                                    rows.labelCode === 'DP'
-                                            )?.labelCount ?? '0'
-                                        })`}
-                                        sx={{
-                                            background:
-                                                stageCode === 'DP'
-                                                    ? '#009CC5'
-                                                    : theme.palette.background
-                                                          .paper,
-                                        }}
-                                        onClick={() =>
-                                            handleCurrentHiringActiveChip('DP')
-                                        }
-                                    />
-                                    <Chip
-                                        label={`Approval Pending (${
-                                            hiringRowsCount?.find(
-                                                (rows) =>
-                                                    rows.labelCode === 'APED'
-                                            )?.labelCount ?? '0'
-                                        })`}
-                                        sx={{
-                                            background:
-                                                stageCode === 'APED'
-                                                    ? '#009CC5'
-                                                    : theme.palette.background
-                                                          .paper,
-                                        }}
-                                        onClick={() =>
-                                            handleCurrentHiringActiveChip(
-                                                'APED'
-                                            )
-                                        }
-                                    />
+                                    {TabsData.map((tabItem) => (
+                                        <Chip
+                                            key={tabItem.id}
+                                            label={`${tabItem.name} (${
+                                                hiringRowsCount?.find(
+                                                    (rows: {
+                                                        labelCode: string
+                                                    }) =>
+                                                        rows.labelCode ===
+                                                        tabItem.id
+                                                )?.labelCount ?? '0'
+                                            }) `}
+                                            sx={{
+                                                background:
+                                                    stageCode === tabItem.id
+                                                        ? '#009CC5'
+                                                        : theme.palette
+                                                              .background.paper,
+                                            }}
+                                            onClick={() =>
+                                                handleCurrentHiringActiveChip(
+                                                    tabItem.id
+                                                )
+                                            }
+                                        />
+                                    ))}
                                 </Stack>
 
                                 <Stack className="filter-search-container">

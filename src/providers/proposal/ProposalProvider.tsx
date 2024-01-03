@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { PropsWithChildren, useMemo, useState } from 'react'
+import { Button } from '@mui/material'
+import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { LabelWithValue, getProposalFormSchema } from 'src/utilities'
 import { ProposalContext } from '.'
 import { FieldTypeArray } from './constants'
@@ -21,6 +22,7 @@ import {
     IPForm,
     IPQueryConditionMaster,
     IPValue,
+    IPartialSaveForm,
 } from './types'
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
@@ -199,6 +201,37 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         return fieldsByGroupSorted
     }, [handleControlChange, pForm])
 
+    const saveForm = useMutation(
+        ['saveForm'],
+        (data: IPartialSaveForm[]) => Promise.resolve(true),
+        {
+            onSuccess: () => {
+                console.log('saved')
+            },
+            onError: (error) => console.log(error),
+        }
+    )
+
+    const onPartialSaveForm = useCallback(() => {
+        const values = form.getValues()
+        if (!pForm) return
+        const pFormByControlId = pForm.reduce(
+            (acc, curr) => ({
+                ...acc,
+                [curr.ControlId]: curr,
+            }),
+            {} as Record<string, IPForm>
+        )
+        const data = Object.entries(values).map(([key, value]) => ({
+            PIId: pFormByControlId[key]?.Id,
+            PControlId: key,
+            PValue: value ?? '',
+            PCaption: pFormByControlId[key]?.Caption,
+        }))
+        saveForm.mutate(data)
+        console.log({ savedData: data })
+    }, [form, pForm, saveForm])
+
     const value = useMemo(
         () => ({
             stepGroups,
@@ -210,6 +243,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             pValueByControlId,
             pFormDefaultValues,
             handleBulkChangeAction,
+            onPartialSaveForm,
         }),
         [
             activeStep,
@@ -220,10 +254,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             pages,
             stepGroups,
             handleBulkChangeAction,
+            onPartialSaveForm,
         ]
     )
     return (
         <ProposalContext.Provider value={value}>
+            <Button onClick={onPartialSaveForm}>save</Button>
             <FormProvider {...form}>{children}</FormProvider>
         </ProposalContext.Provider>
     )

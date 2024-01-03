@@ -146,3 +146,10 @@ export interface BulkChangeActionProps {
     pFormDefaultValuesParam?: Record<string, string | number>
     pValueByControlIdParam?: Record<string, ILocalPValue[]>
 }
+
+export interface IPartialSaveForm {
+    PIId: number
+    PControlId: string
+    PValue: string | number | undefined
+    PCaption: Nullable<string>
+}

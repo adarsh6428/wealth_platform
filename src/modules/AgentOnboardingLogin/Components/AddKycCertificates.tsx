@@ -39,6 +39,7 @@ export const AddKycCertiticates = () => {
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
+    const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
     const { userid } = useParams()
@@ -82,6 +83,19 @@ export const AddKycCertiticates = () => {
         deleteAdminDocs.mutate({
             docId: id,
         })
+        setFilesData((prevState) =>
+            prevState.map((fileData, index) => {
+                if (index === formCertificateNumber) {
+                    return {
+                        ...fileData,
+                        file: '',
+                        fileName: '',
+                        userDocId: 1,
+                    }
+                }
+                return fileData
+            })
+        )
     }
 
     const handleAddCertificate = () => {
@@ -253,7 +267,15 @@ export const AddKycCertiticates = () => {
 
             return updatedFilesData
         })
+
+        setDeletionStatus(true)
     }, [agentDetailAPI])
+
+    useEffect(() => {
+        if (deletionStatus) {
+            setDeletionStatus(false)
+        }
+    }, [deletionStatus])
 
     return (
         <>
@@ -283,7 +305,7 @@ export const AddKycCertiticates = () => {
 
                     <Chip
                         className="roles-chip"
-                        label="Broker Qualified Person"
+                        label={agentDetailAPI?.roleName}
                     />
 
                     <List>

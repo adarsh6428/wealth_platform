@@ -87,8 +87,6 @@ export const useAdminDocs = () => {
                         userDocs: updatedUserDocs,
                     })
                 }
-
-                console.log(res)
             },
             onError: (err) => {
                 console.error(err)

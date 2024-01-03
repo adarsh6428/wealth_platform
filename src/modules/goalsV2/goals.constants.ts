@@ -731,10 +731,16 @@ export const getFormValidationSchema = (
                         : schema
                 ),
             timeToGoal: yup
-                .string()
+                .number()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('SE')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .max(
+                                  99,
+                                  'pay after year should be less than 99yrs'
+                              )
+                              .min(0)
                         : schema
                 ),
         }),

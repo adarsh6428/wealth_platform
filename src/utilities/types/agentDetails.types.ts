@@ -29,6 +29,7 @@ export interface IagentDetails {
     description: null | string
     userPlatFormRole: string
     userRole: null | string
+    roleName: null | string
     stageName: null | string
     userAddresses: UserAddress[]
     userBankdetails: UserBankDetail[]

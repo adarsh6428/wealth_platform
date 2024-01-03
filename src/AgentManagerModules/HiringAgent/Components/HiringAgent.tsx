@@ -127,7 +127,21 @@ export const HiringAgent = () => {
             minWidth: 120,
             headerClassName: 'hiring-table-header',
             renderCell: (params) =>
-                params.value.length === 0 ? '-' : params.value,
+                params.value.length === 0 ? (
+                    '-'
+                ) : (
+                    <Chip
+                        label={params.value}
+                        sx={{
+                            background:
+                                params.value <= 30
+                                    ? '#ff7777'
+                                    : params.value > 30 && params.value <= 60
+                                      ? '#846C17'
+                                      : '#268653',
+                        }}
+                    />
+                ),
         },
         {
             field: 'isMailSent',

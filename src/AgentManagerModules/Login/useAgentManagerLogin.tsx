@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAgentManagerContext } from 'src/providers/agentManager'
 import { yup } from 'src/utilities'
 
 interface ILoginAgentData {
@@ -13,19 +14,13 @@ interface ILoginAgentData {
     password: string
 }
 
-export interface IuseAgentLoginAPIData {
-    mobilenumber: string
-    refId: string
-    userid: string
-}
-
 export const useAgentManagerLogin = () => {
     const navigate = useNavigate()
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-    const [agentOnboardApiResp, setAgentOnboardApiResp] =
-        useState<IuseAgentLoginAPIData | null>(null)
-    // AgentManagerContext
+    const { agentManagerDetailAPI, setAgentManagerDetailAPI } =
+        useAgentManagerContext()
+
     const agentManagerLoginForm = useForm({
         defaultValues: {
             userId: '',
@@ -60,7 +55,7 @@ export const useAgentManagerLogin = () => {
         {
             onSuccess: (data) => {
                 setIsOtpSent(true)
-                setAgentOnboardApiResp(data.data.response)
+                setAgentManagerDetailAPI(data.data.response)
             },
             onError: (error: AxiosError) => {
                 console.log(error)
@@ -74,16 +69,14 @@ export const useAgentManagerLogin = () => {
             authAxios.get(
                 getApiUrl('getOTPvalidation', {
                     otp,
-                    refId: agentOnboardApiResp?.refId ?? '',
-                    otpScreen: 'AGNT',
+                    refId: agentManagerDetailAPI?.refId ?? '',
+                    otpScreen: 'AGMT',
                 })
             ),
         {
             onSuccess: (data) => {
                 if (data.data.response === 'Verified') {
-                    navigate(
-                        `/agent-manager/?userId=${agentOnboardApiResp?.userid}`
-                    )
+                    navigate(`/agent-manager`)
                 }
             },
             onError: (error: AxiosError) => {
@@ -98,6 +91,6 @@ export const useAgentManagerLogin = () => {
         isOtpSent,
         otp,
         setOtp,
-        agentOnboardApiResp,
+        agentManagerDetailAPI,
     }
 }

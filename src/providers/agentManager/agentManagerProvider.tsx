@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { IuseAgentLoginAPIData } from 'src/AgentManagerModules'
-import { AgentManagerContext } from '.'
+import { AgentManagerContext, IuseAgentLoginAPIData } from '.'
 
 export const AgentManagerProvider = () => {
     const [agentManagerDetailAPI, setAgentManagerDetailAPI] =

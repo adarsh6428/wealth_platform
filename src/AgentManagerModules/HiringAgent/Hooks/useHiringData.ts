@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAgentManagerContext } from 'src/providers'
 import {
     HiringAgentData,
     RoleMasterData,
@@ -103,15 +104,19 @@ interface ISaveAgentMasterData {
     mobileNumber: string
     emailId: string
     roleCode: string
+    loggedUserID: string
 }
 
 export const useSaveUserData = () => {
+    const { agentManagerDetailAPI } = useAgentManagerContext()
+
     const saveUserDataForm = useForm({
         defaultValues: {
             name: '',
             phone: '',
             email: '',
             role: '',
+            loggedUserID: agentManagerDetailAPI?.userid,
         },
         resolver: yupResolver(onBoardAgentSchema),
     })
@@ -124,6 +129,7 @@ export const useSaveUserData = () => {
             mobileNumber: data.phone,
             emailId: data.email,
             roleCode: data.role,
+            loggedUserID: agentManagerDetailAPI?.userid ?? '',
         })
     })
 

@@ -1,5 +1,10 @@
 import { createContext, useContext } from 'react'
-import { IuseAgentLoginAPIData } from 'src/AgentManagerModules'
+
+export interface IuseAgentLoginAPIData {
+    mobilenumber: string
+    refId: string
+    userid: string
+}
 
 interface IAgentBoarding {
     agentManagerDetailAPI?: IuseAgentLoginAPIData
@@ -12,4 +17,4 @@ export const AgentManagerContext = createContext<IAgentBoarding>({
     setAgentManagerDetailAPI: () => {},
 })
 
-export const useAgentBoardingContext = () => useContext(AgentManagerContext)
+export const useAgentManagerContext = () => useContext(AgentManagerContext)

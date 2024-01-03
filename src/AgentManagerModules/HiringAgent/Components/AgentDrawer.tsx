@@ -1,4 +1,5 @@
 import {
+    ArrowForward,
     Check,
     Close,
     EmailOutlined,
@@ -329,6 +330,17 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                         Embraces learning and adapts for ongoing
                                         sales improvement.
                                     </Typography>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography className="arrow-btn">
+                                            VIEW TEST ANSWERS
+                                        </Typography>
+                                        <Box className="arrow-btn">
+                                            <ArrowForward />
+                                        </Box>
+                                    </Stack>
                                 </Box>
                             </Box>
                         </Card>
@@ -480,5 +492,10 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         left: 0,
         padding: theme.spacing(2),
         bottom: 0,
+    },
+    '.arrow-btn': {
+        color: '#1CC7F4',
+        fontSize: '16px',
+        fontWeight: '700',
     },
 }))

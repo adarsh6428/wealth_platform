@@ -9,6 +9,7 @@ import {
     Box,
     Button,
     Card,
+    Chip,
     Divider,
     Drawer,
     Grid,
@@ -20,7 +21,7 @@ import {
 } from '@mui/material'
 import { useEffect } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
-import { useSendOnboarding } from '..'
+import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
@@ -83,7 +84,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
 
                 <Stack className="details">
                     <Typography>{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
-                    {/* <Chip
+                    <Chip
                         label={agentDetailAPI?.stageName}
                         sx={{
                             background:
@@ -91,7 +92,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                     agentDetailAPI?.stageName as keyof StatusColors
                                 ] || null,
                         }}
-                    /> */}
+                    />
                 </Stack>
 
                 <Stack gap={1}>
@@ -134,9 +135,9 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                             <Typography className="details-item">
                                 Requested Role
                             </Typography>
-                            {/* <Typography className="details-text">
+                            <Typography className="details-text">
                                 {agentDetailAPI?.roleName}
-                            </Typography> */}
+                            </Typography>
                         </Grid>
                         <Grid xs={6} item>
                             <Typography className="details-item">

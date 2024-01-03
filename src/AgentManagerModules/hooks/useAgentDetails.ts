@@ -10,7 +10,7 @@ export const useAgentDetails = () => {
     const [searchType, setSearchType] = useState<string>('USERID')
 
     const getAgentDetails = useQuery(
-        ['getAgentUserDetail', searchText],
+        ['getAgentUserDetail'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentUserDetail', {

@@ -1,7 +1,9 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import {
+    FilterList,
+    MoreVert,
+    NotificationsActiveOutlined,
+    SearchOutlined,
+} from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -173,7 +175,7 @@ export const HiringAgent = () => {
             align: 'right',
             renderCell: (params) =>
                 params.value ? (
-                    <NotificationsActiveOutlinedIcon className="blue-text" />
+                    <NotificationsActiveOutlined className="blue-text" />
                 ) : (
                     <Typography className="blue-text">SEND FORM</Typography>
                 ),
@@ -188,7 +190,7 @@ export const HiringAgent = () => {
             width: 50,
             renderCell: () => (
                 <IconButton>
-                    <MoreVertIcon />
+                    <MoreVert />
                 </IconButton>
             ),
         },
@@ -231,7 +233,7 @@ export const HiringAgent = () => {
         } else if (searchParams.get('tab') === 'disqualified') {
             setTabValue('2')
         }
-    }, [searchParams, setStageCode])
+    }, [searchParams])
 
     return (
         <HiringAgentStyle>
@@ -256,10 +258,15 @@ export const HiringAgent = () => {
                             className="hiring-tabs-container"
                         >
                             <Tab
-                                label={`Active (${hiringRowsCount?.reduce(
-                                    (sum, item) => sum + item.labelCount,
-                                    0
-                                )})`}
+                                label={`Active (${hiringRowsCount
+                                    ?.filter(
+                                        (entry) => entry.labelCode !== 'AREJ'
+                                    )
+                                    .reduce(
+                                        (total, entry) =>
+                                            total + entry.labelCount,
+                                        0
+                                    )})`}
                                 onClick={() =>
                                     handleCurrentHiringActiveChip('ALL')
                                 }
@@ -284,11 +291,16 @@ export const HiringAgent = () => {
                             <Stack className="chip-filter-container">
                                 <Stack className="chip-container">
                                     <Chip
-                                        label={`All (${hiringRowsCount?.reduce(
-                                            (sum, item) =>
-                                                sum + item.labelCount,
-                                            0
-                                        )})`}
+                                        label={`All (${hiringRowsCount
+                                            ?.filter(
+                                                (entry) =>
+                                                    entry.labelCode !== 'AREJ'
+                                            )
+                                            .reduce(
+                                                (total, entry) =>
+                                                    total + entry.labelCount,
+                                                0
+                                            )})`}
                                         sx={{
                                             background:
                                                 stageCode === 'ALL'
@@ -332,7 +344,7 @@ export const HiringAgent = () => {
                                 <Stack className="filter-search-container">
                                     <Chip
                                         label="Filters"
-                                        icon={<FilterListIcon />}
+                                        icon={<FilterList />}
                                         className="filter-chip-item"
                                     />
 
@@ -344,7 +356,7 @@ export const HiringAgent = () => {
                                         onChange={handleSearchValue}
                                         endAdornment={
                                             <IconButton>
-                                                <SearchOutlinedIcon />
+                                                <SearchOutlined />
                                             </IconButton>
                                         }
                                     />

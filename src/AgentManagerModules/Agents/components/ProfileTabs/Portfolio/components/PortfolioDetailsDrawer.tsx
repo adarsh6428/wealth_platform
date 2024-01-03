@@ -1,4 +1,4 @@
-import CloseIcon from '@mui/icons-material/Close'
+import Close from '@mui/icons-material/Close'
 import {
     Box,
     Button,
@@ -57,7 +57,7 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                         More Details
                     </Typography>
                     <IconButton onClick={() => handlePortfolioDetailsDrawer()}>
-                        <CloseIcon />
+                        <Close />
                     </IconButton>
                 </Stack>
                 <Divider className="divider" />

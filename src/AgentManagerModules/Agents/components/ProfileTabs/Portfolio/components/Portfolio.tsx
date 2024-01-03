@@ -1,6 +1,8 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import ReadMoreOutlinedIcon from '@mui/icons-material/ReadMoreOutlined'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import {
+    FilterList,
+    ReadMoreOutlined,
+    SearchOutlined,
+} from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -130,7 +132,7 @@ export const ProfilePortfolio = () => {
             width: 50,
             renderCell: () => (
                 <IconButton>
-                    <ReadMoreOutlinedIcon />
+                    <ReadMoreOutlined />
                 </IconButton>
             ),
         },
@@ -166,7 +168,7 @@ export const ProfilePortfolio = () => {
                 <Stack className="filter-search-container">
                     <Chip
                         label="Filters"
-                        icon={<FilterListIcon />}
+                        icon={<FilterList />}
                         className="filter-chip-item"
                     />
 
@@ -178,7 +180,7 @@ export const ProfilePortfolio = () => {
                         onChange={handleSearchValue}
                         endAdornment={
                             <IconButton>
-                                <SearchOutlinedIcon />
+                                <SearchOutlined />
                             </IconButton>
                         }
                     />

@@ -1,6 +1,4 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import { FilterList, MoreVert, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -169,7 +167,7 @@ export const MyAgents = () => {
                             handleMenuClick(event, params.row.id)
                         }}
                     >
-                        <MoreVertIcon />
+                        <MoreVert />
                     </IconButton>
                     <Menu
                         id={`menu-${params.row.id}`}
@@ -227,7 +225,7 @@ export const MyAgents = () => {
                         <Stack className="filter-search-container">
                             <Chip
                                 label="Filters"
-                                icon={<FilterListIcon />}
+                                icon={<FilterList />}
                                 className="filter-chip-item"
                             />
 
@@ -239,7 +237,7 @@ export const MyAgents = () => {
                                 onChange={handleSearchValue}
                                 endAdornment={
                                     <IconButton>
-                                        <SearchOutlinedIcon />
+                                        <SearchOutlined />
                                     </IconButton>
                                 }
                             />

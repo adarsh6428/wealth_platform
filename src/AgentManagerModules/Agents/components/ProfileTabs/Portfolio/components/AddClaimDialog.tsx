@@ -1,4 +1,4 @@
-import CloseIcon from '@mui/icons-material/Close'
+import { Close } from '@mui/icons-material'
 import {
     Avatar,
     Box,
@@ -50,7 +50,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                             More Details
                         </Typography>
                         <IconButton onClick={() => handleShowClaimDialog()}>
-                            <CloseIcon />
+                            <Close />
                         </IconButton>
                     </Stack>
                 </Container>

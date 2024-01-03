@@ -15,6 +15,8 @@ interface PerformanceProgressProps extends CircularProgressProps {
     showMaxValue?: boolean
     size?: number
     thickness?: number
+    isBlock?: boolean
+    showPercentage?: boolean
 }
 
 export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
@@ -27,6 +29,8 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
         showMaxValue,
         size,
         thickness,
+        isBlock,
+        showPercentage,
         ...circularProps
     } = props
 
@@ -36,6 +40,9 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                 variant="determinate"
                 sx={{
                     color: theme.palette.background.default,
+                    [`& .${circularProgressClasses.circle}`]: {
+                        strokeLinecap: isBlock ? '' : 'round',
+                    },
                 }}
                 size={size || 100}
                 thickness={thickness || 5}
@@ -52,7 +59,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                     position: 'absolute',
                     left: 0,
                     [`& .${circularProgressClasses.circle}`]: {
-                        strokeLinecap: 'round',
+                        strokeLinecap: isBlock ? '' : 'round',
                     },
                 }}
                 size={size || 100}
@@ -63,6 +70,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                 <Stack className="performance-progress-item">
                     <Typography className="performance-progress-data">
                         {progressValue}
+                        {showPercentage && '%'}
                     </Typography>
                     {showMaxValue && (
                         <Typography className="performance-progress-text">

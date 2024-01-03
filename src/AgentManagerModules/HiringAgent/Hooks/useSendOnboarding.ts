@@ -2,16 +2,13 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useMutation } from 'react-query'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAgentBoardingContext } from 'src/providers'
 
 export const useSendOnboarding = () => {
-    const { agentDetailAPI } = useAgentBoardingContext()
-
     const sendOnboardingMutation = useMutation(
-        (statuscode: string) =>
+        ({ userid, statuscode }: { userid: string; statuscode: string }) =>
             authAxios.get(
                 getApiUrl('sendOnboarding', {
-                    userid: agentDetailAPI?.userId ?? '',
+                    userid,
                     statuscode,
                 })
             ),
@@ -25,8 +22,8 @@ export const useSendOnboarding = () => {
         }
     )
 
-    const triggerSendOnboarding = (statuscode: string) => {
-        sendOnboardingMutation.mutate(statuscode)
+    const triggerSendOnboarding = (statuscode: string, userid: string) => {
+        sendOnboardingMutation.mutate({ userid, statuscode })
     }
 
     return {

@@ -1,6 +1,4 @@
 import {
-    FilterList,
-    MoreVert,
     NotificationsActiveOutlined,
     SearchOutlined,
 } from '@mui/icons-material'
@@ -26,14 +24,14 @@ import { AgentDrawer } from './AgentDrawer'
 
 export type StatusColors = {
     'New User': string
-    'KYC Completed': string
+    'Approval Pending': string
     'Onboarding Started': string
     'Documentation Pending': string
 }
 
 export const chipStatusColors: StatusColors = {
     'New User': '#355323',
-    'KYC Completed': '#671A1A',
+    'Approval Pending': '#671A1A',
     'Onboarding Started': '#45716B',
     'Documentation Pending': '#154466',
 }
@@ -43,8 +41,7 @@ export const HiringAgent = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const [tabValue, setTabValue] = useState<string>('1')
     const [searchValue, setSearchValue] = useState<string>('')
-    // const [currentHiringActiveChip, setCurrentHiringActiveChip] =
-    //     useState<string>('All')
+
     const [hiringUserDrawerOpen, setHiringUserDrawerOpen] =
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
@@ -179,20 +176,6 @@ export const HiringAgent = () => {
                 ) : (
                     <Typography className="blue-text">SEND FORM</Typography>
                 ),
-        },
-        {
-            field: 'options',
-            headerName: '',
-            sortable: false,
-            disableColumnMenu: true,
-            headerClassName: 'hiring-table-header',
-            align: 'center',
-            width: 50,
-            renderCell: () => (
-                <IconButton>
-                    <MoreVert />
-                </IconButton>
-            ),
         },
     ]
 
@@ -342,12 +325,6 @@ export const HiringAgent = () => {
                                 </Stack>
 
                                 <Stack className="filter-search-container">
-                                    <Chip
-                                        label="Filters"
-                                        icon={<FilterList />}
-                                        className="filter-chip-item"
-                                    />
-
                                     <OutlinedInput
                                         type="text"
                                         placeholder="search"

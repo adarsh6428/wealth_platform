@@ -55,7 +55,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     }).format(timestamp)
 
     const handleSendonboarding = () => {
-        triggerSendOnboarding('ONBD')
+        triggerSendOnboarding('ONBD', agentDetailAPI?.userId ?? '')
     }
 
     const handleDenyOnboarding = () => {

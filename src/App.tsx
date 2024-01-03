@@ -15,7 +15,6 @@ import {
     AddKycCertiticates,
     AgentOnboardingLogin,
     OnboardingStepperForm,
-    QuizQuestion,
 } from './modules/AgentOnboardingLogin'
 import { HomePage } from './modules/Home'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
@@ -324,10 +323,6 @@ function App() {
                                             <Route
                                                 path="/agent-manager/hiring"
                                                 element={<HiringAgent />}
-                                            />
-                                            <Route
-                                                path="/agent-manager/quiz"
-                                                element={<QuizQuestion />}
                                             />
                                             <Route
                                                 path="/agent-manager/my-agents"

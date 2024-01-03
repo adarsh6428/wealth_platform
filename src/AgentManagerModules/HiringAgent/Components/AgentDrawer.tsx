@@ -11,6 +11,9 @@ import {
     Button,
     Card,
     Chip,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     Divider,
     Drawer,
     Grid,
@@ -20,7 +23,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
 import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
@@ -54,6 +57,15 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
 
     const handleSendonboarding = () => {
         triggerSendOnboarding()
+    }
+
+    const [open, setOpen] = useState(false)
+
+    const handleClickOpen = () => {
+        setOpen(true)
+    }
+    const handleClose = () => {
+        setOpen(false)
     }
 
     return (
@@ -205,7 +217,17 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 justifyContent="space-between"
                             >
                                 <Typography>KYC Documents (4)</Typography>
-                                <OpenInFull className="check-color" />
+                                <ArrowForward className="arrow-btn" />
+                            </Stack>
+                        </Card>
+
+                        <Card className="kyc-documents-card card-redius">
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                            >
+                                <Typography>Bank Account Details</Typography>
+                                <ArrowForward className="arrow-btn" />
                             </Stack>
                         </Card>
 
@@ -333,6 +355,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                     <Stack
                                         flexDirection="row"
                                         justifyContent="space-between"
+                                        onClick={handleClickOpen}
                                     >
                                         <Typography className="arrow-btn">
                                             VIEW TEST ANSWERS
@@ -375,10 +398,89 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         </Button>
                     </Stack>
                 )}
+
+                <BootstrapDialog
+                    onClose={handleClose}
+                    aria-labelledby="customized-dialog-title"
+                    open={open}
+                >
+                    <DialogTitle
+                        sx={{ m: 0, p: 2 }}
+                        id="customized-dialog-title"
+                    >
+                        Psychometric Analysis - Test Answers
+                    </DialogTitle>
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleClose}
+                        sx={{
+                            position: 'absolute',
+                            right: 8,
+                            top: 8,
+                            color: (theme) => theme.palette.grey[500],
+                        }}
+                    >
+                        <Close />
+                    </IconButton>
+                    <DialogContent
+                        sx={{
+                            minWidth: '600px',
+                            paddingTop: '0 !important',
+                            paddingBottom: '0 !important',
+                        }}
+                    >
+                        <Box
+                            className="border-bottom-inModal"
+                            sx={{ paddingTop: '0 !important' }}
+                        >
+                            <Typography>
+                                My interests change from year to year...
+                            </Typography>
+                            <Typography className="heading-drayer">
+                                Fully disagree
+                            </Typography>
+                        </Box>
+                        <Box className="border-bottom-inModal">
+                            <Typography>
+                                My interests change from year to year...
+                            </Typography>
+                            <Typography className="heading-drayer">
+                                Fully disagree
+                            </Typography>
+                        </Box>
+                        <Box
+                            className="border-bottom-inModal"
+                            sx={{ borderBottom: 'none !important' }}
+                        >
+                            <Typography>
+                                My interests change from year to year...
+                            </Typography>
+                            <Typography className="heading-drayer">
+                                Fully disagree
+                            </Typography>
+                        </Box>
+                    </DialogContent>
+                </BootstrapDialog>
             </AgentDrawerStyles>
         </Drawer>
     )
 }
+const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+    '& .MuiDialogContent-root': {
+        padding: theme.spacing(2),
+    },
+    '& .MuiDialogActions-root': {
+        padding: theme.spacing(1),
+    },
+    '.border-bottom-inModal': {
+        borderBottom: '1px solid #F3F3F3',
+        padding: '12px 0',
+    },
+    '.heading-drayer': {
+        fontSize: '18px',
+        fontWeight: '800',
+    },
+}))
 
 const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     height: '100%',

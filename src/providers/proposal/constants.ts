@@ -11,3 +11,5 @@ export const FieldTypeArray = [
     'Text',
     'Time',
 ]
+
+export const FieldsWithRepeater = [...FieldTypeArray, 'Repeater']

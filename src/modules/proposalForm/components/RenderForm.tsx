@@ -35,7 +35,7 @@ export const RenderForm = () => {
             <Stack p={2}>
                 {currentStepGroupPages?.map((page, index) => {
                     const title = page.StepGroupName
-                    if (!page.VisibleCondition) return null
+                    if (page.VisibleCondition === 0) return null
                     return (
                         <Stack gap={2} mb={2} key={page.ControlId}>
                             {index === 0 && (
@@ -56,7 +56,7 @@ export const RenderForm = () => {
                                         }}
                                         variant="caption"
                                     >
-                                        {page.MainDescription}
+                                        whkwuehuwe{page.MainDescription}
                                     </Typography>
                                 </>
                             )}

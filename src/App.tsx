@@ -67,6 +67,7 @@ import {
     MFSetupFormProvider,
     MutualFundsProvider,
 } from './providers'
+import { AgentManagerProvider } from './providers/agentManager'
 
 function App() {
     return (
@@ -311,54 +312,61 @@ function App() {
                                         </Route>
                                     </Route>
                                 </Route>
-
-                                <Route element={<AgentOnboardingProvider />}>
+                                <Route element={<AgentManagerProvider />}>
                                     <Route
-                                        path="/agent-manager"
-                                        element={<AgentManagerLayout />}
+                                        element={<AgentOnboardingProvider />}
                                     >
                                         <Route
-                                            path="/agent-manager/hiring"
-                                            element={<HiringAgent />}
-                                        />
-                                        <Route
-                                            path="/agent-manager/my-agents"
-                                            element={<MyAgents />}
-                                        />
-                                        <Route
-                                            path="/agent-manager/my-agents/agent-profile"
-                                            element={<AgentProfile />}
-                                        />
-                                    </Route>
+                                            path="/agent-manager"
+                                            element={<AgentManagerLayout />}
+                                        >
+                                            <Route
+                                                path="/agent-manager/hiring"
+                                                element={<HiringAgent />}
+                                            />
+                                            <Route
+                                                path="/agent-manager/my-agents"
+                                                element={<MyAgents />}
+                                            />
+                                            <Route
+                                                path="/agent-manager/my-agents/agent-profile"
+                                                element={<AgentProfile />}
+                                            />
+                                        </Route>
 
-                                    <Route
-                                        path="/agent-manager/login"
-                                        element={<AdminLogin />}
-                                    />
-                                    <Route
-                                        element={<AgentOnboardAuthProvider />}
-                                    >
+                                        <Route
+                                            path="/agent-manager/login"
+                                            element={<AdminLogin />}
+                                        />
                                         <Route
                                             element={
-                                                <AddClientProvider userType="agent" />
+                                                <AgentOnboardAuthProvider />
                                             }
                                         >
                                             <Route
-                                                path="/agent-onboarding/login"
                                                 element={
-                                                    <AgentOnboardingLogin />
+                                                    <AddClientProvider userType="agent" />
                                                 }
-                                            />
-                                            <Route
-                                                path="/agent-onboarding/kyc/:userid"
-                                                element={
-                                                    <OnboardingStepperForm />
-                                                }
-                                            />
-                                            <Route
-                                                path="/agent-onboarding/certificate/:userid"
-                                                element={<AddKycCertiticates />}
-                                            />
+                                            >
+                                                <Route
+                                                    path="/agent-onboarding/login"
+                                                    element={
+                                                        <AgentOnboardingLogin />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/agent-onboarding/kyc/:userid"
+                                                    element={
+                                                        <OnboardingStepperForm />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/agent-onboarding/certificate/:userid"
+                                                    element={
+                                                        <AddKycCertiticates />
+                                                    }
+                                                />
+                                            </Route>
                                         </Route>
                                     </Route>
                                 </Route>

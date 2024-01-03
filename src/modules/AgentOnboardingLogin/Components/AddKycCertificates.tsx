@@ -45,7 +45,6 @@ export const AddKycCertiticates = () => {
     const { userid } = useParams()
     const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
-    console.log(agentDetailAPI)
 
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
@@ -84,6 +83,19 @@ export const AddKycCertiticates = () => {
         deleteAdminDocs.mutate({
             docId: id,
         })
+        setFilesData((prevState) =>
+            prevState.map((fileData, index) => {
+                if (index === formCertificateNumber) {
+                    return {
+                        ...fileData,
+                        file: '',
+                        fileName: '',
+                        userDocId: 1,
+                    }
+                }
+                return fileData
+            })
+        )
     }
 
     const handleAddCertificate = () => {

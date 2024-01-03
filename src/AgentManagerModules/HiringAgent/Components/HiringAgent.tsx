@@ -233,7 +233,7 @@ export const HiringAgent = () => {
         } else if (searchParams.get('tab') === 'disqualified') {
             setTabValue('2')
         }
-    }, [searchParams, setStageCode])
+    }, [searchParams])
 
     return (
         <HiringAgentStyle>
@@ -258,10 +258,15 @@ export const HiringAgent = () => {
                             className="hiring-tabs-container"
                         >
                             <Tab
-                                label={`Active (${hiringRowsCount?.reduce(
-                                    (sum, item) => sum + item.labelCount,
-                                    0
-                                )})`}
+                                label={`Active (${hiringRowsCount
+                                    ?.filter(
+                                        (entry) => entry.labelCode !== 'AREJ'
+                                    )
+                                    .reduce(
+                                        (total, entry) =>
+                                            total + entry.labelCount,
+                                        0
+                                    )})`}
                                 onClick={() =>
                                     handleCurrentHiringActiveChip('ALL')
                                 }
@@ -286,11 +291,16 @@ export const HiringAgent = () => {
                             <Stack className="chip-filter-container">
                                 <Stack className="chip-container">
                                     <Chip
-                                        label={`All (${hiringRowsCount?.reduce(
-                                            (sum, item) =>
-                                                sum + item.labelCount,
-                                            0
-                                        )})`}
+                                        label={`All (${hiringRowsCount
+                                            ?.filter(
+                                                (entry) =>
+                                                    entry.labelCode !== 'AREJ'
+                                            )
+                                            .reduce(
+                                                (total, entry) =>
+                                                    total + entry.labelCount,
+                                                0
+                                            )})`}
                                         sx={{
                                             background:
                                                 stageCode === 'ALL'

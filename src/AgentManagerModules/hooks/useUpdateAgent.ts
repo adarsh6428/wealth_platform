@@ -1,8 +1,5 @@
-import { useEffect } from 'react'
 import { useMutation } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAgentBoardingContext } from 'src/providers'
-import { useAgentDetails, useAgentHiringData } from '..'
 
 interface User {
     userId: string
@@ -39,27 +36,9 @@ interface User {
 }
 
 export const useUpdateAgent = () => {
-    const { agentDetailAPI } = useAgentBoardingContext()
-    const { getAgentHiringData } = useAgentHiringData()
-    const { setSearchText, getAgentDetails } = useAgentDetails()
-
-    useEffect(() => {
-        setSearchText(agentDetailAPI?.userId ?? '')
-    }, [agentDetailAPI?.userId, setSearchText])
-
     const updateAgentDetail = useMutation(
         ['updateAgentDetail'],
-        (values: User) =>
-            authAxios.post(getApiUrl('updateAgentDetail'), values),
-        {
-            onSuccess: () => {
-                getAgentHiringData.refetch()
-                getAgentDetails.refetch()
-            },
-            onError: (err) => {
-                console.log(err)
-            },
-        }
+        (values: User) => authAxios.post(getApiUrl('updateAgentDetail'), values)
     )
 
     return {

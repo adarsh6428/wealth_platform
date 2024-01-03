@@ -2,7 +2,12 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
+import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
+import {
+    IAgentLoginAPIData,
+    useAgentBoardingContext,
+    useAgentOnboardAuth,
+} from 'src/providers'
 import { indianPhoneNumberRegex, yup } from 'src/utilities'
 
 export const useAgentLogin = () => {
@@ -33,14 +38,35 @@ export const useAgentLogin = () => {
         ),
     })
 
+    const { setSearchText } = useAgentDetails()
+    const { updateAgentDetail } = useUpdateAgent()
+    const { agentDetailAPI } = useAgentBoardingContext()
+
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
             verifyAgentOtp?.mutate(otp, {
                 onSuccess: (res) => {
                     if (res.data.response === 'Verified') {
-                        navigate(
-                            `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
-                        )
+                        if (
+                            agentDetailAPI?.stagecode === 'NEW' ||
+                            agentDetailAPI?.stagecode === 'ONBD' ||
+                            agentDetailAPI?.stagecode === 'KYCD' ||
+                            agentDetailAPI?.stagecode === 'BANK'
+                        ) {
+                            updateAgentDetail.mutate({
+                                userId: agentDetailAPI?.userId,
+                                loggedUserID: agentDetailAPI?.userId,
+                                stagecode: 'ONBD',
+                            })
+
+                            navigate(
+                                `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
+                            )
+                        } else if (agentDetailAPI?.stagecode === 'APPD') {
+                            navigate(
+                                `/agent-onboarding/certificate/${agentOnboardApiResp?.userid}`
+                            )
+                        }
                     }
                 },
             })
@@ -55,6 +81,7 @@ export const useAgentLogin = () => {
                         if (res.data.response?.userid) {
                             setIsOtpSent(true)
                             setAgentOnboardApiResp(res.data.response)
+                            setSearchText(res.data.response?.userid)
                         }
                     },
                 }

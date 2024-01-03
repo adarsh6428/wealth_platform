@@ -26,7 +26,12 @@ import {
 import { useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
-import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
+import {
+    StatusColors,
+    chipStatusColors,
+    useAgentHiringData,
+    useSendOnboarding,
+} from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
@@ -43,9 +48,15 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     const theme = useTheme()
     const { agentManagerDetailAPI } = useAgentManagerContext()
     const { agentDetailAPI } = useAgentBoardingContext()
-    const { setSearchText } = useAgentDetails()
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
+
+    const { getAgentHiringData } = useAgentHiringData()
+    const { setSearchText, getAgentDetails } = useAgentDetails()
+
+    useEffect(() => {
+        setSearchText(agentDetailAPI?.userId ?? '')
+    }, [agentDetailAPI?.userId, setSearchText])
 
     useEffect(() => {
         setSearchText(agentDetailsId)
@@ -63,11 +74,19 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     }
 
     const handleDenyOnboarding = () => {
-        updateAgentDetail.mutate({
-            userId: agentDetailAPI?.userId ?? '',
-            loggedUserID: agentManagerDetailAPI?.userid ?? '',
-            stagecode: 'AREJ',
-        })
+        updateAgentDetail.mutate(
+            {
+                userId: agentDetailAPI?.userId ?? '',
+                loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                stagecode: 'AREJ',
+            },
+            {
+                onSuccess: () => {
+                    getAgentHiringData.refetch()
+                    getAgentDetails.refetch()
+                },
+            }
+        )
     }
 
     const [open, setOpen] = useState(false)

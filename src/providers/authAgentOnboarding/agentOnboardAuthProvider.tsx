@@ -1,0 +1,85 @@
+import { AxiosResponse } from 'axios'
+import { differenceInDays } from 'date-fns'
+import { useEffect, useMemo, useState } from 'react'
+import { useMutation } from 'react-query'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { Nullable } from 'src/utilities'
+import { AgentOnboardAuthContext, IAgentOnboardAuthContext } from '.'
+import { useAgentOnboardStore } from './hooks/useAgentOnboardStore'
+import { IAgentLoginAPIData, ILoginAgentData } from './types'
+
+const PUBLIC_ROUTES = ['/agent-onboarding/login']
+
+export const AgentOnboardAuthProvider = () => {
+    const location = useLocation()
+    const navigate = useNavigate()
+    const { agentLoggedInData, setAgentLoggedInData } = useAgentOnboardStore()
+    const [agentData, setAgentData] =
+        useState<Nullable<IAgentLoginAPIData>>(null)
+
+    const sendAgentOTP = useMutation(
+        (values: ILoginAgentData) =>
+            authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
+        {
+            onSuccess: (res) => {
+                if (res.data.response?.userid) setAgentData(res.data.response)
+            },
+            onError: (error) => console.error(error),
+        }
+    )
+
+    const verifyAgentOtp = useMutation(
+        ['getOTPvalidation'],
+        (otp: string): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getOTPvalidation', {
+                    otp,
+                    refId: agentData?.refId ?? '',
+                    otpScreen: 'AGNT',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                if (res.data.response === 'Verified') {
+                    setAgentLoggedInData(agentData)
+                }
+            },
+            onError: (error) => console.log(error),
+        }
+    )
+
+    useEffect(() => {
+        if (
+            agentLoggedInData?.loginTime &&
+            differenceInDays(
+                new Date(),
+                new Date(agentLoggedInData.loginTime)
+            ) > 10
+        ) {
+            setAgentLoggedInData(null)
+            // navigate('/agent-onboarding/login') // TODO: comment this for development
+            return
+        }
+        if (
+            agentLoggedInData?.refId &&
+            PUBLIC_ROUTES.includes(location.pathname)
+        ) {
+            // navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`) // TODO: comment this for development
+        }
+    }, [agentLoggedInData, location.pathname, navigate, setAgentLoggedInData])
+
+    const value: IAgentOnboardAuthContext = useMemo(
+        () => ({
+            sendAgentOTP,
+            verifyAgentOtp,
+        }),
+        [sendAgentOTP, verifyAgentOtp]
+    )
+
+    return (
+        <AgentOnboardAuthContext.Provider value={value}>
+            <Outlet />
+        </AgentOnboardAuthContext.Provider>
+    )
+}

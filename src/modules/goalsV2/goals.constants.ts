@@ -750,7 +750,7 @@ export const getFormValidationSchema = (
         }),
         SE: yup.object().shape({
             investments: yup
-                .string()
+                .string() // to check type is string
                 .when([], (_, schema) =>
                     goalsWithValues.includes('SE')
                         ? schema.required('Required')

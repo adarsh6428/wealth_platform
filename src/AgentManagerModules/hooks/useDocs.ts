@@ -1,5 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useMutation, useQuery } from 'react-query'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentBoardingContext } from 'src/providers'
 import { IagentDetails, UserDoc } from 'src/utilities'
@@ -73,6 +74,7 @@ export const useAdminDocs = () => {
             ),
         {
             onSuccess: (res, values) => {
+                toast(res.data.response)
                 const userDocIdToRemove = values?.docId
 
                 if (userDocIdToRemove && agentDetailAPI?.userDocs) {

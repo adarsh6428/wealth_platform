@@ -3,6 +3,7 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     HiringAgentData,
@@ -19,17 +20,23 @@ export const useAgentHiringData = () => {
     const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
         HiringAgentData[]
     >([])
+
+    const [searchParams, setSearchParams] = useSearchParams()
     const [hiringRowsCount, setHiringRowsCount] = useState<Label[]>()
-    const [stageCode, setStageCode] = useState<string>('ALL')
+
+    const [stageCode, setStageCode] = useState<string>(
+        searchParams.get('category') || 'ALL'
+    )
+
     const [pageIndex, setPageIndex] = useState<number>(0)
-    const [pageSize, setPageSize] = useState<number>(10)
+    const [pageSize, setPageSize] = useState<number>(100)
 
     const getAgentHiringData = useQuery(
-        ['getHiringAgentData'],
+        ['getHiringAgentData', stageCode],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getHiringAgentData', {
-                    stageCode: 'ALL',
+                    stageCode,
                     pageIndex: pageIndex.toString(),
                     pageSize: pageSize.toString(),
                 })
@@ -53,6 +60,12 @@ export const useAgentHiringData = () => {
     )
 
     return {
+        stageCode,
+        setStageCode,
+        pageIndex,
+        setPageIndex,
+        pageSize,
+        setPageSize,
         hiringAgentDataAPI,
         hiringRowsCount,
         getAgentHiringData,

@@ -203,60 +203,56 @@ export const AddKycCertiticates = () => {
     }, [filesData, agentDetailAPI])
 
     useEffect(() => {
-        if (agentDetailAPI?.userDocs) {
-            setFilesData((prevFilesData) => {
-                const filteredPrevFilesData = prevFilesData.filter(
-                    (fileData) => fileData.subtype !== 'other'
+        setFilesData((prevFilesData) => {
+            const filteredPrevFilesData = prevFilesData.filter(
+                (fileData) => fileData.subtype !== 'other'
+            )
+
+            const updatedFilesData = filteredPrevFilesData.map((fileData) => {
+                const matchingUserDoc = agentDetailAPI?.userDocs.find(
+                    (userDoc) => userDoc.shortname === fileData.subtype
                 )
 
-                const updatedFilesData = filteredPrevFilesData.map(
-                    (fileData) => {
-                        const matchingUserDoc = agentDetailAPI.userDocs.find(
-                            (userDoc) => userDoc.shortname === fileData.subtype
-                        )
-
-                        if (matchingUserDoc) {
-                            return {
-                                ...fileData,
-                                file: matchingUserDoc.docpath || '',
-                                fileName: matchingUserDoc.label || '',
-                                userDocId: matchingUserDoc.userDocId || 0,
-                            }
-                        }
-
-                        return fileData
+                if (matchingUserDoc) {
+                    return {
+                        ...fileData,
+                        file: matchingUserDoc.docpath || '',
+                        fileName: matchingUserDoc.label || '',
+                        userDocId: matchingUserDoc.userDocId || 0,
                     }
-                )
+                }
 
-                const existingOtherSubtypes = new Set(
-                    updatedFilesData
-                        .filter((fileData) => fileData.subtype === 'other')
-                        .map((fileData) => fileData.name)
-                )
-
-                ;(agentDetailAPI.userDocs || [])
-                    .filter((userDoc) => userDoc.shortname === 'other')
-                    .forEach((otherData) => {
-                        const existingName = otherData.label || ''
-
-                        if (!existingOtherSubtypes.has(existingName)) {
-                            const newOtherSubtype: FileData = {
-                                name: `certificate ${otherData.userDocId}`,
-                                subtype: 'other',
-                                file: otherData.docpath || '',
-                                fileName: otherData.label || '',
-                                userDocId: otherData.userDocId || 0,
-                                isRequired: false,
-                            }
-
-                            updatedFilesData.push(newOtherSubtype)
-                            existingOtherSubtypes.add(existingName)
-                        }
-                    })
-
-                return updatedFilesData
+                return fileData
             })
-        }
+
+            const existingOtherSubtypes = new Set(
+                updatedFilesData
+                    .filter((fileData) => fileData.subtype === 'other')
+                    .map((fileData) => fileData.name)
+            )
+
+            ;(agentDetailAPI?.userDocs || [])
+                .filter((userDoc) => userDoc.shortname === 'other')
+                .forEach((otherData) => {
+                    const existingName = otherData.label || ''
+
+                    if (!existingOtherSubtypes.has(existingName)) {
+                        const newOtherSubtype: FileData = {
+                            name: `certificate ${otherData.userDocId}`,
+                            subtype: 'other',
+                            file: otherData.docpath || '',
+                            fileName: otherData.label || '',
+                            userDocId: otherData.userDocId || 0,
+                            isRequired: false,
+                        }
+
+                        updatedFilesData.push(newOtherSubtype)
+                        existingOtherSubtypes.add(existingName)
+                    }
+                })
+
+            return updatedFilesData
+        })
     }, [agentDetailAPI])
 
     return (

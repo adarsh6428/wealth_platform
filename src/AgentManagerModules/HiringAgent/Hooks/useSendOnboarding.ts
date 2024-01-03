@@ -8,11 +8,11 @@ export const useSendOnboarding = () => {
     const { agentDetailAPI } = useAgentBoardingContext()
 
     const sendOnboardingMutation = useMutation(
-        () =>
+        (statuscode: string) =>
             authAxios.get(
                 getApiUrl('sendOnboarding', {
                     userid: agentDetailAPI?.userId ?? '',
-                    statuscode: 'ONBD',
+                    statuscode,
                 })
             ),
         {
@@ -25,8 +25,8 @@ export const useSendOnboarding = () => {
         }
     )
 
-    const triggerSendOnboarding = () => {
-        sendOnboardingMutation.mutate()
+    const triggerSendOnboarding = (statuscode: string) => {
+        sendOnboardingMutation.mutate(statuscode)
     }
 
     return {

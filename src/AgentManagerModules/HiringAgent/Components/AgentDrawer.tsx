@@ -20,7 +20,8 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect } from 'react'
-import { useAgentBoardingContext } from 'src/providers'
+import { useUpdateAgent } from 'src/AgentManagerModules'
+import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
 import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
@@ -36,12 +37,16 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     agentDetailsId,
 }) => {
     const theme = useTheme()
+    const { agentManagerDetailAPI } = useAgentManagerContext()
+    const { agentDetailAPI } = useAgentBoardingContext()
     const { setSearchText } = useAgentDetails()
+    const { triggerSendOnboarding } = useSendOnboarding()
+    const { updateAgentDetail } = useUpdateAgent()
 
     useEffect(() => {
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
-    const { agentDetailAPI } = useAgentBoardingContext()
+
     const timestamp = new Date(agentDetailAPI?.createdon ?? new Date())
     const formattedDate = new Intl.DateTimeFormat('en-IN', {
         year: 'numeric',
@@ -49,10 +54,16 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         day: 'numeric',
     }).format(timestamp)
 
-    const { triggerSendOnboarding } = useSendOnboarding()
-
     const handleSendonboarding = () => {
-        triggerSendOnboarding()
+        triggerSendOnboarding('ONBD')
+    }
+
+    const handleDenyOnboarding = () => {
+        updateAgentDetail.mutate({
+            userId: agentDetailAPI?.userId ?? '',
+            loggedUserID: agentManagerDetailAPI?.userid ?? '',
+            stagecode: 'AREJ',
+        })
     }
 
     return (
@@ -358,6 +369,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                             variant="text"
                             color="error"
                             className="btn-font"
+                            onClick={handleDenyOnboarding}
                         >
                             DENY
                         </Button>

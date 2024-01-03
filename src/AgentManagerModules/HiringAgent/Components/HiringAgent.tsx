@@ -376,7 +376,7 @@ export const HiringAgent = () => {
                                         handleRowClick(rowData)
                                     }
                                     disableVirtualization
-                                    pageSizeOptions={[100]}
+                                    pageSizeOptions={[pageSize]}
                                     disableRowSelectionOnClick
                                 />
                             </Box>

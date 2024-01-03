@@ -19,7 +19,7 @@ export const useLoadDynamicField = ({
         const data = dynamicKeywordList
         const json = data?.Keywords ?? []
         const listval = data?.ListVals
-        const genderselected = form.getValues('ddlLI_GENDER')
+        // const genderselected = form.getValues('ddlLI_GENDER')
 
         const extrakwds = [
             '@Occupation_Extra_Spouse',
@@ -42,7 +42,7 @@ export const useLoadDynamicField = ({
             '@Sport_Extra',
             '@Other_Extra',
         ]
-        form.setValue('HdnCompanyId', JSON.stringify(json))
+        // form.setValue('HdnCompanyId', JSON.stringify(json))
 
         const fields = json
             .filter(
@@ -55,13 +55,13 @@ export const useLoadDynamicField = ({
                     FieldType,
                     FieldCaption,
                 }) => {
-                    const KeywordName = KeywordNameWithSymbol.replace('@', '')
+                    // const KeywordName = KeywordNameWithSymbol.replace('@', '')
                     // If IsMapped == false then rendered products fields
                     if (FieldType.toUpperCase() === 'CHECKBOX') {
                         // FieldType is Checkbox
                         return {
                             fieldType: 'checkbox',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                         }
                     }
@@ -89,7 +89,7 @@ export const useLoadDynamicField = ({
                               }))
                         return {
                             fieldType: 'radio',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                             options,
                         }
@@ -112,7 +112,7 @@ export const useLoadDynamicField = ({
                         )
                         return {
                             fieldType: 'dropdown',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                             options,
                         }
@@ -121,7 +121,7 @@ export const useLoadDynamicField = ({
                         // FieldType is DOB
                         return {
                             fieldType: 'dob',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                         }
                     }
@@ -129,7 +129,7 @@ export const useLoadDynamicField = ({
                         // FieldType is DATE
                         return {
                             fieldType: 'date',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                         }
                     }
@@ -137,7 +137,7 @@ export const useLoadDynamicField = ({
                         // FieldType is NUMBER
                         return {
                             fieldType: 'number',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                         }
                     }
@@ -145,19 +145,19 @@ export const useLoadDynamicField = ({
                         // FieldType is checkbox
                         return {
                             fieldType: 'checkbox',
-                            id: `dyn${KeywordName}`,
+                            id: KeywordNameWithSymbol,
                             label: FieldCaption,
                         }
                     }
                     return {
                         fieldType: 'text',
-                        id: `dyn${KeywordName}`,
+                        id: KeywordNameWithSymbol,
                         label: FieldCaption,
                     }
                 }
             )
         setDynamicFields(fields)
-    }, [dynamicKeywordList, form])
+    }, [dynamicKeywordList])
 
     console.log({ dynamicFields })
 

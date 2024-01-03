@@ -39,6 +39,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+    postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getNavGraphValues: `${mutualFundsBaseURL}/MF/api/GetNavDetails/${apiArgs?.fundId}`,
     getAverageNavGraphValues: `${mutualFundsBaseURL}/MF/api/DataForCategoryGraph?mstarId=${apiArgs?.fundId}`,
     postInvestingAccountDetails: `${mutualFundsBaseURL}/mfsetup/createbseclient`,

@@ -19,8 +19,8 @@ import {
     styled,
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { useAdminDocs, useAgentDetails } from 'src/AgentManagerModules'
+import { useNavigate } from 'react-router-dom'
+import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
 import { SuccessOrientation } from '.'
 
@@ -34,6 +34,7 @@ interface FileData {
 }
 
 export const AddKycCertiticates = () => {
+    const navigate = useNavigate()
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
 
@@ -42,10 +43,8 @@ export const AddKycCertiticates = () => {
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
-    const { userid } = useParams()
-    const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
-
+    const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
     const [filesData, setFilesData] = useState<FileData[]>([
@@ -77,6 +76,7 @@ export const AddKycCertiticates = () => {
 
     const checkFilesValidity = (files: FileData[]): boolean =>
         files.every((file) => !file.isRequired || file.file !== '')
+
     const isValid = checkFilesValidity(filesData)
 
     const handleDeleteCertificate = (id: number) => {
@@ -144,9 +144,9 @@ export const AddKycCertiticates = () => {
             const file: File = files[0]
             const base64String = await convertFileToBase64(file)
 
-            if (userid) {
+            if (agentDetailAPI?.userId) {
                 saveAdminDocs.mutate({
-                    userid: userid as string,
+                    userid: agentDetailAPI?.userId,
                     artifacts: [
                         {
                             imagefile: base64String.slice(
@@ -185,9 +185,9 @@ export const AddKycCertiticates = () => {
         const base64String = await convertFileToBase64(file)
         setIsFileLoading(true)
 
-        if (userid) {
+        if (agentDetailAPI?.userId) {
             saveAdminDocs.mutate({
-                userid: userid as string,
+                userid: agentDetailAPI?.userId,
                 artifacts: [
                     {
                         imagefile: base64String.slice(
@@ -209,12 +209,25 @@ export const AddKycCertiticates = () => {
     const filesDataRef = useRef(filesData)
 
     useEffect(() => {
-        setSearchText(userid as string)
-    }, [setSearchText, userid])
-
-    useEffect(() => {
         filesDataRef.current = filesData
-    }, [filesData, agentDetailAPI])
+
+        if (agentDetailAPI) {
+            if (isValid) {
+                updateAgentDetail.mutate({
+                    userId: agentDetailAPI?.userId ?? '',
+                    loggedUserID: agentDetailAPI?.userId ?? '',
+                    stagecode: 'STCO',
+                })
+            } else {
+                updateAgentDetail.mutate({
+                    userId: agentDetailAPI?.userId ?? '',
+                    loggedUserID: agentDetailAPI?.userId ?? '',
+                    stagecode: 'TRCE',
+                })
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filesData, agentDetailAPI, isValid, navigate])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -357,7 +370,7 @@ export const AddKycCertiticates = () => {
                     <Button
                         variant="text"
                         className="close-item"
-                        href="/agent-onboarding/login"
+                        href="/agent-onboarding/logout"
                     >
                         LOG OUT
                     </Button>
@@ -381,7 +394,7 @@ export const AddKycCertiticates = () => {
                                 />
                                 <Button
                                     variant="text"
-                                    href="/agent-onboarding/login"
+                                    href="/agent-onboarding/logout"
                                 >
                                     LOG OUT
                                 </Button>

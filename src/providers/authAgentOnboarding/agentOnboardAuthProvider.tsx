@@ -3,20 +3,29 @@ import { differenceInDays } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { AgentOnboardAuthContext, IAgentOnboardAuthContext } from '.'
+import { useAgentBoardingContext } from '..'
 import { useAgentOnboardStore } from './hooks/useAgentOnboardStore'
 import { IAgentLoginAPIData, ILoginAgentData } from './types'
 
-const PUBLIC_ROUTES = ['/agent-onboarding/login']
+const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 
 export const AgentOnboardAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
-    const { agentLoggedInData, setAgentLoggedInData } = useAgentOnboardStore()
+    const { agentLoggedInData, setAgentLoggedInData, reset } =
+        useAgentOnboardStore()
     const [agentData, setAgentData] =
         useState<Nullable<IAgentLoginAPIData>>(null)
+    const { agentDetailAPI } = useAgentBoardingContext()
+    const { setSearchText } = useAgentDetails()
+
+    useEffect(() => {
+        setSearchText(agentLoggedInData?.userid ?? '')
+    })
 
     const sendAgentOTP = useMutation(
         (values: ILoginAgentData) =>
@@ -56,26 +65,49 @@ export const AgentOnboardAuthProvider = () => {
                     new Date(),
                     new Date(agentLoggedInData.loginTime)
                 ) > 10) ||
-            !agentLoggedInData
+            !agentLoggedInData ||
+            location.pathname === '/agent-onboarding/logout'
         ) {
-            setAgentLoggedInData(null)
-            // navigate('/agent-onboarding/login') // TODO: comment this for development
+            reset()
+            // setAgentLoggedInData(null)
+            navigate('/agent-onboarding/login')
             return
         }
-        if (
-            agentLoggedInData?.refId &&
-            PUBLIC_ROUTES.includes(location.pathname)
-        ) {
-            // navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`) // TODO: comment this for development
+
+        if (agentLoggedInData?.refId) {
+            if (
+                agentDetailAPI?.stagecode === 'NEW' ||
+                agentDetailAPI?.stagecode === 'ONBD' ||
+                agentDetailAPI?.stagecode === 'KYCD' ||
+                agentDetailAPI?.stagecode === 'BANK'
+            ) {
+                navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`)
+            } else if (
+                agentDetailAPI?.stagecode === 'APPD' ||
+                agentDetailAPI?.stagecode === 'TRCE' ||
+                agentDetailAPI?.stagecode === 'STCO'
+            ) {
+                navigate(
+                    `/agent-onboarding/certificate/${agentLoggedInData?.userid}`
+                )
+            }
         }
-    }, [agentLoggedInData, location.pathname, navigate, setAgentLoggedInData])
+    }, [
+        agentDetailAPI?.stagecode,
+        agentLoggedInData,
+        location.pathname,
+        navigate,
+        reset,
+        setAgentLoggedInData,
+    ])
 
     const value: IAgentOnboardAuthContext = useMemo(
         () => ({
             sendAgentOTP,
             verifyAgentOtp,
+            reset,
         }),
-        [sendAgentOTP, verifyAgentOtp]
+        [reset, sendAgentOTP, verifyAgentOtp]
     )
 
     return (

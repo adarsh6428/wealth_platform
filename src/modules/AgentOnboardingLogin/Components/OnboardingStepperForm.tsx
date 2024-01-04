@@ -16,8 +16,6 @@ import {
     styled,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
-import { useParams } from 'react-router-dom'
-import { useAgentDetails } from 'src/AgentManagerModules'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -35,16 +33,11 @@ import {
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
+
     const { activeStep, formSteps, setActiveStep } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
-    const { userid } = useParams()
-    const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
-
-    useEffect(() => {
-        setSearchText(userid as string)
-    }, [setSearchText, userid])
 
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
@@ -99,7 +92,7 @@ export const OnboardingStepperForm = () => {
                     <Box>
                         <Chip
                             className="sidebar-roles-chip"
-                            label="Role - Broker Qualified Person"
+                            label={`Role - ${agentDetailAPI?.roleName}`}
                         />
                         <Typography className="sidebar-resp-title">
                             You&apos;ll be able to perform the following
@@ -182,55 +175,60 @@ export const OnboardingStepperForm = () => {
     )
 }
 
-export const OnboardingSuccessDialog = () => (
-    <Dialog
-        fullWidth
-        maxWidth="md"
-        open={false}
-        PaperProps={{
-            style: {
-                background: '#003A4A',
-            },
-        }}
-    >
-        <OnboardingSuccessDialogStyles>
-            <Box
-                height={103}
-                width={94}
-                justifyContent="center"
-                component="img"
-                src="/assets/images/logo.svg"
-            />
+export const OnboardingSuccessDialog = () => {
+    const { agentDetailAPI } = useAgentBoardingContext()
 
-            <Typography className="dialog-title">
-                Thank you for your interest & submitting the form, Rohan!
-            </Typography>
+    return (
+        <Dialog
+            fullWidth
+            maxWidth="md"
+            open={false}
+            PaperProps={{
+                style: {
+                    background: '#003A4A',
+                },
+            }}
+        >
+            <OnboardingSuccessDialogStyles>
+                <Box
+                    height={103}
+                    width={94}
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/images/logo.svg"
+                />
 
-            <Typography className="dialog-bold-txt">
-                Your form has been submitted to one of our managers, You will
-                hear back from us soon.
-            </Typography>
+                <Typography className="dialog-title">
+                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}`}
+                    !
+                </Typography>
 
-            <Typography className="dialog-txt">
-                Manager: Vikram Sharma, Mumbai | +91 8343 31 3913
-            </Typography>
+                <Typography className="dialog-bold-txt">
+                    Your form has been submitted to one of our managers, You
+                    will hear back from us soon.
+                </Typography>
 
-            <Divider className="dialog-divider" />
+                <Typography className="dialog-txt">
+                    Manager: Vikram Sharma, Mumbai | +91 8343 31 3913
+                </Typography>
 
-            <Typography className="dialog-bold-txt">
-                Stay tuned for further updates on your email and SMS.
-            </Typography>
+                <Divider className="dialog-divider" />
 
-            <Button
-                variant="text"
-                className="close-item"
-                href="/agent-onboarding/login"
-            >
-                LOG OUT
-            </Button>
-        </OnboardingSuccessDialogStyles>
-    </Dialog>
-)
+                <Typography className="dialog-bold-txt">
+                    Stay tuned for further updates on your email and SMS.
+                </Typography>
+
+                <Button
+                    variant="text"
+                    className="close-item"
+                    href="/agent-onboarding/logout"
+                >
+                    LOG OUT
+                </Button>
+            </OnboardingSuccessDialogStyles>
+        </Dialog>
+    )
+}
 
 const OnboardingSuccessDialogStyles = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),

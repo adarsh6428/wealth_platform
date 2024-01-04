@@ -2,14 +2,18 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAddClientContext } from 'src/providers'
 import {
     TBankDetailsSchema,
     addBankSchema,
 } from 'src/utilities/validation/addBank.resolver'
 
 interface IBankAccount {
-    customerId: string
+    customerId?: string
+    userId?: string
     primaryBankAccount: number
     bankDetails: {
         bankName: string
@@ -28,6 +32,12 @@ interface IBankAccount {
         bankEmail: string | undefined | null
     }[]
 }
+
+interface IAgentVerifyBank {
+    accountHolderName: string
+    accountNo: string
+    ifscCode: string
+}
 export const useBankAccounts = ({
     onSuccessAction,
     customerId,
@@ -35,6 +45,8 @@ export const useBankAccounts = ({
     onSuccessAction: () => void
     customerId: string
 }) => {
+    const [searchParam, setSearchParam] = useSearchParams()
+    const { userType } = useAddClientContext()
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
         defaultValues: {
@@ -84,7 +96,19 @@ export const useBankAccounts = ({
                 })) ?? []
         return bankAccountsDetails
     }
-
+    const agentBankAccountVerification = useMutation(
+        ['bankAccountVerification'],
+        (values: IAgentVerifyBank) =>
+            authAxios.post(getApiUrl('bankAccountVerification'), values),
+        {
+            onSuccess: (res) => {
+                toast.success(res?.data?.response?.bankResponse)
+            },
+            onError: (error: AxiosError) => {
+                console.log(error)
+            },
+        }
+    )
     const addBankAccounts = useMutation(
         ['postBankAccounts'],
         (values: IBankAccount) =>
@@ -96,14 +120,49 @@ export const useBankAccounts = ({
             },
         }
     )
+    const addAgentBankAccounts = useMutation(
+        ['postAgentBankAccounts'],
+        (values: IBankAccount) =>
+            authAxios.post(getApiUrl('postAgentBankAccounts'), values),
+        {
+            onSuccess: () => onSuccessAction(),
+            onError: (error: AxiosError) => {
+                console.log(error)
+            },
+        }
+    )
+
+    const handleVerifyAccount = (index: number) => {
+        agentBankAccountVerification.mutate({
+            accountHolderName:
+                bankDetailsForm.getValues(
+                    `bankAccounts.${index}.bankAccountHolder`
+                ) ?? '',
+            accountNo:
+                bankDetailsForm.getValues(
+                    `bankAccounts.${index}.bankAccountNumber`
+                ) ?? '',
+            ifscCode:
+                bankDetailsForm.getValues(`bankAccounts.${index}.ifscCode`) ??
+                '',
+        })
+    }
 
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
-        addBankAccounts.mutate({
-            customerId,
-            primaryBankAccount: values.primaryBankAccount ?? 0,
-            bankDetails: makeBankAccount(),
-        })
+        if (userType === 'agent') {
+            addAgentBankAccounts.mutate({
+                userId: searchParam.get('userId') ?? '',
+                primaryBankAccount: values.primaryBankAccount ?? 0,
+                bankDetails: makeBankAccount(),
+            })
+        } else {
+            addBankAccounts.mutate({
+                customerId,
+                primaryBankAccount: values.primaryBankAccount ?? 0,
+                bankDetails: makeBankAccount(),
+            })
+        }
     })
 
-    return { bankDetailsForm, handleSubmit }
+    return { bankDetailsForm, handleSubmit, handleVerifyAccount }
 }

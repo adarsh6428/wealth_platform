@@ -3,7 +3,7 @@ import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -41,6 +41,19 @@ export interface IAddClient {
     parentCustomer: Nullable<string>
     parentRelationship: Nullable<string>
     countryOfResidence: Nullable<string>
+}
+
+export interface IAddAgent {
+    userId: string
+    loggedUserID: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
 }
 
 interface IAddressesProps {
@@ -95,6 +108,24 @@ interface IAddressesProps {
         countryName?: string
     }[]
 }
+
+interface IAgentAddressesProps {
+    userId: string
+    isCommunicationAddSame: boolean
+    userAddresses: {
+        addressType?: string
+        addressLine1?: string
+        addressLine2?: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
+        cityName?: string
+        stateName?: string
+        pinCode?: string
+        status?: boolean
+        countryName?: string
+    }[]
+}
 interface IBankAccount {
     customerId: string
     bankDetails: {
@@ -127,9 +158,12 @@ export const useDetails = () => {
         setActiveStep,
         clientData,
         updateErrorMessage,
+        isSkippingKyc,
         setIsAddClientOpen,
         setClientData,
+        userType,
     } = useAddClientContext()
+    const [searchParam, setSearchParam] = useSearchParams()
     const clientDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
@@ -161,6 +195,51 @@ export const useDetails = () => {
         }
     )
 
+    const addUserAddresses = useMutation(
+        ['saveUserAddress'],
+        (values: IAgentAddressesProps) =>
+            authAxios.post(getApiUrl('saveUserAddress'), values),
+        {
+            onSuccess: (res) => {
+                setActiveStep(EAddClientSteps.addDoc, {
+                    id: res.data.response.customerId,
+                })
+            },
+            onError: (error: AxiosError) => updateErrorMessage(error?.message),
+        }
+    )
+
+    const updateAgent = useMutation(
+        ['updateAgent'],
+        (values: IAddAgent) => authAxios.post(getApiUrl('updateAgent'), values),
+        {
+            onSuccess: (res) => {
+                const { response } = res.data
+                // addUserAddresses
+                if (clientData) {
+                    addUserAddresses.mutate({
+                        userId: searchParam.get('userId') ?? '',
+                        isCommunicationAddSame:
+                            clientData?.permanentCommonAddressSame ?? true,
+                        userAddresses:
+                            clientData?.userAddresses?.map((address) => {
+                                const { userAddressId, ...rest } = address
+                                return {
+                                    ...rest,
+                                    addressLine3: '',
+                                    addressLine4: '',
+                                    addressLine5: '',
+                                }
+                            }) ?? [],
+                    })
+                }
+            },
+            onError: (error: AxiosError) => {
+                updateErrorMessage(error?.message)
+            },
+        }
+    )
+
     const addCustomer = useMutation(
         ['addCustomer'],
         (values: IAddClient) =>
@@ -174,8 +253,8 @@ export const useDetails = () => {
                         customerId,
                         isCommunicationAddSame:
                             clientData?.permanentCommonAddressSame ?? true,
-                        customerAddresses: clientData.customerAddresses.map(
-                            (address) => {
+                        customerAddresses:
+                            clientData?.customerAddresses?.map((address) => {
                                 const { customerAddressId, ...rest } = address
                                 return {
                                     ...rest,
@@ -183,8 +262,7 @@ export const useDetails = () => {
                                     addressLine4: '',
                                     addressLine5: '',
                                 }
-                            }
-                        ),
+                            }) ?? [],
                     })
                 }
             },
@@ -204,33 +282,50 @@ export const useDetails = () => {
         ]
         const friendlyNameArray = nameArray.filter((name) => !!name)
         const fullName = friendlyNameArray.join(' ')
-
-        addCustomer.mutate({
-            title: clientData?.title ?? '',
-            firstName: clientData?.firstName ?? '',
-            lastName: clientData?.lastName ?? '',
-            middleName: clientData?.middleName ?? '',
-            fullName,
-            emailId: values?.emailId ?? '',
-            mobileNo: values?.mobileNo,
-            panNumber: clientData?.panNumber ?? '',
-            aadharNumber: clientData?.aadharNumber ?? '',
-            dob: format(
-                new Date(clientData?.dob),
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-            ),
-            gender: clientData?.gender ?? '',
-            countryCode: dialCode ?? '',
-            smokingStatus: values?.smokingStatus === 'smoker',
-            assignedTo: '',
-            phoneNoBelongsTo: values?.phoneNoBelongsTo,
-            emailBelongsTo: values?.emailBelongsTo,
-            occupation: values?.occupation,
-            taxStatus: values?.taxStatus,
-            parentCustomer: null,
-            parentRelationship: null,
-            countryOfResidence: null,
-        })
+        if (userType === 'agent') {
+            updateAgent.mutate({
+                userId: searchParam.get('userId') ?? '',
+                loggedUserID: searchParam.get('userId') ?? '',
+                firstName: clientData?.firstName ?? '',
+                lastName: clientData?.lastName ?? '',
+                middleName: clientData?.middleName ?? '',
+                fullName,
+                panNumber: clientData?.panNumber ?? '',
+                aadharNumber: clientData?.aadharNumber ?? '',
+                dob: format(
+                    new Date(clientData?.dob),
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                ),
+                gender: clientData?.gender ?? '',
+            })
+        } else {
+            addCustomer.mutate({
+                title: clientData?.title ?? '',
+                firstName: clientData?.firstName ?? '',
+                lastName: clientData?.lastName ?? '',
+                middleName: clientData?.middleName ?? '',
+                fullName,
+                emailId: values?.emailId ?? '',
+                mobileNo: values?.mobileNo,
+                panNumber: clientData?.panNumber ?? '',
+                aadharNumber: clientData?.aadharNumber ?? '',
+                dob: format(
+                    new Date(clientData?.dob),
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                ),
+                gender: clientData?.gender ?? '',
+                countryCode: dialCode ?? '',
+                smokingStatus: values?.smokingStatus === 'smoker',
+                assignedTo: '',
+                phoneNoBelongsTo: values?.phoneNoBelongsTo,
+                emailBelongsTo: values?.emailBelongsTo,
+                occupation: values?.occupation,
+                taxStatus: values?.taxStatus,
+                parentCustomer: null,
+                parentRelationship: null,
+                countryOfResidence: null,
+            })
+        }
     })
 
     const onSaveAndExit = () => {

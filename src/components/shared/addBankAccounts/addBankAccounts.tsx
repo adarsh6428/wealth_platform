@@ -20,6 +20,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import { useAddClientContext } from 'src/providers'
 import {
     accountTypeMasters,
     communicationModeMasters,
@@ -48,14 +49,15 @@ export const AddAccounts = ({
     onSuccessAction,
     customerId,
 }: IAddBankAccountProps) => {
-    const { bankDetailsForm, handleSubmit } = useBankAccounts({
-        onSuccessAction,
-        customerId,
-    })
+    const { bankDetailsForm, handleSubmit, handleVerifyAccount } =
+        useBankAccounts({
+            onSuccessAction,
+            customerId,
+        })
     const [isBankDetailsExpanded, setIsBankDetailsExpanded] = useState(
         Array(maxAccounts).fill(false)
     )
-
+    const { userType } = useAddClientContext()
     return (
         <Stack>
             <Stack minHeight="100vh" p={2} direction="column" gap={2}>
@@ -211,6 +213,35 @@ export const AddAccounts = ({
                                                 placeholder="Enter IFSC Code"
                                                 uppercaseOnly
                                             />
+                                            {userType === 'agent' ? (
+                                                <Button
+                                                    sx={{ mt: 2 }}
+                                                    onClick={() =>
+                                                        handleVerifyAccount(
+                                                            index
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        !(
+                                                            !!bankDetailsForm.getValues(
+                                                                `bankAccounts.${index}.bankAccountHolder`
+                                                            ) &&
+                                                            !!bankDetailsForm.getValues(
+                                                                `bankAccounts.${index}.bankAccountNumber`
+                                                            ) &&
+                                                            !!bankDetailsForm.getValues(
+                                                                `bankAccounts.${index}.ifscCode`
+                                                            )
+                                                        )
+                                                    }
+                                                    variant="contained"
+                                                    fullWidth
+                                                >
+                                                    Verify Bank A/C
+                                                </Button>
+                                            ) : (
+                                                ''
+                                            )}
                                             <Divider sx={{ mt: 2, mb: 2 }} />
                                             <Typography variant="h6">
                                                 Branch&apos;s Details (optional)

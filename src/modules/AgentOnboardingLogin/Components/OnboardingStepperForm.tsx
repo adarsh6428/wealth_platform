@@ -20,7 +20,6 @@ import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
     AddBankAccounts,
-    AddDetail,
     AddDocuments,
     AddKyc,
     UserCreated,
@@ -39,7 +38,7 @@ export const OnboardingStepperForm = () => {
     const disabledPrev = useMemo(() => {
         const stepMap = {
             [EAddClientSteps.kyc]: true,
-            [EAddClientSteps.addDetail]: false,
+            // [EAddClientSteps.addDetail]: false,
             [EAddClientSteps.addDoc]: true,
             [EAddClientSteps.addBankAccounts]: false,
         }
@@ -49,7 +48,7 @@ export const OnboardingStepperForm = () => {
     const disabledNext = useMemo(() => {
         const stepMap = {
             [EAddClientSteps.kyc]: true,
-            [EAddClientSteps.addDetail]: true,
+            // [EAddClientSteps.addDetail]: true,
             [EAddClientSteps.addDoc]: false,
             [EAddClientSteps.addBankAccounts]: true,
         }
@@ -140,7 +139,7 @@ export const OnboardingStepperForm = () => {
                 </Box>
             ) : null}
 
-            <Box sx={{ background: '#1A2A30' }}>
+            <Box>
                 {activeStep !== EAddClientSteps.userCreated && (
                     <FormStepper
                         onChange={(step) => setActiveStep(step)}
@@ -155,7 +154,7 @@ export const OnboardingStepperForm = () => {
                 )}
 
                 {activeStep === EAddClientSteps.kyc && <AddKyc />}
-                {activeStep === EAddClientSteps.addDetail && <AddDetail />}
+                {/* {activeStep === EAddClientSteps.addDetail && <AddDetail />} */}
                 {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
                 {activeStep === EAddClientSteps.addBankAccounts && (
                     <AddBankAccounts />

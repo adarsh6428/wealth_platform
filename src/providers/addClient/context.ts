@@ -26,18 +26,32 @@ export interface IClientInfo {
     taxStatus?: string
     phoneNoBelongsTo?: string
     emailBelongsTo?: string
-    customerAddresses: {
+    customerAddresses?: {
         addressType: string
         addressLine1: string
         addressLine2: string
-        addressLine3: string
-        addressLine4: string
-        addressLine5: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
         cityName: string
         stateName: string
         pinCode: string
-        status: boolean
-        customerAddressId: number
+        status?: boolean
+        customerAddressId?: number
+        countryName: string
+    }[]
+    userAddresses?: {
+        addressType: string
+        addressLine1: string
+        addressLine2: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
+        cityName: string
+        stateName: string
+        pinCode: string
+        status?: boolean
+        userAddressId?: number
         countryName: string
     }[]
     requiredDocs: {
@@ -48,8 +62,10 @@ export interface IClientInfo {
         journeyapplicable: string
     }[]
     docs: {
-        custDocId: number
-        customerId: string
+        userDocId?: number
+        userId?: string
+        custDocId?: number
+        customerId?: string
         shortname: string
         docName: string
         type: string
@@ -59,7 +75,7 @@ export interface IClientInfo {
         extension: Nullable<string>
         docpath: string
         addeddate: string
-        customer: Nullable<string>
+        customer?: Nullable<string>
     }[]
 }
 
@@ -77,7 +93,7 @@ export enum EAddClientSteps {
     userCreated = 'userCreated',
 }
 export interface IAddLeadContext {
-    userType: string
+    userType: 'agent' | 'client'
     isAddClientOpen: boolean
     setIsAddClientOpen: React.Dispatch<React.SetStateAction<boolean>>
     activeStep: EAddClientSteps
@@ -107,7 +123,7 @@ export interface IAddLeadContext {
     reset: () => void
 }
 export const AddClientContext = createContext<IAddLeadContext>({
-    userType: '',
+    userType: 'client',
     activeStep: EAddClientSteps.kyc,
     setActiveStep: () => {},
     isAddClientOpen: false,

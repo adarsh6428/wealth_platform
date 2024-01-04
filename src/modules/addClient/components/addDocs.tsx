@@ -23,8 +23,10 @@ import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
 import { useDocs } from '../hooks'
 
 export interface IDocs {
-    custDocId: number
-    customerId: string
+    userDocId?: number
+    userId?: string
+    custDocId?: number
+    customerId?: string
     shortname: string
     docName: string
     type: string[]
@@ -34,14 +36,16 @@ export interface IDocs {
     extension: Nullable<string>
     docpath: string
     addeddate: string
-    customer: Nullable<string>
+    customer?: Nullable<string>
 }
 export function AddDocuments() {
     const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { clientData } = useAddClientContext()
+    const { clientData, isSkippingKyc, setIsAddClientOpen } =
+        useAddClientContext()
+    const [searchParam, setSearchParam] = useSearchParams()
     const [param] = useSearchParams()
     const customerId = param.get('id')
     const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
@@ -49,7 +53,6 @@ export function AddDocuments() {
     })
 
     const { openFilePreview } = useGlobalContext()
-    const { setIsAddClientOpen } = useAddClientContext()
     const { handleUploadDocument, handleSetUploadedDocs } = useDocs({
         setUploadedDocs,
     })
@@ -104,7 +107,6 @@ export function AddDocuments() {
                             }
                             return obj
                         })
-
                         return result
                     }
                     return [...acc, { ...current, type: [current.type] }]
@@ -200,7 +202,12 @@ export function AddDocuments() {
                                         <IconButton
                                             onClick={() =>
                                                 openFilePreview({
-                                                    files: [card],
+                                                    files: [
+                                                        {
+                                                            id: 'userDocId',
+                                                            path: card.docpath,
+                                                        },
+                                                    ],
                                                 })
                                             }
                                         >
@@ -216,96 +223,106 @@ export function AddDocuments() {
                         <Typography variant="h5" fontWeight={800}>
                             Additional Documents
                         </Typography>
+                        {/* !isSkippingKyc
+                        ? card.subtypevalue !== 'APP' */}
                         <Box className="card-container">
-                            {requiredDocsFormat?.map((card) => (
-                                <Card key={card.id} className="card">
-                                    <Box>
-                                        <Typography variant="h6">
-                                            {card.subtypedisplay}
-                                        </Typography>
-                                        <Box display="flex" gap={1}>
-                                            {card.type?.map((type) => (
-                                                <Chip
-                                                    disabled
-                                                    key={card.id}
-                                                    sx={{
-                                                        marginTop: 1,
-                                                        color: 'common.black',
-                                                    }}
-                                                    variant="filled"
-                                                    label={
-                                                        type === 'ID_PROOF'
-                                                            ? 'POI'
-                                                            : 'POA'
-                                                    }
-                                                    color="info"
-                                                />
-                                            ))}
+                            {requiredDocsFormat?.map((card) =>
+                                isSkippingKyc ||
+                                (!isSkippingKyc &&
+                                    card.subtypevalue === 'APP') ? (
+                                    <Card key={card.id} className="card">
+                                        <Box>
+                                            <Typography variant="h6">
+                                                {card.subtypedisplay}
+                                            </Typography>
+                                            <Box display="flex" gap={1}>
+                                                {card.type?.map((type) => (
+                                                    <Chip
+                                                        disabled
+                                                        key={card.id}
+                                                        sx={{
+                                                            marginTop: 1,
+                                                            color: 'common.black',
+                                                        }}
+                                                        variant="filled"
+                                                        label={
+                                                            type === 'ID_PROOF'
+                                                                ? 'POI'
+                                                                : 'POA'
+                                                        }
+                                                        color="info"
+                                                    />
+                                                ))}
+                                            </Box>
                                         </Box>
-                                    </Box>
-                                    <Button
-                                        component="label"
-                                        variant="text"
-                                        color="secondary"
-                                        disabled={uploadedDocs?.artifacts?.some(
-                                            (doc) =>
-                                                doc.subtype ===
-                                                card.subtypevalue
-                                        )}
-                                    >
-                                        {uploadedDocs?.artifacts?.some(
-                                            (doc) =>
-                                                doc.subtype ===
-                                                card.subtypevalue
-                                        )
-                                            ? 'UPLOADED'
-                                            : 'UPLOAD'}
+                                        <Button
+                                            component="label"
+                                            variant="text"
+                                            color="secondary"
+                                            disabled={uploadedDocs?.artifacts?.some(
+                                                (doc) =>
+                                                    doc.subtype ===
+                                                    card.subtypevalue
+                                            )}
+                                        >
+                                            {uploadedDocs?.artifacts?.some(
+                                                (doc) =>
+                                                    doc.subtype ===
+                                                    card.subtypevalue
+                                            )
+                                                ? 'UPLOADED'
+                                                : 'UPLOAD'}
 
-                                        <VisuallyHiddenInput
-                                            type="file"
-                                            accept="image/* , application/pdf"
-                                            onChange={(e) => {
-                                                if (
-                                                    e.target.files &&
-                                                    e.target.files[0]
-                                                ) {
-                                                    const allowedTypes = [
-                                                        'image/jpeg',
-                                                        'image/jpg',
-                                                        'image/png',
-                                                        'application/pdf',
-                                                    ]
-                                                    const selectedFileType =
-                                                        e.target.files[0].type
-
+                                            <VisuallyHiddenInput
+                                                type="file"
+                                                accept="image/* , application/pdf"
+                                                onChange={(e) => {
                                                     if (
-                                                        !allowedTypes.includes(
-                                                            selectedFileType
-                                                        )
+                                                        e.target.files &&
+                                                        e.target.files[0]
                                                     ) {
-                                                        return toast.error(
-                                                            'Invalid File Type'
-                                                        )
-                                                    }
-                                                    if (
-                                                        e.target.files[0].size >
-                                                        5000000
-                                                    ) {
-                                                        return toast.error(
-                                                            'Maximum Image size is 5MB'
-                                                        )
-                                                    }
+                                                        const allowedTypes = [
+                                                            'image/jpeg',
+                                                            'image/jpg',
+                                                            'image/png',
+                                                            'application/pdf',
+                                                        ]
+                                                        const selectedFileType =
+                                                            e.target.files[0]
+                                                                .type
 
-                                                    handleSetUploadedDocs({
-                                                        img: e.target.files[0],
-                                                        value: card,
-                                                    })
-                                                }
-                                            }}
-                                        />
-                                    </Button>
-                                </Card>
-                            ))}
+                                                        if (
+                                                            !allowedTypes.includes(
+                                                                selectedFileType
+                                                            )
+                                                        ) {
+                                                            return toast.error(
+                                                                'Invalid File Type'
+                                                            )
+                                                        }
+                                                        if (
+                                                            e.target.files[0]
+                                                                .size > 5000000
+                                                        ) {
+                                                            return toast.error(
+                                                                'Maximum Image size is 5MB'
+                                                            )
+                                                        }
+
+                                                        handleSetUploadedDocs({
+                                                            img: e.target
+                                                                .files[0],
+                                                            value: card,
+                                                        })
+                                                    }
+                                                }}
+                                            />
+                                        </Button>
+                                    </Card>
+                                ) : (
+                                    ''
+                                )
+                            )}
                         </Box>
                     </Stack>
                 </Box>

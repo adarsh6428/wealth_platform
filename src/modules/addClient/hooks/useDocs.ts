@@ -26,8 +26,13 @@ export const useDocs = ({
 }) => {
     const [searchParam] = useSearchParams()
     const customerId = searchParam.get('id')
-    const { clientData, setClientData, isSkippingKyc, setActiveStep } =
-        useAddClientContext()
+    const {
+        clientData,
+        setClientData,
+        isSkippingKyc,
+        userType,
+        setActiveStep,
+    } = useAddClientContext()
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -116,6 +121,31 @@ export const useDocs = ({
         }
     )
 
+    const getFetchedAgentDocuments = useQuery(
+        ['getAgentDocs'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAgentDocs', {
+                    userId: searchParam.get('userId') ?? '',
+                })
+            ),
+
+        {
+            onSuccess: (res) => {
+                setClientData((prev) => {
+                    if (!prev) return null
+                    return {
+                        ...(prev as IClientInfo),
+                        docs: res?.data?.response,
+                    }
+                })
+                // handleGetRequiredDocument()
+            },
+            onError: (err) => console.log(err),
+            enabled: !clientData?.docs && !!searchParam.get('userId'),
+        }
+    )
+
     const sendDocs = useMutation(
         ['submitDocs'],
         (data: Nullable<ISendUploadedDocs>) =>
@@ -126,6 +156,20 @@ export const useDocs = ({
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
                 toast.success('Documents uploaded successfully')
+            },
+            onError: (err) => console.log(err),
+        }
+    )
+
+    const sendAgentDocs = useMutation(
+        ['submitAgentDocs'],
+        (data: Nullable<ISendUploadedDocs>) =>
+            authAxios.post(getApiUrl('submitAgentDocs'), data),
+        {
+            onSuccess: () => {
+                getFetchedAgentDocuments.refetch().then(() => {
+                    setActiveStep(EAddClientSteps.addBankAccounts)
+                })
             },
             onError: (err) => console.log(err),
         }
@@ -146,11 +190,17 @@ export const useDocs = ({
             const docsArray = doc.type.map((type) => ({ ...doc, type }))
             return docsArray
         })
-
-        sendDocs.mutate({
-            customerId: docs.customerId,
-            artifacts: docsToUpload,
-        })
+        if (userType === 'agent') {
+            sendAgentDocs.mutate({
+                userId: searchParam.get('userId') ?? '',
+                artifacts: docsToUpload,
+            })
+        } else {
+            sendDocs.mutate({
+                customerId: docs.customerId,
+                artifacts: docsToUpload,
+            })
+        }
     }
     return {
         handleGetRequiredDocument,

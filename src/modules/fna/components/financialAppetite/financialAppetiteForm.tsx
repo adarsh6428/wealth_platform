@@ -53,7 +53,7 @@ const emiAgainstIncomeOptions = [
     { label: 'None', value: 50 },
     { label: 'Less than 10%', value: 40 },
     { label: '10% to 20%', value: 30 },
-    { label: '20% to `30%', value: 20 },
+    { label: '20% to 30%', value: 20 },
     { label: 'More than 30%', value: 10 },
 ]
 

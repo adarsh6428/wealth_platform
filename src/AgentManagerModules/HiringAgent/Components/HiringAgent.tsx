@@ -1,10 +1,11 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import {
+    NotificationsActiveOutlined,
+    SearchOutlined,
+} from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
+    Button,
     Chip,
     CircularProgress,
     Container,
@@ -12,26 +13,26 @@ import {
     OutlinedInput,
     Stack,
     Tab,
-    Typography,
     styled,
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useAgentHiringData } from '../Hooks'
+import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
+import { useAgentHiringData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
 export type StatusColors = {
     'New User': string
-    'KYC Completed': string
+    'Approval Pending': string
     'Onboarding Started': string
     'Documentation Pending': string
 }
 
 export const chipStatusColors: StatusColors = {
     'New User': '#355323',
-    'KYC Completed': '#671A1A',
+    'Approval Pending': '#671A1A',
     'Onboarding Started': '#45716B',
     'Documentation Pending': '#154466',
 }
@@ -41,14 +42,23 @@ export const HiringAgent = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const [tabValue, setTabValue] = useState<string>('1')
     const [searchValue, setSearchValue] = useState<string>('')
-    const [currentHiringActiveChip, setCurrentHiringActiveChip] =
-        useState<string>('All')
+
     const [hiringUserDrawerOpen, setHiringUserDrawerOpen] =
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
+    const { triggerSendOnboarding } = useSendOnboarding()
+    const { updateAgentDetail } = useUpdateAgent()
+    const { getAgentDetails } = useAgentDetails()
 
-    const { hiringAgentDataAPI, getAgentHiringData } = useAgentHiringData()
+    const {
+        hiringAgentDataAPI,
+        getAgentHiringData,
+        hiringRowsCount,
+        stageCode,
+        setStageCode,
+        pageSize,
+    } = useAgentHiringData()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -57,7 +67,7 @@ export const HiringAgent = () => {
     }
 
     const handleCurrentHiringActiveChip = (chipValue: string) => {
-        setCurrentHiringActiveChip(chipValue)
+        setStageCode(chipValue)
         updateURLParams('category', chipValue)
     }
 
@@ -69,6 +79,25 @@ export const HiringAgent = () => {
         updateURLParams('tab', newValue === '1' ? 'active' : 'disqualified')
         setTabValue(newValue)
     }
+
+    const TabsData = [
+        {
+            name: 'New Lead',
+            id: 'NEW',
+        },
+        {
+            name: 'Onboarding Started',
+            id: 'ONBD',
+        },
+        {
+            name: 'Documentation Pending',
+            id: 'DP',
+        },
+        {
+            name: 'Approval Pending',
+            id: 'APED',
+        },
+    ]
 
     const agentTableColumns: GridColDef[] = [
         {
@@ -120,7 +149,21 @@ export const HiringAgent = () => {
             minWidth: 120,
             headerClassName: 'hiring-table-header',
             renderCell: (params) =>
-                params.value.length === 0 ? '-' : params.value,
+                params.value.length === 0 ? (
+                    '-'
+                ) : (
+                    <Chip
+                        label={params.value}
+                        sx={{
+                            background:
+                                params.value <= 30
+                                    ? '#ff7777'
+                                    : params.value > 30 && params.value <= 60
+                                      ? '#846C17'
+                                      : '#268653',
+                        }}
+                    />
+                ),
         },
         {
             field: 'isMailSent',
@@ -132,79 +175,64 @@ export const HiringAgent = () => {
             headerClassName: 'hiring-table-header',
             align: 'right',
             renderCell: (params) =>
-                params.value ? (
-                    <NotificationsActiveOutlinedIcon className="blue-text" />
+                params.row.stageName === 'New User' ? (
+                    <Button
+                        variant="text"
+                        className="blue-text"
+                        onClick={(event: { stopPropagation: () => void }) => {
+                            event.stopPropagation()
+                            triggerSendOnboarding(
+                                'ONBD',
+                                params.row.userId ?? ''
+                            )
+                            updateAgentDetail.mutate(
+                                {
+                                    userId: params.row.userId ?? '',
+                                    loggedUserID: params.row.userId ?? '',
+                                    stagecode: 'ONBD',
+                                },
+                                {
+                                    onSuccess: () => {
+                                        getAgentHiringData.refetch()
+                                        getAgentDetails.refetch()
+                                    },
+                                }
+                            )
+                        }}
+                    >
+                        Send Form
+                    </Button>
                 ) : (
-                    <Typography className="blue-text">SEND FORM</Typography>
+                    <NotificationsActiveOutlined
+                        onClick={(event: { stopPropagation: () => void }) => {
+                            event.stopPropagation()
+                        }}
+                        className="blue-text"
+                    />
                 ),
-        },
-        {
-            field: 'options',
-            headerName: '',
-            sortable: false,
-            disableColumnMenu: true,
-            headerClassName: 'hiring-table-header',
-            align: 'center',
-            width: 50,
-            renderCell: () => (
-                <IconButton>
-                    <MoreVertIcon />
-                </IconButton>
-            ),
         },
     ]
 
-    const uniqueStageName = Array.from(
-        new Set(hiringAgentDataAPI.map((agent) => agent.stageName))
-    ).filter((stageName) => stageName !== 'Disqualified')
-
-    const RenderChips = uniqueStageName.map((stageName) => {
-        const statusCount = hiringAgentDataAPI.filter(
-            (employee) => employee.stageName === stageName
-        ).length
-
-        return (
-            <Chip
-                key={stageName}
-                label={`${stageName} (${statusCount})`}
-                className=""
-                sx={{
-                    background:
-                        currentHiringActiveChip === stageName
-                            ? '#009CC5'
-                            : theme.palette.background.paper,
-                }}
-                onClick={() => handleCurrentHiringActiveChip(stageName)}
-            />
-        )
-    })
-
     const sortedHiringAgentData =
-        currentHiringActiveChip === 'All'
+        stageCode === 'ALL'
             ? hiringAgentDataAPI.filter(
                   (employee) =>
-                      employee.stageName !== 'Disqualified' &&
-                      (employee.firstName
+                      employee.firstName
                           .toLowerCase()
                           .includes(searchValue.toLowerCase()) ||
-                          employee.lastName
-                              .toLowerCase()
-                              .includes(searchValue.toLowerCase()))
+                      employee.lastName
+                          .toLowerCase()
+                          .includes(searchValue.toLowerCase())
               )
             : hiringAgentDataAPI.filter(
                   (employee) =>
-                      employee.stageName === currentHiringActiveChip &&
-                      (employee.firstName
+                      employee.firstName
                           .toLowerCase()
                           .includes(searchValue.toLowerCase()) ||
-                          employee.lastName
-                              .toLowerCase()
-                              .includes(searchValue.toLowerCase()))
+                      employee.lastName
+                          .toLowerCase()
+                          .includes(searchValue.toLowerCase())
               )
-
-    const agentDetails = hiringAgentDataAPI.filter(
-        (agent) => agent.userId === currentSelectedAgent
-    )[0]
 
     const handleRowClick = (agentData: GridRowParams) => {
         setCurrentSelectedAgent(agentData.id.toString())
@@ -221,10 +249,6 @@ export const HiringAgent = () => {
             setTabValue('1')
         } else if (searchParams.get('tab') === 'disqualified') {
             setTabValue('2')
-        }
-
-        if (searchParams.get('category')) {
-            setCurrentHiringActiveChip(searchParams.get('category') || '')
         }
     }, [searchParams])
 
@@ -251,22 +275,30 @@ export const HiringAgent = () => {
                             className="hiring-tabs-container"
                         >
                             <Tab
-                                label={`Active (${
-                                    hiringAgentDataAPI.filter(
-                                        (agent) =>
-                                            agent.stageName !== 'Disqualified'
-                                    ).length
-                                })`}
+                                label={`Active (${hiringRowsCount
+                                    ?.filter(
+                                        (entry) => entry.labelCode !== 'AREJ'
+                                    )
+                                    .reduce(
+                                        (total, entry) =>
+                                            total + entry.labelCount,
+                                        0
+                                    )})`}
+                                onClick={() =>
+                                    handleCurrentHiringActiveChip('ALL')
+                                }
                                 className="hiring-tabs"
                                 value="1"
                             />
                             <Tab
                                 label={`Disqualified (${
-                                    hiringAgentDataAPI.filter(
-                                        (agent) =>
-                                            agent.stageName === 'Disqualified'
-                                    ).length
+                                    hiringRowsCount?.find(
+                                        (rows) => rows.labelCode === 'AREJ'
+                                    )?.labelCount ?? '0'
                                 })`}
+                                onClick={() =>
+                                    handleCurrentHiringActiveChip('AREJ')
+                                }
                                 className="hiring-tabs"
                                 value="2"
                             />
@@ -276,35 +308,57 @@ export const HiringAgent = () => {
                             <Stack className="chip-filter-container">
                                 <Stack className="chip-container">
                                     <Chip
-                                        label={`All (${
-                                            hiringAgentDataAPI.filter(
-                                                (agent) =>
-                                                    agent.stageName !==
-                                                    'Disqualified'
-                                            ).length
-                                        })`}
+                                        label={`All (${hiringRowsCount
+                                            ?.filter(
+                                                (entry) =>
+                                                    entry.labelCode !== 'AREJ'
+                                            )
+                                            .reduce(
+                                                (total, entry) =>
+                                                    total + entry.labelCount,
+                                                0
+                                            )})`}
                                         sx={{
                                             background:
-                                                currentHiringActiveChip ===
-                                                'All'
+                                                stageCode === 'ALL'
                                                     ? '#009CC5'
                                                     : theme.palette.background
                                                           .paper,
                                         }}
                                         onClick={() =>
-                                            handleCurrentHiringActiveChip('All')
+                                            handleCurrentHiringActiveChip('ALL')
                                         }
                                     />
-                                    {RenderChips}
+
+                                    {TabsData.map((tabItem) => (
+                                        <Chip
+                                            key={tabItem.id}
+                                            label={`${tabItem.name} (${
+                                                hiringRowsCount?.find(
+                                                    (rows: {
+                                                        labelCode: string
+                                                    }) =>
+                                                        rows.labelCode ===
+                                                        tabItem.id
+                                                )?.labelCount ?? '0'
+                                            }) `}
+                                            sx={{
+                                                background:
+                                                    stageCode === tabItem.id
+                                                        ? '#009CC5'
+                                                        : theme.palette
+                                                              .background.paper,
+                                            }}
+                                            onClick={() =>
+                                                handleCurrentHiringActiveChip(
+                                                    tabItem.id
+                                                )
+                                            }
+                                        />
+                                    ))}
                                 </Stack>
 
                                 <Stack className="filter-search-container">
-                                    <Chip
-                                        label="Filters"
-                                        icon={<FilterListIcon />}
-                                        className="filter-chip-item"
-                                    />
-
                                     <OutlinedInput
                                         type="text"
                                         placeholder="search"
@@ -313,7 +367,7 @@ export const HiringAgent = () => {
                                         onChange={handleSearchValue}
                                         endAdornment={
                                             <IconButton>
-                                                <SearchOutlinedIcon />
+                                                <SearchOutlined />
                                             </IconButton>
                                         }
                                     />
@@ -329,7 +383,7 @@ export const HiringAgent = () => {
                                         handleRowClick(rowData)
                                     }
                                     disableVirtualization
-                                    pageSizeOptions={[25]}
+                                    pageSizeOptions={[pageSize]}
                                     disableRowSelectionOnClick
                                 />
                             </Box>
@@ -338,30 +392,27 @@ export const HiringAgent = () => {
                         <TabPanel className="tab" value="2">
                             <Box className="hiring-agent-table-data">
                                 <DataGrid
-                                    rows={sortedHiringAgentData.filter(
-                                        (employee) =>
-                                            employee.stageName ===
-                                            'Disqualified'
-                                    )}
+                                    rows={sortedHiringAgentData}
                                     columns={agentTableColumns}
                                     className="hiring-data-table"
                                     onRowClick={(rowData) =>
                                         handleRowClick(rowData)
                                     }
                                     disableVirtualization
-                                    pageSizeOptions={[25]}
+                                    pageSizeOptions={[pageSize]}
                                     disableRowSelectionOnClick
                                 />
                             </Box>
                         </TabPanel>
                     </TabContext>
                 )}
-
-                <AgentDrawer
-                    hiringUserDrawerOpen={hiringUserDrawerOpen}
-                    handleHiringUserDrawer={handleHiringUserDrawer}
-                    agentDetails={agentDetails}
-                />
+                {hiringUserDrawerOpen && (
+                    <AgentDrawer
+                        hiringUserDrawerOpen={hiringUserDrawerOpen}
+                        handleHiringUserDrawer={handleHiringUserDrawer}
+                        agentDetailsId={currentSelectedAgent}
+                    />
+                )}
             </Container>
         </HiringAgentStyle>
     )

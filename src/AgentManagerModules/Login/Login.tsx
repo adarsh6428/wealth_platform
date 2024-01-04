@@ -1,35 +1,13 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import { Box, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider } from 'react-hook-form'
 import { CountrySelect, PasswordInput, TextInput } from 'src/components'
 import { AgentOnboardingLoginStyles } from 'src/modules/AgentOnboardingLogin'
-import { yup } from 'src/utilities'
+import { useAgentManagerLogin } from './useAgentManagerLogin'
 
 export const AdminLogin = () => {
-    const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-    const [otp, setOtp] = useState<string>('')
-
-    const form = useForm({
-        defaultValues: {
-            usernameEmail: '',
-            passwordField: '',
-        },
-        resolver: yupResolver(
-            yup.object({
-                usernameEmail: yup
-                    .string()
-                    .required('Username / Email is required'),
-                passwordField: yup.string().required('Password is required'),
-            })
-        ),
-    })
-
-    const onFormSubmit = form.handleSubmit((data) => {
-        console.log(data)
-        setIsOtpSent(true)
-    })
+    const { agentManagerLoginForm, onFormSubmit, isOtpSent, otp, setOtp } =
+        useAgentManagerLogin()
 
     return (
         <AgentOnboardingLoginStyles>
@@ -40,7 +18,7 @@ export const AdminLogin = () => {
                 src="/assets/images/agent-manager-login.png"
             />
             <Box className="login-page-container">
-                <FormProvider {...form}>
+                <FormProvider {...agentManagerLoginForm}>
                     <CountrySelect />
                     <Box className="custom-form">
                         <Typography className="form-page-title">
@@ -79,12 +57,12 @@ export const AdminLogin = () => {
                                 <>
                                     <TextInput
                                         label="Username / Email Address"
-                                        name="usernameEmail"
+                                        name="userId"
                                         className="input-dark-bg"
                                         placeholder="Enter Username / Email Address"
                                     />
                                     <PasswordInput
-                                        name="passwordField"
+                                        name="password"
                                         label="Password"
                                         className="input-dark-bg"
                                         placeholder="Enter Password"

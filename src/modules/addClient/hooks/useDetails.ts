@@ -9,6 +9,7 @@ import {
     EAddClientSteps,
     useAddClientContext,
     useCountryContext,
+    useLoginStore,
 } from 'src/providers'
 import {
     ESmokingStatus,
@@ -41,6 +42,7 @@ export interface IAddClient {
     parentCustomer: Nullable<string>
     parentRelationship: Nullable<string>
     countryOfResidence: Nullable<string>
+    addedUpdatedBy: string
 }
 
 export interface IAddAgent {
@@ -271,10 +273,9 @@ export const useDetails = () => {
             },
         }
     )
-
+    const { userLoggedInData } = useLoginStore()
     const onUserDetailsSubmit = clientDetailsForm.handleSubmit((values) => {
         if (!clientData) return
-
         const nameArray = [
             clientData?.firstName,
             clientData?.middleName,
@@ -324,6 +325,7 @@ export const useDetails = () => {
                 parentCustomer: null,
                 parentRelationship: null,
                 countryOfResidence: null,
+                addedUpdatedBy: `${userLoggedInData?.userid}`,
             })
         }
     })

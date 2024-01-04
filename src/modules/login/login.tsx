@@ -6,12 +6,12 @@ import { CountrySelect, InputWrapper, PhoneInput } from 'src/components'
 import { useLogin } from './useLogin'
 
 export default function Login() {
-    const [showOtp, setShowOtp] = useState(false)
-    const { loginForm } = useLogin()
+    const [showFace, setShowFace] = useState(false)
+    const { loginForm, onFormSubmit, isOtpSent, otp, setOtp } = useLogin()
     const [timeRemaining, setTimeRemaining] = useState(30)
-    const { register, watch, setValue } = loginForm
+
     useEffect(() => {
-        if (showOtp) {
+        if (isOtpSent) {
             const remainingTimeTimer = setTimeout(() => {
                 if (timeRemaining > 0) {
                     setTimeRemaining((prevTime) => prevTime - 1)
@@ -23,84 +23,113 @@ export default function Login() {
             }
         }
         return () => {}
-    }, [showOtp, timeRemaining])
+    }, [isOtpSent, timeRemaining])
 
     return (
         <FormProvider {...loginForm}>
-            <Container>
-                <LoginContainerStyled>
-                    <CountrySelect />
-                    <Box className="login-container">
-                        <Box
-                            className="brand-logo"
-                            component="img"
-                            src="/assets/images/logo.png"
-                        />
-                        <Typography variant="h3" className="title">
-                            Login to WealthRight
-                        </Typography>
-                        <Card className="card">
-                            {!showOtp ? (
-                                <>
-                                    <PhoneInput
-                                        name="phoneNumber"
-                                        label="Phone"
-                                    />
-                                    <Button
-                                        onClick={() => setShowOtp(true)}
-                                        color="info"
-                                        variant="contained"
-                                    >
-                                        Send OTP
-                                    </Button>
-                                </>
+            <form onSubmit={onFormSubmit}>
+                <Container>
+                    <LoginContainerStyled>
+                        <CountrySelect />
+                        <Box className="login-container">
+                            <Box
+                                className="brand-logo"
+                                component="img"
+                                src="/assets/images/logo.png"
+                            />
+
+                            {showFace ? (
+                                <Card className="faceIdVarification">
+                                    <Box className="biometric">
+                                        <Box className="biometric-options">
+                                            <Box
+                                                component="img"
+                                                src="/assets/images/faceID.png"
+                                            />
+                                        </Box>
+                                        <Typography variant="h6">
+                                            FACE ID
+                                        </Typography>
+                                    </Box>
+                                </Card>
                             ) : (
                                 <>
-                                    <InputWrapper label="OTP">
-                                        <MuiOtpInput
-                                            length={6}
-                                            value={watch('otpValue')}
-                                            onChange={(values) => {
-                                                setValue('otpValue', values)
-                                            }}
-                                            gap={1}
-                                        />
-                                    </InputWrapper>
+                                    <Typography variant="h3" className="title">
+                                        Login to WealthRight
+                                    </Typography>
+                                    <Card className="card">
+                                        {!isOtpSent ? (
+                                            <>
+                                                <PhoneInput
+                                                    name="mobileNumber"
+                                                    label="Phone Number"
+                                                />
+                                                <Button
+                                                    color="info"
+                                                    variant="contained"
+                                                    type="submit"
+                                                >
+                                                    Send OTP
+                                                </Button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <InputWrapper label="OTP">
+                                                    <MuiOtpInput
+                                                        length={6}
+                                                        value={otp}
+                                                        onChange={setOtp}
+                                                        gap={1}
+                                                    />
+                                                </InputWrapper>
 
-                                    <Button color="info" variant="contained">
-                                        Login
-                                    </Button>
+                                                <Button
+                                                    color="info"
+                                                    variant="contained"
+                                                    type="submit"
+                                                >
+                                                    Login
+                                                </Button>
+                                            </>
+                                        )}
+                                    </Card>
+                                    {isOtpSent && (
+                                        <Typography>
+                                            Resend available in {timeRemaining}{' '}
+                                            seconds
+                                        </Typography>
+                                    )}
+                                    {isOtpSent && timeRemaining === 0 && (
+                                        <Button
+                                            variant="contained"
+                                            color="info"
+                                            type="submit"
+                                        >
+                                            Resend Otp
+                                        </Button>
+                                    )}
                                 </>
                             )}
-                        </Card>
-                        {showOtp && (
-                            <Typography>
-                                Resend available in {timeRemaining} seconds
-                            </Typography>
-                        )}
-                        {showOtp && timeRemaining === 0 && (
-                            <Button variant="contained" color="info">
-                                Resend Otp
-                            </Button>
-                        )}
-                    </Box>
-                    <Box className="biometric">
-                        <Box className="biometric-options">
-                            <Box
-                                component="img"
-                                src="/assets/images/faceID.png"
-                            />
-                            <Box
-                                component="img"
-                                src="/assets/images/touchID.png"
-                            />
                         </Box>
-                        <Typography variant="h6">
-                            USE FACE ID / TOUCH ID
-                        </Typography>
-                    </Box>
-                </LoginContainerStyled>
-            </Container>
+                        <Box className="biometric">
+                            <Box className="biometric-options">
+                                <Box
+                                    onClick={() => setShowFace(true)}
+                                    component="img"
+                                    src="/assets/images/faceID.png"
+                                />
+                                <Box
+                                    component="img"
+                                    src="/assets/images/touchID.png"
+                                />
+                            </Box>
+                            <Typography variant="h6">
+                                USE FACE ID / TOUCH ID
+                            </Typography>
+                        </Box>
+                    </LoginContainerStyled>
+                </Container>
+            </form>
         </FormProvider>
     )
 }
@@ -109,7 +138,7 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: '100vh',
+    height: '85vh',
     padding: theme.spacing(2, 0),
     flexDirection: 'column',
     [theme.breakpoints.up('md')]: {
@@ -168,5 +197,13 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
             gap: theme.spacing(2),
             justifyContent: 'center',
         },
+    },
+
+    '.faceIdVarification': {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '290px',
+        width: '100%',
     },
 }))

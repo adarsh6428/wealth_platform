@@ -1,5 +1,4 @@
-import CloseIcon from '@mui/icons-material/Close'
-import DoneIcon from '@mui/icons-material/Done'
+import { Close, Done } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -17,6 +16,7 @@ import {
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { DropDown, TextInput } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useRoleMasterData, useSaveUserData } from '..'
 
 interface OnboardNewAgentDialogProps {
@@ -28,6 +28,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     showOnboardAgentDialog,
     onCloseDialog,
 }) => {
+    const { isDesktop } = useViewPort()
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
 
@@ -78,6 +79,12 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 <FormProvider {...saveUserDataForm}>
                     <form onSubmit={handleFormSubmit}>
                         <DialogStyles>
+                            <IconButton
+                                className="close-item"
+                                onClick={onCloseDialog}
+                            >
+                                <Close />
+                            </IconButton>
                             <Box className="onboard-form-container">
                                 <Typography className="form-title">
                                     Onboard New Agent
@@ -110,12 +117,14 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         Onboarding link will be sent on the
                                         above contact details.
                                     </Typography>
-                                    <button
-                                        className="submit-agent-boarding-btn"
-                                        type="submit"
-                                    >
-                                        SEND ONBOARDING LINK
-                                    </button>
+                                    {isDesktop && (
+                                        <button
+                                            className="submit-agent-boarding-btn"
+                                            type="submit"
+                                        >
+                                            SEND ONBOARDING LINK
+                                        </button>
+                                    )}
                                 </Box>
                             </Box>
                             <Box className="onboard-form-container info-side">
@@ -141,7 +150,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                 <List>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -150,7 +159,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -159,7 +168,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -168,7 +177,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                     <ListItem className="form-list-item">
                                         <ListItemIcon className="form-list-item-icon">
-                                            <DoneIcon />
+                                            <Done />
                                         </ListItemIcon>
                                         <ListItemText
                                             className="form-list-item-text"
@@ -176,6 +185,14 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         />
                                     </ListItem>
                                 </List>
+                                {!isDesktop && (
+                                    <button
+                                        className="submit-agent-boarding-btn"
+                                        type="submit"
+                                    >
+                                        SEND ONBOARDING LINK
+                                    </button>
+                                )}
                             </Box>
                         </DialogStyles>
                     </form>
@@ -198,10 +215,10 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                         className="close-icon-btn"
                         onClick={() => handleCloseSuccessDialog()}
                     >
-                        <CloseIcon />
+                        <Close />
                     </IconButton>
                     <IconButton className="big-tick-icon">
-                        <DoneIcon />
+                        <Done />
                     </IconButton>
 
                     <Typography className="dialog-title">
@@ -228,9 +245,20 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
 
 const DialogStyles = styled(Box)(({ theme }) => ({
     display: 'grid',
-    gridTemplateColumns: '3fr 2fr',
+    gridTemplateColumns: '1fr',
     borderRadius: theme.spacing(2.5),
     background: '#003A4A',
+    [theme.breakpoints.up('md')]: {
+        gridTemplateColumns: '3fr 2fr',
+    },
+    '.close-item': {
+        position: 'absolute',
+        top: '16px',
+        right: '16px',
+        fontSize: '13px',
+        fontWeight: 700,
+        color: theme.palette.common.white,
+    },
     '.onboard-form-container': {
         borderRadius: 'unset',
         padding: '25px',
@@ -282,11 +310,14 @@ const DialogStyles = styled(Box)(({ theme }) => ({
         background: '#268653',
         border: 0,
         padding: '12px 32px',
-        alignSelf: 'flex-end',
+        alignSelf: 'center',
         borderRadius: '40px',
         color: theme.palette.common.white,
         fontSize: theme.spacing(1.8),
         fontWeight: 700,
+        [theme.breakpoints.up('md')]: {
+            alignSelf: 'flex-end',
+        },
     },
     '.MuiFormControl-root': {
         '& .MuiTypography-overline': {

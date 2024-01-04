@@ -3,27 +3,41 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
     HiringAgentData,
     RoleMasterData,
     onBoardAgentSchema,
 } from 'src/utilities'
 
+interface Label {
+    labelCode: string
+    labelCount: number
+}
+
 export const useAgentHiringData = () => {
     const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
         HiringAgentData[]
     >([])
-    const [stageCode, setStageCode] = useState<string>('ALL')
+
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [hiringRowsCount, setHiringRowsCount] = useState<Label[]>()
+
+    const [stageCode, setStageCode] = useState<string>(
+        searchParams.get('category') || 'ALL'
+    )
+
     const [pageIndex, setPageIndex] = useState<number>(0)
-    const [pageSize, setPageSize] = useState<number>(10)
+    const [pageSize, setPageSize] = useState<number>(100)
 
     const getAgentHiringData = useQuery(
-        ['getHiringAgentData'],
+        ['getHiringAgentData', stageCode],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getHiringAgentData', {
-                    stageCode: 'ALL',
+                    stageCode,
                     pageIndex: pageIndex.toString(),
                     pageSize: pageSize.toString(),
                 })
@@ -38,6 +52,7 @@ export const useAgentHiringData = () => {
                         })
                     )
                 )
+                setHiringRowsCount(res.data.response.rowsCount)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -46,21 +61,28 @@ export const useAgentHiringData = () => {
     )
 
     return {
+        stageCode,
+        setStageCode,
+        pageIndex,
+        setPageIndex,
+        pageSize,
+        setPageSize,
         hiringAgentDataAPI,
+        hiringRowsCount,
         getAgentHiringData,
     }
 }
 
 export const useRoleMasterData = () => {
-    const [roleType, setRoleType] = useState<string>('HIER')
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
+    const { agentLoggedInData } = useAgentManagerStore()
 
     const getRoleMasterData = useQuery(
         ['getRoleMasterData'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getRoleMasterData', {
-                    roleType,
+                    userid: agentLoggedInData?.userid ?? '',
                 })
             ),
         {
@@ -70,6 +92,7 @@ export const useRoleMasterData = () => {
             onError: (error: AxiosError) => {
                 console.error(error)
             },
+            enabled: Boolean(agentLoggedInData?.userid),
         }
     )
 
@@ -82,15 +105,19 @@ interface ISaveAgentMasterData {
     mobileNumber: string
     emailId: string
     roleCode: string
+    loggedUserID: string
 }
 
 export const useSaveUserData = () => {
+    const { agentLoggedInData } = useAgentManagerStore()
+
     const saveUserDataForm = useForm({
         defaultValues: {
             name: '',
             phone: '',
             email: '',
             role: '',
+            loggedUserID: agentLoggedInData?.userid,
         },
         resolver: yupResolver(onBoardAgentSchema),
     })
@@ -103,6 +130,7 @@ export const useSaveUserData = () => {
             mobileNumber: data.phone,
             emailId: data.email,
             roleCode: data.role,
+            loggedUserID: agentLoggedInData?.userid ?? '',
         })
     })
 

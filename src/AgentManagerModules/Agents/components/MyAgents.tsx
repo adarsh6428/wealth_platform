@@ -1,6 +1,4 @@
-import FilterListIcon from '@mui/icons-material/FilterList'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import { FilterList, MoreVert, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -16,12 +14,19 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { DataGrid, GridColDef, GridRowSelectionModel } from '@mui/x-data-grid'
+import {
+    DataGrid,
+    GridColDef,
+    GridRowParams,
+    GridRowSelectionModel,
+} from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { hiringAgentData } from '../../hiring.constants'
 
 export const MyAgents = () => {
     const theme = useTheme()
+    const navigate = useNavigate()
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
         useState<string>('Active')
@@ -32,6 +37,10 @@ export const MyAgents = () => {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
+    }
+
+    const handleRowClick = (rowData: GridRowParams) => {
+        navigate(`/agent-manager/my-agents/agent-profile?agentId=${rowData.id}`)
     }
 
     const [currentActiveMenu, setCurrentActiveMenu] =
@@ -64,13 +73,28 @@ export const MyAgents = () => {
         setCurrentHiringActiveChip(value)
     }
 
-    const dataActiveCategory = hiringAgentData.filter(
-        (agent) => agent.isMailSent === true
+    const [dataActiveCategory, setDataActiveCategory] = useState(
+        hiringAgentData.filter((agent) => agent.isMailSent === true)
     )
 
-    const dataArchiveCategory = hiringAgentData.filter(
-        (agent) => agent.isMailSent === false
+    const [dataArchiveCategory, setDataArchiveCategory] = useState(
+        hiringAgentData.filter((agent) => agent.isMailSent === false)
     )
+
+    const moveAgentToArchive = (agentIds: number[]) => {
+        const updatedActiveCategory = dataActiveCategory.filter(
+            (agent) => !agentIds.includes(agent.id)
+        )
+
+        const movedAgents = dataActiveCategory.filter((agent) =>
+            agentIds.includes(agent.id)
+        )
+
+        setDataActiveCategory(updatedActiveCategory)
+        setDataArchiveCategory([...dataArchiveCategory, ...movedAgents])
+
+        setRowSelectionModel([])
+    }
 
     const agentTableColumns: GridColDef[] = [
         {
@@ -138,11 +162,12 @@ export const MyAgents = () => {
             renderCell: (params) => (
                 <>
                     <IconButton
-                        onClick={(event) =>
+                        onClick={(event) => {
+                            event.stopPropagation()
                             handleMenuClick(event, params.row.id)
-                        }
+                        }}
                     >
-                        <MoreVertIcon />
+                        <MoreVert />
                     </IconButton>
                     <Menu
                         id={`menu-${params.row.id}`}
@@ -151,8 +176,11 @@ export const MyAgents = () => {
                         className="menu-options"
                         onClose={handleClose}
                     >
-                        <MenuItem className="menu-item" onClick={handleClose}>
-                            Archive {params.row.id}
+                        <MenuItem
+                            className="menu-item"
+                            onClick={() => moveAgentToArchive([params.row.id])}
+                        >
+                            Archive
                         </MenuItem>
                         <MenuItem className="menu-item" onClick={handleClose}>
                             Assign to else
@@ -197,7 +225,7 @@ export const MyAgents = () => {
                         <Stack className="filter-search-container">
                             <Chip
                                 label="Filters"
-                                icon={<FilterListIcon />}
+                                icon={<FilterList />}
                                 className="filter-chip-item"
                             />
 
@@ -209,7 +237,7 @@ export const MyAgents = () => {
                                 onChange={handleSearchValue}
                                 endAdornment={
                                     <IconButton>
-                                        <SearchOutlinedIcon />
+                                        <SearchOutlined />
                                     </IconButton>
                                 }
                             />
@@ -226,6 +254,13 @@ export const MyAgents = () => {
                                 className="selected-items-btn"
                                 variant="text"
                                 disableRipple
+                                onClick={() =>
+                                    moveAgentToArchive(
+                                        rowSelectionModel.map((id) =>
+                                            Number(id)
+                                        )
+                                    )
+                                }
                             >
                                 ARCHIVE
                             </Button>
@@ -253,9 +288,10 @@ export const MyAgents = () => {
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization
-                            pageSizeOptions={[25]}
+                            pageSizeOptions={[100]}
                             rowHeight={68}
                             rowSelectionModel={rowSelectionModel}
+                            onRowClick={(rowData) => handleRowClick(rowData)}
                             onRowSelectionModelChange={(
                                 newRowSelectionModel
                             ) => {
@@ -270,7 +306,7 @@ export const MyAgents = () => {
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization
-                            pageSizeOptions={[25]}
+                            pageSizeOptions={[100]}
                             rowHeight={68}
                             rowSelectionModel={rowSelectionModel}
                             onRowSelectionModelChange={(
@@ -278,7 +314,6 @@ export const MyAgents = () => {
                             ) => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
-                            checkboxSelection
                             disableRowSelectionOnClick
                         />
                     )}

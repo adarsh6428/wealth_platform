@@ -5,6 +5,7 @@ import {
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
+    Button,
     Chip,
     CircularProgress,
     Container,
@@ -12,14 +13,13 @@ import {
     OutlinedInput,
     Stack,
     Tab,
-    Typography,
     styled,
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useAgentHiringData } from '../Hooks'
+import { useAgentHiringData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
 export type StatusColors = {
@@ -46,6 +46,7 @@ export const HiringAgent = () => {
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
+    const { triggerSendOnboarding } = useSendOnboarding()
 
     const {
         hiringAgentDataAPI,
@@ -171,10 +172,27 @@ export const HiringAgent = () => {
             headerClassName: 'hiring-table-header',
             align: 'right',
             renderCell: (params) =>
-                params.value ? (
-                    <NotificationsActiveOutlined className="blue-text" />
+                params.row.stageName === 'New User' ? (
+                    <Button
+                        variant="text"
+                        className="blue-text"
+                        onClick={(event: { stopPropagation: () => void }) => {
+                            event.stopPropagation()
+                            triggerSendOnboarding(
+                                'ONBD',
+                                params.row.userId ?? ''
+                            )
+                        }}
+                    >
+                        Start Onboarding
+                    </Button>
                 ) : (
-                    <Typography className="blue-text">SEND FORM</Typography>
+                    <NotificationsActiveOutlined
+                        onClick={(event: { stopPropagation: () => void }) => {
+                            event.stopPropagation()
+                        }}
+                        className="blue-text"
+                    />
                 ),
         },
     ]

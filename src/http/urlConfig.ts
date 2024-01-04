@@ -58,7 +58,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     CustomerHoldings: `${mutualFundsBaseURL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
 
     getHiringAgentData: `${AgentManagerBaseURL}/GetALLUserMaster/${apiArgs?.stageCode}/${apiArgs?.pageIndex}/${apiArgs?.pageSize}`,
-    getRoleMasterData: `${AgentManagerBaseURL}/GetRoleMaster/${apiArgs?.roleType}`,
+    getRoleMasterData: `${AgentManagerBaseURL}/GetRoleMasterByUserID/${apiArgs?.userid}`,
     saveAgentUserMaster: `${AgentManagerBaseURL}/SaveUserMaster`,
     getAgentOnboardLogin: `${AgentManagerBaseURL}/ValidateUser`,
     getOTPvalidation: `${AgentManagerBaseURL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,

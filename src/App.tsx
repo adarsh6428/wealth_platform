@@ -88,7 +88,10 @@ function App() {
                         <CountryProvider>
                             <Routes>
                                 <Route path="/" element={<AppLayout />}>
-                                    <Route element={<UserLoginAuthProvider />}>
+                                    <Route
+                                        path="/"
+                                        element={<UserLoginAuthProvider />}
+                                    >
                                         <Route
                                             element={
                                                 <AddClientProvider userType="client" />
@@ -98,7 +101,7 @@ function App() {
                                                 element={<CustomerProvider />}
                                             >
                                                 <Route
-                                                    path="/:userId"
+                                                    path="/"
                                                     element={<Home />}
                                                 />
                                                 <Route

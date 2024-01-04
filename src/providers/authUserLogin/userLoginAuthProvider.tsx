@@ -50,7 +50,6 @@ export const UserLoginAuthProvider = () => {
     )
 
     useEffect(() => {
-        console.log('hello')
         if (
             (userLoggedInData?.loginTime &&
                 differenceInDays(
@@ -67,7 +66,7 @@ export const UserLoginAuthProvider = () => {
             userLoggedInData?.refId &&
             PUBLIC_ROUTES.includes(location.pathname)
         ) {
-            navigate(`/${userLoggedInData?.userid}`) // TODO: comment this for development
+            navigate('/') // TODO: comment this for development => If u go with Id${userLoggedInData?.userid}
         }
     }, [userLoggedInData, location.pathname, navigate, setUserLoggedInData])
 

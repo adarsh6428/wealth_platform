@@ -43,7 +43,8 @@ export const useLogin = () => {
             verifyAgentOtp?.mutate(otp, {
                 onSuccess: (res) => {
                     if (res.data.response === 'Verified') {
-                        navigate(`/${loginApiResp?.userid}`)
+                        navigate('/')
+                        // if u want show userID in url ${loginApiResp?.userid}
                     }
                 },
             })

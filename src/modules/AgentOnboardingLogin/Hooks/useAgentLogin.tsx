@@ -35,7 +35,6 @@ export const useAgentLogin = () => {
     })
 
     const { setSearchText } = useAgentDetails()
-    // const { agentDetailAPI } = useAgentBoardingContext()
 
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         if (isOtpSent) {

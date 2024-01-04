@@ -56,10 +56,6 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     const { setSearchText, getAgentDetails } = useAgentDetails()
 
     useEffect(() => {
-        setSearchText(agentDetailAPI?.userId ?? '')
-    }, [agentDetailAPI?.userId, setSearchText])
-
-    useEffect(() => {
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
 

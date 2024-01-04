@@ -19,6 +19,7 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentHiringData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
@@ -47,6 +48,8 @@ export const HiringAgent = () => {
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
     const { triggerSendOnboarding } = useSendOnboarding()
+    const { updateAgentDetail } = useUpdateAgent()
+    const { getAgentDetails } = useAgentDetails()
 
     const {
         hiringAgentDataAPI,
@@ -182,9 +185,22 @@ export const HiringAgent = () => {
                                 'ONBD',
                                 params.row.userId ?? ''
                             )
+                            updateAgentDetail.mutate(
+                                {
+                                    userId: params.row.userId ?? '',
+                                    loggedUserID: params.row.userId ?? '',
+                                    stagecode: 'ONBD',
+                                },
+                                {
+                                    onSuccess: () => {
+                                        getAgentHiringData.refetch()
+                                        getAgentDetails.refetch()
+                                    },
+                                }
+                            )
                         }}
                     >
-                        Start Onboarding
+                        Send Form
                     </Button>
                 ) : (
                     <NotificationsActiveOutlined

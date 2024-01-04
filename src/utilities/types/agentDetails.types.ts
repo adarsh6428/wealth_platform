@@ -2,6 +2,7 @@ export interface IagentDetails {
     userId: string
     firstName: string
     lastName: string
+    confidenceScore: string
     mobileNumber: string
     emailId: string
     irdaCertificateCode: null | string
@@ -49,7 +50,7 @@ export interface UserAddress {
     statename: string
     countryname: string
     pincode: string
-    status: boolean
+    status?: boolean
     addedOn: string
     updatedOn: null | string
 }
@@ -69,7 +70,7 @@ export interface UserBankDetail {
     isdeleted: boolean
     addedOn: string
     updatedOn: string
-    deletedOn: null | string
+    deletedOn?: null | string
     branchAddress: string
     branchPin: string
     branchCountry: string
@@ -86,10 +87,10 @@ export interface UserDoc {
     shortname: string
     docName: string
     type: string
-    label: null | string
-    isocrchecked: null | string
-    persontype: null | string
-    extension: null | string
+    label?: null | string
+    isocrchecked?: null | string
+    persontype?: null | string
+    extension?: null | string
     docpath: string
     addeddate: string
 }

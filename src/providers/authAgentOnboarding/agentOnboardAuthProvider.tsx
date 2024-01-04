@@ -73,10 +73,8 @@ export const AgentOnboardAuthProvider = () => {
             navigate('/agent-onboarding/login')
             return
         }
-        if (
-            agentLoggedInData?.refId &&
-            PUBLIC_ROUTES.includes(location.pathname)
-        ) {
+
+        if (agentLoggedInData?.refId) {
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
                 agentDetailAPI?.stagecode === 'ONBD' ||

@@ -53,16 +53,31 @@ export const useAgentLogin = () => {
                             agentDetailAPI?.stagecode === 'KYCD' ||
                             agentDetailAPI?.stagecode === 'BANK'
                         ) {
-                            updateAgentDetail.mutate({
-                                userId: agentDetailAPI?.userId,
-                                loggedUserID: agentDetailAPI?.userId,
-                                stagecode: 'ONBD',
-                            })
+                            if (agentDetailAPI?.stagecode === 'NEW') {
+                                updateAgentDetail.mutate(
+                                    {
+                                        userId: agentDetailAPI?.userId,
+                                        loggedUserID: agentDetailAPI?.userId,
+                                        stagecode: 'ONBD',
+                                    },
+                                    {
+                                        onSuccess: () =>
+                                            navigate(
+                                                `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
+                                            ),
+                                    }
+                                )
+                                return
+                            }
 
                             navigate(
                                 `/agent-onboarding/kyc/${agentOnboardApiResp?.userid}`
                             )
-                        } else if (agentDetailAPI?.stagecode === 'APPD') {
+                        } else if (
+                            agentDetailAPI?.stagecode === 'APPD' ||
+                            agentDetailAPI?.stagecode === 'TRCE' ||
+                            agentDetailAPI?.stagecode === 'STCO'
+                        ) {
                             navigate(
                                 `/agent-onboarding/certificate/${agentOnboardApiResp?.userid}`
                             )

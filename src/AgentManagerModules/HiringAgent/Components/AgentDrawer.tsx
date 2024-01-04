@@ -66,31 +66,22 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         day: 'numeric',
     }).format(timestamp)
 
-    console.log(agentDetailAPI?.userId)
-
     const handleSendonboarding = () => {
-        sendOnboardingMutation.mutate(
-            { userid: agentDetailAPI?.userId ?? '', statuscode: 'ONBD' },
+        sendOnboardingMutation.mutate({
+            userid: agentDetailAPI?.userId ?? '',
+            statuscode: 'ONBD',
+        })
+
+        updateAgentDetail.mutate(
             {
-                onSuccess: (res: {
-                    data: {
-                        statusMsg: string
-                    }
-                }) => {
-                    toast(res.data.statusMsg)
-                    updateAgentDetail.mutate(
-                        {
-                            userId: agentDetailAPI?.userId ?? '',
-                            loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                            stagecode: 'ONBD',
-                        },
-                        {
-                            onSuccess: () => {
-                                getAgentHiringData.refetch()
-                                getAgentDetails.refetch()
-                            },
-                        }
-                    )
+                userId: agentDetailAPI?.userId ?? '',
+                loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                stagecode: 'ONBD',
+            },
+            {
+                onSuccess: () => {
+                    getAgentHiringData.refetch()
+                    getAgentDetails.refetch()
                 },
             }
         )

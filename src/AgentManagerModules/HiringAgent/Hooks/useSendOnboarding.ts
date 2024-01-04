@@ -12,7 +12,12 @@ export const useSendOnboarding = () => {
             )
     )
 
+    const triggerSendOnboarding = (statuscode: string, userid: string) => {
+        sendOnboardingMutation.mutate({ userid, statuscode })
+    }
+
     return {
         sendOnboardingMutation,
+        triggerSendOnboarding,
     }
 }

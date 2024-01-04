@@ -10,6 +10,7 @@ interface IAgentSessionData extends IAgentLoginAPIData {
 interface PersistStore {
     agentLoggedInData: Nullable<IAgentSessionData>
     setAgentLoggedInData: (value: Nullable<IAgentLoginAPIData>) => void
+    reset: () => void
 }
 
 export const useAgentOnboardStore = create(

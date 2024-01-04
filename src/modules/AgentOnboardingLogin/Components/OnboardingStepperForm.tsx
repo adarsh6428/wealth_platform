@@ -221,7 +221,7 @@ export const OnboardingSuccessDialog = () => {
                 <Button
                     variant="text"
                     className="close-item"
-                    href="/agent-onboarding/login"
+                    href="/agent-onboarding/logout"
                 >
                     LOG OUT
                 </Button>

@@ -370,7 +370,7 @@ export const AddKycCertiticates = () => {
                     <Button
                         variant="text"
                         className="close-item"
-                        href="/agent-onboarding/login"
+                        href="/agent-onboarding/logout"
                     >
                         LOG OUT
                     </Button>
@@ -394,7 +394,7 @@ export const AddKycCertiticates = () => {
                                 />
                                 <Button
                                     variant="text"
-                                    href="/agent-onboarding/login"
+                                    href="/agent-onboarding/logout"
                                 >
                                     LOG OUT
                                 </Button>

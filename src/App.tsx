@@ -366,6 +366,7 @@ function App() {
                                                         <AddKycCertiticates />
                                                     }
                                                 />
+                                                <Route path="/agent-onboarding/logout" />
                                             </Route>
                                         </Route>
                                     </Route>

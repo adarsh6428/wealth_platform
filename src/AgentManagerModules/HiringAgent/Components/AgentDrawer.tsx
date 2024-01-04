@@ -24,6 +24,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
 import {
@@ -84,6 +85,23 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                 onSuccess: () => {
                     getAgentHiringData.refetch()
                     getAgentDetails.refetch()
+                },
+            }
+        )
+    }
+
+    const handleApproveAgent = () => {
+        updateAgentDetail.mutate(
+            {
+                userId: agentDetailAPI?.userId ?? '',
+                loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                stagecode: 'APPD',
+            },
+            {
+                onSuccess: () => {
+                    getAgentHiringData.refetch()
+                    getAgentDetails.refetch()
+                    toast('Approved!')
                 },
             }
         )
@@ -399,12 +417,18 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         </Card>
 
                         <Box className="drawer-precent-btn-green margin-top-bottom">
-                            <Typography className="btn-font">
+                            <Typography
+                                className="btn-font"
+                                onClick={handleApproveAgent}
+                            >
                                 APPROVE CANDIDATE
                             </Typography>
                         </Box>
                         <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
-                            <Typography className="btn-font">
+                            <Typography
+                                className="btn-font"
+                                onClick={handleDenyOnboarding}
+                            >
                                 DENY CANDIDATE
                             </Typography>
                         </Box>

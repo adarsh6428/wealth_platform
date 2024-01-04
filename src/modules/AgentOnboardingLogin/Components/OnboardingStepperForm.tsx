@@ -16,8 +16,7 @@ import {
     styled,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
-import { useParams } from 'react-router-dom'
-import { useAgentDetails } from 'src/AgentManagerModules'
+import { useNavigate } from 'react-router-dom'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -35,20 +34,19 @@ import {
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
+    const navigate = useNavigate()
+
     const { activeStep, formSteps, setActiveStep } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
-    const { userid } = useParams()
-    const { setSearchText } = useAgentDetails()
     const { agentDetailAPI } = useAgentBoardingContext()
 
     useEffect(() => {
-        setSearchText(userid as string)
-    }, [setSearchText, userid])
-
-    useEffect(() => {
         ref.current?.scrollTo(0, 0)
-    }, [activeStep])
+        if (!agentDetailAPI) {
+            navigate(`/agent-onboarding/login`)
+        }
+    }, [activeStep, agentDetailAPI, navigate])
 
     const disabledPrev = useMemo(() => {
         const stepMap = {
@@ -99,7 +97,7 @@ export const OnboardingStepperForm = () => {
                     <Box>
                         <Chip
                             className="sidebar-roles-chip"
-                            label="Role - Broker Qualified Person"
+                            label={`Role - ${agentDetailAPI?.roleName}`}
                         />
                         <Typography className="sidebar-resp-title">
                             You&apos;ll be able to perform the following

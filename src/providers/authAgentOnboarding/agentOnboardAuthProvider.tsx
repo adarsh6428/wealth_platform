@@ -16,7 +16,8 @@ const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 export const AgentOnboardAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
-    const { agentLoggedInData, setAgentLoggedInData } = useAgentOnboardStore()
+    const { agentLoggedInData, setAgentLoggedInData, reset } =
+        useAgentOnboardStore()
     const [agentData, setAgentData] =
         useState<Nullable<IAgentLoginAPIData>>(null)
     const { agentDetailAPI } = useAgentBoardingContext()
@@ -64,16 +65,16 @@ export const AgentOnboardAuthProvider = () => {
                     new Date(),
                     new Date(agentLoggedInData.loginTime)
                 ) > 10) ||
-            !agentLoggedInData
+            !agentLoggedInData ||
+            location.pathname === '/agent-onboarding/logout'
         ) {
-            setAgentLoggedInData(null)
-            navigate('/agent-onboarding/login') // TODO: comment this for development
+            reset()
+            // setAgentLoggedInData(null)
+            navigate('/agent-onboarding/login')
             return
         }
-        if (
-            agentLoggedInData?.refId &&
-            PUBLIC_ROUTES.includes(location.pathname)
-        ) {
+
+        if (agentLoggedInData?.refId) {
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
                 agentDetailAPI?.stagecode === 'ONBD' ||
@@ -90,14 +91,13 @@ export const AgentOnboardAuthProvider = () => {
                     `/agent-onboarding/certificate/${agentLoggedInData?.userid}`
                 )
             }
-            console.log('test')
-            // navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`) // TODO: comment this for development
         }
     }, [
         agentDetailAPI?.stagecode,
         agentLoggedInData,
         location.pathname,
         navigate,
+        reset,
         setAgentLoggedInData,
     ])
 
@@ -105,8 +105,9 @@ export const AgentOnboardAuthProvider = () => {
         () => ({
             sendAgentOTP,
             verifyAgentOtp,
+            reset,
         }),
-        [sendAgentOTP, verifyAgentOtp]
+        [reset, sendAgentOTP, verifyAgentOtp]
     )
 
     return (

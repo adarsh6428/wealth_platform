@@ -211,7 +211,11 @@ export const AddKycCertiticates = () => {
     useEffect(() => {
         filesDataRef.current = filesData
 
-        if (agentDetailAPI) {
+        if (
+            agentDetailAPI?.stagecode === 'APPD' ||
+            agentDetailAPI?.stagecode === 'TRCE' ||
+            agentDetailAPI?.stagecode === 'STCO'
+        ) {
             if (isValid) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',

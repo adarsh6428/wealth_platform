@@ -328,9 +328,9 @@ function App() {
                                         </Route>
                                     </Route>
                                 </Route>
-                                <Route element={<AgentManagerAuthProvider />}>
+                                <Route element={<AgentOnboardingProvider />}>
                                     <Route
-                                        element={<AgentOnboardingProvider />}
+                                        element={<AgentManagerAuthProvider />}
                                     >
                                         <Route
                                             element={<AgentManagerProvider />}
@@ -359,37 +359,32 @@ function App() {
                                                 element={<AdminLogin />}
                                             />
                                         </Route>
-
+                                    </Route>
+                                    <Route
+                                        element={<AgentOnboardAuthProvider />}
+                                    >
                                         <Route
                                             element={
-                                                <AgentOnboardAuthProvider />
+                                                <AddClientProvider userType="agent" />
                                             }
                                         >
                                             <Route
+                                                path="/agent-onboarding/login"
                                                 element={
-                                                    <AddClientProvider userType="agent" />
+                                                    <AgentOnboardingLogin />
                                                 }
-                                            >
-                                                <Route
-                                                    path="/agent-onboarding/login"
-                                                    element={
-                                                        <AgentOnboardingLogin />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/agent-onboarding/kyc/:userid"
-                                                    element={
-                                                        <OnboardingStepperForm />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/agent-onboarding/certificate/:userid"
-                                                    element={
-                                                        <AddKycCertiticates />
-                                                    }
-                                                />
-                                                <Route path="/agent-onboarding/logout" />
-                                            </Route>
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/kyc/:userid"
+                                                element={
+                                                    <OnboardingStepperForm />
+                                                }
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userid"
+                                                element={<AddKycCertiticates />}
+                                            />
+                                            <Route path="/agent-onboarding/logout" />
                                         </Route>
                                     </Route>
                                 </Route>

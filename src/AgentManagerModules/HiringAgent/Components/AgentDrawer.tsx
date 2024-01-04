@@ -49,7 +49,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     const theme = useTheme()
     const { agentManagerDetailAPI } = useAgentManagerContext()
     const { agentDetailAPI } = useAgentBoardingContext()
-    const { triggerSendOnboarding } = useSendOnboarding()
+    const { sendOnboardingMutation } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
 
     const { getAgentHiringData } = useAgentHiringData()
@@ -66,8 +66,34 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         day: 'numeric',
     }).format(timestamp)
 
+    console.log(agentDetailAPI?.userId)
+
     const handleSendonboarding = () => {
-        triggerSendOnboarding('ONBD', agentDetailAPI?.userId ?? '')
+        sendOnboardingMutation.mutate(
+            { userid: agentDetailAPI?.userId ?? '', statuscode: 'ONBD' },
+            {
+                onSuccess: (res: {
+                    data: {
+                        statusMsg: string
+                    }
+                }) => {
+                    toast(res.data.statusMsg)
+                    updateAgentDetail.mutate(
+                        {
+                            userId: agentDetailAPI?.userId ?? '',
+                            loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                            stagecode: 'ONBD',
+                        },
+                        {
+                            onSuccess: () => {
+                                getAgentHiringData.refetch()
+                                getAgentDetails.refetch()
+                            },
+                        }
+                    )
+                },
+            }
+        )
     }
 
     const handleDenyOnboarding = () => {

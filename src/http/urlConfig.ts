@@ -75,7 +75,6 @@ const routes = (apiArgs?: ApiArgs) => ({
     getOTPvalidation: `${AgentManagerBaseURL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
     getAgentUserDetail: `${AgentManagerBaseURL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
     addAgentDocs: `${AgentManagerBaseURL}/SubmitDocs`,
-    getAgentDocs: `${AgentManagerBaseURL}/GetDocs/${apiArgs?.userId}`,
     deleteAgentDocs: `${AgentManagerBaseURL}/DeleteDocs/${apiArgs?.userdocid}`,
     sendOnboarding: `${AgentManagerBaseURL}/ShareMessage/${apiArgs?.userid}/${apiArgs?.statuscode}`,
     updateAgentDetail: `${AgentManagerBaseURL}/UpdateUser`,

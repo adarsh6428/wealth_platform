@@ -44,9 +44,7 @@ export const AddKycCertiticates = () => {
     const maxCertificatesLength = 10
 
     const { agentDetailAPI } = useAgentBoardingContext()
-
     const { updateAgentDetail } = useUpdateAgent()
-
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
     const [filesData, setFilesData] = useState<FileData[]>([

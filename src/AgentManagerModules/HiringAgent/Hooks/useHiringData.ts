@@ -74,7 +74,7 @@ export const useAgentHiringData = () => {
 }
 
 export const useRoleMasterData = () => {
-    const [roleType, setRoleType] = useState<string>('HIER')
+    const { agentManagerDetailAPI } = useAgentManagerContext()
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
 
     const getRoleMasterData = useQuery(
@@ -82,7 +82,7 @@ export const useRoleMasterData = () => {
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getRoleMasterData', {
-                    roleType,
+                    userid: agentManagerDetailAPI?.userid ?? '',
                 })
             ),
         {

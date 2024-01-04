@@ -41,9 +41,6 @@ export interface IAddClient {
     parentCustomer: Nullable<string>
     parentRelationship: Nullable<string>
     countryOfResidence: Nullable<string>
-    custId: string
-    custFnaScore: number
-    custFnaPercentComp: number
     addedUpdatedBy: string
 }
 
@@ -219,9 +216,6 @@ export const useDetails = () => {
             parentCustomer: null,
             parentRelationship: null,
             countryOfResidence: null,
-            custId: '',
-            custFnaScore: 0,
-            custFnaPercentComp: 0,
             addedUpdatedBy: `${userLoggedInData?.userid}`,
         })
     })

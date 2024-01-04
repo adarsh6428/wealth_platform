@@ -6,7 +6,8 @@ automatic_scaling:
     max_num_instances: 2
 
 network:
-  name: vpc-uat-shared-host-01
+  name: projects/prj-uat-host/global/networks/vpc-uat-shared-host-01
+  subnetwork_name: sb-uat-as1-web-01
 
 resources:
     cpu: 1

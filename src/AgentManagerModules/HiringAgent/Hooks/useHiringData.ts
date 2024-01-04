@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAgentOnboardStore } from 'src/providers'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
     HiringAgentData,
@@ -110,7 +109,7 @@ interface ISaveAgentMasterData {
 }
 
 export const useSaveUserData = () => {
-    const { agentLoggedInData } = useAgentOnboardStore()
+    const { agentLoggedInData } = useAgentManagerStore()
 
     const saveUserDataForm = useForm({
         defaultValues: {

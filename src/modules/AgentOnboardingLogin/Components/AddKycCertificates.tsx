@@ -213,11 +213,6 @@ export const AddKycCertiticates = () => {
     useEffect(() => {
         filesDataRef.current = filesData
 
-        if (!agentDetailAPI) {
-            navigate(`/agent-onboarding/login`)
-            return
-        }
-
         if (agentDetailAPI) {
             if (isValid) {
                 updateAgentDetail.mutate({

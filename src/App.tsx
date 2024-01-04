@@ -68,6 +68,7 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AgentManagerProvider } from './providers/agentManager'
+import { AgentManagerAuthProvider } from './providers/authAgentManager'
 
 function App() {
     return (
@@ -327,32 +328,38 @@ function App() {
                                         </Route>
                                     </Route>
                                 </Route>
-                                <Route element={<AgentManagerProvider />}>
+                                <Route element={<AgentManagerAuthProvider />}>
                                     <Route
                                         element={<AgentOnboardingProvider />}
                                     >
                                         <Route
-                                            path="/agent-manager"
-                                            element={<AgentManagerLayout />}
+                                            element={<AgentManagerProvider />}
                                         >
                                             <Route
-                                                path="/agent-manager/hiring"
-                                                element={<HiringAgent />}
-                                            />
+                                                path="/agent-manager"
+                                                element={<AgentManagerLayout />}
+                                            >
+                                                <Route
+                                                    path="/agent-manager/hiring"
+                                                    element={<HiringAgent />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/my-agents"
+                                                    element={<MyAgents />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/my-agents/agent-profile"
+                                                    element={<AgentProfile />}
+                                                />
+                                                <Route path="/agent-manager/logout" />
+                                            </Route>
+
                                             <Route
-                                                path="/agent-manager/my-agents"
-                                                element={<MyAgents />}
-                                            />
-                                            <Route
-                                                path="/agent-manager/my-agents/agent-profile"
-                                                element={<AgentProfile />}
+                                                path="/agent-manager/login"
+                                                element={<AdminLogin />}
                                             />
                                         </Route>
 
-                                        <Route
-                                            path="/agent-manager/login"
-                                            element={<AdminLogin />}
-                                        />
                                         <Route
                                             element={
                                                 <AgentOnboardAuthProvider />

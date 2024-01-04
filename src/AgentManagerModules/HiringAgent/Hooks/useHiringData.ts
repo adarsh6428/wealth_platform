@@ -6,6 +6,7 @@ import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentManagerContext } from 'src/providers'
+import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
     HiringAgentData,
     RoleMasterData,
@@ -74,15 +75,15 @@ export const useAgentHiringData = () => {
 }
 
 export const useRoleMasterData = () => {
-    const { agentManagerDetailAPI } = useAgentManagerContext()
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
+    const { agentLoggedInData } = useAgentManagerStore()
 
     const getRoleMasterData = useQuery(
         ['getRoleMasterData'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getRoleMasterData', {
-                    userid: agentManagerDetailAPI?.userid ?? '',
+                    userid: agentLoggedInData?.userid ?? '',
                 })
             ),
         {
@@ -92,6 +93,7 @@ export const useRoleMasterData = () => {
             onError: (error: AxiosError) => {
                 console.error(error)
             },
+            enabled: Boolean(agentLoggedInData?.userid),
         }
     )
 

@@ -51,11 +51,12 @@ export const AgentOnboardAuthProvider = () => {
 
     useEffect(() => {
         if (
-            agentLoggedInData?.loginTime &&
-            differenceInDays(
-                new Date(),
-                new Date(agentLoggedInData.loginTime)
-            ) > 10
+            (agentLoggedInData?.loginTime &&
+                differenceInDays(
+                    new Date(),
+                    new Date(agentLoggedInData.loginTime)
+                ) > 10) ||
+            !agentLoggedInData
         ) {
             setAgentLoggedInData(null)
             // navigate('/agent-onboarding/login') // TODO: comment this for development

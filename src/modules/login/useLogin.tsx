@@ -1,10 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
 import { useNavigate } from 'react-router-dom'
-import { authAxios, getApiUrl } from 'src/http'
+import { IUserLoginAPIData, useLoginAuth } from 'src/providers'
 import { indianPhoneNumberRegex, yup } from 'src/utilities'
 
 export interface ILoginForm {
@@ -12,19 +10,14 @@ export interface ILoginForm {
     loginUserType: string
 }
 
-interface IuseLoginAPIData {
-    mobilenumber: string
-    refId: string
-    userid: string
-}
-
 export const useLogin = () => {
     const navigate = useNavigate()
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
-    const [loginApiResp, setLoginApiResp] = useState<IuseLoginAPIData | null>(
+    const [loginApiResp, setLoginApiResp] = useState<IUserLoginAPIData | null>(
         null
     )
+    const { sendAgentOTP, verifyAgentOtp } = useLoginAuth()
 
     const loginForm = useForm({
         defaultValues: {
@@ -47,54 +40,34 @@ export const useLogin = () => {
 
     const onFormSubmit = loginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyLoginOtp.mutate()
-        } else {
-            useSaveLoginUserData.mutate({
-                mobileNumber: data.mobileNumber ?? '',
-                loginUserType: data.loginUserType ?? '',
+            verifyAgentOtp?.mutate(otp, {
+                onSuccess: (res) => {
+                    if (res.data.response === 'Verified') {
+                        navigate(`/${loginApiResp?.userid}`)
+                    }
+                },
             })
+        } else {
+            sendAgentOTP?.mutate(
+                {
+                    mobileNumber: data.mobileNumber ?? '',
+                    loginUserType: data.loginUserType ?? '',
+                },
+                {
+                    onSuccess: (res) => {
+                        if (res.data.response?.userid) {
+                            setIsOtpSent(true)
+                            setLoginApiResp(res.data.response)
+                        }
+                    },
+                }
+            )
         }
     })
 
-    const useSaveLoginUserData = useMutation(
-        ['getAgentOnboardLogin'],
-        (values: ILoginForm) =>
-            authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
-        {
-            onSuccess: (data) => {
-                setIsOtpSent(true)
-                setLoginApiResp(data.data.response)
-            },
-            onError: (error: AxiosError) => {
-                console.log(error)
-            },
-        }
-    )
-
-    const verifyLoginOtp = useMutation(
-        ['getOTPvalidation'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getOTPvalidation', {
-                    otp,
-                    refId: loginApiResp?.refId ?? '',
-                    otpScreen: 'AGNT',
-                })
-            ),
-        {
-            onSuccess: (data) => {
-                if (data.data.response === 'Verified') {
-                    navigate(`/`)
-                }
-            },
-            onError: (error: AxiosError) => {
-                console.log(error)
-            },
-        }
-    )
     return {
-        onFormSubmit,
         loginForm,
+        onFormSubmit,
         otp,
         isOtpSent,
         setOtp,

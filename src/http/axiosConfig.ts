@@ -1,9 +1,7 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios'
 import { toast } from 'react-toastify'
 
-export const authAxios: AxiosInstance = axios.create({
-    baseURL: 'https://dev.nvest.in:45689/api',
-})
+export const authAxios: AxiosInstance = axios.create()
 
 const onError = (error: AxiosError) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

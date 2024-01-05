@@ -320,7 +320,7 @@ export const useDetails = () => {
                 smokingStatus: values?.smokingStatus === 'smoker',
                 assignedTo: '',
                 phoneNoBelongsTo: values?.phoneNoBelongsTo,
-                emailBelongsTo: values?.emailBelongsTo,
+                emailBelongsTo: values?.emailBelongsTo ?? '',
                 occupation: values?.occupation,
                 taxStatus: values?.taxStatus,
                 parentCustomer: null,

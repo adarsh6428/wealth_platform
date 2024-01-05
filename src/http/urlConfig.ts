@@ -69,7 +69,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     submitAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
     updateAgent: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
     getAgentDocs: `${AGENT_MANAGER_BASE_URL}/GetDocs/${apiArgs?.userId}`,
-    getHiringAgentData: `${AGENT_MANAGER_BASE_URL}/GetALLUserMaster/${apiArgs?.stageCode}/${apiArgs?.pageIndex}/${apiArgs?.pageSize}`,
+    getAllUserMaster: `${AGENT_MANAGER_BASE_URL}/GetALLUserMaster`,
     getRoleMasterData: `${AGENT_MANAGER_BASE_URL}/GetRoleMasterByUserID/${apiArgs?.userid}`,
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
     getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,

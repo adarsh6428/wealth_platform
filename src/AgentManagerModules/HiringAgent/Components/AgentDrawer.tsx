@@ -24,13 +24,14 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { toast } from 'react-toastify'
+import { useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
+import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
     StatusColors,
     chipStatusColors,
-    useAgentHiringData,
+    useMasterAgentData,
     useSendOnboarding,
 } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
@@ -47,12 +48,14 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     agentDetailsId,
 }) => {
     const theme = useTheme()
+    const [searchParams] = useSearchParams()
     const { agentManagerDetailAPI } = useAgentManagerContext()
     const { agentDetailAPI } = useAgentBoardingContext()
     const { sendOnboardingMutation } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
+    const { agentLoggedInData } = useAgentManagerStore()
 
-    const { getAgentHiringData } = useAgentHiringData()
+    const { getAgentMasterData } = useMasterAgentData()
     const { setSearchText, getAgentDetails } = useAgentDetails()
 
     useEffect(() => {
@@ -65,6 +68,16 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         month: 'short',
         day: 'numeric',
     }).format(timestamp)
+
+    const fetchGetAgentMasterData = () => {
+        getAgentMasterData.mutate({
+            pageName: 'HIRING',
+            stageCode: searchParams.get('category') || 'ALL',
+            pageIndex: '0',
+            pageSize: '100',
+            loggedUserID: agentLoggedInData?.userid ?? '',
+        })
+    }
 
     const handleSendonboarding = () => {
         sendOnboardingMutation.mutate({
@@ -80,7 +93,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
             },
             {
                 onSuccess: () => {
-                    getAgentHiringData.refetch()
+                    fetchGetAgentMasterData()
                     getAgentDetails.refetch()
                 },
             }
@@ -96,7 +109,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
             },
             {
                 onSuccess: () => {
-                    getAgentHiringData.refetch()
+                    fetchGetAgentMasterData()
                     getAgentDetails.refetch()
                 },
             }
@@ -112,9 +125,8 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
             },
             {
                 onSuccess: () => {
-                    getAgentHiringData.refetch()
+                    fetchGetAgentMasterData()
                     getAgentDetails.refetch()
-                    toast('Approved!')
                 },
             }
         )

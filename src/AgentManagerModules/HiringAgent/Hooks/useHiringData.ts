@@ -3,7 +3,6 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
@@ -17,34 +16,28 @@ interface Label {
     labelCount: number
 }
 
-export const useAgentHiringData = () => {
-    const [hiringAgentDataAPI, setHiringAgentDataAPI] = useState<
-        HiringAgentData[]
-    >([])
+interface IAgentMasterValues {
+    pageName: string
+    stageCode: string
+    pageIndex: string
+    pageSize: string
+    loggedUserID: string
+}
 
-    const [searchParams, setSearchParams] = useSearchParams()
-    const [hiringRowsCount, setHiringRowsCount] = useState<Label[]>()
-
-    const [stageCode, setStageCode] = useState<string>(
-        searchParams.get('category') || 'ALL'
+export const useMasterAgentData = () => {
+    const [masterAgentData, setMasterAgentData] = useState<HiringAgentData[]>(
+        []
     )
 
-    const [pageIndex, setPageIndex] = useState<number>(0)
-    const [pageSize, setPageSize] = useState<number>(100)
+    const [agentRowsCount, setAgentRowsCount] = useState<Label[]>()
 
-    const getAgentHiringData = useQuery(
-        ['getHiringAgentData', stageCode],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getHiringAgentData', {
-                    stageCode,
-                    pageIndex: pageIndex.toString(),
-                    pageSize: pageSize.toString(),
-                })
-            ),
+    const getAgentMasterData = useMutation(
+        ['getAllUserMaster'],
+        (values: IAgentMasterValues): Promise<AxiosResponse> =>
+            authAxios.post(getApiUrl('getAllUserMaster'), values),
         {
             onSuccess: (res) => {
-                setHiringAgentDataAPI(
+                setMasterAgentData(
                     res.data.response.userData.map(
                         (row: { userId: string }) => ({
                             ...row,
@@ -52,7 +45,7 @@ export const useAgentHiringData = () => {
                         })
                     )
                 )
-                setHiringRowsCount(res.data.response.rowsCount)
+                setAgentRowsCount(res.data.response.rowsCount)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -61,15 +54,9 @@ export const useAgentHiringData = () => {
     )
 
     return {
-        stageCode,
-        setStageCode,
-        pageIndex,
-        setPageIndex,
-        pageSize,
-        setPageSize,
-        hiringAgentDataAPI,
-        hiringRowsCount,
-        getAgentHiringData,
+        masterAgentData,
+        agentRowsCount,
+        getAgentMasterData,
     }
 }
 

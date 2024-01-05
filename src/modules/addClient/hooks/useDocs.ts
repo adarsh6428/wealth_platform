@@ -1,8 +1,9 @@
 import { AxiosResponse } from 'axios'
 import { useCallback } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -26,6 +27,7 @@ export const useDocs = ({
 }) => {
     const [searchParam] = useSearchParams()
     const customerId = searchParam.get('id')
+    const { updateAgentDetail } = useUpdateAgent()
     const {
         clientData,
         setClientData,
@@ -33,6 +35,7 @@ export const useDocs = ({
         userType,
         setActiveStep,
     } = useAddClientContext()
+    const { userId } = useParams()
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -126,7 +129,7 @@ export const useDocs = ({
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentDocs', {
-                    userId: searchParam.get('userId') ?? '',
+                    userId: userId ?? '',
                 })
             ),
 
@@ -142,7 +145,7 @@ export const useDocs = ({
                 // handleGetRequiredDocument()
             },
             onError: (err) => console.log(err),
-            enabled: !clientData?.docs && !!searchParam.get('userId'),
+            enabled: !clientData?.docs && !!userId,
         }
     )
 
@@ -170,12 +173,32 @@ export const useDocs = ({
                 getFetchedAgentDocuments.refetch().then(() => {
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
+                updateAgentDetail.mutate(
+                    {
+                        userId: userId ?? '',
+                        loggedUserID: userId ?? '',
+                        stagecode: 'KYCD',
+                    },
+                    {
+                        onSuccess: () => {},
+                    }
+                )
             },
             onError: (err) => console.log(err),
         }
     )
 
     const handleUploadDocument = (docs: Nullable<IUploadedDocs>) => {
+        updateAgentDetail.mutate(
+            {
+                userId: userId ?? '',
+                loggedUserID: userId ?? '',
+                stagecode: 'KYCD',
+            },
+            {
+                onSuccess: () => {},
+            }
+        )
         if (!docs?.artifacts) {
             setActiveStep(EAddClientSteps.addBankAccounts)
             return
@@ -192,7 +215,7 @@ export const useDocs = ({
         })
         if (userType === 'agent') {
             sendAgentDocs.mutate({
-                userId: searchParam.get('userId') ?? '',
+                userId: userId ?? '',
                 artifacts: docsToUpload,
             })
         } else {

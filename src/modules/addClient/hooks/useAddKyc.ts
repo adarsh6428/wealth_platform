@@ -3,7 +3,7 @@ import { AxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddClientContext } from 'src/providers'
 import { IKYCForm, regEx, yup } from 'src/utilities'
@@ -23,7 +23,7 @@ export const useAddKyc = () => {
     }>()
     const isOtpSent =
         searchParam.get('otpSent') && sendOtpResponse?.mobileNumber
-
+    const { userId } = useParams()
     const { updateErrorMessage, updateErrors } = useAddClientContext()
     const form = useForm<IKYCForm>({
         defaultValues: {
@@ -185,7 +185,7 @@ export const useAddKyc = () => {
         if (userType === 'agent') {
             const postBody = {
                 ...filteredValue,
-                uniqueID: searchParam.get('userId'),
+                uniqueID: userId,
                 ipAddress,
             }
             sendValuesForAgentKyc.mutate(postBody)

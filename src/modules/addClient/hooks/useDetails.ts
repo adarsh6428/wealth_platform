@@ -3,7 +3,7 @@ import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -155,6 +155,7 @@ export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
 export const useDetails = () => {
     const { dialCode } = useCountryContext()
     const navigate = useNavigate()
+    const { userId } = useParams()
 
     const {
         setActiveStep,
@@ -220,7 +221,7 @@ export const useDetails = () => {
                 // addUserAddresses
                 if (clientData) {
                     addUserAddresses.mutate({
-                        userId: searchParam.get('userId') ?? '',
+                        userId: userId ?? '',
                         isCommunicationAddSame:
                             clientData?.permanentCommonAddressSame ?? true,
                         userAddresses:
@@ -285,8 +286,8 @@ export const useDetails = () => {
         const fullName = friendlyNameArray.join(' ')
         if (userType === 'agent') {
             updateAgent.mutate({
-                userId: searchParam.get('userId') ?? '',
-                loggedUserID: searchParam.get('userId') ?? '',
+                userId: userId ?? '',
+                loggedUserID: userId ?? '',
                 firstName: clientData?.firstName ?? '',
                 lastName: clientData?.lastName ?? '',
                 middleName: clientData?.middleName ?? '',

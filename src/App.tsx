@@ -380,13 +380,13 @@ function App() {
                                                 }
                                             />
                                             <Route
-                                                path="/agent-onboarding/kyc/:userid"
+                                                path="/agent-onboarding/kyc/:userId"
                                                 element={
                                                     <OnboardingStepperForm />
                                                 }
                                             />
                                             <Route
-                                                path="/agent-onboarding/certificate/:userid"
+                                                path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
                                             />
                                             <Route path="/agent-onboarding/logout" />

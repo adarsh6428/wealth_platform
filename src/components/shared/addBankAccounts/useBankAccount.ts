@@ -1,9 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddClientContext } from 'src/providers'
 import {
@@ -45,7 +47,12 @@ export const useBankAccounts = ({
     onSuccessAction: () => void
     customerId: string
 }) => {
-    const [searchParam, setSearchParam] = useSearchParams()
+    const { userId } = useParams()
+    const { updateAgentDetail } = useUpdateAgent()
+    const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
+    const showHideCongratulationsDialog = () => {
+        setOpenCongDialog((prev) => !prev)
+    }
     const { userType } = useAddClientContext()
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
@@ -125,7 +132,16 @@ export const useBankAccounts = ({
         (values: IBankAccount) =>
             authAxios.post(getApiUrl('postAgentBankAccounts'), values),
         {
-            onSuccess: () => onSuccessAction(),
+            onSuccess: () => {
+                onSuccessAction()
+                updateAgentDetail.mutate({
+                    userId: userId ?? '',
+                    loggedUserID: userId ?? '',
+                    stagecode: 'APED',
+                })
+
+                showHideCongratulationsDialog()
+            },
             onError: (error: AxiosError) => {
                 console.log(error)
             },
@@ -151,7 +167,7 @@ export const useBankAccounts = ({
     const handleSubmit = bankDetailsForm.handleSubmit((values) => {
         if (userType === 'agent') {
             addAgentBankAccounts.mutate({
-                userId: searchParam.get('userId') ?? '',
+                userId: userId ?? '',
                 primaryBankAccount: values.primaryBankAccount ?? 0,
                 bankDetails: makeBankAccount(),
             })
@@ -164,5 +180,10 @@ export const useBankAccounts = ({
         }
     })
 
-    return { bankDetailsForm, handleSubmit, handleVerifyAccount }
+    return {
+        bankDetailsForm,
+        handleSubmit,
+        handleVerifyAccount,
+        openCongDialog,
+    }
 }

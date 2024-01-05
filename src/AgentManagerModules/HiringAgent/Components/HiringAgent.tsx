@@ -20,7 +20,8 @@ import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
-import { useAgentHiringData, useSendOnboarding } from '../Hooks'
+import { useAgentManagerStore } from 'src/providers/authAgentManager'
+import { useMasterAgentData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
 export type StatusColors = {
@@ -47,18 +48,32 @@ export const HiringAgent = () => {
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
+    const [currentTab, setCurrentTab] = useState<string>(
+        searchParams.get('category') || 'ALL'
+    )
+
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
     const { getAgentDetails } = useAgentDetails()
+    const { agentLoggedInData } = useAgentManagerStore()
 
-    const {
-        hiringAgentDataAPI,
-        getAgentHiringData,
-        hiringRowsCount,
-        stageCode,
-        setStageCode,
-        pageSize,
-    } = useAgentHiringData()
+    const { masterAgentData, getAgentMasterData, agentRowsCount } =
+        useMasterAgentData()
+
+    const fetchGetAgentMasterData = () => {
+        getAgentMasterData.mutate({
+            pageName: 'HIRING',
+            stageCode: currentTab,
+            pageIndex: '0',
+            pageSize: '100',
+            loggedUserID: agentLoggedInData?.userid ?? '',
+        })
+    }
+
+    useEffect(() => {
+        fetchGetAgentMasterData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentTab])
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -67,7 +82,7 @@ export const HiringAgent = () => {
     }
 
     const handleCurrentHiringActiveChip = (chipValue: string) => {
-        setStageCode(chipValue)
+        setCurrentTab(chipValue)
         updateURLParams('category', chipValue)
     }
 
@@ -193,7 +208,13 @@ export const HiringAgent = () => {
                                 },
                                 {
                                     onSuccess: () => {
-                                        getAgentHiringData.refetch()
+                                        getAgentMasterData.mutate({
+                                            pageName: 'HIRING',
+                                            stageCode: 'ALL',
+                                            pageIndex: '0',
+                                            pageSize: '100',
+                                            loggedUserID: '',
+                                        })
                                         getAgentDetails.refetch()
                                     },
                                 }
@@ -214,8 +235,8 @@ export const HiringAgent = () => {
     ]
 
     const sortedHiringAgentData =
-        stageCode === 'ALL'
-            ? hiringAgentDataAPI.filter(
+        currentTab === 'ALL'
+            ? masterAgentData.filter(
                   (employee) =>
                       employee.firstName
                           .toLowerCase()
@@ -224,7 +245,7 @@ export const HiringAgent = () => {
                           .toLowerCase()
                           .includes(searchValue.toLowerCase())
               )
-            : hiringAgentDataAPI.filter(
+            : masterAgentData.filter(
                   (employee) =>
                       employee.firstName
                           .toLowerCase()
@@ -255,7 +276,7 @@ export const HiringAgent = () => {
     return (
         <HiringAgentStyle>
             <Container>
-                {getAgentHiringData.isLoading ? (
+                {getAgentMasterData.isLoading ? (
                     <Box
                         sx={{
                             display: 'flex',
@@ -275,7 +296,7 @@ export const HiringAgent = () => {
                             className="hiring-tabs-container"
                         >
                             <Tab
-                                label={`Active (${hiringRowsCount
+                                label={`Active (${agentRowsCount
                                     ?.filter(
                                         (entry) => entry.labelCode !== 'AREJ'
                                     )
@@ -292,7 +313,7 @@ export const HiringAgent = () => {
                             />
                             <Tab
                                 label={`Disqualified (${
-                                    hiringRowsCount?.find(
+                                    agentRowsCount?.find(
                                         (rows) => rows.labelCode === 'AREJ'
                                     )?.labelCount ?? '0'
                                 })`}
@@ -308,7 +329,7 @@ export const HiringAgent = () => {
                             <Stack className="chip-filter-container">
                                 <Stack className="chip-container">
                                     <Chip
-                                        label={`All (${hiringRowsCount
+                                        label={`All (${agentRowsCount
                                             ?.filter(
                                                 (entry) =>
                                                     entry.labelCode !== 'AREJ'
@@ -320,7 +341,7 @@ export const HiringAgent = () => {
                                             )})`}
                                         sx={{
                                             background:
-                                                stageCode === 'ALL'
+                                                currentTab === 'ALL'
                                                     ? '#009CC5'
                                                     : theme.palette.background
                                                           .paper,
@@ -334,7 +355,7 @@ export const HiringAgent = () => {
                                         <Chip
                                             key={tabItem.id}
                                             label={`${tabItem.name} (${
-                                                hiringRowsCount?.find(
+                                                agentRowsCount?.find(
                                                     (rows: {
                                                         labelCode: string
                                                     }) =>
@@ -344,7 +365,7 @@ export const HiringAgent = () => {
                                             }) `}
                                             sx={{
                                                 background:
-                                                    stageCode === tabItem.id
+                                                    currentTab === tabItem.id
                                                         ? '#009CC5'
                                                         : theme.palette
                                                               .background.paper,
@@ -383,7 +404,7 @@ export const HiringAgent = () => {
                                         handleRowClick(rowData)
                                     }
                                     disableVirtualization
-                                    pageSizeOptions={[pageSize]}
+                                    pageSizeOptions={[100]}
                                     disableRowSelectionOnClick
                                 />
                             </Box>
@@ -399,7 +420,7 @@ export const HiringAgent = () => {
                                         handleRowClick(rowData)
                                     }
                                     disableVirtualization
-                                    pageSizeOptions={[pageSize]}
+                                    pageSizeOptions={[100]}
                                     disableRowSelectionOnClick
                                 />
                             </Box>

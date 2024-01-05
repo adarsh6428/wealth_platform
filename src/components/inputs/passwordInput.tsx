@@ -2,6 +2,7 @@ import { VisibilityOffOutlined, VisibilityOutlined } from '@mui/icons-material'
 import { IconButton, OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
+import { numberRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 interface IPasswordInputProps extends OutlinedInputProps {
@@ -9,8 +10,6 @@ interface IPasswordInputProps extends OutlinedInputProps {
     tooltip?: string
     uppercaseOnly?: boolean
 }
-
-const numberRegex = /^[\s\d]*$/
 
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
@@ -42,7 +41,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                     register(name).onBlur?.(e)
                     setShowPassword(true)
                 }}
-                type={showPassword ? 'password' : type ?? 'text'}
+                type={showPassword ? 'password' : 'text'}
                 endAdornment={
                     <IconButton
                         disabled={disabled}
@@ -62,27 +61,23 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                 }
                 value={field?.value ?? ''}
                 onChange={(e) => {
+                    let value = e.target.value.trimStart()
                     if (type === 'number') {
-                        if (numberRegex.test(e.target.value)) {
-                            if (
-                                maxLength &&
-                                e.target.value.length >= maxLength
-                            ) {
-                                return field.onChange(
-                                    e.target.value.slice(0, maxLength)
-                                )
-                            }
-                            return field.onChange(e.target.value)
-                        }
-                        e.preventDefault()
-                        return
+                        if (!numberRegex.test(value) && value !== '')
+                            return field.onChange(field.value)
+                    }
+                    if (maxLength && e.target.value.length >= maxLength) {
+                        value = value.slice(0, maxLength)
                     }
                     if (uppercaseOnly) {
-                        return field.onChange(e.target.value.toUpperCase())
+                        value = value.toUpperCase()
                     }
-                    field.onChange(e.target.value)
+                    return field.onChange(value)
                 }}
-                inputProps={{ maxLength }}
+                inputProps={{
+                    maxLength,
+                    inputMode: type === 'number' ? 'numeric' : 'text',
+                }}
                 {...props}
                 disabled={disabled}
             />

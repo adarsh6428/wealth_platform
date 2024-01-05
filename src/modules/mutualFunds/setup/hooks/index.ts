@@ -2,3 +2,5 @@
 export * from './useFatca'
 export * from './useMandateRegistration'
 export * from './useNomineeDetails'
+export * from './useNomineeForm'
+export * from './useNomineeWrapper'

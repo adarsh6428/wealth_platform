@@ -20,7 +20,7 @@ export const AgentOnboardingLogin = () => {
                 <FormProvider {...agentLoginForm}>
                     <CountrySelect />
                     <img
-                        src="/public/assets/images/logo.svg"
+                        src="/assets/images/logo.svg"
                         className="logo"
                         alt="WealthRight Logo"
                     />

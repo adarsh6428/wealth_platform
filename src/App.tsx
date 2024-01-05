@@ -1,5 +1,6 @@
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+import { pdfjs } from 'react-pdf'
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -71,6 +72,10 @@ import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
 
 function App() {
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        'pdfjs-dist/build/pdf.worker.min.js',
+        import.meta.url
+    ).toString()
     return (
         <Router>
             <AppThemeProvider>
@@ -375,13 +380,13 @@ function App() {
                                                 }
                                             />
                                             <Route
-                                                path="/agent-onboarding/kyc/:userid"
+                                                path="/agent-onboarding/kyc/:userId"
                                                 element={
                                                     <OnboardingStepperForm />
                                                 }
                                             />
                                             <Route
-                                                path="/agent-onboarding/certificate/:userid"
+                                                path="/agent-onboarding/certificate/:userId"
                                                 element={<AddKycCertiticates />}
                                             />
                                             <Route path="/agent-onboarding/logout" />

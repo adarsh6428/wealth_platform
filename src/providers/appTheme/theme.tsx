@@ -32,6 +32,7 @@ export const getTheme = () => {
             primary: {
                 main: '#006681',
                 contrastText: config.primaryTxt,
+                dark: '#1B4753',
             },
             secondary: {
                 main: '#FFFFFF',

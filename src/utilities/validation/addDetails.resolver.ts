@@ -1,15 +1,20 @@
-import { emailRegex, phoneRegex, yup } from '..'
+import { emailRegex, indianPhoneNumberRegex, yup } from '..'
 
 export const addDetailSchema = yup.object().shape({
     occupation: yup.string().required('Required field'),
     taxStatus: yup.string().required('Required field'),
     phoneNoBelongsTo: yup.string().required('Required field'),
-    emailBelongsTo: yup.string().required('Required field'),
+    emailBelongsTo: yup.string(),
     mobileNo: yup
         .string()
         .required('Required field')
-        .matches(phoneRegex, 'Invalid phone number'),
-    emailId: yup.string().required().matches(emailRegex, 'Invalid email'),
+        .matches(indianPhoneNumberRegex, 'Invalid phone number'),
+    emailId: yup.string().test('email', 'Invalid email', (value) => {
+        if (!value) {
+            return true
+        }
+        return emailRegex.test(value)
+    }),
     smokingStatus: yup.string().required('Required field'),
     // primaryBankAccount: yup.string(),
 })

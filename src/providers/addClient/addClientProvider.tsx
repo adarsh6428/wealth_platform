@@ -23,7 +23,7 @@ export type addClientCallBack = {
 }
 
 interface AddClientProviderProps extends PropsWithChildren {
-    userType: string
+    userType: 'agent' | 'client'
 }
 
 export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
@@ -39,15 +39,23 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
 
     const [searchParams, setSearchParams] = useSearchParams()
     const customerId = searchParams.get('id')
-    const [formSteps, setFormSteps] = useState<
-        IFormStepperProps<EAddClientSteps>['steps']
-    >([
+    const formStepsArray = [
         { value: EAddClientSteps.kyc, label: 'KYC' },
         { value: EAddClientSteps.addDetail, label: 'Additional Details' },
         { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
         { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
         { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ])
+    ]
+    const agentFormStepsArray = [
+        { value: EAddClientSteps.kyc, label: 'KYC' },
+        // { value: EAddClientSteps.addDetail, label: 'Additional Details' },
+        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
+        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
+        { value: EAddClientSteps.userCreated, label: 'User Created' },
+    ]
+    const [formSteps, setFormSteps] = useState<
+        IFormStepperProps<EAddClientSteps>['steps']
+    >(userType === 'client' ? formStepsArray : agentFormStepsArray)
 
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
         { callback: (data: IAddLeadContext['clientData']) => {} }
@@ -127,6 +135,15 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
     }, [])
 
+    const reset = useCallback(() => {
+        setClientData(null)
+        setActiveStep(EAddClientSteps.kyc)
+        setIsSkippingKyc(false)
+        const urlParams = new URLSearchParams(searchParams)
+        urlParams.delete('addClientStep')
+        setIsAddClientOpen(false)
+        setSearchParams(urlParams)
+    }, [searchParams, setActiveStep, setSearchParams])
     useEffect(() => {
         if (
             activeStep === EAddClientSteps.addDetail &&
@@ -160,6 +177,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             setIsDeclarationsOpen,
             addClientSuccess,
             setAddClientSuccess,
+            reset,
         }),
         [
             userType,
@@ -177,6 +195,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             updateErrors,
             isDeclarationsOpen,
             addClientSuccess,
+            reset,
         ]
     )
 

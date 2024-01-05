@@ -9,7 +9,9 @@ import {
     Chip,
     Collapse,
     Container,
+    Divider,
     Stack,
+    Switch,
     Tab,
     Tabs,
     Typography,
@@ -94,6 +96,7 @@ export function FundDetails() {
     const [selectedTechnicalDetailsTab, setSelectedTechnicalDetailsTab] =
         useState<TTechnicalDetailsTabs>('1Y')
     const [selectedGraphTab, setSelectedGraphTab] = useState<TGraphTabs>('1M')
+    const [showCategoryAverage, setShowCategoryAverage] = useState(false)
     const { fundDetails, fundDetailsToDisplay } = useMutualFundDetails({
         selectedTechnicalDetailsTab,
         selectedGraphTab,
@@ -182,7 +185,11 @@ export function FundDetails() {
                             </Typography>
                         </Stack>
                     </Stack>
-                    <FundGraph selectedGraphTab={selectedGraphTab} />
+                    <FundGraph
+                        selectedGraphTab={selectedGraphTab}
+                        showCategoryAverage={showCategoryAverage}
+                        categoryId={fundDetails?.categoryId ?? ''}
+                    />
                     <Tabs
                         value={selectedGraphTab}
                         onChange={(e, value: TGraphTabs) => {
@@ -219,15 +226,17 @@ export function FundDetails() {
                         ))}
                     </Tabs>
                 </Stack>
-                {/* <Stack direction="row" justifyContent="space-between">
+                <Stack direction="row" justifyContent="space-between">
                     <Stack direction="row" alignItems="center" gap={1}>
                         <Divider sx={{ width: 30, border: 0.1 }} />
                         <Typography variant="overline" fontSize={11}>
                             SHOW Category Average
                         </Typography>
                     </Stack>
-                    <Switch />
-                </Stack> */}
+                    <Switch
+                        onChange={() => setShowCategoryAverage((p) => !p)}
+                    />
+                </Stack>
                 <Card
                     sx={{
                         p: 2,

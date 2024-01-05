@@ -15,7 +15,7 @@ export const Riders = () => {
             {riderWithFields.map(
                 ({ label, id, fields, description }, index) => (
                     <Fragment key={id}>
-                        {index !== 0 && <Divider />}
+                        {index !== 0 && <Divider sx={{ mt: 2, mb: 2 }} />}
                         <CheckboxInput
                             name={id.toString()}
                             label={

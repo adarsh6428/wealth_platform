@@ -123,6 +123,7 @@ export interface IFundDetails {
 }
 
 export interface IFundInfo {
+    categoryId: string
     deferloadvalue: number
     mStarID: string
     sIPAvailability: boolean
@@ -341,7 +342,7 @@ export interface NomineeDetails {
     nominees: Nominee[]
 }
 
-export interface INomineeResponse {
+export interface INomineeDetailsResponse {
     customerid: string
     isMinor: boolean
     nomineeName: string
@@ -354,6 +355,8 @@ export interface INomineeResponse {
     leivalidity: null | string
     nomineeId: string
     isactive: boolean
+    guardianName: Nullable<string>
+    guardianPan: Nullable<string>
 }
 
 export interface IBseClientDetails {
@@ -423,4 +426,10 @@ interface MandateRegistration {
     bseRegisteredMandateid: number
     mandateId: number
     customerBankId: string
+}
+
+export interface IAddMandateSignedForm {
+    fileBytes: string
+    imageType: string
+    mandateId: number
 }

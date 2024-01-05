@@ -13,6 +13,7 @@ import {
     IConfirmationDialogProps,
     IDocumentDialogProps,
 } from 'src/components'
+import { BackdropLoader } from 'src/components/loaders'
 import { GlobalContext, IGlobalContext } from './context'
 
 const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
@@ -70,10 +71,16 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
         window.scrollTo(0, 0)
     }, [location.pathname])
 
+    const [showBackDrop, setShowBackDrop] = useState(false)
+
     const [documentDialogPreviewProps, setDocumentDialogPreviewProps] =
         useState<Omit<IDocumentDialogProps, 'onClose'>>(
             initialDocumentDialogState
         )
+
+    const setShowFullScreenLoader = useCallback((show: boolean) => {
+        setShowBackDrop(show)
+    }, [])
 
     const confirmBeforeAction: IGlobalContext['confirmBeforeAction'] =
         useCallback((onConfirm, options) => {
@@ -125,8 +132,9 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
         () => ({
             confirmBeforeAction,
             openFilePreview,
+            setShowFullScreenLoader,
         }),
-        [confirmBeforeAction, openFilePreview]
+        [confirmBeforeAction, openFilePreview, setShowFullScreenLoader]
     )
 
     return (
@@ -140,6 +148,7 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
                 {...documentDialogPreviewProps}
                 onClose={onDocumentDialogClose}
             />
+            <BackdropLoader open={showBackDrop} />
         </GlobalContext.Provider>
     )
 }

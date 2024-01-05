@@ -64,7 +64,7 @@ export const FNAProvider: FC<PropsWithChildren> = () => {
         {
             enabled: !!customerId,
             onSuccess: (res) => {
-                setFnaScoreDetail(res?.data.response.custFnaResponse)
+                setFnaScoreDetail(res?.data.response.custFNAList)
             },
             onError: (error: AxiosError) => {
                 console.log('Error from provider ')

@@ -237,45 +237,41 @@ export const KycSummaryDetails = () => {
                                                 } else {
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line1',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .addressLine1 ?? ''
+                                                        ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line2',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .addressLine2 ?? ''
+                                                        ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.state',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .stateName ?? ''
+                                                        ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.city',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .cityName ?? ''
+                                                        ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.pinCode',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .pinCode ?? ''
+                                                        ''
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.countryName',
-                                                        clientData
-                                                            ?.customerAddresses[1]
-                                                            .countryName ?? ''
+                                                        ''
                                                     )
                                                 }
                                             },
                                         }
                                     )}
-                                    control={<Checkbox />}
+                                    control={
+                                        <Checkbox
+                                            checked={
+                                                kycSummaryForm.watch(
+                                                    'permanentCommonAddressSame'
+                                                ) || false
+                                            }
+                                        />
+                                    }
                                     label="Is this address same as current / communication address?"
                                 />
                             </Box>

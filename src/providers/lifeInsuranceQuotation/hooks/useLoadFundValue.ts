@@ -11,15 +11,17 @@ interface IUseLoadFundValue {
 
 export const useLoadFundValue = ({ funds, form }: IUseLoadFundValue) => {
     const [fundsTableData, setFundsTableData] = useState<IFundsTableData>()
-    const formFunds = useWatch({ control: form.control, name: 'funds' })
 
-    const totalFund = useMemo(() => {
-        const funds = (formFunds ?? {}) as Record<string, string>
-        return Object.entries(funds).reduce(
-            (acc, [_, value]) => acc + Number(value),
-            0
-        )
-    }, [formFunds])
+    const fundIds =
+        fundsTableData?.data?.map(({ fundAllocationId }) => fundAllocationId) ??
+        []
+
+    const formFunds = useWatch({ control: form.control, name: fundIds })
+
+    const totalFund = useMemo(
+        () => formFunds.reduce((acc, fund) => acc + Number(fund), 0),
+        [formFunds]
+    )
 
     const LoadFundValue = useCallback(() => {
         const json = funds as {
@@ -31,13 +33,16 @@ export const useLoadFundValue = ({ funds, form }: IUseLoadFundValue) => {
         if (json.length > 0) {
             //  hide partialWithdraw
             const fundsTableRows = json.map(
-                ({ FundId, FundName, FundUIN }) => ({
+                ({ FundId, FundName, FundUIN }, index) => ({
                     id: FundId,
                     fundName: FundName,
-                    fundAllocationId: `funds.fundPer${FundId}`,
+                    fundAllocationId: `@FundPer${index + 1}`,
                     fundUIN: FundUIN,
                 })
             )
+            fundsTableRows.forEach((row, index) => {
+                form.setValue(`FundId${index + 1}`, row.id)
+            })
             const tableData = {
                 title: FUNDS_TITLE,
                 headers: FUNDS_COLUMNS,
@@ -45,7 +50,7 @@ export const useLoadFundValue = ({ funds, form }: IUseLoadFundValue) => {
             }
             setFundsTableData(tableData)
         }
-    }, [funds])
+    }, [form, funds])
     return { fundsTableData, LoadFundValue, totalFund }
 }
 
@@ -53,7 +58,7 @@ const FUNDS_TITLE = 'Funds Choice'
 const FUNDS_COLUMNS = [
     { field: 'fundName', headerName: 'Fund Name' },
     { field: 'fundAllocation', headerName: 'Fund Allocation' },
-    { field: 'fundUIN', headerName: 'SFIN Codes' },
+    // { field: 'fundUIN', headerName: 'SFIN Codes' },
 ]
 
 const mockData = [

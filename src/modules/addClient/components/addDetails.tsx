@@ -12,7 +12,7 @@ import {
     Typography,
     useMediaQuery,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
     ButtonContainer,
@@ -22,10 +22,11 @@ import {
     TextInput,
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
+import { ESmokingStatus } from 'src/utilities'
 import {
     emailPhoneBelongsToMasters,
+    filterTaxStatusMasters,
     occupationCodeMasters,
-    taxStatusMasters,
 } from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
 import { KycSummaryDetails } from './kycSummaryDetails'
@@ -35,12 +36,15 @@ export function AddDetail() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { setIsAddClientOpen, isSkippingKyc } = useAddClientContext()
-    const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
+    const { clientData, isSkippingKyc } = useAddClientContext()
+    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
+        useDetails()
 
-    const onSaveAndExit = () => {
-        setIsAddClientOpen(false)
-    }
+    const PANOptions = useMemo(() => {
+        const panChar = clientData?.panNumber?.charAt(3) ?? ''
+        const filteredOptions = filterTaxStatusMasters(panChar ?? '')
+        return filteredOptions
+    }, [clientData?.panNumber])
 
     return (
         <Stack>
@@ -95,6 +99,7 @@ export function AddDetail() {
                                     name="smokingStatus"
                                     row
                                     options={SmokingStatusOption}
+                                    defaultValue={ESmokingStatus.nonSmoker}
                                 />
                             </Stack>
                             <Divider variant="fullWidth" />
@@ -108,7 +113,7 @@ export function AddDetail() {
                             />
                             <DropDown
                                 placeholder="Select Tax Status"
-                                options={taxStatusMasters}
+                                options={PANOptions ?? []}
                                 variant="dark"
                                 label="Tax Status"
                                 name="taxStatus"
@@ -139,6 +144,7 @@ export function AddDetail() {
                                     fullWidth
                                     name="emailId"
                                     placeholder="Enter email address"
+                                    maxLength={50}
                                 />
                                 <DropDown
                                     placeholder="Select Email's Holder"

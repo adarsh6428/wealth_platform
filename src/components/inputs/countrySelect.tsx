@@ -23,7 +23,7 @@ export const CountrySelect: FC = () => {
                     <Box
                         sx={{ width: 20, background: 'white' }}
                         component="img"
-                        src={`/public/assets/flags/${country}.svg`}
+                        src={`/assets/flags/${country}.svg`}
                     />
                 }
                 endIcon={isMenuOpen ? <ArrowDropUp /> : <ArrowDropDown />}
@@ -51,7 +51,7 @@ export const CountrySelect: FC = () => {
                         <Box
                             sx={{ width: 20, background: 'white' }}
                             component="img"
-                            src={`/public/assets/flags/${value}.svg`}
+                            src={`/assets/flags/${value}.svg`}
                         />
                         <Typography>{label}</Typography>
                     </MenuItem>

@@ -57,7 +57,8 @@ export interface IUploadedDocs {
     }[]
 }
 export interface ISendUploadedDocs {
-    customerId: Nullable<string>
+    customerId?: Nullable<string>
+    userId?: Nullable<string>
     artifacts?: {
         imagefile: string
         type: string

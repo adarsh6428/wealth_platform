@@ -1,5 +1,6 @@
+import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { nameRegex, regEx, yup } from '..'
+import { nameRegex, pinCodeRegex, regEx, yup } from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     const addressResolver = yup.object().shape({
@@ -7,7 +8,10 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         line2: yup.string().required('Required field'),
         state: yup.string().required('Required field'),
         city: yup.string().required('Required field'),
-        pinCode: yup.string().required('Required field'),
+        pinCode: yup
+            .string()
+            .matches(pinCodeRegex, 'Invalid Pin Code')
+            .required('Required field'),
         countryName: yup.string().required('Required field'),
     })
 
@@ -18,7 +22,6 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     })
 
     const PersonalDetailFormSchema = yup.object().shape({
-        title: yup.string(),
         aadhaarNo: yup
             .string()
             .required('Required field')
@@ -28,14 +31,28 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .required('Required field')
             .matches(regEx.pan, 'Invalid PAN number'),
 
-        dateOfBirth: yup.date().max(maxDOB).required('Required field'),
+        dateOfBirth: yup
+            .date()
+            .max(
+                maxDOB,
+                `Date of Birth field must be earlier than ${format(
+                    maxDOB,
+                    'yyyy'
+                )}`
+            )
+            .required('Required field'),
         gender: yup.string().required('Required field'),
         permanentCommonAddressSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
-        fullName: yup.string().matches(nameRegex, 'Enter valid name'),
+        title: yup.string().required('Required field'),
+        fullName: yup
+            .string()
+            .required('Name is required')
+            .min(3, 'Name must be at least 3 characters')
+            .max(50, 'Name cannot exceed 50 characters')
+            .matches(nameRegex, 'Enter valid name'),
     })
-
     return {
         documentResolver,
         PersonalDetailFormSchema,

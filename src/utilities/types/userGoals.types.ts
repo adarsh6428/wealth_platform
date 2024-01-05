@@ -15,6 +15,7 @@ export interface Goal {
     pendingGap: number
     percentCompletion: number
     originalGap: number
+    custGoalId?: number
 }
 
 export interface IClientGoals {

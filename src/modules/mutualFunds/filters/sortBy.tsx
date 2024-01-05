@@ -14,7 +14,7 @@ export const SortBy = ({
     const [searchParam, setSearchParam] = useSearchParams()
     const form = useForm<{ sortBy: string }>({
         defaultValues: {
-            sortBy: searchParam.get('sortBy') ?? '',
+            sortBy: searchParam.get('sortBy') ?? 'returns',
         },
     })
 

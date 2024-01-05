@@ -3,6 +3,7 @@ import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -42,6 +43,19 @@ export interface IAddClient {
     parentRelationship: Nullable<string>
     countryOfResidence: Nullable<string>
     addedUpdatedBy: string
+}
+
+export interface IAddAgent {
+    userId: string
+    loggedUserID: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
 }
 
 interface IAddressesProps {
@@ -96,6 +110,24 @@ interface IAddressesProps {
         countryName?: string
     }[]
 }
+
+interface IAgentAddressesProps {
+    userId: string
+    isCommunicationAddSame: boolean
+    userAddresses: {
+        addressType?: string
+        addressLine1?: string
+        addressLine2?: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
+        cityName?: string
+        stateName?: string
+        pinCode?: string
+        status?: boolean
+        countryName?: string
+    }[]
+}
 interface IBankAccount {
     customerId: string
     bankDetails: {
@@ -119,21 +151,38 @@ export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
         value: ESmokingStatus.smoker,
     },
 ]
+
 export const useDetails = () => {
+    const { dialCode } = useCountryContext()
+    const navigate = useNavigate()
+    const { userId } = useParams()
+
+    const {
+        setActiveStep,
+        clientData,
+        updateErrorMessage,
+        isSkippingKyc,
+        setIsAddClientOpen,
+        setClientData,
+        userType,
+    } = useAddClientContext()
+    const [searchParam, setSearchParam] = useSearchParams()
     const clientDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
-            occupation: '',
-            mobileNo: '',
-            phoneNoBelongsTo: '',
-            emailId: '',
-            emailBelongsTo: '',
-            taxStatus: taxStatusMasters[0].value, // Individual Status by default
+            occupation: clientData?.occupation ?? '',
+            mobileNo: clientData?.mobileNo?.toString() ?? '',
+            phoneNoBelongsTo: clientData?.phoneNoBelongsTo ?? '',
+            emailId: clientData?.emailId ?? '',
+            emailBelongsTo: clientData?.emailBelongsTo ?? '',
+            taxStatus: clientData?.taxStatus ?? taxStatusMasters[0].value, // Individual Status by default
+            smokingStatus:
+                clientData?.smokingStatus === true
+                    ? ESmokingStatus.smoker
+                    : ESmokingStatus.nonSmoker ?? '',
         },
     })
-    const { dialCode } = useCountryContext()
-    const { setActiveStep, clientData, updateErrorMessage } =
-        useAddClientContext()
+    const { watch } = clientDetailsForm
 
     const addAddresses = useMutation(
         ['postAddress'],
@@ -146,6 +195,51 @@ export const useDetails = () => {
                 })
             },
             onError: (error: AxiosError) => updateErrorMessage(error?.message),
+        }
+    )
+
+    const addUserAddresses = useMutation(
+        ['saveUserAddress'],
+        (values: IAgentAddressesProps) =>
+            authAxios.post(getApiUrl('saveUserAddress'), values),
+        {
+            onSuccess: (res) => {
+                setActiveStep(EAddClientSteps.addDoc, {
+                    id: res.data.response.customerId,
+                })
+            },
+            onError: (error: AxiosError) => updateErrorMessage(error?.message),
+        }
+    )
+
+    const updateAgent = useMutation(
+        ['updateAgent'],
+        (values: IAddAgent) => authAxios.post(getApiUrl('updateAgent'), values),
+        {
+            onSuccess: (res) => {
+                const { response } = res.data
+                // addUserAddresses
+                if (clientData) {
+                    addUserAddresses.mutate({
+                        userId: userId ?? '',
+                        isCommunicationAddSame:
+                            clientData?.permanentCommonAddressSame ?? true,
+                        userAddresses:
+                            clientData?.userAddresses?.map((address) => {
+                                const { userAddressId, ...rest } = address
+                                return {
+                                    ...rest,
+                                    addressLine3: '',
+                                    addressLine4: '',
+                                    addressLine5: '',
+                                }
+                            }) ?? [],
+                    })
+                }
+            },
+            onError: (error: AxiosError) => {
+                updateErrorMessage(error?.message)
+            },
         }
     )
 
@@ -162,8 +256,8 @@ export const useDetails = () => {
                         customerId,
                         isCommunicationAddSame:
                             clientData?.permanentCommonAddressSame ?? true,
-                        customerAddresses: clientData.customerAddresses.map(
-                            (address) => {
+                        customerAddresses:
+                            clientData?.customerAddresses?.map((address) => {
                                 const { customerAddressId, ...rest } = address
                                 return {
                                     ...rest,
@@ -171,8 +265,7 @@ export const useDetails = () => {
                                     addressLine4: '',
                                     addressLine5: '',
                                 }
-                            }
-                        ),
+                            }) ?? [],
                     })
                 }
             },
@@ -191,34 +284,73 @@ export const useDetails = () => {
         ]
         const friendlyNameArray = nameArray.filter((name) => !!name)
         const fullName = friendlyNameArray.join(' ')
-        addCustomer.mutate({
-            title: clientData?.title ?? '',
-            firstName: clientData?.firstName ?? '',
-            lastName: clientData?.lastName ?? '',
-            middleName: clientData?.middleName ?? '',
-            fullName,
-            emailId: values?.emailId,
-            mobileNo: values?.mobileNo,
-            panNumber: clientData?.panNumber ?? '',
-            aadharNumber: clientData?.aadharNumber ?? '',
-            dob: format(
-                new Date(clientData?.dob),
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
-            ),
-            gender: clientData?.gender ?? '',
-            countryCode: dialCode ?? '',
-            smokingStatus: values?.smokingStatus === 'smoker',
-            assignedTo: '',
-            phoneNoBelongsTo: values?.phoneNoBelongsTo,
-            emailBelongsTo: values?.emailBelongsTo,
-            occupation: values?.occupation,
-            taxStatus: values?.taxStatus,
-            parentCustomer: null,
-            parentRelationship: null,
-            countryOfResidence: null,
-            addedUpdatedBy: `${userLoggedInData?.userid}`,
-        })
+        if (userType === 'agent') {
+            updateAgent.mutate({
+                userId: userId ?? '',
+                loggedUserID: userId ?? '',
+                firstName: clientData?.firstName ?? '',
+                lastName: clientData?.lastName ?? '',
+                middleName: clientData?.middleName ?? '',
+                fullName,
+                panNumber: clientData?.panNumber ?? '',
+                aadharNumber: clientData?.aadharNumber ?? '',
+                dob: format(
+                    new Date(clientData?.dob),
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                ),
+                gender: clientData?.gender ?? '',
+            })
+        } else {
+            addCustomer.mutate({
+                title: clientData?.title ?? '',
+                firstName: clientData?.firstName ?? '',
+                lastName: clientData?.lastName ?? '',
+                middleName: clientData?.middleName ?? '',
+                fullName,
+                emailId: values?.emailId ?? '',
+                mobileNo: values?.mobileNo,
+                panNumber: clientData?.panNumber ?? '',
+                aadharNumber: clientData?.aadharNumber ?? '',
+                dob: format(
+                    new Date(clientData?.dob),
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+                ),
+                gender: clientData?.gender ?? '',
+                countryCode: dialCode ?? '',
+                smokingStatus: values?.smokingStatus === 'smoker',
+                assignedTo: '',
+                phoneNoBelongsTo: values?.phoneNoBelongsTo,
+                emailBelongsTo: values?.emailBelongsTo ?? '',
+                occupation: values?.occupation,
+                taxStatus: values?.taxStatus,
+                parentCustomer: null,
+                parentRelationship: null,
+                countryOfResidence: null,
+                addedUpdatedBy: `${userLoggedInData?.userid}`,
+            })
+        }
     })
 
-    return { clientDetailsForm, onUserDetailsSubmit }
+    const onSaveAndExit = () => {
+        setClientData((prev) => {
+            if (!prev) return null
+            return {
+                ...prev,
+                occupation: watch('occupation'),
+                taxStatus: watch('taxStatus'),
+                mobileNo: Number(watch('mobileNo')),
+                phoneNoBelongsTo: watch('phoneNoBelongsTo'),
+                emailId: watch('emailId') ?? '',
+                emailBelongsTo: watch('emailBelongsTo'),
+                smokingStatus: watch('smokingStatus') === ESmokingStatus.smoker,
+                fullName: prev.fullName,
+                title: prev.title,
+                aadharNumber: prev.aadharNumber,
+                panNumber: prev.panNumber,
+            }
+        })
+        setIsAddClientOpen(false)
+    }
+
+    return { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit }
 }

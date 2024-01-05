@@ -28,7 +28,7 @@ export const useLoadOptions = ({
 }: IUseLoadOptions) => {
     const [formPTValue] = useWatch({
         control: form.control,
-        name: ['ddlPT'],
+        name: ['@PR_PT'],
     })
 
     const [searchParams] = useSearchParams()
@@ -332,15 +332,15 @@ export const useLoadOptions = ({
     // Load Product Sub Option by using Level, Sender and next Change Level
     const LoadSubOptions = useCallback(
         (lvl: number, Sender: string, ChangeLevel: number) => {
-            const PT = !fields.txtPT ? form.getValues('ddlPT') : '0'
-            const PPT = !fields.txtPPT ? form.getValues('ddlPPT') : '0'
+            const PT = !fields.txtPT ? form.getValues('@PR_PT') : '0'
+            const PPT = !fields.txtPPT ? form.getValues('@PR_PPT') : '0'
             const nolevels = masters[0].OptionLevel?.length ?? 0
             let Parent = ''
 
             let levl = lvl
             while (levl > 1) {
                 Parent = Parent.concat(
-                    form.getValues(`ddlOpt${Number(levl - 2)}`)
+                    form.getValues(`@PR_OPTION_${Number(levl - 1)}`)
                 ).concat(',')
                 levl = Number(levl) - 1
             }
@@ -412,13 +412,13 @@ export const useLoadOptions = ({
         function OptionSelectChange(id: { id: string; value: string }) {
             if (id.value === undefined) return
             const OptionId = id.value
-            const lvl = Number(id.id.slice(6))
+            const lvl = Number(id.id.replace('@PR_OPTION_', ''))
 
             const opList = masters[0].OptionMaster?.find(
                 (n) => n.OptionId.toString() === OptionId
             )
 
-            const options = LoadSubOptions(lvl + 2, 'Option', lvl + 1)
+            const options = LoadSubOptions(lvl + 1, 'Option', lvl)
             if (options == null) return
 
             if (opList == null || opList.InputFieldType == null) {
@@ -426,7 +426,8 @@ export const useLoadOptions = ({
                     (prev) =>
                         prev?.map((dropdown) => {
                             if (
-                                dropdown.id === `ddlOpt${(lvl + 1).toString()}`
+                                dropdown.id ===
+                                `@PR_OPTION_${(lvl + 1).toString()}`
                             ) {
                                 return { ...dropdown, options }
                             }
@@ -441,7 +442,7 @@ export const useLoadOptions = ({
                     (prev) =>
                         prev?.map((dropdown) => {
                             if (
-                                dropdown.id === `ddlOpt${(lvl + 1).toString()}`
+                                dropdown.id === `@PR_OPTION_${lvl.toString()}`
                             ) {
                                 const { onChange, options, ...rest } = dropdown
                                 return {
@@ -472,9 +473,9 @@ export const useLoadOptions = ({
 
         const dynamicControl = json.map(
             ({ OptionLevelName, OptionLevelId }, index) => {
-                const id = `ddlOpt${index}`
+                const id = `@PR_OPTION_${OptionLevelId}`
                 const options =
-                    LoadSubOptions(Number(index + 1), 'Default', 0) ?? []
+                    LoadSubOptions(OptionLevelId, 'Default', 0) ?? []
                 const label = OptionLevelName
                 const isPTDependent = checkOptionDependentOnPT(OptionLevelId)
                 return {

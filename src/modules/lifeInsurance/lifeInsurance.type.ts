@@ -57,3 +57,81 @@ export interface IProdContent {
     content: string
     amount: null
 }
+
+export interface IPostForMultipleQuote {
+    ProductId: string
+    Inputs: [
+        {
+            key: string
+            value: string
+        },
+        {
+            key: string
+            value: string
+        },
+    ]
+}
+
+export interface IMultipleQuoteResponse {
+    sachetName: string
+    sachetDescription: string
+    apiResponse: APIResponse
+}
+
+export interface APIResponse {
+    status: string
+    step: string
+    message: string
+    inputValidationStatus: InputValidationStatus[]
+    biJson: string
+    biJson2: string
+    biJsonCustom: string
+    transactionId: number
+    quotationId: string
+    choicE_QUOTEID: string
+    productCode: null
+    pdfurl: string
+    pdfData: string
+    dataBytes: null
+    inputJson: string
+    quotationData: QuotationDatum[]
+}
+
+export interface InputValidationStatus {
+    productId: number
+    platform: number
+    failedCount: number
+    generalError: string
+    entryAge: string
+    maturityAge: string
+    sumAssured: string
+    premium: string
+    ulipSA: string
+    miError: string
+    samfError: string
+    ageMasterId: number
+    annualPremium: number
+    modalPremium: number
+    loadAnnPrems: number
+    tax: number
+    tax_2: number
+    sa: number
+    samf: number
+    monthlyIncome: number
+    modeFreq: number
+    modeDisc: number
+    riderMessage: string
+    optionError: null[]
+    ipKeyword: []
+    ipKwMessage: []
+    errorMessage: []
+    wopProducts: []
+    reverseCalcInput: number
+    pt: number
+    ppt: number
+}
+
+export interface QuotationDatum {
+    key: string
+    value: string
+}

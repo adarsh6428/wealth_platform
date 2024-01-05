@@ -1,29 +1,36 @@
 import { Button, Stack, Typography } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { useFormContext } from 'react-hook-form'
+import { UseQueryResult } from 'react-query'
 import { CurrencyInput, DateInput, DropDown, TextInput } from 'src/components'
+import { PhysicalMandateVerification } from './physicalMandate'
 
-const paymentOptions = [
+export const paymentOptions = [
     { label: 'Physical Mandate', value: 'X' },
     { label: 'Netbanking', value: 'N' },
 ]
+
 export const AddMandateForm = ({
     isAddingNewBankAccount,
     setIsAddingNewBankAccount,
     bankAccountOptions,
-    handleAddBankAccount,
+    // handleAddBankAccount,
+    setIsDetailEditable,
+    getMandatesFromBse,
 }: {
     isAddingNewBankAccount: boolean
     setIsAddingNewBankAccount: React.Dispatch<React.SetStateAction<boolean>>
     bankAccountOptions:
         | {
               label: string
-              value: number
+              value: string
           }[]
         | undefined
-    handleAddBankAccount: () => void
+    // handleAddBankAccount: () => void
+    setIsDetailEditable: React.Dispatch<React.SetStateAction<boolean>>
+    getMandatesFromBse: UseQueryResult<AxiosResponse, unknown>
 }) => {
-    const mandateRegistrationForm = useFormContext()
-
+    const { watch, trigger } = useFormContext()
     return (
         <Stack>
             <TextInput
@@ -32,12 +39,14 @@ export const AddMandateForm = ({
                 label="Mandate Name"
                 placeholder="Enter Mandate Name"
                 fullWidth
+                disabled={watch('physicalAuthUrl')}
             />
             <CurrencyInput
                 type="number"
                 variant="light"
                 name="maxLimit"
                 label="Maximum Limit"
+                disabled={watch('physicalAuthUrl')}
             />
             <Typography variant="body2" fontSize={11}>
                 This is the maximum permissible limit. Deductions will be made
@@ -51,12 +60,18 @@ export const AddMandateForm = ({
             /> */}
             <Stack direction="row" gap={2}>
                 <DateInput
-                    disabled
                     variant="light"
                     name="startDate"
                     label="Start Date"
+                    disabled
                 />
-                <DateInput variant="light" name="endDate" label="End Date" />
+                <DateInput
+                    variant="light"
+                    name="endDate"
+                    label="End Date"
+                    disablePast
+                    disabled={watch('physicalAuthUrl')}
+                />
             </Stack>
             <Stack
                 direction="row"
@@ -72,6 +87,7 @@ export const AddMandateForm = ({
                         options={bankAccountOptions || []}
                         placeholder="Select Bank Account"
                         variant="light"
+                        disabled={watch('physicalAuthUrl')}
                     />
                 </Stack>
                 {/* <Stack direction="row" gap={3} alignSelf="end">
@@ -124,16 +140,10 @@ export const AddMandateForm = ({
                     <Button
                         variant="text"
                         onClick={async () => {
-                            const isValid =
-                                await mandateRegistrationForm.trigger(
-                                    'newAccount'
-                                )
+                            const isValid = await trigger('newAccount')
 
-                            if (
-                                isValid &&
-                                mandateRegistrationForm.watch('newAccount')
-                            ) {
-                                handleAddBankAccount()
+                            if (isValid && watch('newAccount')) {
+                                // handleAddBankAccount()
                             } else {
                                 return null
                             }
@@ -147,15 +157,23 @@ export const AddMandateForm = ({
                 <DropDown
                     label="Method"
                     name="paymentMethod"
-                    variant="light"
-                    placeholder="Select Payment Method"
                     options={paymentOptions}
+                    variant="light"
+                    disabled={watch('physicalAuthUrl')}
+                    placeholder="Select Payment Method"
                 />
                 <Typography variant="body2" fontSize={11} pt={2}>
                     Please ask the client to approve the payment request of ₹1
                     on the selected bank account.
                 </Typography>
             </Stack>
+            {watch('paymentMethod') === 'X' && (
+                <PhysicalMandateVerification
+                    formLink={watch('physicalAuthUrl')}
+                    setIsDetailEditable={setIsDetailEditable}
+                    getMandatesFromBse={getMandatesFromBse}
+                />
+            )}
         </Stack>
     )
 }

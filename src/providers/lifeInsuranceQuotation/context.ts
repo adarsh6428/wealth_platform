@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseMutationResult } from 'react-query'
-import { LabelWithValue, ProductMaster } from 'src/utilities'
+import { InputOutputFields, LabelWithValue, ProductMaster } from 'src/utilities'
 import { IGenerateBI } from './generateBI.type'
 import {
     IDynamicDropdown,
@@ -39,6 +39,9 @@ export interface ILifeInsuranceContext {
     generatedBI?: IGenerateBI
     setShowSummary: React.Dispatch<React.SetStateAction<boolean>>
     showSummary: boolean
+    GetPPTList: (id: number) => void
+    GetModeOnPPT: () => void
+    inputFieldsMaster: InputOutputFields | undefined
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
@@ -58,6 +61,9 @@ export const LifeInsuranceQuotationContext =
         generateBIError: [],
         setShowSummary: () => {},
         showSummary: false,
+        GetPPTList: () => {},
+        GetModeOnPPT: () => {},
+        inputFieldsMaster: undefined,
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

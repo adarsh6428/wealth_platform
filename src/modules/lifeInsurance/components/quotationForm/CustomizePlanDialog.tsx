@@ -5,8 +5,11 @@ import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
 import { QuotationSummary } from '..'
-import { PremiumBreakUpDialog } from './components/PremiumBreakUpDialog'
-import { ProductInformation } from './components/ProductInformation'
+import {
+    CheckPlanOptions,
+    PremiumBreakUpDialog,
+    ProductInformation,
+} from './components'
 
 export const CustomizePlanDialog = () => {
     const { isMobile } = useViewPort()
@@ -36,10 +39,10 @@ export const CustomizePlanDialog = () => {
             ) : (
                 <>
                     <PlanFormHeader />
+                    <CheckPlanOptions />
                     <ProductInformation />
                 </>
             )}
-            {/* )} */}
         </Dialog>
     )
 }

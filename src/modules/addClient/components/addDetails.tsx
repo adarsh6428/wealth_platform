@@ -12,9 +12,8 @@ import {
     Typography,
     useMediaQuery,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
 import {
     ButtonContainer,
     DropDown,
@@ -26,8 +25,8 @@ import { useAddClientContext } from 'src/providers'
 import { ESmokingStatus } from 'src/utilities'
 import {
     emailPhoneBelongsToMasters,
+    filterTaxStatusMasters,
     occupationCodeMasters,
-    taxStatusMasters,
 } from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
 import { KycSummaryDetails } from './kycSummaryDetails'
@@ -37,14 +36,15 @@ export function AddDetail() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { setIsAddClientOpen, isSkippingKyc } = useAddClientContext()
-    const { clientDetailsForm, onUserDetailsSubmit } = useDetails()
-    const navigate = useNavigate()
+    const { clientData, isSkippingKyc } = useAddClientContext()
+    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
+        useDetails()
 
-    const onSaveAndExit = () => {
-        setIsAddClientOpen(false)
-        navigate(-1)
-    }
+    const PANOptions = useMemo(() => {
+        const panChar = clientData?.panNumber?.charAt(3) ?? ''
+        const filteredOptions = filterTaxStatusMasters(panChar ?? '')
+        return filteredOptions
+    }, [clientData?.panNumber])
 
     return (
         <Stack>
@@ -113,7 +113,7 @@ export function AddDetail() {
                             />
                             <DropDown
                                 placeholder="Select Tax Status"
-                                options={taxStatusMasters}
+                                options={PANOptions ?? []}
                                 variant="dark"
                                 label="Tax Status"
                                 name="taxStatus"

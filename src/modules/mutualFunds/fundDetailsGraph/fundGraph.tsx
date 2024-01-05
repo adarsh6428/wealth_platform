@@ -5,11 +5,39 @@ import { TGraphTabs } from '..'
 
 export const FundGraph = ({
     selectedGraphTab,
+    showCategoryAverage,
+    categoryId,
 }: {
     selectedGraphTab: TGraphTabs
+    showCategoryAverage: boolean
+    categoryId: string
 }) => {
     const theme = useTheme()
-    const { dates, dataPoints } = useFundGraph(selectedGraphTab)
+    const { dates, dataPoints, categoryAverageDataPoints } = useFundGraph({
+        selectedGraphTab,
+        categoryId,
+    })
+    const data = [
+        {
+            label: 'NAV',
+            data: dataPoints,
+            fill: false,
+            borderColor: `${theme.palette.common.incomeLeft}`,
+            tension: 0.1,
+            pointRadius: 1,
+            borderWidth: 1.5,
+        },
+        {
+            label: 'Category Average',
+            data: categoryAverageDataPoints,
+            fill: false,
+            borderColor: `${theme.palette.common.white}`,
+            tension: 0.1,
+            pointRadius: 1,
+            borderWidth: 1.5,
+        },
+    ]
+
     return (
         <Line
             options={{
@@ -29,17 +57,7 @@ export const FundGraph = ({
             }}
             data={{
                 labels: dates,
-                datasets: [
-                    {
-                        label: 'NAV',
-                        data: dataPoints,
-                        fill: false,
-                        borderColor: `${theme.palette.common.incomeLeft}`,
-                        tension: 0.1,
-                        pointRadius: 1,
-                        borderWidth: 1.5,
-                    },
-                ],
+                datasets: showCategoryAverage ? data : [data[0]],
             }}
         />
     )

@@ -4,7 +4,7 @@ export const addDetailSchema = yup.object().shape({
     occupation: yup.string().required('Required field'),
     taxStatus: yup.string().required('Required field'),
     phoneNoBelongsTo: yup.string().required('Required field'),
-    emailBelongsTo: yup.string().required('Required field'),
+    emailBelongsTo: yup.string(),
     mobileNo: yup
         .string()
         .required('Required field')

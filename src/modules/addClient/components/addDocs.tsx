@@ -218,13 +218,10 @@ export function AddDocuments() {
                             </Stack>
                         </AccordionDetails>
                     </Accordion>
-
                     <Stack className="additional-docs">
                         <Typography variant="h5" fontWeight={800}>
                             Additional Documents
                         </Typography>
-                        {/* !isSkippingKyc
-                        ? card.subtypevalue !== 'APP' */}
                         <Box className="card-container">
                             {requiredDocsFormat?.map((card) =>
                                 isSkippingKyc ||

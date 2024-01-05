@@ -32,6 +32,7 @@ export const useDocs = ({
         clientData,
         setClientData,
         isSkippingKyc,
+        updateErrorMessage,
         userType,
         setActiveStep,
     } = useAddClientContext()
@@ -90,12 +91,53 @@ export const useDocs = ({
         }
     )
 
+    const setRequiredDocs = () => {
+        const requiredDocs = [
+            {
+                id: 15,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'Aadhaar Card',
+                subtypevalue: 'ACS',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 16,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'PAN Card',
+                subtypevalue: 'PAN',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 17,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'VOTING Card',
+                subtypevalue: 'Voter',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 18,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'Agent Profile Photo',
+                subtypevalue: 'APP',
+                journeyapplicable: 'USERKYC',
+            },
+        ]
+        setClientData((prev) => {
+            if (!prev) return null
+            return {
+                ...(prev as IClientInfo),
+                requiredDocs,
+            }
+        })
+    }
     const handleGetRequiredDocument = () => {
         if (customerId) {
             getRequiredDocuments.mutate({
                 customerId,
                 JourneyType: isSkippingKyc ? 'PF' : 'KYC',
             })
+        } else if (userType === 'agent') {
+            setRequiredDocs()
         }
     }
 
@@ -142,7 +184,7 @@ export const useDocs = ({
                         docs: res?.data?.response,
                     }
                 })
-                // handleGetRequiredDocument()
+                handleGetRequiredDocument()
             },
             onError: (err) => console.log(err),
             enabled: !clientData?.docs && !!userId,

@@ -1,16 +1,55 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
+import { useMutation } from 'react-query'
+import { useParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver, yup } from 'src/utilities'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
+export interface IAddAgent {
+    userId: string
+    loggedUserID: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    panNumber: string
+    aadharNumber: string
+    dob: Date
+    gender: string
+}
+
+interface IAgentAddressesProps {
+    userId: string
+    isCommunicationAddSame: boolean
+    userAddresses: {
+        addressType?: string
+        addressLine1?: string
+        addressLine2?: string
+        addressLine3?: string
+        addressLine4?: string
+        addressLine5?: string
+        cityName?: string
+        stateName?: string
+        pinCode?: string
+        status?: boolean
+        countryName?: string
+    }[]
+}
+
 export const useKycSummaryDetails = () => {
-    const { clientData, isSkippingKyc, setClientData, userType } =
-        useAddClientContext()
+    const {
+        clientData,
+        isSkippingKyc,
+        setClientData,
+        updateErrorMessage,
+        userType,
+    } = useAddClientContext()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-    const [searchParam, setSearchParam] = useSearchParams()
+    const { userId } = useParams()
 
     const { setActiveStep } = useAddClientContext()
 
@@ -81,12 +120,39 @@ export const useKycSummaryDetails = () => {
             ],
         },
     })
+
+    const addAgentAddress = useMutation(
+        ['saveUserAddress'],
+        (values: IAgentAddressesProps) =>
+            authAxios.post(getApiUrl('saveUserAddress'), values),
+        {
+            onSuccess: (res) => {
+                setActiveStep(EAddClientSteps.addDoc)
+            },
+            onError: (error: AxiosError) => updateErrorMessage(error?.message),
+        }
+    )
+
+    const updateAgent = useMutation(
+        ['updateAgent'],
+        (values: IAddAgent) => authAxios.post(getApiUrl('updateAgent'), values),
+        {
+            onError: (error: AxiosError) => {
+                updateErrorMessage(error?.message)
+            },
+        }
+    )
     type TPersonalDetailFormSchema = yup.InferType<
         typeof PersonalDetailFormSchema
     >
     const agentSubmitHandler = (values: TPersonalDetailFormSchema) => {
         const nameParts = values?.fullName?.split(' ') ?? []
-        setActiveStep(EAddClientSteps.addDoc)
+        const firstName = nameParts[0]
+        const middleName =
+            nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : ''
+        const lastName =
+            nameParts.length > 1 ? nameParts[nameParts.length - 1] : ''
+
         if (!!clientData && values.addresses) {
             setClientData({
                 ...clientData,
@@ -98,13 +164,9 @@ export const useKycSummaryDetails = () => {
                 gender: values?.gender,
                 panNumber: values?.panNo ?? '',
                 aadharNumber: values?.aadhaarNo ?? '',
-                firstName: nameParts[0],
-                middleName:
-                    nameParts.length > 2
-                        ? nameParts.slice(1, -1).join(' ')
-                        : '',
-                lastName:
-                    nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
+                firstName,
+                middleName,
+                lastName,
                 userAddresses: [
                     {
                         ...clientData?.userAddresses?.[0],
@@ -129,6 +191,52 @@ export const useKycSummaryDetails = () => {
                 ],
             })
         }
+        updateAgent.mutate({
+            userId: userId ?? '',
+            loggedUserID: userId ?? '',
+            firstName,
+            middleName,
+            lastName,
+            fullName,
+            panNumber: values?.panNo ?? '',
+            aadharNumber: values?.aadhaarNo ?? '',
+            dob: values?.dateOfBirth ?? '',
+            gender: values?.gender ?? '',
+        })
+        const userAddress = [
+            {
+                ...clientData?.userAddresses?.[0],
+                addressType: 'Permanent',
+                addressLine1: values?.addresses?.[0]?.line1 ?? '',
+                addressLine2: values?.addresses?.[0]?.line2 ?? '',
+                addressLine3: '',
+                addressLine4: '',
+                addressLine5: '',
+                cityName: values?.addresses?.[0]?.city ?? '',
+                stateName: values?.addresses?.[0]?.state ?? '',
+                pinCode: values?.addresses?.[0]?.pinCode,
+                countryName: values?.addresses?.[0]?.countryName ?? '',
+            },
+            {
+                ...clientData?.userAddresses?.[1],
+                addressType: 'Communication',
+                addressLine1: values?.addresses?.[1]?.line1 ?? '',
+                addressLine2: values?.addresses?.[1]?.line2 ?? '',
+                addressLine3: '',
+                addressLine4: '',
+                addressLine5: '',
+                cityName: values?.addresses?.[1]?.city ?? '',
+                stateName: values?.addresses?.[1]?.state ?? '',
+                pinCode: values?.addresses?.[1]?.pinCode,
+                countryName: values?.addresses?.[1]?.countryName ?? '',
+            },
+        ]
+        addAgentAddress.mutate({
+            userId: userId ?? '',
+            isCommunicationAddSame: values?.permanentCommonAddressSame ?? true,
+            userAddresses: userAddress ?? [],
+        })
+        setActiveStep(EAddClientSteps.addDoc)
     }
     const customerSubmitHandler = (values: TPersonalDetailFormSchema) => {
         const nameParts = values?.fullName?.split(' ') ?? []

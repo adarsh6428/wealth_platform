@@ -24,9 +24,11 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { useAgentBoardingContext } from 'src/providers'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -42,6 +44,34 @@ export const AgentProfile = () => {
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValue(newValue)
     }
+
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { agentDetailAPI } = useAgentBoardingContext()
+    const { setSearchText } = useAgentDetails()
+
+    const calculateAge = (date: string) => {
+        const birthDateObject = new Date(date)
+        const today = new Date()
+
+        let calculatedAge = today.getFullYear() - birthDateObject.getFullYear()
+
+        if (
+            today <
+            new Date(
+                today.getFullYear(),
+                birthDateObject.getMonth(),
+                birthDateObject.getDate()
+            )
+        ) {
+            calculatedAge -= 1
+        }
+
+        return calculatedAge
+    }
+
+    useEffect(() => {
+        setSearchText(searchParams.get('agentId') ?? '')
+    })
 
     return (
         <AgentProfileStyle>
@@ -66,7 +96,7 @@ export const AgentProfile = () => {
                         )}
 
                         <Typography variant={isDesktop ? 'h6' : 'caption'}>
-                            Rohan Vikram Sharma
+                            {`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}
                         </Typography>
                     </Stack>
                 </Container>
@@ -83,7 +113,7 @@ export const AgentProfile = () => {
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">
-                                Rohan Vikram Sharma
+                                {`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}
                             </Typography>
                             <Stack className="performance-sidebar">
                                 <Stack className="content-between">
@@ -106,7 +136,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="42024-223"
+                                        primary={agentDetailAPI?.userId}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -115,7 +145,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="+91 89391 48440"
+                                        primary={agentDetailAPI?.mobileNumber}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -124,7 +154,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="rohanvsharma@gmail.com"
+                                        primary={agentDetailAPI?.emailId}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -133,7 +163,9 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="28, Male"
+                                        primary={`${calculateAge(
+                                            agentDetailAPI?.dob ?? ''
+                                        )}, ${agentDetailAPI?.gender}`}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -142,7 +174,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="03rd May, 1995"
+                                        primary={agentDetailAPI?.dob}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -151,7 +183,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="123, Mittal Tower, C Wing, 12th Floor Nariman Point, Mumbai, Maharashtra 400 021."
+                                        primary={`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[0].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI?.userAddresses[0].pincode}`}
                                     />
                                 </ListItem>
                             </List>

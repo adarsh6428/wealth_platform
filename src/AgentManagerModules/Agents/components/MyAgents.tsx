@@ -1,8 +1,9 @@
-import { FilterList, MoreVert, SearchOutlined } from '@mui/icons-material'
+import { MoreVert, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
     Chip,
+    CircularProgress,
     Container,
     Divider,
     IconButton,
@@ -20,18 +21,41 @@ import {
     GridRowParams,
     GridRowSelectionModel,
 } from '@mui/x-data-grid'
-import { SetStateAction, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { hiringAgentData } from '../../hiring.constants'
+import { toast } from 'react-toastify'
+import { useMasterAgentData } from 'src/AgentManagerModules'
+import { useAgentManagerStore } from 'src/providers/authAgentManager'
+import { useUpdateBulkStatus } from '../hooks'
+// import { hiringAgentData } from '../../hiring.constants'
 
 export const MyAgents = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
-        useState<string>('Active')
+        useState<string>('ACTV')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
+    const { agentLoggedInData } = useAgentManagerStore()
+
+    const { masterAgentData, getAgentMasterData, agentRowsCount } =
+        useMasterAgentData()
+
+    const fetchGetAgentMasterData = () => {
+        getAgentMasterData.mutate({
+            pageName: 'MYAGENT',
+            stageCode: currentHiringActiveChip,
+            pageIndex: '0',
+            pageSize: '100',
+            loggedUserID: agentLoggedInData?.userid ?? '',
+        })
+    }
+
+    useEffect(() => {
+        fetchGetAgentMasterData()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentHiringActiveChip])
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -73,49 +97,93 @@ export const MyAgents = () => {
         setCurrentHiringActiveChip(value)
     }
 
-    const [dataActiveCategory, setDataActiveCategory] = useState(
-        hiringAgentData.filter((agent) => agent.isMailSent === true)
-    )
+    // const [dataActiveCategory, setDataActiveCategory] = useState(
+    //     masterAgentData.filter((agent) => agent.isMailSent === true)
+    // )
 
-    const [dataArchiveCategory, setDataArchiveCategory] = useState(
-        hiringAgentData.filter((agent) => agent.isMailSent === false)
-    )
+    // const [dataArchiveCategory, setDataArchiveCategory] = useState(
+    //     masterAgentData.filter((agent) => agent.isMailSent === false)
+    // )
 
-    const moveAgentToArchive = (agentIds: number[]) => {
-        const updatedActiveCategory = dataActiveCategory.filter(
-            (agent) => !agentIds.includes(agent.id)
+    const { saveAdminDocs } = useUpdateBulkStatus()
+
+    const moveAgentToArchive = (agentIds: string[]) => {
+        saveAdminDocs.mutate(
+            {
+                updateType: 'STATUS',
+                statuscode: 'ARCH',
+                loggedUserID: agentLoggedInData?.userid ?? '',
+                lstUserID: agentIds,
+            },
+            {
+                onSuccess: () => {
+                    toast('Done')
+                    fetchGetAgentMasterData()
+                },
+            }
         )
+    }
 
-        const movedAgents = dataActiveCategory.filter((agent) =>
-            agentIds.includes(agent.id)
-        )
+    const formatDate = (dateString: string): string => {
+        const parsedDate = new Date(Date.parse(dateString))
 
-        setDataActiveCategory(updatedActiveCategory)
-        setDataArchiveCategory([...dataArchiveCategory, ...movedAgents])
+        const months = [
+            'Jan',
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+        ]
 
-        setRowSelectionModel([])
+        const day = parsedDate.getDate()
+        const month = months[parsedDate.getMonth()]
+        const year = parsedDate.getFullYear()
+
+        const addOrdinalSuffix = (day: number): string => {
+            switch (day) {
+                case 1:
+                    return `${day}st`
+                case 2:
+                    return `${day}nd`
+                case 3:
+                    return `${day}rd`
+                default:
+                    return `${day}th`
+            }
+        }
+
+        const formattedResult = `${addOrdinalSuffix(day)} ${month}, ${year}`
+
+        return formattedResult
     }
 
     const agentTableColumns: GridColDef[] = [
         {
-            field: 'name',
-            headerName: 'Name',
+            field: 'agentNameID',
+            headerName: 'Agent Name & ID',
             sortable: true,
             disableColumnMenu: true,
-            flex: 4,
+            flex: 3,
             headerClassName: 'hiring-table-header',
             minWidth: 180,
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">{params.row.name}</Typography>
+                    <Typography className="name">{`${params.row.firstName} ${params.row.lastName}`}</Typography>
                     <Typography className="user-id">
-                        {params.row.phone}
+                        {params.row.userId}
                     </Typography>
                 </Stack>
             ),
         },
         {
-            field: 'status',
+            field: 'roleName',
             headerName: 'Status',
             sortable: true,
             disableColumnMenu: true,
@@ -124,32 +192,50 @@ export const MyAgents = () => {
             headerClassName: 'hiring-table-header',
         },
         {
-            field: 'role',
-            headerName: 'Role',
+            field: 'location',
+            headerName: 'Location',
             sortable: true,
             disableColumnMenu: true,
-            flex: 3,
+            flex: 2,
             minWidth: 150,
             headerClassName: 'hiring-table-header',
         },
         {
-            field: 'confidenceScore',
-            headerName: 'Confidence Score',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 2,
-            minWidth: 120,
-            headerClassName: 'hiring-table-header',
-        },
-        {
-            field: 'isMailSent',
-            headerName: '',
+            field: 'totalClients',
+            headerName: 'Total Clients',
             sortable: false,
             disableColumnMenu: true,
             flex: 2,
             minWidth: 120,
             headerClassName: 'hiring-table-header',
-            align: 'right',
+        },
+        {
+            field: 'totalGoals',
+            headerName: 'Goals Progress',
+            sortable: false,
+            disableColumnMenu: true,
+            flex: 2,
+            minWidth: 120,
+            headerClassName: 'hiring-table-header',
+        },
+        {
+            field: 'salesTier',
+            headerName: 'Sales Tier',
+            sortable: false,
+            disableColumnMenu: true,
+            flex: 2,
+            minWidth: 120,
+            headerClassName: 'hiring-table-header',
+        },
+        {
+            field: 'createdon',
+            headerName: 'Added On',
+            sortable: false,
+            disableColumnMenu: true,
+            flex: 2,
+            minWidth: 120,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => formatDate(params.row.createdon),
         },
         {
             field: 'options',
@@ -178,7 +264,7 @@ export const MyAgents = () => {
                     >
                         <MenuItem
                             className="menu-item"
-                            onClick={() => moveAgentToArchive([params.row.id])}
+                            // onClick={() => moveAgentToArchive([params.row.id])}
                         >
                             Archive
                         </MenuItem>
@@ -198,37 +284,34 @@ export const MyAgents = () => {
                     <Stack className="chip-filter-container">
                         <Stack className="chip-container">
                             <Chip
-                                label={`Active (${dataActiveCategory.length})`}
+                                label={`Active (${
+                                    agentRowsCount?.find(
+                                        (rows) => rows.labelCode === 'ACTV'
+                                    )?.labelCount ?? '0'
+                                })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'Active'
+                                    currentHiringActiveChip === 'ACTV'
                                         ? 'active'
                                         : ''
                                 }`}
-                                onClick={() => handleCurrentActiveTab('Active')}
+                                onClick={() => handleCurrentActiveTab('ACTV')}
                             />
                             <Chip
                                 label={`Archived (${
-                                    hiringAgentData.length -
-                                    dataActiveCategory.length
+                                    agentRowsCount?.find(
+                                        (rows) => rows.labelCode === 'ARCH'
+                                    )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'Archived'
+                                    currentHiringActiveChip === 'ARCH'
                                         ? 'active'
                                         : ''
                                 }`}
-                                onClick={() =>
-                                    handleCurrentActiveTab('Archived')
-                                }
+                                onClick={() => handleCurrentActiveTab('ARCH')}
                             />
                         </Stack>
 
                         <Stack className="filter-search-container">
-                            <Chip
-                                label="Filters"
-                                icon={<FilterList />}
-                                className="filter-chip-item"
-                            />
-
                             <OutlinedInput
                                 type="text"
                                 placeholder="search"
@@ -256,9 +339,7 @@ export const MyAgents = () => {
                                 disableRipple
                                 onClick={() =>
                                     moveAgentToArchive(
-                                        rowSelectionModel.map((id) =>
-                                            Number(id)
-                                        )
+                                        rowSelectionModel.map(String)
                                     )
                                 }
                             >
@@ -282,27 +363,21 @@ export const MyAgents = () => {
                 )}
 
                 <Box className="hiring-agent-table-data">
-                    {currentHiringActiveChip === 'Active' ? (
-                        <DataGrid
-                            rows={dataActiveCategory}
-                            columns={agentTableColumns}
-                            className="hiring-data-table"
-                            disableVirtualization
-                            pageSizeOptions={[100]}
-                            rowHeight={68}
-                            rowSelectionModel={rowSelectionModel}
-                            onRowClick={(rowData) => handleRowClick(rowData)}
-                            onRowSelectionModelChange={(
-                                newRowSelectionModel
-                            ) => {
-                                setRowSelectionModel(newRowSelectionModel)
+                    {getAgentMasterData.isLoading ? (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                justifyContent: 'center',
+                                my: 4,
                             }}
-                            checkboxSelection
-                            disableRowSelectionOnClick
-                        />
+                        >
+                            <CircularProgress
+                                sx={{ color: theme.palette.common.white }}
+                            />
+                        </Box>
                     ) : (
                         <DataGrid
-                            rows={dataArchiveCategory}
+                            rows={masterAgentData}
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization
@@ -314,7 +389,17 @@ export const MyAgents = () => {
                             ) => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
-                            disableRowSelectionOnClick
+                            checkboxSelection={
+                                currentHiringActiveChip === 'ACTV'
+                            }
+                            disableRowSelectionOnClick={
+                                currentHiringActiveChip === 'ARCH'
+                            }
+                            onRowClick={
+                                currentHiringActiveChip === 'ACTV'
+                                    ? handleRowClick
+                                    : undefined
+                            }
                         />
                     )}
                 </Box>

@@ -1,66 +1,79 @@
 import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography, styled } from '@mui/material'
 import { useState } from 'react'
+import { useAgentBoardingContext } from 'src/providers'
 
 export const ProfileDocuments = () => {
-    const [activeDocNumber, setActiveDocNumber] = useState<number>(0)
+    const [activeDocNumber, setActiveDocNumber] = useState<number>(-1)
     const handleShowCertificate = (value: number) => {
         setActiveDocNumber(value)
     }
 
-    const certificates = [
-        {
-            name: 'Aadhaar Card',
-            file: 'https://picsum.photos/300/180',
-        },
-        {
-            name: 'PAN Card',
-            file: 'https://picsum.photos/300/180',
-        },
-        {
-            name: 'Profile Photo',
-            file: 'https://picsum.photos/300/180',
-        },
-    ]
+    const { agentDetailAPI } = useAgentBoardingContext()
+
+    // const certificates = [
+    //     {
+    //         name: 'Aadhaar Card',
+    //         file: 'https://picsum.photos/300/180',
+    //     },
+    //     {
+    //         name: 'PAN Card',
+    //         file: 'https://picsum.photos/300/180',
+    //     },
+    //     {
+    //         name: 'Profile Photo',
+    //         file: 'https://picsum.photos/300/180',
+    //     },
+    // ]
 
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
                 <Stack className="certificate-list">
-                    {certificates.map((item, index) => (
-                        <Stack
-                            key={item.name}
-                            className={`document-list-item ${
-                                activeDocNumber === index ? 'active' : ''
-                            }`}
-                        >
-                            <Typography className="title">
-                                {item.name}
-                            </Typography>
-                            <Divider flexItem />
-                            <Button
-                                variant="text"
-                                className="document-list-btn"
-                                disableRipple
-                                onClick={() => handleShowCertificate(index)}
-                            >
-                                View Document
-                                <NavigateNextOutlined />
-                            </Button>
-                        </Stack>
-                    ))}
+                    {agentDetailAPI?.userDocs.map(
+                        (item, index) =>
+                            item.type === 'USER_ID_PROOF' && (
+                                <Stack
+                                    key={item.userDocId}
+                                    className={`document-list-item ${
+                                        activeDocNumber === index
+                                            ? 'active'
+                                            : ''
+                                    }`}
+                                >
+                                    <Typography className="title">
+                                        {item.docName}
+                                    </Typography>
+                                    <Divider flexItem />
+                                    <Button
+                                        variant="text"
+                                        className="document-list-btn"
+                                        disableRipple
+                                        onClick={() =>
+                                            handleShowCertificate(index)
+                                        }
+                                    >
+                                        View Document
+                                        <NavigateNextOutlined />
+                                    </Button>
+                                </Stack>
+                            )
+                    )}
                 </Stack>
 
-                {certificates.map(
+                {agentDetailAPI?.userDocs.map(
                     (item, index) =>
                         index === activeDocNumber && (
-                            <Stack key={item.name} className="image-container">
+                            <Stack
+                                key={item.userDocId}
+                                className="image-container"
+                            >
                                 <Typography className="title">
-                                    {item.name}
+                                    {item.docName}
                                 </Typography>
                                 <Box className="image-section">
                                     <img
-                                        src={item.file}
+                                        src={item.docpath}
                                         alt="Uploaded"
                                         style={{
                                             maxWidth: '100%',
@@ -70,7 +83,7 @@ export const ProfileDocuments = () => {
                                     />
                                     <Divider />
                                     <Typography className="image-title">
-                                        {`${item.name}.jpg`}
+                                        {item.label}
                                     </Typography>
                                 </Box>
                             </Stack>
@@ -171,6 +184,23 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
                 fontSize: '13px',
                 color: theme.palette.common.lightgrey,
             },
+            '.name-container': {
+                background: theme.palette.background.default,
+                marginTop: theme.spacing(2),
+                borderRadius: theme.spacing(1),
+                padding: `${theme.spacing(1.5)} ${theme.spacing(2)}`,
+                gap: theme.spacing(2),
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                '& button': {
+                    padding: 0,
+                },
+            },
+        },
+        '.required-text': {
+            fontSize: '14px',
+            fontWeight: '700',
         },
     },
 }))

@@ -5,8 +5,15 @@ import {
     Chip,
     CircularProgress,
     Container,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     Divider,
     IconButton,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemText,
     Menu,
     MenuItem,
     OutlinedInput,
@@ -23,11 +30,9 @@ import {
 } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { toast } from 'react-toastify'
 import { useMasterAgentData } from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import { useUpdateBulkStatus } from '../hooks'
-// import { hiringAgentData } from '../../hiring.constants'
 
 export const MyAgents = () => {
     const theme = useTheme()
@@ -37,10 +42,13 @@ export const MyAgents = () => {
         useState<string>('ACTV')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
-    const { agentLoggedInData } = useAgentManagerStore()
+    const [isAssignToDialogOpen, setIsAssignToDialogOpen] =
+        useState<boolean>(false)
 
+    const { agentLoggedInData } = useAgentManagerStore()
     const { masterAgentData, getAgentMasterData, agentRowsCount } =
         useMasterAgentData()
+    const { allAgentsList, saveAdminBulkStatus } = useUpdateBulkStatus()
 
     const fetchGetAgentMasterData = () => {
         getAgentMasterData.mutate({
@@ -69,6 +77,7 @@ export const MyAgents = () => {
 
     const [currentActiveMenu, setCurrentActiveMenu] =
         useState<null | HTMLDivElement>(null)
+
     const [activeMenuProp, setActiveMenuProp] = useState({
         isActive: false,
         id: '0',
@@ -97,18 +106,8 @@ export const MyAgents = () => {
         setCurrentHiringActiveChip(value)
     }
 
-    // const [dataActiveCategory, setDataActiveCategory] = useState(
-    //     masterAgentData.filter((agent) => agent.isMailSent === true)
-    // )
-
-    // const [dataArchiveCategory, setDataArchiveCategory] = useState(
-    //     masterAgentData.filter((agent) => agent.isMailSent === false)
-    // )
-
-    const { saveAdminDocs } = useUpdateBulkStatus()
-
     const moveAgentToArchive = (agentIds: string[]) => {
-        saveAdminDocs.mutate(
+        saveAdminBulkStatus.mutate(
             {
                 updateType: 'STATUS',
                 statuscode: 'ARCH',
@@ -117,11 +116,32 @@ export const MyAgents = () => {
             },
             {
                 onSuccess: () => {
-                    toast('Done')
                     fetchGetAgentMasterData()
                 },
             }
         )
+    }
+
+    const assignAgentToElse = (agentIds: string[], assignTo: string) => {
+        saveAdminBulkStatus.mutate(
+            {
+                updateType: 'ASSIGNED',
+                assigendTo: assignTo,
+                loggedUserID: agentLoggedInData?.userid ?? '',
+                lstUserID: agentIds,
+            },
+            {
+                onSuccess: () => {
+                    fetchGetAgentMasterData()
+                },
+            }
+        )
+
+        setIsAssignToDialogOpen(false)
+    }
+
+    const handleDiscardSelection = () => {
+        setRowSelectionModel([])
     }
 
     const formatDate = (dateString: string): string => {
@@ -264,11 +284,14 @@ export const MyAgents = () => {
                     >
                         <MenuItem
                             className="menu-item"
-                            // onClick={() => moveAgentToArchive([params.row.id])}
+                            onClick={() => moveAgentToArchive([params.row.id])}
                         >
                             Archive
                         </MenuItem>
-                        <MenuItem className="menu-item" onClick={handleClose}>
+                        <MenuItem
+                            className="menu-item"
+                            onClick={() => setIsAssignToDialogOpen(true)}
+                        >
                             Assign to else
                         </MenuItem>
                     </Menu>
@@ -328,37 +351,52 @@ export const MyAgents = () => {
                     </Stack>
                 ) : (
                     <Stack className="selected-items-container">
-                        <Typography className="title-text">
-                            {rowSelectionModel.length} selected
-                        </Typography>
-                        <Typography>Available Options:</Typography>
                         <Stack className="selected-items-btns">
-                            <Button
-                                className="selected-items-btn"
-                                variant="text"
-                                disableRipple
-                                onClick={() =>
-                                    moveAgentToArchive(
-                                        rowSelectionModel.map(String)
-                                    )
-                                }
-                            >
-                                ARCHIVE
-                            </Button>
-                            <Divider
-                                sx={{ background: theme.palette.divider }}
-                                variant="middle"
-                                orientation="vertical"
-                                flexItem
-                            />
-                            <Button
-                                className="selected-items-btn"
-                                variant="text"
-                                disableRipple
-                            >
-                                Assign To Else
-                            </Button>
+                            <Typography className="title-text">
+                                {rowSelectionModel.length} selected
+                            </Typography>
+                            <Typography>Available Options:</Typography>
+                            <Stack className="selected-items-btns">
+                                <Button
+                                    className="selected-items-btn"
+                                    variant="text"
+                                    disableRipple
+                                    onClick={() =>
+                                        moveAgentToArchive(
+                                            rowSelectionModel.map(String)
+                                        )
+                                    }
+                                >
+                                    ARCHIVE
+                                </Button>
+                                <Divider
+                                    sx={{ background: theme.palette.divider }}
+                                    variant="middle"
+                                    orientation="vertical"
+                                    flexItem
+                                />
+                                <Button
+                                    className="selected-items-btn"
+                                    variant="text"
+                                    disableRipple
+                                    onClick={() =>
+                                        setIsAssignToDialogOpen(true)
+                                    }
+                                >
+                                    Assign To Else
+                                </Button>
+                            </Stack>
                         </Stack>
+                        <Box className="selected-items-btns">
+                            <Button
+                                variant="text"
+                                className="selected-items-btn"
+                                disableRipple
+                                onClick={() => handleDiscardSelection()}
+                            >
+                                Discard Selection
+                            </Button>
+                        </Box>
                     </Stack>
                 )}
 
@@ -403,6 +441,53 @@ export const MyAgents = () => {
                         />
                     )}
                 </Box>
+
+                <Dialog
+                    open={isAssignToDialogOpen}
+                    onClose={() => setIsAssignToDialogOpen(false)}
+                    scroll="paper"
+                    PaperProps={{
+                        style: {
+                            width: '300px',
+                            maxHeight: '400px',
+                        },
+                    }}
+                >
+                    <DialogTitle>Select Assign to Else</DialogTitle>
+                    <DialogContent sx={{ px: 1 }}>
+                        <List sx={{ p: 0 }}>
+                            {allAgentsList.map((agent) => (
+                                <ListItem
+                                    disableGutters
+                                    sx={{ p: 0 }}
+                                    key={agent.userId}
+                                >
+                                    <ListItemButton
+                                        sx={{ py: 0.5 }}
+                                        onClick={() =>
+                                            rowSelectionModel
+                                                ? assignAgentToElse(
+                                                      rowSelectionModel.map(
+                                                          String
+                                                      ),
+                                                      agent.userId
+                                                  )
+                                                : assignAgentToElse(
+                                                      [activeMenuProp.id],
+                                                      agent.userId
+                                                  )
+                                        }
+                                    >
+                                        <ListItemText
+                                            primary={`${agent.firstName} ${agent.lastName}`}
+                                            secondary={agent.userId}
+                                        />
+                                    </ListItemButton>
+                                </ListItem>
+                            ))}
+                        </List>
+                    </DialogContent>
+                </Dialog>
             </Container>
         </AgentListStyles>
     )
@@ -508,16 +593,17 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
         marginBottom: theme.spacing(3),
         flexDirection: 'row',
         gap: theme.spacing(3),
+        justifyContent: 'space-between',
         '& .title-text': {
             fontWeight: 700,
         },
-        '.selected-items-btns': {
-            flexDirection: 'row',
-            gap: theme.spacing(2),
-            '.selected-items-btn': {
-                padding: 0,
-                lineHeight: 1,
-            },
+    },
+    '.selected-items-btns': {
+        flexDirection: 'row',
+        gap: theme.spacing(2),
+        '.selected-items-btn': {
+            padding: 0,
+            lineHeight: 1,
         },
     },
 }))

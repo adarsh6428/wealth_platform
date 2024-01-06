@@ -1,7 +1,7 @@
+import { IAgentLoginAPIData } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { IAgentLoginAPIData } from '../types'
 
 interface IAgentSessionData extends IAgentLoginAPIData {
     loginTime: Date

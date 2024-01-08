@@ -269,6 +269,8 @@ export const HiringAgent = () => {
 
         if (searchParams.get('category') === 'ALL') {
             setCurrentTab('ALL')
+        } else if (searchParams.get('category') === 'NEW') {
+            setCurrentTab('NEW')
         }
     }, [searchParams])
 

@@ -17,6 +17,7 @@ import {
     AgentOnboardingLogin,
     OnboardingStepperForm,
 } from './modules/AgentOnboardingLogin'
+import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
 import { Fna, StepController } from './modules/fna'
@@ -351,6 +352,10 @@ function App() {
                                                 <Route
                                                     path="/agent-manager/my-agents"
                                                     element={<MyAgents />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/quiz"
+                                                    element={<QuizQuestion />}
                                                 />
                                                 <Route
                                                     path="/agent-manager/my-agents/agent-profile"

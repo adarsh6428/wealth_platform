@@ -8,6 +8,7 @@ type IDropDownProps = Omit<SelectProps, 'children' | 'variant'> & {
     options?: LabelWithValue<string | number>[]
     hiddenOptions?: LabelWithValue[]
     variant?: 'light' | 'dark'
+    fullwidth?: boolean
 }
 export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     label,
@@ -16,6 +17,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     tooltip,
     placeholder,
     hiddenOptions,
+    fullWidth,
     variant = 'light',
     ...props
 }) => {
@@ -33,6 +35,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
             label={label}
             error={!!error}
             helperText={error?.message}
+            fullWidth
         >
             <Select
                 {...register(name)}

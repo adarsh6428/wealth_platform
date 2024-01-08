@@ -17,9 +17,9 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import { SetStateAction, useEffect, useState } from 'react'
+import { SetStateAction, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import { useMasterAgentData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
@@ -54,26 +54,28 @@ export const HiringAgent = () => {
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
-    const { getAgentDetails } = useAgentDetails()
     const { agentLoggedInData } = useAgentManagerStore()
 
     const { masterAgentData, getAgentMasterData, agentRowsCount } =
         useMasterAgentData()
 
-    const fetchGetAgentMasterData = () => {
-        getAgentMasterData.mutate({
-            pageName: 'HIRING',
-            stageCode: currentTab,
-            pageIndex: '0',
-            pageSize: '100',
-            loggedUserID: agentLoggedInData?.userid ?? '',
-        })
-    }
+    const fetchGetAgentMasterData = useMemo(
+        () => () => {
+            getAgentMasterData.mutate({
+                pageName: 'HIRING',
+                stageCode: currentTab,
+                pageIndex: '0',
+                pageSize: '100',
+                loggedUserID: agentLoggedInData?.userid ?? '',
+            })
+        },
+        [getAgentMasterData, currentTab, agentLoggedInData?.userid]
+    )
 
     useEffect(() => {
         fetchGetAgentMasterData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentTab])
+    }, [])
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -208,14 +210,7 @@ export const HiringAgent = () => {
                                 },
                                 {
                                     onSuccess: () => {
-                                        getAgentMasterData.mutate({
-                                            pageName: 'HIRING',
-                                            stageCode: 'ALL',
-                                            pageIndex: '0',
-                                            pageSize: '100',
-                                            loggedUserID: '',
-                                        })
-                                        getAgentDetails.refetch()
+                                        fetchGetAgentMasterData()
                                     },
                                 }
                             )

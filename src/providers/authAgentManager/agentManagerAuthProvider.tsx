@@ -24,8 +24,10 @@ export const AgentManagerAuthProvider = () => {
             authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
         {
             onSuccess: (res) => {
-                if (res.data.response?.userid)
+                if (res.data.response?.userid) {
+                    reset()
                     setAgentManagerData(res.data.response)
+                }
             },
             onError: (error) => console.error(error),
         }

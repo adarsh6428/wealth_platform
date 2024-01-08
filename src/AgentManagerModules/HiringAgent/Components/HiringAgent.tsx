@@ -17,7 +17,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import { SetStateAction, useEffect, useMemo, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
@@ -59,23 +59,23 @@ export const HiringAgent = () => {
     const { masterAgentData, getAgentMasterData, agentRowsCount } =
         useMasterAgentData()
 
-    const fetchGetAgentMasterData = useMemo(
-        () => () => {
-            getAgentMasterData.mutate({
-                pageName: 'HIRING',
-                stageCode: currentTab,
-                pageIndex: '0',
-                pageSize: '100',
-                loggedUserID: agentLoggedInData?.userid ?? '',
-            })
-        },
-        [getAgentMasterData, currentTab, agentLoggedInData?.userid]
-    )
+    const fetchGetAgentMasterData = () => {
+        getAgentMasterData.mutate({
+            pageName: 'HIRING',
+            stageCode: currentTab,
+            pageIndex: '0',
+            pageSize: '100',
+            loggedUserID: agentLoggedInData?.userid ?? '',
+        })
+    }
 
-    useEffect(() => {
-        fetchGetAgentMasterData()
+    useEffect(
+        () => {
+            fetchGetAgentMasterData()
+        },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+        [currentTab, agentLoggedInData?.userid]
+    )
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -272,6 +272,11 @@ export const HiringAgent = () => {
         } else if (searchParams.get('category') === 'NEW') {
             setCurrentTab('NEW')
         }
+
+        if (searchParams.get('ref')) {
+            fetchGetAgentMasterData()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams])
 
     return (
@@ -447,6 +452,7 @@ export const HiringAgent = () => {
                         hiringUserDrawerOpen={hiringUserDrawerOpen}
                         handleHiringUserDrawer={handleHiringUserDrawer}
                         agentDetailsId={currentSelectedAgent}
+                        fetchGetAgentMasterData={fetchGetAgentMasterData}
                     />
                 )}
             </Container>

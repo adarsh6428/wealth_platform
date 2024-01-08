@@ -82,7 +82,7 @@ export const KycSummaryDetails = () => {
 
                             <Card className="personal-info-card">
                                 <Grid container spacing={2} width="100%">
-                                    <Grid item md={3} xs={12}>
+                                    <Grid item md={3} xs={3}>
                                         <DropDown
                                             name="title"
                                             label="Title"
@@ -107,7 +107,7 @@ export const KycSummaryDetails = () => {
                                             ]}
                                         />
                                     </Grid>
-                                    <Grid item md={9} xs={12}>
+                                    <Grid item md={9} xs={9}>
                                         <TextInput
                                             name="fullName"
                                             fullWidth

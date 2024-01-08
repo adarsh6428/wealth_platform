@@ -55,6 +55,8 @@ export const useMasterAgentData = () => {
 
     return {
         masterAgentData,
+        setMasterAgentData,
+        setAgentRowsCount,
         agentRowsCount,
         getAgentMasterData,
     }

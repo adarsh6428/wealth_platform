@@ -24,51 +24,35 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
-import { useAgentManagerStore } from 'src/providers/authAgentManager'
-import {
-    StatusColors,
-    chipStatusColors,
-    useMasterAgentData,
-    useSendOnboarding,
-} from '..'
+import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
     hiringUserDrawerOpen: boolean
     handleHiringUserDrawer: () => void
     agentDetailsId: string
+    fetchGetAgentMasterData: () => void
 }
 
 export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     hiringUserDrawerOpen,
     handleHiringUserDrawer,
     agentDetailsId,
+    fetchGetAgentMasterData,
 }) => {
     const theme = useTheme()
-    const [searchParams] = useSearchParams()
     const { agentManagerDetailAPI } = useAgentManagerContext()
     const { agentDetailAPI } = useAgentBoardingContext()
     const { sendOnboardingMutation } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
-    const { agentLoggedInData } = useAgentManagerStore()
 
-    const { getAgentMasterData } = useMasterAgentData()
     const { setSearchText, getAgentDetails } = useAgentDetails()
 
     useEffect(() => {
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
-
-    // const timestamp = new Date(agentDetailAPI?.createdon ?? new Date())
-
-    // const formattedDate = new Intl.DateTimeFormat('en-IN', {
-    //     year: 'numeric',
-    //     month: 'short',
-    //     day: 'numeric',
-    // }).format(timestamp)
 
     const formatDate = (date: string) => {
         const dbdate = new Intl.DateTimeFormat('en-IN', {
@@ -77,16 +61,6 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
             day: 'numeric',
         }).format(new Date(date ?? new Date()))
         return dbdate
-    }
-
-    const fetchGetAgentMasterData = () => {
-        getAgentMasterData.mutate({
-            pageName: 'HIRING',
-            stageCode: searchParams.get('category') || 'ALL',
-            pageIndex: '0',
-            pageSize: '100',
-            loggedUserID: agentLoggedInData?.userid ?? '',
-        })
     }
 
     const handleSendonboarding = () => {

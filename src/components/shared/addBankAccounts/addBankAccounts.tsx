@@ -207,7 +207,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.bankName`}
@@ -219,7 +219,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <DropDown
                                                                 variant="dark"
@@ -235,7 +235,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.bankAccountHolder`}
@@ -247,7 +247,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.bankAccountNumber`}
@@ -260,7 +260,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.micrCode`}
@@ -272,7 +272,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.ifscCode`}
@@ -323,7 +323,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.bankAddress`}
@@ -338,7 +338,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.branchPin`}
@@ -350,7 +350,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <DropDown
                                                                 options={
@@ -366,7 +366,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <DropDown
                                                                 variant="dark"
@@ -387,7 +387,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <DropDown
                                                                 variant="dark"
@@ -402,7 +402,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={6}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <TextInput
                                                                 name={`bankAccounts.${index}.bankEmail`}
@@ -413,7 +413,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={12}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <RadioButtons
                                                                 label="Set as default bank?"
@@ -445,7 +445,7 @@ export const AddAccounts = ({
                                                         <Grid
                                                             item
                                                             md={12}
-                                                            sm={12}
+                                                            xs={12}
                                                         >
                                                             <RadioButtons
                                                                 sx={{

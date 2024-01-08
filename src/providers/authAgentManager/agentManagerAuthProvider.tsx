@@ -6,7 +6,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { AgentManagerAuthContext, IAgentManagerAuthContext } from '.'
-import { IAgentLoginAPIData, ILoginAgentData } from '..'
+import { IAgentLoginAPIData, ILoginAgentManagerData } from '..'
 import { useAgentManagerStore } from './hooks/useAgentManager'
 
 // const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
@@ -20,7 +20,7 @@ export const AgentManagerAuthProvider = () => {
         useState<Nullable<IAgentLoginAPIData>>(null)
 
     const sendAgentOTP = useMutation(
-        (values: ILoginAgentData) =>
+        (values: ILoginAgentManagerData) =>
             authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
         {
             onSuccess: (res) => {
@@ -72,9 +72,8 @@ export const AgentManagerAuthProvider = () => {
         () => ({
             sendAgentOTP,
             verifyAgentOtp,
-            reset,
         }),
-        [reset, sendAgentOTP, verifyAgentOtp]
+        [sendAgentOTP, verifyAgentOtp]
     )
 
     return (

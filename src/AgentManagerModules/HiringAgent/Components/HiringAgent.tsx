@@ -272,7 +272,6 @@ export const HiringAgent = () => {
         } else if (searchParams.get('category') === 'NEW') {
             setCurrentTab('NEW')
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams])
 
     return (

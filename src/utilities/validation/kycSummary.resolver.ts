@@ -53,7 +53,6 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .max(50, 'Name cannot exceed 50 characters')
             .matches(nameRegex, 'Enter valid name'),
     })
-
     return {
         documentResolver,
         PersonalDetailFormSchema,

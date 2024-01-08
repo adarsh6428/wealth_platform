@@ -3,12 +3,13 @@ import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
     useAddClientContext,
     useCountryContext,
+    useLoginStore,
 } from 'src/providers'
 import {
     ESmokingStatus,
@@ -41,24 +42,7 @@ export interface IAddClient {
     parentCustomer: Nullable<string>
     parentRelationship: Nullable<string>
     countryOfResidence: Nullable<string>
-}
-
-interface IAddressesProps {
-    customerId: string
-    isCommunicationAddSame: boolean
-    customerAddresses: {
-        addressType?: string
-        addressLine1?: string
-        addressLine2?: string
-        addressLine3?: string
-        addressLine4?: string
-        addressLine5?: string
-        cityName?: string
-        stateName?: string
-        pinCode?: string
-        status?: boolean
-        countryName?: string
-    }[]
+    addedUpdatedBy: string
 }
 
 interface IProps {
@@ -95,6 +79,7 @@ interface IAddressesProps {
         countryName?: string
     }[]
 }
+
 interface IBankAccount {
     customerId: string
     bankDetails: {
@@ -122,14 +107,18 @@ export const SmokingStatusOption: Array<LabelWithValue<ESmokingStatus>> = [
 export const useDetails = () => {
     const { dialCode } = useCountryContext()
     const navigate = useNavigate()
+    const { userId } = useParams()
 
     const {
         setActiveStep,
         clientData,
         updateErrorMessage,
+        isSkippingKyc,
         setIsAddClientOpen,
         setClientData,
+        userType,
     } = useAddClientContext()
+    const [searchParam, setSearchParam] = useSearchParams()
     const clientDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),
         defaultValues: {
@@ -174,8 +163,8 @@ export const useDetails = () => {
                         customerId,
                         isCommunicationAddSame:
                             clientData?.permanentCommonAddressSame ?? true,
-                        customerAddresses: clientData.customerAddresses.map(
-                            (address) => {
+                        customerAddresses:
+                            clientData?.customerAddresses?.map((address) => {
                                 const { customerAddressId, ...rest } = address
                                 return {
                                     ...rest,
@@ -183,8 +172,7 @@ export const useDetails = () => {
                                     addressLine4: '',
                                     addressLine5: '',
                                 }
-                            }
-                        ),
+                            }) ?? [],
                     })
                 }
             },
@@ -193,10 +181,9 @@ export const useDetails = () => {
             },
         }
     )
-
+    const { userLoggedInData } = useLoginStore()
     const onUserDetailsSubmit = clientDetailsForm.handleSubmit((values) => {
         if (!clientData) return
-
         const nameArray = [
             clientData?.firstName,
             clientData?.middleName,
@@ -230,6 +217,7 @@ export const useDetails = () => {
             parentCustomer: null,
             parentRelationship: null,
             countryOfResidence: null,
+            addedUpdatedBy: `${userLoggedInData?.userid}`,
         })
     })
 

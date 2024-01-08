@@ -22,7 +22,11 @@ export type addClientCallBack = {
     callback: (data: IAddLeadContext['clientData']) => void
 }
 
-export const AddClientProvider: FC<PropsWithChildren> = () => {
+interface AddClientProviderProps extends PropsWithChildren {
+    userType: 'agent' | 'client'
+}
+
+export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [isSkippingKyc, setIsSkippingKyc] = useState(false)
@@ -35,15 +39,23 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
 
     const [searchParams, setSearchParams] = useSearchParams()
     const customerId = searchParams.get('id')
-    const [formSteps, setFormSteps] = useState<
-        IFormStepperProps<EAddClientSteps>['steps']
-    >([
+    const formStepsArray = [
         { value: EAddClientSteps.kyc, label: 'KYC' },
         { value: EAddClientSteps.addDetail, label: 'Additional Details' },
         { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
         { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
         { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ])
+    ]
+    const agentFormStepsArray = [
+        { value: EAddClientSteps.kyc, label: 'KYC' },
+        // { value: EAddClientSteps.addDetail, label: 'Additional Details' },
+        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
+        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
+        { value: EAddClientSteps.userCreated, label: 'User Created' },
+    ]
+    const [formSteps, setFormSteps] = useState<
+        IFormStepperProps<EAddClientSteps>['steps']
+    >(userType === 'client' ? formStepsArray : agentFormStepsArray)
 
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
         { callback: (data: IAddLeadContext['clientData']) => {} }
@@ -144,6 +156,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
+            userType,
             isAddClientOpen,
             setIsAddClientOpen,
             activeStep,
@@ -167,6 +180,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             reset,
         }),
         [
+            userType,
             isAddClientOpen,
             activeStep,
             setActiveStep,

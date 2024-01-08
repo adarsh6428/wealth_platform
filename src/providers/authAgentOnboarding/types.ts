@@ -3,6 +3,12 @@ export interface ILoginAgentData {
     loginUserType: string
 }
 
+export interface ILoginAgentManagerData {
+    userId: string
+    password: string
+    loginUserType: string
+}
+
 export interface IAgentLoginAPIData {
     mobilenumber: string
     refId: string

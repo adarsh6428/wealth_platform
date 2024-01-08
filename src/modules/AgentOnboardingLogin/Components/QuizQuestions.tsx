@@ -1,8 +1,8 @@
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { East, North, South, West } from '@mui/icons-material'
 import {
     Box,
     Button,
+    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -12,35 +12,66 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, useState } from 'react'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { quizQuestion } from './QuizQuestion.constant'
+import { useQuizOnboarding } from '..'
+
+interface IQuizSelectedAnswers {
+    answerid: number
+    userid: string
+    questionid: number
+}
 
 export const QuizQuestion = () => {
     const theme = useTheme()
+    const { quizQuestions, getQuizQuestions } = useQuizOnboarding()
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
-    const [selectedAnswers, setSelectedAnswers] = useState<string[]>(
-        Array(quizQuestion.length).fill('')
-    )
+    const { updateAgentDetail } = useUpdateAgent()
+    const { agentDetailAPI } = useAgentBoardingContext()
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
+
+    const initialSelectedAnswers = Array(quizQuestions.length).fill({
+        answerid: 0,
+        userid: '',
+        questionid: 0,
+    })
+
+    const [selectedAnswers, setSelectedAnswers] = useState<
+        IQuizSelectedAnswers[]
+    >(initialSelectedAnswers)
 
     const showHideCongratulationsDialog = () => {
         setOpenCongDialog((prev) => !prev)
     }
 
-    const handleSelectedAnswer = (option: string, index: number) => {
+    const handleSelectedAnswer = (
+        answerid: number,
+        option: string,
+        questionid: number,
+        index: number
+    ) => {
         setSelectedAnswers((prevState) => {
             const newSelectedAnswers = [...prevState]
-            newSelectedAnswers[index] = option
 
-            if (
-                newSelectedAnswers.length === quizQuestion.length &&
-                newSelectedAnswers.every(Boolean)
-            ) {
-                showHideCongratulationsDialog()
+            newSelectedAnswers[index] = {
+                answerid,
+                userid: agentDetailAPI?.userId ?? '',
+                questionid,
             }
 
+            if (
+                newSelectedAnswers.length === quizQuestions.length &&
+                newSelectedAnswers.every(Boolean)
+            ) {
+                updateAgentDetail.mutate({
+                    userId: agentDetailAPI?.userId ?? '',
+                    loggedUserID: agentDetailAPI?.userId ?? '',
+                    stagecode: 'APED',
+                })
+                showHideCongratulationsDialog()
+            }
             return newSelectedAnswers
         })
     }
@@ -57,12 +88,18 @@ export const QuizQuestion = () => {
         setCurrentQuestion(index)
     }
 
-    const dotsColors = (index: number) =>
-        index === currentQuestion
-            ? theme.palette.common.white
-            : selectedAnswers[index]
-              ? '#5ecc76'
-              : '#5b666b'
+    const dotsColors = (index: number) => {
+        let col = ''
+        if (index === currentQuestion) {
+            col = theme.palette.common.white
+        } else if (selectedAnswers[index]) {
+            col = '#5ecc76'
+        } else {
+            col = '#5b666b'
+        }
+
+        return col
+    }
 
     return (
         <QuizQuestionStyles>
@@ -72,42 +109,64 @@ export const QuizQuestion = () => {
                 </Typography>
                 <Stack className="quiz-container">
                     <Box className="quiz-question-container">
-                        {quizQuestion.map(
-                            (question, index) =>
-                                index === currentQuestion && (
-                                    <Fragment key={question.id}>
-                                        <Typography
-                                            variant="h4"
-                                            className="question"
-                                        >
-                                            {question.que}
-                                        </Typography>
-                                        <Stack
-                                            className="options"
-                                            flexDirection="row"
-                                        >
-                                            {question.options.map((option) => (
-                                                <Button
-                                                    key={option}
-                                                    className={`${
-                                                        option ===
-                                                            selectedAnswers[
-                                                                currentQuestion
-                                                            ] && 'selected'
-                                                    }`}
-                                                    onClick={() => {
-                                                        handleSelectedAnswer(
-                                                            option,
-                                                            index
-                                                        )
-                                                    }}
-                                                >
-                                                    {option}
-                                                </Button>
-                                            ))}
-                                        </Stack>
-                                    </Fragment>
-                                )
+                        {getQuizQuestions.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{ color: theme.palette.common.white }}
+                                />
+                            </Box>
+                        ) : (
+                            quizQuestions.map(
+                                (question, index) =>
+                                    index === currentQuestion && (
+                                        <Fragment key={question.questionID}>
+                                            <Typography
+                                                variant="h4"
+                                                className="question"
+                                            >
+                                                {question.questionDesc}
+                                            </Typography>
+                                            <Stack
+                                                className="options"
+                                                flexDirection="row"
+                                            >
+                                                {question.answers.map(
+                                                    (option) => (
+                                                        <Button
+                                                            key={
+                                                                option.questansid
+                                                            }
+                                                            className={`${
+                                                                option.questansid ===
+                                                                    selectedAnswers[
+                                                                        currentQuestion
+                                                                    ]
+                                                                        ?.answerid &&
+                                                                'selected'
+                                                            }`}
+                                                            onClick={() => {
+                                                                handleSelectedAnswer(
+                                                                    option.questansid,
+                                                                    option.answer,
+                                                                    option.questionid,
+                                                                    index
+                                                                )
+                                                            }}
+                                                        >
+                                                            {option.answer}
+                                                        </Button>
+                                                    )
+                                                )}
+                                            </Stack>
+                                        </Fragment>
+                                    )
+                            )
                         )}
 
                         <Typography className="sub-text" variant="body2">
@@ -129,7 +188,7 @@ export const QuizQuestion = () => {
                             </Button>
                         )}
 
-                        {currentQuestion + 1 < quizQuestion.length && (
+                        {currentQuestion + 1 < quizQuestions.length && (
                             <Button
                                 variant="text"
                                 onClick={() => handleNextQuestion()}
@@ -141,10 +200,9 @@ export const QuizQuestion = () => {
                 </Stack>
 
                 <Box className="dots">
-                    {quizQuestion.map((question, index) => (
-                        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-                        <span
-                            key={question.id}
+                    {quizQuestions.map((question, index) => (
+                        <Box
+                            key={question.questionID}
                             onClick={() => handleDotClick(index)}
                             className={`dot ${
                                 index === currentQuestion && 'active'
@@ -155,7 +213,6 @@ export const QuizQuestion = () => {
                         />
                     ))}
                 </Box>
-
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
         </QuizQuestionStyles>
@@ -269,11 +326,11 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'top right',
     '.quiz-title': {
-        marginTop: '150px',
+        marginTop: '100px',
         fontWeight: 700,
     },
     '.quiz-container': {
-        marginTop: '150px',
+        marginTop: '100px',
         flexDirection: 'column',
         gap: theme.spacing(2),
         [theme.breakpoints.up('md')]: {
@@ -285,6 +342,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
                 marginTop: theme.spacing(2.5),
                 marginBottom: theme.spacing(2.5),
                 fontWeight: 900,
+                lineHeight: 1.5,
             },
             '& .options': {
                 gap: theme.spacing(1.5),

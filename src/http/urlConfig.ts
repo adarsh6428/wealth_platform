@@ -81,6 +81,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateAgentDetail: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
     updateUserStatusinBulk: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusinBulk`,
     getAllAgentManager: `${AGENT_MANAGER_BASE_URL}/GetAllAgentManager/${apiArgs?.userId}`,
+    getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

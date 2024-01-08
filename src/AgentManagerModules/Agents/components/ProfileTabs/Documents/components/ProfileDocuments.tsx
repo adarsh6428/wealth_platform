@@ -11,21 +11,6 @@ export const ProfileDocuments = () => {
 
     const { agentDetailAPI } = useAgentBoardingContext()
 
-    // const certificates = [
-    //     {
-    //         name: 'Aadhaar Card',
-    //         file: 'https://picsum.photos/300/180',
-    //     },
-    //     {
-    //         name: 'PAN Card',
-    //         file: 'https://picsum.photos/300/180',
-    //     },
-    //     {
-    //         name: 'Profile Photo',
-    //         file: 'https://picsum.photos/300/180',
-    //     },
-    // ]
-
     return (
         <AgentDocumentStyles>
             <Box className="document-container">

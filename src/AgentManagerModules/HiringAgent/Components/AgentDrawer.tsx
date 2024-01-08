@@ -3,7 +3,6 @@ import {
     Check,
     Close,
     EmailOutlined,
-    OpenInFull,
     PhoneOutlined,
 } from '@mui/icons-material'
 import {
@@ -25,6 +24,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
+import { PerformanceProgress } from 'src/components'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
 import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
@@ -280,9 +280,11 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 flexDirection="row"
                                 justifyContent="space-between"
                                 alignItems="center"
-                                sx={{ px: 2 }}
                             >
-                                <Typography>KYC Documents (4)</Typography>
+                                <Typography>
+                                    KYC Documents (
+                                    {agentDetailAPI?.userDocs.length})
+                                </Typography>
                                 <ArrowForward className="arrow-btn" />
                             </Stack>
                         </Card>
@@ -292,7 +294,6 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 flexDirection="row"
                                 justifyContent="space-between"
                                 alignItems="center"
-                                sx={{ px: 2 }}
                             >
                                 <Typography>Bank Account Details</Typography>
                                 <ArrowForward className="arrow-btn" />
@@ -300,140 +301,153 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                         </Card>
 
                         <Card className="kyc-documents-card card-redius">
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography className="heading-drayer">
-                                    Overall Confidence Score
-                                </Typography>
+                            <Stack className="kyc-quiz-info-contianer">
                                 <Box>
                                     <Typography className="heading-drayer">
-                                        81%
+                                        Overall Confidence Score
                                     </Typography>
+                                    <Stack flexDirection="row">
+                                        <Check className="check-color" />
+                                        <Typography className="text-sm-gray details-item">
+                                            Good credit score
+                                        </Typography>
+                                    </Stack>
+                                    <Stack flexDirection="row">
+                                        <Check className="check-color" />
+                                        <Typography className="text-sm-gray details-item">
+                                            5+ years of experience
+                                        </Typography>
+                                    </Stack>
+                                    <Stack flexDirection="row">
+                                        <Check className="check-color" />
+                                        <Typography className="text-sm-gray details-item">
+                                            Good credit score
+                                        </Typography>
+                                    </Stack>
+                                </Box>
+                                <Box>
+                                    <PerformanceProgress
+                                        progressValue={80}
+                                        maxValue={100}
+                                        size={80}
+                                        background={theme.palette.primary.dark}
+                                        showPercentage
+                                    />
                                 </Box>
                             </Stack>
-                            <Stack flexDirection="row">
-                                <Check className="check-color" />
-                                <Typography className="text-sm-gray details-item">
-                                    Good credit score
-                                </Typography>
-                            </Stack>
-                            <Stack flexDirection="row">
-                                <Check className="check-color" />
-                                <Typography className="text-sm-gray details-item">
-                                    5+ years of experience
-                                </Typography>
-                            </Stack>
-                            <Stack flexDirection="row">
-                                <Check className="check-color" />
-                                <Typography className="text-sm-gray details-item">
-                                    Good credit score
-                                </Typography>
-                            </Stack>
-                            <Box className="drayer-border">
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    className="border-padding"
-                                >
-                                    <Typography className="heading-drayer">
-                                        Psychometric Analysis Results
-                                    </Typography>
-                                    <OpenInFull className="check-color" />
-                                </Stack>
+
+                            <Divider className="divider" />
+
+                            <Typography className="heading-drayer">
+                                Psychometric Analysis Results
+                            </Typography>
+
+                            <Stack
+                                className="kyc-quiz-info-contianer"
+                                sx={{ mt: 2 }}
+                            >
                                 <Box>
-                                    <Stack
-                                        flexDirection="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Typography className="heading-drayer text-alignment-drawer-head">
-                                            Grit
-                                        </Typography>
-                                        <Box className="drawer-precent-btn-green">
-                                            <Typography className="heading-drayer">
-                                                93%
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                    <Typography className="details-item drayer-analysis-results-border">
+                                    <Typography className="heading-drayer text-alignment-drawer-head">
+                                        Grit
+                                    </Typography>
+                                    <Typography className="details-item">
                                         Persistent in overcoming challenges for
                                         sales success.
                                     </Typography>
                                 </Box>
-
                                 <Box>
-                                    <Stack
-                                        flexDirection="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Typography className="heading-drayer text-alignment-drawer-head">
-                                            Extraversion
-                                        </Typography>
-                                        <Box className="drawer-precent-btn-green">
-                                            <Typography className="heading-drayer">
-                                                93%
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                    <Typography className="details-item drayer-analysis-results-border">
+                                    <PerformanceProgress
+                                        progressValue={35}
+                                        maxValue={100}
+                                        size={80}
+                                        showPercentage
+                                        background={theme.palette.primary.dark}
+                                    />
+                                </Box>
+                            </Stack>
+
+                            <Divider className="divider" />
+
+                            <Stack className="kyc-quiz-info-contianer">
+                                <Box>
+                                    <Typography className="heading-drayer text-alignment-drawer-head">
+                                        Extraversion
+                                    </Typography>
+                                    <Typography className="details-item">
                                         Outgoing and sociable, fostering
                                         positive connections.
                                     </Typography>
                                 </Box>
-
                                 <Box>
-                                    <Stack
-                                        flexDirection="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Typography className="heading-drayer text-alignment-drawer-head">
-                                            Persuasion
-                                        </Typography>
-                                        <Box className="drawer-precent-btn-green">
-                                            <Typography className="heading-drayer">
-                                                93%
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                    <Typography className="details-item drayer-analysis-results-border">
+                                    <PerformanceProgress
+                                        progressValue={35}
+                                        maxValue={100}
+                                        size={80}
+                                        showPercentage
+                                        background={theme.palette.primary.dark}
+                                    />
+                                </Box>
+                            </Stack>
+
+                            <Divider className="divider" />
+
+                            <Stack className="kyc-quiz-info-contianer">
+                                <Box>
+                                    <Typography className="heading-drayer text-alignment-drawer-head">
+                                        Persuasion
+                                    </Typography>
+                                    <Typography className="details-item">
                                         Effective communicator, adept at
                                         conveying product value.
                                     </Typography>
                                 </Box>
-
                                 <Box>
-                                    <Stack
-                                        flexDirection="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Typography className="heading-drayer text-alignment-drawer-head">
-                                            Growth Mindset
-                                        </Typography>
-                                        <Box className="drawer-precent-btn-green">
-                                            <Typography className="heading-drayer">
-                                                91%
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
+                                    <PerformanceProgress
+                                        progressValue={35}
+                                        maxValue={100}
+                                        size={80}
+                                        showPercentage
+                                        background={theme.palette.primary.dark}
+                                    />
+                                </Box>
+                            </Stack>
+
+                            <Divider className="divider" />
+
+                            <Stack className="kyc-quiz-info-contianer">
+                                <Box>
+                                    <Typography className="heading-drayer text-alignment-drawer-head">
+                                        Growth Mindset
+                                    </Typography>
                                     <Typography className="details-item">
                                         Embraces learning and adapts for ongoing
-                                        sales improvement.
+                                        sales improvement.s
                                     </Typography>
-                                    <Stack
-                                        flexDirection="row"
-                                        justifyContent="space-between"
-                                        onClick={handleClickOpen}
-                                    >
-                                        <Typography className="arrow-btn">
-                                            VIEW TEST ANSWERS
-                                        </Typography>
-                                        <Box className="arrow-btn">
-                                            <ArrowForward />
-                                        </Box>
-                                    </Stack>
                                 </Box>
-                            </Box>
+                                <Box>
+                                    <PerformanceProgress
+                                        progressValue={35}
+                                        maxValue={100}
+                                        size={80}
+                                        showPercentage
+                                        background={theme.palette.primary.dark}
+                                    />
+                                </Box>
+                            </Stack>
+
+                            <Divider className="divider" />
+
+                            <Stack
+                                className="kyc-quiz-info-contianer"
+                                onClick={handleClickOpen}
+                            >
+                                <Typography className="arrow-btn">
+                                    VIEW TEST ANSWERS
+                                </Typography>
+                                <Box className="arrow-btn">
+                                    <ArrowForward />
+                                </Box>
+                            </Stack>
                         </Card>
                     </Box>
                 )}
@@ -614,12 +628,18 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         alignItems: 'center',
         marginTop: theme.spacing(2),
     },
+    '.divider': {
+        marginTop: theme.spacing(2),
+        marginBottom: theme.spacing(2),
+        color: '#F3F3F3',
+        opacity: '0.5',
+    },
     '.drayer-border': {
         borderTop: '1px solid #0A5F75',
         marginTop: theme.spacing(2),
     },
     '.kyc-documents-card': {
-        padding: theme.spacing(1),
+        padding: theme.spacing(2),
         marginTop: theme.spacing(2),
     },
     '.heading-drayer': {
@@ -658,6 +678,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     },
     '.text-sm-gray': {
         paddingLeft: theme.spacing(1),
+        color: theme.palette.common.white,
     },
     '.margin-top-bottom': {
         marginTop: theme.spacing(0.5),
@@ -668,7 +689,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         color: '#F15959',
     },
     '.card-redius': {
-        borderRadius: '18px',
+        borderRadius: theme.spacing(2.5),
     },
     '.onboarding-link-marginTop': {
         position: 'absolute',
@@ -681,5 +702,11 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         color: '#1CC7F4',
         fontSize: '16px',
         fontWeight: '700',
+    },
+    '.kyc-quiz-info-contianer': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: theme.spacing(2),
     },
 }))

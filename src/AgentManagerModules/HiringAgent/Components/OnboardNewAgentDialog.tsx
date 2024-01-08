@@ -48,7 +48,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
         setSubmitSuccess(false)
         saveUserDataForm.reset()
 
-        searchParams.set('category', 'ALL')
+        searchParams.set('category', 'NEW')
         setSearchParams(searchParams)
     }
 

@@ -27,7 +27,13 @@ import {
     useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import {
+    Link,
+    Outlet,
+    useLocation,
+    useNavigate,
+    useSearchParams,
+} from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 
@@ -46,6 +52,7 @@ const AgentManagerHeader = () => {
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
 
@@ -67,7 +74,12 @@ const AgentManagerHeader = () => {
                     {pathname === '/agent-manager/hiring' && (
                         <Button
                             className="blue-block-bg"
-                            onClick={() => setShowOnboardAgentDialog(true)}
+                            onClick={() => {
+                                searchParams.set('category', 'ALL')
+                                setSearchParams(searchParams)
+
+                                setShowOnboardAgentDialog(true)
+                            }}
                         >
                             {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
                         </Button>

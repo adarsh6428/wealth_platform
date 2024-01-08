@@ -152,7 +152,7 @@ export const AddKycCertiticates = () => {
                             imagefile: base64String.slice(
                                 base64String.indexOf(',') + 1
                             ),
-                            type: 'USER_TRAINING',
+                            type: 'OTHER',
                             subtype: filesData[formCertificateNumber].subtype,
                             label: file.name,
                             isOcrchecked: true,
@@ -231,7 +231,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData, agentDetailAPI, isValid, navigate])
+    }, [filesData, agentDetailAPI, isValid])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {

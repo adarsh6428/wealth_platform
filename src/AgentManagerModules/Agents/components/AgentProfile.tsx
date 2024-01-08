@@ -1,9 +1,7 @@
 import {
     ArrowBack,
     CakeOutlined,
-    Close,
     ContactMailOutlined,
-    Download,
     EmailOutlined,
     HomeOutlined,
     LocalPhoneOutlined,
@@ -13,11 +11,7 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Avatar,
     Box,
-    Chip,
     Container,
-    Dialog,
-    DialogContent,
-    DialogTitle,
     Divider,
     Grid,
     IconButton,
@@ -30,44 +24,55 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { PerformanceProgress } from 'src/components'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { useAgentBoardingContext } from 'src/providers'
 import {
     ProfileBankDetails,
     ProfileCertificates,
     ProfileDocuments,
-    ProfileOverview,
     ProfilePortfolio,
 } from '.'
 
 export const AgentProfile = () => {
     const { isDesktop } = useViewPort()
     const navigate = useNavigate()
-    const [value, setValue] = useState('1')
-    const [open, setOpen] = useState(false)
+    const [value, setValue] = useState('2')
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValue(newValue)
     }
 
-    const handleClickOpen = () => {
-        setOpen(true)
-    }
-    const handleClose = () => {
-        setOpen(false)
-    }
-    const downloadPDF = () => {
-        const iframe = document.querySelector('iframe[title="Document Viewer"]')
-        if (iframe instanceof HTMLIFrameElement) {
-            const iframeWindow = iframe.contentWindow
-            if (iframeWindow) {
-                iframeWindow.location.href =
-                    'https://www.clickdimensions.com/links/TestPDFfile.pdf'
-            }
+    const [searchParams, setSearchParams] = useSearchParams()
+    const { agentDetailAPI } = useAgentBoardingContext()
+    const { setSearchText } = useAgentDetails()
+
+    const calculateAge = (date: string) => {
+        const birthDateObject = new Date(date)
+        const today = new Date()
+
+        let calculatedAge = today.getFullYear() - birthDateObject.getFullYear()
+
+        if (
+            today <
+            new Date(
+                today.getFullYear(),
+                birthDateObject.getMonth(),
+                birthDateObject.getDate()
+            )
+        ) {
+            calculatedAge -= 1
         }
+
+        return calculatedAge
     }
+
+    useEffect(() => {
+        setSearchText(searchParams.get('agentId') ?? '')
+    })
+
     return (
         <AgentProfileStyle>
             <StyledHeader>
@@ -91,11 +96,12 @@ export const AgentProfile = () => {
                         )}
 
                         <Typography variant={isDesktop ? 'h6' : 'caption'}>
-                            Rohan Vikram Sharma
+                            {`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}
                         </Typography>
                     </Stack>
                 </Container>
             </StyledHeader>
+
             <Container className="container">
                 <Grid container>
                     <Grid item xs={12} md={4} lg={3}>
@@ -107,30 +113,12 @@ export const AgentProfile = () => {
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">
-                                Rohan Vikram Sharma
+                                {`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}
                             </Typography>
                             <Stack className="performance-sidebar">
                                 <Stack className="content-between">
                                     <Typography className="performance-title light-text">
                                         Activities Closed
-                                    </Typography>
-                                    <Stack className="content-between performance-stats">
-                                        <Typography>03</Typography>
-                                        <Typography>/ 06</Typography>
-                                    </Stack>
-                                </Stack>
-                                <Stack className="content-between">
-                                    <Typography className="performance-title light-text">
-                                        Sales This Month
-                                    </Typography>
-                                    <Stack className="content-between performance-stats">
-                                        <Typography>03</Typography>
-                                        <Typography>/ 06</Typography>
-                                    </Stack>
-                                </Stack>
-                                <Stack className="content-between">
-                                    <Typography className="performance-title light-text">
-                                        Productivity Rank
                                     </Typography>
                                     <Stack className="content-between performance-stats">
                                         <Typography>03</Typography>
@@ -148,7 +136,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="42024-223"
+                                        primary={agentDetailAPI?.userId}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -157,7 +145,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="+91 89391 48440"
+                                        primary={agentDetailAPI?.mobileNumber}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -166,7 +154,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="rohanvsharma@gmail.com"
+                                        primary={agentDetailAPI?.emailId}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -175,7 +163,9 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="28, Male"
+                                        primary={`${calculateAge(
+                                            agentDetailAPI?.dob ?? ''
+                                        )}, ${agentDetailAPI?.gender}`}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -184,7 +174,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="03rd May, 1995"
+                                        primary={agentDetailAPI?.dob}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>
@@ -193,55 +183,13 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary="123, Mittal Tower, C Wing, 12th Floor Nariman Point, Mumbai, Maharashtra 400 021."
+                                        primary={`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[0].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI?.userAddresses[0].pincode}`}
                                     />
                                 </ListItem>
                             </List>
-
-                            <Divider className="divider" />
-
-                            <Grid
-                                container
-                                className="userInfoTopBorder agent-tabs-padding-sm"
-                            >
-                                <Grid xs={8} item>
-                                    <Stack>
-                                        <Typography variant="h5">
-                                            CIBIL Score
-                                        </Typography>
-                                        <Chip
-                                            label="Good"
-                                            className="overview-chip"
-                                        />
-                                        <Stack
-                                            flexDirection="row"
-                                            onClick={handleClickOpen}
-                                        >
-                                            <Typography className="fullReportCibilScore">
-                                                FULL REPORT
-                                            </Typography>
-                                            <Box
-                                                component="img"
-                                                src="/assets/icons/open_in_new.svg"
-                                            />
-                                        </Stack>
-                                    </Stack>
-                                </Grid>
-                                <Grid xs={4} item>
-                                    <PerformanceProgress
-                                        progressValue={713}
-                                        maxValue={900}
-                                    />
-                                </Grid>
-                            </Grid>
-                            <Divider className="divider" />
-                            <Box className="userInfoTopBorder agent-tabs-padding-sm">
-                                <Typography className="moreInfo">
-                                    MORE OPTIONS
-                                </Typography>
-                            </Box>
                         </Box>
                     </Grid>
+
                     <Grid item xs={12} md={8} lg={9}>
                         <Box>
                             <TabContext value={value}>
@@ -251,11 +199,6 @@ export const AgentProfile = () => {
                                         indicatorColor="secondary"
                                         className="tab-list-container"
                                     >
-                                        <Tab
-                                            label="Overview"
-                                            value="1"
-                                            className="tab-btn"
-                                        />
                                         <Tab
                                             label="Portfolio"
                                             value="2"
@@ -276,16 +219,8 @@ export const AgentProfile = () => {
                                             value="5"
                                             className="tab-btn"
                                         />
-                                        <Tab
-                                            label="Nominees"
-                                            value="6"
-                                            className="tab-btn"
-                                        />
                                     </TabList>
                                 </Box>
-                                <TabPanel value="1">
-                                    <ProfileOverview />
-                                </TabPanel>
                                 <TabPanel value="2">
                                     <ProfilePortfolio />
                                 </TabPanel>
@@ -304,43 +239,6 @@ export const AgentProfile = () => {
                     </Grid>
                 </Grid>
             </Container>
-            <BootstrapDialog
-                onClose={handleClose}
-                aria-labelledby="customized-dialog-title"
-                open={open}
-            >
-                <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-                    Rohan&apos;s Credit Report
-                </DialogTitle>
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        right: 8,
-                        top: 8,
-                    }}
-                >
-                    <IconButton onClick={downloadPDF}>
-                        <Download />
-                    </IconButton>
-                    <IconButton
-                        aria-label="close"
-                        onClick={handleClose}
-                        sx={{
-                            color: (theme) => theme.palette.grey[500],
-                        }}
-                    >
-                        <Close />
-                    </IconButton>
-                </Box>
-                <DialogContent dividers>
-                    <iframe
-                        title="Document Viewer"
-                        src="https://www.clickdimensions.com/links/TestPDFfile.pdf"
-                        width="100%"
-                        height="500"
-                    />
-                </DialogContent>
-            </BootstrapDialog>
         </AgentProfileStyle>
     )
 }
@@ -380,14 +278,7 @@ const StyledHeader = styled(Box)(({ theme }) => ({
         },
     },
 }))
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-    '& .MuiDialogContent-root': {
-        padding: theme.spacing(2),
-    },
-    '& .MuiDialogActions-root': {
-        padding: theme.spacing(1),
-    },
-}))
+
 const AgentProfileStyle = styled(Box)(({ theme }) => ({
     '.container': {
         [theme.breakpoints.up('lg')]: {

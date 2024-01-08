@@ -266,32 +266,24 @@ export const HiringAgent = () => {
         } else if (searchParams.get('tab') === 'disqualified') {
             setTabValue('2')
         }
+
+        if (searchParams.get('category') === 'ALL') {
+            setCurrentTab('ALL')
+        }
     }, [searchParams])
 
     return (
         <HiringAgentStyle>
             <Container>
-                {getAgentMasterData.isLoading ? (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            my: 4,
-                        }}
+                <TabContext value={tabValue}>
+                    <TabList
+                        onChange={handleChange}
+                        aria-label="Agent Manager Tabs"
+                        className="hiring-tabs-container"
                     >
-                        <CircularProgress
-                            sx={{ color: theme.palette.common.white }}
-                        />
-                    </Box>
-                ) : (
-                    <TabContext value={tabValue}>
-                        <TabList
-                            onChange={handleChange}
-                            aria-label="Agent Manager Tabs"
-                            className="hiring-tabs-container"
-                        >
-                            <Tab
-                                label={`Active (${agentRowsCount
+                        <Tab
+                            label={`Active (${
+                                agentRowsCount
                                     ?.filter(
                                         (entry) => entry.labelCode !== 'AREJ'
                                     )
@@ -299,32 +291,32 @@ export const HiringAgent = () => {
                                         (total, entry) =>
                                             total + entry.labelCount,
                                         0
-                                    )})`}
-                                onClick={() =>
-                                    handleCurrentHiringActiveChip('ALL')
-                                }
-                                className="hiring-tabs"
-                                value="1"
-                            />
-                            <Tab
-                                label={`Disqualified (${
-                                    agentRowsCount?.find(
-                                        (rows) => rows.labelCode === 'AREJ'
-                                    )?.labelCount ?? '0'
-                                })`}
-                                onClick={() =>
-                                    handleCurrentHiringActiveChip('AREJ')
-                                }
-                                className="hiring-tabs"
-                                value="2"
-                            />
-                        </TabList>
+                                    ) ?? '0'
+                            })`}
+                            onClick={() => handleCurrentHiringActiveChip('ALL')}
+                            className="hiring-tabs"
+                            value="1"
+                        />
+                        <Tab
+                            label={`Disqualified (${
+                                agentRowsCount?.find(
+                                    (rows) => rows.labelCode === 'AREJ'
+                                )?.labelCount ?? '0'
+                            })`}
+                            onClick={() =>
+                                handleCurrentHiringActiveChip('AREJ')
+                            }
+                            className="hiring-tabs"
+                            value="2"
+                        />
+                    </TabList>
 
-                        <TabPanel className="tab" value="1">
-                            <Stack className="chip-filter-container">
-                                <Stack className="chip-container">
-                                    <Chip
-                                        label={`All (${agentRowsCount
+                    <TabPanel className="tab" value="1">
+                        <Stack className="chip-filter-container">
+                            <Stack className="chip-container">
+                                <Chip
+                                    label={`All (${
+                                        agentRowsCount
                                             ?.filter(
                                                 (entry) =>
                                                     entry.labelCode !== 'AREJ'
@@ -333,79 +325,75 @@ export const HiringAgent = () => {
                                                 (total, entry) =>
                                                     total + entry.labelCount,
                                                 0
-                                            )})`}
+                                            ) ?? '0'
+                                    })`}
+                                    sx={{
+                                        background:
+                                            currentTab === 'ALL'
+                                                ? '#009CC5'
+                                                : theme.palette.background
+                                                      .paper,
+                                    }}
+                                    onClick={() =>
+                                        handleCurrentHiringActiveChip('ALL')
+                                    }
+                                />
+
+                                {TabsData.map((tabItem) => (
+                                    <Chip
+                                        key={tabItem.id}
+                                        label={`${tabItem.name} (${
+                                            agentRowsCount?.find(
+                                                (rows: { labelCode: string }) =>
+                                                    rows.labelCode ===
+                                                    tabItem.id
+                                            )?.labelCount ?? '0'
+                                        }) `}
                                         sx={{
                                             background:
-                                                currentTab === 'ALL'
+                                                currentTab === tabItem.id
                                                     ? '#009CC5'
                                                     : theme.palette.background
                                                           .paper,
                                         }}
                                         onClick={() =>
-                                            handleCurrentHiringActiveChip('ALL')
+                                            handleCurrentHiringActiveChip(
+                                                tabItem.id
+                                            )
                                         }
                                     />
-
-                                    {TabsData.map((tabItem) => (
-                                        <Chip
-                                            key={tabItem.id}
-                                            label={`${tabItem.name} (${
-                                                agentRowsCount?.find(
-                                                    (rows: {
-                                                        labelCode: string
-                                                    }) =>
-                                                        rows.labelCode ===
-                                                        tabItem.id
-                                                )?.labelCount ?? '0'
-                                            }) `}
-                                            sx={{
-                                                background:
-                                                    currentTab === tabItem.id
-                                                        ? '#009CC5'
-                                                        : theme.palette
-                                                              .background.paper,
-                                            }}
-                                            onClick={() =>
-                                                handleCurrentHiringActiveChip(
-                                                    tabItem.id
-                                                )
-                                            }
-                                        />
-                                    ))}
-                                </Stack>
-
-                                <Stack className="filter-search-container">
-                                    <OutlinedInput
-                                        type="text"
-                                        placeholder="search"
-                                        className="search-item"
-                                        value={searchValue}
-                                        onChange={handleSearchValue}
-                                        endAdornment={
-                                            <IconButton>
-                                                <SearchOutlined />
-                                            </IconButton>
-                                        }
-                                    />
-                                </Stack>
+                                ))}
                             </Stack>
 
-                            <Box className="hiring-agent-table-data">
-                                <DataGrid
-                                    rows={sortedHiringAgentData}
-                                    columns={agentTableColumns}
-                                    className="hiring-data-table"
-                                    onRowClick={(rowData) =>
-                                        handleRowClick(rowData)
+                            <Stack className="filter-search-container">
+                                <OutlinedInput
+                                    type="text"
+                                    placeholder="search"
+                                    className="search-item"
+                                    value={searchValue}
+                                    onChange={handleSearchValue}
+                                    endAdornment={
+                                        <IconButton>
+                                            <SearchOutlined />
+                                        </IconButton>
                                     }
-                                    disableVirtualization
-                                    pageSizeOptions={[100]}
-                                    disableRowSelectionOnClick
                                 />
-                            </Box>
-                        </TabPanel>
+                            </Stack>
+                        </Stack>
 
-                        <TabPanel className="tab" value="2">
+                        {getAgentMasterData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{ color: theme.palette.common.white }}
+                                />
+                            </Box>
+                        ) : (
                             <Box className="hiring-agent-table-data">
                                 <DataGrid
                                     rows={sortedHiringAgentData}
@@ -419,9 +407,39 @@ export const HiringAgent = () => {
                                     disableRowSelectionOnClick
                                 />
                             </Box>
-                        </TabPanel>
-                    </TabContext>
-                )}
+                        )}
+                    </TabPanel>
+
+                    <TabPanel className="tab" value="2">
+                        {getAgentMasterData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{ color: theme.palette.common.white }}
+                                />
+                            </Box>
+                        ) : (
+                            <Box className="hiring-agent-table-data">
+                                <DataGrid
+                                    rows={sortedHiringAgentData}
+                                    columns={agentTableColumns}
+                                    className="hiring-data-table"
+                                    onRowClick={(rowData) =>
+                                        handleRowClick(rowData)
+                                    }
+                                    disableVirtualization
+                                    pageSizeOptions={[100]}
+                                    disableRowSelectionOnClick
+                                />
+                            </Box>
+                        )}
+                    </TabPanel>
+                </TabContext>
                 {hiringUserDrawerOpen && (
                     <AgentDrawer
                         hiringUserDrawerOpen={hiringUserDrawerOpen}

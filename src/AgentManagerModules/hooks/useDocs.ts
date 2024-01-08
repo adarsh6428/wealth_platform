@@ -1,5 +1,4 @@
-import { AxiosError, AxiosResponse } from 'axios'
-import { useMutation, useQuery } from 'react-query'
+import { useMutation } from 'react-query'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentBoardingContext } from 'src/providers'
@@ -46,23 +45,23 @@ export const useAdminDocs = () => {
         }
     )
 
-    const getAdminDocs = useQuery(
-        ['getAgentDocs'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getAgentDocs', {
-                    userId: agentDetailAPI?.userId ?? '',
-                })
-            ),
+    // const getAdminDocs = useQuery(
+    //     ['getAgentDocs'],
+    //     (): Promise<AxiosResponse> =>
+    //         authAxios.get(
+    //             getApiUrl('getAgentDocs', {
+    //                 userId: agentDetailAPI?.userId ?? '',
+    //             })
+    //         ),
 
-        {
-            onSuccess: (res) => {
-                const resData = res?.data.response
-            },
-            onError: (error: AxiosError) => console.log(error),
-            enabled: (agentDetailAPI?.userId ?? '').length > 0,
-        }
-    )
+    //     {
+    //         onSuccess: (res) => {
+    //             const resData = res?.data.response
+    //         },
+    //         onError: (error: AxiosError) => console.log(error),
+    //         enabled: (agentDetailAPI?.userId ?? '').length > 0,
+    //     }
+    // )
 
     const deleteAdminDocs = useMutation(
         ['deleteAgentDocs'],
@@ -96,7 +95,6 @@ export const useAdminDocs = () => {
 
     return {
         saveAdminDocs,
-        getAdminDocs,
         deleteAdminDocs,
     }
 }

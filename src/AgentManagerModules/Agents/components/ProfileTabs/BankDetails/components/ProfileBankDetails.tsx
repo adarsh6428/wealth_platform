@@ -1,6 +1,7 @@
 import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
 import { Box, Button, Divider, Grid, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import { useAgentBoardingContext } from 'src/providers'
 import { AgentDocumentStyles } from '../..'
 
 export const ProfileBankDetails = () => {
@@ -10,59 +11,34 @@ export const ProfileBankDetails = () => {
         setActiveDocNumber(value)
     }
 
-    const bankDetails = [
-        {
-            id: 1,
-            accountHolderName: 'Rohan Vikram Sharma',
-            accountNumber: '1356321589645125',
-            accountType: 'Savings Account',
-            IfscCode: 'HDFC0000001',
-            defaultBank: 'Yes',
-            preferredMode: 'Mobile',
-        },
-        {
-            id: 2,
-            accountHolderName: 'Rohan Vikram Sharma',
-            accountNumber: '7890123456789012',
-            accountType: 'Checking Account',
-            IfscCode: 'ICICI0000123',
-            defaultBank: 'No',
-            preferredMode: 'Online',
-        },
-        {
-            id: 3,
-            accountHolderName: 'Rohan Vikram Sharma',
-            accountNumber: '9876543210123456',
-            accountType: 'Savings Account',
-            IfscCode: 'AXIS0000456',
-            defaultBank: 'No',
-            preferredMode: 'Email',
-        },
+    const { agentDetailAPI } = useAgentBoardingContext()
 
-        {
-            id: 4,
-            accountHolderName: 'Rohan Vikram Sharma',
-            accountNumber: '4567890123789012',
-            accountType: 'Savings Account',
-            IfscCode: 'SBI0000789',
-            defaultBank: 'No',
-            preferredMode: 'Paper Statement',
-        },
-    ]
+    const getCommunicationMode = (mode: string) => {
+        let preferred = ''
+        if (mode === 'P') {
+            preferred = 'Physical'
+        } else if (mode === 'E') {
+            preferred = 'Email'
+        } else if (mode === 'M') {
+            preferred = 'Mobile'
+        }
+
+        return preferred
+    }
 
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
                 <Stack className="certificate-list">
-                    {bankDetails.map((item, index) => (
+                    {agentDetailAPI?.userBankdetails.map((item, index) => (
                         <Stack
-                            key={item.id}
+                            key={item.bankdetailsId}
                             className={`document-list-item ${
                                 activeDocNumber === index ? 'active' : ''
                             }`}
                         >
                             <Typography className="title">
-                                {item.accountHolderName}
+                                {item.bankname}
                             </Typography>
                             <Divider flexItem />
                             <Button
@@ -78,10 +54,13 @@ export const ProfileBankDetails = () => {
                     ))}
                 </Stack>
 
-                {bankDetails.map(
+                {agentDetailAPI?.userBankdetails.map(
                     (item, index) =>
                         index === activeDocNumber && (
-                            <Stack key={item.id} className="image-container">
+                            <Stack
+                                key={item.bankdetailsId}
+                                className="image-container"
+                            >
                                 <Typography className="title">
                                     Account Details
                                 </Typography>
@@ -96,7 +75,7 @@ export const ProfileBankDetails = () => {
                                             Account Holder Name
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.accountHolderName}
+                                            {item.accHoldername}
                                         </Typography>
                                     </Grid>
 
@@ -105,7 +84,7 @@ export const ProfileBankDetails = () => {
                                             Bank Account Number
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.accountNumber}
+                                            {item.bankaccountno}
                                         </Typography>
                                     </Grid>
 
@@ -114,7 +93,7 @@ export const ProfileBankDetails = () => {
                                             Account Type
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.accountType}
+                                            {item.accType}
                                         </Typography>
                                     </Grid>
 
@@ -123,7 +102,7 @@ export const ProfileBankDetails = () => {
                                             IFSC Code
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.IfscCode}
+                                            {item.ifscCode}
                                         </Typography>
                                     </Grid>
 
@@ -132,7 +111,7 @@ export const ProfileBankDetails = () => {
                                             Default Bank
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.defaultBank}
+                                            {item.isprimary ? 'Yes' : 'No'}
                                         </Typography>
                                     </Grid>
 
@@ -141,7 +120,9 @@ export const ProfileBankDetails = () => {
                                             Preferred Communication Mode
                                         </Typography>
                                         <Typography className="details-info">
-                                            {item.preferredMode}
+                                            {getCommunicationMode(
+                                                item.preferredCommunicationmode
+                                            )}
                                         </Typography>
                                     </Grid>
                                 </Grid>

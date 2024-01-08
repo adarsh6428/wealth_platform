@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { DropDown, TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useRoleMasterData, useSaveUserData } from '..'
@@ -31,6 +32,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     const { isDesktop } = useViewPort()
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const {
         saveUserDataForm,
@@ -45,6 +47,9 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
         setIsOnboardLintSentDialog(false)
         setSubmitSuccess(false)
         saveUserDataForm.reset()
+
+        searchParams.set('category', 'ALL')
+        setSearchParams(searchParams)
     }
 
     const findRoleByCode = (roleCode: string) =>

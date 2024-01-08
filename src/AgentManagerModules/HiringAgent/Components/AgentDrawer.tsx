@@ -62,12 +62,22 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
 
-    const timestamp = new Date(agentDetailAPI?.createdon ?? new Date())
-    const formattedDate = new Intl.DateTimeFormat('en-IN', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    }).format(timestamp)
+    // const timestamp = new Date(agentDetailAPI?.createdon ?? new Date())
+
+    // const formattedDate = new Intl.DateTimeFormat('en-IN', {
+    //     year: 'numeric',
+    //     month: 'short',
+    //     day: 'numeric',
+    // }).format(timestamp)
+
+    const formatDate = (date: string) => {
+        const dbdate = new Intl.DateTimeFormat('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        }).format(new Date(date ?? new Date()))
+        return dbdate
+    }
 
     const fetchGetAgentMasterData = () => {
         getAgentMasterData.mutate({
@@ -241,13 +251,18 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 Originated On
                             </Typography>
                             <Typography className="details-text">
-                                {formattedDate}
+                                {formatDate(
+                                    agentDetailAPI?.createdon ??
+                                        new Date().toString()
+                                )}
                             </Typography>
                         </Grid>
                     </Grid>
                 </Box>
 
-                {agentDetailAPI?.stageName === 'Approval Pending' && (
+                {(agentDetailAPI?.stagecode === 'APED' ||
+                    agentDetailAPI?.stagecode === 'TRCE' ||
+                    agentDetailAPI?.stagecode === 'STCO') && (
                     <Box>
                         <Box className="drayer-border">
                             <Typography className="description-que">
@@ -260,7 +275,8 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                         Date of Birth
                                     </Typography>
                                     <Typography className="dryer-text-md">
-                                        16th Aug, 1976
+                                        {agentDetailAPI?.dob &&
+                                            formatDate(agentDetailAPI?.dob)}
                                     </Typography>
                                 </Grid>
                                 <Grid xs={6} item>
@@ -268,26 +284,29 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                         Gender
                                     </Typography>
                                     <Typography className="dryer-text-md">
-                                        Male
+                                        {agentDetailAPI?.gender}
                                     </Typography>
                                 </Grid>
                             </Grid>
 
-                            <Box sx={{ marginTop: 2 }}>
-                                <Typography className="details-item">
-                                    Address
-                                </Typography>
-                                <Typography className="dryer-text-md">
-                                    123, Mittal Tower, C Wing, 12th Floor
-                                    Nariman Point, Mumbai, Maharashtra 400 021.
-                                </Typography>
-                            </Box>
+                            {agentDetailAPI?.userAddresses[0] && (
+                                <Box sx={{ marginTop: 2 }}>
+                                    <Typography className="details-item">
+                                        Address
+                                    </Typography>
+                                    <Typography className="dryer-text-md">
+                                        {`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[1].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI.userAddresses[0].pincode}`}
+                                    </Typography>
+                                </Box>
+                            )}
                         </Box>
 
                         <Card className="kyc-documents-card card-redius">
                             <Stack
                                 flexDirection="row"
                                 justifyContent="space-between"
+                                alignItems="center"
+                                sx={{ px: 2 }}
                             >
                                 <Typography>KYC Documents (4)</Typography>
                                 <ArrowForward className="arrow-btn" />
@@ -298,6 +317,8 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                             <Stack
                                 flexDirection="row"
                                 justifyContent="space-between"
+                                alignItems="center"
+                                sx={{ px: 2 }}
                             >
                                 <Typography>Bank Account Details</Typography>
                                 <ArrowForward className="arrow-btn" />
@@ -440,8 +461,15 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 </Box>
                             </Box>
                         </Card>
+                    </Box>
+                )}
 
-                        <Box className="drawer-precent-btn-green margin-top-bottom">
+                {agentDetailAPI?.stagecode === 'APED' && (
+                    <>
+                        <Box
+                            className="drawer-precent-btn-green margin-top-bottom"
+                            sx={{ mt: 2 }}
+                        >
                             <Typography
                                 className="btn-font"
                                 onClick={handleApproveAgent}
@@ -457,7 +485,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 DENY CANDIDATE
                             </Typography>
                         </Box>
-                    </Box>
+                    </>
                 )}
 
                 {agentDetailAPI?.stagecode === 'NEW' && (

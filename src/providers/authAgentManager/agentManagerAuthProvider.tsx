@@ -6,8 +6,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { AgentManagerAuthContext, IAgentManagerAuthContext } from '.'
+import { IAgentLoginAPIData, ILoginAgentData } from '..'
 import { useAgentManagerStore } from './hooks/useAgentManager'
-import { IAgentLoginAPIData, ILoginAgentData } from './types'
 
 // const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 

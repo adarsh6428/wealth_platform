@@ -125,10 +125,10 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
 
     useEffect(() => {
         if (pathname.includes('/agent-manager/hiring')) {
-            setSelectedTab(2)
+            setSelectedTab(3)
         }
         if (pathname.includes('/agent-manager/my-agents')) {
-            setSelectedTab(3)
+            setSelectedTab(4)
         }
     }, [pathname, setSelectedTab])
 
@@ -268,6 +268,19 @@ export function AgentManagerLayout() {
             icon: <DashboardOutlined />,
             onClick: () => {
                 console.log('home clicked')
+            },
+        },
+        {
+            value: 'Approvals',
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/approval_delegation.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('Approvals clicked')
             },
         },
         {

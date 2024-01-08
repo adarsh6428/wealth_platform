@@ -18,7 +18,7 @@ import {
     TAddDetailFormSchema,
     addDetailSchema,
 } from 'src/utilities'
-import { taxStatusMasters } from 'src/utilities/masters'
+import { TaxStatusMastersToUse } from 'src/utilities/masters'
 
 export interface IAddClient {
     title: string
@@ -127,7 +127,7 @@ export const useDetails = () => {
             phoneNoBelongsTo: clientData?.phoneNoBelongsTo ?? '',
             emailId: clientData?.emailId ?? '',
             emailBelongsTo: clientData?.emailBelongsTo ?? '',
-            taxStatus: clientData?.taxStatus ?? taxStatusMasters[0].value, // Individual Status by default
+            taxStatus: clientData?.taxStatus ?? TaxStatusMastersToUse[0].value, // Individual Status by default
             smokingStatus:
                 clientData?.smokingStatus === true
                     ? ESmokingStatus.smoker

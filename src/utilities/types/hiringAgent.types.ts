@@ -45,3 +45,10 @@ export interface IRoleMasterAPIData {
     errorMsg: string | null
     response: RoleMasterData[]
 }
+
+export interface IAgentDrawerProps {
+    hiringUserDrawerOpen: boolean
+    handleHiringUserDrawer: () => void
+    agentDetailsId: string
+    fetchGetAgentMasterData: () => void
+}

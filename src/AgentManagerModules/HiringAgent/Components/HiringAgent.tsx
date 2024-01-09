@@ -177,7 +177,7 @@ export const HiringAgent = () => {
                                     ? '#ff7777'
                                     : params.value > 30 && params.value <= 60
                                       ? '#846C17'
-                                      : '#268653',
+                                      : theme.palette.common.greenWarm,
                         }}
                     />
                 ),
@@ -461,7 +461,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
         borderBottom: '1px solid #0A5F75',
         marginTop: theme.spacing(1),
         '& .MuiTabs-indicator': {
-            background: '#1CC7F4',
+            background: theme.palette.common.lightThemeBlue,
         },
     },
     '.hiring-tabs': {
@@ -496,9 +496,9 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
     },
     '.filter-chip-item': {
         background: theme.palette.background.paper,
-        color: '#1CC7F4',
+        color: theme.palette.common.lightThemeBlue,
         '& .MuiChip-icon': {
-            color: '#1CC7F4',
+            color: theme.palette.common.lightThemeBlue,
         },
     },
     '.search-item': {
@@ -526,7 +526,7 @@ const HiringAgentStyle = styled(Box)(({ theme }) => ({
             borderRadius: theme.spacing(2),
         },
         '& .MuiDataGrid-row:hover': {
-            background: '#003A4A',
+            background: theme.palette.common.darkBlue,
         },
         '& .MuiDataGrid-cell': {
             border: 0,

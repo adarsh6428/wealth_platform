@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
-import { useAddClaimForm } from '../hooks/useAddClaimForm'
+import { useAddClaimForm } from '../hooks'
 import { PortfolioItem } from '../portfolio.constants'
 
 interface IPortfolioDetailsDrawerProps {
@@ -49,7 +49,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                         <Typography className="dialog-title">
                             More Details
                         </Typography>
-                        <IconButton onClick={() => handleShowClaimDialog()}>
+                        <IconButton onClick={handleShowClaimDialog}>
                             <Close />
                         </IconButton>
                     </Stack>
@@ -110,6 +110,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             View
                                         </Button>
@@ -123,6 +124,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             Upload
                                         </Button>
@@ -136,6 +138,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             Upload
                                         </Button>
@@ -144,7 +147,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                 <Box className="submit-btn-container">
                                     <Button
                                         variant="contained"
-                                        onClick={() => onClaimFormSubmit()}
+                                        onClick={onClaimFormSubmit}
                                     >
                                         SUBMIT CLAIM
                                     </Button>
@@ -243,7 +246,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
             marginBottom: theme.spacing(1),
         },
         '&.doc-upload-container': {
-            background: '#003A4A',
+            background: theme.palette.common.darkBlue,
             padding: theme.spacing(1.5),
             borderRadius: theme.spacing(1),
             '& .doc-title': {
@@ -296,7 +299,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                background: '#1B4753',
+                background: theme.palette.primary.dark,
             },
         },
     },

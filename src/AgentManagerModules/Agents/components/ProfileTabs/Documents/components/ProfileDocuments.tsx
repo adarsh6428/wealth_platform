@@ -1,5 +1,6 @@
 import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography, styled } from '@mui/material'
+import clsx from 'clsx'
 import { useState } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
 
@@ -20,11 +21,9 @@ export const ProfileDocuments = () => {
                             item.type === 'USER_ID_PROOF' && (
                                 <Stack
                                     key={item.userDocId}
-                                    className={`document-list-item ${
-                                        activeDocNumber === index
-                                            ? 'active'
-                                            : ''
-                                    }`}
+                                    className={clsx('document-list-item', {
+                                        active: activeDocNumber === index,
+                                    })}
                                 >
                                     <Typography className="title">
                                         {item.docName}

@@ -93,7 +93,7 @@ export const QuizQuestion = () => {
         if (index === currentQuestion) {
             col = theme.palette.common.white
         } else if (selectedAnswers[index]) {
-            col = '#5ecc76'
+            col = theme.palette.common.lightGreen2 ?? ''
         } else {
             col = '#5b666b'
         }
@@ -220,6 +220,7 @@ export const QuizQuestion = () => {
 }
 
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
+    const theme = useTheme()
     const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
@@ -229,7 +230,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
             open={open}
             PaperProps={{
                 style: {
-                    background: '#003A4A',
+                    background: theme.palette.common.darkBlue,
                 },
             }}
         >

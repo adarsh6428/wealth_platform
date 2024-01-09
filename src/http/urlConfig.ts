@@ -55,6 +55,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBSEClientDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
     transactionInProgress: `${MUTUAL_FUNDS_BASE_URL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
     CustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
+    AgentHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AgentHoldings/${apiArgs?.userId}`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,

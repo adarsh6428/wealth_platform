@@ -183,7 +183,7 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary={`${agentDetailAPI?.userAddresses[0]?.addressline1}, ${agentDetailAPI?.userAddresses[0]?.addressline2}, ${agentDetailAPI?.userAddresses[0]?.addressline3}, ${agentDetailAPI?.userAddresses[0]?.addressline4}, ${agentDetailAPI?.userAddresses[0]?.addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI?.userAddresses[0].pincode}`}
+                                        primary={`${agentDetailAPI?.userAddresses[0]?.addressline1}, ${agentDetailAPI?.userAddresses[0]?.addressline2}, ${agentDetailAPI?.userAddresses[0]?.addressline3}, ${agentDetailAPI?.userAddresses[0]?.addressline4}, ${agentDetailAPI?.userAddresses[0]?.addressline5}, ${agentDetailAPI?.userAddresses[0]?.cityname}, ${agentDetailAPI?.userAddresses[0]?.statename}, ${agentDetailAPI?.userAddresses[0]?.pincode}`}
                                     />
                                 </ListItem>
                             </List>
@@ -375,10 +375,10 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
     '.overview-font-sm': {
         fontSize: '14px',
         fontWeight: '400',
-        color: '#94A3B8',
+        color: theme.palette.common.lightgrey,
     },
     '.fullReportCibilScore': {
-        color: '#33BADD',
+        color: theme.palette.info.light,
         fontSize: '18px',
         fontWeight: '700',
         marginRight: '10px',

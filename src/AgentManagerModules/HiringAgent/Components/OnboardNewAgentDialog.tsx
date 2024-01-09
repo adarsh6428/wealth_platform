@@ -12,6 +12,7 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
@@ -29,6 +30,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
     showOnboardAgentDialog,
     onCloseDialog,
 }) => {
+    const theme = useTheme()
     const { isDesktop } = useViewPort()
     const [isOnboardLinkSentDialog, setIsOnboardLintSentDialog] =
         useState<boolean>(false)
@@ -211,7 +213,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                 onClose={() => handleCloseSuccessDialog()}
                 PaperProps={{
                     style: {
-                        background: '#268653',
+                        background: theme.palette.common.greenWarm,
                     },
                 }}
             >
@@ -239,7 +241,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                     <Chip
                         label={role ? role.roleName : ''}
                         sx={{
-                            background: '#003A4A',
+                            background: theme.palette.common.darkBlue,
                         }}
                     />
                 </LinkSentDialogSpeed>
@@ -252,7 +254,7 @@ const DialogStyles = styled(Box)(({ theme }) => ({
     display: 'grid',
     gridTemplateColumns: '1fr',
     borderRadius: theme.spacing(2.5),
-    background: '#003A4A',
+    background: theme.palette.common.darkBlue,
     [theme.breakpoints.up('md')]: {
         gridTemplateColumns: '3fr 2fr',
     },
@@ -312,7 +314,7 @@ const DialogStyles = styled(Box)(({ theme }) => ({
         fontSize: '13px',
     },
     '.submit-agent-boarding-btn': {
-        background: '#268653',
+        background: theme.palette.common.greenWarm,
         border: 0,
         padding: '12px 32px',
         alignSelf: 'center',
@@ -330,7 +332,7 @@ const DialogStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.form-list-item-dropdown': {
-        background: '#003A4A',
+        background: theme.palette.common.darkBlue,
         padding: '0 24px',
         fontSize: '13px',
         borderRadius: '20px',
@@ -357,7 +359,7 @@ const LinkSentDialogSpeed = styled(Stack)(({ theme }) => ({
     padding: '100px 0',
     '.big-tick-icon': {
         padding: theme.spacing(4),
-        background: '#5ecc76',
+        background: theme.palette.common.lightGreen2,
     },
     '.close-icon-btn': {
         position: 'absolute',

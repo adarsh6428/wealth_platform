@@ -63,6 +63,7 @@ export default function Login() {
                                                 <PhoneInput
                                                     name="mobileNumber"
                                                     label="Phone Number"
+                                                    variant="dark"
                                                 />
                                                 <Button
                                                     color="info"

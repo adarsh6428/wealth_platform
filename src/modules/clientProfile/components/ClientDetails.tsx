@@ -1,0 +1,229 @@
+import { TabContext, TabList, TabPanel } from '@mui/lab'
+import { Box, Button, Stack, Tab, Typography } from '@mui/material'
+import { format } from 'date-fns'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Header } from 'src/components'
+import { useCustomerContext } from 'src/providers'
+import { ICustomer } from 'src/utilities'
+import { ClientDocs } from '.'
+import { useClientDocsPreview } from '..'
+
+const PersonalInfo = ({
+    customerData,
+}: {
+    customerData: ICustomer | undefined
+}) => {
+    const getGender = () => {
+        switch (customerData?.gender?.toLowerCase()) {
+            case 'm':
+                return 'Male'
+            case 'f':
+                return 'Female'
+            case 't':
+                return 'Transgender'
+            default:
+                return 'Other'
+        }
+    }
+    const permanentAddress = customerData?.customerAddresses?.find(
+        (address) => address.addressType === 'Permanent'
+    )
+    const fullAddress = `${permanentAddress?.addressLine1}, ${permanentAddress?.addressLine2}, ${permanentAddress?.cityName}, ${permanentAddress?.stateName}, ${permanentAddress?.countryName}, ${permanentAddress?.pinCode}`
+    const primaryBank = customerData?.bankDetails?.find(
+        (bank) => bank.isPrimary
+    )
+    const personalInfo = [
+        {
+            label: 'Full Name',
+            value: customerData?.fullName,
+        },
+        {
+            label: 'Date of Birth',
+            value: format(
+                new Date(customerData?.dob ?? new Date()),
+                'dd/MM/yyyy'
+            ),
+        },
+        {
+            label: 'Gender',
+            value: getGender(),
+        },
+        {
+            label: 'Address',
+            value: fullAddress,
+        },
+    ]
+    const docInfo = [
+        {
+            label: 'Aadhaar',
+            value: `XXXX XXXX XXXX ${customerData?.aadharNumber.slice(-4)}`,
+        },
+        {
+            label: 'PAN',
+            value: ` XXXXX ${customerData?.panNumber.slice(-5)}`,
+        },
+    ]
+    const bankInfo = [
+        {
+            label: 'Account Holder Name',
+            value: primaryBank?.accHolderName,
+        },
+        {
+            label: 'Bank Account Number',
+            value: `XXXX XXXX XXXX ${primaryBank?.bankAccountNo.slice(-4)}`,
+        },
+        {
+            label: 'Bank Name',
+            value: primaryBank?.bankName,
+        },
+        {
+            label: 'IFSC',
+            value: primaryBank?.ifscCode,
+        },
+        {
+            label: 'Branch',
+            value: primaryBank?.branchAddress
+                ? `${primaryBank?.branchAddress}, ${primaryBank?.branchCity}, ${primaryBank?.branchState}, ${primaryBank?.branchCode}`
+                : 'Not Specified',
+        },
+    ]
+    return (
+        <Stack direction="column" gap={2}>
+            <Typography variant="h4" fontWeight={800}>
+                Identity and Address
+            </Typography>
+            <Stack direction="row" gap={2} alignItems="center">
+                <Box
+                    component="img"
+                    src="/assets/icons/addUserIcon.svg"
+                    borderRadius="100%"
+                    height={60}
+                    width={60}
+                    border="2px solid white"
+                />
+                <Button variant="text">Retake / Re-upload photo</Button>
+            </Stack>
+            {personalInfo.map(({ label, value }) => (
+                <Stack direction="column" gap={0.8} key={value}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        {label}
+                    </Typography>
+                    <Typography variant="h6">{value}</Typography>
+                </Stack>
+            ))}
+            <Typography mt={2} variant="h4" fontWeight={800}>
+                Document Related Info
+            </Typography>
+            {docInfo.map(({ label, value }) => (
+                <Stack direction="column" gap={0.8} key={value}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        {label}
+                    </Typography>
+                    <Typography variant="h6">{value}</Typography>
+                </Stack>
+            ))}
+            <Typography mt={2} variant="h4" fontWeight={800}>
+                Bank Details
+            </Typography>
+            {bankInfo.map(({ label, value }) => (
+                <Stack direction="column" gap={0.8} key={value}>
+                    <Typography variant="body1" color="common.lightgrey">
+                        {label}
+                    </Typography>
+                    <Typography variant="h6">{value}</Typography>
+                </Stack>
+            ))}
+        </Stack>
+    )
+}
+
+export const ClientDetails = () => {
+    const { customerData } = useCustomerContext()
+    const [tabValue, setTabValue] = useState('PI')
+    const navigate = useNavigate()
+    const handleTabChange = (event: React.SyntheticEvent, newValue: string) =>
+        setTabValue(newValue)
+    const { getFetchedDocuments, handleDeleteDocs, uniqueDocs } =
+        useClientDocsPreview()
+    return (
+        <Stack>
+            <Header
+                options={{
+                    text: {
+                        title: customerData?.fullName ?? 'Hi User',
+                        subtitle: customerData?.customerId,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+            <TabContext value={tabValue}>
+                <Box>
+                    <TabList
+                        onChange={handleTabChange}
+                        textColor="secondary"
+                        TabIndicatorProps={{
+                            sx: {
+                                color: 'common.white',
+                                borderColor: 'common.white',
+                                height: 5,
+                            },
+                        }}
+                        sx={{
+                            '.MuiTabs-flexContainer': {
+                                gap: 2,
+                                pt: 1,
+                                pb: 1,
+                                backgroundColor: 'primary.dark',
+                            },
+                            ' .MuiTab-root': {
+                                textTransform: 'inherit',
+                                color: 'common.white',
+                                flex: 1,
+                                fontSize: 16,
+                                p: 1,
+                            },
+                        }}
+                    >
+                        <Tab
+                            sx={{
+                                fontWeight: tabValue === 'PI' ? 700 : 400,
+                            }}
+                            label="Personal Info"
+                            value="PI"
+                        />
+                        <Tab
+                            sx={{
+                                fontWeight: tabValue === 'docs' ? 700 : 400,
+                            }}
+                            label="Documents"
+                            value="docs"
+                        />
+                        {/* <Tab
+                            sx={{
+                                fontWeight: tabValue === 'family' ? 700 : 400,
+                            }}
+                            label="Family"
+                            value="family"
+                        /> */}
+                    </TabList>
+                </Box>
+                <TabPanel value="PI">
+                    <PersonalInfo customerData={customerData} />
+                </TabPanel>
+                <TabPanel value="docs">
+                    <ClientDocs
+                        getFetchedDocuments={getFetchedDocuments}
+                        handleDeleteDocs={handleDeleteDocs}
+                        uniqueDocs={uniqueDocs}
+                    />
+                </TabPanel>
+                {/* <TabPanel value="family">
+                    <ClientFamilyDetails />
+                </TabPanel> */}
+            </TabContext>
+        </Stack>
+    )
+}

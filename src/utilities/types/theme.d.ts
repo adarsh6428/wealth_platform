@@ -19,6 +19,7 @@ declare module '@mui/material/styles' {
         greenWarm?: string
         lightGreen2?: string
         darkBlue?: string
+        brightYellow?: string
         // add new colors here in future is needed to excellent palette support
     }
 }

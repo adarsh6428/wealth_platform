@@ -575,7 +575,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         fontWeight: '800',
     },
     '.check-color': {
-        color: '#75FF93',
+        color: theme.palette.common.lightGreen,
     },
     '.dryer-text-md': {
         fontSize: '16px',

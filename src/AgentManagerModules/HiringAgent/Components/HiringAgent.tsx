@@ -83,6 +83,20 @@ export const HiringAgent = () => {
         setSearchValue(event.target.value)
     }
 
+    const getChipBackground = (score: number) => {
+        let bg = ''
+
+        if (score <= 30) {
+            bg = theme.palette.error.main
+        } else if (score > 30 && score <= 60) {
+            bg = '#846C17'
+        } else if (score > 60) {
+            bg = theme.palette.common.greenWarm ?? ''
+        }
+
+        return bg
+    }
+
     const handleCurrentHiringActiveChip = (chipValue: string) => {
         setCurrentTab(chipValue)
         updateURLParams('category', chipValue)
@@ -172,12 +186,7 @@ export const HiringAgent = () => {
                     <Chip
                         label={params.value}
                         sx={{
-                            background:
-                                params.value <= 30
-                                    ? '#ff7777'
-                                    : params.value > 30 && params.value <= 60
-                                      ? '#846C17'
-                                      : theme.palette.common.greenWarm,
+                            background: getChipBackground(params.value),
                         }}
                     />
                 ),
@@ -229,26 +238,13 @@ export const HiringAgent = () => {
         },
     ]
 
-    const sortedHiringAgentData =
-        currentTab === 'ALL'
-            ? masterAgentData.filter(
-                  (employee) =>
-                      employee.firstName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase()) ||
-                      employee.lastName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase())
-              )
-            : masterAgentData.filter(
-                  (employee) =>
-                      employee.firstName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase()) ||
-                      employee.lastName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase())
-              )
+    const sortedHiringAgentData = masterAgentData.filter(
+        (employee) =>
+            employee.firstName
+                .toLowerCase()
+                .includes(searchValue.toLowerCase()) ||
+            employee.lastName.toLowerCase().includes(searchValue.toLowerCase())
+    )
 
     const handleRowClick = (agentData: GridRowParams) => {
         setCurrentSelectedAgent(agentData.id.toString())
@@ -332,7 +328,7 @@ export const HiringAgent = () => {
                                     sx={{
                                         background:
                                             currentTab === 'ALL'
-                                                ? '#009CC5'
+                                                ? theme.palette.info.main
                                                 : theme.palette.background
                                                       .paper,
                                     }}
@@ -354,7 +350,7 @@ export const HiringAgent = () => {
                                         sx={{
                                             background:
                                                 currentTab === tabItem.id
-                                                    ? '#009CC5'
+                                                    ? theme.palette.info.main
                                                     : theme.palette.background
                                                           .paper,
                                         }}

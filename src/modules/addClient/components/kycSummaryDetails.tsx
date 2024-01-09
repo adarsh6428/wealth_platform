@@ -53,7 +53,7 @@ export const KycSummaryDetails = () => {
                         <Card className="kyc-detail-card">
                             <TextInput
                                 disabled={
-                                    !isSkippingKyc || !!clientData?.aadharNumber
+                                    !isSkippingKyc && !!clientData?.aadharNumber
                                 }
                                 name="aadhaarNo"
                                 fullWidth
@@ -63,7 +63,7 @@ export const KycSummaryDetails = () => {
                             />
                             <TextInput
                                 disabled={
-                                    !isSkippingKyc || !!clientData?.panNumber
+                                    !isSkippingKyc && !!clientData?.panNumber
                                 }
                                 name="panNo"
                                 fullWidth

@@ -250,16 +250,7 @@ export const useDocs = ({
                 setActiveStep(EAddClientSteps.addBankAccounts)
                 return
             }
-            updateAgentDetail.mutate(
-                {
-                    userId: userId ?? '',
-                    loggedUserID: userId ?? '',
-                    stagecode: 'KYCD',
-                },
-                {
-                    onSuccess: () => {},
-                }
-            )
+
             if (!docs?.artifacts) {
                 setActiveStep(EAddClientSteps.addBankAccounts)
                 return
@@ -280,6 +271,16 @@ export const useDocs = ({
                     userId: userId ?? '',
                     artifacts: docsToUpload,
                 })
+                updateAgentDetail.mutate(
+                    {
+                        userId: userId ?? '',
+                        loggedUserID: userId ?? '',
+                        stagecode: 'KYCD',
+                    },
+                    {
+                        onSuccess: () => {},
+                    }
+                )
             } else {
                 sendDocs.mutate({
                     customerId: docs.customerId,

@@ -19,12 +19,13 @@ export interface IFormStepperProps<T> {
         LabelWithValue<T> & { state?: 'done' | 'in-progress' | 'not-done' }
     >
     activeStep: T
-    onChange?: (step: T) => void
+    onChange?: (step: T, direction: 'prev' | 'next') => void
     showControls?: boolean
     variant?: 'primary' | 'secondary'
     disableNext?: boolean
     disablePrev?: boolean
 }
+
 export const FormStepper = <T,>({
     steps,
     activeStep,
@@ -48,7 +49,7 @@ export const FormStepper = <T,>({
                                 ({ value }) => value === activeStep
                             )
                             const prevStep = steps[stepIndex - 1]
-                            onChange(prevStep.value)
+                            onChange(prevStep.value, 'prev')
                         }
                     }}
                 >
@@ -118,7 +119,7 @@ export const FormStepper = <T,>({
                             )
 
                             const nextStep = steps[stepIndex + 1]
-                            onChange(nextStep.value)
+                            onChange(nextStep.value, 'next')
                         }
                     }}
                 >

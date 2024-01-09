@@ -22,6 +22,10 @@ const routes = (apiArgs?: ApiArgs) => ({
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,
+    getBanks: `${CUSTOMER_BASE_URL}/customers/bank/GetBanksByCustomerId/${apiArgs?.customerId}`,
+    deleteBank: `${CUSTOMER_BASE_URL}/customers/bank/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
+    updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
+    updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
     // MUTUAL FUNDS
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}/${apiArgs?.goalId}`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,

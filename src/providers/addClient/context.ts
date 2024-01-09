@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import { IFormStepperProps } from 'src/components'
 import { Nullable } from 'src/utilities'
-import { addClientCallBack } from '.'
+import { addClientCallBack, forwardActionCallback } from '.'
 
 export interface IClientInfo {
     customerId?: string
@@ -53,6 +53,7 @@ export interface IClientInfo {
         status?: boolean
         userAddressId?: number
         countryName: string
+        customerAddressId?: string
     }[]
     requiredDocs: {
         id: number
@@ -75,6 +76,7 @@ export interface IClientInfo {
         extension: Nullable<string>
         docpath: string
         addeddate: string
+        subTypeDisplay?: string
         customer?: Nullable<string>
     }[]
 }
@@ -121,6 +123,10 @@ export interface IAddLeadContext {
     addClientSuccess: addClientCallBack
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
     reset: () => void
+    forwardAction: forwardActionCallback
+    setForwardAction: React.Dispatch<
+        React.SetStateAction<forwardActionCallback>
+    >
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: 'client',
@@ -150,5 +156,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
     setAddClientSuccess: () => {},
     reset: () => {},
+    forwardAction: { callback: () => {} },
+    setForwardAction: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

@@ -413,14 +413,6 @@ export const KycSummaryDetails = () => {
             {activeStep === EAddClientSteps.kyc && (
                 <ButtonContainer>
                     <Button
-                        onClick={() => handleSaveAndExit()}
-                        sx={{ flex: { xs: 1, md: 'none' } }}
-                        variant="outlined"
-                        color="secondary"
-                    >
-                        Save and Exit
-                    </Button>
-                    <Button
                         onClick={onSummaryDetailsSubmit}
                         // onClick={() => handleSummarySubmit()}
                         sx={{ flex: { xs: 1, md: 'none' } }}

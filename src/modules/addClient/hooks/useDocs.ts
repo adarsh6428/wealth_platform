@@ -1,5 +1,5 @@
 import { AxiosResponse } from 'axios'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -20,10 +20,12 @@ import {
 
 export const useDocs = ({
     setUploadedDocs,
+    uploadedDocs,
 }: {
     setUploadedDocs: React.Dispatch<
         React.SetStateAction<Nullable<IUploadedDocs>>
     >
+    uploadedDocs: Nullable<IUploadedDocs>
 }) => {
     const [searchParam] = useSearchParams()
     const customerId = searchParam.get('id')
@@ -32,9 +34,11 @@ export const useDocs = ({
         clientData,
         setClientData,
         isSkippingKyc,
+        setActiveStep,
+        setIsAddClientOpen,
+        setForwardAction,
         updateErrorMessage,
         userType,
-        setActiveStep,
     } = useAddClientContext()
     const { userId } = useParams()
 
@@ -193,10 +197,20 @@ export const useDocs = ({
 
     const sendDocs = useMutation(
         ['submitDocs'],
-        (data: Nullable<ISendUploadedDocs>) =>
-            authAxios.post(getApiUrl('submitDocs'), data),
+        (
+            data: Nullable<
+                ISendUploadedDocs & {
+                    isSaveAndExit: boolean
+                }
+            >
+        ) => authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: () => {
+            onSuccess: (_, payload) => {
+                if (payload?.isSaveAndExit) {
+                    setIsAddClientOpen(false)
+                    getFetchedDocuments.refetch()
+                    return
+                }
                 getFetchedDocuments.refetch().then(() => {
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
@@ -230,46 +244,78 @@ export const useDocs = ({
         }
     )
 
-    const handleUploadDocument = (docs: Nullable<IUploadedDocs>) => {
-        updateAgentDetail.mutate(
-            {
-                userId: userId ?? '',
-                loggedUserID: userId ?? '',
-                stagecode: 'KYCD',
-            },
-            {
-                onSuccess: () => {},
+    const handleUploadDocument = useCallback(
+        (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
+            if (!docs?.artifacts) {
+                setActiveStep(EAddClientSteps.addBankAccounts)
+                return
             }
-        )
-        if (!docs?.artifacts) {
-            setActiveStep(EAddClientSteps.addBankAccounts)
-            return
-        }
-        const docsToUpload = docs.artifacts.flatMap((doc) => {
-            if (doc.type.length === 1) {
-                return {
-                    ...doc,
-                    type: doc.type[0],
+            updateAgentDetail.mutate(
+                {
+                    userId: userId ?? '',
+                    loggedUserID: userId ?? '',
+                    stagecode: 'KYCD',
+                },
+                {
+                    onSuccess: () => {},
                 }
+            )
+            if (!docs?.artifacts) {
+                setActiveStep(EAddClientSteps.addBankAccounts)
+                return
             }
-            const docsArray = doc.type.map((type) => ({ ...doc, type }))
-            return docsArray
-        })
-        if (userType === 'agent') {
-            sendAgentDocs.mutate({
-                userId: userId ?? '',
-                artifacts: docsToUpload,
+
+            const docsToUpload = docs?.artifacts?.flatMap((doc) => {
+                if (doc.type.length === 1) {
+                    return {
+                        ...doc,
+                        type: doc.type[0],
+                    }
+                }
+                const docsArray = doc.type.map((type) => ({ ...doc, type }))
+                return docsArray
             })
+            if (userType === 'agent') {
+                sendAgentDocs.mutate({
+                    userId: userId ?? '',
+                    artifacts: docsToUpload,
+                })
+            } else {
+                sendDocs.mutate({
+                    customerId: docs.customerId,
+                    artifacts: docsToUpload,
+                    isSaveAndExit,
+                })
+            }
+        },
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [sendDocs.mutate, setActiveStep]
+    )
+
+    const onSaveAndExit = () => {
+        if (uploadedDocs?.artifacts) {
+            handleUploadDocument(uploadedDocs, true)
         } else {
-            sendDocs.mutate({
-                customerId: docs.customerId,
-                artifacts: docsToUpload,
-            })
+            setIsAddClientOpen(false)
         }
     }
+    useEffect(() => {
+        setForwardAction({
+            callback: () => handleUploadDocument(uploadedDocs, false),
+        })
+
+        return () => {
+            setForwardAction({
+                callback: () => {},
+            })
+        }
+    }, [handleUploadDocument, setForwardAction, uploadedDocs])
+
     return {
         handleGetRequiredDocument,
         handleUploadDocument,
         handleSetUploadedDocs,
+        onSaveAndExit,
     }
 }

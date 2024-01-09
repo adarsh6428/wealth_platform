@@ -42,23 +42,28 @@ const cityOptions = [
 interface IAddBankAccountProps {
     maxAccounts: number
     skipForNowAction: () => void
+    saveAndExitAction?: () => void
     onSuccessAction: () => void
-    customerId: string
+    customerId?: string
 }
 export const AddAccounts = ({
     maxAccounts,
     skipForNowAction,
     onSuccessAction,
     customerId,
+    saveAndExitAction,
 }: IAddBankAccountProps) => {
     const {
         bankDetailsForm,
         handleSubmit,
+        onSaveAndExit,
+        handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
+        saveAndExitAction,
     })
     const [isBankDetailsExpanded, setIsBankDetailsExpanded] = useState(
         Array(maxAccounts).fill(false)
@@ -70,7 +75,9 @@ export const AddAccounts = ({
                 <FormProvider {...bankDetailsForm}>
                     <RadioGroup
                         sx={{ display: 'grid', gap: 2 }}
-                        value={bankDetailsForm.watch('primaryBankAccount')}
+                        value={bankDetailsForm
+                            .watch('bankAccounts')
+                            ?.find((item) => item.isPrimary)}
                     >
                         {bankDetailsForm
                             .watch('bankAccounts')
@@ -107,6 +114,12 @@ export const AddAccounts = ({
                                             <IconButton
                                                 sx={{ p: 0 }}
                                                 onClick={() => {
+                                                    if (item.bankRegId) {
+                                                        handleDeleteBankAccount(
+                                                            item.bankRegId
+                                                        )
+                                                        return
+                                                    }
                                                     bankDetailsForm.setValue(
                                                         'bankAccounts',
                                                         bankDetailsForm
@@ -456,10 +469,19 @@ export const AddAccounts = ({
             </Stack>
 
             <ButtonContainer>
-                <Button fullWidth variant="outlined" color="secondary">
+                <Button
+                    onClick={onSaveAndExit}
+                    fullWidth
+                    variant="outlined"
+                    color="secondary"
+                >
                     Save And Exit
                 </Button>
-                <Button onClick={handleSubmit} fullWidth variant="contained">
+                <Button
+                    onClick={() => handleSubmit('next')}
+                    fullWidth
+                    variant="contained"
+                >
                     Next Step
                 </Button>
             </ButtonContainer>

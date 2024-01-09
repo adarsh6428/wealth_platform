@@ -13,6 +13,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .matches(pinCodeRegex, 'Invalid Pin Code')
             .required('Required field'),
         countryName: yup.string().required('Required field'),
+        customerAddressId: yup.string(),
     })
 
     const documentResolver = yup.object().shape({

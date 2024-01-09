@@ -54,6 +54,7 @@ const bankAccountSchema = yup.object().shape({
         .nullable()
         .transform((originalValue) => originalValue || undefined),
     id: yup.number().required(),
+    bankRegId: yup.string(),
 })
 
 export const addBankSchema = yup.object().shape({

@@ -68,6 +68,7 @@ export const GenericGoalQuestions = ({ fields }: IGoalQuestionsProps) => (
                         type={type}
                         label={label}
                         placeholder={placeHolder}
+                        textOnly={type === 'text'}
                     />
                 )}
                 {type === 'currency' && (

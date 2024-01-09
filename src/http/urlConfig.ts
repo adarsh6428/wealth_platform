@@ -5,6 +5,11 @@ const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
 const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
 
 const routes = (apiArgs?: ApiArgs) => ({
+    // for reference ================
+    mockGetApi: `/todos/${apiArgs?.id}`,
+    mockPostApi: `/todos/${apiArgs?.id}`,
+
+    // ================
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     postGoalsForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
@@ -20,9 +25,15 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFetchedDocuments: `${CUSTOMER_BASE_URL}/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: `${CUSTOMER_BASE_URL}/GetDocsRequired`,
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
+    deleteDocs: `${CUSTOMER_BASE_URL}/DeleteDocs/${apiArgs?.id}`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,
+    getBanks: `${CUSTOMER_BASE_URL}/customers/bank/GetBanksByCustomerId/${apiArgs?.customerId}`,
+    deleteBank: `${CUSTOMER_BASE_URL}/customers/bank/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
+    updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
+    updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
     // MUTUAL FUNDS
+
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}/${apiArgs?.goalId}`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
@@ -81,6 +92,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateAgentDetail: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
     updateUserStatusinBulk: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusinBulk`,
     getAllAgentManager: `${AGENT_MANAGER_BASE_URL}/GetAllAgentManager/${apiArgs?.userId}`,
+    getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

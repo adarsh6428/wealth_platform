@@ -3,6 +3,7 @@ import { differenceInDays } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
@@ -90,6 +91,10 @@ export const AgentOnboardAuthProvider = () => {
                 navigate(
                     `/agent-onboarding/certificate/${agentLoggedInData?.userid}`
                 )
+            }
+            if (agentDetailAPI?.stagecode === 'APED') {
+                toast('Please wait for Approval!')
+                reset()
             }
         }
     }, [

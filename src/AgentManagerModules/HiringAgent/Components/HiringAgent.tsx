@@ -272,11 +272,6 @@ export const HiringAgent = () => {
         } else if (searchParams.get('category') === 'NEW') {
             setCurrentTab('NEW')
         }
-
-        if (searchParams.get('ref')) {
-            fetchGetAgentMasterData()
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams])
 
     return (

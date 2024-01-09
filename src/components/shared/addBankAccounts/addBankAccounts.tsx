@@ -43,23 +43,28 @@ const cityOptions = [
 interface IAddBankAccountProps {
     maxAccounts: number
     skipForNowAction: () => void
+    saveAndExitAction?: () => void
     onSuccessAction: () => void
-    customerId: string
+    customerId?: string
 }
 export const AddAccounts = ({
     maxAccounts,
     skipForNowAction,
     onSuccessAction,
     customerId,
+    saveAndExitAction,
 }: IAddBankAccountProps) => {
     const {
         bankDetailsForm,
         handleSubmit,
+        onSaveAndExit,
+        handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
+        saveAndExitAction,
     })
     const [isBankDetailsExpanded, setIsBankDetailsExpanded] = useState(
         Array(maxAccounts).fill(false)
@@ -595,10 +600,17 @@ export const AddAccounts = ({
             </Stack>
 
             <ButtonContainer>
-                <Button variant="outlined" color="secondary">
+                <Button
+                    onClick={onSaveAndExit}
+                    variant="outlined"
+                    color="secondary"
+                >
                     Save And Exit
                 </Button>
-                <Button onClick={handleSubmit} variant="contained">
+                <Button
+                    onClick={() => handleSubmit('next')}
+                    variant="contained"
+                >
                     Next Step
                 </Button>
             </ButtonContainer>

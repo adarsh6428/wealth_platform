@@ -37,6 +37,7 @@ export interface IDocs {
     extension: Nullable<string>
     docpath: string
     addeddate: string
+    subTypeDisplay?: string
     customer?: Nullable<string>
 }
 export function AddDocuments() {
@@ -54,9 +55,11 @@ export function AddDocuments() {
     })
 
     const { openFilePreview } = useGlobalContext()
-    const { handleUploadDocument, handleSetUploadedDocs } = useDocs({
-        setUploadedDocs,
-    })
+    const { handleUploadDocument, handleSetUploadedDocs, onSaveAndExit } =
+        useDocs({
+            setUploadedDocs,
+            uploadedDocs,
+        })
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
         () =>
@@ -356,13 +359,13 @@ export function AddDocuments() {
                     fullWidth={!isDesktop}
                     color="secondary"
                     variant="outlined"
-                    onClick={() => setIsAddClientOpen(false)}
+                    onClick={onSaveAndExit}
                 >
                     SAVE AND EXIT
                 </Button>
                 <Button
                     fullWidth={!isDesktop}
-                    onClick={() => handleUploadDocument(uploadedDocs)}
+                    onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
                 >
                     NEXT STEP

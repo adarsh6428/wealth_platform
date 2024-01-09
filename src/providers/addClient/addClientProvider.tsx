@@ -21,6 +21,9 @@ import {
 export type addClientCallBack = {
     callback: (data: IAddLeadContext['clientData']) => void
 }
+export type forwardActionCallback = {
+    callback: () => void
+}
 
 interface AddClientProviderProps extends PropsWithChildren {
     userType: 'agent' | 'client'
@@ -60,6 +63,10 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
         { callback: (data: IAddLeadContext['clientData']) => {} }
     )
+
+    const [forwardAction, setForwardAction] = useState<forwardActionCallback>({
+        callback: () => {},
+    })
 
     const getCustomer = useQuery(
         ['getCustomerDetails', customerId],
@@ -178,6 +185,8 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             addClientSuccess,
             setAddClientSuccess,
             reset,
+            forwardAction,
+            setForwardAction,
         }),
         [
             userType,
@@ -196,6 +205,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             isDeclarationsOpen,
             addClientSuccess,
             reset,
+            forwardAction,
         ]
     )
 

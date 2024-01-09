@@ -168,7 +168,7 @@ export function AddDetail() {
                     Save and Exit
                 </Button>
                 <Button
-                    onClick={onUserDetailsSubmit}
+                    onClick={() => onUserDetailsSubmit('next')}
                     sx={{ flex: { xs: 1, md: 'none' } }}
                     variant="contained"
                     color="info"

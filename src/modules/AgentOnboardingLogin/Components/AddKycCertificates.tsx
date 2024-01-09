@@ -43,7 +43,7 @@ export const AddKycCertiticates = () => {
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
-    const { agentDetailAPI } = useAgentBoardingContext()
+    const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
@@ -80,9 +80,28 @@ export const AddKycCertiticates = () => {
     const isValid = checkFilesValidity(filesData)
 
     const handleDeleteCertificate = (id: number) => {
-        deleteAdminDocs.mutate({
-            docId: id,
-        })
+        deleteAdminDocs.mutate(
+            {
+                docId: id,
+            },
+            {
+                onSuccess: () => {
+                    const userDocIdToRemove = id
+
+                    if (userDocIdToRemove && agentDetailAPI?.userDocs) {
+                        const updatedUserDocs = agentDetailAPI.userDocs.filter(
+                            (doc) => doc.userDocId !== userDocIdToRemove
+                        )
+
+                        setAgentDetailAPI({
+                            ...agentDetailAPI,
+                            userDocs: updatedUserDocs,
+                        })
+                    }
+                },
+            }
+        )
+
         setFilesData((prevState) =>
             prevState.map((fileData, index) => {
                 if (index === formCertificateNumber) {

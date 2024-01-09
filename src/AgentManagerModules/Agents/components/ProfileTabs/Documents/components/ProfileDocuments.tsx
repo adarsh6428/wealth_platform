@@ -5,47 +5,47 @@ import { useState } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
 
 export const ProfileDocuments = () => {
-    const [activeDocNumber, setActiveDocNumber] = useState<number>(-1)
+    const [activeDocNumber, setActiveDocNumber] = useState<number>(0)
     const handleShowCertificate = (value: number) => {
         setActiveDocNumber(value)
     }
 
     const { agentDetailAPI } = useAgentBoardingContext()
+    const docsDetails = agentDetailAPI?.userDocs.filter(
+        (docs) => docs.type === 'USER_ID_PROOF'
+    )
+
+    const [docDetails, setDocDetails] = useState(docsDetails)
 
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
                 <Stack className="certificate-list">
-                    {agentDetailAPI?.userDocs.map(
-                        (item, index) =>
-                            item.type === 'USER_ID_PROOF' && (
-                                <Stack
-                                    key={item.userDocId}
-                                    className={clsx('document-list-item', {
-                                        active: activeDocNumber === index,
-                                    })}
-                                >
-                                    <Typography className="title">
-                                        {item.docName}
-                                    </Typography>
-                                    <Divider flexItem />
-                                    <Button
-                                        variant="text"
-                                        className="document-list-btn"
-                                        disableRipple
-                                        onClick={() =>
-                                            handleShowCertificate(index)
-                                        }
-                                    >
-                                        View Document
-                                        <NavigateNextOutlined />
-                                    </Button>
-                                </Stack>
-                            )
-                    )}
+                    {docDetails?.map((item, index) => (
+                        <Stack
+                            key={item.userDocId}
+                            className={clsx('document-list-item', {
+                                active: activeDocNumber === index,
+                            })}
+                        >
+                            <Typography className="title">
+                                {item.docName}
+                            </Typography>
+                            <Divider flexItem />
+                            <Button
+                                variant="text"
+                                className="document-list-btn"
+                                disableRipple
+                                onClick={() => handleShowCertificate(index)}
+                            >
+                                View Document
+                                <NavigateNextOutlined />
+                            </Button>
+                        </Stack>
+                    ))}
                 </Stack>
 
-                {agentDetailAPI?.userDocs.map(
+                {docDetails?.map(
                     (item, index) =>
                         index === activeDocNumber && (
                             <Stack

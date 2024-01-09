@@ -1,12 +1,15 @@
-import { indianPhoneNumberRegex, yup } from '..'
+import { emailRegex, indianPhoneNumberRegex, yup } from '..'
 
 export const onBoardAgentSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     phone: yup
         .string()
-        .matches(indianPhoneNumberRegex, 'Phone number is not valid')
-        .required('Phone is required'),
-    email: yup.string().email('Invalid email').required('Email is required'),
+        .required('Phone is required')
+        .matches(indianPhoneNumberRegex, 'Phone number is not valid'),
+    email: yup
+        .string()
+        .required('Email is required')
+        .matches(emailRegex, 'Invalid Email'),
     role: yup.string().required('Role is required'),
     loggedUserID: yup.string(),
 })

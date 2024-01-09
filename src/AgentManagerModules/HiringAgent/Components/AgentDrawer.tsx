@@ -22,108 +22,32 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
-import { useUpdateAgent } from 'src/AgentManagerModules'
 import { PerformanceProgress } from 'src/components'
-import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
-import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
-import { useAgentDetails } from '../../hooks/useAgentDetails'
+import { IAgentDrawerProps } from 'src/utilities'
+import { StatusColors, chipStatusColors } from '..'
+import { useAgentDrawerFunction } from '../Hooks/useAgentDrawerFunction'
 
-interface AgentDrawerProps {
-    hiringUserDrawerOpen: boolean
-    handleHiringUserDrawer: () => void
-    agentDetailsId: string
-    fetchGetAgentMasterData: () => void
-}
-
-export const AgentDrawer: React.FC<AgentDrawerProps> = ({
+export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,
     handleHiringUserDrawer,
     agentDetailsId,
     fetchGetAgentMasterData,
 }) => {
     const theme = useTheme()
-    const { agentManagerDetailAPI } = useAgentManagerContext()
-    const { agentDetailAPI } = useAgentBoardingContext()
-    const { sendOnboardingMutation } = useSendOnboarding()
-    const { updateAgentDetail } = useUpdateAgent()
 
-    const { setSearchText, getAgentDetails } = useAgentDetails()
-
-    useEffect(() => {
-        setSearchText(agentDetailsId)
-    }, [agentDetailsId, setSearchText])
-
-    const formatDate = (date: string) => {
-        const dbdate = new Intl.DateTimeFormat('en-IN', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        }).format(new Date(date ?? new Date()))
-        return dbdate
-    }
-
-    const handleSendonboarding = () => {
-        sendOnboardingMutation.mutate({
-            userid: agentDetailAPI?.userId ?? '',
-            statuscode: 'ONBD',
-        })
-
-        updateAgentDetail.mutate(
-            {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                stagecode: 'ONBD',
-            },
-            {
-                onSuccess: () => {
-                    fetchGetAgentMasterData()
-                    getAgentDetails.refetch()
-                },
-            }
-        )
-    }
-
-    const handleDenyOnboarding = () => {
-        updateAgentDetail.mutate(
-            {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                stagecode: 'AREJ',
-            },
-            {
-                onSuccess: () => {
-                    fetchGetAgentMasterData()
-                    getAgentDetails.refetch()
-                },
-            }
-        )
-    }
-
-    const handleApproveAgent = () => {
-        updateAgentDetail.mutate(
-            {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                stagecode: 'APPD',
-            },
-            {
-                onSuccess: () => {
-                    fetchGetAgentMasterData()
-                    getAgentDetails.refetch()
-                },
-            }
-        )
-    }
-
-    const [open, setOpen] = useState(false)
-
-    const handleClickOpen = () => {
-        setOpen(true)
-    }
-    const handleClose = () => {
-        setOpen(false)
-    }
+    const {
+        agentDetailAPI,
+        formatDate,
+        handleClickOpen,
+        handleApproveAgent,
+        handleDenyOnboarding,
+        handleSendonboarding,
+        handleClose,
+        open,
+    } = useAgentDrawerFunction({
+        fetchGetAgentMasterData,
+        agentDetailsId,
+    })
 
     return (
         <Drawer
@@ -295,7 +219,10 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                 justifyContent="space-between"
                                 alignItems="center"
                             >
-                                <Typography>Bank Account Details</Typography>
+                                <Typography>
+                                    Bank Account Details (
+                                    {agentDetailAPI?.userBankdetails.length})
+                                </Typography>
                                 <ArrowForward className="arrow-btn" />
                             </Stack>
                         </Card>
@@ -561,6 +488,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
         </Drawer>
     )
 }
+
 const BootstrapDialog = styled(Dialog)(({ theme }) => ({
     '& .MuiDialogContent-root': {
         padding: theme.spacing(2),
@@ -658,7 +586,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         paddingBottom: theme.spacing(1.5),
     },
     '.drawer-precent-btn-green': {
-        background: '#268653',
+        background: theme.palette.common.greenWarm,
         padding: '5px 10px',
         borderRadius: '74px',
         textAlign: 'center',
@@ -686,7 +614,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     },
     '.btn-deny-candidate': {
         background: 'none',
-        color: '#F15959',
+        color: theme.palette.common.redWarning,
     },
     '.card-redius': {
         borderRadius: theme.spacing(2.5),
@@ -699,7 +627,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         bottom: 0,
     },
     '.arrow-btn': {
-        color: '#1CC7F4',
+        color: theme.palette.common.lightThemeBlue,
         fontSize: '16px',
         fontWeight: '700',
     },

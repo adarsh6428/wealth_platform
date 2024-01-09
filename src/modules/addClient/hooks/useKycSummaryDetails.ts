@@ -1,13 +1,29 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
+import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver, yup } from 'src/utilities'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
+interface IUpdateCustomerAddressData {
+    CustomerId: string
+    CustomerAddressId: string
+    addressType: string
+    addressLine1: string
+    addressLine2: string
+    addressLine3: string
+    addressLine4: string
+    addressLine5: string
+    cityName: string
+    stateName: string
+    status: boolean
+    countryName: string
+    pinCode: string
+}
 export interface IAddAgent {
     userId: string
     loggedUserID: string
@@ -44,6 +60,9 @@ export const useKycSummaryDetails = () => {
         clientData,
         isSkippingKyc,
         setClientData,
+        setActiveStep,
+        setForwardAction,
+        forwardAction,
         updateErrorMessage,
         userType,
     } = useAddClientContext()
@@ -51,8 +70,8 @@ export const useKycSummaryDetails = () => {
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
 
-    const { setActiveStep } = useAddClientContext()
-
+    const [searchParams] = useSearchParams()
+    const customerId = searchParams.get('id') ?? undefined
     const nameArray = [
         clientData?.firstName,
         clientData?.middleName,
@@ -108,6 +127,8 @@ export const useKycSummaryDetails = () => {
                     city: clientPermanentAddress?.cityName,
                     pinCode: clientPermanentAddress?.pinCode,
                     countryName: clientPermanentAddress?.countryName ?? '',
+                    customerAddressId:
+                        clientPermanentAddress?.customerAddressId?.toString(),
                 },
                 {
                     line1: clientCommunicationAddress?.addressLine1,
@@ -116,10 +137,22 @@ export const useKycSummaryDetails = () => {
                     city: clientCommunicationAddress?.cityName,
                     pinCode: clientCommunicationAddress?.pinCode,
                     countryName: clientCommunicationAddress?.countryName ?? '',
+                    customerAddressId:
+                        clientCommunicationAddress?.customerAddressId?.toString(),
                 },
             ],
         },
     })
+    const updateAddresses = useMutation(
+        ['updateAddresses'],
+        (data: IUpdateCustomerAddressData) =>
+            authAxios.put(getApiUrl('updateAddress'), data),
+        {
+            onSuccess: (res) => {
+                setActiveStep(EAddClientSteps.addDetail)
+            },
+        }
+    )
 
     const addAgentAddress = useMutation(
         ['saveUserAddress'],
@@ -238,57 +271,105 @@ export const useKycSummaryDetails = () => {
         })
         setActiveStep(EAddClientSteps.addDoc)
     }
-    const customerSubmitHandler = (values: TPersonalDetailFormSchema) => {
-        const nameParts = values?.fullName?.split(' ') ?? []
-        setActiveStep(EAddClientSteps.addDetail)
-        if (!!clientData && values.addresses) {
-            setClientData({
-                ...clientData,
-                fullName: values.fullName ?? '',
-                title: values.title ?? '',
-                permanentCommonAddressSame:
-                    values?.permanentCommonAddressSame ?? '',
-                dob: values?.dateOfBirth,
-                gender: values?.gender,
-                panNumber: values?.panNo ?? '',
-                aadharNumber: values?.aadhaarNo ?? '',
-                firstName: nameParts[0],
-                middleName:
-                    nameParts.length > 2
-                        ? nameParts.slice(1, -1).join(' ')
-                        : '',
-                lastName:
-                    nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
-                customerAddresses: [
-                    {
-                        ...clientData?.customerAddresses?.[0],
-                        addressType: 'Permanent',
-                        addressLine1: values?.addresses[0]?.line1 ?? '',
-                        addressLine2: values?.addresses[0]?.line2 ?? '',
-                        cityName: values?.addresses[0]?.city ?? '',
-                        stateName: values?.addresses[0]?.state ?? '',
-                        pinCode: values?.addresses[0]?.pinCode,
-                        countryName: values?.addresses[0]?.countryName ?? '',
-                    },
-                    {
-                        ...clientData?.customerAddresses?.[1],
-                        addressType: 'Communication',
-                        addressLine1: values?.addresses[1]?.line1 ?? '',
-                        addressLine2: values?.addresses[1]?.line2 ?? '',
-                        cityName: values?.addresses[1]?.city ?? '',
-                        stateName: values?.addresses[1]?.state ?? '',
-                        pinCode: values?.addresses[1]?.pinCode,
-                        countryName: values?.addresses[1]?.countryName ?? '',
-                    },
-                ],
+
+    const onSummaryDetailsSubmit = useCallback(
+        () =>
+            kycSummaryForm.handleSubmit((values) => {
+                if (userType === 'agent') return agentSubmitHandler(values)
+
+                const nameParts = values?.fullName?.split(' ') ?? []
+                setActiveStep(EAddClientSteps.addDetail)
+                if (customerId) {
+                    values.addresses?.map((address, index) =>
+                        updateAddresses.mutate({
+                            CustomerId: customerId ?? '',
+                            CustomerAddressId:
+                                clientData?.customerAddresses?.[
+                                    index
+                                ]?.customerAddressId?.toString() ?? '',
+                            addressLine1: address.line1,
+                            addressLine2: address.line2,
+                            addressLine3: '',
+                            addressLine4: '',
+                            addressLine5: '',
+                            cityName: address.city,
+                            stateName: address.state,
+                            pinCode: address.pinCode,
+                            countryName: address.countryName,
+                            addressType:
+                                index === 0 ? 'Permanent' : 'Communication',
+                            status: true,
+                        })
+                    )
+                }
+                if (!!clientData && values.addresses) {
+                    setClientData({
+                        ...clientData,
+                        fullName: values.fullName ?? '',
+                        title: values.title ?? '',
+                        permanentCommonAddressSame:
+                            values?.permanentCommonAddressSame ?? '',
+                        dob: values?.dateOfBirth,
+                        gender: values?.gender,
+                        panNumber: values?.panNo ?? '',
+                        aadharNumber: values?.aadhaarNo ?? '',
+                        firstName: nameParts[0],
+                        middleName:
+                            nameParts.length > 2
+                                ? nameParts.slice(1, -1).join(' ')
+                                : '',
+                        lastName:
+                            nameParts.length > 1
+                                ? nameParts[nameParts.length - 1]
+                                : '',
+                        customerAddresses: [
+                            {
+                                ...clientData?.customerAddresses?.[0],
+                                addressType: 'Permanent',
+                                addressLine1: values?.addresses[0]?.line1 ?? '',
+                                addressLine2: values?.addresses[0]?.line2 ?? '',
+                                cityName: values?.addresses[0]?.city ?? '',
+                                stateName: values?.addresses[0]?.state ?? '',
+                                pinCode: values?.addresses[0]?.pinCode,
+                                countryName:
+                                    values?.addresses[0]?.countryName ?? '',
+                            },
+                            {
+                                ...clientData?.customerAddresses?.[1],
+                                addressType: 'Communication',
+                                addressLine1: values?.addresses[1]?.line1 ?? '',
+                                addressLine2: values?.addresses[1]?.line2 ?? '',
+                                cityName: values?.addresses[1]?.city ?? '',
+                                stateName: values?.addresses[1]?.state ?? '',
+                                pinCode: values?.addresses[1]?.pinCode,
+                                countryName:
+                                    values?.addresses[1]?.countryName ?? '',
+                            },
+                        ],
+                    })
+                }
+            })(),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [
+            clientData,
+            customerId,
+            kycSummaryForm,
+            setActiveStep,
+            setClientData,
+            updateAddresses.mutate,
+        ]
+    )
+    useEffect(() => {
+        setForwardAction({
+            callback: onSummaryDetailsSubmit,
+        })
+
+        return () => {
+            setForwardAction({
+                callback: () => {},
             })
         }
-    }
-    const onSummaryDetailsSubmit = kycSummaryForm.handleSubmit((values) => {
-        if (userType === 'agent') agentSubmitHandler(values)
-        else customerSubmitHandler(values)
-    })
-
+    }, [onSummaryDetailsSubmit, setForwardAction])
     return {
         kycSummaryForm,
         onSummaryDetailsSubmit,

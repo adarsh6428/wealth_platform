@@ -53,7 +53,7 @@ export const KycSummaryDetails = () => {
                         <Card className="kyc-detail-card">
                             <TextInput
                                 disabled={
-                                    !isSkippingKyc || !!clientData?.aadharNumber
+                                    !isSkippingKyc && !!clientData?.aadharNumber
                                 }
                                 name="aadhaarNo"
                                 fullWidth
@@ -63,7 +63,7 @@ export const KycSummaryDetails = () => {
                             />
                             <TextInput
                                 disabled={
-                                    !isSkippingKyc || !!clientData?.panNumber
+                                    !isSkippingKyc && !!clientData?.panNumber
                                 }
                                 name="panNo"
                                 fullWidth
@@ -412,14 +412,6 @@ export const KycSummaryDetails = () => {
             </KycSummaryDetailsStyled>
             {activeStep === EAddClientSteps.kyc && (
                 <ButtonContainer>
-                    <Button
-                        onClick={() => handleSaveAndExit()}
-                        sx={{ flex: { xs: 1, md: 'none' } }}
-                        variant="outlined"
-                        color="secondary"
-                    >
-                        Save and Exit
-                    </Button>
                     <Button
                         onClick={onSummaryDetailsSubmit}
                         // onClick={() => handleSummarySubmit()}

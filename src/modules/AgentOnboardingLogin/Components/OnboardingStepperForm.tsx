@@ -176,7 +176,7 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         height: '100vh',
         position: 'sticky',
         top: '0',
-        backgroundColor: '#003A4A',
+        backgroundColor: theme.palette.common.darkBlue,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',

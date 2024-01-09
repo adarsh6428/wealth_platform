@@ -58,7 +58,9 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                 value={(progressValue / maxValue) * 100}
                 sx={{
                     color:
-                        progressValue / maxValue < 0.4 ? '#F15959' : '#268653',
+                        progressValue / maxValue < 0.4
+                            ? theme.palette.common.redWarning
+                            : theme.palette.common.greenWarm,
                     animationDuration: '550ms',
                     position: 'absolute',
                     left: 0,

@@ -11,6 +11,7 @@ type ITextInputProps = OutlinedInputProps & {
     variant?: 'light' | 'dark'
     tooltip?: InputWrapperProps['tooltip']
     maxLength?: number
+    textOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
 }
 export const TextInput: FC<ITextInputProps> = ({
@@ -22,6 +23,7 @@ export const TextInput: FC<ITextInputProps> = ({
     maxLength,
     formControlProps,
     type,
+    textOnly = false,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -77,6 +79,9 @@ export const TextInput: FC<ITextInputProps> = ({
                     }
                     if (uppercaseOnly) {
                         value = value.toUpperCase()
+                    }
+                    if (textOnly) {
+                        value = value.replace(/[^a-zA-Z ]/g, '')
                     }
                     return field.onChange(value)
                 }}

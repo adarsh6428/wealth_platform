@@ -118,6 +118,12 @@ export const useMyAgentsFunction = () => {
         setRowSelectionModel([])
     }
 
+    const searchMasterAgentData = masterAgentData.filter(
+        (agent) =>
+            agent.firstName.toLowerCase().includes(searchValue.toLowerCase()) ||
+            agent.lastName.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
     const formatDate = (dateString: string): string => {
         const parsedDate = new Date(Date.parse(dateString))
 
@@ -279,7 +285,6 @@ export const useMyAgentsFunction = () => {
         getAgentMasterData,
         masterAgentData,
         agentTableColumns,
-
         setRowSelectionModel,
         currentHiringActiveChip,
         handleRowClick,
@@ -295,5 +300,6 @@ export const useMyAgentsFunction = () => {
         handleSearchValue,
         moveAgentToArchive,
         handleDiscardSelection,
+        searchMasterAgentData,
     }
 }

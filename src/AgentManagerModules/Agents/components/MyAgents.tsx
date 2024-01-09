@@ -28,7 +28,6 @@ export const MyAgents = () => {
     const {
         rowSelectionModel,
         getAgentMasterData,
-        masterAgentData,
         agentTableColumns,
         setRowSelectionModel,
         currentHiringActiveChip,
@@ -44,7 +43,10 @@ export const MyAgents = () => {
         handleSearchValue,
         moveAgentToArchive,
         handleDiscardSelection,
+        searchMasterAgentData,
     } = useMyAgentsFunction()
+
+    console.log(searchMasterAgentData)
 
     return (
         <AgentListStyles>
@@ -159,7 +161,7 @@ export const MyAgents = () => {
                         </Box>
                     ) : (
                         <DataGrid
-                            rows={masterAgentData}
+                            rows={searchMasterAgentData}
                             columns={agentTableColumns}
                             className="hiring-data-table"
                             disableVirtualization

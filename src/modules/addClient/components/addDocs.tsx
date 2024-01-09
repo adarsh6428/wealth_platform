@@ -150,7 +150,7 @@ export function AddDocuments() {
                                     sx={{
                                         padding: 0,
                                         bgcolor: 'background.default',
-                                        margin: { xs: 0, md: '-11px' },
+                                        margin: { xs: 0 },
                                         border: 'transparent',
                                     }}
                                 >

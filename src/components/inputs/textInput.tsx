@@ -13,6 +13,7 @@ type ITextInputProps = OutlinedInputProps & {
     maxLength?: number
     textOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
+    fullWidth?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -22,6 +23,7 @@ export const TextInput: FC<ITextInputProps> = ({
     tooltip,
     maxLength,
     formControlProps,
+    fullWidth,
     type,
     textOnly = false,
     ...props
@@ -41,6 +43,7 @@ export const TextInput: FC<ITextInputProps> = ({
             error={!!error}
             helperText={error?.message}
             formControlProps={formControlProps}
+            fullWidth
         >
             <OutlinedInput
                 {...register(name, {

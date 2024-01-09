@@ -229,16 +229,6 @@ export const useDocs = ({
                 getFetchedAgentDocuments.refetch().then(() => {
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
-                updateAgentDetail.mutate(
-                    {
-                        userId: userId ?? '',
-                        loggedUserID: userId ?? '',
-                        stagecode: 'KYCD',
-                    },
-                    {
-                        onSuccess: () => {},
-                    }
-                )
             },
             onError: (err) => console.log(err),
         }
@@ -247,11 +237,18 @@ export const useDocs = ({
     const handleUploadDocument = useCallback(
         (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
             if (!docs?.artifacts) {
-                setActiveStep(EAddClientSteps.addBankAccounts)
-                return
-            }
-
-            if (!docs?.artifacts) {
+                if (userType === 'agent') {
+                    updateAgentDetail.mutate(
+                        {
+                            userId: userId ?? '',
+                            loggedUserID: userId ?? '',
+                            stagecode: 'KYCD',
+                        },
+                        {
+                            onSuccess: () => {},
+                        }
+                    )
+                }
                 setActiveStep(EAddClientSteps.addBankAccounts)
                 return
             }

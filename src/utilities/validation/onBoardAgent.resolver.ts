@@ -1,7 +1,7 @@
 import { emailRegex, indianPhoneNumberRegex, yup } from '..'
 
 export const onBoardAgentSchema = yup.object().shape({
-    name: yup.string().required('Name is required'),
+    name: yup.string().required('Name is required').min(3).max(50),
     phone: yup
         .string()
         .required('Phone is required')

@@ -352,7 +352,7 @@ const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
     marginTop: theme.spacing(1.5),
     maxWidth: '300px',
     [`&.${linearProgressClasses.colorPrimary}`]: {
-        backgroundColor: '#1B4753',
+        backgroundColor: theme.palette.primary.dark,
     },
     [`& .${linearProgressClasses.bar}`]: {
         borderRadius: 5,
@@ -441,14 +441,14 @@ const ProfileOverviewStyles = styled(Box)(({ theme }) => ({
     '.leaderBoard-btn': {
         borderRadius: theme.spacing(6),
         padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
-        border: '1px solid #FFB800',
+        border: `1px solid ${theme.palette.common.brightYellow}`,
         background: '#352600',
         marginTop: theme.spacing(1),
         '& .btn-txt': {
             textAlign: 'center',
             fontSize: '14px',
             fontWeight: '400',
-            color: '#FFB800;',
+            color: theme.palette.common.brightYellow,
         },
     },
     '.performance-card': {

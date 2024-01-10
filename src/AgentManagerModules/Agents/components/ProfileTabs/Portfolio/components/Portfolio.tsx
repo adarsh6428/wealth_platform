@@ -44,7 +44,6 @@ export const ProfilePortfolio = () => {
         useState<boolean>(false)
 
     const { getAgentMFHoldings } = useAgentHoldings()
-    console.log(getAgentMFHoldings)
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }

@@ -24,6 +24,11 @@ import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import { useMasterAgentData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
+interface Label {
+    labelCode: string
+    labelCount: number
+}
+
 export type StatusColors = {
     'New User': string
     'Approval Pending': string
@@ -38,6 +43,70 @@ export const chipStatusColors: StatusColors = {
     'Documentation Pending': '#154466',
 }
 
+const CustomFooter = ({
+    pageIndex,
+    setPageIndex,
+    pageSize,
+    agentRowsCount,
+    currentTab,
+}: {
+    pageIndex: string
+    setPageIndex: React.Dispatch<SetStateAction<string>>
+    pageSize: string
+    agentRowsCount: Label[] | undefined
+    currentTab: string
+}) => (
+    <div
+        style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '16px 0',
+        }}
+    >
+        <Box>
+            {pageIndex !== '0' && (
+                <Button
+                    variant="text"
+                    color="primary"
+                    onClick={() =>
+                        setPageIndex((prevIndex) => {
+                            const pgId = parseInt(prevIndex, 10) - 1
+                            return pgId.toString()
+                        })
+                    }
+                >
+                    Previous Page
+                </Button>
+            )}
+        </Box>
+
+        {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
+            (currentTab === 'ALL'
+                ? agentRowsCount
+                      ?.filter((entry) => entry.labelCode !== 'AREJ')
+                      .reduce(
+                          (total, entry) => total + (entry.labelCount ?? 0),
+                          0
+                      ) ?? 0
+                : agentRowsCount?.find((rows) => rows.labelCode === currentTab)
+                      ?.labelCount ?? 0) && (
+            <Button
+                variant="text"
+                color="primary"
+                onClick={() =>
+                    setPageIndex((prevIndex) => {
+                        const pgId = parseInt(prevIndex, 10) + 1
+                        return pgId.toString()
+                    })
+                }
+            >
+                Next Page
+            </Button>
+        )}
+    </div>
+)
+
 export const HiringAgent = () => {
     const theme = useTheme()
     const [searchParams, setSearchParams] = useSearchParams()
@@ -51,6 +120,7 @@ export const HiringAgent = () => {
     const [currentTab, setCurrentTab] = useState<string>(
         searchParams.get('category') || 'ALL'
     )
+    const [pageIndex, setPageIndex] = useState('0')
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
@@ -59,12 +129,14 @@ export const HiringAgent = () => {
     const { masterAgentData, getAgentMasterData, agentRowsCount } =
         useMasterAgentData()
 
+    const pageSize = '20'
+
     const fetchGetAgentMasterData = () => {
         getAgentMasterData.mutate({
             pageName: 'HIRING',
             stageCode: currentTab,
-            pageIndex: '0',
-            pageSize: '100',
+            pageIndex,
+            pageSize,
             loggedUserID: agentLoggedInData?.userid ?? '',
         })
     }
@@ -74,7 +146,7 @@ export const HiringAgent = () => {
             fetchGetAgentMasterData()
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [currentTab, agentLoggedInData?.userid]
+        [currentTab, agentLoggedInData?.userid, pageIndex]
     )
 
     const handleSearchValue = (event: {
@@ -83,7 +155,22 @@ export const HiringAgent = () => {
         setSearchValue(event.target.value)
     }
 
+    const getChipBackground = (score: number) => {
+        let bg = ''
+
+        if (score <= 30) {
+            bg = theme.palette.error.main
+        } else if (score > 30 && score <= 60) {
+            bg = '#846C17'
+        } else if (score > 60) {
+            bg = theme.palette.common.greenWarm ?? ''
+        }
+
+        return bg
+    }
+
     const handleCurrentHiringActiveChip = (chipValue: string) => {
+        setPageIndex('0')
         setCurrentTab(chipValue)
         updateURLParams('category', chipValue)
     }
@@ -172,12 +259,7 @@ export const HiringAgent = () => {
                     <Chip
                         label={params.value}
                         sx={{
-                            background:
-                                params.value <= 30
-                                    ? '#ff7777'
-                                    : params.value > 30 && params.value <= 60
-                                      ? '#846C17'
-                                      : theme.palette.common.greenWarm,
+                            background: getChipBackground(params.value),
                         }}
                     />
                 ),
@@ -229,26 +311,13 @@ export const HiringAgent = () => {
         },
     ]
 
-    const sortedHiringAgentData =
-        currentTab === 'ALL'
-            ? masterAgentData.filter(
-                  (employee) =>
-                      employee.firstName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase()) ||
-                      employee.lastName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase())
-              )
-            : masterAgentData.filter(
-                  (employee) =>
-                      employee.firstName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase()) ||
-                      employee.lastName
-                          .toLowerCase()
-                          .includes(searchValue.toLowerCase())
-              )
+    const sortedHiringAgentData = masterAgentData.filter(
+        (employee) =>
+            employee.firstName
+                .toLowerCase()
+                .includes(searchValue.toLowerCase()) ||
+            employee.lastName.toLowerCase().includes(searchValue.toLowerCase())
+    )
 
     const handleRowClick = (agentData: GridRowParams) => {
         setCurrentSelectedAgent(agentData.id.toString())
@@ -332,7 +401,7 @@ export const HiringAgent = () => {
                                     sx={{
                                         background:
                                             currentTab === 'ALL'
-                                                ? '#009CC5'
+                                                ? theme.palette.info.main
                                                 : theme.palette.background
                                                       .paper,
                                     }}
@@ -354,7 +423,7 @@ export const HiringAgent = () => {
                                         sx={{
                                             background:
                                                 currentTab === tabItem.id
-                                                    ? '#009CC5'
+                                                    ? theme.palette.info.main
                                                     : theme.palette.background
                                                           .paper,
                                         }}
@@ -407,6 +476,17 @@ export const HiringAgent = () => {
                                     disableVirtualization
                                     pageSizeOptions={[100]}
                                     disableRowSelectionOnClick
+                                    slots={{
+                                        footer: () => (
+                                            <CustomFooter
+                                                pageIndex={pageIndex}
+                                                setPageIndex={setPageIndex}
+                                                pageSize={pageSize}
+                                                agentRowsCount={agentRowsCount}
+                                                currentTab={currentTab}
+                                            />
+                                        ),
+                                    }}
                                 />
                             </Box>
                         )}
@@ -437,6 +517,17 @@ export const HiringAgent = () => {
                                     disableVirtualization
                                     pageSizeOptions={[100]}
                                     disableRowSelectionOnClick
+                                    slots={{
+                                        footer: () => (
+                                            <CustomFooter
+                                                pageIndex={pageIndex}
+                                                setPageIndex={setPageIndex}
+                                                pageSize={pageSize}
+                                                agentRowsCount={agentRowsCount}
+                                                currentTab={currentTab}
+                                            />
+                                        ),
+                                    }}
                                 />
                             </Box>
                         )}

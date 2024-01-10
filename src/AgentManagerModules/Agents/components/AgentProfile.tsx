@@ -296,7 +296,7 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
             marginTop: theme.spacing(2),
         },
         '& .moreInfo': {
-            color: '#33BADD',
+            color: theme.palette.info.light,
             textAlign: 'center',
             textDecoration: 'underline',
         },

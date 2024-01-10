@@ -13,18 +13,16 @@ import { useUpdateBulkStatus } from '.'
 
 export const useMyAgentsFunction = () => {
     const navigate = useNavigate()
+    const pageSize = '20'
+
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentHiringActiveChip, setCurrentHiringActiveChip] =
         useState<string>('ACTV')
+    const [pageIndex, setPageIndex] = useState('0')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
     const [isAssignToDialogOpen, setIsAssignToDialogOpen] =
         useState<boolean>(false)
-
-    const { agentLoggedInData } = useAgentManagerStore()
-    const { masterAgentData, getAgentMasterData, agentRowsCount } =
-        useMasterAgentData()
-    const { allAgentsList, saveAdminBulkStatus } = useUpdateBulkStatus()
     const [currentActiveMenu, setCurrentActiveMenu] =
         useState<null | HTMLDivElement>(null)
     const [activeMenuProp, setActiveMenuProp] = useState({
@@ -32,12 +30,17 @@ export const useMyAgentsFunction = () => {
         id: '0',
     })
 
+    const { agentLoggedInData } = useAgentManagerStore()
+    const { masterAgentData, getAgentMasterData, agentRowsCount } =
+        useMasterAgentData()
+    const { allAgentsList, saveAdminBulkStatus } = useUpdateBulkStatus()
+
     const fetchGetAgentMasterData = () => {
         getAgentMasterData.mutate({
             pageName: 'MYAGENT',
             stageCode: currentHiringActiveChip,
-            pageIndex: '0',
-            pageSize: '100',
+            pageIndex,
+            pageSize,
             loggedUserID: agentLoggedInData?.userid ?? '',
         })
     }
@@ -45,7 +48,7 @@ export const useMyAgentsFunction = () => {
     useEffect(() => {
         fetchGetAgentMasterData()
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentHiringActiveChip])
+    }, [currentHiringActiveChip, pageIndex])
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -117,6 +120,12 @@ export const useMyAgentsFunction = () => {
     const handleDiscardSelection = () => {
         setRowSelectionModel([])
     }
+
+    const searchMasterAgentData = masterAgentData.filter(
+        (agent) =>
+            agent.firstName.toLowerCase().includes(searchValue.toLowerCase()) ||
+            agent.lastName.toLowerCase().includes(searchValue.toLowerCase())
+    )
 
     const formatDate = (dateString: string): string => {
         const parsedDate = new Date(Date.parse(dateString))
@@ -279,7 +288,6 @@ export const useMyAgentsFunction = () => {
         getAgentMasterData,
         masterAgentData,
         agentTableColumns,
-
         setRowSelectionModel,
         currentHiringActiveChip,
         handleRowClick,
@@ -295,5 +303,9 @@ export const useMyAgentsFunction = () => {
         handleSearchValue,
         moveAgentToArchive,
         handleDiscardSelection,
+        searchMasterAgentData,
+        pageIndex,
+        setPageIndex,
+        pageSize,
     }
 }

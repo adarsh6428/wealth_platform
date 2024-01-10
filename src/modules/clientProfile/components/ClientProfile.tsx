@@ -5,12 +5,10 @@ import {
     Close,
     Female,
     GroupOutlined,
-    LocalPoliceOutlined,
     LocationOnOutlined,
     Male,
     NewReleasesOutlined,
     PriorityHigh,
-    SavingsOutlined,
     Share,
     SmokeFree,
     SmokingRooms,
@@ -26,12 +24,11 @@ import {
     Typography,
 } from '@mui/material'
 import clsx from 'clsx'
-import { differenceInYears } from 'date-fns'
 import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Carousel, Header } from 'src/components'
-import { useCustomerContext } from 'src/providers'
-import { ClientPortfolio, portfolioDummyData } from '.'
+import { useCustomerContext, useGlobalContext } from 'src/providers'
+import { ClientPortfolio, RhythmChart, portfolioDummyData } from '.'
 
 interface ITextWithIconProps {
     icon: JSX.Element
@@ -175,31 +172,41 @@ const FnaProfile = ({
 }
 
 export const ClientProfile = () => {
-    const { customerData } = useCustomerContext()
+    const { customerData, userAge, profilePhoto } = useCustomerContext()
+    const { openFilePreview } = useGlobalContext()
+
+    const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
     const [showUserPortfolio, setShowUserPortfolio] = useState(false)
     const [showUserPortfolioFor, setShowUserPortfolioFor] = useState<
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
+    const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {
         switch (customerData?.gender.toLowerCase()) {
             case 'm':
                 return 'Male'
             case 'f':
                 return 'Female'
-            case 't':
-                return 'Transgender'
+            case 'o':
+                return 'Others'
             default:
                 return 'Unknown'
         }
     }
+    const getCustomerFnaScore = () => {
+        if ((customerData?.fnaScore ?? 0) <= 0) {
+            return 0
+        }
+        if ((customerData?.fnaScore ?? 0) > 10) {
+            return 10
+        }
+        return customerData?.fnaScore ?? 0
+    }
 
     const userInfo = [
         {
-            text: `${getGender()} , ${differenceInYears(
-                new Date(),
-                new Date(customerData?.dob ?? new Date())
-            )}`,
+            text: `${getGender()} , ${userAge}`,
             icon:
                 customerData?.gender.toLowerCase() === 'm' ? (
                     <Male />
@@ -225,21 +232,21 @@ export const ClientProfile = () => {
         },
     ]
     const portfolioOptions = [
-        {
-            text: 'Policies',
-            helperText: `${portfolioDummyData.policies.sold.length} Sold`,
-            icon: <LocalPoliceOutlined />,
-        },
+        // {
+        //     text: 'Policies',
+        //     helperText: `${portfolioDummyData.policies.sold.length} Sold`,
+        //     icon: <LocalPoliceOutlined />,
+        // },
         {
             text: 'Investments',
             helperText: `${portfolioDummyData.investments.done.length} Done`,
             icon: <AccountBalanceWalletOutlined />,
         },
-        {
-            text: 'Fixed Deposits',
-            helperText: `${portfolioDummyData.fixedDeposits.open.length} Opened`,
-            icon: <SavingsOutlined />,
-        },
+        // {
+        //     text: 'Fixed Deposits',
+        //     helperText: `${portfolioDummyData.fixedDeposits.open.length} Opened`,
+        //     icon: <SavingsOutlined />,
+        // },
     ]
     const lifeInsuranceArray = [
         { label: 'HDFC Click 2 Protect', value: 'hdfc1' },
@@ -265,15 +272,26 @@ export const ClientProfile = () => {
                 openingFor={showUserPortfolioFor ?? 'Policies'}
                 setOpen={setShowUserPortfolio}
             />
+            <RhythmChart open={showRhythmChart} setOpen={setShowRhythmChart} />
             <Stack p={2} bgcolor="background.paper" direction="column" gap={3}>
                 <Stack direction="row" gap={2} alignItems="center">
                     <Box
                         component="img"
-                        src="/assets/icons/addUserIcon.svg"
+                        src={profilePhoto}
                         borderRadius="100%"
                         height={60}
                         width={60}
                         border="2px solid white"
+                        onClick={() =>
+                            openFilePreview({
+                                files: [
+                                    {
+                                        id: 'userDocId',
+                                        path: profilePhoto,
+                                    },
+                                ],
+                            })
+                        }
                     />
                     <Stack direction="column" gap={1}>
                         <Typography
@@ -305,7 +323,9 @@ export const ClientProfile = () => {
                     color="secondary"
                     sx={{ height: 20, pb: 3 }}
                 >
-                    <Button variant="text">Rhythm Chart</Button>
+                    <Button onClick={handleShowRhythmChart} variant="text">
+                        Rhythm Chart
+                    </Button>
                     <Button onClick={() => navigate('details')} variant="text">
                         Full details
                     </Button>
@@ -371,11 +391,7 @@ export const ClientProfile = () => {
                     lifeProtection
                     medicalShields={false}
                     savings={false}
-                    score={
-                        (customerData?.fnaScore ?? 0) > 10
-                            ? 10
-                            : customerData?.fnaScore ?? 0
-                    }
+                    score={getCustomerFnaScore()}
                 />
                 <Stack direction="column">
                     <Stack direction="row" justifyContent="space-between">

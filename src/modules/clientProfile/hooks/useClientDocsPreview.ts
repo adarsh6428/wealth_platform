@@ -1,31 +1,19 @@
-import { AxiosResponse } from 'axios'
-import { useMemo, useState } from 'react'
-import { useMutation, useQuery } from 'react-query'
+import { useMemo } from 'react'
+import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
-import { IDocs } from 'src/modules/addClient/components'
+import { useCustomerContext } from 'src/providers'
+import {
+    ICustomerAllDetails,
+    ISendUploadedDocs,
+    Nullable,
+    makeBase64,
+} from 'src/utilities'
 
 export const useClientDocsPreview = () => {
-    const [fetchedDocs, setFetchedDocs] = useState<IDocs[]>()
     const { customerId } = useParams()
-    const getFetchedDocuments = useQuery(
-        ['getFetchedDocuments'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getFetchedDocuments', {
-                    customerId: customerId ?? '',
-                })
-            ),
-
-        {
-            onSuccess: (res) => {
-                setFetchedDocs(res?.data?.response)
-            },
-            onError: (err) => console.log(err),
-            enabled: !fetchedDocs && !!customerId,
-        }
-    )
+    const { getCustomer, customerData } = useCustomerContext()
 
     const deleteDocs = useMutation(
         ['deleteDocs'],
@@ -33,16 +21,33 @@ export const useClientDocsPreview = () => {
         {
             onSuccess: () => {
                 toast.success('Document deleted successfully')
-                getFetchedDocuments.refetch()
+                getCustomer.refetch()
             },
         }
     )
+
+    const submitProfilePhoto = useMutation(
+        ['submitProfilePhoto'],
+        (data: Nullable<ISendUploadedDocs>) =>
+            authAxios.post(getApiUrl('submitDocs'), data),
+        {
+            onSuccess: () => {
+                getCustomer.refetch()
+                toast.success('Profile updated successfully')
+            },
+            onError: (err) => console.log(err),
+        }
+    )
+
     const handleDeleteDocs = (id: string) => {
         deleteDocs.mutate(id)
     }
     const uniqueDocs = useMemo(() => {
-        const documentMap = fetchedDocs?.reduce(
-            (acc: IDocs[], document: IDocs) => {
+        const documentMap = customerData?.docDetails?.reduce(
+            (
+                acc: ICustomerAllDetails['docDetails'],
+                document: ICustomerAllDetails['docDetails'][0]
+            ) => {
                 const existingDocument = acc.find(
                     (d) => d.custDocId === document.custDocId
                 )
@@ -55,7 +60,30 @@ export const useClientDocsPreview = () => {
         )
 
         return documentMap
-    }, [fetchedDocs])
+    }, [customerData?.docDetails])
 
-    return { fetchedDocs, getFetchedDocuments, handleDeleteDocs, uniqueDocs }
+    const handlePostProfilePhoto = async (img: File) => {
+        const file = img
+        const base64File = await makeBase64(file)
+        submitProfilePhoto.mutate({
+            customerId: customerId ?? '',
+            artifacts: [
+                {
+                    imagefile:
+                        base64File?.slice(base64File.indexOf(',') + 1) ?? '',
+                    type: 'ID_PROOF',
+                    subtype: 'CPHO',
+                    label: '',
+                    isOcrchecked: true,
+                    contentyype:
+                        base64File?.substring(
+                            base64File.indexOf('data:') + 5,
+                            base64File?.indexOf(';')
+                        ) ?? '',
+                },
+            ],
+        })
+    }
+
+    return { handleDeleteDocs, uniqueDocs, handlePostProfilePhoto }
 }

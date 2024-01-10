@@ -146,8 +146,8 @@ export const KycSummaryDetails = () => {
                                             value: 'f',
                                         },
                                         {
-                                            label: 'Transgender',
-                                            value: 't',
+                                            label: 'Others',
+                                            value: 'o',
                                         },
                                     ]}
                                 />

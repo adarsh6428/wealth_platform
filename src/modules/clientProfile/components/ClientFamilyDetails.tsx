@@ -3,13 +3,13 @@ import { Chip, Divider, IconButton, Stack, Typography } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { IFamilyDetails, useClientFamily } from '../hooks'
 
-interface IAddFamilyMemberForm {
-    open: boolean
-    setOpen: (value: boolean) => void
-}
-const AddFamilyMemberForm = () => {
-    const handleSave = () => {}
-}
+// interface IAddFamilyMemberForm {
+//     open: boolean
+//     setOpen: (value: boolean) => void
+// }
+// const AddFamilyMemberForm = () => {
+//     const handleSave = () => {}
+// }
 
 const FamilyMemberCard = ({
     familyDetails,

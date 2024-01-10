@@ -53,6 +53,7 @@ export const getTheme = () => {
             success: {
                 main: '#004B30',
                 contrastText: '#fff',
+                light: '#268653',
             },
             text: {
                 primary: config.primaryTxt,

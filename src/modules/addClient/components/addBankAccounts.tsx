@@ -4,9 +4,9 @@ import { AddAccounts } from 'src/components/shared'
 import { useAddClientContext } from 'src/providers'
 
 export const AddBankAccounts = () => {
-    const { setIsDeclarationsOpen } = useAddClientContext()
+    const { setIsDeclarationsOpen, setIsAddClientOpen } = useAddClientContext()
     const [searchParam] = useSearchParams()
-    const customerId = searchParam.get('id') || ''
+    const customerId = searchParam.get('id') || undefined
 
     return (
         <Stack minHeight="100vh">
@@ -18,6 +18,7 @@ export const AddBankAccounts = () => {
                 skipForNowAction={() => setIsDeclarationsOpen(true)}
                 onSuccessAction={() => setIsDeclarationsOpen(true)}
                 customerId={customerId}
+                saveAndExitAction={() => setIsAddClientOpen(false)}
             />
         </Stack>
     )

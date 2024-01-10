@@ -1,8 +1,9 @@
 import { AxiosResponse } from 'axios'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -19,15 +20,27 @@ import {
 
 export const useDocs = ({
     setUploadedDocs,
+    uploadedDocs,
 }: {
     setUploadedDocs: React.Dispatch<
         React.SetStateAction<Nullable<IUploadedDocs>>
     >
+    uploadedDocs: Nullable<IUploadedDocs>
 }) => {
     const [searchParam] = useSearchParams()
     const customerId = searchParam.get('id')
-    const { clientData, setClientData, isSkippingKyc, setActiveStep } =
-        useAddClientContext()
+    const { updateAgentDetail } = useUpdateAgent()
+    const {
+        clientData,
+        setClientData,
+        isSkippingKyc,
+        setActiveStep,
+        setIsAddClientOpen,
+        setForwardAction,
+        updateErrorMessage,
+        userType,
+    } = useAddClientContext()
+    const { userId } = useParams()
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -82,12 +95,53 @@ export const useDocs = ({
         }
     )
 
+    const setRequiredDocs = () => {
+        const requiredDocs = [
+            {
+                id: 15,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'Aadhaar Card',
+                subtypevalue: 'ACS',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 16,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'PAN Card',
+                subtypevalue: 'PAN',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 17,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'VOTING Card',
+                subtypevalue: 'Voter',
+                journeyapplicable: 'USERKYC',
+            },
+            {
+                id: 18,
+                type: 'USER_ID_PROOF',
+                subtypedisplay: 'Agent Profile Photo',
+                subtypevalue: 'APP',
+                journeyapplicable: 'USERKYC',
+            },
+        ]
+        setClientData((prev) => {
+            if (!prev) return null
+            return {
+                ...(prev as IClientInfo),
+                requiredDocs,
+            }
+        })
+    }
     const handleGetRequiredDocument = () => {
         if (customerId) {
             getRequiredDocuments.mutate({
                 customerId,
                 JourneyType: isSkippingKyc ? 'PF' : 'KYC',
             })
+        } else if (userType === 'agent') {
+            setRequiredDocs()
         }
     }
 
@@ -116,12 +170,47 @@ export const useDocs = ({
         }
     )
 
+    const getFetchedAgentDocuments = useQuery(
+        ['getAgentDocs'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAgentDocs', {
+                    userId: userId ?? '',
+                })
+            ),
+
+        {
+            onSuccess: (res) => {
+                setClientData((prev) => {
+                    if (!prev) return null
+                    return {
+                        ...(prev as IClientInfo),
+                        docs: res?.data?.response,
+                    }
+                })
+                handleGetRequiredDocument()
+            },
+            onError: (err) => console.log(err),
+            enabled: !clientData?.docs && !!userId,
+        }
+    )
+
     const sendDocs = useMutation(
         ['submitDocs'],
-        (data: Nullable<ISendUploadedDocs>) =>
-            authAxios.post(getApiUrl('submitDocs'), data),
+        (
+            data: Nullable<
+                ISendUploadedDocs & {
+                    isSaveAndExit: boolean
+                }
+            >
+        ) => authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: () => {
+            onSuccess: (_, payload) => {
+                if (payload?.isSaveAndExit) {
+                    setIsAddClientOpen(false)
+                    getFetchedDocuments.refetch()
+                    return
+                }
                 getFetchedDocuments.refetch().then(() => {
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
@@ -131,30 +220,100 @@ export const useDocs = ({
         }
     )
 
-    const handleUploadDocument = (docs: Nullable<IUploadedDocs>) => {
-        if (!docs?.artifacts) {
-            setActiveStep(EAddClientSteps.addBankAccounts)
-            return
+    const sendAgentDocs = useMutation(
+        ['submitAgentDocs'],
+        (data: Nullable<ISendUploadedDocs>) =>
+            authAxios.post(getApiUrl('submitAgentDocs'), data),
+        {
+            onSuccess: () => {
+                getFetchedAgentDocuments.refetch().then(() => {
+                    setActiveStep(EAddClientSteps.addBankAccounts)
+                })
+            },
+            onError: (err) => console.log(err),
         }
-        const docsToUpload = docs.artifacts.flatMap((doc) => {
-            if (doc.type.length === 1) {
-                return {
-                    ...doc,
-                    type: doc.type[0],
+    )
+
+    const handleUploadDocument = useCallback(
+        (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
+            if (!docs?.artifacts) {
+                if (userType === 'agent') {
+                    updateAgentDetail.mutate(
+                        {
+                            userId: userId ?? '',
+                            loggedUserID: userId ?? '',
+                            stagecode: 'KYCD',
+                        },
+                        {
+                            onSuccess: () => {},
+                        }
+                    )
                 }
+                setActiveStep(EAddClientSteps.addBankAccounts)
+                return
             }
-            const docsArray = doc.type.map((type) => ({ ...doc, type }))
-            return docsArray
+
+            const docsToUpload = docs?.artifacts?.flatMap((doc) => {
+                if (doc.type.length === 1) {
+                    return {
+                        ...doc,
+                        type: doc.type[0],
+                    }
+                }
+                const docsArray = doc.type.map((type) => ({ ...doc, type }))
+                return docsArray
+            })
+            if (userType === 'agent') {
+                sendAgentDocs.mutate({
+                    userId: userId ?? '',
+                    artifacts: docsToUpload,
+                })
+                updateAgentDetail.mutate(
+                    {
+                        userId: userId ?? '',
+                        loggedUserID: userId ?? '',
+                        stagecode: 'KYCD',
+                    },
+                    {
+                        onSuccess: () => {},
+                    }
+                )
+            } else {
+                sendDocs.mutate({
+                    customerId: docs.customerId,
+                    artifacts: docsToUpload,
+                    isSaveAndExit,
+                })
+            }
+        },
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [sendDocs.mutate, setActiveStep]
+    )
+
+    const onSaveAndExit = () => {
+        if (uploadedDocs?.artifacts) {
+            handleUploadDocument(uploadedDocs, true)
+        } else {
+            setIsAddClientOpen(false)
+        }
+    }
+    useEffect(() => {
+        setForwardAction({
+            callback: () => handleUploadDocument(uploadedDocs, false),
         })
 
-        sendDocs.mutate({
-            customerId: docs.customerId,
-            artifacts: docsToUpload,
-        })
-    }
+        return () => {
+            setForwardAction({
+                callback: () => {},
+            })
+        }
+    }, [handleUploadDocument, setForwardAction, uploadedDocs])
+
     return {
         handleGetRequiredDocument,
         handleUploadDocument,
         handleSetUploadedDocs,
+        onSaveAndExit,
     }
 }

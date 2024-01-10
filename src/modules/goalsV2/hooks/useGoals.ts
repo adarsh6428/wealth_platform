@@ -3,7 +3,7 @@ import { useFormContext } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 import { useGoalsContext } from 'src/providers/goalsV2'
 import { Nullable } from 'src/utilities'
 import { GoalsSchema } from '../goals.constants'
@@ -82,21 +82,21 @@ export const useGoals = () => {
         }
     )
 
-    const nameArray = [
-        clientData?.firstName,
-        clientData?.middleName,
-        clientData?.lastName,
-    ]
-    const concatName = nameArray.filter((name) => !!name)
-    const fullName = concatName.join(' ')
-
+    // const nameArray = [
+    //     clientData?.firstName,
+    //     clientData?.middleName,
+    //     clientData?.lastName,
+    // ]
+    // const concatName = nameArray.filter((name) => !!name)
+    // const fullName = concatName.join(' ')
+    const { userLoggedInData } = useLoginStore()
     const onGoalsSubmit = (selectedRiskOption: string) => {
         // if (clientData) {
         postUserGoals.mutate({
             customerId: customerId ?? '',
             lifeStageID: selectedLifeStage,
             riskProfile: selectedRiskOption,
-            addedBy: fullName,
+            addedBy: `${userLoggedInData?.userid}`,
             goals: getRequiredData(),
         })
         // }

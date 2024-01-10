@@ -205,7 +205,7 @@ export const useMyAgentsFunction = () => {
         },
         {
             field: 'totalClients',
-            headerName: 'Total Clients',
+            headerName: 'Clients',
             sortable: false,
             disableColumnMenu: true,
             flex: 2,

@@ -1,4 +1,5 @@
 import {
+    ArrowBack,
     ArrowForward,
     Check,
     Close,
@@ -22,6 +23,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
 import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
@@ -35,6 +37,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     handleisKycDetailsOpen,
 }) => {
     const theme = useTheme()
+    const quizArray = Array.from({ length: 10 })
 
     const {
         agentDetailAPI,
@@ -70,32 +73,39 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
             }}
         >
             <AgentDrawerStyles>
-                {isKycDetailsOpen ? (
+                {isKycDetailsOpen && (
                     <>
                         <Stack className="header">
-                            <Typography>More Details</Typography>
                             <IconButton
                                 onClick={handleisKycDetailsOpen}
                                 type="button"
                             >
-                                <Close />
+                                <ArrowBack />
                             </IconButton>
+                            <Typography>KYC Documents</Typography>
                         </Stack>
-                        <Stack>
+                        <Stack gap={2}>
                             {agentDetailAPI?.userDocs.map((docs) => (
-                                <Box
-                                    key={docs.userDocId}
-                                    component="img"
-                                    src={docs.docpath}
-                                    sx={{
-                                        maxHeight: '300px',
-                                        objectFit: 'contain',
-                                    }}
-                                />
+                                <>
+                                    <Box
+                                        key={docs.userDocId}
+                                        component="img"
+                                        src={docs.docpath}
+                                        sx={{
+                                            maxHeight: '300px',
+                                            objectFit: 'contain',
+                                        }}
+                                    />
+                                    <Typography variant="body2">
+                                        {docs.docName}
+                                    </Typography>
+                                </>
                             ))}
                         </Stack>
                     </>
-                ) : (
+                )}
+
+                {!isKycDetailsOpen && (
                     <>
                         <Stack className="header">
                             <Typography>More Details</Typography>
@@ -485,13 +495,17 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                             </Stack>
                         )}
 
-                        <BootstrapDialog
-                            onClose={handleClose}
-                            aria-labelledby="customized-dialog-title"
+                        <Dialog
                             open={open}
+                            onClose={handleClose}
+                            PaperProps={{
+                                style: {
+                                    borderRadius: '20px',
+                                },
+                            }}
                         >
                             <DialogTitle
-                                sx={{ m: 0, p: 2 }}
+                                sx={{ m: 0, p: 3 }}
                                 id="customized-dialog-title"
                             >
                                 Psychometric Analysis - Test Answers
@@ -511,42 +525,35 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                             <DialogContent
                                 sx={{
                                     minWidth: '600px',
-                                    paddingTop: '0 !important',
-                                    paddingBottom: '0 !important',
+                                    padding: theme.spacing(3),
+                                    paddingTop: 0,
                                 }}
                             >
-                                <Box
-                                    className="border-bottom-inModal"
-                                    sx={{ paddingTop: '0 !important' }}
-                                >
-                                    <Typography>
-                                        My interests change from year to year...
-                                    </Typography>
-                                    <Typography className="heading-drayer">
-                                        Fully disagree
-                                    </Typography>
-                                </Box>
-                                <Box className="border-bottom-inModal">
-                                    <Typography>
-                                        My interests change from year to year...
-                                    </Typography>
-                                    <Typography className="heading-drayer">
-                                        Fully disagree
-                                    </Typography>
-                                </Box>
-                                <Box
-                                    className="border-bottom-inModal"
-                                    sx={{ borderBottom: 'none !important' }}
-                                >
-                                    <Typography>
-                                        My interests change from year to year...
-                                    </Typography>
-                                    <Typography className="heading-drayer">
-                                        Fully disagree
-                                    </Typography>
-                                </Box>
+                                {quizArray.map((_, index) => {
+                                    const uniqueKey = `interest_${index}`
+                                    return (
+                                        <Fragment key={uniqueKey}>
+                                            <Box>
+                                                <Typography variant="body2">
+                                                    My interests change from
+                                                    year to year...
+                                                </Typography>
+                                                <Box sx={{ fontWeight: 700 }}>
+                                                    Fully disagree
+                                                </Box>
+                                            </Box>
+                                            <Divider
+                                                sx={{
+                                                    background:
+                                                        theme.palette.divider,
+                                                    my: 1,
+                                                }}
+                                            />
+                                        </Fragment>
+                                    )
+                                })}
                             </DialogContent>
-                        </BootstrapDialog>
+                        </Dialog>
                     </>
                 )}
             </AgentDrawerStyles>

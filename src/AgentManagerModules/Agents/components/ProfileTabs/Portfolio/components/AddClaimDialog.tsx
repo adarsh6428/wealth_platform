@@ -47,7 +47,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                 <Container>
                     <Stack className="content-between mtb">
                         <Typography className="dialog-title">
-                            More Details
+                            Add New Claim
                         </Typography>
                         <IconButton onClick={handleShowClaimDialog}>
                             <Close />
@@ -61,7 +61,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                             <Box className="details-container">
                                 <Box className="details-box">
                                     <Typography className="details-title">
-                                        Required Title
+                                        Claim Details
                                     </Typography>
                                     <Stack>
                                         <TextInput
@@ -263,7 +263,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dialog-title': {
-        fontSize: '22px',
+        fontSize: '18px',
         fontWeight: 700,
     },
     '.divider': {
@@ -284,7 +284,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 background: theme.palette.background.default,
             },
             '.details-title': {
-                fontSize: '36px',
+                fontSize: '28px',
                 fontWeight: 700,
             },
             '& label': {

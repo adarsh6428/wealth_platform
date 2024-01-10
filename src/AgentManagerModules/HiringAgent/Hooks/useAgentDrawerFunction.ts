@@ -32,21 +32,26 @@ export const useAgentDrawerFunction = ({
     }
 
     const handleSendonboarding = () => {
-        sendOnboardingMutation.mutate({
-            userid: agentDetailAPI?.userId ?? '',
-            statuscode: 'ONBD',
-        })
-
-        updateAgentDetail.mutate(
+        sendOnboardingMutation.mutate(
             {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                stagecode: 'ONBD',
+                userid: agentDetailAPI?.userId ?? '',
+                statuscode: 'ONBD',
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
-                    getAgentDetails.refetch()
+                    updateAgentDetail.mutate(
+                        {
+                            userId: agentDetailAPI?.userId ?? '',
+                            loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                            stagecode: 'ONBD',
+                        },
+                        {
+                            onSuccess: () => {
+                                fetchGetAgentMasterData()
+                                getAgentDetails.refetch()
+                            },
+                        }
+                    )
                 },
             }
         )

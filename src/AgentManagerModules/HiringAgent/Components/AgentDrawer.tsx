@@ -24,8 +24,7 @@ import {
 } from '@mui/material'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
-import { StatusColors, chipStatusColors } from '..'
-import { useAgentDrawerFunction } from '../Hooks/useAgentDrawerFunction'
+import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
 
 export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,
@@ -158,7 +157,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                     </Grid>
                 </Box>
 
-                {(agentDetailAPI?.stagecode === 'APED' ||
+                {(agentDetailAPI?.stagecode === 'APPD' ||
+                    agentDetailAPI?.stagecode === 'APED' ||
                     agentDetailAPI?.stagecode === 'TRCE' ||
                     agentDetailAPI?.stagecode === 'STCO') && (
                     <Box>
@@ -227,7 +227,10 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                             </Stack>
                         </Card>
 
-                        <Card className="kyc-documents-card card-redius">
+                        <Card
+                            className="kyc-documents-card card-redius"
+                            sx={{ mb: 2 }}
+                        >
                             <Stack className="kyc-quiz-info-contianer">
                                 <Box>
                                     <Typography className="heading-drayer">
@@ -364,9 +367,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                             <Divider className="divider" />
 
-                            <Stack
+                            <Button
                                 className="kyc-quiz-info-contianer"
                                 onClick={handleClickOpen}
+                                variant="text"
+                                fullWidth
+                                sx={{ p: 0 }}
                             >
                                 <Typography className="arrow-btn">
                                     VIEW TEST ANSWERS
@@ -374,7 +380,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 <Box className="arrow-btn">
                                     <ArrowForward />
                                 </Box>
-                            </Stack>
+                            </Button>
                         </Card>
                     </Box>
                 )}

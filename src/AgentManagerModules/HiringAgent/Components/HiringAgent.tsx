@@ -19,9 +19,12 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useUpdateAgent } from 'src/AgentManagerModules'
+import {
+    useMasterAgentData,
+    useSendOnboarding,
+    useUpdateAgent,
+} from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
-import { useMasterAgentData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
 interface Label {

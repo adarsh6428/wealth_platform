@@ -11,7 +11,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
@@ -28,19 +28,19 @@ export const QuizQuestion = () => {
     const { quizQuestions, getQuizQuestions } = useQuizOnboarding()
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
-    const { updateAgentDetail } = useUpdateAgent()
-    const { agentDetailAPI } = useAgentBoardingContext()
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
-
-    const initialSelectedAnswers = Array(quizQuestions.length).fill({
-        answerid: 0,
-        userid: '',
-        questionid: 0,
-    })
-
     const [selectedAnswers, setSelectedAnswers] = useState<
         IQuizSelectedAnswers[]
-    >(initialSelectedAnswers)
+    >([])
+
+    useEffect(() => {
+        if (getQuizQuestions.isFetched) {
+            setSelectedAnswers(Array(quizQuestions.length).fill({}))
+        }
+    }, [getQuizQuestions.isFetched, quizQuestions.length])
+
+    const { updateAgentDetail } = useUpdateAgent()
+    const { agentDetailAPI } = useAgentBoardingContext()
 
     const showHideCongratulationsDialog = () => {
         setOpenCongDialog((prev) => !prev)
@@ -48,7 +48,6 @@ export const QuizQuestion = () => {
 
     const handleSelectedAnswer = (
         answerid: number,
-        option: string,
         questionid: number,
         index: number
     ) => {
@@ -62,8 +61,9 @@ export const QuizQuestion = () => {
             }
 
             if (
-                newSelectedAnswers.length === quizQuestions.length &&
-                newSelectedAnswers.every(Boolean)
+                newSelectedAnswers.every(
+                    (obj) => !Object.values(obj).every((value) => value === '')
+                )
             ) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',
@@ -92,10 +92,13 @@ export const QuizQuestion = () => {
         let col = ''
         if (index === currentQuestion) {
             col = theme.palette.common.white
-        } else if (selectedAnswers[index]) {
-            col = theme.palette.common.lightGreen2 ?? ''
-        } else {
+        } else if (
+            selectedAnswers[index] &&
+            Object.keys(selectedAnswers[index]).length === 0
+        ) {
             col = '#5b666b'
+        } else {
+            col = theme.palette.common.lightGreen2 ?? ''
         }
 
         return col
@@ -153,7 +156,6 @@ export const QuizQuestion = () => {
                                                             onClick={() => {
                                                                 handleSelectedAnswer(
                                                                     option.questansid,
-                                                                    option.answer,
                                                                     option.questionid,
                                                                     index
                                                                 )

@@ -3,6 +3,7 @@ import {
     CakeOutlined,
     ContactMailOutlined,
     EmailOutlined,
+    FemaleOutlined,
     HomeOutlined,
     LocalPhoneOutlined,
     MaleOutlined,
@@ -159,7 +160,19 @@ export const AgentProfile = () => {
                                 </ListItem>
                                 <ListItem disableGutters>
                                     <ListItemIcon>
-                                        <MaleOutlined className="white-icon" />
+                                        {agentDetailAPI?.gender?.toLowerCase() ===
+                                            'm' ||
+                                        agentDetailAPI?.gender?.toLowerCase() ===
+                                            'male' ? (
+                                            <MaleOutlined className="white-icon" />
+                                        ) : agentDetailAPI?.gender?.toLowerCase() ===
+                                              'f' ||
+                                          agentDetailAPI?.gender?.toLowerCase() ===
+                                              'female' ? (
+                                            <FemaleOutlined className="white-icon" />
+                                        ) : (
+                                            ''
+                                        )}
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"

@@ -31,6 +31,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     handleHiringUserDrawer,
     agentDetailsId,
     fetchGetAgentMasterData,
+    isKycDetailsOpen,
+    handleisKycDetailsOpen,
 }) => {
     const theme = useTheme()
 
@@ -68,428 +70,485 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
             }}
         >
             <AgentDrawerStyles>
-                <Stack className="header">
-                    <Typography>More Details</Typography>
-                    <IconButton onClick={handleHiringUserDrawer} type="button">
-                        <Close />
-                    </IconButton>
-                </Stack>
+                {isKycDetailsOpen ? (
+                    <>
+                        <Stack className="header">
+                            <Typography>More Details</Typography>
+                            <IconButton
+                                onClick={handleisKycDetailsOpen}
+                                type="button"
+                            >
+                                <Close />
+                            </IconButton>
+                        </Stack>
+                        <Stack>
+                            {agentDetailAPI?.userDocs.map((docs) => (
+                                <Box
+                                    key={docs.userDocId}
+                                    component="img"
+                                    src={docs.docpath}
+                                    sx={{
+                                        maxHeight: '300px',
+                                        objectFit: 'contain',
+                                    }}
+                                />
+                            ))}
+                        </Stack>
+                    </>
+                ) : (
+                    <>
+                        <Stack className="header">
+                            <Typography>More Details</Typography>
+                            <IconButton
+                                onClick={handleHiringUserDrawer}
+                                type="button"
+                            >
+                                <Close />
+                            </IconButton>
+                        </Stack>
 
-                <Stack className="details">
-                    <Typography>{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
-                    <Chip
-                        label={agentDetailAPI?.stageName}
-                        sx={{
-                            background:
-                                chipStatusColors[
-                                    agentDetailAPI?.stageName as keyof StatusColors
-                                ] || null,
-                        }}
-                    />
-                </Stack>
+                        <Stack className="details">
+                            <Typography>{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
+                            <Chip
+                                label={agentDetailAPI?.stageName}
+                                sx={{
+                                    background:
+                                        chipStatusColors[
+                                            agentDetailAPI?.stageName as keyof StatusColors
+                                        ] || null,
+                                }}
+                            />
+                        </Stack>
 
-                <Stack gap={1}>
-                    <Stack
-                        flexDirection="row"
-                        alignItems="center"
-                        display="flex"
-                        gap={2}
-                        mt={1}
-                    >
-                        <IconButton disableRipple>
-                            <PhoneOutlined className="blue-text" />
-                        </IconButton>
-                        <Typography>{agentDetailAPI?.mobileNumber}</Typography>
-                    </Stack>
-                    <Divider />
-                    <Stack
-                        flexDirection="row"
-                        alignItems="center"
-                        display="flex"
-                        gap={2}
-                    >
-                        <IconButton disableRipple>
-                            <EmailOutlined className="blue-text" />
-                        </IconButton>
-                        <Typography>{agentDetailAPI?.emailId}</Typography>
-                    </Stack>
-                </Stack>
+                        <Stack gap={1}>
+                            <Stack
+                                flexDirection="row"
+                                alignItems="center"
+                                display="flex"
+                                gap={2}
+                                mt={1}
+                            >
+                                <IconButton disableRipple>
+                                    <PhoneOutlined className="blue-text" />
+                                </IconButton>
+                                <Typography>
+                                    {agentDetailAPI?.mobileNumber}
+                                </Typography>
+                            </Stack>
+                            <Divider />
+                            <Stack
+                                flexDirection="row"
+                                alignItems="center"
+                                display="flex"
+                                gap={2}
+                            >
+                                <IconButton disableRipple>
+                                    <EmailOutlined className="blue-text" />
+                                </IconButton>
+                                <Typography>
+                                    {agentDetailAPI?.emailId}
+                                </Typography>
+                            </Stack>
+                        </Stack>
 
-                <Box>
-                    <Typography className="description-que">
-                        Why do they want to join WealthRight?
-                    </Typography>
-                    <Typography className="description-text">
-                        {agentDetailAPI?.description}
-                    </Typography>
-
-                    <Grid container spacing={2} sx={{ marginTop: 2 }}>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Requested Role
-                            </Typography>
-                            <Typography className="details-text">
-                                {agentDetailAPI?.roleName}
-                            </Typography>
-                        </Grid>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Source
-                            </Typography>
-                            <Typography className="details-text">
-                                {agentDetailAPI?.source}
-                            </Typography>
-                        </Grid>
-                    </Grid>
-
-                    <Grid container spacing={2} sx={{ marginTop: 2 }}>
-                        <Grid xs={6} item>
-                            <Typography className="details-item">
-                                Originated On
-                            </Typography>
-                            <Typography className="details-text">
-                                {formatDate(
-                                    agentDetailAPI?.createdon ??
-                                        new Date().toString()
-                                )}
-                            </Typography>
-                        </Grid>
-                    </Grid>
-                </Box>
-
-                {(agentDetailAPI?.stagecode === 'APPD' ||
-                    agentDetailAPI?.stagecode === 'APED' ||
-                    agentDetailAPI?.stagecode === 'TRCE' ||
-                    agentDetailAPI?.stagecode === 'STCO') && (
-                    <Box>
-                        <Box className="drayer-border">
+                        <Box>
                             <Typography className="description-que">
-                                KYC Verified Data
+                                Why do they want to join WealthRight?
+                            </Typography>
+                            <Typography className="description-text">
+                                {agentDetailAPI?.description}
                             </Typography>
 
-                            <Grid container spacing={2} sx={{ marginTop: 0.5 }}>
+                            <Grid container spacing={2} sx={{ marginTop: 2 }}>
                                 <Grid xs={6} item>
                                     <Typography className="details-item">
-                                        Date of Birth
+                                        Requested Role
                                     </Typography>
-                                    <Typography className="dryer-text-md">
-                                        {agentDetailAPI?.dob &&
-                                            formatDate(agentDetailAPI?.dob)}
+                                    <Typography className="details-text">
+                                        {agentDetailAPI?.roleName}
                                     </Typography>
                                 </Grid>
                                 <Grid xs={6} item>
                                     <Typography className="details-item">
-                                        Gender
+                                        Source
                                     </Typography>
-                                    <Typography className="dryer-text-md">
-                                        {agentDetailAPI?.gender}
+                                    <Typography className="details-text">
+                                        {agentDetailAPI?.source}
                                     </Typography>
                                 </Grid>
                             </Grid>
 
-                            {agentDetailAPI?.userAddresses[0] && (
-                                <Box sx={{ marginTop: 2 }}>
+                            <Grid container spacing={2} sx={{ marginTop: 2 }}>
+                                <Grid xs={6} item>
                                     <Typography className="details-item">
-                                        Address
+                                        Originated On
                                     </Typography>
-                                    <Typography className="dryer-text-md">
-                                        {`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[1].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI.userAddresses[0].pincode}`}
+                                    <Typography className="details-text">
+                                        {formatDate(
+                                            agentDetailAPI?.createdon ??
+                                                new Date().toString()
+                                        )}
                                     </Typography>
-                                </Box>
-                            )}
+                                </Grid>
+                            </Grid>
                         </Box>
 
-                        <Card className="kyc-documents-card card-redius">
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                                alignItems="center"
-                            >
-                                <Typography>
-                                    KYC Documents (
-                                    {agentDetailAPI?.userDocs.length})
-                                </Typography>
-                                <ArrowForward className="arrow-btn" />
-                            </Stack>
-                        </Card>
+                        {(agentDetailAPI?.stagecode === 'APPD' ||
+                            agentDetailAPI?.stagecode === 'APED' ||
+                            agentDetailAPI?.stagecode === 'TRCE' ||
+                            agentDetailAPI?.stagecode === 'STCO') && (
+                            <Box>
+                                <Box className="drayer-border">
+                                    <Typography className="description-que">
+                                        KYC Verified Data
+                                    </Typography>
 
-                        <Card className="kyc-documents-card card-redius">
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="space-between"
-                                alignItems="center"
-                            >
-                                <Typography>
-                                    Bank Account Details (
-                                    {agentDetailAPI?.userBankdetails.length})
-                                </Typography>
-                                <ArrowForward className="arrow-btn" />
-                            </Stack>
-                        </Card>
+                                    <Grid
+                                        container
+                                        spacing={2}
+                                        sx={{ marginTop: 0.5 }}
+                                    >
+                                        <Grid xs={6} item>
+                                            <Typography className="details-item">
+                                                Date of Birth
+                                            </Typography>
+                                            <Typography className="dryer-text-md">
+                                                {agentDetailAPI?.dob &&
+                                                    formatDate(
+                                                        agentDetailAPI?.dob
+                                                    )}
+                                            </Typography>
+                                        </Grid>
+                                        <Grid xs={6} item>
+                                            <Typography className="details-item">
+                                                Gender
+                                            </Typography>
+                                            <Typography className="dryer-text-md">
+                                                {agentDetailAPI?.gender}
+                                            </Typography>
+                                        </Grid>
+                                    </Grid>
 
-                        <Card
-                            className="kyc-documents-card card-redius"
-                            sx={{ mb: 2 }}
-                        >
-                            <Stack className="kyc-quiz-info-contianer">
-                                <Box>
+                                    {agentDetailAPI?.userAddresses[0] && (
+                                        <Box sx={{ marginTop: 2 }}>
+                                            <Typography className="details-item">
+                                                Address
+                                            </Typography>
+                                            <Typography className="dryer-text-md">
+                                                {`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[1].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI.userAddresses[0].pincode}`}
+                                            </Typography>
+                                        </Box>
+                                    )}
+                                </Box>
+
+                                <Card className="kyc-documents-card card-redius">
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                        onClick={handleisKycDetailsOpen}
+                                    >
+                                        <Typography>
+                                            KYC Documents (
+                                            {agentDetailAPI?.userDocs.length})
+                                        </Typography>
+                                        <ArrowForward className="arrow-btn" />
+                                    </Stack>
+                                </Card>
+
+                                <Card className="kyc-documents-card card-redius">
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Typography>
+                                            Bank Account Details (
+                                            {
+                                                agentDetailAPI?.userBankdetails
+                                                    .length
+                                            }
+                                            )
+                                        </Typography>
+                                        <ArrowForward className="arrow-btn" />
+                                    </Stack>
+                                </Card>
+
+                                <Card
+                                    className="kyc-documents-card card-redius"
+                                    sx={{ mb: 2 }}
+                                >
+                                    <Stack className="kyc-quiz-info-contianer">
+                                        <Box>
+                                            <Typography className="heading-drayer">
+                                                Overall Confidence Score
+                                            </Typography>
+                                            <Stack flexDirection="row">
+                                                <Check className="check-color" />
+                                                <Typography className="text-sm-gray details-item">
+                                                    Good credit score
+                                                </Typography>
+                                            </Stack>
+                                            <Stack flexDirection="row">
+                                                <Check className="check-color" />
+                                                <Typography className="text-sm-gray details-item">
+                                                    5+ years of experience
+                                                </Typography>
+                                            </Stack>
+                                            <Stack flexDirection="row">
+                                                <Check className="check-color" />
+                                                <Typography className="text-sm-gray details-item">
+                                                    Good credit score
+                                                </Typography>
+                                            </Stack>
+                                        </Box>
+                                        <Box>
+                                            <PerformanceProgress
+                                                progressValue={80}
+                                                maxValue={100}
+                                                size={80}
+                                                background={
+                                                    theme.palette.primary.dark
+                                                }
+                                                showPercentage
+                                            />
+                                        </Box>
+                                    </Stack>
+
+                                    <Divider className="divider" />
+
                                     <Typography className="heading-drayer">
-                                        Overall Confidence Score
+                                        Psychometric Analysis Results
                                     </Typography>
-                                    <Stack flexDirection="row">
-                                        <Check className="check-color" />
-                                        <Typography className="text-sm-gray details-item">
-                                            Good credit score
-                                        </Typography>
+
+                                    <Stack
+                                        className="kyc-quiz-info-contianer"
+                                        sx={{ mt: 2 }}
+                                    >
+                                        <Box>
+                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                                Grit
+                                            </Typography>
+                                            <Typography className="details-item">
+                                                Persistent in overcoming
+                                                challenges for sales success.
+                                            </Typography>
+                                        </Box>
+                                        <Box>
+                                            <PerformanceProgress
+                                                progressValue={35}
+                                                maxValue={100}
+                                                size={80}
+                                                showPercentage
+                                                background={
+                                                    theme.palette.primary.dark
+                                                }
+                                            />
+                                        </Box>
                                     </Stack>
-                                    <Stack flexDirection="row">
-                                        <Check className="check-color" />
-                                        <Typography className="text-sm-gray details-item">
-                                            5+ years of experience
-                                        </Typography>
+
+                                    <Divider className="divider" />
+
+                                    <Stack className="kyc-quiz-info-contianer">
+                                        <Box>
+                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                                Extraversion
+                                            </Typography>
+                                            <Typography className="details-item">
+                                                Outgoing and sociable, fostering
+                                                positive connections.
+                                            </Typography>
+                                        </Box>
+                                        <Box>
+                                            <PerformanceProgress
+                                                progressValue={35}
+                                                maxValue={100}
+                                                size={80}
+                                                showPercentage
+                                                background={
+                                                    theme.palette.primary.dark
+                                                }
+                                            />
+                                        </Box>
                                     </Stack>
-                                    <Stack flexDirection="row">
-                                        <Check className="check-color" />
-                                        <Typography className="text-sm-gray details-item">
-                                            Good credit score
-                                        </Typography>
+
+                                    <Divider className="divider" />
+
+                                    <Stack className="kyc-quiz-info-contianer">
+                                        <Box>
+                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                                Persuasion
+                                            </Typography>
+                                            <Typography className="details-item">
+                                                Effective communicator, adept at
+                                                conveying product value.
+                                            </Typography>
+                                        </Box>
+                                        <Box>
+                                            <PerformanceProgress
+                                                progressValue={35}
+                                                maxValue={100}
+                                                size={80}
+                                                showPercentage
+                                                background={
+                                                    theme.palette.primary.dark
+                                                }
+                                            />
+                                        </Box>
                                     </Stack>
+
+                                    <Divider className="divider" />
+
+                                    <Stack className="kyc-quiz-info-contianer">
+                                        <Box>
+                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                                Growth Mindset
+                                            </Typography>
+                                            <Typography className="details-item">
+                                                Embraces learning and adapts for
+                                                ongoing sales improvement.s
+                                            </Typography>
+                                        </Box>
+                                        <Box>
+                                            <PerformanceProgress
+                                                progressValue={35}
+                                                maxValue={100}
+                                                size={80}
+                                                showPercentage
+                                                background={
+                                                    theme.palette.primary.dark
+                                                }
+                                            />
+                                        </Box>
+                                    </Stack>
+
+                                    <Divider className="divider" />
+
+                                    <Button
+                                        className="kyc-quiz-info-contianer"
+                                        onClick={handleClickOpen}
+                                        variant="text"
+                                        fullWidth
+                                        sx={{ p: 0 }}
+                                    >
+                                        <Typography className="arrow-btn">
+                                            VIEW TEST ANSWERS
+                                        </Typography>
+                                        <Box className="arrow-btn">
+                                            <ArrowForward />
+                                        </Box>
+                                    </Button>
+                                </Card>
+                            </Box>
+                        )}
+
+                        {agentDetailAPI?.stagecode === 'APED' && (
+                            <>
+                                <Box
+                                    className="drawer-precent-btn-green margin-top-bottom"
+                                    sx={{ mt: 2 }}
+                                >
+                                    <Typography
+                                        className="btn-font"
+                                        onClick={handleApproveAgent}
+                                    >
+                                        APPROVE CANDIDATE
+                                    </Typography>
                                 </Box>
-                                <Box>
-                                    <PerformanceProgress
-                                        progressValue={80}
-                                        maxValue={100}
-                                        size={80}
-                                        background={theme.palette.primary.dark}
-                                        showPercentage
-                                    />
+                                <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
+                                    <Typography
+                                        className="btn-font"
+                                        onClick={handleDenyOnboarding}
+                                    >
+                                        DENY CANDIDATE
+                                    </Typography>
                                 </Box>
+                            </>
+                        )}
+
+                        {agentDetailAPI?.stagecode === 'NEW' && (
+                            <Stack className="onboarding-link-marginTop">
+                                <Button
+                                    className="btn-font onboarding-link"
+                                    onClick={handleSendonboarding}
+                                >
+                                    SEND ONBOARDING LINK
+                                </Button>
+                                <Button
+                                    variant="text"
+                                    color="error"
+                                    className="btn-font"
+                                    onClick={handleDenyOnboarding}
+                                >
+                                    DENY
+                                </Button>
                             </Stack>
+                        )}
 
-                            <Divider className="divider" />
-
-                            <Typography className="heading-drayer">
-                                Psychometric Analysis Results
-                            </Typography>
-
-                            <Stack
-                                className="kyc-quiz-info-contianer"
-                                sx={{ mt: 2 }}
-                            >
-                                <Box>
-                                    <Typography className="heading-drayer text-alignment-drawer-head">
-                                        Grit
-                                    </Typography>
-                                    <Typography className="details-item">
-                                        Persistent in overcoming challenges for
-                                        sales success.
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <PerformanceProgress
-                                        progressValue={35}
-                                        maxValue={100}
-                                        size={80}
-                                        showPercentage
-                                        background={theme.palette.primary.dark}
-                                    />
-                                </Box>
-                            </Stack>
-
-                            <Divider className="divider" />
-
-                            <Stack className="kyc-quiz-info-contianer">
-                                <Box>
-                                    <Typography className="heading-drayer text-alignment-drawer-head">
-                                        Extraversion
-                                    </Typography>
-                                    <Typography className="details-item">
-                                        Outgoing and sociable, fostering
-                                        positive connections.
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <PerformanceProgress
-                                        progressValue={35}
-                                        maxValue={100}
-                                        size={80}
-                                        showPercentage
-                                        background={theme.palette.primary.dark}
-                                    />
-                                </Box>
-                            </Stack>
-
-                            <Divider className="divider" />
-
-                            <Stack className="kyc-quiz-info-contianer">
-                                <Box>
-                                    <Typography className="heading-drayer text-alignment-drawer-head">
-                                        Persuasion
-                                    </Typography>
-                                    <Typography className="details-item">
-                                        Effective communicator, adept at
-                                        conveying product value.
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <PerformanceProgress
-                                        progressValue={35}
-                                        maxValue={100}
-                                        size={80}
-                                        showPercentage
-                                        background={theme.palette.primary.dark}
-                                    />
-                                </Box>
-                            </Stack>
-
-                            <Divider className="divider" />
-
-                            <Stack className="kyc-quiz-info-contianer">
-                                <Box>
-                                    <Typography className="heading-drayer text-alignment-drawer-head">
-                                        Growth Mindset
-                                    </Typography>
-                                    <Typography className="details-item">
-                                        Embraces learning and adapts for ongoing
-                                        sales improvement.s
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <PerformanceProgress
-                                        progressValue={35}
-                                        maxValue={100}
-                                        size={80}
-                                        showPercentage
-                                        background={theme.palette.primary.dark}
-                                    />
-                                </Box>
-                            </Stack>
-
-                            <Divider className="divider" />
-
-                            <Button
-                                className="kyc-quiz-info-contianer"
-                                onClick={handleClickOpen}
-                                variant="text"
-                                fullWidth
-                                sx={{ p: 0 }}
-                            >
-                                <Typography className="arrow-btn">
-                                    VIEW TEST ANSWERS
-                                </Typography>
-                                <Box className="arrow-btn">
-                                    <ArrowForward />
-                                </Box>
-                            </Button>
-                        </Card>
-                    </Box>
-                )}
-
-                {agentDetailAPI?.stagecode === 'APED' && (
-                    <>
-                        <Box
-                            className="drawer-precent-btn-green margin-top-bottom"
-                            sx={{ mt: 2 }}
+                        <BootstrapDialog
+                            onClose={handleClose}
+                            aria-labelledby="customized-dialog-title"
+                            open={open}
                         >
-                            <Typography
-                                className="btn-font"
-                                onClick={handleApproveAgent}
+                            <DialogTitle
+                                sx={{ m: 0, p: 2 }}
+                                id="customized-dialog-title"
                             >
-                                APPROVE CANDIDATE
-                            </Typography>
-                        </Box>
-                        <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
-                            <Typography
-                                className="btn-font"
-                                onClick={handleDenyOnboarding}
+                                Psychometric Analysis - Test Answers
+                            </DialogTitle>
+                            <IconButton
+                                aria-label="close"
+                                onClick={handleClose}
+                                sx={{
+                                    position: 'absolute',
+                                    right: 8,
+                                    top: 8,
+                                    color: (theme) => theme.palette.grey[500],
+                                }}
                             >
-                                DENY CANDIDATE
-                            </Typography>
-                        </Box>
+                                <Close />
+                            </IconButton>
+                            <DialogContent
+                                sx={{
+                                    minWidth: '600px',
+                                    paddingTop: '0 !important',
+                                    paddingBottom: '0 !important',
+                                }}
+                            >
+                                <Box
+                                    className="border-bottom-inModal"
+                                    sx={{ paddingTop: '0 !important' }}
+                                >
+                                    <Typography>
+                                        My interests change from year to year...
+                                    </Typography>
+                                    <Typography className="heading-drayer">
+                                        Fully disagree
+                                    </Typography>
+                                </Box>
+                                <Box className="border-bottom-inModal">
+                                    <Typography>
+                                        My interests change from year to year...
+                                    </Typography>
+                                    <Typography className="heading-drayer">
+                                        Fully disagree
+                                    </Typography>
+                                </Box>
+                                <Box
+                                    className="border-bottom-inModal"
+                                    sx={{ borderBottom: 'none !important' }}
+                                >
+                                    <Typography>
+                                        My interests change from year to year...
+                                    </Typography>
+                                    <Typography className="heading-drayer">
+                                        Fully disagree
+                                    </Typography>
+                                </Box>
+                            </DialogContent>
+                        </BootstrapDialog>
                     </>
                 )}
-
-                {agentDetailAPI?.stagecode === 'NEW' && (
-                    <Stack className="onboarding-link-marginTop">
-                        <Button
-                            className="btn-font onboarding-link"
-                            onClick={handleSendonboarding}
-                        >
-                            SEND ONBOARDING LINK
-                        </Button>
-                        <Button
-                            variant="text"
-                            color="error"
-                            className="btn-font"
-                            onClick={handleDenyOnboarding}
-                        >
-                            DENY
-                        </Button>
-                    </Stack>
-                )}
-
-                <BootstrapDialog
-                    onClose={handleClose}
-                    aria-labelledby="customized-dialog-title"
-                    open={open}
-                >
-                    <DialogTitle
-                        sx={{ m: 0, p: 2 }}
-                        id="customized-dialog-title"
-                    >
-                        Psychometric Analysis - Test Answers
-                    </DialogTitle>
-                    <IconButton
-                        aria-label="close"
-                        onClick={handleClose}
-                        sx={{
-                            position: 'absolute',
-                            right: 8,
-                            top: 8,
-                            color: (theme) => theme.palette.grey[500],
-                        }}
-                    >
-                        <Close />
-                    </IconButton>
-                    <DialogContent
-                        sx={{
-                            minWidth: '600px',
-                            paddingTop: '0 !important',
-                            paddingBottom: '0 !important',
-                        }}
-                    >
-                        <Box
-                            className="border-bottom-inModal"
-                            sx={{ paddingTop: '0 !important' }}
-                        >
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
-                        <Box className="border-bottom-inModal">
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
-                        <Box
-                            className="border-bottom-inModal"
-                            sx={{ borderBottom: 'none !important' }}
-                        >
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
-                    </DialogContent>
-                </BootstrapDialog>
             </AgentDrawerStyles>
         </Drawer>
     )

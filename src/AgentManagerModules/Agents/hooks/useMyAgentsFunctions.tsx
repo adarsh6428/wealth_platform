@@ -187,7 +187,7 @@ export const useMyAgentsFunction = () => {
         },
         {
             field: 'roleName',
-            headerName: 'Status',
+            headerName: 'Role',
             sortable: true,
             disableColumnMenu: true,
             flex: 3,

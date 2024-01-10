@@ -124,6 +124,7 @@ export const HiringAgent = () => {
         searchParams.get('category') || 'ALL'
     )
     const [pageIndex, setPageIndex] = useState('0')
+    const [isKycDetailsOpen, setIsKycDetailsOpen] = useState<boolean>(false)
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
@@ -180,6 +181,11 @@ export const HiringAgent = () => {
 
     const handleHiringUserDrawer = () => {
         setHiringUserDrawerOpen(!hiringUserDrawerOpen)
+        setIsKycDetailsOpen(false)
+    }
+
+    const handleisKycDetailsOpen = () => {
+        setIsKycDetailsOpen(!isKycDetailsOpen)
     }
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
@@ -542,6 +548,8 @@ export const HiringAgent = () => {
                         handleHiringUserDrawer={handleHiringUserDrawer}
                         agentDetailsId={currentSelectedAgent}
                         fetchGetAgentMasterData={fetchGetAgentMasterData}
+                        handleisKycDetailsOpen={handleisKycDetailsOpen}
+                        isKycDetailsOpen={isKycDetailsOpen}
                     />
                 )}
             </Container>

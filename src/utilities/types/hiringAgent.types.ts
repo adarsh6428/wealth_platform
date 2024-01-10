@@ -51,4 +51,6 @@ export interface IAgentDrawerProps {
     handleHiringUserDrawer: () => void
     agentDetailsId: string
     fetchGetAgentMasterData: () => void
+    isKycDetailsOpen: boolean
+    handleisKycDetailsOpen: () => void
 }

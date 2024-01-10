@@ -21,7 +21,71 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
+import { SetStateAction } from 'react'
 import { useMyAgentsFunction } from '../hooks'
+
+interface Label {
+    labelCode: string
+    labelCount: number
+}
+
+const CustomFooter = ({
+    pageIndex,
+    setPageIndex,
+    pageSize,
+    agentRowsCount,
+    currentHiringActiveChip,
+}: {
+    pageIndex: string
+    setPageIndex: React.Dispatch<SetStateAction<string>>
+    pageSize: string
+    agentRowsCount: Label[] | undefined
+    currentHiringActiveChip: string
+}) => (
+    <div
+        style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '16px 0',
+        }}
+    >
+        <Box>
+            {pageIndex !== '0' && (
+                <Button
+                    variant="text"
+                    color="primary"
+                    onClick={() =>
+                        setPageIndex((prevIndex) => {
+                            const pgId = parseInt(prevIndex, 10) - 1
+                            return pgId.toString()
+                        })
+                    }
+                >
+                    Previous Page
+                </Button>
+            )}
+        </Box>
+
+        {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
+            (agentRowsCount?.find(
+                (rows) => rows.labelCode === currentHiringActiveChip
+            )?.labelCount ?? 0) && (
+            <Button
+                variant="text"
+                color="primary"
+                onClick={() =>
+                    setPageIndex((prevIndex) => {
+                        const pgId = parseInt(prevIndex, 10) + 1
+                        return pgId.toString()
+                    })
+                }
+            >
+                Next Page
+            </Button>
+        )}
+    </div>
+)
 
 export const MyAgents = () => {
     const theme = useTheme()
@@ -44,9 +108,10 @@ export const MyAgents = () => {
         moveAgentToArchive,
         handleDiscardSelection,
         searchMasterAgentData,
+        pageIndex,
+        setPageIndex,
+        pageSize,
     } = useMyAgentsFunction()
-
-    console.log(searchMasterAgentData)
 
     return (
         <AgentListStyles>
@@ -184,6 +249,19 @@ export const MyAgents = () => {
                                     ? handleRowClick
                                     : undefined
                             }
+                            slots={{
+                                footer: () => (
+                                    <CustomFooter
+                                        pageIndex={pageIndex}
+                                        setPageIndex={setPageIndex}
+                                        pageSize={pageSize}
+                                        agentRowsCount={agentRowsCount}
+                                        currentHiringActiveChip={
+                                            currentHiringActiveChip
+                                        }
+                                    />
+                                ),
+                            }}
                         />
                     )}
                 </Box>
@@ -254,7 +332,8 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
         gap: theme.spacing(2),
         overflow: 'auto',
         '& .chip-item': {
-            padding: theme.spacing(1.5),
+            padding: theme.spacing(2.5),
+            borderRadius: theme.spacing(5),
             background: theme.palette.background.paper,
             '&.active': {
                 background: theme.palette.info.main,

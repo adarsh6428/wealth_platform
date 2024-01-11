@@ -19,7 +19,7 @@ import {
     styled,
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
 import { SuccessOrientation } from '.'
@@ -34,7 +34,6 @@ interface FileData {
 }
 
 export const AddKycCertiticates = () => {
-    const navigate = useNavigate()
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
 
@@ -61,7 +60,7 @@ export const AddKycCertiticates = () => {
             subtype: 'IC',
             file: '',
             fileName: '',
-            userDocId: 1,
+            userDocId: 0,
             isRequired: true,
         },
         {
@@ -69,7 +68,7 @@ export const AddKycCertiticates = () => {
             subtype: 'MT',
             file: '',
             fileName: '',
-            userDocId: 1,
+            userDocId: -1,
             isRequired: true,
         },
     ])
@@ -102,7 +101,7 @@ export const AddKycCertiticates = () => {
         setFilesData((prevFilesData) => {
             const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `certificate ${newCertificateNumber + 1}`,
+                name: `Other Certificate`,
                 subtype: 'other',
                 file: '',
                 fileName: '',
@@ -137,32 +136,22 @@ export const AddKycCertiticates = () => {
     const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
         setIsDragging(false)
-        setIsFileLoading(true)
 
         const { files } = e.dataTransfer
-        if (files.length > 0) {
-            const file: File = files[0]
-            const base64String = await convertFileToBase64(file)
-
-            if (agentDetailAPI?.userId) {
-                saveAdminDocs.mutate({
-                    userid: agentDetailAPI?.userId,
-                    artifacts: [
-                        {
-                            imagefile: base64String.slice(
-                                base64String.indexOf(',') + 1
-                            ),
-                            type: 'OTHER',
-                            subtype: filesData[formCertificateNumber].subtype,
-                            label: file.name,
-                            isOcrchecked: true,
-                            contentyype: file.type,
-                        },
-                    ],
-                })
-                setIsFileLoading(false)
-            }
+        if (files && files.length > 0) {
+            handleFileDrop(files)
         }
+    }
+
+    const removeRequiredFromImage = (userDocIdToUpdate: number) => {
+        setFilesData((prev) =>
+            prev.map((fileData) => {
+                if (fileData.userDocId === userDocIdToUpdate) {
+                    return { ...fileData, isRequired: false }
+                }
+                return fileData
+            })
+        )
     }
 
     const convertFileToBase64 = (file: File): Promise<string> =>
@@ -182,26 +171,41 @@ export const AddKycCertiticates = () => {
 
     const handleFileDrop = async (files: FileList) => {
         const file = files[0]
-        const base64String = await convertFileToBase64(file)
-        setIsFileLoading(true)
 
-        if (agentDetailAPI?.userId) {
-            saveAdminDocs.mutate({
-                userid: agentDetailAPI?.userId,
-                artifacts: [
-                    {
-                        imagefile: base64String.slice(
-                            base64String.indexOf(',') + 1
-                        ),
-                        type: 'USER_TRAINING',
-                        subtype: filesData[formCertificateNumber].subtype,
-                        label: file.name,
-                        isOcrchecked: true,
-                        contentyype: file.type,
-                    },
-                ],
-            })
-            setIsFileLoading(false)
+        if (file.size <= 5 * 1024 * 1024) {
+            if (file.type.startsWith('image/')) {
+                setIsFileLoading(true)
+                const base64String = await convertFileToBase64(file)
+
+                if (agentDetailAPI?.userId) {
+                    saveAdminDocs.mutate(
+                        {
+                            userid: agentDetailAPI?.userId,
+                            artifacts: [
+                                {
+                                    imagefile: base64String.slice(
+                                        base64String.indexOf(',') + 1
+                                    ),
+                                    type: file.type,
+                                    subtype:
+                                        filesData[formCertificateNumber]
+                                            .subtype,
+                                    label: file.name,
+                                    isOcrchecked: true,
+                                    contentyype: file.type,
+                                },
+                            ],
+                        },
+                        {
+                            onSuccess: () => setIsFileLoading(false),
+                        }
+                    )
+                }
+            } else {
+                toast('Upload image file only')
+            }
+        } else {
+            toast('File size is greater than 5MB')
         }
     }
 
@@ -231,7 +235,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData, agentDetailAPI, isValid])
+    }, [filesData, isValid])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -269,7 +273,7 @@ export const AddKycCertiticates = () => {
 
                     if (!existingOtherSubtypes.has(existingName)) {
                         const newOtherSubtype: FileData = {
-                            name: `certificate ${otherData.userDocId}`,
+                            name: `Other Certificate`,
                             subtype: 'other',
                             file: otherData.docpath || '',
                             fileName: otherData.label || '',
@@ -596,11 +600,22 @@ export const AddKycCertiticates = () => {
                                                     )}
                                                 </Box>
                                             )}
-                                            {!item.isRequired && (
-                                                <Typography className="required-text end">
-                                                    SKIP FOR NOW
-                                                </Typography>
-                                            )}
+
+                                            {item.isRequired &&
+                                                item.subtype.toLowerCase() !==
+                                                    'other' &&
+                                                item.file === '' && (
+                                                    <Typography
+                                                        className="required-text end"
+                                                        onClick={() =>
+                                                            removeRequiredFromImage(
+                                                                item.userDocId
+                                                            )
+                                                        }
+                                                    >
+                                                        SKIP FOR NOW
+                                                    </Typography>
+                                                )}
                                         </Stack>
                                     )
                             )}
@@ -814,6 +829,8 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 flexDirection: 'column',
                 gap: theme.spacing(1.5),
                 height: 'min-content',
+                position: 'sticky',
+                top: theme.spacing(4),
             },
         },
         '& .required-text': {

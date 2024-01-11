@@ -67,10 +67,13 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBSEClientDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
     transactionInProgress: `${MUTUAL_FUNDS_BASE_URL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
     CustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
+    sendOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/SendOTPAuth`,
+    verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     // AGENT MANAGER
     postDataForAgentKyc: `${AGENT_MANAGER_BASE_URL}/SendKYCOTP`,

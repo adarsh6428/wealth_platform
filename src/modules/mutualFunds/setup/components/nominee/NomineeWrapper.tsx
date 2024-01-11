@@ -1,14 +1,18 @@
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer } from 'src/components'
+import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
 import { nomineeSchema } from 'src/utilities'
-import { useNomineeWrapper } from '../hooks'
-import { NomineeForm } from './NomineeForm'
+import { NomineeForm } from '.'
+import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'
+import { NomineeAuthentication } from './nomineeAuth'
 
 const MAX_NOMINEES = 3
 export const NomineeWrapper = () => {
+    const { setActiveFundSetupStep } = useMutualFundsContext()
     const {
+        nomineesAuthenticated,
         handleNext,
         addUpdateNominee,
         getCustomerNominees,
@@ -16,9 +20,10 @@ export const NomineeWrapper = () => {
         savedForm,
         handleAddNominee,
         handleShareSubmit,
-        handleAuthenticateNominee,
         handleOnDelete,
         handleOnSave,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
     } = useNomineeWrapper()
 
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
@@ -29,15 +34,24 @@ export const NomineeWrapper = () => {
     )
 
     const handleValidateAndNext = () => {
-        const invalidForm = savedForm.find(
-            (nominee) => !nomineeSchema.isValidSync(nominee)
-        )
+        if (nomineesAuthenticated)
+            return setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+        const invalidForm = savedForm
+            .filter(({ nomineeId, isActive }) => nomineeId || isActive)
+            .find((nominee) => !nomineeSchema.isValidSync(nominee))
         if (totalShare === 100 && !invalidForm) return handleNext()
         return false
     }
 
     return (
         <Stack flex={1}>
+            <NomineeAuthentication
+                nomineeDetails={activeNominees}
+                openNomineeAuthentication={openNomineeAuthentication}
+                setOpenNomineeAuthentication={setOpenNomineeAuthentication}
+                getCustomerNominees={getCustomerNominees}
+                authenticationDetails={nominees?.authenticationDetails}
+            />
             <Stack p={2} flex={1} direction="column" gap={2}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h5" fontWeight={800}>
@@ -86,16 +100,7 @@ export const NomineeWrapper = () => {
                 >
                     ADD ANOTHER NOMINEE
                 </Button>
-                {/* {!nominees?.nomineeAuthenticationDetails?.isAuthenticated &&
-                    nominees?.nomineeAuthenticationDetails?.returnUrl && (
-                        <Button
-                            onClick={handleAuthenticateNominee}
-                            variant="contained"
-                            fullWidth
-                        >
-                            Authenticate Nominees
-                        </Button>
-                    )} */}
+
                 <Typography variant="body2" textAlign="center">
                     {!activeNominees.length
                         ? 'At least One Nominee is required'
@@ -118,14 +123,16 @@ export const NomineeWrapper = () => {
                 </Button>
                 <Button
                     onClick={handleValidateAndNext}
+                    // onClick={() => setOpenNomineeAuthentication(true)}
                     fullWidth
                     variant="contained"
+                    disabled={activeNominees.length === 0}
                 >
-                    {addUpdateNominee.isLoading ? (
+                    {addUpdateNominee.isLoading && (
                         <CircularProgress color="secondary" size={20} />
-                    ) : (
-                        'Next Step'
                     )}
+                    {!addUpdateNominee.isLoading &&
+                        (nomineesAuthenticated ? 'Next' : 'AUTHENTICATE')}
                 </Button>
             </ButtonContainer>
         </Stack>

@@ -15,7 +15,7 @@ import { DateInput, DropDown, TextInput } from 'src/components'
 import { maxDOB } from 'src/modules/addClient/constant'
 import { TNomineeSchema } from 'src/utilities'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
-import { useNomineeForm } from '../hooks'
+import { useNomineeForm } from '../..'
 
 interface INomineeForm {
     index: number

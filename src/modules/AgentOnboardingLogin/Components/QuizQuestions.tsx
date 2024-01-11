@@ -15,17 +15,12 @@ import { Fragment, useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { useQuizOnboarding } from '..'
-
-interface IQuizSelectedAnswers {
-    answerid: number
-    userid: string
-    questionid: number
-}
+import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 
 export const QuizQuestion = () => {
     const theme = useTheme()
-    const { quizQuestions, getQuizQuestions } = useQuizOnboarding()
+    const { quizQuestions, getQuizQuestions, postUserQuestionAnswer } =
+        useQuizOnboarding()
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
@@ -77,18 +72,22 @@ export const QuizQuestion = () => {
     }
 
     const quizSaveProceed = () => {
-        updateAgentDetail.mutate(
-            {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentDetailAPI?.userId ?? '',
-                stagecode: 'APED',
+        postUserQuestionAnswer.mutate(selectedAnswers, {
+            onSuccess: () => {
+                updateAgentDetail.mutate(
+                    {
+                        userId: agentDetailAPI?.userId ?? '',
+                        loggedUserID: agentDetailAPI?.userId ?? '',
+                        stagecode: 'APED',
+                    },
+                    {
+                        onSuccess: () => {
+                            showHideCongratulationsDialog()
+                        },
+                    }
+                )
             },
-            {
-                onSuccess: () => {
-                    showHideCongratulationsDialog()
-                },
-            }
-        )
+        })
     }
 
     const handleNextQuestion = () => {
@@ -276,8 +275,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                 />
 
                 <Typography className="dialog-title">
-                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}`}
-                    !
+                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}!`}
                 </Typography>
 
                 <Typography className="dialog-bold-txt">

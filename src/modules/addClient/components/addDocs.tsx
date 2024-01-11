@@ -185,7 +185,7 @@ export function AddDocuments() {
                                                         textTransform="uppercase"
                                                         variant="h6"
                                                     >
-                                                        {card.shortname}
+                                                        {card.subTypeDisplay}
                                                     </Typography>
                                                     <Box display="flex" gap={1}>
                                                         {card?.type?.map(

@@ -4,6 +4,7 @@ import {
     Check,
     Close,
     EmailOutlined,
+    OpenInFullOutlined,
     PhoneOutlined,
 } from '@mui/icons-material'
 import {
@@ -23,10 +24,11 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
-import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
+import { StatusColors, chipStatusColors } from '.'
+import { useAgentDrawerFunction } from '..'
 
 export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,
@@ -53,6 +55,24 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
         agentDetailsId,
     })
 
+    const [showDocDialog, setShowDocDialog] = useState<boolean>(false)
+    const [openDocUserId, setOpenDocUserId] = useState<number>(0)
+
+    const handleKycDocDialog = () => {
+        setShowDocDialog(!showDocDialog)
+    }
+
+    const showKycDocDialog = (id: number) => {
+        setOpenDocUserId(id)
+        setShowDocDialog(true)
+    }
+
+    const circularProgressColors: [string, string, string] = [
+        '#BE123C',
+        '#D7824F',
+        theme.palette.common.lightGreen2 ?? '',
+    ]
+
     return (
         <Drawer
             open={hiringUserDrawerOpen}
@@ -76,32 +96,104 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                 {isKycDetailsOpen && (
                     <>
                         <Stack className="header">
+                            <Stack flexDirection="row" alignItems="center">
+                                <IconButton
+                                    onClick={handleisKycDetailsOpen}
+                                    type="button"
+                                >
+                                    <ArrowBack />
+                                </IconButton>
+                                <Typography>KYC Documents</Typography>
+                            </Stack>
                             <IconButton
-                                onClick={handleisKycDetailsOpen}
+                                onClick={handleHiringUserDrawer}
                                 type="button"
                             >
-                                <ArrowBack />
+                                <Close />
                             </IconButton>
-                            <Typography>KYC Documents</Typography>
                         </Stack>
-                        <Stack gap={2}>
+                        <Stack sx={{ my: 2, gap: 2 }}>
                             {agentDetailAPI?.userDocs.map((docs) => (
-                                <>
+                                <Box
+                                    className="drawer-docs"
+                                    key={docs.userDocId}
+                                >
                                     <Box
                                         key={docs.userDocId}
                                         component="img"
                                         src={docs.docpath}
                                         sx={{
                                             maxHeight: '300px',
+                                            maxWidth: '60%',
                                             objectFit: 'contain',
                                         }}
                                     />
                                     <Typography variant="body2">
                                         {docs.docName}
                                     </Typography>
-                                </>
+                                    <IconButton
+                                        sx={{
+                                            position: 'absolute',
+                                            right: theme.spacing(1),
+                                            top: theme.spacing(1),
+                                        }}
+                                        onClick={() =>
+                                            showKycDocDialog(docs.userDocId)
+                                        }
+                                    >
+                                        <OpenInFullOutlined
+                                            color="info"
+                                            fontSize="small"
+                                        />
+                                    </IconButton>
+                                </Box>
                             ))}
                         </Stack>
+
+                        <Dialog
+                            open={showDocDialog}
+                            onClose={handleKycDocDialog}
+                        >
+                            <DialogTitle>
+                                <Stack
+                                    flexDirection="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                    gap={2}
+                                >
+                                    {agentDetailAPI?.userDocs.map(
+                                        (doc) =>
+                                            doc.userDocId === openDocUserId && (
+                                                <Fragment key={doc.userDocId}>
+                                                    <Typography variant="body2">
+                                                        {doc.docName}
+                                                    </Typography>
+                                                </Fragment>
+                                            )
+                                    )}
+                                    <IconButton
+                                        onClick={handleKycDocDialog}
+                                        disableRipple
+                                    >
+                                        <Close />
+                                    </IconButton>
+                                </Stack>
+                            </DialogTitle>
+                            <DialogContent>
+                                {agentDetailAPI?.userDocs.map(
+                                    (doc) =>
+                                        doc.userDocId === openDocUserId && (
+                                            <Box
+                                                key={doc.userDocId}
+                                                component="img"
+                                                maxWidth="100%"
+                                                maxHeight="500px"
+                                                src={doc.docpath}
+                                            />
+                                        )
+                                )}
+                            </DialogContent>
+                        </Dialog>
                     </>
                 )}
 
@@ -251,12 +343,19 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                     )}
                                 </Box>
 
-                                <Card className="kyc-documents-card card-redius">
+                                <Button
+                                    disableRipple
+                                    fullWidth
+                                    variant="text"
+                                    onClick={handleisKycDetailsOpen}
+                                    className="kyc-documents-card card-redius"
+                                >
                                     <Stack
                                         flexDirection="row"
                                         justifyContent="space-between"
                                         alignItems="center"
-                                        onClick={handleisKycDetailsOpen}
+                                        width="100%"
+                                        color="White"
                                     >
                                         <Typography>
                                             KYC Documents (
@@ -264,13 +363,20 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Typography>
                                         <ArrowForward className="arrow-btn" />
                                     </Stack>
-                                </Card>
+                                </Button>
 
-                                <Card className="kyc-documents-card card-redius">
+                                <Button
+                                    disableRipple
+                                    fullWidth
+                                    variant="text"
+                                    className="kyc-documents-card card-redius"
+                                >
                                     <Stack
                                         flexDirection="row"
                                         justifyContent="space-between"
                                         alignItems="center"
+                                        width="100%"
+                                        color="White"
                                     >
                                         <Typography>
                                             Bank Account Details (
@@ -282,7 +388,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Typography>
                                         <ArrowForward className="arrow-btn" />
                                     </Stack>
-                                </Card>
+                                </Button>
 
                                 <Card
                                     className="kyc-documents-card card-redius"
@@ -316,11 +422,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             <PerformanceProgress
                                                 progressValue={80}
                                                 maxValue={100}
-                                                size={80}
+                                                size={90}
+                                                thickness={4.5}
                                                 background={
                                                     theme.palette.primary.dark
                                                 }
                                                 showPercentage
+                                                colors={circularProgressColors}
                                             />
                                         </Box>
                                     </Stack>
@@ -346,13 +454,15 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={35}
+                                                progressValue={93}
                                                 maxValue={100}
-                                                size={80}
+                                                size={70}
                                                 showPercentage
+                                                thickness={4}
                                                 background={
                                                     theme.palette.primary.dark
                                                 }
+                                                colors={circularProgressColors}
                                             />
                                         </Box>
                                     </Stack>
@@ -371,13 +481,15 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={35}
+                                                progressValue={45}
                                                 maxValue={100}
-                                                size={80}
+                                                size={70}
                                                 showPercentage
+                                                thickness={4}
                                                 background={
                                                     theme.palette.primary.dark
                                                 }
+                                                colors={circularProgressColors}
                                             />
                                         </Box>
                                     </Stack>
@@ -396,13 +508,15 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={35}
+                                                progressValue={29}
                                                 maxValue={100}
-                                                size={80}
+                                                size={70}
                                                 showPercentage
+                                                thickness={4}
                                                 background={
                                                     theme.palette.primary.dark
                                                 }
+                                                colors={circularProgressColors}
                                             />
                                         </Box>
                                     </Stack>
@@ -421,13 +535,15 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={35}
+                                                progressValue={75}
                                                 maxValue={100}
-                                                size={80}
+                                                size={70}
                                                 showPercentage
+                                                thickness={4}
                                                 background={
                                                     theme.palette.primary.dark
                                                 }
+                                                colors={circularProgressColors}
                                             />
                                         </Box>
                                     </Stack>
@@ -439,6 +555,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         onClick={handleClickOpen}
                                         variant="text"
                                         fullWidth
+                                        disableRipple
                                         sx={{ p: 0 }}
                                     >
                                         <Typography className="arrow-btn">
@@ -561,23 +678,6 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     )
 }
 
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-    '& .MuiDialogContent-root': {
-        padding: theme.spacing(2),
-    },
-    '& .MuiDialogActions-root': {
-        padding: theme.spacing(1),
-    },
-    '.border-bottom-inModal': {
-        borderBottom: '1px solid #F3F3F3',
-        padding: '12px 0',
-    },
-    '.heading-drayer': {
-        fontSize: '18px',
-        fontWeight: '800',
-    },
-}))
-
 const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     height: '100%',
     '.header': {
@@ -641,6 +741,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     '.kyc-documents-card': {
         padding: theme.spacing(2),
         marginTop: theme.spacing(2),
+        background: theme.palette.background.paper,
     },
     '.heading-drayer': {
         fontSize: '18px',
@@ -708,5 +809,11 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing(2),
+    },
+    '.drawer-docs': {
+        background: theme.palette.primary.dark,
+        padding: theme.spacing(2),
+        borderRadius: theme.spacing(2),
+        position: 'relative',
     },
 }))

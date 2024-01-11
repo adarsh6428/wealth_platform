@@ -46,6 +46,9 @@ export const QuizQuestion = () => {
         setOpenCongDialog((prev) => !prev)
     }
 
+    const [areAllQuestionsDone, setAreAllQuestionsDone] =
+        useState<boolean>(false)
+
     const handleSelectedAnswer = (
         answerid: number,
         questionid: number,
@@ -65,15 +68,27 @@ export const QuizQuestion = () => {
                     (obj) => !Object.values(obj).every((value) => value === '')
                 )
             ) {
-                updateAgentDetail.mutate({
-                    userId: agentDetailAPI?.userId ?? '',
-                    loggedUserID: agentDetailAPI?.userId ?? '',
-                    stagecode: 'APED',
-                })
-                showHideCongratulationsDialog()
+                setAreAllQuestionsDone(true)
+            } else {
+                setAreAllQuestionsDone(false)
             }
             return newSelectedAnswers
         })
+    }
+
+    const quizSaveProceed = () => {
+        updateAgentDetail.mutate(
+            {
+                userId: agentDetailAPI?.userId ?? '',
+                loggedUserID: agentDetailAPI?.userId ?? '',
+                stagecode: 'APED',
+            },
+            {
+                onSuccess: () => {
+                    showHideCongratulationsDialog()
+                },
+            }
+        )
     }
 
     const handleNextQuestion = () => {
@@ -215,6 +230,21 @@ export const QuizQuestion = () => {
                         />
                     ))}
                 </Box>
+
+                <Stack className="footer-btns">
+                    <Box>
+                        <Button variant="text">Continue Later</Button>
+                    </Box>
+                    <Box>
+                        <Button
+                            variant="contained"
+                            disabled={!areAllQuestionsDone}
+                            onClick={quizSaveProceed}
+                        >
+                            Save and Proceed
+                        </Button>
+                    </Box>
+                </Stack>
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
         </QuizQuestionStyles>
@@ -324,18 +354,20 @@ const OnboardingSuccessDialogStyles = styled(Stack)(({ theme }) => ({
 const QuizQuestionStyles = styled(Box)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
-    height: 'calc(100vh - 120px)',
     background: 'url(/assets/images/agent-quiz-bg.png)',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'top right',
     '.quiz-title': {
-        marginTop: '100px',
+        marginTop: '80px',
         fontWeight: 700,
     },
     '.quiz-container': {
-        marginTop: '100px',
+        marginTop: '80px',
         flexDirection: 'column',
         gap: theme.spacing(2),
+        background: theme.palette.background.default,
+        padding: `${theme.spacing(6)} ${theme.spacing(4)}`,
+        borderRadius: theme.spacing(4),
         [theme.breakpoints.up('md')]: {
             flexDirection: 'row',
         },
@@ -383,7 +415,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dots': {
-        marginTop: '120px',
+        marginTop: '40px',
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(1),
@@ -399,5 +431,15 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
                 height: '15px',
             },
         },
+    },
+    '.footer-btns': {
+        position: 'absolute',
+        bottom: 0,
+        width: 'calc(100% - 100px)',
+        right: 0,
+        padding: theme.spacing(2),
+        background: theme.palette.background.default,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
     },
 }))

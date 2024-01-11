@@ -62,6 +62,9 @@ export const useClientDocsPreview = () => {
         return documentMap
     }, [customerData?.docDetails])
 
+    const id = customerData?.docDetails?.find((doc) => doc.shortname === 'CPHO')
+        ?.custDocId
+
     const handlePostProfilePhoto = async (img: File) => {
         const file = img
         const base64File = await makeBase64(file)
@@ -69,6 +72,7 @@ export const useClientDocsPreview = () => {
             customerId: customerId ?? '',
             artifacts: [
                 {
+                    custDocID: id ?? 0,
                     imagefile:
                         base64File?.slice(base64File.indexOf(',') + 1) ?? '',
                     type: 'ID_PROOF',

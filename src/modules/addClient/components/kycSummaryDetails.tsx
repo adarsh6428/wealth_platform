@@ -216,13 +216,13 @@ export const KycSummaryDetails = () => {
                                     <Box component={DarkPaper} padding={2}>
                                         <FormControlLabel
                                             {...kycSummaryForm.register(
-                                                'permanentCommonAddressSame',
+                                                'isCommunicationAddSame',
                                                 {
                                                     onChange(event) {
                                                         const value =
                                                             event.target.checked
                                                         kycSummaryForm.setValue(
-                                                            'permanentCommonAddressSame',
+                                                            'isCommunicationAddSame',
                                                             value
                                                         )
                                                         if (value) {
@@ -295,7 +295,7 @@ export const KycSummaryDetails = () => {
                                                 <Checkbox
                                                     checked={
                                                         kycSummaryForm.watch(
-                                                            'permanentCommonAddressSame'
+                                                            'isCommunicationAddSame'
                                                         ) || false
                                                     }
                                                 />
@@ -305,7 +305,7 @@ export const KycSummaryDetails = () => {
                                     </Box>
                                 )}
                                 {((activeStep === EAddClientSteps.addDetail &&
-                                    clientData?.permanentCommonAddressSame ===
+                                    clientData?.isCommunicationAddSame ===
                                         false) ||
                                     activeStep === EAddClientSteps.kyc) && (
                                     <>

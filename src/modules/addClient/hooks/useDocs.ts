@@ -55,6 +55,7 @@ export const useDocs = ({
                     artifacts: [
                         ...(p?.artifacts ?? []),
                         {
+                            custDocID: 0,
                             imagefile: base64File.slice(
                                 base64File.indexOf(',') + 1
                             ),

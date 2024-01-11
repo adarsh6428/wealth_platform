@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import clsx from 'clsx'
 import { Fragment, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Carousel, Header } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { ClientPortfolio, RhythmChart, portfolioDummyData } from '.'
@@ -75,6 +75,46 @@ const TextWithIcon = ({
                 </Typography>
             )}
         </Stack>
+    </Stack>
+)
+
+const FnaPending = ({
+    name,
+    customerId,
+}: {
+    name: string
+    customerId: string
+}) => (
+    <Stack
+        direction="column"
+        p={2}
+        border="2px solid"
+        borderColor="info.light"
+        borderRadius={4}
+        justifyContent="center"
+        alignItems="center"
+        bgcolor="background.paper"
+        gap={2}
+        textAlign="center"
+    >
+        <Box
+            component="img"
+            src="/assets/images/hourGlass.png"
+            borderRadius="100%"
+            height={100}
+            width={100}
+        />
+        <Typography fontSize={18} fontWeight={800}>
+            {name}&apos;s financial profile assessment is pending!
+        </Typography>
+        <Link
+            style={{ width: '100%', textDecoration: 'none' }}
+            to={`/${customerId}/fna`}
+        >
+            <Button fullWidth variant="contained">
+                Start Fna
+            </Button>
+        </Link>
     </Stack>
 )
 
@@ -332,7 +372,12 @@ export const ClientProfile = () => {
                 </ButtonGroup>
             </Stack>
 
-            <Stack p={2} direction="column" gap={3}>
+            <Stack
+                p={2}
+                direction="column"
+                gap={3}
+                bgcolor="background.default"
+            >
                 <Carousel
                     autoplay
                     interval={3000}
@@ -369,30 +414,43 @@ export const ClientProfile = () => {
                         },
                     }}
                 />
-                <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    bgcolor="background.paper"
-                    borderRadius={4}
-                    p={2}
-                >
-                    <Stack direction="column" gap={1}>
-                        <Typography variant="h6" fontSize={18}>
-                            Financial Profile
-                        </Typography>
-                        <Typography variant="body2" color="common.lightgrey">
-                            updated today
-                        </Typography>
-                    </Stack>
-                    <ArrowCircleRightOutlined color="info" />
-                </Stack>
-                <FnaProfile
-                    futurePlanning={false}
-                    lifeProtection
-                    medicalShields={false}
-                    savings={false}
-                    score={getCustomerFnaScore()}
-                />
+                {customerData?.customerFna.custFNAList.length === 0 ? (
+                    <FnaPending
+                        name={customerData?.firstName ?? ''}
+                        customerId={customerData?.customerId ?? ''}
+                    />
+                ) : (
+                    <>
+                        <Stack
+                            direction="row"
+                            justifyContent="space-between"
+                            bgcolor="background.paper"
+                            borderRadius={4}
+                            p={2}
+                        >
+                            <Stack direction="column" gap={1}>
+                                <Typography variant="h6" fontSize={18}>
+                                    Financial Profile
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    updated today
+                                </Typography>
+                            </Stack>
+                            <ArrowCircleRightOutlined color="info" />
+                        </Stack>
+                        <FnaProfile
+                            futurePlanning={false}
+                            lifeProtection
+                            medicalShields={false}
+                            savings={false}
+                            score={getCustomerFnaScore()}
+                        />
+                    </>
+                )}
+
                 <Stack direction="column">
                     <Stack direction="row" justifyContent="space-between">
                         <Typography

@@ -21,13 +21,13 @@ import {
     AddBankAccounts,
     AddDocuments,
     AddKyc,
-    UserCreated,
 } from 'src/modules/addClient/components'
 import {
     EAddClientSteps,
     useAddClientContext,
     useAgentBoardingContext,
 } from 'src/providers'
+import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
@@ -146,18 +146,14 @@ export const OnboardingStepperForm = () => {
             ) : null}
 
             <Box>
-                {activeStep !== EAddClientSteps.userCreated && (
-                    <FormStepper
-                        onChange={(step) => setActiveStep(step)}
-                        steps={formSteps.filter(
-                            ({ value }) => value !== EAddClientSteps.userCreated
-                        )}
-                        showControls
-                        activeStep={activeStep}
-                        disableNext={disabledNext}
-                        disablePrev={disabledPrev}
-                    />
-                )}
+                <FormStepper
+                    onChange={(step) => setActiveStep(step)}
+                    steps={formSteps}
+                    showControls
+                    activeStep={activeStep}
+                    disableNext={disabledNext}
+                    disablePrev={disabledPrev}
+                />
 
                 {activeStep === EAddClientSteps.kyc && <AddKyc />}
                 {/* {activeStep === EAddClientSteps.addDetail && <AddDetail />} */}
@@ -165,7 +161,7 @@ export const OnboardingStepperForm = () => {
                 {activeStep === EAddClientSteps.addBankAccounts && (
                     <AddBankAccounts />
                 )}
-                {activeStep === EAddClientSteps.userCreated && <UserCreated />}
+                {activeStep === EAddClientSteps.userCreated && <QuizQuestion />}
             </Box>
         </OnboardingStepperFormStyles>
     )

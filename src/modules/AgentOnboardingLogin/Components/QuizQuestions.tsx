@@ -230,22 +230,22 @@ export const QuizQuestion = () => {
                     ))}
                 </Box>
 
-                <Stack className="footer-btns">
-                    <Box>
-                        <Button variant="text">Continue Later</Button>
-                    </Box>
-                    <Box>
-                        <Button
-                            variant="contained"
-                            disabled={!areAllQuestionsDone}
-                            onClick={quizSaveProceed}
-                        >
-                            Save and Proceed
-                        </Button>
-                    </Box>
-                </Stack>
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
+            <Stack className="footer-btns">
+                <Box>
+                    <Button variant="text">Continue Later</Button>
+                </Box>
+                <Box>
+                    <Button
+                        variant="contained"
+                        disabled={!areAllQuestionsDone}
+                        onClick={quizSaveProceed}
+                    >
+                        Save and Proceed
+                    </Button>
+                </Box>
+            </Stack>
         </QuizQuestionStyles>
     )
 }
@@ -433,8 +433,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
     '.footer-btns': {
         position: 'absolute',
         bottom: 0,
-        width: 'calc(100% - 100px)',
-        right: 0,
+        width: '-webkit-fill-available',
         padding: theme.spacing(2),
         background: theme.palette.background.default,
         flexDirection: 'row',

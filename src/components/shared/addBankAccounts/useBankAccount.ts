@@ -1,13 +1,16 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError, AxiosResponse } from 'axios'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext, useGlobalContext } from 'src/providers'
+import {
+    EAddClientSteps,
+    useAddClientContext,
+    useGlobalContext,
+} from 'src/providers'
 import {
     TBankDetailsSchema,
     addBankSchema,
@@ -51,15 +54,11 @@ export const useBankAccounts = ({
     customerId?: string
     saveAndExitAction?: () => void
 }) => {
-    const { setIsAddClientOpen } = useAddClientContext()
+    const { setActiveStep, setIsAddClientOpen } = useAddClientContext()
     const { confirmBeforeAction } = useGlobalContext()
 
     const { userId } = useParams()
     const { updateAgentDetail } = useUpdateAgent()
-    const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
-    const showHideCongratulationsDialog = () => {
-        setOpenCongDialog((prev) => !prev)
-    }
     const { userType } = useAddClientContext()
     const bankDetailsForm = useForm<TBankDetailsSchema>({
         resolver: yupResolver(addBankSchema),
@@ -226,13 +225,17 @@ export const useBankAccounts = ({
         {
             onSuccess: () => {
                 onSuccessAction()
-                updateAgentDetail.mutate({
-                    userId: userId ?? '',
-                    loggedUserID: userId ?? '',
-                    stagecode: 'APED',
-                })
-
-                showHideCongratulationsDialog()
+                updateAgentDetail.mutate(
+                    {
+                        userId: userId ?? '',
+                        loggedUserID: userId ?? '',
+                        stagecode: 'BANK',
+                    },
+                    {
+                        onSuccess: () =>
+                            setActiveStep(EAddClientSteps.userCreated),
+                    }
+                )
             },
             onError: (error: AxiosError) => {
                 console.log(error)
@@ -370,7 +373,6 @@ export const useBankAccounts = ({
         handleSubmit,
         onSaveAndExit,
         handleDeleteBankAccount,
-        openCongDialog,
         handleVerifyAccount,
     }
 }

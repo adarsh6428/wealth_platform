@@ -250,7 +250,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData, agentDetailAPI, isValid])
+    }, [filesData])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {

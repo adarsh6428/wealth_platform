@@ -37,6 +37,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     fetchGetAgentMasterData,
     isKycDetailsOpen,
     handleisKycDetailsOpen,
+    isBankDetailsOpen,
+    handleIsBankDetailsOpen,
 }) => {
     const theme = useTheme()
     const quizArray = Array.from({ length: 10 })
@@ -197,7 +199,67 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                     </>
                 )}
 
-                {!isKycDetailsOpen && (
+                {isBankDetailsOpen && (
+                    <>
+                        <Stack className="header">
+                            <Stack flexDirection="row" alignItems="center">
+                                <IconButton
+                                    onClick={handleIsBankDetailsOpen}
+                                    type="button"
+                                >
+                                    <ArrowBack />
+                                </IconButton>
+                                <Typography>Bank Account Details</Typography>
+                            </Stack>
+                            <IconButton
+                                onClick={handleHiringUserDrawer}
+                                type="button"
+                            >
+                                <Close />
+                            </IconButton>
+                        </Stack>
+                        <Stack sx={{ my: 2, gap: 2 }}>
+                            {agentDetailAPI?.userBankdetails.map(
+                                (bank, index) => (
+                                    <Fragment key={bank.bankdetailsId}>
+                                        <Box>
+                                            <Typography
+                                                variant="h6"
+                                                sx={{ fontWeight: 700 }}
+                                            >
+                                                {bank.bankname}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ mt: 1 }}
+                                            >
+                                                {`Name at bank: ${bank.accHoldername}`}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ mt: 1 }}
+                                            >
+                                                {`A/C: ${bank.bankaccountno}`}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ mt: 1 }}
+                                            >
+                                                {`IFSC: ${bank.ifscCode}`}
+                                            </Typography>
+                                        </Box>
+
+                                        {index !==
+                                            agentDetailAPI?.userBankdetails
+                                                .length && <Divider />}
+                                    </Fragment>
+                                )
+                            )}
+                        </Stack>
+                    </>
+                )}
+
+                {!isKycDetailsOpen && !isBankDetailsOpen && (
                     <>
                         <Stack className="header">
                             <Typography>More Details</Typography>
@@ -369,6 +431,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                     disableRipple
                                     fullWidth
                                     variant="text"
+                                    onClick={handleIsBankDetailsOpen}
                                     className="kyc-documents-card card-redius"
                                 >
                                     <Stack

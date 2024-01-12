@@ -125,6 +125,7 @@ export const HiringAgent = () => {
     )
     const [pageIndex, setPageIndex] = useState('0')
     const [isKycDetailsOpen, setIsKycDetailsOpen] = useState<boolean>(false)
+    const [isBankDetailsOpen, setIsBankDetailsOpen] = useState<boolean>(false)
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
@@ -182,10 +183,15 @@ export const HiringAgent = () => {
     const handleHiringUserDrawer = () => {
         setHiringUserDrawerOpen(!hiringUserDrawerOpen)
         setIsKycDetailsOpen(false)
+        setIsBankDetailsOpen(false)
     }
 
     const handleisKycDetailsOpen = () => {
         setIsKycDetailsOpen(!isKycDetailsOpen)
+    }
+
+    const handleIsBankDetailsOpen = () => {
+        setIsBankDetailsOpen(!isBankDetailsOpen)
     }
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
@@ -550,6 +556,8 @@ export const HiringAgent = () => {
                         fetchGetAgentMasterData={fetchGetAgentMasterData}
                         handleisKycDetailsOpen={handleisKycDetailsOpen}
                         isKycDetailsOpen={isKycDetailsOpen}
+                        isBankDetailsOpen={isBankDetailsOpen}
+                        handleIsBankDetailsOpen={handleIsBankDetailsOpen}
                     />
                 )}
             </Container>

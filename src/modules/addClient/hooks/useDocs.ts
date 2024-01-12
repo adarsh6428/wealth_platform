@@ -96,7 +96,7 @@ export const useDocs = ({
     )
 
     const setRequiredDocs = () => {
-        const requiredDocs = [
+        const allDocs = [
             {
                 id: 15,
                 type: 'USER_ID_PROOF',
@@ -126,6 +126,17 @@ export const useDocs = ({
                 journeyapplicable: 'USERKYC',
             },
         ]
+
+        const requiredDocs = allDocs.filter((item) => {
+            if (isSkippingKyc) {
+                return true
+            }
+            if (item.subtypevalue === 'APP') {
+                return true
+            }
+            return false
+        })
+
         setClientData((prev) => {
             if (!prev) return null
             return {

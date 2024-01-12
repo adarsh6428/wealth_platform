@@ -22,15 +22,6 @@ export const useAgentDrawerFunction = ({
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
 
-    const formatDate = (date: string) => {
-        const dbdate = new Intl.DateTimeFormat('en-IN', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        }).format(new Date(date ?? new Date()))
-        return dbdate
-    }
-
     const handleSendonboarding = () => {
         sendOnboardingMutation.mutate(
             {
@@ -100,7 +91,6 @@ export const useAgentDrawerFunction = ({
 
     return {
         agentDetailAPI,
-        formatDate,
         handleClickOpen,
         handleApproveAgent,
         handleDenyOnboarding,

@@ -30,6 +30,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -187,7 +188,10 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary={agentDetailAPI?.dob}
+                                        primary={convertTimestamp(
+                                            agentDetailAPI?.dob ??
+                                                new Date().toString()
+                                        )}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>

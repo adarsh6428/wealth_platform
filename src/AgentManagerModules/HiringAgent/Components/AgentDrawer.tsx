@@ -27,6 +27,7 @@ import {
 import { Fragment, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { StatusColors, chipStatusColors } from '.'
 import { useAgentDrawerFunction } from '..'
 
@@ -45,7 +46,6 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
     const {
         agentDetailAPI,
-        formatDate,
         handleClickOpen,
         handleApproveAgent,
         handleDenyOnboarding,
@@ -348,7 +348,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         Originated On
                                     </Typography>
                                     <Typography className="details-text">
-                                        {formatDate(
+                                        {convertTimestamp(
                                             agentDetailAPI?.createdon ??
                                                 new Date().toString()
                                         )}
@@ -378,7 +378,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             </Typography>
                                             <Typography className="dryer-text-md">
                                                 {agentDetailAPI?.dob &&
-                                                    formatDate(
+                                                    convertTimestamp(
                                                         agentDetailAPI?.dob
                                                     )}
                                             </Typography>

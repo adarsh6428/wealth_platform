@@ -9,6 +9,7 @@ import { SetStateAction, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMasterAgentData } from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { useUpdateBulkStatus } from '.'
 
 export const useMyAgentsFunction = () => {
@@ -127,46 +128,6 @@ export const useMyAgentsFunction = () => {
             agent.lastName.toLowerCase().includes(searchValue.toLowerCase())
     )
 
-    const formatDate = (dateString: string): string => {
-        const parsedDate = new Date(Date.parse(dateString))
-
-        const months = [
-            'Jan',
-            'Feb',
-            'Mar',
-            'Apr',
-            'May',
-            'Jun',
-            'Jul',
-            'Aug',
-            'Sep',
-            'Oct',
-            'Nov',
-            'Dec',
-        ]
-
-        const day = parsedDate.getDate()
-        const month = months[parsedDate.getMonth()]
-        const year = parsedDate.getFullYear()
-
-        const addOrdinalSuffix = (day: number): string => {
-            switch (day) {
-                case 1:
-                    return `${day}st`
-                case 2:
-                    return `${day}nd`
-                case 3:
-                    return `${day}rd`
-                default:
-                    return `${day}th`
-            }
-        }
-
-        const formattedResult = `${addOrdinalSuffix(day)} ${month}, ${year}`
-
-        return formattedResult
-    }
-
     const agentTableColumns: GridColDef[] = [
         {
             field: 'agentNameID',
@@ -238,7 +199,7 @@ export const useMyAgentsFunction = () => {
             flex: 2,
             minWidth: 120,
             headerClassName: 'hiring-table-header',
-            renderCell: (params) => formatDate(params.row.createdon),
+            renderCell: (params) => convertTimestamp(params.row.createdon),
         },
         {
             field: 'options',

@@ -4,6 +4,7 @@ import {
     ifscRegex,
     micrCodeRegex,
     nameRegex,
+    pinCodeRegex,
     yup,
 } from '..'
 
@@ -40,7 +41,7 @@ const bankAccountSchema = yup.object().shape({
 
     branchPin: yup
         .string()
-        .length(6, 'Invalid Branch Pin')
+        .matches(pinCodeRegex, 'Invalid Branch Pin')
         .nullable()
         .transform((originalValue) => originalValue || undefined),
 

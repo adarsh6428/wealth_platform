@@ -70,7 +70,8 @@ interface IBankAccount {
 }
 
 export const useMandateRegistration = () => {
-    const { addMandate } = useMFSetupFormContext()
+    const { addMandate, bseClientDetails, minorDetails } =
+        useMFSetupFormContext()
     const [isDetailEditable, setIsDetailEditable] = useState(false)
     const { customerData, getCustomer } = useCustomerContext()
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
@@ -204,14 +205,17 @@ export const useMandateRegistration = () => {
         }
     )
 
-    const bankAccountOptions = useMemo(
-        () =>
-            customerData?.bankDetails?.map((bank) => ({
-                label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
-                value: bank.customerBankdetailsId.toString(),
-            })),
-        [customerData]
-    )
+    const bankAccountOptions = useMemo(() => {
+        const customer =
+            bseClientDetails?.investingFor.toUpperCase() === 'MINOR'
+                ? minorDetails
+                : customerData
+
+        return customer?.bankDetails?.map((bank) => ({
+            label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
+            value: bank.customerBankdetailsId.toString(),
+        }))
+    }, [bseClientDetails?.investingFor, customerData, minorDetails])
 
     return {
         mandateRegistrationForm,

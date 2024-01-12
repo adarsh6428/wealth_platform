@@ -85,6 +85,7 @@ export const Declaration = () => {
                     <FormControlLabel
                         control={
                             <Checkbox
+                                checked={isDeclarationAccepted}
                                 onChange={() =>
                                     setIsDeclarationAccepted((prev) => !prev)
                                 }

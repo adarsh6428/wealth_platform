@@ -29,7 +29,7 @@ import {
     shareValueResolver,
 } from 'src/utilities'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
-import { useNomineeDetails } from '..'
+import { useNomineeDetails } from '../..'
 
 const AdjustNomineeShare = ({
     isEditNomineeShareOpen,

@@ -43,7 +43,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             )
             .required('Required field'),
         gender: yup.string().required('Required field'),
-        permanentCommonAddressSame: yup.boolean().required('Required field'),
+        isCommunicationAddSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
         title: yup.string().required('Required field'),

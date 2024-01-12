@@ -20,7 +20,8 @@ export const useMFAccountSetup = () => {
     const [searchParam, setSearchParam] = useSearchParams()
     const { customerId } = useParams()
     const minorCustomerId = searchParam.get('minorClientId')
-    const { jointAccountHolderDetails } = useMFSetupFormContext()
+    const { jointAccountHolderDetails, setJointAccountHolderDetails } =
+        useMFSetupFormContext()
     const userType = searchParam.get('investingFor') ?? ''
     const investingAccountForm = useForm({
         defaultValues: {
@@ -45,6 +46,7 @@ export const useMFAccountSetup = () => {
             authAxios.post(getApiUrl('postInvestingAccountDetails'), data),
         {
             onSuccess: (res) => {
+                setJointAccountHolderDetails(null) // reset joint account holder details
                 const param = new URLSearchParams(searchParam)
                 param.set('bseId', res.data.response.bseRegistrationId)
                 if (userType === 'minor') {

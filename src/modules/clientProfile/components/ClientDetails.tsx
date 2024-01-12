@@ -1,35 +1,34 @@
 import { TabContext, TabList, TabPanel } from '@mui/lab'
-import { Box, Button, Stack, Tab, Typography } from '@mui/material'
+import { Box, Button, Stack, Tab, Typography, styled } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useCustomerContext } from 'src/providers'
-import { ICustomer } from 'src/utilities'
+import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { ClientDocs } from '.'
 import { useClientDocsPreview } from '..'
 
 const PersonalInfo = ({
-    customerData,
+    handlePostProfilePhoto,
 }: {
-    customerData: ICustomer | undefined
+    handlePostProfilePhoto: (img: File) => Promise<void>
 }) => {
+    const { openFilePreview } = useGlobalContext()
+    const { customerData, bankAddress, fullAddress, profilePhoto } =
+        useCustomerContext()
     const getGender = () => {
         switch (customerData?.gender?.toLowerCase()) {
             case 'm':
                 return 'Male'
             case 'f':
                 return 'Female'
-            case 't':
-                return 'Transgender'
+            case 'o':
+                return 'Others'
             default:
                 return 'Other'
         }
     }
-    const permanentAddress = customerData?.customerAddresses?.find(
-        (address) => address.addressType === 'Permanent'
-    )
-    const fullAddress = `${permanentAddress?.addressLine1}, ${permanentAddress?.addressLine2}, ${permanentAddress?.cityName}, ${permanentAddress?.stateName}, ${permanentAddress?.countryName}, ${permanentAddress?.pinCode}`
+
     const primaryBank = customerData?.bankDetails?.find(
         (bank) => bank.isPrimary
     )
@@ -64,10 +63,11 @@ const PersonalInfo = ({
             value: ` XXXXX ${customerData?.panNumber.slice(-5)}`,
         },
     ]
+
     const bankInfo = [
         {
             label: 'Account Holder Name',
-            value: primaryBank?.accHolderName,
+            value: primaryBank?.accHoldername,
         },
         {
             label: 'Bank Account Number',
@@ -83,9 +83,7 @@ const PersonalInfo = ({
         },
         {
             label: 'Branch',
-            value: primaryBank?.branchAddress
-                ? `${primaryBank?.branchAddress}, ${primaryBank?.branchCity}, ${primaryBank?.branchState}, ${primaryBank?.branchCode}`
-                : 'Not Specified',
+            value: bankAddress,
         },
     ]
     return (
@@ -96,13 +94,35 @@ const PersonalInfo = ({
             <Stack direction="row" gap={2} alignItems="center">
                 <Box
                     component="img"
-                    src="/assets/icons/addUserIcon.svg"
+                    src={profilePhoto}
                     borderRadius="100%"
                     height={60}
                     width={60}
                     border="2px solid white"
+                    onClick={() =>
+                        openFilePreview({
+                            files: [
+                                {
+                                    id: 'userDocId',
+                                    path: profilePhoto,
+                                },
+                            ],
+                        })
+                    }
                 />
-                <Button variant="text">Retake / Re-upload photo</Button>
+                <Button variant="text" component="label">
+                    Retake / Re-upload photo
+                    <VisuallyHiddenInput
+                        accept="image/*"
+                        id="upload-photo"
+                        type="file"
+                        onChange={(e) => {
+                            if (e.target.files) {
+                                handlePostProfilePhoto(e.target.files[0])
+                            }
+                        }}
+                    />
+                </Button>
             </Stack>
             {personalInfo.map(({ label, value }) => (
                 <Stack direction="column" gap={0.8} key={value}>
@@ -144,7 +164,7 @@ export const ClientDetails = () => {
     const navigate = useNavigate()
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) =>
         setTabValue(newValue)
-    const { getFetchedDocuments, handleDeleteDocs, uniqueDocs } =
+    const { handleDeleteDocs, uniqueDocs, handlePostProfilePhoto } =
         useClientDocsPreview()
     return (
         <Stack>
@@ -211,13 +231,14 @@ export const ClientDetails = () => {
                     </TabList>
                 </Box>
                 <TabPanel value="PI">
-                    <PersonalInfo customerData={customerData} />
+                    <PersonalInfo
+                        handlePostProfilePhoto={handlePostProfilePhoto}
+                    />
                 </TabPanel>
                 <TabPanel value="docs">
                     <ClientDocs
-                        getFetchedDocuments={getFetchedDocuments}
                         handleDeleteDocs={handleDeleteDocs}
-                        uniqueDocs={uniqueDocs}
+                        uniqueDocs={uniqueDocs ?? []}
                     />
                 </TabPanel>
                 {/* <TabPanel value="family">
@@ -227,3 +248,15 @@ export const ClientDetails = () => {
         </Stack>
     )
 }
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

@@ -12,7 +12,7 @@ import {
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useCustomerContext } from 'src/providers'
 
 const fnaBenefits = [
     { label: 'Suggesting appropriate products.', icon: <CategoryOutlined /> },
@@ -140,6 +140,7 @@ export function UserCreated() {
     const [searchParams] = useSearchParams()
     const { pathname } = useLocation()
     const isAddingJointHolders = pathname.includes('mutual-funds')
+    const { profilePhoto } = useCustomerContext()
 
     return (
         <Stack height="100%" bgcolor="#1A2A30">
@@ -151,11 +152,7 @@ export function UserCreated() {
                     <Box
                         className="user-image"
                         component="img"
-                        // src={
-                        //     clientData?.docs?.find(
-                        //         (item) => item?.type === 'Client Profile Photo'
-                        //     )?.artifacts[0]?.path
-                        // }
+                        src={profilePhoto}
                     />
                     <Typography
                         textTransform="uppercase"

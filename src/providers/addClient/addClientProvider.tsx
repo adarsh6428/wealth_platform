@@ -148,6 +148,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setIsSkippingKyc(false)
         const urlParams = new URLSearchParams(searchParams)
         urlParams.delete('addClientStep')
+        urlParams.delete('id')
         setIsAddClientOpen(false)
         setSearchParams(urlParams)
     }, [searchParams, setActiveStep, setSearchParams])

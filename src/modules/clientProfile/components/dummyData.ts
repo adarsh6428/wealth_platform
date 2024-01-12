@@ -222,3 +222,70 @@ export const portfolioDummyData = {
         ],
     },
 }
+export const dummyTimeLineData = [
+    {
+        label: 'Second transaction on WealthRight! ',
+        date: '2021-01-31T00:00:00.000Z',
+        isMilestone: true,
+        isBold: true,
+    },
+    {
+        label: 'Health insurance plan purchased',
+        date: '2021-01-30T00:00:00.000Z',
+        isMilestone: false,
+        isBold: false,
+    },
+    {
+        label: 'Sent a birthday greeting',
+        date: '2021-01-26T00:00:00.000Z',
+        isMilestone: false,
+        isBold: true,
+    },
+    {
+        label: 'Financial profile assessment completed',
+        date: '2021-01-06T00:00:00.000Z',
+        isMilestone: false,
+        isBold: false,
+    },
+    {
+        label: 'Life insurance plan purchased',
+        date: '2021-01-22T00:00:00.000Z',
+        isMilestone: false,
+        isBold: false,
+    },
+    {
+        label: 'First transaction on WealthRight! ',
+        date: '2021-01-23T00:00:00.000Z',
+        isMilestone: true,
+        isBold: true,
+    },
+    {
+        label: 'All initial profile relevant details captured! ',
+        date: '2021-01-20T00:00:00.000Z',
+        isMilestone: true,
+        isBold: true,
+    },
+    {
+        label: '2 goals added',
+        date: '2021-01-16T00:00:00.000Z',
+        isMilestone: false,
+        isBold: true,
+    },
+    {
+        label: 'Health insurance quotation generated',
+        date: '2021-01-29T00:00:00.000Z',
+        isMilestone: false,
+        isBold: false,
+    },
+    {
+        label: 'CLIENT ID CREATED',
+        date: '2021-01-01T00:00:00.000Z',
+        isBold: true,
+    },
+    {
+        label: 'Life insurance quotation generated',
+        date: '2021-01-21T00:00:00.000Z',
+        isMilestone: false,
+        isBold: true,
+    },
+]

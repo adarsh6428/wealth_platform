@@ -41,7 +41,7 @@ const bankAccountSchema = yup.object().shape({
 
     branchPin: yup
         .string()
-        .matches(pinCodeRegex, 'Invalid Pin Code')
+        .matches(pinCodeRegex, 'Invalid Branch Pin')
         .nullable()
         .transform((originalValue) => originalValue || undefined),
 

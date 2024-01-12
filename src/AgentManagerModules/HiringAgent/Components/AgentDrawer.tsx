@@ -28,6 +28,7 @@ import { Fragment, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
 import { StatusColors, chipStatusColors } from '.'
 import { useAgentDrawerFunction } from '..'
 
@@ -239,7 +240,9 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 variant="body2"
                                                 sx={{ mt: 1 }}
                                             >
-                                                {`A/C: ${bank.bankaccountno}`}
+                                                {`A/C: ${maskPhoneNumber(
+                                                    bank.bankaccountno
+                                                )}`}
                                             </Typography>
                                             <Typography
                                                 variant="body2"

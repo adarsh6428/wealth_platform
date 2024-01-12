@@ -349,6 +349,7 @@ export const AddAccounts = ({
                                                                 name={`bankAccounts.${index}.branchPin`}
                                                                 label="Branch's PIN"
                                                                 placeholder="Enter Branch PIN"
+                                                                type="number"
                                                                 fullWidth
                                                             />
                                                         </Grid>

@@ -13,7 +13,7 @@ import {
     MandateRegistration,
     MutualFundsAccountSetup,
 } from './components'
-import { NomineeWrapper } from './components/NomineeWrapper'
+import { NomineeWrapper } from './components/nominee'
 
 export const fundSetupSteps = [
     'Investing Account Details',

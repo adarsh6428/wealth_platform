@@ -12,6 +12,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     // ================
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
+    getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
     postGoalsForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     postDataForKyc: `${CUSTOMER_BASE_URL}/customers/SendOTP`,
     otpVerification: `${CUSTOMER_BASE_URL}/customers/VerifyOTP`,
@@ -67,10 +68,13 @@ const routes = (apiArgs?: ApiArgs) => ({
     transactionInProgress: `${MUTUAL_FUNDS_BASE_URL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
     CustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
     AgentHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AgentHoldings/${apiArgs?.userId}`,
+    sendOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/SendOTPAuth`,
+    verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     // AGENT MANAGER
     postDataForAgentKyc: `${AGENT_MANAGER_BASE_URL}/SendKYCOTP`,

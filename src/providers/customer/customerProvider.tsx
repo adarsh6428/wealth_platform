@@ -1,19 +1,21 @@
+import { differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useLocation, useParams } from 'react-router-dom'
+import { Outlet, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { ICustomer } from 'src/utilities'
+import { ICustomerAllDetails, Nullable } from 'src/utilities'
+import { countryMasters, stateMasters } from 'src/utilities/masters'
 import { CustomerContext } from './context'
 
 export const CustomerProvider: FC<PropsWithChildren> = () => {
-    const [customerData, setCustomerData] = useState<ICustomer>()
+    const [customerData, setCustomerData] =
+        useState<Nullable<ICustomerAllDetails>>(null)
     const { customerId } = useParams()
-    const { pathname } = useLocation()
     const getCustomer = useQuery(
-        ['getCustomerDetails', customerId],
+        ['getCustomerAllDetails', customerId],
         () =>
             authAxios.get(
-                getApiUrl('getCustomerDetails', {
+                getApiUrl('getCustomerAllDetails', {
                     customerId: customerId ?? '',
                 })
             ),
@@ -26,15 +28,84 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             enabled: !!customerId,
         }
     )
+    const { bankAddress, fullAddress, userAge, profilePhoto } = useMemo(() => {
+        let fullAddress = ''
+        let bankAddress = ''
+        if (!customerData?.customerAddresses) fullAddress = ''
+        const addressFields = [
+            'addressLine1',
+            'addressLine2',
+            'cityName',
+            'stateName',
+            'countryName',
+            'pinCode',
+        ]
+
+        const permanentAddress = customerData?.customerAddresses?.find(
+            (address) => address.addressType === 'Permanent'
+        )
+        fullAddress = Object.entries(permanentAddress ?? {})
+            .filter(([key]) => addressFields.includes(key))
+            .map(([_, value]) => value)
+            .join(', ')
+
+        const userAge = differenceInYears(
+            new Date(),
+            new Date(customerData?.dob ?? new Date())
+        )
+
+        const primaryBankAccount = customerData?.bankDetails?.find(
+            (bank) => bank.isPrimary
+        )
+
+        if (!primaryBankAccount?.branchCountry) {
+            bankAddress = ''
+        }
+        const orderedBankAddress = {
+            branchAddress: primaryBankAccount?.branchAddress,
+            branchCity: primaryBankAccount?.branchCity,
+            branchState: stateMasters.find(
+                (state) => state.value === primaryBankAccount?.branchState
+            )?.label,
+            branchCountry:
+                countryMasters.find(
+                    (country) =>
+                        country.value === primaryBankAccount?.branchCountry
+                )?.label ?? 'India',
+            branchCode: primaryBankAccount?.branchCode,
+        }
+
+        bankAddress = Object.entries(orderedBankAddress)
+            .filter(([_, value]) => !!value)
+            .map(([_, value]) => value)
+            .join(', ')
+        const profilePhoto =
+            customerData?.docDetails?.find((doc) => doc.shortname === 'CPHO')
+                ?.docpath ?? '/assets/icons/addUserIcon.svg'
+
+        return { fullAddress, userAge, bankAddress, profilePhoto }
+    }, [customerData])
 
     const value = useMemo(
         () => ({
             customerData,
             setCustomerData,
             getCustomer,
+            bankAddress,
+            fullAddress,
+            userAge,
+            profilePhoto,
         }),
-        [customerData, getCustomer]
+        [
+            bankAddress,
+            customerData,
+            fullAddress,
+            getCustomer,
+            profilePhoto,
+            userAge,
+        ]
     )
+
     return (
         <CustomerContext.Provider value={value}>
             <Outlet />

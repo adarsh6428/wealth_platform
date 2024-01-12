@@ -14,7 +14,7 @@ export interface IClientInfo {
     middleName: string
     emailId: string
     mobileNo: number
-    permanentCommonAddressSame: boolean
+    isCommunicationAddSame: boolean
     countryCode?: string
     smokingStatus?: boolean
     gender?: string

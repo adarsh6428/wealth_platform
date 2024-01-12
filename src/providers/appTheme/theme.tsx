@@ -45,6 +45,7 @@ export const getTheme = () => {
             warning: {
                 main: '#C7BA26',
                 contrastText: 'black',
+                light: '#D7824F',
             },
             error: {
                 main: '#FF7777',
@@ -53,6 +54,7 @@ export const getTheme = () => {
             success: {
                 main: '#004B30',
                 contrastText: '#fff',
+                light: '#268653',
             },
             text: {
                 primary: config.primaryTxt,
@@ -231,13 +233,23 @@ export const getTheme = () => {
                     variant: 'contained',
                 },
                 styleOverrides: {
-                    root: {
-                        borderRadius: 48,
-                        ':disabled': {
-                            color: baseTheme.palette.grey[400],
-                            backgroundColor: baseTheme.palette.grey[600],
-                        },
-                    },
+                    root: ({ ownerState }) => ({
+                        ...(ownerState.variant === 'text'
+                            ? {
+                                  ':disabled': {
+                                      color: 'inherit',
+                                      opacity: 0.4,
+                                  },
+                              }
+                            : {
+                                  borderRadius: 48,
+                                  ':disabled': {
+                                      color: baseTheme.palette.grey[400],
+                                      backgroundColor:
+                                          baseTheme.palette.grey[600],
+                                  },
+                              }),
+                    }),
                 },
             },
             MuiButtonBase: {

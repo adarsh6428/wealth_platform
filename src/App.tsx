@@ -73,6 +73,7 @@ import {
 } from './providers'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
+import { Test } from './components/test'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -97,6 +98,7 @@ function App() {
                         <CountryProvider>
                             <Routes>
                                 <Route path="/" element={<AppLayout />}>
+                                    <Route path="/test" element={<Test />} />
                                     <Route
                                         path="/"
                                         element={<UserLoginAuthProvider />}

@@ -96,12 +96,12 @@ export const useKycSummaryDetails = () => {
     const clientCommunicationAddress =
         userType === 'agent'
             ? clientData?.userAddresses?.find((address) =>
-                  clientData?.permanentCommonAddressSame
+                  clientData?.isCommunicationAddSame
                       ? address.addressType === 'Permanent'
                       : address.addressType === 'Communication'
               )
             : clientData?.customerAddresses?.find((address) =>
-                  clientData?.permanentCommonAddressSame
+                  clientData?.isCommunicationAddSame
                       ? address.addressType === 'Permanent'
                       : address.addressType === 'Communication'
               )
@@ -118,7 +118,7 @@ export const useKycSummaryDetails = () => {
                 ReverseGenderMap[
                     (clientData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
-            permanentCommonAddressSame: clientData?.permanentCommonAddressSame,
+            isCommunicationAddSame: clientData?.isCommunicationAddSame,
             addresses: [
                 {
                     line1: clientPermanentAddress?.addressLine1,
@@ -191,8 +191,7 @@ export const useKycSummaryDetails = () => {
                 ...clientData,
                 fullName: values.fullName ?? '',
                 title: values.title ?? '',
-                permanentCommonAddressSame:
-                    values?.permanentCommonAddressSame ?? '',
+                isCommunicationAddSame: values?.isCommunicationAddSame ?? '',
                 dob: values?.dateOfBirth,
                 gender: values?.gender,
                 panNumber: values?.panNo ?? '',
@@ -266,7 +265,7 @@ export const useKycSummaryDetails = () => {
         ]
         addAgentAddress.mutate({
             userId: userId ?? '',
-            isCommunicationAddSame: values?.permanentCommonAddressSame ?? true,
+            isCommunicationAddSame: values?.isCommunicationAddSame ?? true,
             userAddresses: userAddress ?? [],
         })
         setActiveStep(EAddClientSteps.addDoc)
@@ -307,8 +306,8 @@ export const useKycSummaryDetails = () => {
                         ...clientData,
                         fullName: values.fullName ?? '',
                         title: values.title ?? '',
-                        permanentCommonAddressSame:
-                            values?.permanentCommonAddressSame ?? '',
+                        isCommunicationAddSame:
+                            values?.isCommunicationAddSame ?? '',
                         dob: values?.dateOfBirth,
                         gender: values?.gender,
                         panNumber: values?.panNo ?? '',

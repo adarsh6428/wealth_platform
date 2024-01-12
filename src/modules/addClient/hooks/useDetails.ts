@@ -164,7 +164,7 @@ export const useDetails = () => {
                         values: {
                             customerId,
                             isCommunicationAddSame:
-                                clientData?.permanentCommonAddressSame ?? true,
+                                clientData?.isCommunicationAddSame ?? true,
                             customerAddresses:
                                 clientData?.customerAddresses?.map(
                                     (address) => {

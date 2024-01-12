@@ -1,10 +1,14 @@
 import { AxiosResponse } from 'axios'
 import { FC, PropsWithChildren, useEffect, useMemo, useState } from 'react'
-import { useMutation, useQuery } from 'react-query'
+import { useMutation, useQueries, useQuery } from 'react-query'
 import { Outlet, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAddMandate } from 'src/modules/mutualFunds'
-import { IAddLeadContext, useAddClientContext } from 'src/providers'
+import {
+    IAddLeadContext,
+    IClientInfo,
+    useAddClientContext,
+} from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
@@ -21,7 +25,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
     const [minorDetails, setMinorDetails] =
         useState<Nullable<IMinorClientDetails>>(null)
     const [jointAccountHolderDetails, setJointAccountHolderDetails] =
-        useState<IAddLeadContext['clientData'][]>()
+        useState<Nullable<IClientInfo[]>>(null)
     const [searchParams] = useSearchParams()
     const bseId = searchParams.get('bseId')
     const minorClientId = searchParams.get('minorClientId')
@@ -33,7 +37,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
             ),
         {
             onSuccess: (res) => {
-                const resData = res.data.response
+                const resData = res.data.response as IBseClientDetails
+
                 setBseClientDetails(resData)
             },
             enabled: !!bseId,
@@ -43,9 +48,42 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
         }
     )
 
+    const jointHolderData = [
+        bseClientDetails?.jointLife1CustomerId,
+        bseClientDetails?.jointLife2CustomerId,
+    ]
+    const getJointHolderDetails = useQueries(
+        jointHolderData
+            ?.filter((item) => !!item)
+            .map((id) => ({
+                queryKey: ['getCustomerDetails', id],
+                queryFn: (): Promise<AxiosResponse> =>
+                    authAxios.get(
+                        getApiUrl('getCustomerDetails', {
+                            customerId: id ?? '',
+                        })
+                    ),
+                onSuccess: (res: AxiosResponse) => {
+                    const resData = res?.data?.response as IClientInfo
+                    setJointAccountHolderDetails((prev) => {
+                        if (!prev) return [resData]
+                        const filteredData = prev.filter(
+                            ({ customerId }) =>
+                                customerId !== resData.customerId
+                        )
+                        return [...filteredData, resData]
+                    })
+                },
+                enabled:
+                    !!bseClientDetails?.jointLife1CustomerId ||
+                    !!bseClientDetails?.jointLife2CustomerId,
+            }))
+    )
+
     useEffect(() => {
         setAddClientSuccess({
-            callback: (data: IAddLeadContext['clientData']) => {
+            callback: (data: Nullable<IClientInfo>) => {
+                if (!data) return
                 setJointAccountHolderDetails((prev) => {
                     if (!prev) return [data]
                     return [...prev, data]

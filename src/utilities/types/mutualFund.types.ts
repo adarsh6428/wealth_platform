@@ -359,6 +359,11 @@ export interface INomineeDetailsResponse {
     guardianPan: Nullable<string>
 }
 
+export interface INomineeAuthenticationDetails {
+    customerId: string
+    isAuthenticated: boolean
+}
+
 export interface IBseClientDetails {
     id: number
     bseRegistrationId: string

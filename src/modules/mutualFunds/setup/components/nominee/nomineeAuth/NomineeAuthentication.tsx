@@ -125,7 +125,7 @@ export const NomineeAuthentication = ({
             <Stack direction="column" p={2} gap={4}>
                 {nomineeDetails.map((nominee, index) => (
                     <NomineeCard
-                        key={nominee.id}
+                        key={nominee.id + nominee.pan}
                         index={index}
                         nominee={nominee}
                     />
@@ -133,7 +133,7 @@ export const NomineeAuthentication = ({
                 <Divider />
                 {usersForNomineeAuth.map((user) => (
                     <OtpVerification
-                        key={user.name}
+                        key={user.customerId}
                         name={user.name ?? 'N/A'}
                         applicantNumber={user.applicantNumber}
                         customerId={user.customerId ?? ''}

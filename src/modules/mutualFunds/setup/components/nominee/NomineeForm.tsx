@@ -34,7 +34,9 @@ export const NomineeForm = ({
         useState(false)
     const { nomineeForm } = useNomineeForm(nominee)
     const onSubmit = (values: TNomineeSchema) => {
-        onSave({ ...values, share: nominee?.share ?? 1 })
+        if (nomineeForm.formState.isDirty) {
+            onSave({ ...values, share: nominee?.share ?? 1 })
+        }
         setIsNomineeDetailsExpanded(false)
     }
     const handleDelete = () => {
@@ -59,15 +61,11 @@ export const NomineeForm = ({
                     alignItems="center"
                 >
                     <Typography fontSize={18} fontWeight={800}>
-                        {isNomineeDetailsExpanded ? (
-                            `Nominee ${index + 1}`
-                        ) : (
-                            <Box>
-                                {nomineeForm?.watch(`name`)
-                                    ? `${nomineeForm?.watch(`name`)}`
-                                    : `Nominee ${index + 1}`}
-                            </Box>
-                        )}
+                        {isNomineeDetailsExpanded && `Nominee ${index + 1}`}
+                        {!isNomineeDetailsExpanded &&
+                            (nomineeForm?.watch(`name`)
+                                ? `${nomineeForm?.watch(`name`)}`
+                                : `Nominee ${index + 1}`)}
                     </Typography>
                     {!isNomineeDetailsExpanded && (
                         <IconButton sx={{ p: 0 }} onClick={handleDelete}>

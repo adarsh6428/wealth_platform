@@ -13,6 +13,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Divider,
     Drawer,
     IconButton,
     List,
@@ -20,10 +21,13 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
@@ -42,8 +46,18 @@ interface IProps {
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
+    const theme = useTheme()
     const location = useLocation()
     const { pathname } = location
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
 
     return (
         <HomeHeaderStyle direction="row">
@@ -66,9 +80,35 @@ const HomeHeader = () => {
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge>
-                <IconButton>
+                <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={handleClose}
+                    PaperProps={{
+                        style: {
+                            background: theme.palette.primary.dark,
+                        },
+                    }}
+                >
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        My Profile
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Settings
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Support
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Documentation
+                    </MenuItem>
+                </Menu>
             </Box>
         </HomeHeaderStyle>
     )
@@ -180,6 +220,7 @@ const modulesWithNoAppBarInMobile = [
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
+    '/agent-profile',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

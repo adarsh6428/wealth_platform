@@ -12,6 +12,7 @@ import {
 } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
+import { Test } from './components/test'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
@@ -19,6 +20,14 @@ import {
 } from './modules/AgentOnboardingLogin'
 import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
 import { HomePage } from './modules/Home'
+import { AgentGenerateNewReport } from './modules/agentProfile/components/GenerateNewReport'
+import { AgentMainProfile } from './modules/agentProfile/components/agentProfile'
+import { AgentRatings } from './modules/agentProfile/components/agentRatings'
+import { AgentReports } from './modules/agentProfile/components/agentReports'
+import { AgentProfileEditDetails } from './modules/agentProfile/components/editProfileDetails'
+import { AgentGoalDetails } from './modules/agentProfile/components/goalDetails'
+import { AgentGoalList } from './modules/agentProfile/components/goalList'
+import { AgentProfileDetails } from './modules/agentProfile/components/profileDetails'
 import { ClientDetails, ClientProfile } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
@@ -73,7 +82,6 @@ import {
 } from './providers'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
-import { Test } from './components/test'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -109,9 +117,52 @@ function App() {
                                                     <AddClientProvider userType="client" />
                                                 }
                                             >
-                                                <Route
+                                                {/* <Route
                                                     path="/"
                                                     element={<Home />}
+                                                /> */}
+
+                                                <Route
+                                                    path="/:agentId/agent-profile"
+                                                    element={
+                                                        <AgentMainProfile />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/details"
+                                                    element={
+                                                        <AgentProfileDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/edit"
+                                                    element={
+                                                        <AgentProfileEditDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/goals"
+                                                    element={<AgentGoalList />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/goals/:goalId"
+                                                    element={
+                                                        <AgentGoalDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/ratings"
+                                                    element={<AgentRatings />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/reports"
+                                                    element={<AgentReports />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/reports/new"
+                                                    element={
+                                                        <AgentGenerateNewReport />
+                                                    }
                                                 />
                                                 <Route
                                                     path="/:customerId/profile"
@@ -125,6 +176,7 @@ function App() {
                                                     path="/"
                                                     element={<HomePage />}
                                                 />
+
                                                 <Route
                                                     element={
                                                         <MutualFundsProvider />

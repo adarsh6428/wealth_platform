@@ -18,6 +18,7 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useLoginStore } from 'src/providers'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -48,6 +49,7 @@ const CustomTabPanel = (props: TabPanelProps) => {
 export const AgentProfileDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { userLoggedInData } = useLoginStore()
 
     const [value, setValue] = useState(0)
 
@@ -67,7 +69,10 @@ export const AgentProfileDetails = () => {
                     },
                     iconAction: {
                         primary: () => navigate(-1),
-                        secondary: () => navigate('/edit'),
+                        secondary: () =>
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/edit`
+                            ),
                     },
                 }}
             />

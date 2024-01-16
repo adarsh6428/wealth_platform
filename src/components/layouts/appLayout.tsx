@@ -30,9 +30,9 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -48,7 +48,9 @@ const HomeHeader = () => {
     const { isDesktop } = useViewPort()
     const theme = useTheme()
     const location = useLocation()
+    const navigate = useNavigate()
     const { pathname } = location
+    const { userLoggedInData } = useLoginStore()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -93,7 +95,15 @@ const HomeHeader = () => {
                         },
                     }}
                 >
-                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                    <MenuItem
+                        sx={{ py: 0.5 }}
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile`
+                            )
+                            handleClose()
+                        }}
+                    >
                         My Profile
                     </MenuItem>
                     <Divider sx={{ my: '0 !important' }} />

@@ -12,9 +12,11 @@ import {
 } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useLoginStore } from 'src/providers'
 
 export const AgentReports = () => {
     const navigate = useNavigate()
+    const { userLoggedInData } = useLoginStore()
 
     return (
         <AgentReportStyles>
@@ -37,6 +39,11 @@ export const AgentReports = () => {
                         fullWidth
                         variant="contained"
                         sx={{ mt: 2, p: 1.2 }}
+                        onClick={() =>
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/reports/new`
+                            )
+                        }
                     >
                         Generate New Report
                     </Button>

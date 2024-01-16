@@ -16,9 +16,11 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useLoginStore } from 'src/providers'
 
 export const AgentGoalList = () => {
     const navigate = useNavigate()
+    const { userLoggedInData } = useLoginStore()
     const [goalTimeFilter, setGoalTimeFilter] = useState('ongoing')
 
     const handleChangeGoalTime = (event: SelectChangeEvent) => {
@@ -69,7 +71,14 @@ export const AgentGoalList = () => {
                     ))}
                 </Select>
 
-                <Card sx={{ mt: 3, p: 2 }}>
+                <Card
+                    sx={{ mt: 3, p: 2 }}
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/goals/12`
+                        )
+                    }
+                >
                     <Stack className="content-between">
                         <Typography variant="h6">
                             Cross-Selling Objective
@@ -104,7 +113,14 @@ export const AgentGoalList = () => {
                     </Button>
                 </Card>
 
-                <Card sx={{ mt: 3, p: 2 }}>
+                <Card
+                    sx={{ mt: 3, p: 2 }}
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/goals/12`
+                        )
+                    }
+                >
                     <Stack className="content-between">
                         <Typography variant="h6">
                             Training and Certification
@@ -139,7 +155,14 @@ export const AgentGoalList = () => {
                     </Button>
                 </Card>
 
-                <Card sx={{ mt: 3, p: 2 }}>
+                <Card
+                    sx={{ mt: 3, p: 2 }}
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/goals/12`
+                        )
+                    }
+                >
                     <Stack className="content-between">
                         <Typography variant="h6">
                             Average Premium Increase

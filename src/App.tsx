@@ -28,6 +28,7 @@ import { AgentProfileEditDetails } from './modules/agentProfile/components/editP
 import { AgentGoalDetails } from './modules/agentProfile/components/goalDetails'
 import { AgentGoalList } from './modules/agentProfile/components/goalList'
 import { AgentProfileDetails } from './modules/agentProfile/components/profileDetails'
+import { AgentProspectFunnel } from './modules/agentProfile/components/prospectFunnel'
 import { ClientDetails, ClientProfile } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
@@ -162,6 +163,12 @@ function App() {
                                                     path="/:agentId/agent-profile/reports/new"
                                                     element={
                                                         <AgentGenerateNewReport />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/prospect-funnel"
+                                                    element={
+                                                        <AgentProspectFunnel />
                                                     }
                                                 />
                                                 <Route

@@ -34,10 +34,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, PerformanceProgress } from 'src/components'
 import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
+import { useLoginStore } from 'src/providers'
 
 export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { userLoggedInData } = useLoginStore()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
@@ -125,7 +127,14 @@ export const AgentMainProfile = () => {
                     </Stack>
                 </Card>
 
-                <Stack className="content-between">
+                <Stack
+                    className="content-between"
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/goals`
+                        )
+                    }
+                >
                     <Typography variant="h5">Ongoing Goals</Typography>
                     <Typography variant="body2">
                         <East />
@@ -180,7 +189,14 @@ export const AgentMainProfile = () => {
                     </List>
                 </Card>
 
-                <Stack className="content-between">
+                <Stack
+                    className="content-between"
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/ratings`
+                        )
+                    }
+                >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
                         <East />
@@ -220,7 +236,14 @@ export const AgentMainProfile = () => {
                     </Stack>
                 </Card>
 
-                <Stack className="content-between">
+                <Stack
+                    className="content-between"
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/reports`
+                        )
+                    }
+                >
                     <Typography variant="h5">
                         Sales / Earnings Reports
                     </Typography>
@@ -436,6 +459,11 @@ export const AgentMainProfile = () => {
                 <Button
                     sx={{ mt: 2, color: theme.palette.common.white }}
                     variant="text"
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/details`
+                        )
+                    }
                 >
                     SEE PREVIEW
                 </Button>

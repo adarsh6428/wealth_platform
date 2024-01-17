@@ -27,7 +27,9 @@ const bankAccountSchema = yup.object().shape({
         .string()
         .required('Required field')
         .matches(ifscRegex, 'Invalid IFSC code'),
-    isPrimary: yup.boolean(),
+    isPrimary: yup
+        .boolean()
+        .transform((originalValue) => originalValue || false),
     micrCode: yup
         .string()
         .transform((originalValue) => originalValue || undefined)

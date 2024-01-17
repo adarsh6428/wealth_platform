@@ -102,6 +102,7 @@ export const useBankAccounts = ({
                         bankRegId: bank.customerBankdetailsId ?? undefined,
                     })
                 )
+
                 bankDetailsForm.reset({
                     primaryBankAccount: bankAccounts?.find(
                         (account) => account.isPrimary

@@ -43,13 +43,13 @@ export const RadioButtons: FC<Props> = ({
             helperText={error?.message}
         >
             <StyledRadioGroup
-                {...rest}
                 name={name}
                 onBlur={field.onBlur}
                 value={field.value}
                 onChange={(e, v) => {
                     setValue(name, v)
                 }}
+                {...rest}
             >
                 {options.map((item, index) => (
                     <Fragment key={String(item.value)}>

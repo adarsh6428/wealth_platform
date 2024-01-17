@@ -367,6 +367,7 @@ export const KycSummaryDetails = () => {
                                                 EAddClientSteps.addDetail
                                             }
                                             label="City"
+                                            textOnly
                                         />
                                         <TextInput
                                             fullWidth

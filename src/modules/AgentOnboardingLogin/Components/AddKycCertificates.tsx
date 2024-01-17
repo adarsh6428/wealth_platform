@@ -19,6 +19,7 @@ import {
     styled,
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
+import { Document, Page } from 'react-pdf'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
@@ -39,6 +40,7 @@ export const AddKycCertiticates = () => {
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
+    const [isTrainingComplete, setIsTrainingComplete] = useState<boolean>(false)
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
@@ -143,6 +145,11 @@ export const AddKycCertiticates = () => {
         }
     }
 
+    const isPDF = (fileName: string) => {
+        const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
+        return extension === 'pdf'
+    }
+
     const removeRequiredFromImage = (userDocIdToUpdate: number) => {
         setFilesData((prev) =>
             prev.map((fileData) => {
@@ -173,7 +180,13 @@ export const AddKycCertiticates = () => {
         const file = files[0]
 
         if (file.size <= 5 * 1024 * 1024) {
-            if (file.type.startsWith('image/')) {
+            if (
+                file.type === 'application/pdf' ||
+                file.name.toLowerCase().endsWith('.jpg') ||
+                file.name.toLowerCase().endsWith('.jpeg') ||
+                file.name.toLowerCase().endsWith('.png') ||
+                file.name.toLowerCase().endsWith('.pdf')
+            ) {
                 setIsFileLoading(true)
                 const base64String = await convertFileToBase64(file)
 
@@ -202,10 +215,10 @@ export const AddKycCertiticates = () => {
                     )
                 }
             } else {
-                toast('Upload image file only')
+                toast.error('Invalid File Type')
             }
         } else {
-            toast('File size is greater than 5MB')
+            toast.error('Maximum Image size is 5MB')
         }
     }
 
@@ -220,7 +233,7 @@ export const AddKycCertiticates = () => {
             agentDetailAPI?.stagecode === 'TRCE' ||
             agentDetailAPI?.stagecode === 'STCO'
         ) {
-            if (isValid) {
+            if (isValid && isTrainingComplete) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',
                     loggedUserID: agentDetailAPI?.userId ?? '',
@@ -235,7 +248,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData, isValid])
+    }, [filesData])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -412,6 +425,7 @@ export const AddKycCertiticates = () => {
                 </Box>
 
                 <Container className="main-page-container">
+                    {/* {agentDetailAPI?.stagecode === 'APPD' && ( */}
                     <Box>
                         <Stack className="step one">
                             {isValid ? (
@@ -517,16 +531,30 @@ export const AddKycCertiticates = () => {
 
                                             {item.file ? (
                                                 <Card className="img-show">
-                                                    <img
-                                                        src={item.file}
-                                                        alt="Uploaded"
-                                                        style={{
-                                                            maxWidth: '100%',
-                                                            maxHeight: '350px',
-                                                            objectFit:
-                                                                'contain',
-                                                        }}
-                                                    />
+                                                    {isPDF(item.fileName) ? (
+                                                        <Document
+                                                            file={item.file}
+                                                        >
+                                                            <Page
+                                                                scale={0.7}
+                                                                pageNumber={1}
+                                                            />
+                                                        </Document>
+                                                    ) : (
+                                                        <img
+                                                            src={item.file}
+                                                            alt="Uploaded"
+                                                            style={{
+                                                                maxWidth:
+                                                                    '100%',
+                                                                maxHeight:
+                                                                    '350px',
+                                                                objectFit:
+                                                                    'contain',
+                                                            }}
+                                                        />
+                                                    )}
+
                                                     <Stack className="name-container">
                                                         <Typography variant="body2">
                                                             {item.fileName}
@@ -571,7 +599,7 @@ export const AddKycCertiticates = () => {
                                                         <>
                                                             <input
                                                                 type="file"
-                                                                accept="image/*"
+                                                                accept=".jpg, .jpeg, .png, .pdf"
                                                                 ref={
                                                                     fileInputRef
                                                                 }
@@ -621,9 +649,10 @@ export const AddKycCertiticates = () => {
                             )}
                         </Box>
                     </Box>
+                    {/* )} */}
 
                     <Stack className="step two">
-                        {isValid ? (
+                        {isTrainingComplete ? (
                             <Icon className="step-icon success">
                                 <Check
                                     width="100%"
@@ -693,13 +722,16 @@ export const AddKycCertiticates = () => {
                                 />
                             </ListItem>
                         </List>
-                        <Button variant="outlined">
+                        <Button
+                            variant="outlined"
+                            onClick={() => setIsTrainingComplete(true)}
+                        >
                             VISIT LEARNING PORTAL
                         </Button>
                     </Stack>
                 </Container>
 
-                {isValid && <SuccessOrientation />}
+                {isValid && isTrainingComplete && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )

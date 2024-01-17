@@ -198,6 +198,7 @@ export const KycSummaryDetails = () => {
                                     fullWidth
                                     name="addresses.0.city"
                                     label="City"
+                                    textOnly
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -366,6 +367,7 @@ export const KycSummaryDetails = () => {
                                                 EAddClientSteps.addDetail
                                             }
                                             label="City"
+                                            textOnly
                                         />
                                         <TextInput
                                             fullWidth

@@ -518,6 +518,12 @@ export const AddKycCertiticates = () => {
                                     <Button
                                         className="add-more-btn"
                                         onClick={() => handleAddCertificate()}
+                                        disabled={filesData.some(
+                                            (certificate) =>
+                                                certificate.subtype ===
+                                                    'other' &&
+                                                certificate.file === ''
+                                        )}
                                     >
                                         Add More Certificates
                                     </Button>
@@ -865,6 +871,10 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 fontWeight: 700,
                 borderRadius: 0,
                 background: 'none',
+                '&:disabled': {
+                    pointerEvents: 'all',
+                    cursor: 'not-allowed',
+                },
             },
             '& .upload-section': {
                 background: '#09161C',

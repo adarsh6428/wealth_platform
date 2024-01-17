@@ -153,7 +153,10 @@ export const useBankAccounts = ({
                 })
             ),
         {
-            onSuccess: () => getBanks.refetch(),
+            onSuccess: () => {
+                getBanks.refetch()
+                toast.success('Bank Account Deleted Successfully')
+            },
         }
     )
 

@@ -119,6 +119,18 @@ export const AddAccounts = ({
                                                     <IconButton
                                                         sx={{ p: 0 }}
                                                         onClick={() => {
+                                                            if (
+                                                                bankDetailsForm.watch(
+                                                                    `bankAccounts.${index}.bankRegId`
+                                                                )
+                                                            ) {
+                                                                handleDeleteBankAccount(
+                                                                    bankDetailsForm.watch(
+                                                                        `bankAccounts.${index}.bankRegId`
+                                                                    ) ?? ''
+                                                                )
+                                                                return
+                                                            }
                                                             bankDetailsForm.setValue(
                                                                 'bankAccounts',
                                                                 bankDetailsForm

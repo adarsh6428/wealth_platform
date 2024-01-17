@@ -3,6 +3,7 @@ import {
     CakeOutlined,
     ContactMailOutlined,
     EmailOutlined,
+    FemaleOutlined,
     HomeOutlined,
     LocalPhoneOutlined,
     MaleOutlined,
@@ -29,6 +30,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import {
     ProfileBankDetails,
     ProfileCertificates,
@@ -159,7 +161,19 @@ export const AgentProfile = () => {
                                 </ListItem>
                                 <ListItem disableGutters>
                                     <ListItemIcon>
-                                        <MaleOutlined className="white-icon" />
+                                        {agentDetailAPI?.gender?.toLowerCase() ===
+                                            'm' ||
+                                        agentDetailAPI?.gender?.toLowerCase() ===
+                                            'male' ? (
+                                            <MaleOutlined className="white-icon" />
+                                        ) : agentDetailAPI?.gender?.toLowerCase() ===
+                                              'f' ||
+                                          agentDetailAPI?.gender?.toLowerCase() ===
+                                              'female' ? (
+                                            <FemaleOutlined className="white-icon" />
+                                        ) : (
+                                            ''
+                                        )}
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
@@ -174,7 +188,10 @@ export const AgentProfile = () => {
                                     </ListItemIcon>
                                     <ListItemText
                                         className="light-text"
-                                        primary={agentDetailAPI?.dob}
+                                        primary={convertTimestamp(
+                                            agentDetailAPI?.dob ??
+                                                new Date().toString()
+                                        )}
                                     />
                                 </ListItem>
                                 <ListItem disableGutters>

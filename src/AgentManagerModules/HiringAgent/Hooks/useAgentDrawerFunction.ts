@@ -22,31 +22,27 @@ export const useAgentDrawerFunction = ({
         setSearchText(agentDetailsId)
     }, [agentDetailsId, setSearchText])
 
-    const formatDate = (date: string) => {
-        const dbdate = new Intl.DateTimeFormat('en-IN', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        }).format(new Date(date ?? new Date()))
-        return dbdate
-    }
-
     const handleSendonboarding = () => {
-        sendOnboardingMutation.mutate({
-            userid: agentDetailAPI?.userId ?? '',
-            statuscode: 'ONBD',
-        })
-
-        updateAgentDetail.mutate(
+        sendOnboardingMutation.mutate(
             {
-                userId: agentDetailAPI?.userId ?? '',
-                loggedUserID: agentManagerDetailAPI?.userid ?? '',
-                stagecode: 'ONBD',
+                userid: agentDetailAPI?.userId ?? '',
+                statuscode: 'ONBD',
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
-                    getAgentDetails.refetch()
+                    updateAgentDetail.mutate(
+                        {
+                            userId: agentDetailAPI?.userId ?? '',
+                            loggedUserID: agentManagerDetailAPI?.userid ?? '',
+                            stagecode: 'ONBD',
+                        },
+                        {
+                            onSuccess: () => {
+                                fetchGetAgentMasterData()
+                                getAgentDetails.refetch()
+                            },
+                        }
+                    )
                 },
             }
         )
@@ -95,7 +91,6 @@ export const useAgentDrawerFunction = ({
 
     return {
         agentDetailAPI,
-        formatDate,
         handleClickOpen,
         handleApproveAgent,
         handleDenyOnboarding,

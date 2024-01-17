@@ -19,9 +19,12 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useUpdateAgent } from 'src/AgentManagerModules'
+import {
+    useMasterAgentData,
+    useSendOnboarding,
+    useUpdateAgent,
+} from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
-import { useMasterAgentData, useSendOnboarding } from '../Hooks'
 import { AgentDrawer } from './AgentDrawer'
 
 interface Label {
@@ -121,6 +124,8 @@ export const HiringAgent = () => {
         searchParams.get('category') || 'ALL'
     )
     const [pageIndex, setPageIndex] = useState('0')
+    const [isKycDetailsOpen, setIsKycDetailsOpen] = useState<boolean>(false)
+    const [isBankDetailsOpen, setIsBankDetailsOpen] = useState<boolean>(false)
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
@@ -177,6 +182,16 @@ export const HiringAgent = () => {
 
     const handleHiringUserDrawer = () => {
         setHiringUserDrawerOpen(!hiringUserDrawerOpen)
+        setIsKycDetailsOpen(false)
+        setIsBankDetailsOpen(false)
+    }
+
+    const handleisKycDetailsOpen = () => {
+        setIsKycDetailsOpen(!isKycDetailsOpen)
+    }
+
+    const handleIsBankDetailsOpen = () => {
+        setIsBankDetailsOpen(!isBankDetailsOpen)
     }
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
@@ -539,6 +554,10 @@ export const HiringAgent = () => {
                         handleHiringUserDrawer={handleHiringUserDrawer}
                         agentDetailsId={currentSelectedAgent}
                         fetchGetAgentMasterData={fetchGetAgentMasterData}
+                        handleisKycDetailsOpen={handleisKycDetailsOpen}
+                        isKycDetailsOpen={isKycDetailsOpen}
+                        isBankDetailsOpen={isBankDetailsOpen}
+                        handleIsBankDetailsOpen={handleIsBankDetailsOpen}
                     />
                 )}
             </Container>

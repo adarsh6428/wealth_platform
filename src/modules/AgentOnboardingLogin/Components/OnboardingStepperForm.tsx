@@ -1,8 +1,6 @@
-import {
-    Done,
-    HelpOutlineOutlined,
-    OpenInNewOutlined,
-} from '@mui/icons-material'
+import DoneIcon from '@mui/icons-material/Done'
+import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
+import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined'
 import {
     Box,
     Chip,
@@ -83,7 +81,7 @@ export const OnboardingStepperForm = () => {
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
                         <Typography className="link-with-icon">
-                            KNOW MORE ABOUT US <OpenInNewOutlined />
+                            KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
                         </Typography>
                     </Box>
 
@@ -100,7 +98,7 @@ export const OnboardingStepperForm = () => {
                         <List>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <Done />
+                                    <DoneIcon />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -109,7 +107,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <Done />
+                                    <DoneIcon />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -118,7 +116,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <Done />
+                                    <DoneIcon />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -127,7 +125,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <Done />
+                                    <DoneIcon />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -139,7 +137,7 @@ export const OnboardingStepperForm = () => {
                         <Divider sx={{ marginTop: 1 }} />
 
                         <Typography className="link-with-icon">
-                            Contact Support <HelpOutlineOutlined />
+                            Contact Support <HelpOutlineOutlinedIcon />
                         </Typography>
                     </Box>
                 </Box>
@@ -178,7 +176,7 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         height: '100vh',
         position: 'sticky',
         top: '0',
-        backgroundColor: theme.palette.common.darkBlue,
+        backgroundColor: '#003A4A',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',

@@ -21,7 +21,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import { SetStateAction } from 'react'
+import { Fragment, SetStateAction, useState } from 'react'
 import { useMyAgentsFunction } from '../hooks'
 
 interface Label {
@@ -112,6 +112,24 @@ export const MyAgents = () => {
         setPageIndex,
         pageSize,
     } = useMyAgentsFunction()
+
+    const [agentSearchValue, setAgentSearchValue] = useState<string>('')
+
+    const handleAgentSearchValue = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setAgentSearchValue(event.target.value)
+    }
+
+    const searchFilterAgentsList = allAgentsList.filter(
+        (agent) =>
+            agent.firstName
+                .toLowerCase()
+                .includes(agentSearchValue.toLowerCase()) ||
+            agent.lastName
+                .toLowerCase()
+                .includes(agentSearchValue.toLowerCase())
+    )
 
     return (
         <AgentListStyles>
@@ -272,42 +290,58 @@ export const MyAgents = () => {
                     scroll="paper"
                     PaperProps={{
                         style: {
-                            width: '300px',
+                            width: '400px',
                             maxHeight: '400px',
+                            background: theme.palette.primary.dark,
                         },
                     }}
                 >
-                    <DialogTitle>Select Assign to Else</DialogTitle>
+                    <DialogTitle>
+                        <OutlinedInput
+                            type="text"
+                            placeholder="Search Agent to Assign"
+                            value={agentSearchValue}
+                            onChange={handleAgentSearchValue}
+                            fullWidth
+                            endAdornment={
+                                <IconButton>
+                                    <SearchOutlined />
+                                </IconButton>
+                            }
+                            sx={{
+                                background: theme.palette.background.paper,
+                            }}
+                        />
+                    </DialogTitle>
                     <DialogContent sx={{ px: 1 }}>
                         <List sx={{ p: 0 }}>
-                            {allAgentsList.map((agent) => (
-                                <ListItem
-                                    disableGutters
-                                    sx={{ p: 0 }}
-                                    key={agent.userId}
-                                >
-                                    <ListItemButton
-                                        sx={{ py: 0.5 }}
-                                        onClick={() =>
-                                            rowSelectionModel
-                                                ? assignAgentToElse(
-                                                      rowSelectionModel.map(
-                                                          String
-                                                      ),
-                                                      agent.userId
-                                                  )
-                                                : assignAgentToElse(
-                                                      [activeMenuProp.id],
-                                                      agent.userId
-                                                  )
-                                        }
-                                    >
-                                        <ListItemText
-                                            primary={`${agent.firstName} ${agent.lastName}`}
-                                            secondary={agent.userId}
-                                        />
-                                    </ListItemButton>
-                                </ListItem>
+                            {searchFilterAgentsList.map((agent, index) => (
+                                <Fragment key={agent.userId}>
+                                    <ListItem disableGutters sx={{ p: 0 }}>
+                                        <ListItemButton
+                                            sx={{ py: 1 }}
+                                            onClick={() =>
+                                                rowSelectionModel
+                                                    ? assignAgentToElse(
+                                                          rowSelectionModel.map(
+                                                              String
+                                                          ),
+                                                          agent.userId
+                                                      )
+                                                    : assignAgentToElse(
+                                                          [activeMenuProp.id],
+                                                          agent.userId
+                                                      )
+                                            }
+                                        >
+                                            <ListItemText
+                                                primary={`${agent.firstName} ${agent.lastName}`}
+                                            />
+                                        </ListItemButton>
+                                    </ListItem>
+                                    {searchFilterAgentsList.length - 1 !==
+                                        index && <Divider />}
+                                </Fragment>
                             ))}
                         </List>
                     </DialogContent>

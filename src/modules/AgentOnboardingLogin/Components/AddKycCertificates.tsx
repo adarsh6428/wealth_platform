@@ -544,6 +544,12 @@ export const AddKycCertiticates = () => {
                                                             <Page
                                                                 scale={0.7}
                                                                 pageNumber={1}
+                                                                renderTextLayer={
+                                                                    false
+                                                                }
+                                                                renderAnnotationLayer={
+                                                                    false
+                                                                }
                                                             />
                                                         </Document>
                                                     ) : (

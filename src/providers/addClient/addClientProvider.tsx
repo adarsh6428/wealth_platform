@@ -54,7 +54,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         // { value: EAddClientSteps.addDetail, label: 'Additional Details' },
         { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
         { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
-        { value: EAddClientSteps.userCreated, label: 'Questions' },
+        { value: EAddClientSteps.userCreated, label: 'User Created' },
     ]
     const [formSteps, setFormSteps] = useState<
         IFormStepperProps<EAddClientSteps>['steps']

@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { useLoginStore } from 'src/providers'
 import {
     ICart,
     ICartDetails,
@@ -24,11 +25,13 @@ import {
     mandateRegistrationResolver,
     yup,
 } from 'src/utilities'
+import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { EFundSetupSteps, MutualFundsContext } from './context'
 
 export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
 
 interface IAddToCartRequest {
+    agentId: string
     customerid?: string
     mstarid?: string
     type: string
@@ -60,6 +63,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
         {} as TMandateFormSchema
     )
+    const { userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
     const [showMandateResult, setShowMandateResult] = useState(false)
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
@@ -341,8 +345,11 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             //     const currentCart = prevCart || []
             //     return [...currentCart, values]
             // })
+            const agentId = userLoggedInData?.userid ?? ''
+
             postToCart.mutate(
                 {
+                    agentId,
                     customerid: customerId,
                     mstarid: fundId,
                     type: values?.investmentType,
@@ -368,15 +375,18 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 }
             )
         },
-        [customerId, fundId, postToCart]
+        [customerId, fundId, postToCart, userLoggedInData?.userid]
     )
     const sendOtpCustomerAuth = useCallback(
-        (values: ISendOTP) => {
+        async (values: ISendOTP) => {
+            const ipAddress = await getIpAddress()
+
             sendOtp.mutate({
                 customerId: customerId ?? '',
                 cartIds: values.cartIds,
                 emailId: values.emailId,
                 phoneNo: values.phoneNo,
+                ipAddress,
             })
         },
         [customerId, sendOtp]

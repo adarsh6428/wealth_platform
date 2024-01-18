@@ -35,6 +35,7 @@ export const RadioButtons: FC<Props> = ({
         field,
         fieldState: { error },
     } = useController({ name, control })
+
     return (
         <InputWrapper
             tooltip={tooltip}
@@ -45,7 +46,7 @@ export const RadioButtons: FC<Props> = ({
             <StyledRadioGroup
                 name={name}
                 onBlur={field.onBlur}
-                value={field.value}
+                value={field.value ?? null}
                 onChange={(e, v) => {
                     setValue(name, v)
                 }}

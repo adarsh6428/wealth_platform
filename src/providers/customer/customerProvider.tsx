@@ -1,7 +1,7 @@
 import { differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { ICustomerAllDetails, Nullable } from 'src/utilities'
 import { countryMasters, stateMasters } from 'src/utilities/masters'
@@ -11,12 +11,14 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const { customerId } = useParams()
+    const [searchParams] = useSearchParams()
+    const id = searchParams.get('id') ?? null
     const getCustomer = useQuery(
         ['getCustomerAllDetails', customerId],
         () =>
             authAxios.get(
                 getApiUrl('getCustomerAllDetails', {
-                    customerId: customerId ?? '',
+                    customerId: customerId ?? id ?? '',
                 })
             ),
         {
@@ -25,7 +27,7 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
                 setCustomerData(resData)
             },
             onError: (err) => console.log(err),
-            enabled: !!customerId,
+            enabled: !!customerId || !!id,
         }
     )
     const { bankAddress, fullAddress, userAge, profilePhoto } = useMemo(() => {
@@ -41,13 +43,23 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             'pinCode',
         ]
 
-        const permanentAddress = customerData?.customerAddresses?.find(
-            (address) => address.addressType === 'Permanent'
-        )
-        fullAddress = Object.entries(permanentAddress ?? {})
-            .filter(([key]) => addressFields.includes(key))
-            .map(([_, value]) => value)
-            .join(', ')
+        const permanentAddress =
+            customerData?.customerAddresses?.find(
+                (address) => address.addressType === 'Permanent'
+            ) ?? {}
+        if (permanentAddress) {
+            fullAddress = Object.entries(permanentAddress)
+                .filter(([key]) => addressFields?.includes(key))
+                ?.map(([key, value]) =>
+                    key === 'stateName'
+                        ? stateMasters.find((item) => item.value === value)
+                              ?.label
+                        : value
+                )
+                ?.join(', ')
+        } else {
+            fullAddress = 'Not Available'
+        }
 
         const userAge = differenceInYears(
             new Date(),

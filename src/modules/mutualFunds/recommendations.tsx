@@ -18,7 +18,6 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { FnaSteps, useCountryContext } from 'src/providers'
@@ -37,16 +36,15 @@ export interface IGoalProps {
 export function Recommendations() {
     const navigate = useNavigate()
     const [searchParam, setSearchParam] = useSearchParams()
-    const [showGoalFulfillmentOptions, setShowGoalFulfillmentOptions] =
-        useState(false)
-    const [selectedGoal, setSelectedGoal] = useState<Goal>()
+
+    const { goals, fna, getClientFna, selectedGoal, setSelectedGoal } =
+        useRecommendations()
+
     const handleCardClick = (goal: Goal) => {
         setSelectedGoal(goal)
         const urlParams = new URLSearchParams(searchParam)
         urlParams.set('goalId', goal.goalId)
         setSearchParam(urlParams)
-
-        setShowGoalFulfillmentOptions(true)
     }
     const theme = useTheme()
     const pillarCardData = [
@@ -70,25 +68,6 @@ export function Recommendations() {
         },
     ]
 
-    const goalsToBePlanned = [
-        {
-            label: 'Travel Abroad',
-            price: '~ ₹5 to ₹8K / M',
-            currentGap: '₹15,20,000',
-            suggestedInvestment: '₹22,200 / M',
-            value: 20,
-        },
-        {
-            label: 'Children Education',
-            price: '~ ₹2 to ₹3K / M',
-            currentGap: '₹19,10,000',
-            suggestedInvestment: '₹15,20,000 / M',
-            value: 60,
-        },
-    ]
-
-    const { goals, fna, getClientFna, getClientGoals } = useRecommendations()
-
     const allGoals = goals?.goalsDetails?.filter((goal) => goal.pendingGap > 0)
 
     const partiallyClosedGoals = allGoals?.filter(
@@ -110,8 +89,10 @@ export function Recommendations() {
     return (
         <Stack height="100dvh">
             <GoalFulfillment
-                showGoalFulfillmentOptions={showGoalFulfillmentOptions}
-                setShowGoalFulfillmentOptions={setShowGoalFulfillmentOptions}
+                onClose={() => {
+                    searchParam.delete('goalId')
+                    setSelectedGoal(null)
+                }}
                 selectedGoal={selectedGoal}
             />
             <Header

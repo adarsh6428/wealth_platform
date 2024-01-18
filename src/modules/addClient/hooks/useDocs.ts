@@ -9,6 +9,7 @@ import {
     EAddClientSteps,
     IClientInfo,
     useAddClientContext,
+    useCustomerContext,
 } from 'src/providers'
 import {
     IArtifacts,
@@ -41,6 +42,7 @@ export const useDocs = ({
         userType,
     } = useAddClientContext()
     const { userId } = useParams()
+    const { getCustomer } = useCustomerContext()
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -216,6 +218,7 @@ export const useDocs = ({
                     setActiveStep(EAddClientSteps.addBankAccounts)
                 })
                 toast.success('Documents uploaded successfully')
+                getCustomer.refetch()
             },
             onError: (err) => console.log(err),
         }

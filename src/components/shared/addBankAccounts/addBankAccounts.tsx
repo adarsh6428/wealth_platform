@@ -407,14 +407,12 @@ export const AddAccounts = ({
                                                             md={6}
                                                             xs={12}
                                                         >
-                                                            <DropDown
+                                                            <TextInput
                                                                 variant="dark"
-                                                                options={
-                                                                    cityOptions
-                                                                }
                                                                 label="Branch's City"
                                                                 name={`bankAccounts.${index}.city`}
                                                                 placeholder="Enter Branch's City"
+                                                                textOnly
                                                             />
                                                         </Grid>
                                                         <Grid

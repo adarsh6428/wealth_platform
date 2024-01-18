@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Nullable } from '.'
 
 export interface ICustomer {
@@ -163,4 +164,66 @@ export interface IDocDetail {
     docpath: string
     addeddate: string
     subTypeDisplay: string
+}
+
+export interface IFamilyDetails {
+    familytype: string
+    bseregistrationid: string
+    familydetails: FamilyInfo
+}
+
+export interface FamilyInfo {
+    fnaScore: Nullable<number>
+    fnaPercentCompletion: Nullable<number>
+    customerAddresses: CustomerAddress[]
+    bankDetails: BankDetail[]
+    docDetails: IDocDetail[] | null
+    customerFna: Nullable<number>
+    customerFamily: any[]
+    isCommunicationAddSame: null | boolean
+    title: string
+    firstName: string
+    lastName: string
+    middleName: string
+    fullName: string
+    emailId: string
+    mobileNo: string
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
+    countryCode: string
+    smokingStatus: boolean
+    assignedTo: Nullable<string>
+    occupation: string
+    taxStatus: string
+    parentCustomerId: string
+    parentRelationship: string
+    phoneNoBelongsTo: string
+    emailBelongsTo: string
+    countryOfResidence: string
+    customerId: string
+    custFnaScore: Nullable<number>
+    custFnaPercentComp: Nullable<number>
+    addedUpdatedBy: Nullable<string>
+}
+
+export interface FamilyBankDetail {
+    customerBankdetailsId: number
+    customerId: string
+    accType: string
+    accHoldername: string
+    bankAccountNo: string
+    ifscCode: string
+    micrCode: Nullable<string>
+    branchCode: Nullable<string>
+    bankName: string
+    isPrimary: boolean
+    branchAddress: string
+    branchPin: string
+    branchCountry: string
+    branchState: string
+    branchCity: string
+    branchEmail: string
+    preferredCommunicationMode: string
 }

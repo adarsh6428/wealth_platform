@@ -4,12 +4,15 @@ import {
     Close,
     ContentCopy,
     East,
+    EastOutlined,
     InfoOutlined,
     NavigateNext,
+    Star,
     StarRate,
 } from '@mui/icons-material'
 import {
     Avatar,
+    AvatarGroup,
     Box,
     Button,
     Card,
@@ -19,6 +22,7 @@ import {
     Divider,
     Grid,
     IconButton,
+    LinearProgress,
     List,
     ListItem,
     ListItemAvatar,
@@ -27,6 +31,7 @@ import {
     ListItemText,
     Stack,
     Typography,
+    linearProgressClasses,
     styled,
     useTheme,
 } from '@mui/material'
@@ -72,7 +77,12 @@ export const AgentMainProfile = () => {
                                 <East />
                             </IconButton>
                         }
-                        onClick={handleProfileDialogOpen}
+                        // onClick={handleProfileDialogOpen}
+                        onClick={() =>
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/info`
+                            )
+                        }
                     >
                         <ListItemButton>
                             <ListItemAvatar>
@@ -93,7 +103,14 @@ export const AgentMainProfile = () => {
                 </List>
             </Card>
             <Container sx={{ mt: 3 }}>
-                <Card sx={{ p: 3 }}>
+                <Card
+                    sx={{ p: 3 }}
+                    onClick={() =>
+                        navigate(
+                            `/${userLoggedInData?.userid}/agent-profile/sales`
+                        )
+                    }
+                >
                     <Box sx={{ textAlign: 'center', mb: -16 }}>
                         <SemiPerformanceProgress
                             size={280}
@@ -114,7 +131,14 @@ export const AgentMainProfile = () => {
                     <Typography variant="h5">
                         This Month&apos;s Earnings
                     </Typography>
-                    <Typography variant="body2">
+                    <Typography
+                        variant="body2"
+                        onClick={() =>
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/earning`
+                            )
+                        }
+                    >
                         <East />
                     </Typography>
                 </Stack>
@@ -125,6 +149,73 @@ export const AgentMainProfile = () => {
                             Total Earnings
                         </Typography>
                     </Stack>
+                </Card>
+
+                <Stack className="content-between">
+                    <Typography variant="h5">Badges</Typography>
+                    <Typography variant="body2">
+                        <East />
+                    </Typography>
+                </Stack>
+
+                <Card sx={{ p: 2 }}>
+                    <Box className="badges-img-group">
+                        <AvatarGroup>
+                            <Avatar
+                                alt="Remy Sharp"
+                                src="https://picsum.photos/50/50"
+                            />
+                            <Avatar
+                                alt="Remy Sharp"
+                                src="https://picsum.photos/50/50"
+                            />
+                            <Avatar
+                                alt="Remy Sharp"
+                                src="https://picsum.photos/50/50"
+                            />
+                        </AvatarGroup>
+                    </Box>
+                    <Typography variant="body2">
+                        You&apos;ve collected 3 so far
+                    </Typography>
+                </Card>
+
+                <Stack className="content-between">
+                    <Typography variant="h5">Leaderboard</Typography>
+                    <Typography variant="body2">
+                        <East />
+                    </Typography>
+                </Stack>
+
+                <Card sx={{ p: 2 }} className="overview-card">
+                    <Stack className="small-progress-item">
+                        <Star sx={{ color: '#FFB800' }} />
+                        <Stack
+                            flexDirection="row"
+                            gap={0.5}
+                            alignItems="flex-end"
+                        >
+                            <Typography
+                                sx={{
+                                    color: '#FFB800',
+                                    fontWeight: 900,
+                                    fontSize: '36px',
+                                }}
+                            >
+                                #2
+                            </Typography>
+                            <Typography
+                                sx={{ paddingBottom: 1, paddingLeft: 1 }}
+                            >
+                                / 13
+                            </Typography>
+                        </Stack>
+                    </Stack>
+                    <Box className="leaderBoard-btn">
+                        <Typography className="btn-txt">
+                            You&apos;re currently in GOLD league
+                        </Typography>
+                    </Box>
                 </Card>
 
                 <Stack
@@ -189,6 +280,112 @@ export const AgentMainProfile = () => {
                     </List>
                 </Card>
 
+                {/* <Box>
+                    <Stack className="content-between">
+                        <Typography variant="h5">
+                            Other Promotional Rewards
+                        </Typography>
+                        <Typography variant="body2">
+                            <East />
+                        </Typography>
+                    </Stack>
+
+                    <Card sx={{ p: 2 }}>
+                        <Box className="bg-green-btn">
+                            <Typography>FIXED BONUS</Typography>
+                        </Box>
+                        <Typography variant="body2">
+                            Sell 30 more policies to earn a bonus of ₹20,000!
+                        </Typography>
+                        <BorderLinearProgress
+                            variant="determinate"
+                            value={70}
+                        />
+                        <Typography className="small-text" sx={{ mb: 2 }}>
+                            7 SOLD
+                        </Typography>
+                        <Divider className="divider" />
+                        <Typography className="bg-green-btn" sx={{ mt: 2 }}>
+                            CHANCE TO WIN AN INTERNATIONAL TRIP
+                        </Typography>
+                        <Typography variant="body2">
+                            Complete 20 SIP transactions this year to earn a
+                            chance for a trip to Bangkok.
+                        </Typography>
+                        <BorderLinearProgress
+                            variant="determinate"
+                            value={40}
+                        />
+                        <Typography className="small-text">4 SOLD</Typography>
+                    </Card>
+                </Box> */}
+
+                <Grid item xs={6}>
+                    <Box className="overview-card-container">
+                        <Stack className="overview-card-title">
+                            <Typography className="title">
+                                Other Promotional Rewards
+                            </Typography>
+                            <EastOutlined className="blue-icon" />
+                        </Stack>
+                        <Card className="overview-card">
+                            <Chip
+                                className="overview-chip"
+                                label="FIXED BONUS"
+                            />
+                            <Typography fontWeight={700}>
+                                Sell 30 more policies to earn a bonus of
+                                ₹20,000!
+                            </Typography>
+                            <BorderLinearProgress
+                                variant="determinate"
+                                value={70}
+                            />
+                            <Typography className="small-text">
+                                7 SOLD
+                            </Typography>
+                            <Divider className="divider" />
+                            <Chip
+                                className="overview-chip"
+                                label="CHANCE TO WIN AN INTERNATIONAL TRIP"
+                            />
+                            <Typography fontWeight={700}>
+                                Complete 20 SIP transactions this year to earn a
+                                chance for a trip to Bangkok.
+                            </Typography>
+                            <BorderLinearProgress
+                                variant="determinate"
+                                value={40}
+                            />
+                            <Typography className="small-text">
+                                4 SOLD
+                            </Typography>
+                        </Card>
+                    </Box>
+                </Grid>
+
+                <Stack className="content-between">
+                    <Typography variant="h5">Prospects</Typography>
+                    <Typography
+                        variant="body2"
+                        onClick={() =>
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/earning`
+                            )
+                        }
+                    >
+                        <East />
+                    </Typography>
+                </Stack>
+                <Card sx={{ p: 2 }}>
+                    <Stack>
+                        <Typography variant="h4">34</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
+                            Prospects assigned
+                        </Typography>
+                    </Stack>
+                </Card>
+
                 <Stack
                     className="content-between"
                     onClick={() =>
@@ -211,7 +408,7 @@ export const AgentMainProfile = () => {
                             justifyContent="space-between"
                             gap={0.5}
                         >
-                            <StarRate />
+                            <StarRate sx={{ color: '#75FF93' }} />
                             <Typography variant="h5">4.7</Typography>
                             <Typography variant="body2">/ 5</Typography>
                         </Stack>
@@ -431,12 +628,46 @@ export const AgentMainProfile = () => {
                     Useful to establish your credibility with potential clients.
                 </Typography>
 
-                <Typography
-                    variant="body1"
-                    sx={{ fontWeight: 700, mt: 2, fontSize: '11px' }}
-                >
-                    THIS INCLUDES
-                </Typography>
+                <Box>
+                    <Typography
+                        variant="body1"
+                        sx={{ fontWeight: 700, mt: 2, fontSize: '11px' }}
+                    >
+                        THIS INCLUDES
+                    </Typography>
+
+                    <Stack flexDirection="row" gap={1} py={0.5}>
+                        <Box
+                            component="img"
+                            src="/assets/icons/new_releases.svg"
+                        />
+                        <Typography pt={0.2}>Contact Info</Typography>
+                    </Stack>
+
+                    <Stack flexDirection="row" gap={1} py={0.5}>
+                        <Box
+                            component="img"
+                            src="/assets/icons/new_releases.svg"
+                        />
+                        <Typography pt={0.2}>Sales Rank</Typography>
+                    </Stack>
+
+                    <Stack flexDirection="row" gap={1} py={0.5}>
+                        <Box
+                            component="img"
+                            src="/assets/icons/new_releases.svg"
+                        />
+                        <Typography pt={0.2}>Star Ratings</Typography>
+                    </Stack>
+
+                    <Stack flexDirection="row" gap={1} py={0.5}>
+                        <Box
+                            component="img"
+                            src="/assets/icons/new_releases.svg"
+                        />
+                        <Typography pt={0.2}>Reviews</Typography>
+                    </Stack>
+                </Box>
 
                 <Typography variant="body1" sx={{ mt: 2, lineHeight: 1.7 }}>
                     Note - This shareable profile link would not contain any
@@ -507,10 +738,94 @@ export const AgentMainProfile = () => {
 }
 
 const AgentProfileStyles = styled(Box)(({ theme }) => ({
+    '.overview-card-container': {
+        marginTop: theme.spacing(2.5),
+        '&.nomargin': {
+            margin: 0,
+        },
+        '& .overview-card-title': {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: theme.spacing(0.5),
+            '& .title': {
+                fontSize: '18px',
+                fontWeight: 700,
+            },
+        },
+    },
+    '.blue-icon': {
+        color: theme.palette.info.light,
+    },
     '.content-between': {
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(0.5),
+    },
+    '.overview-card': {
+        padding: theme.spacing(2),
+        '.small-progress-item': {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing(1),
+            lineHeight: 1,
+        },
+        '.small-progress-data': {
+            fontSize: '20px',
+            lineHeight: 1,
+        },
+        '.small-text': {
+            marginTop: theme.spacing(1),
+            fontSize: '11px',
+            fontWeight: 700,
+        },
+        '.overview-chip': {
+            background: '#185A27',
+            fontSize: '11px',
+            fontWeight: 700,
+            marginBottom: theme.spacing(1.5),
+        },
+        '& .divider': {
+            marginTop: theme.spacing(2),
+            marginBottom: theme.spacing(2),
+        },
+    },
+
+    '.leaderBoard-btn': {
+        borderRadius: theme.spacing(6),
+        padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
+        border: '1px solid #FFB800',
+        background: '#352600',
+        marginTop: theme.spacing(1),
+        '& .btn-txt': {
+            textAlign: 'center',
+            fontSize: '14px',
+            fontWeight: '400',
+            color: '#FFB800;',
+        },
+    },
+    '.badges-img-group': {
+        display: 'flex',
+        justifyContent: 'flex-start',
+        marginBottom: theme.spacing(1),
+    },
+    '.bg-green-btn': {
+        padding: '5px 15px',
+        borderRadius: '38px',
+        background: '#185A27',
+    },
+}))
+
+const BorderLinearProgress = styled(LinearProgress)(({ theme }) => ({
+    height: 5,
+    borderRadius: 5,
+    marginTop: theme.spacing(1.5),
+    maxWidth: '300px',
+    [`&.${linearProgressClasses.colorPrimary}`]: {
+        backgroundColor: '#1B4753',
+    },
+    [`& .${linearProgressClasses.bar}`]: {
+        borderRadius: 5,
+        backgroundColor: '#F59E0B',
     },
 }))

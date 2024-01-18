@@ -21,9 +21,12 @@ import {
 import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
 import { HomePage } from './modules/Home'
 import { AgentGenerateNewReport } from './modules/agentProfile/components/GenerateNewReport'
+import { AgentEarning } from './modules/agentProfile/components/agentEarning'
+import { AgentInfo } from './modules/agentProfile/components/agentInfo'
 import { AgentMainProfile } from './modules/agentProfile/components/agentProfile'
 import { AgentRatings } from './modules/agentProfile/components/agentRatings'
 import { AgentReports } from './modules/agentProfile/components/agentReports'
+import { AgentSales } from './modules/agentProfile/components/agentSales'
 import { AgentProfileEditDetails } from './modules/agentProfile/components/editProfileDetails'
 import { AgentGoalDetails } from './modules/agentProfile/components/goalDetails'
 import { AgentGoalList } from './modules/agentProfile/components/goalList'
@@ -158,6 +161,18 @@ function App() {
                                                 <Route
                                                     path="/:agentId/agent-profile/reports"
                                                     element={<AgentReports />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/sales"
+                                                    element={<AgentSales />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/earning"
+                                                    element={<AgentEarning />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/info"
+                                                    element={<AgentInfo />}
                                                 />
                                                 <Route
                                                     path="/:agentId/agent-profile/reports/new"

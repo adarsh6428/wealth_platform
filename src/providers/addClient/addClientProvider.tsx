@@ -164,16 +164,18 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     }, [activeStep, clientData, customerId, setActiveStep])
 
     useEffect(() => {
-        window.goBack = (NotQuit = true) => {
-            if (activeStep === EAddClientSteps.kyc) {
-                return setIsAddClientOpen(false)
+        if (isAddClientOpen) {
+            window.goBack = (NotQuit = true) => {
+                if (activeStep === EAddClientSteps.kyc) {
+                    return setIsAddClientOpen(false)
+                }
+                const stepIndex = formSteps.findIndex(
+                    ({ value }) => value === activeStep
+                )
+                const prevStep = formSteps[stepIndex - 1]
+                setActiveStep(prevStep.value)
+                return NotQuit
             }
-            const stepIndex = formSteps.findIndex(
-                ({ value }) => value === activeStep
-            )
-            const prevStep = formSteps[stepIndex - 1]
-            setActiveStep(prevStep.value)
-            return NotQuit
         }
 
         return () => {
@@ -182,7 +184,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
                 return NotQuit
             }
         }
-    }, [activeStep, formSteps, navigate, setActiveStep])
+    }, [activeStep, formSteps, isAddClientOpen, navigate, setActiveStep])
 
     const value = useMemo(
         () => ({

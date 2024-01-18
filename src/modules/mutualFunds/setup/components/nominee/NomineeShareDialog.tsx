@@ -45,9 +45,9 @@ export const NomineeShareDialog = ({
     }, [handleReset, isEditNomineeShareOpen])
 
     const onSubmit = (values: Record<string, number>) => {
-        if (shareForm.formState.isDirty) {
-            onSave(values)
-        }
+        // if (shareForm.formState.isDirty) {
+        onSave(values)
+        // }
         setIsEditNomineeShareOpen(false)
     }
 

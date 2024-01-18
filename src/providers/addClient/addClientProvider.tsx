@@ -11,6 +11,7 @@ import { Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
     AddClientContext,
     EAddClientSteps,
@@ -42,7 +43,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const navigate = useNavigate()
 
     const [searchParams, setSearchParams] = useSearchParams()
-    const customerId = searchParams.get('id')
+    const { customerId, setCustomerId } = useCustomerStore()
     const formStepsArray = [
         { value: EAddClientSteps.kyc, label: 'KYC' },
         { value: EAddClientSteps.addDetail, label: 'Additional Details' },
@@ -149,10 +150,10 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setIsSkippingKyc(false)
         const urlParams = new URLSearchParams(searchParams)
         urlParams.delete('addClientStep')
-        urlParams.delete('id')
+        setCustomerId(null)
         setIsAddClientOpen(false)
         setSearchParams(urlParams)
-    }, [searchParams, setActiveStep, setSearchParams])
+    }, [searchParams, setActiveStep, setCustomerId, setSearchParams])
     useEffect(() => {
         if (
             activeStep === EAddClientSteps.addDetail &&

@@ -7,6 +7,7 @@ import {
     Button,
     Card,
     Chip,
+    CircularProgress,
     Grid,
     IconButton,
     Stack,
@@ -55,11 +56,15 @@ export function AddDocuments() {
     })
 
     const { openFilePreview } = useGlobalContext()
-    const { handleUploadDocument, handleSetUploadedDocs, onSaveAndExit } =
-        useDocs({
-            setUploadedDocs,
-            uploadedDocs,
-        })
+    const {
+        handleUploadDocument,
+        handleSetUploadedDocs,
+        onSaveAndExit,
+        isApiCalling,
+    } = useDocs({
+        setUploadedDocs,
+        uploadedDocs,
+    })
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
         () =>
@@ -368,7 +373,11 @@ export function AddDocuments() {
                     onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
                 >
-                    NEXT STEP
+                    {isApiCalling ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        'NEXT STEP'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

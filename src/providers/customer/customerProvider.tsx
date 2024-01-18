@@ -1,8 +1,9 @@
 import { differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useParams, useSearchParams } from 'react-router-dom'
+import { Outlet, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { ICustomerAllDetails, Nullable } from 'src/utilities'
 import { countryMasters, stateMasters } from 'src/utilities/masters'
 import { CustomerContext } from './context'
@@ -11,8 +12,8 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const { customerId } = useParams()
-    const [searchParams] = useSearchParams()
-    const id = searchParams.get('id') ?? null
+    const { customerId: clientId } = useCustomerStore()
+    const id = clientId
     const getCustomer = useQuery(
         ['getCustomerAllDetails', customerId],
         () =>

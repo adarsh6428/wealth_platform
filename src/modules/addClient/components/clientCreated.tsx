@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useCustomerContext } from 'src/providers'
+import { useCustomerStore } from '../hooks'
 
 const fnaBenefits = [
     { label: 'Suggesting appropriate products.', icon: <CategoryOutlined /> },
@@ -28,9 +29,10 @@ const fnaBenefits = [
 ]
 const FnaRecommendedDialog = () => {
     const { reset } = useAddClientContext()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [_, setSearchParams] = useSearchParams()
     const { pathname } = useLocation()
     const isAddingJointHolders = pathname.includes('mutual-funds')
+    const { customerId } = useCustomerStore()
 
     return (
         <FnaRecommendedStyled>
@@ -61,7 +63,7 @@ const FnaRecommendedDialog = () => {
             </Typography>
             {!isAddingJointHolders && (
                 <Button
-                    href={`${searchParams.get('id')}/fna`}
+                    href={`${customerId}/fna`}
                     onClick={() => {
                         setSearchParams()
                         reset()
@@ -141,6 +143,7 @@ export function UserCreated() {
     const { pathname } = useLocation()
     const isAddingJointHolders = pathname.includes('mutual-funds')
     const { profilePhoto } = useCustomerContext()
+    const { customerId } = useCustomerStore()
 
     return (
         <Stack height="100%" bgcolor="#1A2A30">
@@ -161,9 +164,7 @@ export function UserCreated() {
                     >
                         {clientData?.fullName}
                     </Typography>
-                    <Typography variant="h6">
-                        #{searchParams?.get('id')}
-                    </Typography>
+                    <Typography variant="h6">#{customerId}</Typography>
                 </Stack>
 
                 {!isSkippingFna ? (

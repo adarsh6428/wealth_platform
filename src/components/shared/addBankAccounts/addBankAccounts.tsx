@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Collapse,
     Dialog,
     Divider,
@@ -61,6 +62,7 @@ export const AddAccounts = ({
         handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
+        isApiCalling,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
@@ -622,7 +624,11 @@ export const AddAccounts = ({
                     onClick={() => handleSubmit('next')}
                     variant="contained"
                 >
-                    Next Step
+                    {isApiCalling ? (
+                        <CircularProgress size={20} color="secondary" />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
             <OnboardingSuccessDialog open={openCongDialog} />

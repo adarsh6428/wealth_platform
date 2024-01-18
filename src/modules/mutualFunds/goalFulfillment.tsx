@@ -16,7 +16,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
@@ -43,6 +43,7 @@ export function GoalFulfillment({
     selectedGoal,
 }: IGoalFulfillmentProps) {
     const theme = useTheme()
+    const navigate = useNavigate()
     const { isDesktop } = useViewPort()
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
@@ -54,7 +55,10 @@ export function GoalFulfillment({
                         secondary: <InfoOutlined />,
                     },
                     iconAction: {
-                        primary: () => onClose(),
+                        primary: () => {
+                            navigate(-1)
+                            onClose()
+                        },
                     },
                     text: {
                         title: 'Goal Fulfillment Options',

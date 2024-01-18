@@ -13,6 +13,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .matches(pinCodeRegex, 'Invalid Pin Code')
             .required('Required field'),
         countryName: yup.string().required('Required field'),
+        customerAddressId: yup.string(),
     })
 
     const documentResolver = yup.object().shape({
@@ -42,7 +43,7 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             )
             .required('Required field'),
         gender: yup.string().required('Required field'),
-        permanentCommonAddressSame: yup.boolean().required('Required field'),
+        isCommunicationAddSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
         docs: yup.array().of(documentResolver),
         title: yup.string().required('Required field'),
@@ -53,7 +54,6 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .max(50, 'Name cannot exceed 50 characters')
             .matches(nameRegex, 'Enter valid name'),
     })
-
     return {
         documentResolver,
         PersonalDetailFormSchema,

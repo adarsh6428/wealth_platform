@@ -30,7 +30,7 @@ export const RadioButtons: FC<Props> = ({
     tooltip,
     ...rest
 }) => {
-    const { control, register } = useFormContext()
+    const { control, register, setValue } = useFormContext()
     const {
         field,
         fieldState: { error },
@@ -42,12 +42,19 @@ export const RadioButtons: FC<Props> = ({
             error={!!error}
             helperText={error?.message}
         >
-            <StyledRadioGroup value={field.value} {...rest}>
+            <StyledRadioGroup
+                name={name}
+                onBlur={field.onBlur}
+                value={field.value}
+                onChange={(e, v) => {
+                    setValue(name, v)
+                }}
+                {...rest}
+            >
                 {options.map((item, index) => (
                     <Fragment key={String(item.value)}>
                         {index !== 0 && divider && <Divider />}
                         <FormControlLabel
-                            {...register(name)}
                             className={clsx('radio-button', {
                                 dark: variant === 'light',
                             })}

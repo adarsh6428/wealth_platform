@@ -26,8 +26,8 @@ export function AddClientDialog() {
         setIsAddClientOpen,
         isAddClientOpen,
         setActiveStep,
-
         reset,
+        forwardAction,
     } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
@@ -37,9 +37,9 @@ export function AddClientDialog() {
 
     const disabledPrev = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
+            [EAddClientSteps.kyc]: false,
             [EAddClientSteps.addDetail]: false,
-            [EAddClientSteps.addDoc]: true,
+            [EAddClientSteps.addDoc]: false,
             [EAddClientSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
@@ -47,10 +47,10 @@ export function AddClientDialog() {
 
     const disabledNext = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            [EAddClientSteps.addDetail]: true,
+            [EAddClientSteps.kyc]: false,
+            [EAddClientSteps.addDetail]: false,
             [EAddClientSteps.addDoc]: false,
-            [EAddClientSteps.addBankAccounts]: true,
+            [EAddClientSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
@@ -106,7 +106,11 @@ export function AddClientDialog() {
             </DialogTitle>
             {activeStep !== EAddClientSteps.userCreated && (
                 <FormStepper
-                    onChange={(step) => setActiveStep(step)}
+                    onChange={(value, direction) => {
+                        if (direction === 'next')
+                            return forwardAction.callback()
+                        setActiveStep(value)
+                    }}
                     steps={formSteps.filter(
                         ({ value }) => value !== EAddClientSteps.userCreated
                     )}

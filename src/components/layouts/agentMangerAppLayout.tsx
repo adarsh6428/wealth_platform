@@ -1,0 +1,397 @@
+import {
+    AccountBalanceOutlined,
+    CurrencyRupeeOutlined,
+    DashboardOutlined,
+    NotificationsNoneOutlined,
+    Person,
+    PersonAdd,
+} from '@mui/icons-material'
+import {
+    Badge,
+    BottomNavigation,
+    BottomNavigationAction,
+    Box,
+    Button,
+    Container,
+    Drawer,
+    IconButton,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Paper,
+    Stack,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
+import { useEffect, useState } from 'react'
+import {
+    Link,
+    Outlet,
+    useLocation,
+    useNavigate,
+    useSearchParams,
+} from 'react-router-dom'
+import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
+import { useViewPort } from 'src/hooks'
+
+interface IProps {
+    selectedTab: number
+    setSelectedTab: React.Dispatch<React.SetStateAction<number>>
+    sidebarContents: {
+        value: string
+        icon: JSX.Element
+        onClick: () => void
+    }[]
+}
+
+const AgentManagerHeader = () => {
+    const theme = useTheme()
+    const { isDesktop } = useViewPort()
+    const location = useLocation()
+    const { pathname } = location
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
+
+    return (
+        <AMHeaderStyle direction="row">
+            <Container className="header-container">
+                <Box className="logo-container">
+                    {!isDesktop && (
+                        <Box component="img" src="/assets/images/logo.svg" />
+                    )}
+                    <Typography variant="h6">
+                        {pathname === '/agent-manager/hiring' && 'Hiring'}
+                        {pathname.includes('/agent-manager/my-agents') &&
+                            'My Agents'}
+                    </Typography>
+                </Box>
+
+                <Box className="icon-container">
+                    {pathname === '/agent-manager/hiring' && (
+                        <Button
+                            className="blue-block-bg"
+                            onClick={() => {
+                                searchParams.set('category', 'ALL')
+                                setSearchParams(searchParams)
+
+                                setShowOnboardAgentDialog(true)
+                            }}
+                        >
+                            {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
+                        </Button>
+                    )}
+                    <IconButton className="blue-block-bg">
+                        <CurrencyRupeeOutlined />
+                    </IconButton>
+                    <Badge
+                        badgeContent={4}
+                        color="error"
+                        sx={{
+                            '.MuiBadge-badge': {
+                                top: '5px',
+                                right: '5px',
+                                color: theme.palette.common.white,
+                            },
+                        }}
+                    >
+                        <IconButton className="blue-block-bg">
+                            <NotificationsNoneOutlined />
+                        </IconButton>
+                    </Badge>
+                    <IconButton className="blue-block-bg">
+                        <Person />
+                    </IconButton>
+                </Box>
+
+                {pathname === '/agent-manager/hiring' && (
+                    <OnboardNewAgentDialog
+                        showOnboardAgentDialog={showOnboardAgentDialog}
+                        onCloseDialog={() => setShowOnboardAgentDialog(false)}
+                    />
+                )}
+            </Container>
+        </AMHeaderStyle>
+    )
+}
+
+function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
+    const theme = useTheme()
+    const location = useLocation()
+    const { pathname } = location
+
+    useEffect(() => {
+        if (pathname.includes('/agent-manager/hiring')) {
+            setSelectedTab(3)
+        }
+        if (pathname.includes('/agent-manager/my-agents')) {
+            setSelectedTab(4)
+        }
+    }, [pathname, setSelectedTab])
+
+    return (
+        <Drawer
+            sx={{
+                width: 100,
+                flexShrink: 0,
+                '& .MuiDrawer-paper': {
+                    width: 100,
+                    boxSizing: 'border-box',
+                    backgroundColor: '#003A4A',
+                    border: 0,
+                    borderRight: `1px solid ${theme.palette.info.main}`,
+                },
+            }}
+            variant="permanent"
+            anchor="left"
+        >
+            <List sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                {sidebarContents.map((item, index) => (
+                    <ListItem disablePadding key={item.value}>
+                        <ListItemButton
+                            onClick={() => {
+                                setSelectedTab(index)
+                                if (item.onClick) {
+                                    item.onClick()
+                                }
+                            }}
+                            sx={{
+                                display: 'grid',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                            }}
+                        >
+                            <ListItemIcon
+                                sx={{
+                                    color:
+                                        index === selectedTab
+                                            ? 'common.white'
+                                            : '#f3f3f3',
+                                    justifyContent: 'center',
+                                    background:
+                                        index === 0
+                                            ? 'none'
+                                            : index === selectedTab
+                                              ? theme.palette.info.main
+                                              : theme.palette.background.paper,
+                                    width: '60px',
+                                    height: '60px',
+                                    alignItems: 'center',
+                                    borderRadius: '50%',
+                                }}
+                            >
+                                {item.icon}
+                            </ListItemIcon>
+                            <ListItemText
+                                sx={{
+                                    textAlign: 'center',
+                                    color: 'common.white',
+                                    '& span': {
+                                        fontSize: '11px',
+                                    },
+                                }}
+                                primary={item.value}
+                            />
+                        </ListItemButton>
+                    </ListItem>
+                ))}
+            </List>
+        </Drawer>
+    )
+}
+
+const BottomBar = ({
+    selectedTab,
+    setSelectedTab,
+    sidebarContents,
+}: IProps) => (
+    <BottomNavigation
+        sx={{
+            backgroundColor: 'common.black',
+            position: 'fixed',
+            bottom: 0,
+            left: 0,
+            right: 0,
+        }}
+        component={Paper}
+        showLabels
+        value={selectedTab}
+        onChange={(event, newValue) => {
+            setSelectedTab(newValue)
+        }}
+    >
+        {sidebarContents.map((item) => {
+            if (item.value === '') {
+                return null
+            }
+            return (
+                <BottomNavigationAction
+                    key={item.value}
+                    onClick={item.onClick}
+                    LinkComponent={Link}
+                    label={item.value}
+                    icon={item.icon}
+                />
+            )
+        })}
+    </BottomNavigation>
+)
+const modulesWithNoAppBarInMobile = ['/test']
+
+export function AgentManagerLayout() {
+    const { pathname } = useLocation()
+    const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
+    const [selectedTab, setSelectedTab] = useState(0)
+
+    const sidebarContents = [
+        {
+            value: '',
+            icon: (
+                <Box
+                    height={45}
+                    width={44}
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/images/logo.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('image clicked')
+            },
+        },
+        {
+            value: 'Dashboard',
+            icon: <DashboardOutlined />,
+            onClick: () => {
+                console.log('home clicked')
+            },
+        },
+        {
+            value: 'Approvals',
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/approval_delegation.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('Approvals clicked')
+            },
+        },
+        {
+            value: 'Hiring',
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/hiringAgent.svg"
+                />
+            ),
+            onClick: () => {
+                navigate('/agent-manager/hiring')
+            },
+        },
+        {
+            value: 'My Agents',
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/myAgents.svg"
+                />
+            ),
+            onClick: () => {
+                navigate('/agent-manager/my-agents')
+            },
+        },
+        {
+            value: 'Portfolio',
+            icon: <AccountBalanceOutlined />,
+            onClick: () => {
+                console.log('service clicked')
+            },
+        },
+        {
+            value: 'Activities',
+            icon: (
+                <Box
+                    justifyContent="center"
+                    component="img"
+                    src="/assets/icons/activities.svg"
+                />
+            ),
+            onClick: () => {
+                console.log('learn clicked')
+            },
+        },
+    ]
+
+    return (
+        <Stack direction="column" minHeight="100dvh">
+            {modulesWithNoAppBarInMobile?.some(
+                (item) => pathname?.includes(item)
+            ) && !isDesktop ? null : (
+                <AgentManagerHeader />
+            )}
+            <Box
+                component="main"
+                sx={{ paddingLeft: { xs: 0, md: '100px' } }}
+                minHeight="100vh"
+                // justifyContent="center"
+                // display="flex"
+            >
+                <Outlet />
+            </Box>
+            {isDesktop ? (
+                <SideBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            ) : modulesWithNoAppBarInMobile?.some(
+                  (item) => pathname?.includes(item)
+              ) ? null : (
+                <BottomBar
+                    selectedTab={selectedTab}
+                    setSelectedTab={setSelectedTab}
+                    sidebarContents={sidebarContents}
+                />
+            )}
+        </Stack>
+    )
+}
+
+const AMHeaderStyle = styled(Stack)(({ theme }) => ({
+    backgroundColor: '#003A4A',
+    height: 55,
+    position: 'sticky',
+    zIndex: 100,
+    top: 0,
+    [theme.breakpoints.up('md')]: {
+        paddingLeft: '100px',
+    },
+    '.blue-block-bg': {
+        background: '#0A5F75 !important',
+    },
+    '.header-container': {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    '.logo-container': {
+        display: 'flex',
+        gap: theme.spacing(1),
+    },
+    '.icon-container': {
+        display: 'flex',
+        gap: theme.spacing(2),
+        '& button': {
+            background: theme.palette.background.paper,
+        },
+    },
+}))

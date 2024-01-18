@@ -21,8 +21,15 @@ import {
 export type addClientCallBack = {
     callback: (data: IAddLeadContext['clientData']) => void
 }
+export type forwardActionCallback = {
+    callback: () => void
+}
 
-export const AddClientProvider: FC<PropsWithChildren> = () => {
+interface AddClientProviderProps extends PropsWithChildren {
+    userType: 'agent' | 'client'
+}
+
+export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [isSkippingKyc, setIsSkippingKyc] = useState(false)
@@ -35,19 +42,31 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
 
     const [searchParams, setSearchParams] = useSearchParams()
     const customerId = searchParams.get('id')
-    const [formSteps, setFormSteps] = useState<
-        IFormStepperProps<EAddClientSteps>['steps']
-    >([
+    const formStepsArray = [
         { value: EAddClientSteps.kyc, label: 'KYC' },
         { value: EAddClientSteps.addDetail, label: 'Additional Details' },
         { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
         { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
         { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ])
+    ]
+    const agentFormStepsArray = [
+        { value: EAddClientSteps.kyc, label: 'KYC' },
+        // { value: EAddClientSteps.addDetail, label: 'Additional Details' },
+        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
+        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
+        { value: EAddClientSteps.userCreated, label: 'User Created' },
+    ]
+    const [formSteps, setFormSteps] = useState<
+        IFormStepperProps<EAddClientSteps>['steps']
+    >(userType === 'client' ? formStepsArray : agentFormStepsArray)
 
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
         { callback: (data: IAddLeadContext['clientData']) => {} }
     )
+
+    const [forwardAction, setForwardAction] = useState<forwardActionCallback>({
+        callback: () => {},
+    })
 
     const getCustomer = useQuery(
         ['getCustomerDetails', customerId],
@@ -129,6 +148,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         setIsSkippingKyc(false)
         const urlParams = new URLSearchParams(searchParams)
         urlParams.delete('addClientStep')
+        urlParams.delete('id')
         setIsAddClientOpen(false)
         setSearchParams(urlParams)
     }, [searchParams, setActiveStep, setSearchParams])
@@ -144,6 +164,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
+            userType,
             isAddClientOpen,
             setIsAddClientOpen,
             activeStep,
@@ -165,8 +186,11 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             addClientSuccess,
             setAddClientSuccess,
             reset,
+            forwardAction,
+            setForwardAction,
         }),
         [
+            userType,
             isAddClientOpen,
             activeStep,
             setActiveStep,
@@ -182,6 +206,7 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             isDeclarationsOpen,
             addClientSuccess,
             reset,
+            forwardAction,
         ]
     )
 

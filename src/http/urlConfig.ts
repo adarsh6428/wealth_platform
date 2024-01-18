@@ -1,10 +1,18 @@
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = 'https://dev.nvest.in:45690/api'
 const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
+const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
 const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
+
 const routes = (apiArgs?: ApiArgs) => ({
+    // for reference ================
+    mockGetApi: `/todos/${apiArgs?.id}`,
+    mockPostApi: `/todos/${apiArgs?.id}`,
+
+    // ================
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
+    getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
     postGoalsForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     postDataForKyc: `${CUSTOMER_BASE_URL}/customers/SendOTP`,
     otpVerification: `${CUSTOMER_BASE_URL}/customers/VerifyOTP`,
@@ -18,10 +26,16 @@ const routes = (apiArgs?: ApiArgs) => ({
     getFetchedDocuments: `${CUSTOMER_BASE_URL}/GetDocs/${apiArgs?.customerId}`,
     getRequiredDocuments: `${CUSTOMER_BASE_URL}/GetDocsRequired`,
     submitDocs: `${CUSTOMER_BASE_URL}/SubmitDocs`,
+    deleteDocs: `${CUSTOMER_BASE_URL}/DeleteDocs/${apiArgs?.id}`,
     getCustomerFNAs: `${CUSTOMER_BASE_URL}/Getcustomerfnas/${apiArgs?.customerId}`,
     getCustomerDetails: `${CUSTOMER_BASE_URL}/GetcustomerbyId/${apiArgs?.customerId}`,
+    getBanks: `${CUSTOMER_BASE_URL}/customers/bank/GetBanksByCustomerId/${apiArgs?.customerId}`,
+    deleteBank: `${CUSTOMER_BASE_URL}/customers/bank/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
+    updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
+    updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
     // MUTUAL FUNDS
-    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}/${apiArgs?.goalId}`,
+
+    getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
@@ -53,11 +67,36 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBSEClientDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
     transactionInProgress: `${MUTUAL_FUNDS_BASE_URL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
     CustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
+    sendOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/SendOTPAuth`,
+    verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
+
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
+    // AGENT MANAGER
+    postDataForAgentKyc: `${AGENT_MANAGER_BASE_URL}/SendKYCOTP`,
+    agentOtpVerification: `${AGENT_MANAGER_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
+    bankAccountVerification: `${AGENT_MANAGER_BASE_URL}/BankAccountVerification`,
+    postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
+    saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,
+    submitAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
+    updateAgent: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
+    getAgentDocs: `${AGENT_MANAGER_BASE_URL}/GetDocs/${apiArgs?.userId}`,
+    getAllUserMaster: `${AGENT_MANAGER_BASE_URL}/GetALLUserMaster`,
+    getRoleMasterData: `${AGENT_MANAGER_BASE_URL}/GetRoleMasterByUserID/${apiArgs?.userid}`,
+    saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
+    getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
+    getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
+    getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
+    addAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
+    deleteAgentDocs: `${AGENT_MANAGER_BASE_URL}/DeleteDocs/${apiArgs?.userdocid}`,
+    sendOnboarding: `${AGENT_MANAGER_BASE_URL}/ShareMessage/${apiArgs?.userid}/${apiArgs?.statuscode}`,
+    updateAgentDetail: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
+    updateUserStatusinBulk: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusinBulk`,
+    getAllAgentManager: `${AGENT_MANAGER_BASE_URL}/GetAllAgentManager/${apiArgs?.userId}`,
+    getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

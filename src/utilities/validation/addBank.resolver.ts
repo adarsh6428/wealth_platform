@@ -4,6 +4,7 @@ import {
     ifscRegex,
     micrCodeRegex,
     nameRegex,
+    pinCodeRegex,
     yup,
 } from '..'
 
@@ -26,7 +27,9 @@ const bankAccountSchema = yup.object().shape({
         .string()
         .required('Required field')
         .matches(ifscRegex, 'Invalid IFSC code'),
-    isPrimary: yup.boolean(),
+    isPrimary: yup
+        .boolean()
+        .transform((originalValue) => originalValue || false),
     micrCode: yup
         .string()
         .transform((originalValue) => originalValue || undefined)
@@ -40,7 +43,7 @@ const bankAccountSchema = yup.object().shape({
 
     branchPin: yup
         .string()
-        .length(6, 'Invalid Branch Pin')
+        .matches(pinCodeRegex, 'Invalid Branch Pin')
         .nullable()
         .transform((originalValue) => originalValue || undefined),
 
@@ -54,6 +57,7 @@ const bankAccountSchema = yup.object().shape({
         .nullable()
         .transform((originalValue) => originalValue || undefined),
     id: yup.number().required(),
+    bankRegId: yup.string(),
 })
 
 export const addBankSchema = yup.object().shape({

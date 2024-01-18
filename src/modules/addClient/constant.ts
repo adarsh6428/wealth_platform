@@ -10,13 +10,13 @@ export const maxDOB = new Date(
 export const GenderMap = {
     f: 'female',
     m: 'male',
-    t: 'transgender',
+    o: 'Others',
 }
 
 export const ReverseGenderMap = {
     female: 'f',
     male: 'm',
-    transgender: 't',
+    Others: 'o',
 }
 
 export const CustomAddressCountryMasters = countryMasters.map((country) => ({

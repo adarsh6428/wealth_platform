@@ -23,11 +23,12 @@ export const Declaration = () => {
         isDeclarationsOpen,
         setIsDeclarationsOpen,
         clientData,
+        addClientSuccess,
     } = useAddClientContext()
     const [isDeclarationAccepted, setIsDeclarationAccepted] = useState(false)
     const theme = useTheme()
-    const { addClientSuccess } = useAddClientContext()
     const [searchParam] = useSearchParams()
+
     return (
         <Dialog open={isDeclarationsOpen} fullScreen PaperComponent={DarkPaper}>
             <DialogTitle
@@ -53,7 +54,7 @@ export const Declaration = () => {
                     </Typography>
                     <Typography variant="body2" mt={3}>
                         {' '}
-                        I, [Client&apos;s Name], hereby declare and authorize
+                        I, {clientData?.fullName}, hereby declare and authorize
                         [Agent&apos;s Name/Company], hereinafter referred to as
                         the &quot;Agent,&quot; to collect and process my
                         personal data for the purpose of suggesting products and
@@ -84,6 +85,7 @@ export const Declaration = () => {
                     <FormControlLabel
                         control={
                             <Checkbox
+                                checked={isDeclarationAccepted}
                                 onChange={() =>
                                     setIsDeclarationAccepted((prev) => !prev)
                                 }
@@ -103,10 +105,6 @@ export const Declaration = () => {
                     />
                 </Box>
                 <Box className="buttons">
-                    <Button variant="outlined" color="info">
-                        {' '}
-                        Save and Exit
-                    </Button>
                     <Button
                         disabled={!isDeclarationAccepted}
                         onClick={() => {
@@ -121,6 +119,7 @@ export const Declaration = () => {
                                 background: theme.palette.grey[100],
                             },
                         }}
+                        fullWidth
                     >
                         Next Step
                     </Button>

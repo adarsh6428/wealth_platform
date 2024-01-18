@@ -15,8 +15,8 @@ import {
 import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
-    DropDown,
     PhoneInput,
     RadioButtons,
     TextInput,
@@ -103,15 +103,14 @@ export function AddDetail() {
                                 />
                             </Stack>
                             <Divider variant="fullWidth" />
-
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="dark"
                                 label="Occupation"
                                 name="occupation"
                             />
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Tax Status"
                                 options={PANOptions ?? []}
                                 variant="dark"
@@ -132,7 +131,7 @@ export function AddDetail() {
                                     type="number"
                                     variant="dark"
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Phone Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
@@ -146,7 +145,7 @@ export function AddDetail() {
                                     placeholder="Enter email address"
                                     maxLength={50}
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Email's Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
@@ -168,7 +167,7 @@ export function AddDetail() {
                     Save and Exit
                 </Button>
                 <Button
-                    onClick={onUserDetailsSubmit}
+                    onClick={() => onUserDetailsSubmit('next')}
                     sx={{ flex: { xs: 1, md: 'none' } }}
                     variant="contained"
                     color="info"

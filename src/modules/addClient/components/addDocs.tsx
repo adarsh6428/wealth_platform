@@ -17,12 +17,11 @@ import {
     useMediaQuery,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
-import { useDocs } from '../hooks'
+import { useCustomerStore, useDocs } from '../hooks'
 
 export interface IDocs {
     userDocId?: number
@@ -46,11 +45,9 @@ export function AddDocuments() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { clientData, isSkippingKyc, setIsAddClientOpen } =
-        useAddClientContext()
-    const [searchParam, setSearchParam] = useSearchParams()
-    const [param] = useSearchParams()
-    const customerId = param.get('id')
+    const { clientData, isSkippingKyc } = useAddClientContext()
+
+    const { customerId } = useCustomerStore()
     const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
         customerId,
     })

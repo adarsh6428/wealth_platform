@@ -732,6 +732,14 @@ export const AgentMainProfile = () => {
                     satisfaction, claims history, consistent payments, sound
                     financial advice, and product performance.
                 </Typography>
+                <Box mt={2} sx={{ textAlign: 'center' }}>
+                    <Button
+                        sx={{ color: '#33BADD', background: 'none' }}
+                        onClick={handleContentShow}
+                    >
+                        CLOSE
+                    </Button>
+                </Box>
             </Dialog>
         </AgentProfileStyles>
     )

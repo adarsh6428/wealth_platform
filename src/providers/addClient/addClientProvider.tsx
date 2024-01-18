@@ -7,7 +7,7 @@ import {
     useState,
 } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
@@ -39,6 +39,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         errors: [],
     })
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
+    const navigate = useNavigate()
 
     const [searchParams, setSearchParams] = useSearchParams()
     const customerId = searchParams.get('id')
@@ -161,6 +162,27 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             setActiveStep(EAddClientSteps.kyc)
         }
     }, [activeStep, clientData, customerId, setActiveStep])
+
+    useEffect(() => {
+        window.goBack = (NotQuit = true) => {
+            if (activeStep === EAddClientSteps.kyc) {
+                return setIsAddClientOpen(false)
+            }
+            const stepIndex = formSteps.findIndex(
+                ({ value }) => value === activeStep
+            )
+            const prevStep = formSteps[stepIndex - 1]
+            setActiveStep(prevStep.value)
+            return NotQuit
+        }
+
+        return () => {
+            window.goBack = (NotQuit = true) => {
+                navigate(-1)
+                return NotQuit
+            }
+        }
+    }, [activeStep, formSteps, navigate, setActiveStep])
 
     const value = useMemo(
         () => ({

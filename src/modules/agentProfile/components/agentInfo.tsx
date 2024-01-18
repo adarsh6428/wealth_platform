@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ProfileBankDetails } from 'src/AgentManagerModules'
 import { Header } from 'src/components'
 
 interface TabPanelProps {
@@ -283,7 +284,7 @@ export function AgentInfo() {
                     ))}
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={2}>
-                    Item Three
+                    <ProfileBankDetails />
                 </CustomTabPanel>
             </Box>
         </AgentInfoStyles>

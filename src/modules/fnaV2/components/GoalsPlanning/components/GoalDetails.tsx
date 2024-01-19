@@ -23,6 +23,8 @@ export const GoalDetails = () => {
     const [isExpanded, setIsExpanded] = useState(false)
     const { customerId } = useParams()
     const { clientGoalsData, allFna } = useFnaGoalContext()
+    console.log(clientGoalsData?.goalsDetails)
+
     const allGoals = clientGoalsData?.goalsDetails?.filter(
         (goal) => goal.pendingGap > 0 && goal.goalId !== 'RE'
     )

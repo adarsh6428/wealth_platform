@@ -355,10 +355,25 @@ const MoreOptionsDialog = ({
             (item) => item.goalId === goalId
         )
         if (goal) {
-            deleteGoal?.mutate(goalId)
+            deleteGoal?.mutate(goalId, {
+                onSuccess: () => {
+                    const fieldsToResetValues =
+                        GoalsSchema[goalId]?.fields ?? []
+                    goalsForm?.resetField(goalId)
+                    fieldsToResetValues.forEach(({ name }) => {
+                        goalsForm?.setValue(name, null)
+                    })
+                },
+            })
         } else {
             setSelectedGoals((p) => p.filter((item) => item !== goalId))
             setSkippedGoals((p) => p.filter((item) => item !== goalId))
+
+            const fieldsToResetValues = GoalsSchema[goalId]?.fields ?? []
+            goalsForm?.resetField(goalId)
+            fieldsToResetValues.forEach(({ name }) => {
+                goalsForm?.setValue(name, null)
+            })
         }
         onClose()
     }

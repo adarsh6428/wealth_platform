@@ -104,9 +104,6 @@ export const useGoal = () => {
             >
         >
     >(null)
-    const goalsWithValues = selectedGoals.filter(
-        (goal) => !skippedGoals.includes(goal)
-    )
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const goalsForm = useForm<any>({
@@ -181,199 +178,225 @@ export const useGoal = () => {
         }
     )
 
-    const calculateInvestmentForGoals = useCallback(() => {
-        const calculationForGoal = (curr: (typeof selectedGoals)[0]) => {
-            let result
-            const values = goalsForm.getValues(curr)
+    const calculateInvestmentForGoals = useCallback(
+        (updatedSkippedGoals?: TGoalSchemaKey[]) => {
+            const goalsWithValues = selectedGoals.filter(
+                (goal) => !(updatedSkippedGoals ?? skippedGoals).includes(goal)
+            )
+            const calculationForGoal = (curr: (typeof selectedGoals)[0]) => {
+                let result
+                const values = goalsForm.getValues(curr)
 
-            switch (curr) {
-                case 'CE':
-                    if (Number(values?.count) === 1) {
-                        result = calculateInvestment({
-                            goalAmount: Number(values?.elderCollegeFee || 0),
-                            yearsOfInvestment:
-                                Number(values?.elderCollegeAge || 0) -
-                                Number(values?.elderAge || 0),
-                            currentSavings: Number(values?.elderSavings || 0),
-                        })
-                    }
-                    if (Number(values?.count) === 2) {
-                        const fundsForElderChild = calculateInvestment({
-                            goalAmount: Number(values?.elderCollegeFee || 0),
-                            yearsOfInvestment:
-                                Number(values?.elderCollegeAge || 0) -
-                                Number(values?.elderAge || 0),
-                            currentSavings: Number(values?.elderSavings || 0),
-                        })
-                        const fundsForOtherChild = calculateInvestment({
-                            goalAmount: Number(values?.youngerCollegeFee || 0),
-                            yearsOfInvestment:
-                                Number(values?.youngerCollegeAge || 0) -
-                                Number(values?.youngerAge || 0),
-                            currentSavings: Number(values?.youngerSavings || 0),
-                        })
-                        result = {
-                            monthlyInvestment:
-                                fundsForOtherChild.monthlyInvestment +
-                                fundsForElderChild.monthlyInvestment,
-                            targetAmount:
-                                fundsForOtherChild.targetAmount +
-                                fundsForElderChild.targetAmount,
-                            totalAmountWithInflation:
-                                fundsForOtherChild.totalAmountWithInflation +
-                                fundsForElderChild.totalAmountWithInflation,
+                switch (curr) {
+                    case 'CE':
+                        if (Number(values?.count) === 1) {
+                            result = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.elderCollegeFee || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.elderCollegeAge || 0) -
+                                    Number(values?.elderAge || 0),
+                                currentSavings: Number(
+                                    values?.elderSavings || 0
+                                ),
+                            })
                         }
-                    }
-
-                    break
-                case 'CM':
-                    if (Number(values?.count) === 1) {
-                        result = calculateInvestment({
-                            goalAmount: Number(
-                                values?.elderMarriageExpense || 0
-                            ),
-                            yearsOfInvestment:
-                                Number(values?.elderMarriageAge || 0) -
-                                Number(values?.elderAge || 0),
-                            currentSavings: Number(values?.elderSavings || 0),
-                        })
-                    }
-                    if (Number(values?.count) === 2) {
-                        const fundsForElderChild = calculateInvestment({
-                            goalAmount: Number(values?.elderCollegeFee || 0),
-                            yearsOfInvestment:
-                                Number(values?.elderCollegeAge || 0) -
-                                Number(values?.elderAge || 0),
-                            currentSavings: Number(values?.elderSavings || 0),
-                        })
-                        const fundsForOtherChild = calculateInvestment({
-                            goalAmount: Number(
-                                values?.youngerMarriageExpense || 0
-                            ),
-                            yearsOfInvestment:
-                                Number(values?.youngerMarriageAge || 0) -
-                                Number(values?.youngerAge || 0),
-                            currentSavings: Number(values?.youngerSavings || 0),
-                        })
-                        result = {
-                            monthlyInvestment:
-                                fundsForOtherChild.monthlyInvestment +
-                                fundsForElderChild.monthlyInvestment,
-                            targetAmount:
-                                fundsForOtherChild.targetAmount +
-                                fundsForElderChild.targetAmount,
-                            totalAmountWithInflation:
-                                fundsForOtherChild.totalAmountWithInflation +
-                                fundsForElderChild.totalAmountWithInflation,
+                        if (Number(values?.count) === 2) {
+                            const fundsForElderChild = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.elderCollegeFee || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.elderCollegeAge || 0) -
+                                    Number(values?.elderAge || 0),
+                                currentSavings: Number(
+                                    values?.elderSavings || 0
+                                ),
+                            })
+                            const fundsForOtherChild = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.youngerCollegeFee || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.youngerCollegeAge || 0) -
+                                    Number(values?.youngerAge || 0),
+                                currentSavings: Number(
+                                    values?.youngerSavings || 0
+                                ),
+                            })
+                            result = {
+                                monthlyInvestment:
+                                    fundsForOtherChild.monthlyInvestment +
+                                    fundsForElderChild.monthlyInvestment,
+                                targetAmount:
+                                    fundsForOtherChild.targetAmount +
+                                    fundsForElderChild.targetAmount,
+                                totalAmountWithInflation:
+                                    fundsForOtherChild.totalAmountWithInflation +
+                                    fundsForElderChild.totalAmountWithInflation,
+                            }
                         }
-                    }
 
-                    break
-                case 'DH':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: differenceInYears(
-                            new Date(values?.futureYear || new Date()),
-                            new Date()
-                        ),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
-                case 'RE':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.annualExpenses || 0),
-                        yearsOfInvestment:
-                            Number(values?.retireAge || 0) -
-                            Number(values?.age || 0),
-                        currentSavings:
-                            Number(values?.PFMonthly || 0) +
-                            Number(values?.PFTillDate || 0) +
-                            Number(values?.otherInvestments || 0),
-                    })
-                    break
-                case 'DC':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: differenceInYears(
-                            new Date(values?.futureYear || new Date()),
-                            new Date()
-                        ),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
+                        break
+                    case 'CM':
+                        if (Number(values?.count) === 1) {
+                            result = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.elderMarriageExpense || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.elderMarriageAge || 0) -
+                                    Number(values?.elderAge || 0),
+                                currentSavings: Number(
+                                    values?.elderSavings || 0
+                                ),
+                            })
+                        }
+                        if (Number(values?.count) === 2) {
+                            const fundsForElderChild = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.elderCollegeFee || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.elderCollegeAge || 0) -
+                                    Number(values?.elderAge || 0),
+                                currentSavings: Number(
+                                    values?.elderSavings || 0
+                                ),
+                            })
+                            const fundsForOtherChild = calculateInvestment({
+                                goalAmount: Number(
+                                    values?.youngerMarriageExpense || 0
+                                ),
+                                yearsOfInvestment:
+                                    Number(values?.youngerMarriageAge || 0) -
+                                    Number(values?.youngerAge || 0),
+                                currentSavings: Number(
+                                    values?.youngerSavings || 0
+                                ),
+                            })
+                            result = {
+                                monthlyInvestment:
+                                    fundsForOtherChild.monthlyInvestment +
+                                    fundsForElderChild.monthlyInvestment,
+                                targetAmount:
+                                    fundsForOtherChild.targetAmount +
+                                    fundsForElderChild.targetAmount,
+                                totalAmountWithInflation:
+                                    fundsForOtherChild.totalAmountWithInflation +
+                                    fundsForElderChild.totalAmountWithInflation,
+                            }
+                        }
 
-                case 'VP':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: differenceInYears(
-                            new Date(values?.futureYear || new Date()),
-                            new Date()
-                        ),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
-                case 'WC':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: differenceInYears(
-                            new Date(values?.futureYear || new Date()),
-                            new Date()
-                        ),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
-                case 'SE':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: Number(values?.timeToGoal || 0),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
-                case 'CG':
-                    result = calculateInvestment({
-                        goalAmount: Number(values?.goalAmount || 0),
-                        yearsOfInvestment: Number(values?.timeToGoal || 0),
-                        currentSavings: Number(values?.investments || 0),
-                    })
-                    break
-                default:
-                    result = {
-                        detailsInComplete: true,
-                        monthlyInvestment: 0,
-                        targetAmount: 0,
-                        totalAmountWithInflation: 0,
-                    }
-                    break
+                        break
+                    case 'DH':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: differenceInYears(
+                                new Date(values?.futureYear || new Date()),
+                                new Date()
+                            ),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+                    case 'RE':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.annualExpenses || 0),
+                            yearsOfInvestment:
+                                Number(values?.retireAge || 0) -
+                                Number(values?.age || 0),
+                            currentSavings:
+                                Number(values?.PFMonthly || 0) +
+                                Number(values?.PFTillDate || 0) +
+                                Number(values?.otherInvestments || 0),
+                        })
+                        break
+                    case 'DC':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: differenceInYears(
+                                new Date(values?.futureYear || new Date()),
+                                new Date()
+                            ),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+
+                    case 'VP':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: differenceInYears(
+                                new Date(values?.futureYear || new Date()),
+                                new Date()
+                            ),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+                    case 'WC':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: differenceInYears(
+                                new Date(values?.futureYear || new Date()),
+                                new Date()
+                            ),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+                    case 'SE':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: Number(values?.timeToGoal || 0),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+                    case 'CG':
+                        result = calculateInvestment({
+                            goalAmount: Number(values?.goalAmount || 0),
+                            yearsOfInvestment: Number(values?.timeToGoal || 0),
+                            currentSavings: Number(values?.investments || 0),
+                        })
+                        break
+                    default:
+                        result = {
+                            detailsInComplete: true,
+                            monthlyInvestment: 0,
+                            targetAmount: 0,
+                            totalAmountWithInflation: 0,
+                        }
+                        break
+                }
+                return result
             }
-            return result
-        }
 
-        const finalCalculation = goalsWithValues.reduce(
-            (acc, curr) => ({
-                ...acc,
-                [curr]: calculationForGoal(curr),
-            }),
-            {} as Nullable<
-                Partial<
-                    Record<
-                        (typeof selectedGoals)[0],
-                        {
-                            detailsInComplete: boolean
-                            monthlyInvestment: number
-                            targetAmount: number
-                            totalAmountWithInflation: number
-                            yearsOfInvestment: number
-                            currentSavings: number
-                            goalAmount: number
-                        }
+            const finalCalculation = goalsWithValues.reduce(
+                (acc, curr) => ({
+                    ...acc,
+                    [curr]: calculationForGoal(curr),
+                }),
+                {} as Nullable<
+                    Partial<
+                        Record<
+                            (typeof selectedGoals)[0],
+                            {
+                                detailsInComplete: boolean
+                                monthlyInvestment: number
+                                targetAmount: number
+                                totalAmountWithInflation: number
+                                yearsOfInvestment: number
+                                currentSavings: number
+                                goalAmount: number
+                            }
+                        >
                     >
                 >
-            >
-        )
+            )
 
-        setGoalsCalculatedResult(finalCalculation)
-        return finalCalculation
-    }, [goalsForm, goalsWithValues])
+            setGoalsCalculatedResult(finalCalculation)
+            return finalCalculation
+        },
+        [goalsForm, selectedGoals, skippedGoals]
+    )
 
     const postUserGoals = useMutation(
         ['postGoals'],
@@ -386,8 +409,8 @@ export const useGoal = () => {
 
     const onGoalsSubmit = useCallback(
         (updatedSkippedGoals?: TGoalSchemaKey[]) => {
-            const goalsCalculatedResult = calculateInvestmentForGoals()
-
+            const goalsCalculatedResult =
+                calculateInvestmentForGoals(updatedSkippedGoals)
             const goals = selectedGoals.map((goalId) => {
                 const isSkipped = (
                     updatedSkippedGoals ?? skippedGoals

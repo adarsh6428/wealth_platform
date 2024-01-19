@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { useCallback, useEffect } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
@@ -18,6 +18,7 @@ import {
     Nullable,
     makeBase64,
 } from 'src/utilities'
+import { useCustomerStore } from '.'
 
 export const useDocs = ({
     setUploadedDocs,
@@ -28,8 +29,8 @@ export const useDocs = ({
     >
     uploadedDocs: Nullable<IUploadedDocs>
 }) => {
-    const [searchParam] = useSearchParams()
-    const customerId = searchParam.get('id')
+    const { customerId } = useCustomerStore()
+
     const { updateAgentDetail } = useUpdateAgent()
     const {
         clientData,
@@ -284,7 +285,7 @@ export const useDocs = ({
                 )
             } else {
                 sendDocs.mutate({
-                    customerId: docs.customerId,
+                    customerId,
                     artifacts: docsToUpload,
                     isSaveAndExit,
                 })
@@ -319,5 +320,6 @@ export const useDocs = ({
         handleUploadDocument,
         handleSetUploadedDocs,
         onSaveAndExit,
+        isApiCalling: sendDocs.isLoading || sendAgentDocs.isLoading,
     }
 }

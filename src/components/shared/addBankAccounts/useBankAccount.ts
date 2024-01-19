@@ -261,6 +261,7 @@ export const useBankAccounts = ({
     }
 
     const handleSubmit = (action: 'exit' | 'next') => {
+        if (addBankAccounts.isLoading) return
         const submit = bankDetailsForm.handleSubmit(async (values) => {
             if (userType === 'agent') {
                 addAgentBankAccounts.mutate({
@@ -376,5 +377,6 @@ export const useBankAccounts = ({
         handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
+        isApiCalling: addBankAccounts.isLoading,
     }
 }

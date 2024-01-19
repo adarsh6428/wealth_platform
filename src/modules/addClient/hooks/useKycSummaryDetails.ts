@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver, yup } from 'src/utilities'
+import { useCustomerStore } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
 interface IUpdateCustomerAddressData {
@@ -69,9 +70,8 @@ export const useKycSummaryDetails = () => {
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
-
+    const { customerId } = useCustomerStore()
     const [searchParams] = useSearchParams()
-    const customerId = searchParams.get('id') ?? undefined
     const nameArray = [
         clientData?.firstName,
         clientData?.middleName,
@@ -279,6 +279,7 @@ export const useKycSummaryDetails = () => {
                 const nameParts = values?.fullName?.split(' ') ?? []
                 setActiveStep(EAddClientSteps.addDetail)
                 if (customerId) {
+                    if (updateAddresses.isLoading) return
                     values.addresses?.map((address, index) =>
                         updateAddresses.mutate({
                             CustomerId: customerId ?? '',
@@ -372,5 +373,6 @@ export const useKycSummaryDetails = () => {
     return {
         kycSummaryForm,
         onSummaryDetailsSubmit,
+        isApiLoading: updateAddresses.isLoading,
     }
 }

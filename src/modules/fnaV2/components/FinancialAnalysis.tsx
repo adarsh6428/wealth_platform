@@ -96,12 +96,11 @@ export const FinancialAnalysis = () => {
                 onClose={() => setKnowMoreProps(null)}
                 {...knowMoreProps}
             />
+            <FNAScore score={score} />
             <Stack p={2} gap={4}>
                 <Stack gap={2}>
-                    <Typography variant="h4">
-                        WealthRight&apos;s Quadrant of Financial Stability
-                    </Typography>
-                    <FinancialStabilityCard score={score} />{' '}
+                    <Typography variant="h4">Foundational Goals</Typography>
+                    {/* <FinancialStabilityCard score={score} />{' '} */}
                     {fnaAnalysis.map((fna, index) => (
                         <FinancialAnalysisCard
                             key={fna.title}
@@ -118,6 +117,43 @@ export const FinancialAnalysis = () => {
     )
 }
 
+const FNAScore = ({ score }: { score: number }) => {
+    const getColor = () => {
+        if (score > 7) return 'common.lightGreen'
+        if (score > 4 && score < 7) return 'error.dark'
+        return 'error.main'
+    }
+    const color = getColor()
+    return (
+        <Stack
+            justifyContent="space-between"
+            direction="row"
+            sx={{
+                borderBottom: 1,
+                borderColor: color,
+                px: 2,
+                py: 1.5,
+                bgcolor: 'background.paper',
+            }}
+        >
+            <Typography variant="h6" alignSelf="center">
+                FNA Score
+            </Typography>
+            <Typography variant="body2">
+                <Typography
+                    component="span"
+                    variant="h4"
+                    sx={{
+                        color,
+                    }}
+                >
+                    {score}
+                </Typography>{' '}
+                / 10
+            </Typography>
+        </Stack>
+    )
+}
 const FinancialStabilityCard = ({ score }: { score: number }) => {
     const getColor = () => {
         if (score > 7) return 'common.lightGreen'
@@ -188,10 +224,10 @@ const FinancialAnalysisCard = ({
                 return 'error.main'
             case value < 75:
                 return 'error.dark'
-            case value <= 100:
+            case value >= 75:
                 return 'common.lightGreen'
             default:
-                return 'error.ma'
+                return 'error.main'
         }
     }
     const color = getColor()
@@ -205,8 +241,8 @@ const FinancialAnalysisCard = ({
                         justifyContent="space-between"
                         gap={6}
                     >
-                        <Stack>
-                            <Typography variant="h6" fontSize={18}>
+                        <Stack gap={0.5}>
+                            <Typography variant="h5">
                                 {index}. {title}
                             </Typography>
                             <Typography
@@ -234,28 +270,38 @@ const FinancialAnalysisCard = ({
                                     }}
                                 />
                                 <Typography variant="caption">
-                                    {formatCurrency(current, {
-                                        notation: 'compact',
-                                    })}
+                                    {value >= 100
+                                        ? 'All covered'
+                                        : formatCurrency(current, {
+                                              notation: 'compact',
+                                          })}
                                 </Typography>
                             </Stack>
                         )}
-                        <Stack gap={0.5} direction="row" alignItems="center">
-                            <Box
-                                sx={{
-                                    height: 10,
-                                    width: 10,
-                                    bgcolor: !current ? color : 'primary.dark',
-                                    borderRadius: '50%',
-                                }}
-                            />
-                            <Typography variant="caption">
-                                {formatCurrency(gap, {
-                                    notation: 'compact',
-                                })}{' '}
-                                Gap
-                            </Typography>
-                        </Stack>
+                        {value < 100 && (
+                            <Stack
+                                gap={0.5}
+                                direction="row"
+                                alignItems="center"
+                            >
+                                <Box
+                                    sx={{
+                                        height: 10,
+                                        width: 10,
+                                        bgcolor: !current
+                                            ? color
+                                            : 'primary.dark',
+                                        borderRadius: '50%',
+                                    }}
+                                />
+                                <Typography variant="caption">
+                                    {formatCurrency(gap, {
+                                        notation: 'compact',
+                                    })}{' '}
+                                    Gap
+                                </Typography>
+                            </Stack>
+                        )}
                     </Stack>
                 </Stack>
                 <Stack

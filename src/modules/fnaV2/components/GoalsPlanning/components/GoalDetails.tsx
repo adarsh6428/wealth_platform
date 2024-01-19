@@ -46,10 +46,10 @@ export const GoalDetails = () => {
     return (
         <Stack gap={2}>
             <Stack p={2} pt={0} gap={2}>
-                <AspirationsScore
+                {/* <AspirationsScore
                     score={score}
                     total={goalOptions?.length ?? 0}
-                />
+                /> */}
                 {!!allGoals?.length && (
                     <Stack
                         direction="row"

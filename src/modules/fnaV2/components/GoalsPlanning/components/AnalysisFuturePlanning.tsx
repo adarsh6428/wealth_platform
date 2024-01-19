@@ -8,9 +8,9 @@ export const AnalysisFuturePlanning = () => {
         (goal) => !goal.isSkipped && goal.goalId !== 'RE'
     )
     return (
-        <Stack gap={2}>
+        <Stack gap={1}>
             <Typography px={2} variant="h4">
-                Future Planning
+                Discretionary Goals
             </Typography>
             {!areGoalsPlanned ? <GoalsUnplannedCard /> : <GoalDetails />}
         </Stack>

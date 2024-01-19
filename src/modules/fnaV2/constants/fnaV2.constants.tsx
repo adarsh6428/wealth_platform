@@ -291,8 +291,8 @@ export const financialSafeguards: IFNAGroup = {
     ],
 }
 export const investingAttitude: IInvestingAttitudeGroup = {
-    label: 'Investing Attitude',
-    value: 'IA',
+    label: 'Risk Appetite',
+    value: 'RA',
     fields: [
         {
             label: `What resembles CUSTOMER_FIRST_NAME's investing philosophy the most?`,

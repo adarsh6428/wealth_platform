@@ -146,12 +146,7 @@ export const useKycSummaryDetails = () => {
     const updateAddresses = useMutation(
         ['updateAddresses'],
         (data: IUpdateCustomerAddressData) =>
-            authAxios.put(getApiUrl('updateAddress'), data),
-        {
-            onSuccess: (res) => {
-                setActiveStep(EAddClientSteps.addDetail)
-            },
-        }
+            authAxios.put(getApiUrl('updateAddress'), data)
     )
 
     const addAgentAddress = useMutation(
@@ -273,34 +268,37 @@ export const useKycSummaryDetails = () => {
 
     const onSummaryDetailsSubmit = useCallback(
         () =>
-            kycSummaryForm.handleSubmit((values) => {
+            kycSummaryForm.handleSubmit(async (values) => {
                 if (userType === 'agent') return agentSubmitHandler(values)
 
                 const nameParts = values?.fullName?.split(' ') ?? []
-                setActiveStep(EAddClientSteps.addDetail)
+                if (!customerId) setActiveStep(EAddClientSteps.addDetail)
                 if (customerId) {
                     if (updateAddresses.isLoading) return
-                    values.addresses?.map((address, index) =>
-                        updateAddresses.mutate({
-                            CustomerId: customerId ?? '',
-                            CustomerAddressId:
-                                clientData?.customerAddresses?.[
-                                    index
-                                ]?.customerAddressId?.toString() ?? '',
-                            addressLine1: address.line1,
-                            addressLine2: address.line2,
-                            addressLine3: '',
-                            addressLine4: '',
-                            addressLine5: '',
-                            cityName: address.city,
-                            stateName: address.state,
-                            pinCode: address.pinCode,
-                            countryName: address.countryName,
-                            addressType:
-                                index === 0 ? 'Permanent' : 'Communication',
-                            status: true,
-                        })
+                    const updateAddressApi = values.addresses?.map(
+                        (address, index) =>
+                            updateAddresses.mutateAsync({
+                                CustomerId: customerId ?? '',
+                                CustomerAddressId:
+                                    clientData?.customerAddresses?.[
+                                        index
+                                    ]?.customerAddressId?.toString() ?? '',
+                                addressLine1: address.line1,
+                                addressLine2: address.line2,
+                                addressLine3: '',
+                                addressLine4: '',
+                                addressLine5: '',
+                                cityName: address.city,
+                                stateName: address.state,
+                                pinCode: address.pinCode,
+                                countryName: address.countryName,
+                                addressType:
+                                    index === 0 ? 'Permanent' : 'Communication',
+                                status: true,
+                            })
                     )
+                    await Promise.all([updateAddressApi])
+                    setActiveStep(EAddClientSteps.addDetail)
                 }
                 if (!!clientData && values.addresses) {
                     setClientData({

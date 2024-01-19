@@ -24,7 +24,7 @@ export const GoalDetails = () => {
     const { customerId } = useParams()
     const { clientGoalsData, allFna } = useFnaGoalContext()
     const allGoals = clientGoalsData?.goalsDetails?.filter(
-        (goal) => goal.pendingGap > 0
+        (goal) => goal.pendingGap > 0 && goal.goalId !== 'RE'
     )
 
     const partiallyClosedGoals = allGoals?.filter(
@@ -50,7 +50,7 @@ export const GoalDetails = () => {
                     score={score}
                     total={goalOptions?.length ?? 0}
                 />
-                {!!goalsToBePlannedFor?.length && (
+                {!!allGoals?.length && (
                     <Stack
                         direction="row"
                         justifyContent="space-between"
@@ -67,7 +67,7 @@ export const GoalDetails = () => {
                         </IconButton>
                     </Stack>
                 )}
-                {goalsToBePlannedFor?.map((goal) => (
+                {allGoals?.map((goal) => (
                     <UnplannedGoalCard key={goal.goalId} goal={goal} />
                 ))}
             </Stack>

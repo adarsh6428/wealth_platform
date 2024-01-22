@@ -182,9 +182,10 @@ const modulesWithNoAppBarInMobile = [
     '/profile',
     '/login',
 ]
+const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
-    const { isDesktop } = useViewPort()
+    const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
     const navigate = useNavigate()
@@ -258,9 +259,14 @@ export function AppLayout() {
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
+            {(modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) && !isDesktop ? null : (
+            ) &&
+                isMobile) ||
+            (modulesWithNoAppBarInDesktop.some(
+                (item) => pathname?.includes(item)
+            ) &&
+                isDesktop) ? null : (
                 <HomeHeader />
             )}
             <Box
@@ -273,11 +279,15 @@ export function AppLayout() {
                 <Outlet />
             </Box>
             {isDesktop ? (
-                <SideBar
-                    selectedTab={selectedTab}
-                    setSelectedTab={setSelectedTab}
-                    sidebarContents={sidebarContents}
-                />
+                modulesWithNoAppBarInDesktop.some(
+                    (item) => pathname?.includes(item)
+                ) ? null : (
+                    <SideBar
+                        selectedTab={selectedTab}
+                        setSelectedTab={setSelectedTab}
+                        sidebarContents={sidebarContents}
+                    />
+                )
             ) : modulesWithNoAppBarInMobile?.some(
                   (item) => pathname?.includes(item)
               ) ? null : (

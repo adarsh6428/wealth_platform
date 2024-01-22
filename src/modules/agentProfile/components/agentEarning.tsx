@@ -18,7 +18,7 @@ import { Header } from 'src/components'
 
 export function AgentEarning() {
     const navigate = useNavigate()
-    const rows = ['Frozen yoghurt', 159, 6.0, 24, 4.0]
+
     return (
         <AgentEarningStyles>
             <Header
@@ -41,9 +41,7 @@ export function AgentEarning() {
             </Card>
 
             <Box sx={{ p: 2 }}>
-                <Card
-                    sx={{ p: 2, background: '#047857', borderRadius: '12px' }}
-                >
+                <Card className="agent-earning-card">
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Box>
                             <Typography
@@ -55,17 +53,13 @@ export function AgentEarning() {
                         <Stack
                             flexDirection="row"
                             gap={2}
-                            sx={{
-                                padding: ' 5px 15px 5px 10px',
-                                border: '1px solid #CBD5E1',
-                                borderRadius: '40px',
-                            }}
+                            className="agent-earning-percent"
                         >
                             <ArrowOutward />
                             <Typography>20%</Typography>
                         </Stack>
                     </Stack>
-                    <Typography sx={{ fontSize: '16px', fontWeight: 700 }}>
+                    <Typography sx={{ fontWeight: 700 }}>
                         Total Earnings
                     </Typography>
                     <Box sx={{ textAlign: 'center', py: '10px' }}>
@@ -74,7 +68,7 @@ export function AgentEarning() {
                 </Card>
 
                 <Box sx={{ my: '20px' }}>
-                    <Typography sx={{ fontSize: '20px', fontWeight: 800 }}>
+                    <Typography variant="h5" sx={{ fontWeight: 800 }}>
                         Earnings Breakdown
                     </Typography>
                 </Box>
@@ -195,5 +189,15 @@ export function AgentEarning() {
 const AgentEarningStyles = styled(Box)(({ theme }) => ({
     '.back-next-arrow': {
         color: theme.palette.info.light,
+    },
+    '.agent-earning-card': {
+        padding: theme.spacing(2),
+        background: '#047857',
+        borderRadius: '12px',
+    },
+    '.agent-earning-percent': {
+        padding: ' 5px 15px 5px 10px',
+        border: '1px solid #CBD5E1',
+        borderRadius: '40px',
     },
 }))

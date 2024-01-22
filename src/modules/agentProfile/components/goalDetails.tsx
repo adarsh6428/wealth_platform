@@ -16,7 +16,6 @@ import { Header } from 'src/components'
 
 export const AgentGoalDetails = () => {
     const navigate = useNavigate()
-
     return (
         <AgentGoalDetailStyle>
             <Header
@@ -40,17 +39,7 @@ export const AgentGoalDetails = () => {
                     Applicable Bonus ₹14,000
                 </Button>
 
-                <Stack
-                    sx={{
-                        background: '#047857',
-                        p: 2,
-                        flexDirection: 'row',
-                        alignItems: 'flex-start',
-                        gap: 2,
-                        mt: 2,
-                        borderRadius: 2,
-                    }}
-                >
+                <Stack className="pro-tips">
                     <IconButton disableRipple>
                         <LightbulbOutlined />
                     </IconButton>
@@ -58,15 +47,11 @@ export const AgentGoalDetails = () => {
                         <Typography variant="h5">Pro Tip</Typography>
                         <Typography variant="body1">
                             You need to cross sell{' '}
-                            <Typography
-                                sx={{ fontWeight: 700, display: 'inline' }}
-                            >
+                            <Typography variant="h5" sx={{ display: 'inline' }}>
                                 at least 2 products
                             </Typography>{' '}
                             in the{' '}
-                            <Typography
-                                sx={{ fontWeight: 700, display: 'inline' }}
-                            >
+                            <Typography variant="h5" sx={{ display: 'inline' }}>
                                 next 3 weeks
                             </Typography>{' '}
                             to close this goal.
@@ -160,9 +145,18 @@ export const AgentGoalDetails = () => {
     )
 }
 
-const AgentGoalDetailStyle = styled(Box)(() => ({
+const AgentGoalDetailStyle = styled(Box)(({ theme }) => ({
     '.content-between': {
         flexDirection: 'row',
         justifyContent: 'space-between',
+    },
+    '.pro-tips': {
+        background: '#047857',
+        padding: theme.spacing(2),
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 2,
+        marginTop: theme.spacing(2),
+        borderRadius: 2,
     },
 }))

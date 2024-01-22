@@ -107,39 +107,19 @@ export const AgentProfileDetails = () => {
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Full Name
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        Santosh Vijay Kumar
-                    </Typography>
+                    <Typography variant="h6">Santosh Vijay Kumar</Typography>
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         ARN
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        39413-139310A
-                    </Typography>
+                    <Typography variant="h6">39413-139310A</Typography>
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Joined On
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        23rd July, 23
-                    </Typography>
+                    <Typography variant="h6">23rd July, 23</Typography>
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Reports To
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        Ashish Sanjay Mishra
-                    </Typography>
+                    <Typography variant="h6">Ashish Sanjay Mishra</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
@@ -147,21 +127,11 @@ export const AgentProfileDetails = () => {
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         PAN
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        GJMDP2042X
-                    </Typography>
+                    <Typography variant="h6">GJMDP2042X</Typography>
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Aadhaar
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        1394 1303 5464
-                    </Typography>
+                    <Typography variant="h6">1394 1303 5464</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
@@ -169,10 +139,7 @@ export const AgentProfileDetails = () => {
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Address
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
+                    <Typography variant="h6">
                         123, Mittal Tower, C Wing, 12th Floor Nariman Point,
                         Mumbai, Maharashtra, 400 021.
                     </Typography>
@@ -183,52 +150,27 @@ export const AgentProfileDetails = () => {
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Bank Account Number
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        4294 9134 1391
-                    </Typography>
+                    <Typography variant="h6">4294 9134 1391</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">IFSC Number</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        HDFC023004031
-                    </Typography>
+                    <Typography variant="h6">HDFC023004031</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">MICR</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        3492409240
-                    </Typography>
+                    <Typography variant="h6">3492409240</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">Bank Name</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        HDFC Bank
-                    </Typography>
+                    <Typography variant="h6">HDFC Bank</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">Account Holder Name</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        SANTOSH VIJAY KUMAR
-                    </Typography>
+                    <Typography variant="h6">SANTOSH VIJAY KUMAR</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
@@ -236,44 +178,24 @@ export const AgentProfileDetails = () => {
                     <Typography variant="body2" sx={{ mt: 2 }}>
                         Nominee Name
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        Anjali Santosh Kumar
-                    </Typography>
+                    <Typography variant="h6">Anjali Santosh Kumar</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">
                         Relationship with Agent
                     </Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        Wife
-                    </Typography>
+                    <Typography variant="h6">Wife</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">Identity Document</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        Aadhaar
-                    </Typography>
+                    <Typography variant="h6">Aadhaar</Typography>
 
                     <Divider sx={{ my: 2 }} />
 
                     <Typography variant="body2">Document Number</Typography>
-                    <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 700, fontSize: '16px' }}
-                    >
-                        0493 9131 0019
-                    </Typography>
+                    <Typography variant="h6">0493 9131 0019</Typography>
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={1}>
                     <Stack

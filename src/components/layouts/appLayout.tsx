@@ -180,6 +180,7 @@ const modulesWithNoAppBarInMobile = [
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
+    '/login',
 ]
 export function AppLayout() {
     const { pathname } = useLocation()

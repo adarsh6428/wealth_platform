@@ -38,7 +38,6 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response as IBseClientDetails
-
                 setBseClientDetails(resData)
             },
             enabled: !!bseId,
@@ -102,7 +101,10 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
         () =>
             authAxios.get(
                 getApiUrl('getCustomerDetails', {
-                    customerId: minorClientId ?? '',
+                    customerId:
+                        minorClientId ??
+                        bseClientDetails?.minorCustomerId ??
+                        '',
                 })
             ),
         {
@@ -111,7 +113,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
                 setMinorDetails(resData)
             },
             onError: (err) => console.log(err),
-            enabled: !!minorClientId,
+            enabled: !!minorClientId || !!bseClientDetails?.minorCustomerId,
         }
     )
     const addMandate = useMutation(['addMandate'], (data: IAddMandate) =>
@@ -126,6 +128,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
+            getMinorCustomer,
             bseClientDetails,
             minorDetails,
             setMinorDetails,
@@ -135,6 +138,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = () => {
             uploadPhysicalMandate,
         }),
         [
+            getMinorCustomer,
             addMandate,
             bseClientDetails,
             jointAccountHolderDetails,

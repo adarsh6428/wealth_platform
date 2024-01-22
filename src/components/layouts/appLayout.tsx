@@ -29,7 +29,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useAddClientContext, useLoginStore } from 'src/providers'
@@ -193,7 +193,7 @@ const BottomBar = ({
     <BottomNavigation
         sx={{
             backgroundColor: 'common.black',
-            position: 'fixed',
+            position: 'sticky',
             bottom: 0,
             left: 0,
             right: 0,
@@ -231,13 +231,28 @@ const modulesWithNoAppBarInMobile = [
     '/life-insurance',
     '/profile',
     '/agent-profile',
+    '/login',
 ]
+const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
-
-    const { isDesktop } = useViewPort()
+    const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
+    const navigate = useNavigate()
+    useEffect(() => {
+        if (pathname.includes('/sell')) {
+            setSelectedTab(2)
+            return
+        }
+        if (pathname.includes('/services')) {
+            setSelectedTab(4)
+            return
+        }
+        if (pathname === '/') {
+            setSelectedTab(1)
+        }
+    }, [pathname])
 
     const sidebarContents = [
         {
@@ -259,14 +274,14 @@ export function AppLayout() {
             value: 'Home',
             icon: <DashboardOutlined />,
             onClick: () => {
-                console.log('home clicked')
+                navigate('/')
             },
         },
         {
             value: 'Sell',
             icon: <Storefront />,
             onClick: () => {
-                console.log('sell clicked')
+                navigate('/sell')
             },
         },
         {
@@ -281,7 +296,7 @@ export function AppLayout() {
             value: 'Service',
             icon: <Handyman />,
             onClick: () => {
-                console.log('service clicked')
+                navigate('/services')
             },
         },
         {
@@ -295,9 +310,14 @@ export function AppLayout() {
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
+            {(modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) && !isDesktop ? null : (
+            ) &&
+                isMobile) ||
+            (modulesWithNoAppBarInDesktop.some(
+                (item) => pathname?.includes(item)
+            ) &&
+                isDesktop) ? null : (
                 <HomeHeader />
             )}
             <Box
@@ -310,11 +330,15 @@ export function AppLayout() {
                 <Outlet />
             </Box>
             {isDesktop ? (
-                <SideBar
-                    selectedTab={selectedTab}
-                    setSelectedTab={setSelectedTab}
-                    sidebarContents={sidebarContents}
-                />
+                modulesWithNoAppBarInDesktop.some(
+                    (item) => pathname?.includes(item)
+                ) ? null : (
+                    <SideBar
+                        selectedTab={selectedTab}
+                        setSelectedTab={setSelectedTab}
+                        sidebarContents={sidebarContents}
+                    />
+                )
             ) : modulesWithNoAppBarInMobile?.some(
                   (item) => pathname?.includes(item)
               ) ? null : (

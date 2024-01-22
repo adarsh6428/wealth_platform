@@ -33,10 +33,15 @@ export const NomineeForm = ({
     const [isNomineeDetailsExpanded, setIsNomineeDetailsExpanded] =
         useState(false)
     const { nomineeForm } = useNomineeForm(nominee)
+
     const onSubmit = (values: TNomineeSchema) => {
-        if (nomineeForm.formState.isDirty) {
-            onSave({ ...values, share: nominee?.share ?? 1 })
-        }
+        // const isAnyFieldDirty = Object.values(
+        //     nomineeForm.formState.dirtyFields
+        // ).some((isFieldDirty) => isFieldDirty)
+
+        // if (nomineeForm.formState.isDirty || isAnyFieldDirty) {
+        onSave({ ...values, share: nominee?.share ?? 1 })
+        // }
         setIsNomineeDetailsExpanded(false)
     }
     const handleDelete = () => {

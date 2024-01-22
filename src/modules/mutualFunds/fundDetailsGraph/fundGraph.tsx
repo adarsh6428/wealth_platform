@@ -1,7 +1,27 @@
 import { useTheme } from '@mui/material'
+import {
+    CategoryScale,
+    Chart as ChartJS,
+    Legend,
+    LineElement,
+    LinearScale,
+    PointElement,
+    Title,
+    Tooltip,
+} from 'chart.js'
 import { Line } from 'react-chartjs-2'
 import { useFundGraph } from '.'
 import { TGraphTabs } from '..'
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    Title,
+    Tooltip,
+    Legend
+)
 
 export const FundGraph = ({
     selectedGraphTab,

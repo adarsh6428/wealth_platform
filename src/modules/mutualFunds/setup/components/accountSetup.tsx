@@ -76,6 +76,10 @@ export const MutualFundsAccountSetup = () => {
                             padding: 2,
                         }}
                         onChange={(e) => {
+                            investingAccountForm?.setValue(
+                                'investingFor',
+                                e.target.value
+                            )
                             const params = new URLSearchParams(searchParams)
                             params.set('investingFor', e.target.value)
                             setSearchParams(params)

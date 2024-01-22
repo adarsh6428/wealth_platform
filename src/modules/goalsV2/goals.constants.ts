@@ -245,35 +245,41 @@ export const LifeStageOptions: Array<{
     label: string
     value: string
     imageUrl: string
+    numericValue: number
     goalOptions: Array<keyof typeof GoalsSchema>
 }> = [
     {
         label: 'Young and single',
         value: 'YS',
+        numericValue: 50,
         imageUrl: '/assets/images/Young_Single 1.png',
         goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Just married',
         value: 'JM',
+        numericValue: 40,
         imageUrl: '/assets/images/Just Married 1.png',
         goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Married with kids',
         value: 'MK',
+        numericValue: 30,
         imageUrl: '/assets/images/Married With Kids 1.png',
         goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Married with grown up children',
         value: 'MG',
+        numericValue: 20,
         imageUrl: '/assets/images/Young_Single 1.png',
         goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
     {
         label: 'Elderly',
         value: 'EL',
+        numericValue: 10,
         imageUrl: '/assets/images/Elderly 1.png',
         goalOptions: ['DH', 'CE', 'RE', 'DC', 'VP', 'CM', 'WC', 'SE', 'CG'],
     },
@@ -905,3 +911,11 @@ export const getFormValidationSchema = (
             }),
         }),
     })
+
+export type TGoalFormSchema = yup.InferType<
+    ReturnType<typeof getFormValidationSchema>
+>
+
+export type TGoalSchema = typeof GoalsSchema
+export type TGoalSchemaKey = keyof typeof GoalsSchema
+export type TGoalSchemaValue = TGoalSchema[TGoalSchemaKey]

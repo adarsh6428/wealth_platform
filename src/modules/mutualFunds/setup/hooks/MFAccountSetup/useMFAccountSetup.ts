@@ -8,6 +8,7 @@ import {
     EMinorAccountSetupSteps,
     useMFSetupFormContext,
 } from 'src/providers'
+import { Nullable } from 'src/utilities'
 
 interface IInvestingAccountDetails {
     customerId: string
@@ -16,12 +17,32 @@ interface IInvestingAccountDetails {
     jointLife1CustomerId?: string
     jointLife2CustomerId?: string
 }
+
+interface ICreateBSEResponse {
+    bseRegistrationId: string
+    parentCustomerId: Nullable<string>
+    selfCustomerId: Nullable<string>
+    minorCustomerId: Nullable<string>
+    jointLife1CustomerId: Nullable<string>
+    jointLife2CustomerId: Nullable<string>
+    requestString: string
+    responseString: string
+    registeredOnBse: string
+    failedMessage: string
+    lastApiStatus: string
+    isNomineeAuthenticated: boolean
+    investingFor: string
+    primaryCustomerId: string
+}
 export const useMFAccountSetup = () => {
     const [searchParam, setSearchParam] = useSearchParams()
     const { customerId } = useParams()
     const minorCustomerId = searchParam.get('minorClientId')
-    const { jointAccountHolderDetails, setJointAccountHolderDetails } =
-        useMFSetupFormContext()
+    const {
+        jointAccountHolderDetails,
+        setJointAccountHolderDetails,
+        getMinorCustomer,
+    } = useMFSetupFormContext()
     const userType = searchParam.get('investingFor') ?? ''
     const investingAccountForm = useForm({
         defaultValues: {
@@ -48,8 +69,10 @@ export const useMFAccountSetup = () => {
             onSuccess: (res) => {
                 setJointAccountHolderDetails(null) // reset joint account holder details
                 const param = new URLSearchParams(searchParam)
-                param.set('bseId', res.data.response.bseRegistrationId)
+                const response = res.data.response as ICreateBSEResponse
+                param.set('bseId', response?.bseRegistrationId)
                 if (userType === 'minor') {
+                    getMinorCustomer?.refetch()
                     param.set('activeStep', EFundSetupSteps.mandateRegistration)
                 } else {
                     param.set('activeStep', EFundSetupSteps.nomineeDetails)

@@ -45,7 +45,7 @@ export const NomineeAuthStatus = ({
         </Fab>
         <Typography textAlign="center" variant="h5" fontWeight={800}>
             Nominee authentication has been {!isCompleted && 'partially'}{' '}
-            completed via BSE StAR.
+            completed via BSE Star.
             <br /> Thank You!
         </Typography>
     </Dialog>

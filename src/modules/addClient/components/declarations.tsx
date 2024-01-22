@@ -13,7 +13,6 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { DarkPaper } from 'src/components'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
@@ -27,7 +26,6 @@ export const Declaration = () => {
     } = useAddClientContext()
     const [isDeclarationAccepted, setIsDeclarationAccepted] = useState(false)
     const theme = useTheme()
-    const [searchParam] = useSearchParams()
 
     return (
         <Dialog open={isDeclarationsOpen} fullScreen PaperComponent={DarkPaper}>

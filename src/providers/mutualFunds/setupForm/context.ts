@@ -1,8 +1,8 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import { UseMutationResult } from 'react-query'
+import { UseMutationResult, UseQueryResult } from 'react-query'
 import { IAddMandate } from 'src/modules/mutualFunds'
-import { IAddLeadContext, IClientInfo } from 'src/providers'
+import { IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
@@ -27,6 +27,7 @@ interface IMFSetupForm {
         IAddMandateSignedForm,
         unknown
     >
+    getMinorCustomer?: UseQueryResult<AxiosResponse>
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({

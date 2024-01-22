@@ -8,3 +8,14 @@ export const occupationCodeMasters = [
     { label: 'Student', value: '07' },
     { label: 'Others', value: '08' },
 ]
+
+export const FNAOccupationCodeMasters = [
+    { label: 'Business', value: '01', fnaValue: 'somewhatStable' },
+    { label: 'Services', value: '02', fnaValue: 'stable' },
+    { label: 'Professional', value: '03', fnaValue: 'stable' },
+    { label: 'Agriculture', value: '04', fnaValue: 'somewhatStable' },
+    { label: 'Retired', value: '05', fnaValue: 'blank' },
+    { label: 'Housewife', value: '06', fnaValue: 'blank' },
+    { label: 'Student', value: '07', fnaValue: 'unstable' },
+    { label: 'Others', value: '08', fnaValue: 'unstable' },
+]

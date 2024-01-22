@@ -74,7 +74,8 @@ export const FundSetupForm = () => {
                     label: step,
                     value: step,
                 }))}
-                disableNext={!BseId}
+                disableNext
+                // disableNext={!BseId}
             />
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
                 <MutualFundsAccountSetup />

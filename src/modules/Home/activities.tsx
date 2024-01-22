@@ -22,11 +22,12 @@ import {
     ListItemButton,
     ListItemText,
     Stack,
+    TextField,
     Typography,
     styled,
 } from '@mui/material'
 import { useState } from 'react'
-import { DarkPaper, TextInput } from 'src/components'
+import { DarkPaper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { activities, pendingActivities } from './dummyData'
 
@@ -522,10 +523,17 @@ export const Activities = () => {
                                     }}
                                 >
                                     <Card>
-                                        <TextInput />
-                                        <IconButton>
-                                            <AttachFile />
-                                        </IconButton>
+                                        <Stack flexDirection="row">
+                                            <TextField
+                                                fullWidth
+                                                sx={{
+                                                    border: 0,
+                                                }}
+                                            />
+                                            <IconButton>
+                                                <AttachFile />
+                                            </IconButton>
+                                        </Stack>
                                     </Card>
                                 </Drawer>
                                 <Box

@@ -24,6 +24,7 @@ export const CurrencyInput: FC<
     tooltip,
     inWords,
     formControlProps,
+    inputProps,
     ...props
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -52,6 +53,8 @@ export const CurrencyInput: FC<
                 {...register(name)}
                 inputProps={{
                     inputMode: 'numeric',
+                    maxLength: 15,
+                    ...inputProps,
                 }}
                 onChange={(e) => {
                     if (!e.target.value) {

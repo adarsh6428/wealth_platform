@@ -523,17 +523,15 @@ export const Activities = () => {
                                     }}
                                 >
                                     <Card>
-                                        <Stack flexDirection="row">
-                                            <TextField
-                                                fullWidth
-                                                sx={{
-                                                    border: 0,
-                                                }}
-                                            />
-                                            <IconButton>
-                                                <AttachFile />
-                                            </IconButton>
-                                        </Stack>
+                                        <TextField
+                                            InputProps={{
+                                                endAdornment: <AttachFile />,
+                                                sx: {
+                                                    position: 'sticky',
+                                                },
+                                            }}
+                                            fullWidth
+                                        />
                                     </Card>
                                 </Drawer>
                                 <Box

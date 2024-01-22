@@ -197,7 +197,7 @@ const AgentEarningStyles = styled(Box)(({ theme }) => ({
     },
     '.agent-earning-percent': {
         padding: ' 5px 15px 5px 10px',
-        border: '1px solid #CBD5E1',
+        border: theme.palette.divider,
         borderRadius: '40px',
     },
 }))

@@ -197,6 +197,7 @@ const BottomBar = ({
             bottom: 0,
             left: 0,
             right: 0,
+            overflow: 'hidden',
         }}
         component={Paper}
         showLabels
@@ -323,7 +324,7 @@ export function AppLayout() {
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100vh"
+                minHeight="100dvh"
                 // justifyContent="center"
                 // display="flex"
             >

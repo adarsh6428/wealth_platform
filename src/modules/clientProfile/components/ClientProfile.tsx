@@ -265,7 +265,7 @@ export const ClientProfile = () => {
     const [showUserPortfolioFor, setShowUserPortfolioFor] = useState<
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
-    const [searchParam, _] = useSearchParams()
+    const [searchParam] = useSearchParams()
     const isCustomer = searchParam.get('type') === 'customer'
     const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {

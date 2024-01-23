@@ -128,7 +128,7 @@ export const RhythmChart = ({ open, setOpen }: IRhythmChartProps) => {
                     },
                 }}
             />
-            {getRhythmChart.isLoading ? (
+            {getRhythmChart.isFetching ? (
                 <CircularProgress
                     size={35}
                     color="secondary"

@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IFnaInput } from 'src/utilities'
@@ -265,6 +265,8 @@ export const ClientProfile = () => {
     const [showUserPortfolioFor, setShowUserPortfolioFor] = useState<
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
+    const [searchParam] = useSearchParams()
+    const isCustomer = searchParam.get('type') === 'customer'
     const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {
         switch (customerData?.gender.toLowerCase()) {
@@ -538,55 +540,62 @@ export const ClientProfile = () => {
                     </>
                 )}
 
-                <Stack direction="column">
-                    <Stack direction="row" justifyContent="space-between">
-                        <Typography
-                            textTransform="capitalize"
-                            variant="h6"
-                            fontSize={18}
+                {isCustomer && (
+                    <Stack direction="column">
+                        <Stack direction="row" justifyContent="space-between">
+                            <Typography
+                                textTransform="capitalize"
+                                variant="h6"
+                                fontSize={18}
+                            >
+                                {customerData?.firstName}&apos;s Portfolio
+                            </Typography>
+                            <IconButton color="info">
+                                <Share />
+                            </IconButton>
+                        </Stack>
+                        <Stack
+                            bgcolor="background.paper"
+                            p={2}
+                            borderRadius={4}
                         >
-                            {customerData?.firstName}&apos;s Portfolio
-                        </Typography>
-                        <IconButton color="info">
-                            <Share />
-                        </IconButton>
-                    </Stack>
-                    <Stack bgcolor="background.paper" p={2} borderRadius={4}>
-                        {portfolioOptions.map(
-                            ({ text, icon, onClickEvent }, index) => (
-                                <Stack onClick={onClickEvent} key={text}>
-                                    {index !== 0 && (
-                                        <Divider sx={{ mt: 2, mb: 2 }} />
-                                    )}
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        gap={2}
-                                        onClick={() => {
-                                            if (text === 'Investments') return
-                                            setShowUserPortfolio(true)
-                                            setShowUserPortfolioFor(
-                                                text as
-                                                    | 'Policies'
-                                                    | 'Investments'
-                                                    | 'Fixed Deposits'
-                                            )
-                                        }}
-                                    >
-                                        <TextWithIcon
-                                            icon={icon}
-                                            text={text}
-                                            // helperText={helperText}
-                                            bold
-                                        />
-                                        <ArrowCircleRightOutlined color="info" />
+                            {portfolioOptions.map(
+                                ({ text, icon, onClickEvent }, index) => (
+                                    <Stack onClick={onClickEvent} key={text}>
+                                        {index !== 0 && (
+                                            <Divider sx={{ mt: 2, mb: 2 }} />
+                                        )}
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                            gap={2}
+                                            onClick={() => {
+                                                if (text === 'Investments')
+                                                    return
+                                                setShowUserPortfolio(true)
+                                                setShowUserPortfolioFor(
+                                                    text as
+                                                        | 'Policies'
+                                                        | 'Investments'
+                                                        | 'Fixed Deposits'
+                                                )
+                                            }}
+                                        >
+                                            <TextWithIcon
+                                                icon={icon}
+                                                text={text}
+                                                // helperText={helperText}
+                                                bold
+                                            />
+                                            <ArrowCircleRightOutlined color="info" />
+                                        </Stack>
                                     </Stack>
-                                </Stack>
-                            )
-                        )}
+                                )
+                            )}
+                        </Stack>
                     </Stack>
-                </Stack>
+                )}
                 <Stack>
                     <Typography variant="h6" fontSize={18}>
                         Direct Sale

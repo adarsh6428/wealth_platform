@@ -24,7 +24,7 @@ export const FnaQuestionFields = ({
                 <Stack gap={0.5}>
                     <RadioButtons
                         options={options ?? []}
-                        label={<CustomLabel label={label} />}
+                        label={label}
                         name={value}
                         divider
                         variant={isAddRetirementOptionsOpen ? 'dark' : 'light'}
@@ -49,7 +49,7 @@ export const FnaQuestionFields = ({
                 <Stack gap={1}>
                     <CurrencyInput
                         placeholder={placeholder}
-                        label={<CustomLabel label={label} />}
+                        label={label}
                         name={value}
                         variant={isAddRetirementOptionsOpen ? 'dark' : 'light'}
                     />
@@ -62,7 +62,7 @@ export const FnaQuestionFields = ({
                 <Stack gap={1}>
                     <CurrencyInput
                         placeholder={placeholder}
-                        label={<CustomLabel label={label} />}
+                        label={label}
                         name={value}
                         variant={isAddRetirementOptionsOpen ? 'dark' : 'light'}
                         inWords
@@ -76,7 +76,7 @@ export const FnaQuestionFields = ({
                 <Stack gap={1}>
                     <RadioButtonsWithIcons
                         options={options ?? []}
-                        label={<CustomLabel label={label} />}
+                        label={label}
                         name={value}
                     />
                     {helpText}
@@ -88,7 +88,7 @@ export const FnaQuestionFields = ({
                 <Stack gap={1}>
                     <DropDown
                         placeholder={placeholder}
-                        label={<CustomLabel label={label} />}
+                        label={label}
                         name={value}
                         options={options ?? []}
                         variant="dark"

@@ -23,6 +23,18 @@ import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQues
 import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
+import { AgentGenerateNewReport } from './modules/agentProfile/components/GenerateNewReport'
+import { AgentEarning } from './modules/agentProfile/components/agentEarning'
+import { AgentInfo } from './modules/agentProfile/components/agentInfo'
+import { AgentMainProfile } from './modules/agentProfile/components/agentProfile'
+import { AgentRatings } from './modules/agentProfile/components/agentRatings'
+import { AgentReports } from './modules/agentProfile/components/agentReports'
+import { AgentSales } from './modules/agentProfile/components/agentSales'
+import { AgentProfileEditDetails } from './modules/agentProfile/components/editProfileDetails'
+import { AgentGoalDetails } from './modules/agentProfile/components/goalDetails'
+import { AgentGoalList } from './modules/agentProfile/components/goalList'
+import { AgentProfileDetails } from './modules/agentProfile/components/profileDetails'
+import { AgentProspectFunnel } from './modules/agentProfile/components/prospectFunnel'
 import { ClientDetails, ClientProfile } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
@@ -123,6 +135,67 @@ function App() {
                                                     path="/"
                                                     element={<Home />}
                                                 /> */}
+
+                                                <Route
+                                                    path="/:agentId/agent-profile"
+                                                    element={
+                                                        <AgentMainProfile />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/details"
+                                                    element={
+                                                        <AgentProfileDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/edit"
+                                                    element={
+                                                        <AgentProfileEditDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/goals"
+                                                    element={<AgentGoalList />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/goals/:goalId"
+                                                    element={
+                                                        <AgentGoalDetails />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/ratings"
+                                                    element={<AgentRatings />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/reports"
+                                                    element={<AgentReports />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/sales"
+                                                    element={<AgentSales />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/earning"
+                                                    element={<AgentEarning />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/info"
+                                                    element={<AgentInfo />}
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/reports/new"
+                                                    element={
+                                                        <AgentGenerateNewReport />
+                                                    }
+                                                />
+                                                <Route
+                                                    path="/:agentId/agent-profile/prospect-funnel"
+                                                    element={
+                                                        <AgentProspectFunnel />
+                                                    }
+                                                />
                                                 <Route
                                                     path="/:customerId/profile"
                                                     element={<ClientProfile />}
@@ -135,6 +208,7 @@ function App() {
                                                     path="/"
                                                     element={<HomePage />}
                                                 />
+
                                                 <Route
                                                     path="/sell"
                                                     element={<Sell />}

@@ -13,6 +13,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Divider,
     Drawer,
     IconButton,
     List,
@@ -20,15 +21,18 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -42,8 +46,20 @@ interface IProps {
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
+    const theme = useTheme()
     const location = useLocation()
+    const navigate = useNavigate()
     const { pathname } = location
+    const { userLoggedInData } = useLoginStore()
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
 
     return (
         <HomeHeaderStyle direction="row">
@@ -66,9 +82,43 @@ const HomeHeader = () => {
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge>
-                <IconButton>
+                <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={handleClose}
+                    PaperProps={{
+                        style: {
+                            background: theme.palette.primary.dark,
+                        },
+                    }}
+                >
+                    <MenuItem
+                        sx={{ py: 0.5 }}
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile`
+                            )
+                            handleClose()
+                        }}
+                    >
+                        My Profile
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Settings
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Support
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Documentation
+                    </MenuItem>
+                </Menu>
             </Box>
         </HomeHeaderStyle>
     )
@@ -180,6 +230,7 @@ const modulesWithNoAppBarInMobile = [
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
+    '/agent-profile',
     '/login',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']

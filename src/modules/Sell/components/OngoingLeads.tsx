@@ -84,7 +84,9 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                         width="100%"
                                         mb={2}
                                         onClick={() =>
-                                            navigate(`/${customerId}/profile`)
+                                            navigate(
+                                                `/${customerId}/profile/?type=ongoingLead`
+                                            )
                                         }
                                     >
                                         <Stack

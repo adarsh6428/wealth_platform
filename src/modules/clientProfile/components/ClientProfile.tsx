@@ -512,7 +512,7 @@ export const ClientProfile = () => {
                                     >
                                         {fnaUpdatedDate === 0
                                             ? 'Updated Today'
-                                            : `updated ${fnaUpdatedDate} ago`}
+                                            : `updated ${fnaUpdatedDate} days ago`}
                                     </Typography>
                                 </Stack>
                                 <ArrowCircleRightOutlined color="info" />

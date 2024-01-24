@@ -121,7 +121,7 @@ const KYCForm = () => {
                                                             label="PAN"
                                                             placeholder="XXXXXX456H"
                                                             fullWidth
-                                                            maxLength={12}
+                                                            maxLength={10}
                                                             disabled={
                                                                 !!watch(
                                                                     'panNotAvailable'

@@ -98,7 +98,7 @@ export function AddAgentDocuments() {
     )
 
     const handleDeleteDocs = (card: IDocs) => {
-        let updatedArtifacts = uploadedDocs?.artifacts?.filter(
+        const updatedArtifacts = uploadedDocs?.artifacts?.filter(
             (doc) => doc.subtype !== card.subtypevalue
         )
         if (card?.docpath) {

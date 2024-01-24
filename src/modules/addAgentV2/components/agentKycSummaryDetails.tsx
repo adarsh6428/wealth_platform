@@ -293,14 +293,14 @@ export const AgentKycSummaryDetails = () => {
                                         <Box component={DarkPaper} padding={2}>
                                             <FormControlLabel
                                                 {...kycSummaryForm.register(
-                                                    'permanentCommonAddressSame',
+                                                    'isCommunicationAddSame',
                                                     {
                                                         onChange(event) {
                                                             const value =
                                                                 event.target
                                                                     .checked
                                                             kycSummaryForm.setValue(
-                                                                'permanentCommonAddressSame',
+                                                                'isCommunicationAddSame',
                                                                 value
                                                             )
                                                             if (value) {
@@ -373,7 +373,7 @@ export const AgentKycSummaryDetails = () => {
                                                     <Checkbox
                                                         checked={
                                                             kycSummaryForm.watch(
-                                                                'permanentCommonAddressSame'
+                                                                'isCommunicationAddSame'
                                                             ) || false
                                                         }
                                                     />
@@ -520,7 +520,7 @@ export const AgentKycSummaryDetails = () => {
                         Next Step
                     </Button>
                 </ButtonContainer> 
-            )}*/}
+            )} */}
             <ButtonContainer>
                 <Button
                     fullWidth={!isDesktop}

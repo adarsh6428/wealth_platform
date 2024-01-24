@@ -56,14 +56,14 @@ export interface IUploadedDocs {
         label: string
         isOcrchecked: boolean
         contentyype: string
-        custDocID: number
+        custDocID?: number
     }[]
 }
 export interface ISendUploadedDocs {
     customerId?: Nullable<string>
     userId?: Nullable<string>
     artifacts?: {
-        custDocID: number
+        custDocID?: number
         imagefile: string
         type: string
         subtype: string

@@ -103,7 +103,7 @@ export const useAgentKycSummaryDetails = () => {
                 ReverseGenderMap[
                     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
-            permanentCommonAddressSame: AgentData?.permanentCommonAddressSame,
+            isCommunicationAddSame: AgentData?.permanentCommonAddressSame,
             addresses: [
                 {
                     line1: clientPermanentAddress?.addressLine1,
@@ -168,7 +168,7 @@ export const useAgentKycSummaryDetails = () => {
                 fullName: values.fullName ?? '',
                 title: values.title ?? '',
                 permanentCommonAddressSame:
-                    values?.permanentCommonAddressSame ?? '',
+                    values?.isCommunicationAddSame ?? '',
                 dob: values?.dateOfBirth,
                 gender: values?.gender,
                 panNumber: values?.panNo ?? '',
@@ -242,7 +242,7 @@ export const useAgentKycSummaryDetails = () => {
         ]
         addAgentAddress.mutate({
             userId: userId ?? '',
-            isCommunicationAddSame: values?.permanentCommonAddressSame ?? true,
+            isCommunicationAddSame: values?.isCommunicationAddSame ?? true,
             userAddresses: userAddress ?? [],
         })
         // setActiveStep(EAddAgentSteps.addDoc)

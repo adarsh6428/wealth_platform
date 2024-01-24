@@ -93,18 +93,19 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
+                                            variant="dark"
                                             options={[
                                                 {
                                                     label: 'Mr',
-                                                    value: 'mr',
+                                                    value: 'Mr',
                                                 },
                                                 {
                                                     label: 'Mrs',
-                                                    value: 'mrs',
+                                                    value: 'Mrs',
                                                 },
                                                 {
                                                     label: 'Miss',
-                                                    value: 'miss',
+                                                    value: 'Miss',
                                                 },
                                             ]}
                                         />

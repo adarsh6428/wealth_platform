@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 import { IKYCForm, regEx, yup } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 
@@ -24,6 +24,7 @@ export const useAddKyc = () => {
     const isOtpSent =
         searchParam.get('otpSent') && sendOtpResponse?.mobileNumber
     const { userId } = useParams()
+    const { userLoggedInData } = useLoginStore()
     const { updateErrorMessage, updateErrors } = useAddClientContext()
     const form = useForm<IKYCForm>({
         defaultValues: {
@@ -75,7 +76,7 @@ export const useAddKyc = () => {
     const sendValuesForKyc = useMutation(
         ['postDataForKyc'],
         (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
-            authAxios.post(getApiUrl('postDataForKyc'), values),
+            authAxios.post(getApiUrl('postDataForAgentKyc'), values),
         {
             onSuccess: (res) => {
                 const outputData = res.data.response
@@ -119,19 +120,32 @@ export const useAddKyc = () => {
     const verifyOtp = useMutation(
         ['otpVerification'],
         (values: { otp: string; refId: string }) =>
-            authAxios.post(getApiUrl('otpVerification'), values),
+            authAxios.get(getApiUrl('agentOtpVerification', values)),
         {
             onSuccess: (response) => {
                 setClientData({
                     ...response.data.response,
-                    aadharNumber:
-                        response.data.response.aadharNumber === '654746647'
-                            ? '998899889988'
-                            : response.data.response.aadharNumber,
-                    panNumber:
-                        response.data.response.panNumber === 'exupp648'
-                            ? 'ASDFC1234C'
-                            : response.data.response.panNumber,
+                    aadharNumber: response.data.response.aadharNumber,
+                    panNumber: response.data.response.panNumber,
+                    // email and mobile number are encrypted
+                    mobileNo: '',
+                    emailId: '',
+                    customerAddresses:
+                        response.data.response.userAddresses?.map(
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                            (item: any) => ({
+                                addressType: item?.addressType ?? 'Permanent',
+                                addressLine1: item?.addressLine1,
+                                addressLine2: item?.addressLine2,
+                                addressLine3: '',
+                                addressLine4: '',
+                                addressLine5: '',
+                                cityName: item?.cityName,
+                                stateName: item?.stateName,
+                                pinCode: item?.pinCode,
+                                countryName: item?.countryName,
+                            })
+                        ),
                     // aadhaarNumber: form.getValues('aadhaarNumber'),
                     // panNumber: form.getValues('panCardNumber'),
                 })
@@ -190,7 +204,12 @@ export const useAddKyc = () => {
             }
             sendValuesForAgentKyc.mutate(postBody)
         } else {
-            sendValuesForKyc.mutate(filteredValue)
+            const postBody = {
+                ...filteredValue,
+                uniqueID: userLoggedInData?.userid,
+                ipAddress,
+            }
+            sendValuesForKyc.mutate(postBody)
         }
     })
 

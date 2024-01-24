@@ -7,6 +7,7 @@ import {
     Button,
     Card,
     Chip,
+    CircularProgress,
     Grid,
     IconButton,
     Stack,
@@ -16,13 +17,12 @@ import {
     useMediaQuery,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs } from 'src/AgentManagerModules'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
-import { useDocs } from '../hooks'
+import { useCustomerStore, useDocs } from '../hooks'
 
 export interface IDocs {
     userDocId?: number
@@ -46,21 +46,23 @@ export function AddDocuments() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { clientData, isSkippingKyc, setIsAddClientOpen } =
-        useAddClientContext()
-    const [searchParam, setSearchParam] = useSearchParams()
-    const [param] = useSearchParams()
-    const customerId = param.get('id')
+    const { clientData, isSkippingKyc } = useAddClientContext()
+
+    const { customerId } = useCustomerStore()
     const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
         customerId,
     })
 
     const { openFilePreview } = useGlobalContext()
-    const { handleUploadDocument, handleSetUploadedDocs, onSaveAndExit } =
-        useDocs({
-            setUploadedDocs,
-            uploadedDocs,
-        })
+    const {
+        handleUploadDocument,
+        handleSetUploadedDocs,
+        onSaveAndExit,
+        isApiCalling,
+    } = useDocs({
+        setUploadedDocs,
+        uploadedDocs,
+    })
     const { deleteAdminDocs } = useAdminDocs()
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
@@ -433,7 +435,11 @@ export function AddDocuments() {
                     onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
                 >
-                    NEXT STEP
+                    {isApiCalling ? (
+                        <CircularProgress color="secondary" size={20} />
+                    ) : (
+                        'NEXT STEP'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

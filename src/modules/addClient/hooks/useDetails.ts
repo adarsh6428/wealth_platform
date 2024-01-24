@@ -21,6 +21,7 @@ import {
     addDetailSchema,
 } from 'src/utilities'
 import { TaxStatusMastersToUse } from 'src/utilities/masters'
+import { useCustomerStore } from '.'
 
 export interface IAddClient {
     title: string
@@ -125,7 +126,8 @@ export const useDetails = () => {
         },
     })
     const [searchParams, setSearchParams] = useSearchParams()
-    const custId = searchParams.get('id') ?? undefined
+    const { customerId, setCustomerId } = useCustomerStore()
+    const custId = customerId ?? undefined
 
     const addAddresses = useMutation(
         ['postAddress'],
@@ -138,10 +140,11 @@ export const useDetails = () => {
         }) => authAxios.post(getApiUrl('postAddress'), values),
         {
             onSuccess: (res, payload) => {
-                if (payload.action === 'next')
-                    return setActiveStep(EAddClientSteps.addDoc, {
-                        id: res.data.response.customerId,
-                    })
+                if (payload.action === 'next') {
+                    setActiveStep(EAddClientSteps.addDoc)
+                    setCustomerId(res.data.response.customerId)
+                    return
+                }
                 const params = new URLSearchParams(searchParams)
                 params.set('id', res.data.response.customerId)
                 setSearchParams(params)
@@ -164,7 +167,7 @@ export const useDetails = () => {
                         values: {
                             customerId,
                             isCommunicationAddSame:
-                                clientData?.permanentCommonAddressSame ?? true,
+                                clientData?.isCommunicationAddSame ?? true,
                             customerAddresses:
                                 clientData?.customerAddresses?.map(
                                     (address) => {
@@ -200,6 +203,7 @@ export const useDetails = () => {
         (action: 'exit' | 'next') =>
             clientDetailsForm.handleSubmit((values) => {
                 if (!clientData) return
+                if (addCustomer.isLoading || addAddresses.isLoading) return
 
                 const nameArray = [
                     clientData?.firstName,
@@ -292,5 +296,10 @@ export const useDetails = () => {
         }
     }, [onUserDetailsSubmit, setForwardAction])
 
-    return { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit }
+    return {
+        clientDetailsForm,
+        onUserDetailsSubmit,
+        onSaveAndExit,
+        isApiLoading: addCustomer.isLoading || addAddresses.isLoading,
+    }
 }

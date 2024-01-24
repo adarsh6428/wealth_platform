@@ -1,12 +1,12 @@
 import { InfoOutlined } from '@mui/icons-material'
-import { Card, Typography, Stack, Button, Box } from '@mui/material'
+import { Box, Button, Card, Stack, Typography } from '@mui/material'
 import { differenceInYears, parseISO } from 'date-fns'
 import { useSearchParams } from 'react-router-dom'
 import {
-    useCustomerContext,
     useAddClientContext,
-    useMFSetupFormContext,
     useCountryContext,
+    useCustomerContext,
+    useMFSetupFormContext,
 } from 'src/providers'
 import { countryMasters, stateMasters } from 'src/utilities/masters'
 
@@ -136,16 +136,19 @@ export const AccountDetailsCard = ({
                                 <Box
                                     component="img"
                                     src="/assets/icons/deleteIcon.svg"
-                                    onClick={() =>
-                                        setJointAccountHolderDetails(
-                                            (prev) =>
-                                                prev?.filter(
-                                                    (p) =>
-                                                        p?.customerId !==
-                                                        item?.customerId
-                                                )
-                                        )
-                                    }
+                                    onClick={() => {
+                                        if (!jointAccountHolderDetails)
+                                            return null
+                                        setJointAccountHolderDetails((prev) => {
+                                            if (!prev) return null
+
+                                            return prev?.filter(
+                                                (p) =>
+                                                    p?.customerId !==
+                                                    item?.customerId
+                                            )
+                                        })
+                                    }}
                                 />
                             </Stack>
                             <Typography variant="body2">

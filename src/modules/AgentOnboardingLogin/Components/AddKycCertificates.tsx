@@ -19,7 +19,8 @@ import {
     styled,
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Document, Page } from 'react-pdf'
+import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
 import { SuccessOrientation } from '.'
@@ -34,12 +35,12 @@ interface FileData {
 }
 
 export const AddKycCertiticates = () => {
-    const navigate = useNavigate()
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
+    const [isTrainingComplete, setIsTrainingComplete] = useState<boolean>(false)
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
@@ -61,7 +62,7 @@ export const AddKycCertiticates = () => {
             subtype: 'IC',
             file: '',
             fileName: '',
-            userDocId: 1,
+            userDocId: 0,
             isRequired: true,
         },
         {
@@ -69,7 +70,7 @@ export const AddKycCertiticates = () => {
             subtype: 'MT',
             file: '',
             fileName: '',
-            userDocId: 1,
+            userDocId: -1,
             isRequired: true,
         },
     ])
@@ -80,21 +81,27 @@ export const AddKycCertiticates = () => {
     const isValid = checkFilesValidity(filesData)
 
     const handleDeleteCertificate = (id: number) => {
-        deleteAdminDocs.mutate({
-            docId: id,
-        })
-        setFilesData((prevState) =>
-            prevState.map((fileData, index) => {
-                if (index === formCertificateNumber) {
-                    return {
-                        ...fileData,
-                        file: '',
-                        fileName: '',
-                        userDocId: 1,
-                    }
-                }
-                return fileData
-            })
+        deleteAdminDocs.mutate(
+            {
+                docId: id,
+            },
+            {
+                onSuccess: () => {
+                    setFilesData((prevState) =>
+                        prevState.map((fileData, index) => {
+                            if (index === formCertificateNumber) {
+                                return {
+                                    ...fileData,
+                                    file: '',
+                                    fileName: '',
+                                    userDocId: 1,
+                                }
+                            }
+                            return fileData
+                        })
+                    )
+                },
+            }
         )
     }
 
@@ -102,7 +109,7 @@ export const AddKycCertiticates = () => {
         setFilesData((prevFilesData) => {
             const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `certificate ${newCertificateNumber + 1}`,
+                name: `Additional Certificate ${newCertificateNumber - 2}`,
                 subtype: 'other',
                 file: '',
                 fileName: '',
@@ -137,32 +144,27 @@ export const AddKycCertiticates = () => {
     const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault()
         setIsDragging(false)
-        setIsFileLoading(true)
 
         const { files } = e.dataTransfer
-        if (files.length > 0) {
-            const file: File = files[0]
-            const base64String = await convertFileToBase64(file)
-
-            if (agentDetailAPI?.userId) {
-                saveAdminDocs.mutate({
-                    userid: agentDetailAPI?.userId,
-                    artifacts: [
-                        {
-                            imagefile: base64String.slice(
-                                base64String.indexOf(',') + 1
-                            ),
-                            type: 'OTHER',
-                            subtype: filesData[formCertificateNumber].subtype,
-                            label: file.name,
-                            isOcrchecked: true,
-                            contentyype: file.type,
-                        },
-                    ],
-                })
-                setIsFileLoading(false)
-            }
+        if (files && files.length > 0) {
+            handleFileDrop(files)
         }
+    }
+
+    const isPDF = (fileName: string) => {
+        const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
+        return extension === 'pdf'
+    }
+
+    const removeRequiredFromImage = (userDocIdToUpdate: number) => {
+        setFilesData((prev) =>
+            prev.map((fileData) => {
+                if (fileData.userDocId === userDocIdToUpdate) {
+                    return { ...fileData, isRequired: false }
+                }
+                return fileData
+            })
+        )
     }
 
     const convertFileToBase64 = (file: File): Promise<string> =>
@@ -182,26 +184,47 @@ export const AddKycCertiticates = () => {
 
     const handleFileDrop = async (files: FileList) => {
         const file = files[0]
-        const base64String = await convertFileToBase64(file)
-        setIsFileLoading(true)
 
-        if (agentDetailAPI?.userId) {
-            saveAdminDocs.mutate({
-                userid: agentDetailAPI?.userId,
-                artifacts: [
-                    {
-                        imagefile: base64String.slice(
-                            base64String.indexOf(',') + 1
-                        ),
-                        type: 'USER_TRAINING',
-                        subtype: filesData[formCertificateNumber].subtype,
-                        label: file.name,
-                        isOcrchecked: true,
-                        contentyype: file.type,
-                    },
-                ],
-            })
-            setIsFileLoading(false)
+        if (file.size <= 5 * 1024 * 1024) {
+            if (
+                file.type === 'application/pdf' ||
+                file.name.toLowerCase().endsWith('.jpg') ||
+                file.name.toLowerCase().endsWith('.jpeg') ||
+                file.name.toLowerCase().endsWith('.png') ||
+                file.name.toLowerCase().endsWith('.pdf')
+            ) {
+                setIsFileLoading(true)
+                const base64String = await convertFileToBase64(file)
+
+                if (agentDetailAPI?.userId) {
+                    saveAdminDocs.mutate(
+                        {
+                            userid: agentDetailAPI?.userId,
+                            artifacts: [
+                                {
+                                    imagefile: base64String.slice(
+                                        base64String.indexOf(',') + 1
+                                    ),
+                                    type: 'USER_TRAINING',
+                                    subtype:
+                                        filesData[formCertificateNumber]
+                                            .subtype,
+                                    label: file.name,
+                                    isOcrchecked: true,
+                                    contentyype: file.type,
+                                },
+                            ],
+                        },
+                        {
+                            onSuccess: () => setIsFileLoading(false),
+                        }
+                    )
+                }
+            } else {
+                toast.error('Invalid File Type')
+            }
+        } else {
+            toast.error('Maximum Image size is 5MB')
         }
     }
 
@@ -216,7 +239,7 @@ export const AddKycCertiticates = () => {
             agentDetailAPI?.stagecode === 'TRCE' ||
             agentDetailAPI?.stagecode === 'STCO'
         ) {
-            if (isValid) {
+            if (isValid && isTrainingComplete) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',
                     loggedUserID: agentDetailAPI?.userId ?? '',
@@ -231,7 +254,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData, agentDetailAPI, isValid])
+    }, [isValid, isTrainingComplete])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -264,12 +287,12 @@ export const AddKycCertiticates = () => {
 
             ;(agentDetailAPI?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
-                .forEach((otherData) => {
+                .forEach((otherData, index) => {
                     const existingName = otherData.label || ''
 
                     if (!existingOtherSubtypes.has(existingName)) {
                         const newOtherSubtype: FileData = {
-                            name: `certificate ${otherData.userDocId}`,
+                            name: `Additional Certificate ${index + 1}`,
                             subtype: 'other',
                             file: otherData.docpath || '',
                             fileName: otherData.label || '',
@@ -408,6 +431,7 @@ export const AddKycCertiticates = () => {
                 </Box>
 
                 <Container className="main-page-container">
+                    {/* {agentDetailAPI?.stagecode === 'APPD' && ( */}
                     <Box>
                         <Stack className="step one">
                             {isValid ? (
@@ -494,6 +518,12 @@ export const AddKycCertiticates = () => {
                                     <Button
                                         className="add-more-btn"
                                         onClick={() => handleAddCertificate()}
+                                        disabled={filesData.some(
+                                            (certificate) =>
+                                                certificate.subtype ===
+                                                    'other' &&
+                                                certificate.file === ''
+                                        )}
                                     >
                                         Add More Certificates
                                     </Button>
@@ -513,16 +543,36 @@ export const AddKycCertiticates = () => {
 
                                             {item.file ? (
                                                 <Card className="img-show">
-                                                    <img
-                                                        src={item.file}
-                                                        alt="Uploaded"
-                                                        style={{
-                                                            maxWidth: '100%',
-                                                            maxHeight: '350px',
-                                                            objectFit:
-                                                                'contain',
-                                                        }}
-                                                    />
+                                                    {isPDF(item.fileName) ? (
+                                                        <Document
+                                                            file={item.file}
+                                                        >
+                                                            <Page
+                                                                scale={0.7}
+                                                                pageNumber={1}
+                                                                renderTextLayer={
+                                                                    false
+                                                                }
+                                                                renderAnnotationLayer={
+                                                                    false
+                                                                }
+                                                            />
+                                                        </Document>
+                                                    ) : (
+                                                        <img
+                                                            src={item.file}
+                                                            alt="Uploaded"
+                                                            style={{
+                                                                maxWidth:
+                                                                    '100%',
+                                                                maxHeight:
+                                                                    '350px',
+                                                                objectFit:
+                                                                    'contain',
+                                                            }}
+                                                        />
+                                                    )}
+
                                                     <Stack className="name-container">
                                                         <Typography variant="body2">
                                                             {item.fileName}
@@ -567,7 +617,7 @@ export const AddKycCertiticates = () => {
                                                         <>
                                                             <input
                                                                 type="file"
-                                                                accept="image/*"
+                                                                accept=".jpg, .jpeg, .png, .pdf"
                                                                 ref={
                                                                     fileInputRef
                                                                 }
@@ -596,19 +646,31 @@ export const AddKycCertiticates = () => {
                                                     )}
                                                 </Box>
                                             )}
-                                            {!item.isRequired && (
-                                                <Typography className="required-text end">
-                                                    SKIP FOR NOW
-                                                </Typography>
-                                            )}
+
+                                            {item.isRequired &&
+                                                item.subtype.toLowerCase() !==
+                                                    'other' &&
+                                                item.file === '' && (
+                                                    <Typography
+                                                        className="required-text end"
+                                                        onClick={() =>
+                                                            removeRequiredFromImage(
+                                                                item.userDocId
+                                                            )
+                                                        }
+                                                    >
+                                                        SKIP FOR NOW
+                                                    </Typography>
+                                                )}
                                         </Stack>
                                     )
                             )}
                         </Box>
                     </Box>
+                    {/* )} */}
 
                     <Stack className="step two">
-                        {isValid ? (
+                        {isTrainingComplete ? (
                             <Icon className="step-icon success">
                                 <Check
                                     width="100%"
@@ -678,13 +740,16 @@ export const AddKycCertiticates = () => {
                                 />
                             </ListItem>
                         </List>
-                        <Button variant="outlined">
+                        <Button
+                            variant="outlined"
+                            onClick={() => setIsTrainingComplete(true)}
+                        >
                             VISIT LEARNING PORTAL
                         </Button>
                     </Stack>
                 </Container>
 
-                {isValid && <SuccessOrientation />}
+                {isValid && isTrainingComplete && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )
@@ -806,6 +871,10 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 fontWeight: 700,
                 borderRadius: 0,
                 background: 'none',
+                '&:disabled': {
+                    pointerEvents: 'all',
+                    cursor: 'not-allowed',
+                },
             },
             '& .upload-section': {
                 background: '#09161C',
@@ -814,6 +883,8 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 flexDirection: 'column',
                 gap: theme.spacing(1.5),
                 height: 'min-content',
+                position: 'sticky',
+                top: theme.spacing(4),
             },
         },
         '& .required-text': {

@@ -1,6 +1,6 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import { UseMutationResult } from 'react-query'
+import { UseMutationResult, UseQueryResult } from 'react-query'
 import { IAddMandate } from 'src/modules/mutualFunds'
 import { IClientInfo } from 'src/providers'
 import {
@@ -16,9 +16,9 @@ interface IMFSetupForm {
     setMinorDetails: React.Dispatch<
         React.SetStateAction<Nullable<IMinorClientDetails>>
     >
-    jointAccountHolderDetails: Nullable<IClientInfo>[] | undefined
+    jointAccountHolderDetails: Nullable<IClientInfo[]>
     setJointAccountHolderDetails: React.Dispatch<
-        React.SetStateAction<Nullable<IClientInfo>[] | undefined>
+        React.SetStateAction<Nullable<IClientInfo[]>>
     >
     addMandate: UseMutationResult<AxiosResponse, unknown, IAddMandate, unknown>
     uploadPhysicalMandate: UseMutationResult<
@@ -27,13 +27,14 @@ interface IMFSetupForm {
         IAddMandateSignedForm,
         unknown
     >
+    getMinorCustomer?: UseQueryResult<AxiosResponse>
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
     bseClientDetails: undefined,
     minorDetails: null,
     setMinorDetails: () => {},
-    jointAccountHolderDetails: undefined,
+    jointAccountHolderDetails: null,
     setJointAccountHolderDetails: () => {},
     addMandate: {} as UseMutationResult<
         AxiosResponse,

@@ -5,6 +5,7 @@ import {
     AccordionSummary,
     Box,
     Button,
+    CircularProgress,
     Divider,
     Paper,
     Stack,
@@ -15,8 +16,8 @@ import {
 import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
-    DropDown,
     PhoneInput,
     RadioButtons,
     TextInput,
@@ -37,8 +38,12 @@ export function AddDetail() {
         theme.breakpoints.up('md')
     )
     const { clientData, isSkippingKyc } = useAddClientContext()
-    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
-        useDetails()
+    const {
+        clientDetailsForm,
+        onUserDetailsSubmit,
+        onSaveAndExit,
+        isApiLoading,
+    } = useDetails()
 
     const PANOptions = useMemo(() => {
         const panChar = clientData?.panNumber?.charAt(3) ?? ''
@@ -103,15 +108,14 @@ export function AddDetail() {
                                 />
                             </Stack>
                             <Divider variant="fullWidth" />
-
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="dark"
                                 label="Occupation"
                                 name="occupation"
                             />
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Tax Status"
                                 options={PANOptions ?? []}
                                 variant="dark"
@@ -132,7 +136,7 @@ export function AddDetail() {
                                     type="number"
                                     variant="dark"
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Phone Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
@@ -146,7 +150,7 @@ export function AddDetail() {
                                     placeholder="Enter email address"
                                     maxLength={50}
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Email's Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
@@ -173,7 +177,11 @@ export function AddDetail() {
                     variant="contained"
                     color="info"
                 >
-                    Next Step
+                    {isApiLoading ? (
+                        <CircularProgress size={20} color="secondary" />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

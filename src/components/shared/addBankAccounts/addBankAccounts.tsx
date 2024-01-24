@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Collapse,
     Dialog,
     Divider,
@@ -61,6 +62,7 @@ export const AddAccounts = ({
         handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
+        isApiCalling,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
@@ -119,6 +121,18 @@ export const AddAccounts = ({
                                                     <IconButton
                                                         sx={{ p: 0 }}
                                                         onClick={() => {
+                                                            if (
+                                                                bankDetailsForm.watch(
+                                                                    `bankAccounts.${index}.bankRegId`
+                                                                )
+                                                            ) {
+                                                                handleDeleteBankAccount(
+                                                                    bankDetailsForm.watch(
+                                                                        `bankAccounts.${index}.bankRegId`
+                                                                    ) ?? ''
+                                                                )
+                                                                return
+                                                            }
                                                             bankDetailsForm.setValue(
                                                                 'bankAccounts',
                                                                 bankDetailsForm
@@ -349,6 +363,7 @@ export const AddAccounts = ({
                                                                 name={`bankAccounts.${index}.branchPin`}
                                                                 label="Branch's PIN"
                                                                 placeholder="Enter Branch PIN"
+                                                                type="number"
                                                                 fullWidth
                                                             />
                                                         </Grid>
@@ -394,14 +409,12 @@ export const AddAccounts = ({
                                                             md={6}
                                                             xs={12}
                                                         >
-                                                            <DropDown
+                                                            <TextInput
                                                                 variant="dark"
-                                                                options={
-                                                                    cityOptions
-                                                                }
                                                                 label="Branch's City"
                                                                 name={`bankAccounts.${index}.city`}
                                                                 placeholder="Enter Branch's City"
+                                                                textOnly
                                                             />
                                                         </Grid>
                                                         <Grid
@@ -611,7 +624,11 @@ export const AddAccounts = ({
                     onClick={() => handleSubmit('next')}
                     variant="contained"
                 >
-                    Next Step
+                    {isApiCalling ? (
+                        <CircularProgress size={20} color="secondary" />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
             <OnboardingSuccessDialog open={openCongDialog} />

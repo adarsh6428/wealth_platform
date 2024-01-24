@@ -102,6 +102,7 @@ export const useBankAccounts = ({
                         bankRegId: bank.customerBankdetailsId ?? undefined,
                     })
                 )
+
                 bankDetailsForm.reset({
                     primaryBankAccount: bankAccounts?.find(
                         (account) => account.isPrimary
@@ -152,7 +153,10 @@ export const useBankAccounts = ({
                 })
             ),
         {
-            onSuccess: () => getBanks.refetch(),
+            onSuccess: () => {
+                getBanks.refetch()
+                toast.success('Bank Account Deleted Successfully')
+            },
         }
     )
 
@@ -257,6 +261,7 @@ export const useBankAccounts = ({
     }
 
     const handleSubmit = (action: 'exit' | 'next') => {
+        if (addBankAccounts.isLoading) return
         const submit = bankDetailsForm.handleSubmit(async (values) => {
             if (userType === 'agent') {
                 addAgentBankAccounts.mutate({
@@ -372,5 +377,6 @@ export const useBankAccounts = ({
         handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
+        isApiCalling: addBankAccounts.isLoading,
     }
 }

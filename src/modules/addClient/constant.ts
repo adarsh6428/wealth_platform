@@ -1,22 +1,23 @@
-import { addDays } from 'date-fns'
+import { addDays, subDays } from 'date-fns'
 import { countryMasters } from 'src/utilities/masters'
 
 export const today = new Date()
 export const tomorrow = addDays(today, 1)
+const yesterday = subDays(today, 1)
 export const maxDOB = new Date(
-    tomorrow.setFullYear(tomorrow.getFullYear() - 18)
+    yesterday.setFullYear(yesterday.getFullYear() - 18)
 )
 
 export const GenderMap = {
     f: 'female',
     m: 'male',
-    t: 'transgender',
+    o: 'Others',
 }
 
 export const ReverseGenderMap = {
     female: 'f',
     male: 'm',
-    transgender: 't',
+    Others: 'o',
 }
 
 export const CustomAddressCountryMasters = countryMasters.map((country) => ({

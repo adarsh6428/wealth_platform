@@ -2,6 +2,7 @@ import {
     FormControlProps,
     OutlinedInput,
     OutlinedInputProps,
+    Typography,
 } from '@mui/material'
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
@@ -13,6 +14,7 @@ export const CurrencyInput: FC<
     OutlinedInputProps & {
         variant?: 'light' | 'dark'
         tooltip?: string
+        inWords?: boolean
         formControlProps?: Omit<FormControlProps, 'children'>
     }
 > = ({
@@ -20,7 +22,9 @@ export const CurrencyInput: FC<
     name = '',
     variant = 'dark',
     tooltip,
+    inWords,
     formControlProps,
+    inputProps,
     ...props
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -28,7 +32,8 @@ export const CurrencyInput: FC<
         field,
         fieldState: { error },
     } = useController({ name, control })
-    const { Icon } = useCountryContext()
+    const { Icon, currencyToWords } = useCountryContext()
+    const currencyInWords = currencyToWords.convert(Number(field.value || 0))
 
     return (
         <InputWrapper
@@ -48,6 +53,8 @@ export const CurrencyInput: FC<
                 {...register(name)}
                 inputProps={{
                     inputMode: 'numeric',
+                    maxLength: 15,
+                    ...inputProps,
                 }}
                 onChange={(e) => {
                     if (!e.target.value) {
@@ -65,6 +72,11 @@ export const CurrencyInput: FC<
                 {...props}
                 type="text"
             />
+            {inWords && !!field.value && (
+                <Typography mt={0.5} variant="caption">
+                    {currencyInWords}
+                </Typography>
+            )}
         </InputWrapper>
     )
 }

@@ -87,6 +87,7 @@ export interface ISendOTP {
     status?: string
     emailId?: string
     phoneNo?: string
+    ipAddress?: string
 }
 
 export interface IVerifyOTP {
@@ -359,6 +360,11 @@ export interface INomineeDetailsResponse {
     guardianPan: Nullable<string>
 }
 
+export interface INomineeAuthenticationDetails {
+    customerId: string
+    isAuthenticated: boolean
+}
+
 export interface IBseClientDetails {
     id: number
     bseRegistrationId: string
@@ -432,4 +438,54 @@ export interface IAddMandateSignedForm {
     fileBytes: string
     imageType: string
     mandateId: number
+}
+
+export interface IHoldings {
+    parentCustomerId: string
+    parentCustomerName: string
+    overAllXirr: number
+    relatedCustomerTransactionsAndHoldings: RelatedCustomerTransactionsAndHolding[]
+}
+
+export interface RelatedCustomerTransactionsAndHolding {
+    clientCode: string
+    self: Nullable<JointHolderDetails>
+    minor: Nullable<JointHolderDetails>
+    jointLifeHolder1: Nullable<JointHolderDetails>
+    jointLifeHolder2: Nullable<JointHolderDetails>
+    customerHoldings: CustomerHoldings
+    allTransactions: AllTransaction[]
+}
+
+export interface AllTransaction {
+    fundName: string
+    amount: string
+    date: string
+    type: string
+    sipdate: string
+    freqencyType: string
+}
+
+export interface CustomerHoldings {
+    xirrOverAll: Nullable<number>
+    holdings: Holding[]
+}
+
+export interface Holding {
+    schemeCode: string
+    folioNumber: string
+    schemeName: string
+    oneDayAmountChange: number
+    navDate: string
+    amountInvested: number
+    currentValue: number
+    differenceInValue: number
+    distinctOrderType: string[]
+    goal: string
+    xirr: number
+}
+
+export interface JointHolderDetails {
+    customerId: string
+    customerName: string
 }

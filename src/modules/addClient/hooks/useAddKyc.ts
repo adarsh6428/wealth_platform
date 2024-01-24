@@ -150,8 +150,8 @@ export const useAddKyc = () => {
             onSuccess: (response) => {
                 setClientData({
                     ...response.data.response,
-                    // permanentCommonAddressSame:
-                    //     response?.data?.response?.permanentCommonAddressSame ??
+                    // isCommunicationAddSame:
+                    //     response?.data?.response?.isCommunicationAddSame ??
                     //     true,
                 })
             },

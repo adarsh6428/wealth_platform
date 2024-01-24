@@ -45,8 +45,10 @@ export const NomineeShareDialog = ({
     }, [handleReset, isEditNomineeShareOpen])
 
     const onSubmit = (values: Record<string, number>) => {
-        setIsEditNomineeShareOpen(false)
+        // if (shareForm.formState.isDirty) {
         onSave(values)
+        // }
+        setIsEditNomineeShareOpen(false)
     }
 
     const total = useMemo(

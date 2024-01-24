@@ -3,6 +3,7 @@ import {
     Button,
     Card,
     Checkbox,
+    CircularProgress,
     FormControlLabel,
     Grid,
     Stack,
@@ -27,7 +28,8 @@ import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc, setIsAddClientOpen } =
         useAddClientContext()
-    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
+    const { kycSummaryForm, onSummaryDetailsSubmit, isApiLoading } =
+        useKycSummaryDetails()
 
     function handleSaveAndExit() {
         setIsAddClientOpen(false)
@@ -147,8 +149,8 @@ export const KycSummaryDetails = () => {
                                             value: 'f',
                                         },
                                         {
-                                            label: 'Transgender',
-                                            value: 't',
+                                            label: 'Others',
+                                            value: 'o',
                                         },
                                     ]}
                                 />
@@ -199,6 +201,7 @@ export const KycSummaryDetails = () => {
                                     fullWidth
                                     name="addresses.0.city"
                                     label="City"
+                                    textOnly
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -217,13 +220,13 @@ export const KycSummaryDetails = () => {
                                     <Box component={DarkPaper} padding={2}>
                                         <FormControlLabel
                                             {...kycSummaryForm.register(
-                                                'permanentCommonAddressSame',
+                                                'isCommunicationAddSame',
                                                 {
                                                     onChange(event) {
                                                         const value =
                                                             event.target.checked
                                                         kycSummaryForm.setValue(
-                                                            'permanentCommonAddressSame',
+                                                            'isCommunicationAddSame',
                                                             value
                                                         )
                                                         if (value) {
@@ -296,7 +299,7 @@ export const KycSummaryDetails = () => {
                                                 <Checkbox
                                                     checked={
                                                         kycSummaryForm.watch(
-                                                            'permanentCommonAddressSame'
+                                                            'isCommunicationAddSame'
                                                         ) || false
                                                     }
                                                 />
@@ -306,7 +309,7 @@ export const KycSummaryDetails = () => {
                                     </Box>
                                 )}
                                 {((activeStep === EAddClientSteps.addDetail &&
-                                    clientData?.permanentCommonAddressSame ===
+                                    clientData?.isCommunicationAddSame ===
                                         false) ||
                                     activeStep === EAddClientSteps.kyc) && (
                                     <>
@@ -367,6 +370,7 @@ export const KycSummaryDetails = () => {
                                                 EAddClientSteps.addDetail
                                             }
                                             label="City"
+                                            textOnly
                                         />
                                         <TextInput
                                             fullWidth
@@ -428,7 +432,11 @@ export const KycSummaryDetails = () => {
                         sx={{ flex: { xs: 1, md: 'none' } }}
                         variant="contained"
                     >
-                        Next Step
+                        {isApiLoading ? (
+                            <CircularProgress color="secondary" size={20} />
+                        ) : (
+                            'Next Step'
+                        )}
                     </Button>
                 </ButtonContainer>
             )}

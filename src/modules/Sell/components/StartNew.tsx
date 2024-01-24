@@ -1,0 +1,448 @@
+import { CallOutlined, Close, EmailOutlined, Search } from '@mui/icons-material'
+import {
+    Button,
+    Chip,
+    Collapse,
+    Dialog,
+    Divider,
+    Drawer,
+    IconButton,
+    Stack,
+    Switch,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
+import { differenceInDays, differenceInYears, format } from 'date-fns'
+import { useState } from 'react'
+import { useFormContext } from 'react-hook-form'
+import {
+    ButtonContainer,
+    DarkPaper,
+    DropDown,
+    Header,
+    RadioButtons,
+    TextInput,
+} from 'src/components'
+import { ILead } from '..'
+
+interface IStartNewProps {
+    newStartLeads?: ILead[]
+}
+
+interface IFilterProps {
+    open: boolean
+    setOpen: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+const filterOptions = {
+    AddedOn: [
+        { label: 'Any Time', value: 'Any Time' },
+        { label: 'Last 7 Days', value: 'Last 7 Days' },
+        { label: 'Last 30 Days', value: 'Last 30 Days' },
+        { label: 'Last 90 Days', value: 'Last 90 Days' },
+    ],
+    ClientType: [
+        { label: 'Prospect', value: 'Prospect' },
+        { label: 'Customer', value: 'Customer' },
+    ],
+    FnaStatus: [
+        { label: 'Pending', value: 'Pending' },
+        { label: 'Completed', value: 'Completed' },
+    ],
+    GoalStatus: [
+        { label: 'Pending', value: 'Pending' },
+        { label: 'Completed', value: 'Completed' },
+    ],
+    ProductsSold: [{ label: 'Any', value: 'Any' }],
+    LastInteraction: [
+        { label: 'Any Time', value: 'Any Time' },
+        { label: 'Last 7 Days', value: 'Last 7 Days' },
+        { label: 'Last 30 Days', value: 'Last 30 Days' },
+        { label: 'Last 90 Days', value: 'Last 90 Days' },
+    ],
+    Source: [
+        { label: 'Agent', value: 'Agent' },
+        { label: 'Agent Manager', value: 'Agent Manager' },
+    ],
+}
+
+const Filters = ({ open, setOpen }: IFilterProps) => {
+    const handleClose = () => setOpen(false)
+    const { watch, resetField } = useFormContext()
+    const onReset = () => {
+        resetField('filters.AddedOn')
+        resetField('filters.ClientType')
+        resetField('filters.FnaStatus')
+        resetField('filters.GoalStatus')
+        resetField('filters.ProductsSold')
+        resetField('filters.LastInteraction')
+        resetField('filters.Source')
+    }
+
+    return (
+        <Dialog
+            PaperComponent={DarkPaper}
+            fullScreen
+            open={open}
+            onClose={handleClose}
+        >
+            <Header
+                disableBack
+                options={{
+                    text: {
+                        title: 'Filter-Clients',
+                    },
+                    icon: {
+                        secondary: <Close />,
+                    },
+                    iconAction: {
+                        secondary: () => handleClose(),
+                    },
+                }}
+            />
+            <Stack p={2}>
+                {Object.keys(watch('filters')).map((filter) => {
+                    const label = filter.replace(/([a-z])([A-Z])/g, '$1 $2')
+                    return (
+                        <DropDown
+                            key={filter}
+                            variant="light"
+                            name={`filters.${filter}`}
+                            label={label}
+                            options={
+                                filterOptions[
+                                    filter as keyof typeof filterOptions
+                                ]
+                            }
+                        />
+                    )
+                })}
+            </Stack>
+            <ButtonContainer>
+                <Button
+                    onClick={onReset}
+                    fullWidth
+                    variant="text"
+                    color="secondary"
+                >
+                    Reset Filters
+                </Button>
+                <Button onClick={handleClose} fullWidth variant="contained">
+                    See Results
+                </Button>
+            </ButtonContainer>
+        </Dialog>
+    )
+}
+export function StartNew({ newStartLeads }: IStartNewProps) {
+    const [showSortByMenu, setShowSortByMenu] = useState(false)
+    const [showFilters, setShowFilters] = useState(false)
+    const [showDetailedView, setShowDetailedView] = useState(false)
+    const sortByOptions = [
+        {
+            value: 'Added on - Recent to Oldest',
+            label: 'Added on - Recent to Oldest',
+        },
+
+        {
+            value: 'Added On - Oldest to Recent',
+            label: 'Added On - Oldest to Recent',
+        },
+
+        {
+            value: 'Last Interacted - Recent to Oldest',
+            label: 'Last Interacted - Recent to Oldest',
+        },
+
+        {
+            value: 'Last Interacted - Oldest to Recent',
+            label: 'Last Interacted - Oldest to Recent',
+        },
+    ]
+
+    const handleSwitchToggle = () => {
+        setShowDetailedView((p) => !p)
+    }
+
+    const theme = useTheme()
+    const { watch } = useFormContext()
+
+    return (
+        <StartNewStyled>
+            <Filters open={showFilters} setOpen={setShowFilters} />
+            <Stack
+                p="10px 15px"
+                bgcolor="primary.dark"
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+            >
+                <Typography variant="h6">Detailed view</Typography>
+                <Switch
+                    checked={showDetailedView}
+                    onChange={handleSwitchToggle}
+                    inputProps={{ 'aria-label': 'controlled' }}
+                />
+            </Stack>
+
+            <Stack p={2} direction="column" gap={2} mb={6}>
+                <TextInput
+                    label="Search"
+                    variant="light"
+                    name="searchStartNewValue"
+                    sx={{
+                        borderRadius: 4,
+                        backgroundColor: theme.palette.background.paper,
+                    }}
+                    endAdornment={<Search />}
+                    placeholder="Search"
+                />
+                {watch('searchStartNewValue') !== '' && (
+                    <Typography variant="h6">
+                        {newStartLeads?.length} FOUND
+                    </Typography>
+                )}
+
+                <Stack direction="column" gap={2}>
+                    {newStartLeads?.map(
+                        ({
+                            tag,
+                            fullName,
+                            planName,
+                            lastInteracted,
+                            status,
+                            createdOn,
+                            addedby,
+                            mobile,
+                            email,
+                            dob,
+                            city,
+                            gender,
+                            marritalstatus,
+                            smokingstatus,
+                        }) => {
+                            const isProspect = tag === 'Propspect'
+                            const daysSinceLastInteracted = differenceInDays(
+                                new Date(),
+                                new Date(lastInteracted ?? new Date())
+                            )
+                            const age = differenceInYears(
+                                new Date(),
+                                new Date(dob ?? new Date())
+                            )
+                            return (
+                                <Stack
+                                    p={2}
+                                    borderRadius={5}
+                                    bgcolor="background.paper"
+                                    border="1.5px solid"
+                                    borderColor={
+                                        isProspect ? 'warning.light' : 'none'
+                                    }
+                                    key={
+                                        (fullName ?? '') +
+                                        (planName ?? '') +
+                                        tag +
+                                        lastInteracted
+                                    }
+                                    gap={0.3}
+                                >
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography variant="h6">
+                                            {fullName}
+                                        </Typography>
+                                        {isProspect && (
+                                            <Chip
+                                                label="Prospect"
+                                                sx={{
+                                                    backgroundColor:
+                                                        'warning.light',
+                                                }}
+                                            />
+                                        )}
+                                    </Stack>
+                                    {!isProspect && (
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            {age}
+                                            {gender ?? ''},
+                                            {smokingstatus
+                                                ? 'Smoker'
+                                                : 'Non-Smoker'}
+                                            ,{city ?? ''},{' '}
+                                            {marritalstatus ?? ''}
+                                        </Typography>
+                                    )}
+                                    <Typography variant="body2">
+                                        {status}
+                                    </Typography>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                        gap={1}
+                                    >
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            Last Interacted :
+                                            {lastInteracted
+                                                ? format(
+                                                      new Date(lastInteracted),
+                                                      'dd,MMMM,yy'
+                                                  )
+                                                : 'Never'}
+                                        </Typography>
+                                        <Stack direction="row" gap={1}>
+                                            {mobile && (
+                                                <IconButton
+                                                    sx={{
+                                                        backgroundColor:
+                                                            'info.main',
+                                                        p: 0.6,
+                                                    }}
+                                                    disableRipple
+                                                >
+                                                    <CallOutlined
+                                                        sx={{
+                                                            alignSelf: 'end',
+                                                        }}
+                                                    />
+                                                </IconButton>
+                                            )}
+                                            {email && (
+                                                <IconButton
+                                                    sx={{
+                                                        backgroundColor:
+                                                            'info.main',
+                                                        p: 0.6,
+                                                    }}
+                                                    disableRipple
+                                                >
+                                                    <EmailOutlined
+                                                        sx={{
+                                                            alignSelf: 'end',
+                                                        }}
+                                                    />
+                                                </IconButton>
+                                            )}
+                                        </Stack>
+                                    </Stack>
+
+                                    {Number(daysSinceLastInteracted) >= 3 && (
+                                        <Typography fontSize={11} color="error">
+                                            No Interaction since{' '}
+                                            {daysSinceLastInteracted} Days
+                                        </Typography>
+                                    )}
+                                    <Collapse in={showDetailedView}>
+                                        <Stack direction="column" gap={1}>
+                                            <Divider sx={{ mt: 2 }} />
+                                            <Typography
+                                                variant="body2"
+                                                fontSize={11}
+                                            >
+                                                Date Added:{' '}
+                                                {format(
+                                                    new Date(
+                                                        createdOn ?? new Date()
+                                                    ),
+                                                    'dd MMM, yy'
+                                                )}{' '}
+                                                ,{' '}
+                                                {addedby
+                                                    ? `From ${addedby}`
+                                                    : 'By Self'}
+                                            </Typography>
+                                        </Stack>
+                                    </Collapse>
+                                </Stack>
+                            )
+                        }
+                    )}
+                </Stack>
+            </Stack>
+
+            <ButtonContainer
+                sx={{
+                    bottom: '56px',
+                    borderBottom: '1px solid',
+                    borderColor: 'common.white',
+                    justifyContent: 'space-around',
+                    p: 1,
+                    position: 'fixed',
+                }}
+            >
+                <Stack
+                    flexDirection="row"
+                    justifyContent="space-around"
+                    alignItems="center"
+                    width="100%"
+                >
+                    <Button
+                        onClick={() => setShowFilters(true)}
+                        variant="text"
+                        color="secondary"
+                    >
+                        Filter
+                    </Button>
+                    <Divider orientation="vertical" sx={{ height: 20 }} />
+                    <Button
+                        onClick={() => setShowSortByMenu(true)}
+                        variant="text"
+                        color="secondary"
+                    >
+                        Sort
+                    </Button>
+                </Stack>
+            </ButtonContainer>
+            <Drawer
+                open={showSortByMenu}
+                onClose={() => setShowSortByMenu(false)}
+                anchor="bottom"
+                sx={{
+                    zIndex: '1500',
+                }}
+                PaperProps={{
+                    style: {
+                        borderRadius: '20px',
+                        margin: '16px',
+                    },
+                }}
+            >
+                <Stack p={2}>
+                    <Stack flexDirection="row" justifyContent="space-between">
+                        <Typography variant="h4">Sort By</Typography>
+                        <IconButton onClick={() => setShowSortByMenu(false)}>
+                            <Close />
+                        </IconButton>
+                    </Stack>
+                    <RadioButtons
+                        label=""
+                        name="sortBy"
+                        options={sortByOptions}
+                        variant="light"
+                        sx={{ gap: 0, p: 0 }}
+                    />
+                </Stack>
+            </Drawer>
+        </StartNewStyled>
+    )
+}
+
+const StartNewStyled = styled(Stack)(() => ({
+    '.filter-btn-bottom': {
+        width: '100%',
+        position: 'sticky',
+        bottom: '56px',
+        borderBottom: '1px solid',
+        borderColor: 'common.white',
+    },
+}))

@@ -125,7 +125,7 @@ export const useAgentDocs = () => {
             if (item.subtypevalue === 'APP') {
                 return true
             }
-            return true // false later
+            return true
         })
         setAgentData((prev) => {
             if (!prev) return null

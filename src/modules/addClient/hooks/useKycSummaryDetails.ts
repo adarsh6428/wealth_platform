@@ -8,7 +8,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver, yup } from 'src/utilities'
 import { useCustomerStore } from '.'
-import { ReverseGenderMap, maxDOB } from '../constant'
+import { ReverseGenderMap } from '../constant'
 
 interface IUpdateCustomerAddressData {
     CustomerId: string
@@ -111,7 +111,7 @@ export const useKycSummaryDetails = () => {
         defaultValues: {
             title: clientData?.title ?? '',
             aadhaarNo: clientData?.aadharNumber,
-            dateOfBirth: clientData?.dob ?? maxDOB,
+            dateOfBirth: clientData?.dob,
             fullName: fullName ?? '',
             panNo: clientData?.panNumber ?? '',
             gender:

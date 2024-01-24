@@ -13,6 +13,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Divider,
     Drawer,
     IconButton,
     List,
@@ -20,15 +21,18 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -42,8 +46,20 @@ interface IProps {
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
+    const theme = useTheme()
     const location = useLocation()
+    const navigate = useNavigate()
     const { pathname } = location
+    const { userLoggedInData } = useLoginStore()
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
 
     return (
         <HomeHeaderStyle direction="row">
@@ -66,9 +82,43 @@ const HomeHeader = () => {
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge>
-                <IconButton>
+                <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={handleClose}
+                    PaperProps={{
+                        style: {
+                            background: theme.palette.primary.dark,
+                        },
+                    }}
+                >
+                    <MenuItem
+                        sx={{ py: 0.5 }}
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile`
+                            )
+                            handleClose()
+                        }}
+                    >
+                        My Profile
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Settings
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Support
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Documentation
+                    </MenuItem>
+                </Menu>
             </Box>
         </HomeHeaderStyle>
     )
@@ -143,10 +193,11 @@ const BottomBar = ({
     <BottomNavigation
         sx={{
             backgroundColor: 'common.black',
-            position: 'fixed',
+            position: 'sticky',
             bottom: 0,
             left: 0,
             right: 0,
+            overflow: 'hidden',
         }}
         component={Paper}
         showLabels
@@ -180,13 +231,29 @@ const modulesWithNoAppBarInMobile = [
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
+    '/agent-profile',
+    '/login',
 ]
+const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
-
-    const { isDesktop } = useViewPort()
+    const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
+    const navigate = useNavigate()
+    useEffect(() => {
+        if (pathname.includes('/sell')) {
+            setSelectedTab(2)
+            return
+        }
+        if (pathname.includes('/services')) {
+            setSelectedTab(4)
+            return
+        }
+        if (pathname === '/') {
+            setSelectedTab(1)
+        }
+    }, [pathname])
 
     const sidebarContents = [
         {
@@ -208,14 +275,14 @@ export function AppLayout() {
             value: 'Home',
             icon: <DashboardOutlined />,
             onClick: () => {
-                console.log('home clicked')
+                navigate('/')
             },
         },
         {
             value: 'Sell',
             icon: <Storefront />,
             onClick: () => {
-                console.log('sell clicked')
+                navigate('/sell')
             },
         },
         {
@@ -230,7 +297,7 @@ export function AppLayout() {
             value: 'Service',
             icon: <Handyman />,
             onClick: () => {
-                console.log('service clicked')
+                navigate('/services')
             },
         },
         {
@@ -244,26 +311,35 @@ export function AppLayout() {
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
+            {(modulesWithNoAppBarInMobile?.some(
                 (item) => pathname?.includes(item)
-            ) && !isDesktop ? null : (
+            ) &&
+                isMobile) ||
+            (modulesWithNoAppBarInDesktop.some(
+                (item) => pathname?.includes(item)
+            ) &&
+                isDesktop) ? null : (
                 <HomeHeader />
             )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100vh"
+                minHeight="100dvh"
                 // justifyContent="center"
                 // display="flex"
             >
                 <Outlet />
             </Box>
             {isDesktop ? (
-                <SideBar
-                    selectedTab={selectedTab}
-                    setSelectedTab={setSelectedTab}
-                    sidebarContents={sidebarContents}
-                />
+                modulesWithNoAppBarInDesktop.some(
+                    (item) => pathname?.includes(item)
+                ) ? null : (
+                    <SideBar
+                        selectedTab={selectedTab}
+                        setSelectedTab={setSelectedTab}
+                        sidebarContents={sidebarContents}
+                    />
+                )
             ) : modulesWithNoAppBarInMobile?.some(
                   (item) => pathname?.includes(item)
               ) ? null : (

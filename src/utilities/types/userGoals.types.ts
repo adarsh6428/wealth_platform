@@ -18,10 +18,48 @@ export interface Goal {
     custGoalId?: number
 }
 
+export interface GoalCalculationOutput {
+    targetAmount: number
+    totalAmountWithInflation: number
+    monthlyInvestment: number
+    yearsOfInvestment: number
+    currentSavings: number
+    goalAmount: number
+}
+
+export interface IParsedGoal extends Omit<Goal, 'input' | 'output'> {
+    input: Record<string, string | number>
+    output: GoalCalculationOutput
+}
+
+export interface IParsedClientGoals extends Omit<IClientGoals, 'goalsDetails'> {
+    goalsDetails: IParsedGoal[]
+}
+
 export interface IClientGoals {
+    customerId: string
+    // lifeStageID: string
+    // riskProfile: string
+    addedBy: string
+    goalsDetails: Goal[]
+}
+export interface IPostGoals extends Omit<IClientGoals, 'goalsDetails'> {
+    goals: Goal[]
+}
+/**
+ * @deprecated use IParsedClientGoals instead
+ */
+export interface IClientGoalsOld {
     customerId: string
     lifeStageID: string
     riskProfile: string
     addedBy: string
     goalsDetails: Goal[]
+}
+
+/**
+ * @deprecated use IPostGoals instead
+ */
+export interface IPostGoalsOld extends Omit<IClientGoalsOld, 'goalsDetails'> {
+    goals: Goal[]
 }

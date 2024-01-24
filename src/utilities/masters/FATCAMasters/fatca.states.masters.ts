@@ -1,38 +1,146 @@
 export const fatcaStateMasters = [
-    { label: 'Andaman & Nicobar', value: 'AN' },
-    { label: 'Andhra Pradesh', value: 'AP' },
-    { label: 'Arunachal Pradesh', value: 'AR' },
-    { label: 'Assam', value: 'AS' },
-    { label: 'Bihar', value: 'BR' },
-    { label: 'Chandigarh', value: 'CH' },
-    { label: 'Chhattisgarh', value: 'CG' },
-    { label: 'Dadra and Nagar Haveli', value: 'DN' },
-    { label: 'Daman & Diu', value: 'DD' },
-    { label: 'Delhi', value: 'DL' },
-    { label: 'Goa', value: 'GA' },
-    { label: 'Gujarat', value: 'GJ' },
-    { label: 'Haryana', value: 'HR' },
-    { label: 'Himachal Pradesh', value: 'HP' },
-    { label: 'Jammu & Kashmir', value: 'JK' },
-    { label: 'Jharkhand', value: 'JH' },
-    { label: 'Karnataka', value: 'KA' },
-    { label: 'Kerala', value: 'KL' },
-    { label: 'Lakshadweep', value: 'LD' },
-    { label: 'Madhya Pradesh', value: 'MP' },
-    { label: 'Maharashtra', value: 'MH' },
-    { label: 'Manipur', value: 'MN' },
-    { label: 'Meghalaya', value: 'ML' },
-    { label: 'Mizoram', value: 'MZ' },
-    { label: 'Nagaland', value: 'NL' },
-    { label: 'Orissa', value: 'OR' },
-    { label: 'Pondicherry', value: 'PY' },
-    { label: 'Punjab', value: 'PB' },
-    { label: 'Rajasthan', value: 'RJ' },
-    { label: 'Sikkim', value: 'SK' },
-    { label: 'Tamil Nadu', value: 'TN' },
-    { label: 'Tripura', value: 'TR' },
-    { label: 'Uttar Pradesh', value: 'UP' },
-    { label: 'Uttarakhand', value: 'UA' },
-    { label: 'West Bengal', value: 'WB' },
-    { label: 'Others', value: 'XX' },
+    {
+        label: 'Andaman & Nicobar',
+        value: 'Andaman & Nicobar',
+    },
+    {
+        label: 'Haryana',
+        value: 'Haryana',
+    },
+    {
+        label: 'Himachal Pradesh',
+        value: 'Himachal Pradesh',
+    },
+    {
+        label: 'Jammu & Kashmir',
+        value: 'Jammu & Kashmir',
+    },
+    {
+        label: 'Jharkhand',
+        value: 'Jharkhand',
+    },
+    {
+        label: 'Karnataka',
+        value: 'Karnataka',
+    },
+    {
+        label: 'Kerala',
+        value: 'Kerala',
+    },
+    {
+        label: 'Madhya Pradesh',
+        value: 'Madhya Pradesh',
+    },
+    {
+        label: 'Maharashtra',
+        value: 'Maharashtra',
+    },
+    {
+        label: 'Manipur',
+        value: 'Manipur',
+    },
+    {
+        label: 'Meghalaya',
+        value: 'Meghalaya',
+    },
+    {
+        label: 'Arunachal Pradesh',
+        value: 'Arunachal Pradesh',
+    },
+    {
+        label: 'Mizoram',
+        value: 'Mizoram',
+    },
+    {
+        label: 'Nagaland',
+        value: 'Nagaland',
+    },
+    {
+        label: 'New Delhi',
+        value: 'New Delhi',
+    },
+    {
+        label: 'Orissa',
+        value: 'Orissa',
+    },
+    {
+        label: 'Others',
+        value: 'Others',
+    },
+    {
+        label: 'Pondicherry',
+        value: 'Pondicherry',
+    },
+    {
+        label: 'Punjab',
+        value: 'Punjab',
+    },
+    {
+        label: 'Rajasthan',
+        value: 'Rajasthan',
+    },
+    {
+        label: 'Sikkim',
+        value: 'Sikkim',
+    },
+    {
+        label: 'Telangana',
+        value: 'Telangana',
+    },
+    {
+        label: 'Andhra Pradesh',
+        value: 'Andhra Pradesh',
+    },
+    {
+        label: 'Tripura',
+        value: 'Tripura',
+    },
+    {
+        label: 'Uttar Pradesh',
+        value: 'Uttar Pradesh',
+    },
+    {
+        label: 'Uttarakhand',
+        value: 'Uttarakhand',
+    },
+    {
+        label: 'West Bengal',
+        value: 'West Bengal',
+    },
+    {
+        label: 'Dadra and Nagar Haveli',
+        value: 'Dadra and Nagar Haveli',
+    },
+    {
+        label: 'Daman and Diu',
+        value: 'Daman and Diu',
+    },
+    {
+        label: 'Lakshadweep',
+        value: 'Lakshadweep',
+    },
+    {
+        label: 'Assam',
+        value: 'Assam',
+    },
+    {
+        label: 'Bihar',
+        value: 'Bihar',
+    },
+    {
+        label: 'Chandigarh',
+        value: 'Chandigarh',
+    },
+    {
+        label: 'Chhattisgarh',
+        value: 'Chhattisgarh',
+    },
+    {
+        label: 'GOA',
+        value: 'GOA',
+    },
+    {
+        label: 'Gujarat',
+        value: 'Gujarat',
+    },
 ]

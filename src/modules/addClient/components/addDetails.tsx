@@ -5,6 +5,7 @@ import {
     AccordionSummary,
     Box,
     Button,
+    CircularProgress,
     Divider,
     Paper,
     Stack,
@@ -37,8 +38,12 @@ export function AddDetail() {
         theme.breakpoints.up('md')
     )
     const { clientData, isSkippingKyc } = useAddClientContext()
-    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
-        useDetails()
+    const {
+        clientDetailsForm,
+        onUserDetailsSubmit,
+        onSaveAndExit,
+        isApiLoading,
+    } = useDetails()
 
     const PANOptions = useMemo(() => {
         const panChar = clientData?.panNumber?.charAt(3) ?? ''
@@ -172,7 +177,11 @@ export function AddDetail() {
                     variant="contained"
                     color="info"
                 >
-                    Next Step
+                    {isApiLoading ? (
+                        <CircularProgress size={20} color="secondary" />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

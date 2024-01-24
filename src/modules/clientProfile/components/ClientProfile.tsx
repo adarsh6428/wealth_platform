@@ -23,12 +23,14 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import clsx from 'clsx'
-import { Fragment, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Carousel, Header } from 'src/components'
+import { differenceInDays } from 'date-fns'
+import { useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Header } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
-import { ClientPortfolio, RhythmChart, portfolioDummyData } from '.'
+import { IFnaInput } from 'src/utilities'
+import { ClientPortfolio, RhythmChart } from '.'
+import { useClientProfile } from '..'
 
 interface ITextWithIconProps {
     icon: JSX.Element
@@ -36,13 +38,28 @@ interface ITextWithIconProps {
     iconColor?: string
     helperText?: string
     bold?: boolean
+    wordWrap?: boolean
 }
 interface IFnaProfileProps {
     score: number
-    savings: boolean
-    medicalShields: boolean
-    lifeProtection: boolean
+    savings: 'surplus' | 'deficit' | 'none'
+    medicalShields: 'surplus' | 'deficit' | 'none'
+    lifeProtection: 'surplus' | 'deficit' | 'none'
     futurePlanning: boolean
+}
+
+interface IFnaOutput {
+    backupSavings: BackupSavings
+    lifeProtection: BackupSavings
+    medical: BackupSavings
+    riskProfile: string
+}
+
+interface BackupSavings {
+    recommended: number
+    current: number
+    gap: number
+    status: 'deficit' | 'surplus' | null
 }
 
 const TextWithIcon = ({
@@ -51,6 +68,7 @@ const TextWithIcon = ({
     iconColor = 'common.lightgrey',
     helperText,
     bold = false,
+    wordWrap = false,
 }: ITextWithIconProps) => (
     <Stack direction="row" gap={1} alignItems="center">
         <IconButton sx={{ color: iconColor, p: 0 }}>{icon}</IconButton>
@@ -60,7 +78,7 @@ const TextWithIcon = ({
                 textOverflow="ellipsis"
                 textTransform="capitalize"
                 variant={bold ? 'h6' : 'body2'}
-                width={iconColor === 'common.lightgrey' ? 150 : '100%'}
+                width={wordWrap ? 140 : '100%'}
             >
                 {text}
             </Typography>
@@ -125,26 +143,36 @@ const FnaProfile = ({
     savings,
     score,
 }: IFnaProfileProps) => {
+    const { customerData } = useCustomerContext()
     const getFnaScoreColor = () => {
         if (score < 4) return 'error.main'
-        if (score > 4 && score < 7) return 'error.dark'
-        if (score > 7) return 'common.lightGreen'
+        if (score >= 4 && score < 7) return 'error.dark'
+        if (score >= 7) return 'common.lightGreen'
+    }
+    const getFnaIcon = (value: 'surplus' | 'deficit' | 'none') => {
+        switch (value) {
+            case 'surplus':
+                return <Check sx={{ color: 'common.lightGreen' }} />
+            case 'deficit':
+                return <PriorityHigh sx={{ color: 'error.dark' }} />
+            case 'none':
+                return <Close sx={{ color: 'error.main' }} />
+            default:
+                return <Close sx={{ color: 'error.main' }} />
+        }
     }
     const otherInfo = [
         {
             text: 'Backup Savings',
-            icon: savings ? <Check /> : <Close />,
-            color: savings ? 'common.lightGreen' : 'error.main',
+            icon: getFnaIcon(savings),
         },
         {
             text: 'Medical Emergency Shield',
-            icon: medicalShields ? <Check /> : <PriorityHigh />,
-            color: medicalShields ? 'common.lightGreen' : 'error.dark',
+            icon: getFnaIcon(medicalShields),
         },
         {
             text: 'Life Protection',
-            icon: lifeProtection ? <Check /> : <Close />,
-            color: lifeProtection ? 'common.lightGreen' : 'error.main',
+            icon: getFnaIcon(lifeProtection),
         },
     ]
     return (
@@ -165,7 +193,7 @@ const FnaProfile = ({
                 <Typography variant="h6" fontSize={18}>
                     Financial Stability Score.
                 </Typography>
-                <Stack direction="row">
+                <Stack direction="row" sx={{ whiteSpace: 'nowrap' }}>
                     <Typography
                         color={getFnaScoreColor()}
                         fontSize={36}
@@ -181,13 +209,8 @@ const FnaProfile = ({
                 </Stack>
             </Stack>
             <Divider />
-            {otherInfo.map(({ color, icon, text }) => (
-                <TextWithIcon
-                    icon={icon}
-                    text={text}
-                    iconColor={color}
-                    key={text}
-                />
+            {otherInfo.map(({ icon, text }) => (
+                <TextWithIcon icon={icon} text={text} key={text} />
             ))}
             <Divider />
             <Stack direction="column" gap={2}>
@@ -197,15 +220,35 @@ const FnaProfile = ({
                             color: futurePlanning ? 'success' : 'error.dark',
                         }}
                     >
-                        {futurePlanning ? <Check /> : <NewReleasesOutlined />}
+                        {futurePlanning ? (
+                            <Check sx={{ color: 'common.lightGreen' }} />
+                        ) : (
+                            <NewReleasesOutlined />
+                        )}
                     </IconButton>
-                    <Typography variant="overline">
+                    <Typography
+                        sx={{
+                            color: futurePlanning
+                                ? 'common.lightGreen'
+                                : 'common.white',
+                        }}
+                        variant="overline"
+                    >
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Button variant="contained" fullWidth>
-                    BOOST FINANCIAL WELLNESS
-                </Button>
+                <Link
+                    to={`/${customerData?.customerId}/fna`}
+                    style={{
+                        width: '100%',
+                        textDecoration: 'none',
+                        color: 'inherit',
+                    }}
+                >
+                    <Button variant="contained" fullWidth>
+                        BOOST FINANCIAL WELLNESS
+                    </Button>
+                </Link>
             </Stack>
         </Stack>
     )
@@ -214,6 +257,7 @@ const FnaProfile = ({
 export const ClientProfile = () => {
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
+    const { areGoalsPending } = useClientProfile()
 
     const [showRhythmChart, setShowRhythmChart] = useState(false)
     const navigate = useNavigate()
@@ -221,6 +265,8 @@ export const ClientProfile = () => {
     const [showUserPortfolioFor, setShowUserPortfolioFor] = useState<
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
+    const [searchParam] = useSearchParams()
+    const isCustomer = searchParam.get('type') === 'customer'
     const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {
         switch (customerData?.gender.toLowerCase()) {
@@ -263,7 +309,8 @@ export const ClientProfile = () => {
             ),
         },
         {
-            text: customerData?.customerAddresses[0].cityName,
+            text:
+                customerData?.customerAddresses[0]?.cityName || 'Not Available',
             icon: <LocationOnOutlined />,
         },
         {
@@ -276,24 +323,38 @@ export const ClientProfile = () => {
         //     text: 'Policies',
         //     helperText: `${portfolioDummyData.policies.sold.length} Sold`,
         //     icon: <LocalPoliceOutlined />,
+        // onClickEvent: ()=>console.log('here')
         // },
         {
             text: 'Investments',
-            helperText: `${portfolioDummyData.investments.done.length} Done`,
+            // helperText: `${portfolioDummyData.investments.done.length} Done`,
             icon: <AccountBalanceWalletOutlined />,
+            onClickEvent: () =>
+                navigate(`/mutual-funds/holdings/${customerData?.customerId}`),
         },
         // {
         //     text: 'Fixed Deposits',
         //     helperText: `${portfolioDummyData.fixedDeposits.open.length} Opened`,
         //     icon: <SavingsOutlined />,
+        // onClickEvent: ()=>console.log('here')
         // },
     ]
-    const lifeInsuranceArray = [
-        { label: 'HDFC Click 2 Protect', value: 'hdfc1' },
-        { label: 'HDFC Click 2 ', value: 'hdfc2' },
-        { label: 'HDFC Click  Protect', value: 'hdfc3' },
-        { label: 'HDFC  2 Protect', value: 'hdfc4' },
-    ]
+    // const lifeInsuranceArray = [
+    //     { label: 'HDFC Click 2 Protect', value: 'hdfc1' },
+    //     { label: 'HDFC Click 2 ', value: 'hdfc2' },
+    //     { label: 'HDFC Click  Protect', value: 'hdfc3' },
+    //     { label: 'HDFC  2 Protect', value: 'hdfc4' },
+    // ]
+    const fnaOutput: IFnaOutput = JSON.parse(
+        customerData?.customerFna?.custFNAList?.[0]?.output ?? '{}'
+    )
+    const fnaInput: IFnaInput = JSON.parse(
+        customerData?.customerFna?.custFNAList?.[0]?.input ?? '{}'
+    )
+    const fnaUpdatedDate = differenceInDays(
+        new Date(),
+        new Date(fnaInput?.updatedAt ?? new Date())
+    )
 
     return (
         <Stack>
@@ -353,7 +414,11 @@ export const ClientProfile = () => {
                 >
                     {userInfo.map(({ icon, text }) => (
                         <Grid key={text} item xs={6} sm={3} md={3}>
-                            <TextWithIcon icon={icon} text={text ?? ''} />
+                            <TextWithIcon
+                                wordWrap
+                                icon={icon}
+                                text={text ?? ''}
+                            />
                         </Grid>
                     ))}
                 </Grid>
@@ -378,7 +443,7 @@ export const ClientProfile = () => {
                 gap={3}
                 bgcolor="background.default"
             >
-                <Carousel
+                {/* <Carousel
                     autoplay
                     interval={3000}
                     data={lifeInsuranceArray}
@@ -411,9 +476,10 @@ export const ClientProfile = () => {
                         loop: true,
                         slides: {
                             perView: 1,
+                            spacing: 10,
                         },
                     }}
-                />
+                /> */}
                 {customerData?.customerFna.custFNAList.length === 0 ? (
                     <FnaPending
                         name={customerData?.firstName ?? ''}
@@ -421,85 +487,115 @@ export const ClientProfile = () => {
                     />
                 ) : (
                     <>
-                        <Stack
-                            direction="row"
-                            justifyContent="space-between"
-                            bgcolor="background.paper"
-                            borderRadius={4}
-                            p={2}
+                        <Link
+                            to={`/${customerData?.customerId}/fna/assessment-report`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
                         >
-                            <Stack direction="column" gap={1}>
-                                <Typography variant="h6" fontSize={18}>
-                                    Financial Profile
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    updated today
-                                </Typography>
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                bgcolor="background.paper"
+                                borderRadius={4}
+                                p={2}
+                            >
+                                <Stack direction="column" gap={1}>
+                                    <Typography variant="h6" fontSize={18}>
+                                        Financial Assessment Report
+                                    </Typography>
+                                    <Typography
+                                        variant="body2"
+                                        color="common.lightgrey"
+                                    >
+                                        {fnaUpdatedDate === 0
+                                            ? 'Updated Today'
+                                            : `updated ${fnaUpdatedDate} days ago`}
+                                    </Typography>
+                                </Stack>
+                                <ArrowCircleRightOutlined color="info" />
                             </Stack>
-                            <ArrowCircleRightOutlined color="info" />
-                        </Stack>
+                        </Link>
                         <FnaProfile
-                            futurePlanning={false}
-                            lifeProtection
-                            medicalShields={false}
-                            savings={false}
+                            futurePlanning={areGoalsPending}
+                            lifeProtection={
+                                fnaOutput?.lifeProtection?.status
+                                    ? fnaOutput?.lifeProtection.status
+                                    : 'none'
+                            }
+                            medicalShields={
+                                fnaOutput?.medical?.status
+                                    ? fnaOutput?.medical.status
+                                    : 'none'
+                            }
+                            savings={
+                                fnaOutput?.backupSavings?.status
+                                    ? fnaOutput?.backupSavings.status
+                                    : 'none'
+                            }
                             score={getCustomerFnaScore()}
                         />
                     </>
                 )}
 
-                <Stack direction="column">
-                    <Stack direction="row" justifyContent="space-between">
-                        <Typography
-                            textTransform="capitalize"
-                            variant="h6"
-                            fontSize={18}
+                {isCustomer && (
+                    <Stack direction="column">
+                        <Stack direction="row" justifyContent="space-between">
+                            <Typography
+                                textTransform="capitalize"
+                                variant="h6"
+                                fontSize={18}
+                            >
+                                {customerData?.firstName}&apos;s Portfolio
+                            </Typography>
+                            <IconButton color="info">
+                                <Share />
+                            </IconButton>
+                        </Stack>
+                        <Stack
+                            bgcolor="background.paper"
+                            p={2}
+                            borderRadius={4}
                         >
-                            {customerData?.firstName}&apos;s Portfolio
-                        </Typography>
-                        <IconButton color="info">
-                            <Share />
-                        </IconButton>
-                    </Stack>
-                    <Stack bgcolor="background.paper" p={2} borderRadius={4}>
-                        {portfolioOptions.map(
-                            ({ text, helperText, icon }, index) => (
-                                <Fragment key={text}>
-                                    {index !== 0 && (
-                                        <Divider sx={{ mt: 2, mb: 2 }} />
-                                    )}
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        gap={2}
-                                        onClick={() => {
-                                            if (text === 'Investments') return
-                                            setShowUserPortfolio(true)
-                                            setShowUserPortfolioFor(
-                                                text as
-                                                    | 'Policies'
-                                                    | 'Investments'
-                                                    | 'Fixed Deposits'
-                                            )
-                                        }}
-                                    >
-                                        <TextWithIcon
-                                            icon={icon}
-                                            text={text}
-                                            helperText={helperText}
-                                            bold
-                                        />
-                                        <ArrowCircleRightOutlined color="info" />
+                            {portfolioOptions.map(
+                                ({ text, icon, onClickEvent }, index) => (
+                                    <Stack onClick={onClickEvent} key={text}>
+                                        {index !== 0 && (
+                                            <Divider sx={{ mt: 2, mb: 2 }} />
+                                        )}
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                            gap={2}
+                                            onClick={() => {
+                                                if (text === 'Investments')
+                                                    return
+                                                setShowUserPortfolio(true)
+                                                setShowUserPortfolioFor(
+                                                    text as
+                                                        | 'Policies'
+                                                        | 'Investments'
+                                                        | 'Fixed Deposits'
+                                                )
+                                            }}
+                                        >
+                                            <TextWithIcon
+                                                icon={icon}
+                                                text={text}
+                                                // helperText={helperText}
+                                                bold
+                                            />
+                                            <ArrowCircleRightOutlined color="info" />
+                                        </Stack>
                                     </Stack>
-                                </Fragment>
-                            )
-                        )}
+                                )
+                            )}
+                        </Stack>
                     </Stack>
-                </Stack>
+                )}
                 <Stack>
                     <Typography variant="h6" fontSize={18}>
                         Direct Sale

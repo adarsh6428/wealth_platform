@@ -3,6 +3,7 @@ const MUTUAL_FUNDS_BASE_URL = 'https://dev.nvest.in:45690/api'
 const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
 const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
 const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
+const RHYTHM_CHART_BASE_URL = 'https://dev.nvest.in:45695/api'
 
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
@@ -70,6 +71,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     AgentHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AgentHoldings/${apiArgs?.userId}`,
     sendOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/SendOTPAuth`,
     verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
+    getFamilyMembers: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetFamilyDetails/${apiArgs?.customerId}`,
+    getCustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactions/${apiArgs?.customerId}`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
@@ -99,6 +102,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAllAgentManager: `${AGENT_MANAGER_BASE_URL}/GetAllAgentManager/${apiArgs?.userId}`,
     getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
     saveUserQuestionAnswer: `${AGENT_MANAGER_BASE_URL}/SaveUserQuestionAnswer`,
+    GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
+    getRhythmChartData: `${RHYTHM_CHART_BASE_URL}/KafkaMessageConsume`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

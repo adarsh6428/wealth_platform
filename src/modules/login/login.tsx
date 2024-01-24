@@ -1,3 +1,4 @@
+import { LoadingButton } from '@mui/lab'
 import { Box, Button, Card, Container, styled, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
@@ -7,7 +8,15 @@ import { useLogin } from './useLogin'
 
 export default function Login() {
     const [showFace, setShowFace] = useState(false)
-    const { loginForm, onFormSubmit, isOtpSent, otp, setOtp } = useLogin()
+    const {
+        loginForm,
+        onFormSubmit,
+        isOtpSent,
+        otp,
+        setOtp,
+        sendAgentOTP,
+        verifyAgentOtp,
+    } = useLogin()
     const [timeRemaining, setTimeRemaining] = useState(30)
 
     useEffect(() => {
@@ -65,13 +74,16 @@ export default function Login() {
                                                     label="Phone Number"
                                                     variant="dark"
                                                 />
-                                                <Button
+                                                <LoadingButton
+                                                    loading={
+                                                        sendAgentOTP?.isLoading
+                                                    }
                                                     color="info"
                                                     variant="contained"
                                                     type="submit"
                                                 >
                                                     Send OTP
-                                                </Button>
+                                                </LoadingButton>
                                             </>
                                         ) : (
                                             <>
@@ -84,13 +96,16 @@ export default function Login() {
                                                     />
                                                 </InputWrapper>
 
-                                                <Button
+                                                <LoadingButton
+                                                    loading={
+                                                        verifyAgentOtp?.isLoading
+                                                    }
                                                     color="info"
                                                     variant="contained"
                                                     type="submit"
                                                 >
                                                     Login
-                                                </Button>
+                                                </LoadingButton>
                                             </>
                                         )}
                                     </Card>

@@ -11,7 +11,7 @@ import {
     GoalsSchema,
     getFormValidationSchema,
 } from 'src/modules/goalsV2/goals.constants'
-import { IClientGoals, Nullable } from 'src/utilities'
+import { IClientGoalsOld, Nullable } from 'src/utilities'
 import { useAddClientContext } from '..'
 import { EGoalSteps, GoalsContext, IGoalsContext } from './context'
 
@@ -19,7 +19,7 @@ export const GoalsProvider: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { updateErrorMessage } = useAddClientContext()
 
-    const [clientGoalsData, setClientGoalsData] = useState<IClientGoals>({
+    const [clientGoalsData, setClientGoalsData] = useState<IClientGoalsOld>({
         customerId: '',
         lifeStageID: '',
         riskProfile: '',
@@ -123,7 +123,7 @@ export const GoalsProvider: React.FC = () => {
 
         {
             onSuccess: (res) => {
-                const resData: IClientGoals = res?.data.response
+                const resData: IClientGoalsOld = res?.data.response
                 // Remove duplicate goals till backend handles it - also filter incorrect goal ids
                 const filteredGoals = resData.goalsDetails
                     .filter(

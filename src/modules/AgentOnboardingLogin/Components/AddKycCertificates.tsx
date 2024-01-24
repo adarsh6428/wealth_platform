@@ -89,34 +89,21 @@ export const AddKycCertiticates = () => {
             },
             {
                 onSuccess: () => {
-                    const userDocIdToRemove = id
-
-                    if (userDocIdToRemove && agentDetailAPI?.userDocs) {
-                        const updatedUserDocs = agentDetailAPI.userDocs.filter(
-                            (doc) => doc.userDocId !== userDocIdToRemove
-                        )
-
-                        setAgentDetailAPI({
-                            ...agentDetailAPI,
-                            userDocs: updatedUserDocs,
+                    setFilesData((prevState) =>
+                        prevState.map((fileData, index) => {
+                            if (index === formCertificateNumber) {
+                                return {
+                                    ...fileData,
+                                    file: '',
+                                    fileName: '',
+                                    userDocId: 1,
+                                }
+                            }
+                            return fileData
                         })
-                    }
+                    )
                 },
             }
-        )
-
-        setFilesData((prevState) =>
-            prevState.map((fileData, index) => {
-                if (index === formCertificateNumber) {
-                    return {
-                        ...fileData,
-                        file: '',
-                        fileName: '',
-                        userDocId: 1,
-                    }
-                }
-                return fileData
-            })
         )
     }
 
@@ -124,7 +111,7 @@ export const AddKycCertiticates = () => {
         setFilesData((prevFilesData) => {
             const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `Other Certificate`,
+                name: `Additional Certificate ${newCertificateNumber - 2}`,
                 subtype: 'other',
                 file: '',
                 fileName: '',
@@ -220,7 +207,7 @@ export const AddKycCertiticates = () => {
                                     imagefile: base64String.slice(
                                         base64String.indexOf(',') + 1
                                     ),
-                                    type: file.type,
+                                    type: 'USER_TRAINING',
                                     subtype:
                                         filesData[formCertificateNumber]
                                             .subtype,
@@ -269,7 +256,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filesData])
+    }, [isValid, isTrainingComplete])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -302,12 +289,12 @@ export const AddKycCertiticates = () => {
 
             ;(agentDetailAPI?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
-                .forEach((otherData) => {
+                .forEach((otherData, index) => {
                     const existingName = otherData.label || ''
 
                     if (!existingOtherSubtypes.has(existingName)) {
                         const newOtherSubtype: FileData = {
-                            name: `Other Certificate`,
+                            name: `Additional Certificate ${index + 1}`,
                             subtype: 'other',
                             file: otherData.docpath || '',
                             fileName: otherData.label || '',
@@ -533,6 +520,12 @@ export const AddKycCertiticates = () => {
                                     <Button
                                         className="add-more-btn"
                                         onClick={() => handleAddCertificate()}
+                                        disabled={filesData.some(
+                                            (certificate) =>
+                                                certificate.subtype ===
+                                                    'other' &&
+                                                certificate.file === ''
+                                        )}
                                     >
                                         Add More Certificates
                                     </Button>
@@ -559,6 +552,12 @@ export const AddKycCertiticates = () => {
                                                             <Page
                                                                 scale={0.7}
                                                                 pageNumber={1}
+                                                                renderTextLayer={
+                                                                    false
+                                                                }
+                                                                renderAnnotationLayer={
+                                                                    false
+                                                                }
                                                             />
                                                         </Document>
                                                     ) : (
@@ -874,6 +873,10 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 fontWeight: 700,
                 borderRadius: 0,
                 background: 'none',
+                '&:disabled': {
+                    pointerEvents: 'all',
+                    cursor: 'not-allowed',
+                },
             },
             '& .upload-section': {
                 background: '#09161C',

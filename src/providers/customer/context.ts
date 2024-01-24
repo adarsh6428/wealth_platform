@@ -3,9 +3,9 @@ import { createContext, useContext } from 'react'
 import { UseQueryResult } from 'react-query'
 import { ICustomerAllDetails, Nullable } from 'src/utilities'
 
-interface ICustomerContext {
+export interface ICustomerContext {
     getCustomer: UseQueryResult<AxiosResponse | null, unknown>
-    customerData?: Nullable<ICustomerAllDetails>
+    customerData: Nullable<ICustomerAllDetails>
     setCustomerData: React.Dispatch<
         React.SetStateAction<Nullable<ICustomerAllDetails>>
     >

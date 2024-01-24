@@ -3,6 +3,7 @@ import {
     Button,
     Card,
     Checkbox,
+    CircularProgress,
     FormControlLabel,
     Grid,
     Stack,
@@ -27,7 +28,8 @@ import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc, setIsAddClientOpen } =
         useAddClientContext()
-    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
+    const { kycSummaryForm, onSummaryDetailsSubmit, isApiLoading } =
+        useKycSummaryDetails()
 
     function handleSaveAndExit() {
         setIsAddClientOpen(false)
@@ -429,7 +431,11 @@ export const KycSummaryDetails = () => {
                         sx={{ flex: { xs: 1, md: 'none' } }}
                         variant="contained"
                     >
-                        Next Step
+                        {isApiLoading ? (
+                            <CircularProgress color="secondary" size={20} />
+                        ) : (
+                            'Next Step'
+                        )}
                     </Button>
                 </ButtonContainer>
             )}

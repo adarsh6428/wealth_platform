@@ -59,8 +59,8 @@ const CustomFooter = ({
     agentRowsCount: Label[] | undefined
     currentTab: string
 }) => (
-    <div
-        style={{
+    <Box
+        sx={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -107,7 +107,7 @@ const CustomFooter = ({
                 Next Page
             </Button>
         )}
-    </div>
+    </Box>
 )
 
 export const HiringAgent = () => {

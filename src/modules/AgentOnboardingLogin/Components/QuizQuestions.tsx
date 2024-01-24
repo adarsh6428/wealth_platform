@@ -103,19 +103,18 @@ export const QuizQuestion = () => {
     }
 
     const dotsColors = (index: number) => {
-        let col = ''
         if (index === currentQuestion) {
-            col = theme.palette.common.white
-        } else if (
+            return theme.palette.common.white
+        }
+
+        if (
             selectedAnswers[index] &&
             Object.keys(selectedAnswers[index]).length === 0
         ) {
-            col = '#5b666b'
-        } else {
-            col = theme.palette.common.lightGreen2 ?? ''
+            return '#5b666b'
         }
 
-        return col
+        return theme.palette.common.lightGreen2 ?? ''
     }
 
     return (

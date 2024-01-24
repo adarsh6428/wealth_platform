@@ -28,9 +28,7 @@ export const ProfileDocuments = () => {
                                 active: activeDocNumber === index,
                             })}
                         >
-                            <Typography className="title">
-                                {item.docName}
-                            </Typography>
+                            <Typography variant="h6">{item.docName}</Typography>
                             <Divider flexItem />
                             <Button
                                 variant="text"

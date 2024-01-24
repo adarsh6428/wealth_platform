@@ -111,8 +111,9 @@ export const useAddKyc = () => {
                     // email and mobile number are encrypted
                     mobileNo: '',
                     emailId: '',
-                    customerAddresses: (
-                        resData.userAddresses ?? panDetails.userAddresses
+                    customerAddresses: (resData.userAddresses?.length > 0
+                        ? resData.userAddresses
+                        : panDetails.userAddresses
                     )?.map(
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         (item: any) => ({

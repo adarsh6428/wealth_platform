@@ -13,13 +13,15 @@ import {
     Dialog,
     DialogTitle,
     IconButton,
+    OutlinedInput,
     Stack,
     Switch,
     Typography,
     alpha,
     styled,
+    useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { DarkPaper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { quickLinks } from './dummyData'
@@ -43,6 +45,21 @@ export const QuickLinks = () => {
     const handleCallButtonClick = (ele: string) => {
         window.location.href = `tel:${ele}`
     }
+    const theme = useTheme()
+    const [searchValue, setSearchValue] = useState('')
+    const handleSearchValue = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
+
+    const filterData = quickLinks.flatMap(
+        (data) =>
+            data?.pendingUser?.filter((employee) =>
+                employee.name.toLowerCase().includes(searchValue.toLowerCase())
+            )
+    )
+
     return (
         <QuickLinksStyled direction="column">
             <Box display="flex" gap={1}>
@@ -164,22 +181,19 @@ export const QuickLinks = () => {
                                     </Box>
                                     <Box sx={{ padding: '10px 0' }}>
                                         <Typography>Search</Typography>
-                                        <Card
+                                        <OutlinedInput
+                                            fullWidth
+                                            value={searchValue}
+                                            onChange={handleSearchValue}
                                             sx={{
-                                                padding: '10px',
-                                                marginTop: '5px',
+                                                borderRadius: 4,
+                                                backgroundColor:
+                                                    theme.palette.background
+                                                        .paper,
                                             }}
-                                        >
-                                            <Stack
-                                                flexDirection="row"
-                                                justifyContent="space-between"
-                                            >
-                                                <Typography>
-                                                    Client Name
-                                                </Typography>
-                                                <Search />
-                                            </Stack>
-                                        </Card>
+                                            endAdornment={<Search />}
+                                            placeholder="Search"
+                                        />
                                     </Box>
 
                                     <Box>

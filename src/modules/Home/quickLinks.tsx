@@ -39,6 +39,10 @@ export const QuickLinks = () => {
     const handleSwitchToggle = () => {
         setIsActive(!isActive)
     }
+
+    const handleCallButtonClick = (ele: string) => {
+        window.location.href = `tel:${ele}`
+    }
     return (
         <QuickLinksStyled direction="column">
             <Box display="flex" gap={1}>
@@ -249,6 +253,11 @@ export const QuickLinks = () => {
                                                                 borderRadius:
                                                                     '100%',
                                                             }}
+                                                            onClick={() =>
+                                                                handleCallButtonClick(
+                                                                    ele.mobileNo
+                                                                )
+                                                            }
                                                         >
                                                             <PhoneOutlined />
                                                         </IconButton>

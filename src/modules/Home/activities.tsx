@@ -37,6 +37,13 @@ export const Activities = () => {
     const [currentactivitie, setCurrentActivitie] = useState('')
     const [takeActionDrawer, setTakeActionDrawer] = useState(false)
     const [addComment, setAddComment] = useState(false)
+
+    const handleCallButtonClick = (ele: string | undefined) => {
+        if (ele) {
+            window.location.href = `tel:${ele}`
+        }
+    }
+
     return (
         <ActivitiesStyled direction="column">
             <Box sx={{ gap: 2, display: 'grid' }}>
@@ -257,6 +264,13 @@ export const Activities = () => {
                                                                 '#00BF4D',
                                                             color: '#fffff',
                                                         }}
+                                                        onClick={() =>
+                                                            handleCallButtonClick(
+                                                                item
+                                                                    ?.activitiesInfo
+                                                                    ?.mobileNo
+                                                            )
+                                                        }
                                                     >
                                                         <PhoneOutlined />
                                                     </IconButton>
@@ -436,6 +450,13 @@ export const Activities = () => {
                                                                 '#00BF4D',
                                                             color: '#fffff',
                                                         }}
+                                                        onClick={() =>
+                                                            handleCallButtonClick(
+                                                                item
+                                                                    ?.activitiesInfo
+                                                                    ?.mobileNo
+                                                            )
+                                                        }
                                                     >
                                                         <PhoneOutlined />
                                                     </IconButton>

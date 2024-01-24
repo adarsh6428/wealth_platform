@@ -104,7 +104,10 @@ export function Holdings() {
                                             ? 'info.main'
                                             : 'primary.dark',
                                 }}
-                                label={`Self (${selfHoldings?.customerHoldings?.holdings?.length})`}
+                                label={`Self (${
+                                    selfHoldings?.customerHoldings?.holdings
+                                        ?.length ?? 0
+                                })`}
                                 value="self"
                             />
                         )}
@@ -117,7 +120,10 @@ export function Holdings() {
                                             ? 'info.main'
                                             : 'primary.dark',
                                 }}
-                                label={`${tab.label} (${tab.value?.customerHoldings?.holdings?.length})`}
+                                label={`${tab.label} (${
+                                    tab.value?.customerHoldings?.holdings
+                                        ?.length ?? 0
+                                })`}
                                 value={tab.label}
                             />
                         ))}

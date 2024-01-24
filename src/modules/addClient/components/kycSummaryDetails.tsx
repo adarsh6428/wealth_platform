@@ -81,7 +81,7 @@ export const KycSummaryDetails = () => {
                             )}
 
                             <Card className="personal-info-card">
-                                <Grid container spacing={2} width="100%">
+                                <Grid container spacing={1}>
                                     <Grid item md={3} xs={3}>
                                         <DropDown
                                             name="title"
@@ -91,6 +91,7 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
+                                            variant="dark"
                                             options={[
                                                 {
                                                     label: 'Mr',

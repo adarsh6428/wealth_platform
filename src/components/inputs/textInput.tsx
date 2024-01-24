@@ -58,6 +58,7 @@ export const TextInput: FC<ITextInputProps> = ({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
+                    borderRadius: '8px',
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)

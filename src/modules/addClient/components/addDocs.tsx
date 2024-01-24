@@ -17,6 +17,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { useAdminDocs } from 'src/AgentManagerModules'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
@@ -179,6 +180,7 @@ export function AddDocuments() {
                                                     <Grid
                                                         item
                                                         md={4}
+                                                        xs={12}
                                                         key="fetched-docs"
                                                     >
                                                         <Card
@@ -271,6 +273,7 @@ export function AddDocuments() {
                                                 <Grid
                                                     item
                                                     md={4}
+                                                    xs={12}
                                                     key="req-docs"
                                                 >
                                                     <Card
@@ -311,94 +314,100 @@ export function AddDocuments() {
                                                                 )}
                                                             </Box>
                                                         </Box>
-                                                        <IconButton
-                                                            sx={{
-                                                                color: 'info.light',
-                                                            }}
-                                                            onClick={() => {
-                                                                console.log(
-                                                                    uploadedDocs
-                                                                )
-                                                                // handleDeleteDocs(
-                                                                //     doc?.custDocId?.toString() ??
-                                                                //         ''
-                                                                // )
-                                                            }}
-                                                        >
-                                                            <Delete />
-                                                        </IconButton>
-                                                        {/* <Button
-                                                        component="label"
-                                                        variant="text"
-                                                        color="secondary"
-                                                        disabled={uploadedDocs?.artifacts?.some(
-                                                            (doc) =>
-                                                                doc.subtype ===
-                                                                card.subtypevalue
-                                                        )}
-                                                    >
                                                         {uploadedDocs?.artifacts?.some(
                                                             (doc) =>
                                                                 doc.subtype ===
                                                                 card.subtypevalue
-                                                        )
-                                                            ? 'UPLOADED'
-                                                            : 'UPLOAD'}
-
-                                                        <VisuallyHiddenInput
-                                                            type="file"
-                                                            accept="image/* , application/pdf"
-                                                            onChange={(e) => {
-                                                                if (
-                                                                    e.target
-                                                                        .files &&
-                                                                    e.target
-                                                                        .files[0]
-                                                                ) {
-                                                                    const allowedTypes =
-                                                                        [
-                                                                            'image/jpeg',
-                                                                            'image/jpg',
-                                                                            'image/png',
-                                                                            'application/pdf',
-                                                                        ]
-                                                                    const selectedFileType =
-                                                                        e.target
-                                                                            .files[0]
-                                                                            .type
-
-                                                                    if (
-                                                                        !allowedTypes.includes(
-                                                                            selectedFileType
-                                                                        )
-                                                                    ) {
-                                                                        return toast.error(
-                                                                            'Invalid File Type'
-                                                                        )
-                                                                    }
-                                                                    if (
-                                                                        e.target
-                                                                            .files[0]
-                                                                            .size >
-                                                                        5000000
-                                                                    ) {
-                                                                        return toast.error(
-                                                                            'Maximum Image size is 5MB'
-                                                                        )
-                                                                    }
-
-                                                                    handleSetUploadedDocs(
-                                                                        {
-                                                                            img: e
-                                                                                .target
-                                                                                .files[0],
-                                                                            value: card,
-                                                                        }
+                                                        ) ? (
+                                                            <IconButton
+                                                                sx={{
+                                                                    color: 'info.light',
+                                                                }}
+                                                                onClick={() => {
+                                                                    console.log(
+                                                                        uploadedDocs
                                                                     )
-                                                                }
-                                                            }}
-                                                        />
-                                                    </Button> */}
+                                                                    // handleDeleteDocs(
+                                                                    //     doc?.custDocId?.toString() ??
+                                                                    //         ''
+                                                                    // )
+                                                                }}
+                                                            >
+                                                                <Delete />
+                                                            </IconButton>
+                                                        ) : (
+                                                            <Button
+                                                                component="label"
+                                                                variant="text"
+                                                                color="secondary"
+                                                                disabled={uploadedDocs?.artifacts?.some(
+                                                                    (doc) =>
+                                                                        doc.subtype ===
+                                                                        card.subtypevalue
+                                                                )}
+                                                            >
+                                                                UPLOAD
+                                                                <VisuallyHiddenInput
+                                                                    type="file"
+                                                                    accept="image/* , application/pdf"
+                                                                    onChange={(
+                                                                        e
+                                                                    ) => {
+                                                                        if (
+                                                                            e
+                                                                                .target
+                                                                                .files &&
+                                                                            e
+                                                                                .target
+                                                                                .files[0]
+                                                                        ) {
+                                                                            const allowedTypes =
+                                                                                [
+                                                                                    'image/jpeg',
+                                                                                    'image/jpg',
+                                                                                    'image/png',
+                                                                                    'application/pdf',
+                                                                                ]
+                                                                            const selectedFileType =
+                                                                                e
+                                                                                    .target
+                                                                                    .files[0]
+                                                                                    .type
+
+                                                                            if (
+                                                                                !allowedTypes.includes(
+                                                                                    selectedFileType
+                                                                                )
+                                                                            ) {
+                                                                                return toast.error(
+                                                                                    'Invalid File Type'
+                                                                                )
+                                                                            }
+                                                                            if (
+                                                                                e
+                                                                                    .target
+                                                                                    .files[0]
+                                                                                    .size >
+                                                                                5000000
+                                                                            ) {
+                                                                                return toast.error(
+                                                                                    'Maximum Image size is 5MB'
+                                                                                )
+                                                                            }
+
+                                                                            handleSetUploadedDocs(
+                                                                                {
+                                                                                    img: e
+                                                                                        .target
+                                                                                        .files[0],
+                                                                                    value: card,
+                                                                                }
+                                                                            )
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            </Button>
+                                                        )}
                                                     </Card>
                                                 </Grid>
                                             )

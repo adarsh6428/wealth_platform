@@ -49,6 +49,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                         value === 'supersecretdefaultvalue'
                             ? alpha(theme.palette.common.white, 0.5)
                             : 'common.white',
+                    borderRadius: '8px',
                 }}
                 {...props}
                 value={value}

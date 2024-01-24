@@ -9,6 +9,7 @@ import {
     ListItem,
     ListItemIcon,
     ListItemText,
+    Stack,
     Typography,
     styled,
 } from '@mui/material'
@@ -16,21 +17,16 @@ import { useEffect, useMemo, useRef } from 'react'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
-    AddBankAccounts,
-    AddDocuments,
-    AddKyc,
-    UserCreated,
-} from 'src/modules/addClient/components'
-import {
-    EAddClientSteps,
-    useAddClientContext,
-    useAgentBoardingContext,
-} from 'src/providers'
+    AddAgentBankAccounts,
+    AddAgentKyc,
+} from 'src/modules/addAgentV2/components'
+import { useAgentBoardingContext } from 'src/providers'
+import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
 
-    const { activeStep, formSteps, setActiveStep } = useAddClientContext()
+    const { activeStep, formSteps, setActiveStep } = useAddAgentContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
     const { agentDetailAPI } = useAgentBoardingContext()
@@ -41,20 +37,20 @@ export const OnboardingStepperForm = () => {
 
     const disabledPrev = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            // [EAddClientSteps.addDetail]: false,
-            [EAddClientSteps.addDoc]: true,
-            [EAddClientSteps.addBankAccounts]: false,
+            [EAddAgentSteps.kyc]: true,
+            // [EAddAgentSteps.addDetail]: false,
+            // [EAddAgentSteps.addDoc]: true,
+            [EAddAgentSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
 
     const disabledNext = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            // [EAddClientSteps.addDetail]: true,
-            [EAddClientSteps.addDoc]: false,
-            [EAddClientSteps.addBankAccounts]: true,
+            [EAddAgentSteps.kyc]: true,
+            // [EAddAgentSteps.addDetail]: true,
+            // [EAddAgentSteps.addDoc]: false,
+            [EAddAgentSteps.addBankAccounts]: true,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
@@ -81,15 +77,26 @@ export const OnboardingStepperForm = () => {
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
                         <Typography className="link-with-icon">
-                            KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                width="100%"
+                            >
+                                <Stack> KNOW MORE ABOUT US</Stack>{' '}
+                                <Stack>
+                                    <OpenInNewOutlinedIcon />
+                                </Stack>
+                            </Stack>
                         </Typography>
                     </Box>
 
-                    <Box>
-                        <Chip
-                            className="sidebar-roles-chip"
-                            label={`Role - ${agentDetailAPI?.roleName}`}
-                        />
+                    <Box mt={4}>
+                        <Stack>
+                            <Chip
+                                className="sidebar-roles-chip"
+                                label={`Role - ${agentDetailAPI?.roleName}`}
+                            />
+                        </Stack>
                         <Typography className="sidebar-resp-title">
                             You&apos;ll be able to perform the following
                             activities on the platform...
@@ -144,26 +151,18 @@ export const OnboardingStepperForm = () => {
             ) : null}
 
             <Box>
-                {activeStep !== EAddClientSteps.userCreated && (
-                    <FormStepper
-                        onChange={(step) => setActiveStep(step)}
-                        steps={formSteps.filter(
-                            ({ value }) => value !== EAddClientSteps.userCreated
-                        )}
-                        showControls
-                        activeStep={activeStep}
-                        disableNext={disabledNext}
-                        disablePrev={disabledPrev}
-                    />
+                <FormStepper
+                    onChange={(step) => setActiveStep(step)}
+                    steps={formSteps}
+                    showControls
+                    activeStep={activeStep}
+                    disableNext={disabledNext}
+                    disablePrev={disabledPrev}
+                />
+                {activeStep === EAddAgentSteps.kyc && <AddAgentKyc />}
+                {activeStep === EAddAgentSteps.addBankAccounts && (
+                    <AddAgentBankAccounts />
                 )}
-
-                {activeStep === EAddClientSteps.kyc && <AddKyc />}
-                {/* {activeStep === EAddClientSteps.addDetail && <AddDetail />} */}
-                {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
-                {activeStep === EAddClientSteps.addBankAccounts && (
-                    <AddBankAccounts />
-                )}
-                {activeStep === EAddClientSteps.userCreated && <UserCreated />}
             </Box>
         </OnboardingStepperFormStyles>
     )

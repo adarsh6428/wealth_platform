@@ -12,6 +12,7 @@ import {
 } from './AgentManagerModules'
 import { AppLayout } from './components'
 import { AgentManagerLayout } from './components/layouts/agentMangerAppLayout'
+import { Test } from './components/test'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
@@ -71,9 +72,9 @@ import {
     MutualFundsProvider,
     UserLoginAuthProvider,
 } from './providers'
+import { AddAgentProvider } from './providers/addAgent'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
-import { Test } from './components/test'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -427,7 +428,7 @@ function App() {
                                     >
                                         <Route
                                             element={
-                                                <AddClientProvider userType="agent" />
+                                                <AddAgentProvider userType="agent" />
                                             }
                                         >
                                             <Route

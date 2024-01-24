@@ -44,6 +44,8 @@ export interface IArtifacts {
     subtypedisplay: string
     subtypevalue: string
     journeyapplicable: string
+    docpath?: string
+    userDocId?: number
 }
 export interface IUploadedDocs {
     customerId: Nullable<string>

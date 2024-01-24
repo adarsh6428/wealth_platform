@@ -1,4 +1,5 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
+export * from './fatca.address.masters'
 export * from './fatca.country.masters'
 export * from './fatca.dividendPreference.masters'
 export * from './fatca.identificationDoc.masters'

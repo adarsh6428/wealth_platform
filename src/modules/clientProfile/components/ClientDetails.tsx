@@ -5,8 +5,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
-import { ClientDocs } from '.'
-import { useClientDocsPreview } from '..'
+import { ClientDocs, ClientFamilyDetails } from '.'
+import { useClientDocsPreview, useClientFamily } from '..'
 
 const PersonalInfo = ({
     handlePostProfilePhoto,
@@ -166,6 +166,8 @@ export const ClientDetails = () => {
         setTabValue(newValue)
     const { handleDeleteDocs, uniqueDocs, handlePostProfilePhoto } =
         useClientDocsPreview()
+    const { familyDetails } = useClientFamily()
+
     return (
         <Stack>
             <Header
@@ -221,13 +223,13 @@ export const ClientDetails = () => {
                             label="Documents"
                             value="docs"
                         />
-                        {/* <Tab
+                        <Tab
                             sx={{
                                 fontWeight: tabValue === 'family' ? 700 : 400,
                             }}
                             label="Family"
                             value="family"
-                        /> */}
+                        />
                     </TabList>
                 </Box>
                 <TabPanel value="PI">
@@ -241,9 +243,9 @@ export const ClientDetails = () => {
                         uniqueDocs={uniqueDocs ?? []}
                     />
                 </TabPanel>
-                {/* <TabPanel value="family">
-                    <ClientFamilyDetails />
-                </TabPanel> */}
+                <TabPanel value="family">
+                    <ClientFamilyDetails familyDetails={familyDetails} />
+                </TabPanel>
             </TabContext>
         </Stack>
     )

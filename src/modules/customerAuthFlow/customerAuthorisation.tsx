@@ -23,6 +23,7 @@ import {
     useMutualFundsContext,
 } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
@@ -56,12 +57,19 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
         else setMobOtp(value)
         setOtpType(type)
     }
-    const sendOTPButtonHandler = () => {
+    const sendOTPButtonHandler = async () => {
+        const fetchIpAddress = async () => {
+            const result = await getIpAddress()
+            return result
+        }
+
+        const ip = await fetchIpAddress()
         const value = {
             customerId: customerId ?? '',
             cartIds: selectedCarts ?? '',
             emailId: MFCartResponse?.[parseInt(selectedTab, 10)].emailId ?? '',
             phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)].mobile ?? '',
+            ipAddress: ip ?? '',
         }
         sendOtpCustomerAuth(value)
     }
@@ -379,7 +387,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                 >
                     <Stack>
                         <Typography variant="overline">
-                            Check NAV Disclamier
+                            Check NAV Disclaimer
                         </Typography>
                     </Stack>
                     <Box

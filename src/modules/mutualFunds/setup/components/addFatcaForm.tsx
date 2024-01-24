@@ -11,6 +11,7 @@ import {
 import { FormProvider, UseFormReturn, useController } from 'react-hook-form'
 import { DropDown, InputWrapper, RadioButtons, TextInput } from 'src/components'
 import {
+    AddressMastersFATCA,
     communicationModeMasters,
     fatcaCountryMasters,
     fatcaDividendPreferenceMasters,
@@ -61,10 +62,7 @@ export const AddFatcaForm = ({ fatcaRegistrationForm }: IFatcaFormProps) => {
                 label="Address Type"
                 name="addressType"
                 variant="light"
-                options={[
-                    { label: 'Communication', value: '0' },
-                    { label: 'Permanent', value: '1' },
-                ]}
+                options={AddressMastersFATCA}
                 placeholder="Enter Address Type"
             />
             <TextInput

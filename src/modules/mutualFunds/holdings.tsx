@@ -1,397 +1,629 @@
-import { ArrowBack, Close } from '@mui/icons-material'
+import {
+    ArrowBack,
+    Close,
+    KeyboardArrowDownOutlined,
+    KeyboardArrowUpOutlined,
+} from '@mui/icons-material'
+import { TabContext, TabList } from '@mui/lab'
 import {
     Box,
     Button,
-    Card,
+    Chip,
+    CircularProgress,
+    Collapse,
     Dialog,
     Divider,
     IconButton,
     Stack,
+    Tab,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useCountryContext } from 'src/providers'
+import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
 
 export function Holdings() {
     const { isDesktop } = useViewPort()
-    const navigate = useNavigate()
     const [showReportDialog, setShowReportDialog] = useState(false)
     const [showShareDialog, setShowShareDialog] = useState(false)
+    const [isShowingTransactions, setIsShowingTransactions] = useState(false)
     const theme = useTheme()
-    const { holdings, CustomerHoldings } = useCustomerHoldings()
-    const { customerId, BSEStarClientCode } = useParams()
-    const closeDialog = () => {}
+    const { symbol } = useCountryContext()
+    const {
+        transactions,
+        userHoldings,
+        holdingSummaryValues,
+        setTabValue,
+        tabValue,
+        existingHolders,
+        totalHoldings,
+
+        selfHoldings,
+        getCustomerHoldings,
+        dynamicTabs,
+    } = useCustomerHoldings()
+    const { customerId } = useParams()
+
     return (
-        <>
+        <Stack minHeight="100dvh">
             <MutualFundsHeader />
-            <HoldingsStyled>
-                <Stack height="100%">
-                    <Stack bgcolor={theme.palette.background.paper} p={2}>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                lineHeight={theme.spacing(3)}
-                            >
-                                Total Vaue (as of 23 Jul, 23)
-                            </Typography>
-                            <Typography
-                                variant="h5"
-                                lineHeight={theme.spacing(4)}
-                            >
-                                ₹11,17,53,300
-                            </Typography>
-                            <Typography
-                                variant="caption"
+            {getCustomerHoldings.isFetching || !dynamicTabs ? (
+                <CircularProgress
+                    size={40}
+                    color="secondary"
+                    sx={{ alignSelf: 'center' }}
+                />
+            ) : (
+                <TabContext value={tabValue}>
+                    <Typography p={2} variant="h4" fontWeight={800}>
+                        Holdings ({totalHoldings})
+                    </Typography>
+                    <TabList
+                        textColor="secondary"
+                        onChange={(_, newValue) => setTabValue(newValue)}
+                        TabIndicatorProps={{
+                            sx: {
+                                display: 'none',
+                            },
+                        }}
+                        sx={{
+                            '.MuiTabs-flexContainer': {
+                                gap: 2,
+                                p: 2,
+                                pt: 0,
+                                overflowX: 'auto',
+                                scrollbarWidth: 'none',
+                                '::-webkit-scrollbar': {
+                                    display: 'none',
+                                },
+                                '-ms-overflow-style': 'none',
+                                'scrollbar-width': 'none',
+                            },
+                            '.MuiTab-root': {
+                                textTransform: 'inherit',
+                                fontSize: 14,
+                                fontWeight: 700,
+                                borderRadius: 10,
+                                color: theme.palette.common.white,
+                            },
+                        }}
+                    >
+                        {existingHolders.isSelfExisting && (
+                            <Tab
                                 sx={{
-                                    lineHeight: theme.spacing(3),
-                                    color: theme.palette.common.lightGreen,
+                                    backgroundColor:
+                                        tabValue === 'self'
+                                            ? 'info.main'
+                                            : 'primary.dark',
                                 }}
-                            >
-                                +₹64,213.5 | 1D
-                            </Typography>
-                        </Stack>
-                        <Stack direction="row">
-                            <Stack direction="column" width="40%">
-                                <Typography
-                                    variant="body2"
-                                    lineHeight={theme.spacing(3)}
-                                >
-                                    Invested
-                                </Typography>
-                                <Typography
-                                    variant="overline"
-                                    sx={{
-                                        color: theme.palette.common.lightGreen,
-                                        lineHeight: theme.spacing(3),
-                                    }}
-                                >
-                                    ₹6,32,55,200
-                                </Typography>
-                            </Stack>
-                            <Stack direction="column" width="40%">
-                                <Typography
-                                    variant="body2"
-                                    lineHeight={theme.spacing(3)}
-                                >
-                                    Returns
-                                </Typography>
-                                <Typography
-                                    variant="overline"
-                                    sx={{
-                                        color: theme.palette.common.lightGreen,
-                                        lineHeight: theme.spacing(3),
-                                    }}
-                                >
-                                    +₹4,93,24,100
-                                </Typography>
-                            </Stack>
-                            <Stack direction="column" width="20%">
-                                <Typography
-                                    variant="body2"
-                                    lineHeight={theme.spacing(3)}
-                                >
-                                    XIRR
-                                </Typography>
-                                <Typography
-                                    variant="overline"
-                                    sx={{
-                                        color: theme.palette.common.lightGreen,
-                                        lineHeight: theme.spacing(3),
-                                    }}
-                                >
-                                    24.4%
-                                </Typography>
-                            </Stack>
-                        </Stack>
-                    </Stack>
-                    <Stack sx={{ p: 2 }}>
-                        <Typography variant="h4">
-                            {`Holdings (${holdings.length})`}
-                        </Typography>
-                    </Stack>
-                    <Stack>
-                        {holdings.map((holding, index) => (
-                            <Card
-                                onClick={() => {
-                                    // window.location.href = `/mutual-funds/${fund.value}/details`
-                                }}
-                                className="holding-cards"
-                                key="holding-cards"
+                                label={`Self (${selfHoldings?.customerHoldings?.holdings?.length})`}
+                                value="self"
+                            />
+                        )}
+                        {dynamicTabs.map((tab) => (
+                            <Tab
+                                key={tab.label}
                                 sx={{
-                                    p: 2,
-                                    mx: 2,
-                                    mb: 1,
-                                    borderRadius: theme.spacing(2),
+                                    backgroundColor:
+                                        tabValue === tab.label
+                                            ? 'info.main'
+                                            : 'primary.dark',
                                 }}
+                                label={`${tab.label} (${tab.value?.customerHoldings?.holdings?.length})`}
+                                value={tab.label}
+                            />
+                        ))}
+                        {/* {existingHolders.isJointExisting && (
+                            <Tab
+                                sx={{
+                                    backgroundColor:
+                                        tabValue === 'joint'
+                                            ? 'info.main'
+                                            : 'primary.dark',
+                                }}
+                                label={`Joint (${jointHoldings?.customerHoldings?.holdings?.length})`}
+                                value="joint"
+                            />
+                        )}
+
+                        {existingHolders.isMinorExisting && (
+                            <Tab
+                                sx={{
+                                    backgroundColor:
+                                        tabValue === 'minor'
+                                            ? 'info.main'
+                                            : 'primary.dark',
+                                }}
+                                label={`Minor (${minorHoldings?.customerHoldings?.holdings?.length})`}
+                                value="minor"
+                            />
+                        )} */}
+                    </TabList>
+                    <HoldingsStyled>
+                        <Stack height="100%">
+                            <Stack
+                                bgcolor={theme.palette.background.paper}
+                                p={2}
                             >
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography
-                                        component="h3"
-                                        flex={1}
-                                        variant="caption"
-                                    >
-                                        Independent Purchase
-                                        {/* {holding.holdingName} */}
+                                <Stack direction="column" gap={0.7}>
+                                    <Typography variant="body2">
+                                        Total Value (as of{' '}
+                                        {format(new Date(), 'dd MMM, yy')})
                                     </Typography>
                                     <Typography
-                                        component="h3"
-                                        flex={1}
-                                        textAlign="right"
-                                        variant="caption"
+                                        variant="h5"
+                                        lineHeight={theme.spacing(4)}
                                     >
-                                        SIP
-                                        {/* {holding.holdingType} */}
+                                        {symbol}
+                                        {holdingSummaryValues.totalValue}
+                                    </Typography>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{
+                                            lineHeight: theme.spacing(3),
+                                            color: theme.palette.common
+                                                .lightGreen,
+                                        }}
+                                    >
+                                        {symbol}
+                                        {holdingSummaryValues.amountChange} | 1D
                                     </Typography>
                                 </Stack>
                                 <Stack
-                                    justifyContent="space-between"
                                     direction="row"
+                                    justifyContent="space-between"
                                 >
-                                    <Typography
-                                        component="h3"
-                                        flex={1}
-                                        variant="overline"
-                                        lineHeight={theme.spacing(3)}
-                                    >
-                                        {holding.fundName}
-                                    </Typography>
-                                    <Stack>
+                                    <Stack direction="column">
                                         <Typography
-                                            component="h3"
-                                            flex={1}
-                                            textAlign="right"
-                                            variant="overline"
+                                            variant="body2"
+                                            lineHeight={theme.spacing(3)}
                                         >
-                                            {holding.currentValue}
+                                            Invested
                                         </Typography>
                                         <Typography
-                                            component="h3"
-                                            flex={1}
-                                            textAlign="right"
-                                            variant="caption"
+                                            variant="overline"
+                                            sx={{
+                                                lineHeight: theme.spacing(3),
+                                            }}
                                         >
-                                            {holding.totalAmount}
+                                            {symbol}
+                                            {holdingSummaryValues.investedValue}
+                                        </Typography>
+                                    </Stack>
+                                    <Stack direction="column">
+                                        <Typography
+                                            variant="body2"
+                                            lineHeight={theme.spacing(3)}
+                                        >
+                                            Returns
+                                        </Typography>
+                                        <Typography
+                                            variant="overline"
+                                            sx={{
+                                                color:
+                                                    holdingSummaryValues.totalValue -
+                                                        holdingSummaryValues.investedValue >
+                                                    0
+                                                        ? theme.palette.common
+                                                              .lightGreen
+                                                        : theme.palette.error
+                                                              .main,
+                                                lineHeight: theme.spacing(3),
+                                            }}
+                                        >
+                                            {symbol}
+                                            {holdingSummaryValues.totalValue -
+                                                holdingSummaryValues.investedValue}
+                                        </Typography>
+                                    </Stack>
+                                    <Stack direction="column">
+                                        <Typography
+                                            variant="body2"
+                                            lineHeight={theme.spacing(3)}
+                                        >
+                                            XIRR
+                                        </Typography>
+                                        <Typography
+                                            variant="overline"
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .lightGreen,
+                                                lineHeight: theme.spacing(3),
+                                            }}
+                                        >
+                                            {holdingSummaryValues.xirr ?? '0'}%
                                         </Typography>
                                     </Stack>
                                 </Stack>
+                            </Stack>
 
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
+                            <Stack direction="column" gap={2} p={2}>
+                                {transactions.length ? (
+                                    <Stack
+                                        bgcolor="background.paper"
+                                        p={2}
+                                        borderRadius={4}
+                                    >
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                            onClick={() =>
+                                                setIsShowingTransactions(
+                                                    (prev) => !prev
+                                                )
+                                            }
+                                        >
+                                            <Typography variant="h6">
+                                                Transactions in Progress
+                                            </Typography>
+                                            <IconButton
+                                                sx={{ alignItems: 'center' }}
+                                            >
+                                                {!isShowingTransactions ? (
+                                                    <KeyboardArrowDownOutlined />
+                                                ) : (
+                                                    <KeyboardArrowUpOutlined />
+                                                )}
+                                            </IconButton>
+                                        </Stack>
+                                        <Collapse in={isShowingTransactions}>
+                                            <Stack direction="column" gap={2}>
+                                                <Divider />
+                                                <Stack
+                                                    direction="column"
+                                                    gap={2}
+                                                >
+                                                    {transactions.map(
+                                                        (t, index) => (
+                                                            <Stack
+                                                                direction="column"
+                                                                gap={1}
+                                                                key={
+                                                                    t.fundName +
+                                                                    t.date
+                                                                }
+                                                            >
+                                                                {index !==
+                                                                    0 && (
+                                                                    <Divider />
+                                                                )}
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Chip
+                                                                        label="In Progress"
+                                                                        sx={{
+                                                                            backgroundColor:
+                                                                                'warning.light',
+                                                                            fontWeight: 700,
+                                                                        }}
+                                                                    />
+                                                                    <Typography
+                                                                        variant="body2"
+                                                                        fontSize={
+                                                                            11
+                                                                        }
+                                                                    >
+                                                                        {format(
+                                                                            new Date(
+                                                                                t.date
+                                                                            ),
+                                                                            'dd MMM, yy'
+                                                                        )}
+                                                                    </Typography>
+                                                                </Stack>
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    gap={2}
+                                                                >
+                                                                    <Typography
+                                                                        variant="overline"
+                                                                        textTransform="inherit"
+                                                                        lineHeight={
+                                                                            1.5
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            t.fundName
+                                                                        }
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {symbol}
+                                                                        {
+                                                                            t.amount
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </Stack>
+                                                        )
+                                                    )}
+                                                </Stack>
+                                            </Stack>
+                                        </Collapse>
+                                    </Stack>
+                                ) : null}
+                                <Stack direction="column" gap={2}>
+                                    {userHoldings?.map((holding) => (
+                                        <Stack
+                                            key={
+                                                holding.schemeCode +
+                                                holding.folioNumber
+                                            }
+                                            bgcolor="background.paper"
+                                            borderRadius={4}
+                                            direction="column"
+                                            gap={2}
+                                            p={2}
+                                        >
+                                            <Stack
+                                                fontSize={11}
+                                                direction="row"
+                                                justifyContent="space-between"
+                                            >
+                                                <Typography variant="body2">
+                                                    {GoalsSchema[
+                                                        holding.goal as keyof typeof GoalsSchema
+                                                    ]?.title ??
+                                                        'Independent Purchase'}
+                                                </Typography>
+                                                <Typography variant="body2">
+                                                    {holding.distinctOrderType.join(
+                                                        ', '
+                                                    )}
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                gap={2}
+                                            >
+                                                <Typography
+                                                    lineHeight={1.5}
+                                                    textTransform="inherit"
+                                                    variant="overline"
+                                                >
+                                                    {holding.schemeName}
+                                                </Typography>
+                                                <Typography variant="overline">
+                                                    {symbol}
+                                                    {holding.currentValue}
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                gap={2}
+                                                color={
+                                                    holding.xirr > 0
+                                                        ? theme.palette.common
+                                                              .lightGreen
+                                                        : theme.palette.error
+                                                              .main
+                                                }
+                                            >
+                                                <Typography
+                                                    variant="h2"
+                                                    fontSize={11}
+                                                >
+                                                    XIRR
+                                                </Typography>
+                                                <Typography
+                                                    variant="h2"
+                                                    fontSize={11}
+                                                >
+                                                    {holding.xirr > 0
+                                                        ? '+'
+                                                        : '-'}
+                                                    {holding.xirr.toFixed(2)}
+                                                </Typography>
+                                            </Stack>
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                                <Button
+                                    variant="outlined"
+                                    color="secondary"
+                                    href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
+                                    disabled={tabValue === ''}
                                 >
+                                    VIEW ALL TRANSACTIONS
+                                </Button>
+                            </Stack>
+                            <ButtonContainer
+                                noBackground={isDesktop}
+                                sx={{
+                                    position: 'fixed',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Stack
+                                    // onClick={() => setSearchParam('')}
+                                    direction="row"
+                                    gap={1}
+                                    onClick={() => setShowReportDialog(true)}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/lab_profile_icon.svg"
+                                        width="24px"
+                                        height="24px"
+                                    />
                                     <Typography
-                                        component="h3"
-                                        flex={1}
-                                        variant="caption"
-                                        sx={{
-                                            color: theme.palette.common
-                                                .lightGreen,
-                                        }}
+                                        variant="overline"
+                                        lineHeight={theme.spacing(3)}
                                     >
-                                        {`XIRR ${holding.xirr}`}
-                                    </Typography>
-                                    <Typography
-                                        component="h3"
-                                        flex={1}
-                                        textAlign="right"
-                                        variant="caption"
-                                        sx={{
-                                            color: theme.palette.common
-                                                .lightGreen,
-                                        }}
-                                    >
-                                        {holding.differenceInValue}
+                                        REPORTS
                                     </Typography>
                                 </Stack>
-                            </Card>
-                        ))}
-                    </Stack>
-                    <Button
-                        // onClick={() => setSearchParam('')}
-                        variant="outlined"
-                        color="secondary"
-                        sx={{
-                            m: theme.spacing(2),
+                            </ButtonContainer>
+                        </Stack>
+                    </HoldingsStyled>
+                    <ReportsDialog
+                        open={showReportDialog}
+                        PaperProps={{
+                            sx: {
+                                position: 'absolute',
+                                bottom: 0,
+                                borderRadius: 4,
+                                width: '90%',
+                                minHeight: '300px',
+                                backgroundColor: theme.palette.background.paper,
+                            },
                         }}
-                        href={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                     >
-                        VIEW ALL TRANSACTIONS
-                    </Button>
-                    <ButtonContainer
-                        noBackground={isDesktop}
-                        sx={{ position: 'fixed' }}
-                    >
-                        <Button
-                            // onClick={() => setSearchParam('')}
-                            fullWidth
-                            variant="text"
-                            color="secondary"
-                            onClick={() => setShowReportDialog(true)}
-                        >
-                            <Box
-                                component="img"
-                                src="/assets/icons/reports.svg"
-                                width="24px"
-                                height="24px"
-                            />
-                            <Typography
-                                variant="overline"
-                                lineHeight={theme.spacing(3)}
-                                sx={{ ml: theme.spacing(1) }}
-                            >
-                                REPORTS
-                            </Typography>
-                        </Button>
-                    </ButtonContainer>
-                </Stack>
-            </HoldingsStyled>
-            <ReportsDialog
-                open={showReportDialog}
-                PaperProps={{
-                    sx: {
-                        position: 'absolute',
-                        bottom: 0,
-                        borderRadius: 4,
-                        width: '90%',
-                        minHeight: '300px',
-                        backgroundColor: theme.palette.background.paper,
-                    },
-                }}
-            >
-                {!showShareDialog ? (
-                    <Stack p={2} gap={2}>
-                        <Stack
-                            direction="row"
-                            justifyContent="space-between"
-                            alignItems="center"
-                        >
-                            <Typography variant="h4">Reports</Typography>
-                            <IconButton
-                                onClick={() => setShowReportDialog(false)}
-                            >
-                                <Close />
-                            </IconButton>
-                        </Stack>
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack direction="column">
-                                <Typography variant="h6">
-                                    Portfolio Snapshot
-                                </Typography>
-                                <Typography variant="body2">PDF</Typography>
+                        {!showShareDialog ? (
+                            <Stack p={2} gap={2}>
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    alignItems="center"
+                                >
+                                    <Typography variant="h4">
+                                        Reports
+                                    </Typography>
+                                    <IconButton
+                                        onClick={() =>
+                                            setShowReportDialog(false)
+                                        }
+                                    >
+                                        <Close />
+                                    </IconButton>
+                                </Stack>
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column">
+                                        <Typography variant="h6">
+                                            Portfolio Snapshot
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            PDF
+                                        </Typography>
+                                    </Stack>
+                                    <IconButton>
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/share_windows_icon.svg"
+
+                                            // onClick={() => {
+                                            //     setShowShareDialog(true)
+                                            // }}
+                                        />
+                                    </IconButton>
+                                </Stack>
+                                <Divider />
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column">
+                                        <Typography variant="h6">
+                                            Tax Report - 80C ELSS Proof
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            PDF | Password is PAN in all caps.
+                                        </Typography>
+                                    </Stack>
+                                    <IconButton>
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/share_windows_icon.svg"
+                                            onClick={() => {
+                                                setShowShareDialog(true)
+                                            }}
+                                        />
+                                    </IconButton>
+                                </Stack>
+                                <Divider />
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column">
+                                        <Typography variant="h6">
+                                            Tax Report - Capital Gains
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            PDF | Password is PAN in all caps.
+                                        </Typography>
+                                    </Stack>
+                                    <IconButton>
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/share_windows_icon.svg"
+                                            onClick={() => {
+                                                setShowShareDialog(true)
+                                            }}
+                                        />
+                                    </IconButton>
+                                </Stack>
                             </Stack>
-                            <IconButton>
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/share.svg"
-                                    width="24px"
-                                    height="24px"
-                                    onClick={() => {
-                                        setShowShareDialog(true)
-                                    }}
-                                />
-                            </IconButton>
-                        </Stack>
-                        <Divider />
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack direction="column">
-                                <Typography variant="h6">
-                                    Tax Report - 80C ELSS Proof
-                                </Typography>
-                                <Typography variant="body2">
-                                    PDF | Password is PAN in all caps.
-                                </Typography>
+                        ) : (
+                            <Stack p={2} gap={2}>
+                                <Stack
+                                    direction="row"
+                                    // justifyContent="space-between"
+                                    alignItems="center"
+                                >
+                                    <IconButton
+                                        onClick={() =>
+                                            setShowShareDialog(false)
+                                        }
+                                    >
+                                        <ArrowBack />
+                                    </IconButton>
+                                    <Typography variant="h4">
+                                        Share Document
+                                    </Typography>
+                                </Stack>
+                                <Stack direction="column">
+                                    <Typography variant="h6">
+                                        Portfolio Snapshot
+                                    </Typography>
+                                    <Typography variant="body2">PDF</Typography>
+                                </Stack>
+                                <Stack justifyContent="space-between">
+                                    <Button
+                                        fullWidth
+                                        variant="contained"
+                                        sx={{ mb: theme.spacing(2) }}
+                                    >
+                                        SEND VIA EMAIL
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        sx={{ mb: theme.spacing(2) }}
+                                    >
+                                        SEND VIA WHATSAPP
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        sx={{ mb: theme.spacing(2) }}
+                                    >
+                                        SEND VIA SMS
+                                    </Button>
+                                </Stack>
                             </Stack>
-                            <IconButton>
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/share.svg"
-                                    width="24px"
-                                    height="24px"
-                                    onClick={() => {
-                                        setShowShareDialog(true)
-                                    }}
-                                />
-                            </IconButton>
-                        </Stack>
-                        <Divider />
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack direction="column">
-                                <Typography variant="h6">
-                                    Tax Report - Capital Gains
-                                </Typography>
-                                <Typography variant="body2">
-                                    PDF | Password is PAN in all caps.
-                                </Typography>
-                            </Stack>
-                            <IconButton>
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/share.svg"
-                                    width="24px"
-                                    height="24px"
-                                    onClick={() => {
-                                        setShowShareDialog(true)
-                                    }}
-                                />
-                            </IconButton>
-                        </Stack>
-                    </Stack>
-                ) : (
-                    <Stack p={2} gap={2}>
-                        <Stack
-                            direction="row"
-                            // justifyContent="space-between"
-                            alignItems="center"
-                        >
-                            <IconButton
-                                onClick={() => setShowShareDialog(false)}
-                            >
-                                <ArrowBack />
-                            </IconButton>
-                            <Typography variant="h4">Share Document</Typography>
-                        </Stack>
-                        <Stack direction="column">
-                            <Typography variant="h6">
-                                Portfolio Snapshot
-                            </Typography>
-                            <Typography variant="body2">PDF</Typography>
-                        </Stack>
-                        <Stack justifyContent="space-between">
-                            <Button
-                                fullWidth
-                                variant="contained"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                SEND VIA EMAIL
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                color="secondary"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                SEND VIA WHATSAPP
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                color="secondary"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                SEND VIA SMS
-                            </Button>
-                        </Stack>
-                    </Stack>
-                )}
-            </ReportsDialog>
-        </>
+                        )}
+                    </ReportsDialog>
+                </TabContext>
+            )}
+        </Stack>
     )
 }
 

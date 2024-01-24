@@ -72,27 +72,6 @@ export const useAddAgentKyc = () => {
         formState: { isValid },
     } = form
 
-    const sendValuesForKyc = useMutation(
-        ['postDataForKyc'],
-        (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
-            authAxios.post(getApiUrl('postDataForKyc'), values),
-        {
-            onSuccess: (res) => {
-                const outputData = res.data.response
-                setSendOtpResponse({
-                    mobileNumber: outputData.mobileNumber,
-                    refId: outputData.refId,
-                })
-                const newSearchParams = new URLSearchParams(searchParam)
-                newSearchParams.set('otpSent', 'true')
-                setSearchParam(newSearchParams)
-            },
-
-            onError: (error: AxiosError) => {
-                updateErrorMessage(error?.message)
-            },
-        }
-    )
     const sendValuesForAgentKyc = useMutation(
         ['postDataForAgentKyc'],
         (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>

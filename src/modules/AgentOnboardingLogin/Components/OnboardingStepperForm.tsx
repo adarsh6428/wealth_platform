@@ -5,6 +5,7 @@ import {
     Box,
     Chip,
     Divider,
+    Link,
     List,
     ListItem,
     ListItemIcon,
@@ -65,9 +66,10 @@ export const OnboardingStepperForm = () => {
             minHeight="100vh"
         >
             {isDesktop ? (
-                <Box className="login-sidebar">
-                    <Box>
-                        <img
+                <Stack className="login-sidebar">
+                    <Stack gap={2}>
+                        <Box
+                            component="img"
                             src="/assets/images/logo.svg"
                             className="logo"
                             alt="WealthRight Logo"
@@ -76,27 +78,28 @@ export const OnboardingStepperForm = () => {
                         <Typography className="sidebar-main-title">
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
-                        <Typography className="link-with-icon">
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                                width="100%"
-                            >
-                                <Stack> KNOW MORE ABOUT US</Stack>{' '}
-                                <Stack>
-                                    <OpenInNewOutlinedIcon />
-                                </Stack>
-                            </Stack>
-                        </Typography>
-                    </Box>
 
-                    <Box mt={4}>
-                        <Stack>
-                            <Chip
-                                className="sidebar-roles-chip"
-                                label={`Role - ${agentDetailAPI?.roleName}`}
-                            />
+                        <Stack
+                            component={Link}
+                            href=""
+                            target="_blank"
+                            underline="hover"
+                            direction="row"
+                            gap={1}
+                        >
+                            <Typography color="info.main" fontWeight={700}>
+                                KNOW MORE ABOUT US
+                            </Typography>
+                            <OpenInNewOutlinedIcon color="info" />
                         </Stack>
+                    </Stack>
+
+                    <Stack gap={2}>
+                        <Chip
+                            color="primary"
+                            sx={{ fontWeight: 700 }}
+                            label={`Role - ${agentDetailAPI?.roleName}`}
+                        />
                         <Typography className="sidebar-resp-title">
                             You&apos;ll be able to perform the following
                             activities on the platform...
@@ -141,13 +144,21 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                         </List>
 
-                        <Divider sx={{ marginTop: 1 }} />
-
-                        <Typography className="link-with-icon">
-                            Contact Support <HelpOutlineOutlinedIcon />
-                        </Typography>
-                    </Box>
-                </Box>
+                        <Divider />
+                        <Stack
+                            component={Link}
+                            href=""
+                            underline="hover"
+                            direction="row"
+                            gap={1}
+                        >
+                            <Typography color="info.main" fontWeight={700}>
+                                Contact Support
+                            </Typography>
+                            <HelpOutlineOutlinedIcon color="info" />
+                        </Stack>
+                    </Stack>
+                </Stack>
             ) : null}
 
             <Box>
@@ -170,7 +181,7 @@ export const OnboardingStepperForm = () => {
 
 const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
     '.login-sidebar': {
-        padding: theme.spacing(5),
+        padding: theme.spacing(5, 5, 3, 5),
         width: '100%',
         height: '100vh',
         position: 'sticky',
@@ -198,7 +209,7 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(3),
     },
     '.sidebar-roles-chip': {
-        background: '#0A5F75',
+        // background: '#0A5F75',
     },
     '.sidebar-resp-title': {
         fontWeight: 700,

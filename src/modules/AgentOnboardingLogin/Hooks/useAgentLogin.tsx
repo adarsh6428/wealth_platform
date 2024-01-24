@@ -67,6 +67,7 @@ export const useAgentLogin = () => {
         isOtpSent,
         otp,
         setOtp,
+        sendAgentOTP,
     }
 }
 

@@ -32,17 +32,13 @@ export function AddAgentKyc() {
         <StyledKYCFormStep>
             {!AgentData ? (
                 <>
-                    <Grid container spacing={2}>
-                        <Grid item md={7}>
-                            <Typography
-                                padding="16px 0px 0px 16px"
-                                className="dialog-label"
-                                variant="h3"
-                            >
-                                Let&apos;s do your KYC first..
-                            </Typography>
-                        </Grid>
-                    </Grid>
+                    <Typography
+                        padding="16px 0px 0px 16px"
+                        className="dialog-label"
+                        variant="h3"
+                    >
+                        Let&apos;s do your KYC first..
+                    </Typography>
                     <KYCForm />
                 </>
             ) : (
@@ -109,7 +105,7 @@ const KYCForm = () => {
                 <FormProvider {...form}>
                     <>
                         <Grid container spacing={2}>
-                            <Grid item md={7}>
+                            <Grid item xs={12} md={11} lg={9} xl={7}>
                                 <Stack
                                     className="form-container"
                                     component="form"

@@ -6,7 +6,14 @@ import { useMutation } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import { kycSummaryResolver, yup } from 'src/utilities'
+import {
+    ESmokingStatus,
+    TAgentKycSchema,
+    agentKycSchema,
+    kycSummaryResolver,
+    yup,
+} from 'src/utilities'
+import { useAgentDocs } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
 interface IUpdateCustomerAddressData {
@@ -64,7 +71,9 @@ export const useAgentKycSummaryDetails = () => {
         setForwardAction,
         forwardAction,
         updateErrorMessage,
+        uploadedDocs,
     } = useAddAgentContext()
+    const { handleUploadDocument, onSaveAndExit } = useAgentDocs()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
@@ -92,7 +101,7 @@ export const useAgentKycSummaryDetails = () => {
     )
 
     const kycSummaryForm = useForm({
-        resolver: yupResolver(PersonalDetailFormSchema),
+        resolver: yupResolver(agentKycSchema),
         defaultValues: {
             title: AgentData?.title ?? '',
             aadhaarNo: AgentData?.aadharNumber,
@@ -104,6 +113,17 @@ export const useAgentKycSummaryDetails = () => {
                     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
             isCommunicationAddSame: AgentData?.permanentCommonAddressSame,
+            smokingStatus: AgentData?.smokingStatus
+                ? ESmokingStatus.smoker
+                : ESmokingStatus.nonSmoker,
+            occupation: AgentData?.occupation ?? '',
+            taxStatus: AgentData?.taxStatus ?? '',
+            EUIN: '',
+            ARN: '',
+            mobileNo: AgentData?.mobileNo ?? '',
+            phoneNoBelongsTo: AgentData?.phoneNoBelongsTo ?? '',
+            emailId: AgentData?.emailId ?? '',
+            emailBelongsTo: AgentData?.emailBelongsTo ?? '',
             addresses: [
                 {
                     line1: clientPermanentAddress?.addressLine1,
@@ -154,7 +174,7 @@ export const useAgentKycSummaryDetails = () => {
     type TPersonalDetailFormSchema = yup.InferType<
         typeof PersonalDetailFormSchema
     >
-    const agentSubmitHandler = (values: TPersonalDetailFormSchema) => {
+    const agentSubmitHandler = (values: TAgentKycSchema) => {
         const nameParts = values?.fullName?.split(' ') ?? []
         const firstName = nameParts[0]
         const middleName =
@@ -176,6 +196,10 @@ export const useAgentKycSummaryDetails = () => {
                 firstName,
                 middleName,
                 lastName,
+                mobileNo: values?.mobileNo ?? '',
+                phoneNoBelongsTo: values?.phoneNoBelongsTo ?? '',
+                emailId: values?.emailId ?? '',
+                emailBelongsTo: values?.emailBelongsTo ?? '',
                 userAddresses: [
                     {
                         ...AgentData?.userAddresses?.[0],
@@ -252,6 +276,7 @@ export const useAgentKycSummaryDetails = () => {
         () =>
             kycSummaryForm.handleSubmit((values) => {
                 agentSubmitHandler(values)
+                handleUploadDocument(uploadedDocs, false)
 
                 const nameParts = values?.fullName?.split(' ') ?? []
                 // setActiveStep(EAddAgentSteps.addDetail)

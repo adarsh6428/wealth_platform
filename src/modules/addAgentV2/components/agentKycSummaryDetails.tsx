@@ -3,6 +3,7 @@ import {
     Button,
     Card,
     Checkbox,
+    Divider,
     FormControlLabel,
     Grid,
     Stack,
@@ -16,42 +17,41 @@ import {
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
     DropDown,
+    PhoneInput,
+    RadioButtons,
     TextInput,
 } from 'src/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
-import { stateMasters } from 'src/utilities/masters'
+import { ESmokingStatus } from 'src/utilities'
+import {
+    TaxStatusMastersToUse,
+    emailPhoneBelongsToMasters,
+    occupationCodeMasters,
+    stateMasters,
+} from 'src/utilities/masters'
 import { AddAgentDocuments } from '.'
 import { CustomAddressCountryMasters, maxDOB } from '../constant'
-import { useAgentDocs } from '../hooks'
+import { SmokingStatusOption } from '../hooks'
 import { useAgentKycSummaryDetails } from '../hooks/useAgentKycSummaryDetails'
 
 export const AgentKycSummaryDetails = () => {
-    const {
-        AgentData,
-        activeStep,
-        isSkippingKyc,
-        setIsAddAgentOpen,
-        uploadedDocs,
-        setUploadedDocs,
-    } = useAddAgentContext()
+    const { AgentData, activeStep, isSkippingKyc, setIsAddAgentOpen } =
+        useAddAgentContext()
     const [param] = useSearchParams()
     const customerId = param.get('id')
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    // const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
-    //     customerId,
-    // })
+
     const { kycSummaryForm, onSummaryDetailsSubmit } =
         useAgentKycSummaryDetails()
-    const { handleUploadDocument, onSaveAndExit } = useAgentDocs()
-    function handleSaveAndExit() {
-        setIsAddAgentOpen(false)
-    }
+    const handleSaveAndExit = () => setIsAddAgentOpen(false)
+
     const theme = useTheme()
 
     return (
@@ -456,6 +456,100 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </>
                                         )}
+                                        <Stack direction="column" gap={2}>
+                                            <>
+                                                <Divider />
+                                                <Typography variant="h4">
+                                                    Other Details
+                                                </Typography>
+                                                <RadioButtons
+                                                    label="Smoking Status*"
+                                                    name="smokingStatus"
+                                                    row
+                                                    options={
+                                                        SmokingStatusOption
+                                                    }
+                                                    defaultValue={
+                                                        ESmokingStatus.nonSmoker
+                                                    }
+                                                />
+                                                <AutoCompleteInput
+                                                    placeholder="Select Occupation"
+                                                    options={
+                                                        occupationCodeMasters
+                                                    }
+                                                    variant="dark"
+                                                    label="Occupation"
+                                                    name="occupation"
+                                                />
+                                                <AutoCompleteInput
+                                                    placeholder="Select Tax Status"
+                                                    options={
+                                                        TaxStatusMastersToUse ??
+                                                        []
+                                                    }
+                                                    variant="dark"
+                                                    label="Tax Status"
+                                                    name="taxStatus"
+                                                />
+                                            </>
+                                            <>
+                                                <Divider />
+                                                <Typography variant="h4">
+                                                    Licensing Details
+                                                </Typography>
+                                                <TextInput
+                                                    name="EUIN"
+                                                    placeholder="Enter EUIN"
+                                                    label="EUIN"
+                                                    maxLength={50}
+                                                />
+                                                <TextInput
+                                                    name="ARN"
+                                                    placeholder="Enter ARN"
+                                                    label="ARN"
+                                                    maxLength={50}
+                                                />
+                                            </>
+                                            <>
+                                                <Divider />
+                                                <Typography variant="h4">
+                                                    Contact Details
+                                                </Typography>
+                                                <PhoneInput
+                                                    label="Phone*"
+                                                    name="mobileNo"
+                                                    placeholder="Enter phone number"
+                                                    type="number"
+                                                    variant="dark"
+                                                />
+                                                <AutoCompleteInput
+                                                    placeholder="Select Phone Holder"
+                                                    variant="dark"
+                                                    options={
+                                                        emailPhoneBelongsToMasters
+                                                    }
+                                                    label="Phone No. belongs to"
+                                                    name="phoneNoBelongsTo"
+                                                />
+                                                <TextInput
+                                                    label="Email Address"
+                                                    fullWidth
+                                                    name="emailId"
+                                                    placeholder="Enter email address"
+                                                    maxLength={50}
+                                                />
+                                                <AutoCompleteInput
+                                                    placeholder="Select Email's Holder"
+                                                    variant="dark"
+                                                    options={
+                                                        emailPhoneBelongsToMasters
+                                                    }
+                                                    label="Email belongs to"
+                                                    name="emailBelongsTo"
+                                                />
+                                            </>
+                                        </Stack>
                                         {!isSkippingKyc && (
                                             <Stack>
                                                 <Stack>
@@ -526,13 +620,13 @@ export const AgentKycSummaryDetails = () => {
                     fullWidth={!isDesktop}
                     color="secondary"
                     variant="outlined"
-                    onClick={onSaveAndExit}
+                    onClick={handleSaveAndExit}
                 >
                     SAVE AND EXIT
                 </Button>
                 <Button
                     fullWidth={!isDesktop}
-                    onClick={() => handleUploadDocument(uploadedDocs, false)}
+                    onClick={onSummaryDetailsSubmit}
                     variant="contained"
                 >
                     NEXT STEP

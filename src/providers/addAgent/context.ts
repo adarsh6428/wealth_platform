@@ -13,7 +13,7 @@ export interface IAgentInfo {
     lastName: string
     middleName: string
     emailId: string
-    mobileNo: number
+    mobileNo: string
     permanentCommonAddressSame: boolean
     countryCode?: string
     smokingStatus?: boolean

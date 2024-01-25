@@ -32,7 +32,6 @@ interface AddAgentProviderProps extends PropsWithChildren {
 export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
     const [AgentData, setAgentData] =
         useState<IAddLeadContext['AgentData']>(null)
-    const [isSkippingKyc, setIsSkippingKyc] = useState(false)
     const [apiError, setApiError] = useState<IErrors>({
         isError: false,
         errorMessage: '',
@@ -147,7 +146,6 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
     const reset = useCallback(() => {
         setAgentData(null)
         setActiveStep(EAddAgentSteps.kyc)
-        setIsSkippingKyc(false)
         const urlParams = new URLSearchParams(searchParams)
         urlParams.delete('addAgentStep')
         setIsAddAgentOpen(false)
@@ -176,8 +174,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             setAgentData,
             setUploadedDocuments,
             documentUrl,
-            isSkippingKyc,
-            setIsSkippingKyc,
+
             apiError,
             setApiError,
             updateErrorMessage,
@@ -202,7 +199,6 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             AgentData,
             setUploadedDocuments,
             documentUrl,
-            isSkippingKyc,
             apiError,
             updateErrorMessage,
             updateErrors,

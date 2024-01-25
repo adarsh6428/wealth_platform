@@ -54,11 +54,11 @@ interface IDropdownRes {
 export const useAgentKycSummaryDetails = () => {
     const {
         AgentData,
-        isSkippingKyc,
         setAgentData,
         setActiveStep,
         setForwardAction,
         updateErrorMessage,
+        setIsAddAgentOpen,
     } = useAddAgentContext()
     const { handleUploadDocument, handleSetUploadedDocs } = useAgentDocs()
     const [educationOptions, setEducationOptions] = useState<
@@ -102,7 +102,7 @@ export const useAgentKycSummaryDetails = () => {
                     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
             isCommunicationAddSame: AgentData?.permanentCommonAddressSame,
-
+            education: '',
             euin: AgentData?.euin ?? '',
             arn: AgentData?.arn ?? '',
 
@@ -167,7 +167,10 @@ export const useAgentKycSummaryDetails = () => {
         }
     )
 
-    const agentSubmitHandler = (values: TAgentKycSchema) => {
+    const agentSubmitHandler = (
+        values: TAgentKycSchema,
+        isSaveAndExit: boolean
+    ) => {
         const nameParts = values?.fullName?.split(' ') ?? []
         const firstName = nameParts[0]
         const middleName =
@@ -257,18 +260,27 @@ export const useAgentKycSummaryDetails = () => {
                 countryName: values?.addresses?.[1]?.countryName ?? '',
             },
         ]
-        addAgentAddress.mutate({
-            userId: userId ?? '',
-            isCommunicationAddSame: values?.isCommunicationAddSame ?? true,
-            userAddresses: userAddress ?? [],
-        })
+        addAgentAddress.mutate(
+            {
+                userId: userId ?? '',
+                isCommunicationAddSame: values?.isCommunicationAddSame ?? true,
+                userAddresses: userAddress ?? [],
+            },
+            {
+                onSuccess: () => {
+                    if (isSaveAndExit) {
+                        setIsAddAgentOpen(false)
+                    }
+                },
+            }
+        )
         // setActiveStep(EAddAgentSteps.addDoc)
     }
 
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit((values) => {
-                agentSubmitHandler(values)
+                agentSubmitHandler(values, false)
                 handleUploadDocument(false)
 
                 const nameParts = values?.fullName?.split(' ') ?? []
@@ -284,6 +296,13 @@ export const useAgentKycSummaryDetails = () => {
             handleUploadDocument,
         ]
     )
+    const onSaveAndExit = kycSummaryForm.handleSubmit((values) => {
+        agentSubmitHandler(values, true)
+        handleUploadDocument(true)
+
+        const nameParts = values?.fullName?.split(' ') ?? []
+    })
+
     useEffect(() => {
         setForwardAction({
             callback: onSummaryDetailsSubmit,
@@ -300,5 +319,6 @@ export const useAgentKycSummaryDetails = () => {
         onSummaryDetailsSubmit,
         handleSetUploadedDocs,
         educationOptions,
+        onSaveAndExit,
     }
 }

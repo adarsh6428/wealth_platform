@@ -18,7 +18,6 @@ export const useAgentDocs = () => {
     const {
         AgentData,
         setAgentData,
-        isSkippingKyc,
         setActiveStep,
         setIsAddAgentOpen,
         setForwardAction,
@@ -129,9 +128,9 @@ export const useAgentDocs = () => {
         ]
 
         const requiredDocs = allDocs.filter((item) => {
-            if (isSkippingKyc) {
-                return true
-            }
+            // if (isSkippingKyc) {
+            //     return true
+            // }
             if (item.subtypevalue === 'APP') {
                 return true
             }
@@ -149,7 +148,7 @@ export const useAgentDocs = () => {
         if (customerId) {
             getRequiredDocuments.mutate({
                 customerId,
-                JourneyType: isSkippingKyc ? 'PF' : 'KYC',
+                JourneyType: 'KYC',
             })
         }
         setRequiredDocs()

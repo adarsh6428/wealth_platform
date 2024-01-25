@@ -1,6 +1,6 @@
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
-    Box,
     Button,
     Card,
     Checkbox,
@@ -15,12 +15,11 @@ import {
     styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useGlobalContext } from 'src/providers'
-import { IAgentInfo, useAddAgentContext } from 'src/providers/addAgent'
+import { useAddAgentContext } from 'src/providers/addAgent'
 import { maskString } from 'src/utilities'
 import { useAddAgentKyc } from '../hooks/useAddAgentKyc'
 import { AgentKycSummaryDetails } from './agentKycSummaryDetails'
@@ -61,26 +60,13 @@ const KYCForm = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        sendValuesForAgentKyc,
     } = useAddAgentKyc()
 
-    const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setIsSkippingKyc, setAgentData } =
-        useAddAgentContext()
+    const { AgentData } = useAddAgentContext()
     const [timeRemaining, setTimeRemaining] = useState(30)
-
-    const handleSkipKyc = useCallback(() => {
-        confirmBeforeAction(
-            () => {
-                setIsSkippingKyc(true)
-                setAgentData({} as IAgentInfo)
-            },
-            {
-                title: 'Are you sure your client wants to skip KYC?',
-                confirmText: 'Skip KYC',
-            }
-        )
-    }, [confirmBeforeAction, setAgentData, setIsSkippingKyc])
+    const { isMobile } = useViewPort()
 
     useEffect(() => {
         if (isOtpSent) {
@@ -99,12 +85,16 @@ const KYCForm = () => {
 
     return (
         <Stack height="100%">
-            {isSkippingKyc ? (
+            {AgentData ? (
                 <AgentKycSummaryDetails />
             ) : (
                 <FormProvider {...form}>
                     <>
-                        <Grid container spacing={2}>
+                        <Grid
+                            sx={{ minHeight: '100dvh' }}
+                            container
+                            spacing={2}
+                        >
                             <Grid item xs={12} md={11} lg={9} xl={7}>
                                 <Stack
                                     className="form-container"
@@ -246,7 +236,7 @@ const KYCForm = () => {
                                                                 variant="body2"
                                                                 component="span"
                                                             >
-                                                                {isSkippingKyc
+                                                                {AgentData
                                                                     ? `OTP Sent to ${maskString(
                                                                           sendOtpResponse?.mobileNumber,
                                                                           6
@@ -327,34 +317,27 @@ const KYCForm = () => {
                             </Grid>
                         </Grid>
                         {isOtpSent ? null : (
-                            <Box component="div" className="bottom-button">
-                                {watch('consentForKyc') && isValid ? (
-                                    <ButtonContainer>
-                                        <Button
-                                            type="submit"
-                                            className="button"
-                                            variant="contained"
-                                            onClick={requestOtpForKyc}
-                                            // sx={{ flex: { xs: 1, md: 'none' } }}
-                                        >
-                                            Send Otp
-                                        </Button>
-                                    </ButtonContainer>
-                                ) : (
-                                    <ButtonContainer>
-                                        <Button
-                                            className="button"
-                                            variant="contained"
-                                            onClick={handleSkipKyc}
-                                            // sx={{
-                                            //     flex: { xs: 1, md: 'none' },
-                                            // }}
-                                        >
-                                            Skip Kyc
-                                        </Button>
-                                    </ButtonContainer>
-                                )}
-                            </Box>
+                            <ButtonContainer
+                                sx={{
+                                    justifyContent: 'end !important',
+                                    px: !isMobile ? 20 : 2,
+                                }}
+                            >
+                                <LoadingButton
+                                    loading={sendValuesForAgentKyc.isLoading}
+                                    type="submit"
+                                    className="button"
+                                    variant="contained"
+                                    onClick={requestOtpForKyc}
+                                    disabled={
+                                        !(watch('consentForKyc') && isValid)
+                                    }
+                                    fullWidth={isMobile}
+                                    sx={{ flex: isMobile ? 1 : 0.2 }}
+                                >
+                                    Send Otp
+                                </LoadingButton>
+                            </ButtonContainer>
                         )}
                     </>
                 </FormProvider>

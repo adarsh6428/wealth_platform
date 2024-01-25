@@ -151,5 +151,6 @@ export const useAddAgentKyc = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        sendValuesForAgentKyc,
     }
 }

@@ -30,8 +30,7 @@ import { CustomAddressCountryMasters, maxDOB } from '../constant'
 import { useAgentKycSummaryDetails } from '../hooks/useAgentKycSummaryDetails'
 
 export const AgentKycSummaryDetails = () => {
-    const { AgentData, activeStep, isSkippingKyc, setIsAddAgentOpen } =
-        useAddAgentContext()
+    const { AgentData, activeStep, setIsAddAgentOpen } = useAddAgentContext()
     const [param] = useSearchParams()
     const customerId = param.get('id')
     const isDesktop = useMediaQuery((theme: Theme) =>
@@ -43,8 +42,8 @@ export const AgentKycSummaryDetails = () => {
         onSummaryDetailsSubmit,
         handleSetUploadedDocs,
         educationOptions,
+        onSaveAndExit,
     } = useAgentKycSummaryDetails()
-    const handleSaveAndExit = () => setIsAddAgentOpen(false)
 
     const theme = useTheme()
 
@@ -54,35 +53,33 @@ export const AgentKycSummaryDetails = () => {
                 <Grid container spacing={2} display="flex" className="cls11">
                     <FormProvider {...kycSummaryForm}>
                         <Grid item md={8}>
-                            {!isSkippingKyc && (
-                                <Grid padding="16px 0px 0px 0px">
-                                    <Grid item md={7}>
-                                        <Typography
-                                            className="dialog-label"
-                                            variant="h3"
-                                        >
-                                            Let&apos;s do your KYC first..
-                                        </Typography>
-                                    </Grid>
-                                    <Grid
-                                        item
-                                        md={7}
-                                        className="success-header"
-                                        display="flex"
-                                        direction="row"
-                                        my={3}
+                            <Grid padding="16px 0px 0px 0px">
+                                <Grid item md={7}>
+                                    <Typography
+                                        className="dialog-label"
+                                        variant="h3"
                                     >
-                                        <Box
-                                            component="img"
-                                            src="/assets/images/success.png"
-                                            height="44px"
-                                        />
-                                        <Typography variant="h4">
-                                            Data fetched successfully!
-                                        </Typography>
-                                    </Grid>
+                                        Let&apos;s do your KYC first..
+                                    </Typography>
                                 </Grid>
-                            )}
+                                <Grid
+                                    item
+                                    md={7}
+                                    className="success-header"
+                                    display="flex"
+                                    direction="row"
+                                    my={3}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/assets/images/success.png"
+                                        height="44px"
+                                    />
+                                    <Typography variant="h4">
+                                        Data fetched successfully!
+                                    </Typography>
+                                </Grid>
+                            </Grid>
                             {/* {activeStep !== EAddAgentSteps.addDetail && ( */}
                             <Grid md={12} padding="16px 0px 0px 0px" mb={2}>
                                 <Card className="kyc-detail-card">
@@ -95,7 +92,6 @@ export const AgentKycSummaryDetails = () => {
                                         <Grid item md={6}>
                                             <TextInput
                                                 disabled={
-                                                    !isSkippingKyc ||
                                                     !!AgentData?.panNumber
                                                 }
                                                 name="panNo"
@@ -108,7 +104,6 @@ export const AgentKycSummaryDetails = () => {
                                         <Grid item md={6}>
                                             <TextInput
                                                 disabled={
-                                                    !isSkippingKyc ||
                                                     !!AgentData?.aadharNumber
                                                 }
                                                 name="aadhaarNo"
@@ -134,45 +129,38 @@ export const AgentKycSummaryDetails = () => {
                                     </Typography>
                                     <Card className="personal-details-card">
                                         <Grid container spacing={1}>
-                                            {isSkippingKyc && (
-                                                <Grid item md={3} xs={3}>
-                                                    <DropDown
-                                                        name="title"
-                                                        label="Title"
-                                                        variant="dark"
-                                                        fullWidth
-                                                        // disabled={
-                                                        //     activeStep ===
-                                                        //     EAddAgentSteps.addDetail
-                                                        // }
-                                                        options={[
-                                                            {
-                                                                label: 'Mr',
-                                                                value: 'mr',
-                                                            },
-                                                            {
-                                                                label: 'Mrs',
-                                                                value: 'mrs',
-                                                            },
-                                                            {
-                                                                label: 'Miss',
-                                                                value: 'miss',
-                                                            },
-                                                        ]}
-                                                    />
-                                                </Grid>
-                                            )}
-                                            <Grid
-                                                item
-                                                md={!isSkippingKyc ? 12 : 9}
-                                                xs={!isSkippingKyc ? 12 : 9}
-                                            >
+                                            <Grid item md={3} xs={3}>
+                                                <DropDown
+                                                    name="title"
+                                                    label="Title"
+                                                    variant="dark"
+                                                    fullWidth
+                                                    // disabled={
+                                                    //     activeStep ===
+                                                    //     EAddAgentSteps.addDetail
+                                                    // }
+                                                    options={[
+                                                        {
+                                                            label: 'Mr',
+                                                            value: 'mr',
+                                                        },
+                                                        {
+                                                            label: 'Mrs',
+                                                            value: 'mrs',
+                                                        },
+                                                        {
+                                                            label: 'Miss',
+                                                            value: 'miss',
+                                                        },
+                                                    ]}
+                                                />
+                                            </Grid>
+                                            <Grid item md={12} xs={9}>
                                                 <TextInput
                                                     name="fullName"
                                                     fullWidth
                                                     label="Full Name"
                                                     disabled={
-                                                        !isSkippingKyc ||
                                                         !!AgentData?.fullName
                                                     }
                                                 />
@@ -182,10 +170,7 @@ export const AgentKycSummaryDetails = () => {
                                                     name="dateOfBirth"
                                                     fullWidth
                                                     label="Date Of Birth"
-                                                    disabled={
-                                                        !isSkippingKyc ||
-                                                        !!AgentData?.dob
-                                                    }
+                                                    disabled={!!AgentData?.dob}
                                                     disableHighlightToday
                                                     maxDate={maxDOB}
                                                 />
@@ -195,7 +180,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="gender"
                                                     label="Gender"
                                                     disabled={
-                                                        !isSkippingKyc ||
                                                         !!AgentData?.gender
                                                     }
                                                     variant="dark"
@@ -231,7 +215,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.line1"
                                                     label="Line 1"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.addressLine1
@@ -244,7 +227,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.line2"
                                                     label="Line 2"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.addressLine2
@@ -261,7 +243,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.countryName"
                                                     label="Country"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.countryName
@@ -277,7 +258,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.state"
                                                     label="State"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.stateName
@@ -290,7 +270,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.city"
                                                     label="City"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.cityName
@@ -304,7 +283,6 @@ export const AgentKycSummaryDetails = () => {
                                                     name="addresses.0.pinCode"
                                                     label="Pin Code"
                                                     disabled={
-                                                        !isSkippingKyc &&
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.pinCode
@@ -515,44 +493,42 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </>
                                         </Stack>
-                                        {!isSkippingKyc && (
+                                        <Stack>
                                             <Stack>
-                                                <Stack>
-                                                    <Typography
-                                                        color={alpha(
-                                                            theme.palette.common
-                                                                .white,
-                                                            0.6
-                                                        )}
-                                                        fontWeight={400}
-                                                        variant="h6"
-                                                    >
-                                                        KYC Type
-                                                    </Typography>
-                                                    <Typography variant="h6">
-                                                        {AgentData?.kycType ??
-                                                            'C-KYC'}
-                                                    </Typography>
-                                                </Stack>
-                                                <Stack>
-                                                    <Typography
-                                                        color={alpha(
-                                                            theme.palette.common
-                                                                .white,
-                                                            0.6
-                                                        )}
-                                                        fontWeight={800}
-                                                        variant="h6"
-                                                    >
-                                                        C-KYC Number
-                                                    </Typography>
-                                                    <Typography variant="h6">
-                                                        {AgentData?.cKycNumber ??
-                                                            '1232112341'}
-                                                    </Typography>
-                                                </Stack>
+                                                <Typography
+                                                    color={alpha(
+                                                        theme.palette.common
+                                                            .white,
+                                                        0.6
+                                                    )}
+                                                    fontWeight={400}
+                                                    variant="h6"
+                                                >
+                                                    KYC Type
+                                                </Typography>
+                                                <Typography variant="h6">
+                                                    {AgentData?.kycType ??
+                                                        'C-KYC'}
+                                                </Typography>
                                             </Stack>
-                                        )}
+                                            <Stack>
+                                                <Typography
+                                                    color={alpha(
+                                                        theme.palette.common
+                                                            .white,
+                                                        0.6
+                                                    )}
+                                                    fontWeight={800}
+                                                    variant="h6"
+                                                >
+                                                    C-KYC Number
+                                                </Typography>
+                                                <Typography variant="h6">
+                                                    {AgentData?.cKycNumber ??
+                                                        '1232112341'}
+                                                </Typography>
+                                            </Stack>
+                                        </Stack>
                                     </Card>
                                 </Grid>
                                 <Grid md={6} px={1}>
@@ -589,7 +565,7 @@ export const AgentKycSummaryDetails = () => {
                     fullWidth={!isDesktop}
                     color="secondary"
                     variant="outlined"
-                    onClick={handleSaveAndExit}
+                    onClick={onSaveAndExit}
                 >
                     SAVE AND EXIT
                 </Button>

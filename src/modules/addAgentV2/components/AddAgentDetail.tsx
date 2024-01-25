@@ -36,7 +36,7 @@ export function AddAgentDetail() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { AgentData, isSkippingKyc } = useAddAgentContext()
+    const { AgentData } = useAddAgentContext()
     const { agentDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
         useAgentDetails()
 
@@ -73,7 +73,7 @@ export function AddAgentDetail() {
                                     }
                                 >
                                     <Typography variant="h5">
-                                        {!isSkippingKyc && 'Fetched'} Details
+                                        Fetched Details
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>

@@ -22,7 +22,7 @@ const documentResolver = yup.object().shape({
 export const agentKycSchema = yup.object().shape({
     euin: yup.string().required('EUIN is Required field'),
     arn: yup.string().required('ARN is Required field'),
-
+    education: yup.string().required('Education is Required field'),
     aadhaarNo: yup
         .string()
         .required('Required field')

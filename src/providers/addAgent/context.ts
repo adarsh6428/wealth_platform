@@ -97,8 +97,6 @@ export interface IAddLeadContext {
     setUploadedDocuments: (label: string, doc: string) => void
     formSteps: IFormStepperProps<EAddAgentSteps>['steps']
     documentUrl: object[]
-    isSkippingKyc: boolean
-    setIsSkippingKyc: React.Dispatch<React.SetStateAction<boolean>>
     apiError: IErrors
     setApiError: React.Dispatch<React.SetStateAction<IErrors>>
     updateErrorMessage: (message: string) => void
@@ -129,8 +127,7 @@ export const AddAgentContext = createContext<IAddLeadContext>({
     setAgentData: () => {},
     setUploadedDocuments: () => {},
     documentUrl: [{}],
-    isSkippingKyc: false,
-    setIsSkippingKyc: () => {},
+
     apiError: {
         isError: false,
         errorMessage: '',

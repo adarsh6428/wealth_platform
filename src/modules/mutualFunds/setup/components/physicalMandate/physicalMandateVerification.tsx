@@ -185,9 +185,7 @@ export const PhysicalMandateVerification: FC<
                                                         setIsDetailEditable(
                                                             false
                                                         )
-                                                    reset({
-                                                        '': '',
-                                                    })
+                                                    reset({})
                                                     toast.success(
                                                         'Successfully Uploaded'
                                                     )

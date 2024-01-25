@@ -53,7 +53,8 @@ export const useCustomerHoldings = () => {
 
     const totalHoldings =
         holdings?.relatedCustomerTransactionsAndHoldings?.reduce(
-            (acc, curr) => acc + curr.customerHoldings.holdings.length,
+            (acc, curr) =>
+                acc + (curr?.customerHoldings?.holdings?.length ?? 0),
             0
         )
     const selfHoldings = holdings?.relatedCustomerTransactionsAndHoldings?.find(
@@ -69,6 +70,7 @@ export const useCustomerHoldings = () => {
         )
 
     const dynamicTabs = useMemo(() => {
+        if (!holdings) return []
         const jointHoldings =
             holdings?.relatedCustomerTransactionsAndHoldings?.filter(
                 (item) => !!item.jointLifeHolder1 || !!item.jointLifeHolder2
@@ -100,7 +102,7 @@ export const useCustomerHoldings = () => {
                 value: item.value,
             })),
         ]
-    }, [holdings?.relatedCustomerTransactionsAndHoldings])
+    }, [holdings])
 
     const { transactions, userHoldings, holdingSummaryValues } = useMemo(() => {
         let userHoldings: Holding[] = []
@@ -113,7 +115,7 @@ export const useCustomerHoldings = () => {
             xirr: 0,
         }
         if (tabValue === 'self') {
-            const selfValues = selfHoldings?.customerHoldings?.holdings.reduce(
+            const selfValues = selfHoldings?.customerHoldings?.holdings?.reduce(
                 (acc, item) => ({
                     totalValue: acc.totalValue + item.currentValue,
                     investedValue: acc.investedValue + item.amountInvested,
@@ -235,7 +237,7 @@ export const useCustomerHoldings = () => {
     ])
 
     useEffect(() => {
-        if (dynamicTabs.length > 0) {
+        if (dynamicTabs?.length > 0) {
             setTabValue(
                 existingHolders.isSelfExisting ? 'self' : dynamicTabs[0].label
             )

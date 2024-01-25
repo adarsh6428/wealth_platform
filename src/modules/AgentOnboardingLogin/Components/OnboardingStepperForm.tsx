@@ -23,6 +23,7 @@ import {
 } from 'src/modules/addAgentV2/components'
 import { useAgentBoardingContext } from 'src/providers'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
@@ -55,6 +56,7 @@ export const OnboardingStepperForm = () => {
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
+    console.log(formSteps)
 
     return (
         <OnboardingStepperFormStyles
@@ -174,6 +176,7 @@ export const OnboardingStepperForm = () => {
                 {activeStep === EAddAgentSteps.addBankAccounts && (
                     <AddAgentBankAccounts />
                 )}
+                {activeStep === EAddAgentSteps.aboutYou && <QuizQuestion />}
             </Box>
         </OnboardingStepperFormStyles>
     )

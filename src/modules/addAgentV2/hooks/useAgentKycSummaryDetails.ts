@@ -1,17 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import {
-    ESmokingStatus,
-    TAgentKycSchema,
-    agentKycSchema,
-    kycSummaryResolver,
-} from 'src/utilities'
+import { LabelWithValue, TAgentKycSchema, agentKycSchema } from 'src/utilities'
 import { useAgentDocs } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
@@ -48,6 +43,14 @@ interface IAgentAddressesProps {
     }[]
 }
 
+interface IDropdownRes {
+    id: number
+    fielddisplay: string
+    fieldvalue: string
+    fieldtype: string
+    status: string
+    infotype: string
+}
 export const useAgentKycSummaryDetails = () => {
     const {
         AgentData,
@@ -58,6 +61,9 @@ export const useAgentKycSummaryDetails = () => {
         updateErrorMessage,
     } = useAddAgentContext()
     const { handleUploadDocument, handleSetUploadedDocs } = useAgentDocs()
+    const [educationOptions, setEducationOptions] = useState<
+        LabelWithValue<string | number>[]
+    >([])
 
     const { userId } = useParams()
 
@@ -96,17 +102,10 @@ export const useAgentKycSummaryDetails = () => {
                     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
             isCommunicationAddSame: AgentData?.permanentCommonAddressSame,
-            smokingStatus: AgentData?.smokingStatus
-                ? ESmokingStatus.smoker
-                : ESmokingStatus.nonSmoker,
-            occupation: AgentData?.occupation ?? '',
-            taxStatus: AgentData?.taxStatus ?? '',
+
             euin: AgentData?.euin ?? '',
             arn: AgentData?.arn ?? '',
-            mobileNo: AgentData?.mobileNo ?? '',
-            phoneNoBelongsTo: AgentData?.phoneNoBelongsTo ?? '',
-            emailId: AgentData?.emailId ?? '',
-            emailBelongsTo: AgentData?.emailBelongsTo ?? '',
+
             addresses: [
                 {
                     line1: clientPermanentAddress?.addressLine1,
@@ -152,6 +151,22 @@ export const useAgentKycSummaryDetails = () => {
         }
     )
 
+    const getEducationOptions = useQuery(
+        ['getEducationOptions'],
+        () => authAxios.get(getApiUrl('getEducationDropdownOptions')),
+        {
+            onSuccess: (res) => {
+                const resData: IDropdownRes[] = res?.data?.response ?? []
+                const options = resData.map((item) => ({
+                    label: item?.fielddisplay,
+                    value: item?.fieldvalue,
+                }))
+                setEducationOptions(options)
+            },
+            enabled: !educationOptions.length,
+        }
+    )
+
     const agentSubmitHandler = (values: TAgentKycSchema) => {
         const nameParts = values?.fullName?.split(' ') ?? []
         const firstName = nameParts[0]
@@ -176,10 +191,6 @@ export const useAgentKycSummaryDetails = () => {
                 lastName,
                 arn: values?.arn ?? '',
                 euin: values?.euin ?? '',
-                mobileNo: values?.mobileNo ?? '',
-                phoneNoBelongsTo: values?.phoneNoBelongsTo ?? '',
-                emailId: values?.emailId ?? '',
-                emailBelongsTo: values?.emailBelongsTo ?? '',
                 userAddresses: [
                     {
                         ...AgentData?.userAddresses?.[0],
@@ -288,5 +299,6 @@ export const useAgentKycSummaryDetails = () => {
         kycSummaryForm,
         onSummaryDetailsSubmit,
         handleSetUploadedDocs,
+        educationOptions,
     }
 }

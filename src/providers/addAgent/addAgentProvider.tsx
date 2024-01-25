@@ -55,6 +55,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
         // { value: EAddAgentSteps.addDetail, label: 'Additional Details' },
         // { value: EAddAgentSteps.addDoc, label: 'Additional Documents' },
         { value: EAddAgentSteps.addBankAccounts, label: 'Bank Details' },
+        { value: EAddAgentSteps.aboutYou, label: 'More about you' },
     ]
     const [formSteps, setFormSteps] =
         useState<IFormStepperProps<EAddAgentSteps>['steps']>(

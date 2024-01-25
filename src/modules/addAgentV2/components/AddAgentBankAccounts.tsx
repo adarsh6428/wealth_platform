@@ -1,10 +1,11 @@
 import { Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
-import { useAddAgentContext } from 'src/providers/addAgent'
+import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
 import { AddAccounts } from './addAgentBanks'
 
 export const AddAgentBankAccounts = () => {
-    const { setIsDeclarationsOpen, setIsAddAgentOpen } = useAddAgentContext()
+    const { setIsDeclarationsOpen, setIsAddAgentOpen, setActiveStep } =
+        useAddAgentContext()
     const [searchParam] = useSearchParams()
     const customerId = searchParam.get('id') || undefined
 
@@ -16,7 +17,7 @@ export const AddAgentBankAccounts = () => {
             <AddAccounts
                 maxAccounts={5}
                 skipForNowAction={() => setIsDeclarationsOpen(true)}
-                onSuccessAction={() => setIsDeclarationsOpen(true)}
+                onSuccessAction={() => setActiveStep(EAddAgentSteps.aboutYou)}
                 customerId={customerId}
                 saveAndExitAction={() => setIsAddAgentOpen(false)}
             />

@@ -20,15 +20,9 @@ const documentResolver = yup.object().shape({
     subtype: yup.string(),
 })
 export const agentKycSchema = yup.object().shape({
-    smokingStatus: yup.string().required(' smoking Status isRequired field'),
-    occupation: yup.string(),
-    taxStatus: yup.string(),
     euin: yup.string().required('EUIN is Required field'),
     arn: yup.string().required('ARN is Required field'),
-    mobileNo: yup.string(),
-    phoneNoBelongsTo: yup.string(),
-    emailId: yup.string(),
-    emailBelongsTo: yup.string(),
+
     aadhaarNo: yup
         .string()
         .required('Required field')

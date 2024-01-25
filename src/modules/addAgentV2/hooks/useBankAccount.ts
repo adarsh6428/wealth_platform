@@ -9,32 +9,22 @@ import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { useGlobalContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import {
-    TBankDetailsSchema,
-    addBankSchema,
-} from 'src/utilities/validation/addBank.resolver'
+import { Nullable, ifscRegex, yup } from 'src/utilities'
 
 interface IBankAccount {
     customerId?: string
     userId?: string
     primaryBankAccount?: number
     bankDetails: {
-        bankName: string
-        accHoldername: string
+        accHoldername?: string
         bankAccountNo: string
         ifscCode: string
-        isPrimary: boolean
-        micrCode: string | null
-        preferredCommunicationMode: string
-        accType: string
-        branchAddress: string | undefined | null
-        branchCountry: string | undefined | null
-        branchState: string | undefined | null
-        branchCity: string | undefined | null
-        branchEmail: string | undefined | null
-        branchPin: string | undefined | null
         customerId?: string
         customerBankdetailsId?: string
+        AccType?: string
+        BankName?: string
+        PreferredCommunicationMode?: string
+        isbankverified?: Nullable<boolean>
     }[]
 }
 
@@ -42,6 +32,13 @@ interface IAgentVerifyBank {
     accountHolderName: string
     accountNo: string
     ifscCode: string
+}
+interface IBankVerificationRes {
+    accountNumber: string
+    ifsc: string
+    accountName: string
+    bankResponse: string
+    bankTxnStatus: boolean
 }
 export const useBankAccounts = ({
     onSuccessAction,
@@ -62,20 +59,35 @@ export const useBankAccounts = ({
         setOpenCongDialog((prev) => !prev)
     }
     const { userType } = useAddAgentContext()
-    const bankDetailsForm = useForm<TBankDetailsSchema>({
-        resolver: yupResolver(addBankSchema),
+    const bankDetailsForm = useForm({
+        resolver: yupResolver(
+            yup.object().shape({
+                bankAccounts: yup.array().of(
+                    yup.object().shape({
+                        bankAccountNumber: yup
+                            .string()
+                            .required('Bank Name is required'),
+                        ifscCode: yup
+                            .string()
+                            .required('IFSC Code is required')
+                            .matches(ifscRegex, 'Invalid regex'),
+                        isVerified: yup.boolean(),
+                        bankAccountHolder: yup.string(),
+                        bankRegId: yup.string().nullable(),
+                        id: yup.number(),
+                    })
+                ),
+            })
+        ),
         defaultValues: {
-            primaryBankAccount: 0,
             bankAccounts: [],
         },
     })
 
     const getBanks = useQuery(
-        ['getBanks'],
+        ['getAgentBanks'],
         () =>
-            authAxios.get(
-                getApiUrl('getBanks', { customerId: customerId ?? '' })
-            ),
+            authAxios.get(getApiUrl('getAgentBanks', { userId: userId ?? '' })),
         {
             onSuccess: (res) => {
                 const resData: {
@@ -85,51 +97,27 @@ export const useBankAccounts = ({
                 const bankAccounts = resData?.bankDetails?.map(
                     (bank, index) => ({
                         id: index,
-                        bankName: bank.bankName,
-                        accountType: bank.accType,
-                        micrCode: bank.micrCode,
                         bankAccountHolder: bank.accHoldername,
                         bankAccountNumber: bank.bankAccountNo,
                         ifscCode: bank.ifscCode,
-                        bankAddress: bank.branchAddress ?? undefined,
-                        branchPin: bank.branchPin ?? undefined,
-                        country: bank.branchCountry ?? undefined,
-                        state: bank.branchState ?? undefined,
-                        city: bank.branchCity ?? undefined,
-                        bankEmail: bank.branchEmail ?? undefined,
-                        isPrimary: bank.isPrimary,
-                        preferredCommunicationMode:
-                            bank.preferredCommunicationMode ?? undefined,
                         bankRegId: bank.customerBankdetailsId ?? undefined,
+                        isVerified: bank.isbankverified ?? false,
                     })
                 )
                 bankDetailsForm.reset({
-                    primaryBankAccount: bankAccounts?.find(
-                        (account) => account.isPrimary
-                    )?.id,
                     bankAccounts: bankAccounts.length
                         ? bankAccounts
                         : [
                               {
-                                  id: 1,
-                                  bankName: '',
-                                  accountType: '',
-                                  micrCode: null,
+                                  id: 0,
                                   bankAccountHolder: '',
                                   bankAccountNumber: '',
                                   ifscCode: '',
-                                  bankAddress: '',
-                                  branchPin: '',
-                                  country: '',
-                                  state: '',
-                                  city: '',
-                                  bankEmail: '',
-                                  isPrimary: false,
                               },
                           ],
                 })
             },
-            enabled: !!customerId,
+            enabled: !!userId,
         }
     )
 
@@ -164,29 +152,18 @@ export const useBankAccounts = ({
     const makeBankAccount = () => {
         const bankAccountsDetails =
             bankDetailsForm.getValues('bankAccounts')?.reduce(
-                (acc, account, index) => {
+                (acc, account) => {
                     if (!account.bankRegId) {
                         return [
                             ...acc,
                             {
-                                bankName: account.bankName,
                                 accHoldername: account.bankAccountHolder,
+                                AccType: 'NA',
+                                BankName: 'NA',
+                                PreferredCommunicationMode: 'NA',
+                                customerBankdetailsId: account.bankRegId ?? '',
                                 bankAccountNo: account.bankAccountNumber,
                                 ifscCode: account.ifscCode,
-                                isPrimary:
-                                    bankDetailsForm.watch(
-                                        'primaryBankAccount'
-                                    ) === index,
-                                micrCode: account.micrCode ?? null,
-                                preferredCommunicationMode:
-                                    account.preferredCommunicationMode,
-                                branchPin: account.branchPin,
-                                accType: account.accountType,
-                                branchAddress: account.bankAddress,
-                                branchCountry: account.country,
-                                branchState: account.state,
-                                branchCity: account.city,
-                                branchEmail: account.bankEmail,
                             },
                         ]
                     }
@@ -241,27 +218,70 @@ export const useBankAccounts = ({
         }
     )
 
-    const handleVerifyAccount = (index: number) => {
-        agentBankAccountVerification.mutate({
-            accountHolderName:
-                bankDetailsForm.getValues(
-                    `bankAccounts.${index}.bankAccountHolder`
-                ) ?? '',
-            accountNo:
-                bankDetailsForm.getValues(
-                    `bankAccounts.${index}.bankAccountNumber`
-                ) ?? '',
-            ifscCode:
-                bankDetailsForm.getValues(`bankAccounts.${index}.ifscCode`) ??
-                '',
+    const handleAddAgentBankAccounts = (id: number) => {
+        addAgentBankAccounts.mutate({
+            userId: userId ?? '',
+            bankDetails: [
+                {
+                    AccType: 'NA',
+                    BankName: 'NA',
+                    PreferredCommunicationMode: 'NA',
+                    accHoldername: bankDetailsForm.watch(
+                        `bankAccounts.${id}.bankAccountHolder`
+                    ),
+                    bankAccountNo: bankDetailsForm.watch(
+                        `bankAccounts.${id}.bankAccountNumber`
+                    ),
+                    ifscCode: bankDetailsForm.watch(
+                        `bankAccounts.${id}.ifscCode`
+                    ),
+                },
+            ],
         })
+    }
+
+    const handleVerifyAccount = (index: number) => {
+        agentBankAccountVerification.mutate(
+            {
+                accountHolderName: 'NA',
+                accountNo:
+                    bankDetailsForm.getValues(
+                        `bankAccounts.${index}.bankAccountNumber`
+                    ) ?? '',
+                ifscCode:
+                    bankDetailsForm.getValues(
+                        `bankAccounts.${index}.ifscCode`
+                    ) ?? '',
+            },
+            {
+                onSuccess: (res) => {
+                    const resData: IBankVerificationRes = res?.data?.response
+
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.bankAccountHolder`,
+                        resData.accountName
+                    )
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.isVerified`,
+                        true
+                    )
+                    bankDetailsForm.resetField(
+                        `bankAccounts.${index}.bankAccountNumber`,
+                        { defaultValue: resData.accountNumber }
+                    )
+                    bankDetailsForm.resetField(
+                        `bankAccounts.${index}.ifscCode`,
+                        { defaultValue: resData.ifsc }
+                    )
+                },
+            }
+        )
     }
 
     const handleSubmit = (action: 'exit' | 'next') => {
         const submit = bankDetailsForm.handleSubmit(async (values) => {
             addAgentBankAccounts.mutate({
                 userId: userId ?? '',
-                primaryBankAccount: values.primaryBankAccount ?? 0,
                 bankDetails: makeBankAccount(),
             })
             const newBankAccounts = values?.bankAccounts?.filter(
@@ -293,25 +313,10 @@ export const useBankAccounts = ({
                     return [
                         ...acc,
                         updateBankAccount?.mutateAsync({
-                            bankName: bank.bankName,
-                            accHoldername: bank.bankAccountHolder,
+                            accHoldername: bank.bankAccountHolder ?? '',
                             bankAccountNo: bank.bankAccountNumber,
                             ifscCode: bank.ifscCode,
-                            isPrimary:
-                                bankDetailsForm.watch('primaryBankAccount') ===
-                                bank.id,
-                            micrCode: bank.micrCode ?? null,
-                            preferredCommunicationMode:
-                                bank.preferredCommunicationMode,
-                            branchPin: bank.branchPin,
-                            accType: bank.accountType,
-                            branchAddress: bank.bankAddress,
-                            branchCountry: bank.country,
-                            branchState: bank.state,
-                            branchCity: bank.city,
-                            branchEmail: bank.bankEmail,
                             customerBankdetailsId: bank.bankRegId ?? '',
-                            customerId: customerId ?? '',
                         }),
                     ]
                 }, [] as Promise<AxiosResponse>[])
@@ -371,5 +376,7 @@ export const useBankAccounts = ({
         handleDeleteBankAccount,
         openCongDialog,
         handleVerifyAccount,
+        agentBankAccountVerification,
+        handleAddAgentBankAccounts,
     }
 }

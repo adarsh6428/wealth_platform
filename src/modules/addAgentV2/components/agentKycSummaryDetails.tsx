@@ -17,26 +17,16 @@ import {
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import {
-    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
     DropDown,
-    PhoneInput,
-    RadioButtons,
     TextInput,
 } from 'src/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
-import { ESmokingStatus } from 'src/utilities'
-import {
-    TaxStatusMastersToUse,
-    emailPhoneBelongsToMasters,
-    occupationCodeMasters,
-    stateMasters,
-} from 'src/utilities/masters'
+import { stateMasters } from 'src/utilities/masters'
 import { AddAgentDocuments } from '.'
 import { CustomAddressCountryMasters, maxDOB } from '../constant'
-import { SmokingStatusOption } from '../hooks'
 import { useAgentKycSummaryDetails } from '../hooks/useAgentKycSummaryDetails'
 
 export const AgentKycSummaryDetails = () => {
@@ -48,8 +38,12 @@ export const AgentKycSummaryDetails = () => {
         theme.breakpoints.up('md')
     )
 
-    const { kycSummaryForm, onSummaryDetailsSubmit, handleSetUploadedDocs } =
-        useAgentKycSummaryDetails()
+    const {
+        kycSummaryForm,
+        onSummaryDetailsSubmit,
+        handleSetUploadedDocs,
+        educationOptions,
+    } = useAgentKycSummaryDetails()
     const handleSaveAndExit = () => setIsAddAgentOpen(false)
 
     const theme = useTheme()
@@ -490,37 +484,16 @@ export const AgentKycSummaryDetails = () => {
                                             <>
                                                 <Divider />
                                                 <Typography variant="h4">
-                                                    Other Details
+                                                    Education Details
                                                 </Typography>
-                                                <RadioButtons
-                                                    label="Smoking Status*"
-                                                    name="smokingStatus"
-                                                    row
+                                                <DropDown
+                                                    name="education"
+                                                    label="Select Education"
                                                     options={
-                                                        SmokingStatusOption
-                                                    }
-                                                    defaultValue={
-                                                        ESmokingStatus.nonSmoker
-                                                    }
-                                                />
-                                                <AutoCompleteInput
-                                                    placeholder="Select Occupation"
-                                                    options={
-                                                        occupationCodeMasters
+                                                        educationOptions ?? []
                                                     }
                                                     variant="dark"
-                                                    label="Occupation"
-                                                    name="occupation"
-                                                />
-                                                <AutoCompleteInput
-                                                    placeholder="Select Tax Status"
-                                                    options={
-                                                        TaxStatusMastersToUse ??
-                                                        []
-                                                    }
-                                                    variant="dark"
-                                                    label="Tax Status"
-                                                    name="taxStatus"
+                                                    placeholder="Select Education"
                                                 />
                                             </>
                                             <>
@@ -539,44 +512,6 @@ export const AgentKycSummaryDetails = () => {
                                                     placeholder="Enter ARN"
                                                     label="ARN"
                                                     maxLength={50}
-                                                />
-                                            </>
-                                            <>
-                                                <Divider />
-                                                <Typography variant="h4">
-                                                    Contact Details
-                                                </Typography>
-                                                <PhoneInput
-                                                    label="Phone*"
-                                                    name="mobileNo"
-                                                    placeholder="Enter phone number"
-                                                    type="number"
-                                                    variant="dark"
-                                                />
-                                                <AutoCompleteInput
-                                                    placeholder="Select Phone Holder"
-                                                    variant="dark"
-                                                    options={
-                                                        emailPhoneBelongsToMasters
-                                                    }
-                                                    label="Phone No. belongs to"
-                                                    name="phoneNoBelongsTo"
-                                                />
-                                                <TextInput
-                                                    label="Email Address"
-                                                    fullWidth
-                                                    name="emailId"
-                                                    placeholder="Enter email address"
-                                                    maxLength={50}
-                                                />
-                                                <AutoCompleteInput
-                                                    placeholder="Select Email's Holder"
-                                                    variant="dark"
-                                                    options={
-                                                        emailPhoneBelongsToMasters
-                                                    }
-                                                    label="Email belongs to"
-                                                    name="emailBelongsTo"
                                                 />
                                             </>
                                         </Stack>

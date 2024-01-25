@@ -11,26 +11,10 @@ import {
     TAgentKycSchema,
     agentKycSchema,
     kycSummaryResolver,
-    yup,
 } from 'src/utilities'
 import { useAgentDocs } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
-interface IUpdateCustomerAddressData {
-    CustomerId: string
-    CustomerAddressId: string
-    addressType: string
-    addressLine1: string
-    addressLine2: string
-    addressLine3: string
-    addressLine4: string
-    addressLine5: string
-    cityName: string
-    stateName: string
-    status: boolean
-    countryName: string
-    pinCode: string
-}
 export interface IAddAgentV2 {
     userId: string
     loggedUserID: string
@@ -42,6 +26,8 @@ export interface IAddAgentV2 {
     aadharNumber: string
     dob: Date
     gender: string
+    arn: string
+    euin: string
 }
 
 interface IAgentAddressesProps {
@@ -69,11 +55,10 @@ export const useAgentKycSummaryDetails = () => {
         setAgentData,
         setActiveStep,
         setForwardAction,
-        forwardAction,
         updateErrorMessage,
         uploadedDocs,
     } = useAddAgentContext()
-    const { handleUploadDocument, onSaveAndExit } = useAgentDocs()
+    const { handleUploadDocument, handleSetUploadedDocs } = useAgentDocs()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
@@ -118,8 +103,8 @@ export const useAgentKycSummaryDetails = () => {
                 : ESmokingStatus.nonSmoker,
             occupation: AgentData?.occupation ?? '',
             taxStatus: AgentData?.taxStatus ?? '',
-            EUIN: '',
-            ARN: '',
+            euin: AgentData?.euin ?? '',
+            arn: AgentData?.arn ?? '',
             mobileNo: AgentData?.mobileNo ?? '',
             phoneNoBelongsTo: AgentData?.phoneNoBelongsTo ?? '',
             emailId: AgentData?.emailId ?? '',
@@ -154,9 +139,6 @@ export const useAgentKycSummaryDetails = () => {
         (values: IAgentAddressesProps) =>
             authAxios.post(getApiUrl('saveUserAddress'), values),
         {
-            onSuccess: (res) => {
-                // setActiveStep(EAddAgentSteps.addDoc)
-            },
             onError: (error: AxiosError) => updateErrorMessage(error?.message),
         }
     )
@@ -171,9 +153,7 @@ export const useAgentKycSummaryDetails = () => {
             },
         }
     )
-    type TPersonalDetailFormSchema = yup.InferType<
-        typeof PersonalDetailFormSchema
-    >
+
     const agentSubmitHandler = (values: TAgentKycSchema) => {
         const nameParts = values?.fullName?.split(' ') ?? []
         const firstName = nameParts[0]
@@ -235,6 +215,8 @@ export const useAgentKycSummaryDetails = () => {
             aadharNumber: values?.aadhaarNo ?? '',
             dob: values?.dateOfBirth ?? '',
             gender: values?.gender ?? '',
+            arn: values?.arn ?? '',
+            euin: values?.euin ?? '',
         })
         const userAddress = [
             {
@@ -272,6 +254,8 @@ export const useAgentKycSummaryDetails = () => {
         // setActiveStep(EAddAgentSteps.addDoc)
     }
 
+    console.log({ uploadedDocs })
+
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit((values) => {
@@ -298,5 +282,6 @@ export const useAgentKycSummaryDetails = () => {
     return {
         kycSummaryForm,
         onSummaryDetailsSubmit,
+        handleSetUploadedDocs,
     }
 }

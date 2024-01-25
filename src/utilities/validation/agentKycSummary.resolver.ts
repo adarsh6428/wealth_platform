@@ -23,8 +23,8 @@ export const agentKycSchema = yup.object().shape({
     smokingStatus: yup.string().required(' smoking Status isRequired field'),
     occupation: yup.string().required('Occupation is Required field'),
     taxStatus: yup.string().required('Tax Status is Required field'),
-    EUIN: yup.string().required('EUIN is Required field'),
-    ARN: yup.string().required('ARN is Required field'),
+    euin: yup.string().required('EUIN is Required field'),
+    arn: yup.string().required('ARN is Required field'),
     mobileNo: yup
         .string()
         .matches(phoneRegex, 'Invalid number')

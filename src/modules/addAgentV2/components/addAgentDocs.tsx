@@ -7,37 +7,31 @@ import {
     Grid,
     IconButton,
     Stack,
-    Theme,
     Typography,
     styled,
-    useMediaQuery,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo } from 'react'
 import { toast } from 'react-toastify'
 import { useAdminDocs } from 'src/AgentManagerModules'
 import { useGlobalContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { IDocs } from 'src/utilities'
-import { useAgentDocs } from '../hooks'
 
-export function AddAgentDocuments() {
-    const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
-    const isDesktop = useMediaQuery((theme: Theme) =>
-        theme.breakpoints.up('md')
-    )
-    const {
-        AgentData,
-        isSkippingKyc,
-        setIsAddAgentOpen,
-        setUploadedDocs,
-        uploadedDocs,
-    } = useAddAgentContext()
-    const [searchParam, setSearchParam] = useSearchParams()
-    const [param] = useSearchParams()
-    const customerId = param.get('id')
+interface IAddAgentDocumentsProps {
+    handleSetUploadedDocs: ({
+        img,
+        value,
+    }: {
+        img: File
+        value: IDocs
+    }) => Promise<void>
+}
+export function AddAgentDocuments({
+    handleSetUploadedDocs,
+}: IAddAgentDocumentsProps) {
+    const { AgentData, setUploadedDocs, uploadedDocs } = useAddAgentContext()
+
     const { openFilePreview } = useGlobalContext()
-    const { handleSetUploadedDocs } = useAgentDocs()
     const { deleteAdminDocs } = useAdminDocs()
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
@@ -129,7 +123,7 @@ export function AddAgentDocuments() {
                         >
                             <Stack direction="column">
                                 <Grid container>
-                                    {fetchedDocsFormat?.map((card, index) => (
+                                    {fetchedDocsFormat?.map((card) => (
                                         <>
                                             <Grid
                                                 item
@@ -202,7 +196,7 @@ export function AddAgentDocuments() {
                             <Stack className="additional-docs">
                                 {/* <Box className="card-container"> */}
                                 <Grid container>
-                                    {requiredDocsFormat?.map((card, index) => (
+                                    {requiredDocsFormat?.map((card) => (
                                         <>
                                             <Grid
                                                 item

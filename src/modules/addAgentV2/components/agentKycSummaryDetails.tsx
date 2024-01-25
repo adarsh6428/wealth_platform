@@ -48,7 +48,7 @@ export const AgentKycSummaryDetails = () => {
         theme.breakpoints.up('md')
     )
 
-    const { kycSummaryForm, onSummaryDetailsSubmit } =
+    const { kycSummaryForm, onSummaryDetailsSubmit, handleSetUploadedDocs } =
         useAgentKycSummaryDetails()
     const handleSaveAndExit = () => setIsAddAgentOpen(false)
 
@@ -236,7 +236,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.line1"
                                                     label="Line 1"
-                                                    disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.addressLine1
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -244,7 +249,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.line2"
                                                     label="Line 2"
-                                                    disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.addressLine2
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -256,7 +266,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.countryName"
                                                     label="Country"
-                                                    disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.countryName
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -267,7 +282,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.state"
                                                     label="State"
-                                                    // disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.stateName
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -275,7 +295,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.city"
                                                     label="City"
-                                                    disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.cityName
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -284,7 +309,12 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     name="addresses.0.pinCode"
                                                     label="Pin Code"
-                                                    disabled={!isSkippingKyc}
+                                                    disabled={
+                                                        !isSkippingKyc &&
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.pinCode
+                                                    }
                                                 />
                                             </Grid>
                                         </Grid>
@@ -499,13 +529,13 @@ export const AgentKycSummaryDetails = () => {
                                                     Licensing Details
                                                 </Typography>
                                                 <TextInput
-                                                    name="EUIN"
+                                                    name="euin"
                                                     placeholder="Enter EUIN"
                                                     label="EUIN"
                                                     maxLength={50}
                                                 />
                                                 <TextInput
-                                                    name="ARN"
+                                                    name="arn"
                                                     placeholder="Enter ARN"
                                                     label="ARN"
                                                     maxLength={50}
@@ -595,7 +625,11 @@ export const AgentKycSummaryDetails = () => {
                                         Documents
                                     </Typography>
                                     <Card className="Documents-card">
-                                        <AddAgentDocuments />
+                                        <AddAgentDocuments
+                                            handleSetUploadedDocs={
+                                                handleSetUploadedDocs
+                                            }
+                                        />
                                     </Card>
                                 </Grid>
                             </Grid>

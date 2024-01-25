@@ -26,6 +26,8 @@ export interface IAgentInfo {
     taxStatus?: string
     phoneNoBelongsTo?: string
     emailBelongsTo?: string
+    arn: string
+    euin: string
     userAddresses?: {
         addressType: string
         addressLine1: string

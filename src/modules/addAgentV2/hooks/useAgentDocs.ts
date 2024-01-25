@@ -28,7 +28,6 @@ export const useAgentDocs = () => {
         setActiveStep,
         setIsAddAgentOpen,
         setForwardAction,
-        updateErrorMessage,
         uploadedDocs,
         setUploadedDocs,
     } = useAddAgentContext()
@@ -38,7 +37,6 @@ export const useAgentDocs = () => {
             const file = img
 
             const base64File = await makeBase64(file)
-            console.log('uploadedDocs agentDoc', uploadedDocs, value)
             setUploadedDocs((p) => {
                 if (!p) return null
                 return {
@@ -62,7 +60,7 @@ export const useAgentDocs = () => {
                 }
             })
         },
-        [uploadedDocs, setUploadedDocs]
+        [setUploadedDocs]
     )
 
     const getRequiredDocuments = useMutation(
@@ -145,7 +143,6 @@ export const useAgentDocs = () => {
         setRequiredDocs()
     }
     const handleFetchedDocuments = () => {
-        console.log('refetches')
         getFetchedAgentDocuments.refetch()
     }
     const getFetchedAgentDocuments = useQuery(
@@ -159,7 +156,6 @@ export const useAgentDocs = () => {
 
         {
             onSuccess: (res) => {
-                console.log('refetching called')
                 setAgentData((prev) => {
                     if (!prev) return null
                     return {
@@ -190,7 +186,7 @@ export const useAgentDocs = () => {
 
     const handleUploadDocument = useCallback(
         (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
-            if (!docs?.artifacts) {
+            if (docs?.artifacts?.length === 0) {
                 updateAgentDetail.mutate(
                     {
                         userId: userId ?? '',
@@ -243,7 +239,6 @@ export const useAgentDocs = () => {
         }
     }
     useEffect(() => {
-        console.log('22', uploadedDocs)
         setForwardAction({
             callback: () => handleUploadDocument(uploadedDocs, false),
         })

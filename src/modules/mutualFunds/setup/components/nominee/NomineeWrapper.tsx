@@ -1,16 +1,24 @@
+import { LoadingButton } from '@mui/lab'
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { ButtonContainer } from 'src/components'
-import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
+import { ButtonContainer, Header } from 'src/components'
+import {
+    EFundSetupSteps,
+    useCustomerContext,
+    useMFSetupFormContext,
+} from 'src/providers'
 import { nomineeSchema } from 'src/utilities'
 import { NomineeForm } from '.'
 import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'
 import { NomineeAuthentication } from './nomineeAuth'
+import { AuthPrimaryClientDialog } from './nomineeAuth/AuthPrimaryClientDialog'
 
 const MAX_NOMINEES = 3
 export const NomineeWrapper = () => {
-    const { setActiveFundSetupStep } = useMutualFundsContext()
+    const { customerData } = useCustomerContext()
+    const { setActiveFundSetupStep, setIsFundSetupStatusOpen } =
+        useMFSetupFormContext()
     const {
         nomineesAuthenticated,
         handleNext,
@@ -24,6 +32,8 @@ export const NomineeWrapper = () => {
         handleOnSave,
         openNomineeAuthentication,
         setOpenNomineeAuthentication,
+        isAuthPrimaryClientOpen,
+        setIsAuthPrimaryClientOpen,
     } = useNomineeWrapper()
 
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
@@ -34,8 +44,11 @@ export const NomineeWrapper = () => {
     )
 
     const handleValidateAndNext = () => {
-        if (nomineesAuthenticated)
-            return setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+        if (nomineesAuthenticated) {
+            setIsFundSetupStatusOpen(true)
+            setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration)
+            return
+        }
         const invalidForm = savedForm
             .filter(({ nomineeId, isActive }) => nomineeId || isActive)
             .find((nominee) => !nomineeSchema.isValidSync(nominee))
@@ -45,6 +58,31 @@ export const NomineeWrapper = () => {
 
     return (
         <Stack flex={1}>
+            <Header
+                options={{
+                    icon: {
+                        secondary: (
+                            <Box
+                                component="img"
+                                src="/assets/icons/encrypted_icon.svg"
+                            />
+                        ),
+                    },
+                    iconAction: {
+                        primary: () => {
+                            setIsFundSetupStatusOpen(true)
+                        },
+                    },
+                    text: {
+                        title: 'Nominee Setup',
+                        subtitle: customerData?.fullName,
+                    },
+                }}
+            />
+            <AuthPrimaryClientDialog
+                open={isAuthPrimaryClientOpen}
+                onClose={() => setIsAuthPrimaryClientOpen(false)}
+            />
             <NomineeAuthentication
                 nomineeDetails={activeNominees}
                 openNomineeAuthentication={openNomineeAuthentication}
@@ -118,22 +156,18 @@ export const NomineeWrapper = () => {
                 )}
             </Stack>
             <ButtonContainer>
-                <Button fullWidth variant="outlined" color="secondary">
-                    Save and Exit
-                </Button>
-                <Button
+                <LoadingButton
+                    loading={addUpdateNominee.isLoading}
                     onClick={handleValidateAndNext}
                     // onClick={() => setOpenNomineeAuthentication(true)}
                     fullWidth
                     variant="contained"
                     disabled={activeNominees.length === 0}
                 >
-                    {addUpdateNominee.isLoading && (
-                        <CircularProgress color="secondary" size={20} />
-                    )}
-                    {!addUpdateNominee.isLoading &&
-                        (nomineesAuthenticated ? 'Next' : 'AUTHENTICATE')}
-                </Button>
+                    {nomineesAuthenticated
+                        ? 'Save Progress'
+                        : 'AUTHENTICATE NOMINEES'}
+                </LoadingButton>
             </ButtonContainer>
         </Stack>
     )

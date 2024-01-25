@@ -370,9 +370,9 @@ export interface IBseClientDetails {
     bseRegistrationId: string
     parentCustomerId: string
     selfCustomerId: string
-    minorCustomerId: string
-    jointLife1CustomerId: string
-    jointLife2CustomerId: string
+    minorCustomerId: Nullable<string>
+    jointLife1CustomerId: Nullable<string>
+    jointLife2CustomerId: Nullable<string>
     requestString: string
     responseString: string
     failedMessage: string
@@ -382,9 +382,27 @@ export interface IBseClientDetails {
     lastApiStatus: string
     isNomineeAuthenticated: boolean
     investingFor: string
-    nominees: Nominee[]
+    primaryCustomerId: string
+    nomineeAuthenticationReturnUrl: Nullable<string>
+    createdBy: Nullable<string>
+    updatedBy: Nullable<string>
+    isClientAuthenticated: boolean
+    clientAuthenticationReturnUrl: Nullable<string>
+    nominees: BseNominee[]
     mandataregistrations: MandateRegistration[]
     fatcaDeclarations: FatcaDeclaration[]
+    isCustomerAuthenticated: boolean
+    isNomineesAuthenticated: boolean
+    isMandateRegistrationDone: boolean
+    isFatcDeclarationDone: boolean
+    eligibleFatcaDeclarationCustomerIds: string[]
+    pendingFatcaDeclarationCustomerIds: string[]
+}
+
+export interface BseNominee extends INomineeDetailsResponse {
+    bseclientRegId: string
+    isSyncedWithBseStar: boolean
+    isNomineeAuthenticated: boolean
 }
 
 interface FatcaDeclaration {

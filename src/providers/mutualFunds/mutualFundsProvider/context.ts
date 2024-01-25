@@ -12,28 +12,8 @@ import {
     IUnselectCart,
     IVerifyOTP,
 } from 'src/utilities'
-import { TMandateFormSchema } from '.'
 
 export interface IMutualFundsContext {
-    mandateDetails: TMandateFormSchema
-    setMandateDetails: React.Dispatch<
-        React.SetStateAction<{
-            bankAccount: string
-            name: string
-            maxLimit: number
-            startDate: Date
-            endDate: Date
-            paymentMethod: string
-            // newAccount: {
-            //     ifscCode: string
-            //     bankName: string
-            //     accountNumber: string
-            //     accHolderName: string
-            // } | null
-        }>
-    >
-    showMandateResult: boolean
-    setShowMandateResult: React.Dispatch<boolean>
     addToCart: (values: ICartDetails, successCallback?: () => void) => void
     mutualFundsCart: ICart[] | undefined
     MFCartResponse: IMFResp[] | undefined
@@ -44,10 +24,6 @@ export interface IMutualFundsContext {
     getMutualFundCartDetailsForAuth: () => void
     sendOtpCustomerAuth: (values: ISendOTP) => void
     verifyOtpCustomerAuth: (values: IVerifyOTP) => void
-    activeFundSetupStep: EFundSetupSteps
-    setActiveFundSetupStep: (step: EFundSetupSteps) => void
-    isFundSetupStatusOpen: boolean
-    setIsFundSetupStatusOpen: React.Dispatch<React.SetStateAction<boolean>>
     isMutualFundSetupComplete: boolean
     setIsMutualFundSetupComplete: React.Dispatch<React.SetStateAction<boolean>>
     funds: IFundDetails[]
@@ -72,10 +48,6 @@ export enum EMinorAccountSetupSteps {
 }
 
 export const MutualFundsContext = createContext<IMutualFundsContext>({
-    mandateDetails: {} as TMandateFormSchema,
-    setMandateDetails: () => {},
-    showMandateResult: false,
-    setShowMandateResult: () => {},
     addToCart: () => {},
     mutualFundsCart: [] as ICart[],
     MFCartResponse: [] as IMFResp[],
@@ -86,10 +58,6 @@ export const MutualFundsContext = createContext<IMutualFundsContext>({
     getMutualFundCartDetailsForAuth: () => {},
     sendOtpCustomerAuth: () => {},
     verifyOtpCustomerAuth: () => {},
-    activeFundSetupStep: EFundSetupSteps.fatcaRegistration,
-    setActiveFundSetupStep: (step: EFundSetupSteps) => {},
-    isFundSetupStatusOpen: false,
-    setIsFundSetupStatusOpen: () => {},
     isMutualFundSetupComplete: false,
     setIsMutualFundSetupComplete: () => {},
     funds: [],

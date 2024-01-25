@@ -42,6 +42,7 @@ export const useMFAccountSetup = () => {
         jointAccountHolderDetails,
         setJointAccountHolderDetails,
         getMinorCustomer,
+        setIsFundSetupStatusOpen,
     } = useMFSetupFormContext()
     const userType = searchParam.get('investingFor') ?? ''
     const investingAccountForm = useForm({
@@ -77,7 +78,9 @@ export const useMFAccountSetup = () => {
                 } else {
                     param.set('activeStep', EFundSetupSteps.nomineeDetails)
                 }
+                param.delete('editAcc')
                 setSearchParam(param)
+                setIsFundSetupStatusOpen(true)
             },
             onError: (err) => console.log(err),
         }

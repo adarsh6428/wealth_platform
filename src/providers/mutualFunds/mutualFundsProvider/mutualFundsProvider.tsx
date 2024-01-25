@@ -26,7 +26,7 @@ import {
     yup,
 } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
-import { EFundSetupSteps, MutualFundsContext } from './context'
+import { MutualFundsContext } from './context'
 
 export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
 
@@ -55,17 +55,14 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         useState<IVerifyOTP>()
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
-    const [isFundSetupStatusOpen, setIsFundSetupStatusOpen] = useState(true)
+
     const [searchParam, setSearchParam] = useSearchParams()
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
 
-    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
-        {} as TMandateFormSchema
-    )
     const { userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
-    const [showMandateResult, setShowMandateResult] = useState(false)
+
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
         Category: searchParam.get('Category')?.split(',') || [],
         subCategory:
@@ -100,17 +97,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 })) || [],
     })
 
-    const activeFundSetupStep = (searchParam.get('activeStep') ??
-        EFundSetupSteps.accountSetup) as EFundSetupSteps
-
-    const setActiveFundSetupStep = useCallback(
-        (step: EFundSetupSteps) => {
-            const param = new URLSearchParams(searchParam)
-            param.set('activeStep', step)
-            setSearchParam(param)
-        },
-        [searchParam, setSearchParam]
-    )
     const { pathname } = useLocation()
 
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -460,10 +446,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
-            mandateDetails,
-            setMandateDetails,
-            showMandateResult,
-            setShowMandateResult,
             addToCart,
             mutualFundsCart,
             removeFromCart,
@@ -476,10 +458,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             verifyOtpCustomerAuth,
             sendOTPAPIResponse,
             verifyOTPAPIResponse,
-            activeFundSetupStep,
-            setActiveFundSetupStep,
-            isFundSetupStatusOpen,
-            setIsFundSetupStatusOpen,
             isMutualFundSetupComplete,
             setIsMutualFundSetupComplete,
             funds,
@@ -490,8 +468,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             setFilterOptions,
         }),
         [
-            mandateDetails,
-            showMandateResult,
             addToCart,
             mutualFundsCart,
             removeFromCart,
@@ -504,9 +480,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             verifyOtpCustomerAuth,
             sendOTPAPIResponse,
             verifyOTPAPIResponse,
-            activeFundSetupStep,
-            setActiveFundSetupStep,
-            isFundSetupStatusOpen,
             isMutualFundSetupComplete,
             funds,
             investmentOptionsDetails,

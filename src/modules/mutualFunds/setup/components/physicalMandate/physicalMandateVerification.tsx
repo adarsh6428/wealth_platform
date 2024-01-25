@@ -1,3 +1,4 @@
+import { LoadingButton } from '@mui/lab'
 import {
     Button,
     Card,
@@ -15,7 +16,7 @@ import { useFormContext } from 'react-hook-form'
 import { UseQueryResult } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useMFSetupFormContext } from 'src/providers'
+import { TMandateFormSchema, useMFSetupFormContext } from 'src/providers'
 import { makeBase64 } from 'src/utilities'
 import { PhysicalMandateForm } from '.'
 import { IMandateDetail } from '../..'
@@ -29,7 +30,8 @@ export const PhysicalMandateVerification: FC<
 > = ({ formLink, setIsDetailEditable, getMandatesFromBse, sx, ...props }) => {
     const [isAddingPhysicalMandate, setIsAddingPhysicalMandate] =
         useState(false)
-    const { handleSubmit, setValue, watch, reset, formState } = useFormContext()
+    const { handleSubmit, setValue, watch, reset, formState } =
+        useFormContext<TMandateFormSchema>()
     const { customerId } = useParams()
     const [searchParam] = useSearchParams()
     const bseClientRegistrationId = searchParam.get('bseId') ?? ''
@@ -42,21 +44,25 @@ export const PhysicalMandateVerification: FC<
                 customerID: customerId ?? '',
                 bseClientRegistrationId,
                 addedBy: null,
-                amount: values.maxLimit,
+                amount: values.amount,
                 customer_bankdetailId: values.bankAccount,
-                bseRegMandateId: values.id?.toString() ?? null,
-                endDate: format(values.endDate, 'yyyy-MM-dd'),
+                bseRegMandateId:
+                    values.bseRegisteredMandateid?.toString() ?? null,
+                endDate: format(new Date(values.enddate), 'yyyy-MM-dd'),
                 isDeleted: false,
-                mandateName: values.name,
-                mandateType: values.paymentMethod,
-                startDate: format(values.startDate, 'yyyy-MM-dd'),
+                mandateName: values.mandatename,
+                mandateType: values.mandatetype,
+                startDate: format(new Date(values.startdate), 'yyyy-MM-dd'),
             },
             {
                 onSuccess: (res) => {
                     const resData: IMandateDetail = res.data.response
                     setIsAddingPhysicalMandate(true)
-                    setValue('physicalAuthUrl', resData.mandateFormUrl)
-                    setValue('id', resData.bseRegisteredMandateid)
+                    setValue('mandateFormUrl', resData.mandateFormUrl)
+                    setValue(
+                        'bseRegisteredMandateid',
+                        resData.bseRegisteredMandateid
+                    )
                     getMandatesFromBse.refetch()
                 },
             }
@@ -88,22 +94,19 @@ export const PhysicalMandateVerification: FC<
                         <Typography pl={2} variant="body1">
                             Confirm details above, generate & share with client.
                         </Typography>
-                        <Button
+                        <LoadingButton
                             variant="contained"
+                            loading={addMandate.isLoading}
                             onClick={() => {
-                                if (!watch('physicalAuthUrl')) {
+                                if (!watch('mandateFormUrl')) {
                                     handlePhysicalFormSubmit()
                                 } else {
                                     setIsAddingPhysicalMandate(true)
                                 }
                             }}
                         >
-                            {addMandate.isLoading ? (
-                                <CircularProgress size={20} color="secondary" />
-                            ) : (
-                                'Generate and Share Form'
-                            )}
-                        </Button>
+                            Generate and Share Form
+                        </LoadingButton>
                     </Stack>
                 </Stack>
                 <Stack direction="row">
@@ -121,7 +124,7 @@ export const PhysicalMandateVerification: FC<
                             Upload signed version once client shares back.
                         </Typography>
                         <Button
-                            disabled={!watch('physicalAuthUrl')}
+                            disabled={!watch('mandateFormUrl')}
                             variant="contained"
                             component="label"
                         >
@@ -151,15 +154,24 @@ export const PhysicalMandateVerification: FC<
                                             e.target.files[0]
                                         )
                                         setValue(
-                                            'physicalMandateSignedForm',
+                                            'mandateSignedFormUrl',
                                             base64File
                                         )
+                                        if (
+                                            watch('bseRegisteredMandateid') ==
+                                            null
+                                        )
+                                            return
+
                                         uploadPhysicalMandate.mutate(
                                             {
                                                 fileBytes: base64File.slice(
                                                     base64File.indexOf(',') + 1
                                                 ),
-                                                mandateId: watch('id'),
+                                                mandateId:
+                                                    watch(
+                                                        'bseRegisteredMandateid'
+                                                    ) ?? 0,
                                                 imageType: base64File.substring(
                                                     base64File.indexOf(
                                                         'data:'

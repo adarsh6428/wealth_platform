@@ -9,13 +9,7 @@ import {
     IAgentInfo,
     useAddAgentContext,
 } from 'src/providers/addAgent'
-import {
-    IDocs,
-    ISendUploadedDocs,
-    IUploadedDocs,
-    Nullable,
-    makeBase64,
-} from 'src/utilities'
+import { IDocs, ISendUploadedDocs, Nullable, makeBase64 } from 'src/utilities'
 
 export const useAgentDocs = () => {
     const [searchParam] = useSearchParams()
@@ -38,7 +32,25 @@ export const useAgentDocs = () => {
 
             const base64File = await makeBase64(file)
             setUploadedDocs((p) => {
-                if (!p) return null
+                if (!p)
+                    return {
+                        customerId: userId ?? '',
+                        artifacts: [
+                            {
+                                imagefile: base64File.slice(
+                                    base64File.indexOf(',') + 1
+                                ),
+                                type: value?.type || [],
+                                subtype: value?.subtypevalue || '',
+                                label: '',
+                                isOcrchecked: true,
+                                contentyype: base64File.substring(
+                                    base64File.indexOf('data:') + 5,
+                                    base64File.indexOf(';')
+                                ),
+                            },
+                        ],
+                    }
                 return {
                     ...p,
                     artifacts: [
@@ -60,7 +72,7 @@ export const useAgentDocs = () => {
                 }
             })
         },
-        [setUploadedDocs]
+        [setUploadedDocs, userId]
     )
 
     const getRequiredDocuments = useMutation(
@@ -185,8 +197,8 @@ export const useAgentDocs = () => {
     )
 
     const handleUploadDocument = useCallback(
-        (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
-            if (docs?.artifacts?.length === 0) {
+        (isSaveAndExit: boolean = false) => {
+            if (!uploadedDocs?.artifacts) {
                 updateAgentDetail.mutate(
                     {
                         userId: userId ?? '',
@@ -201,7 +213,7 @@ export const useAgentDocs = () => {
                 return
             }
 
-            const docsToUpload = docs?.artifacts?.flatMap((doc) => {
+            const docsToUpload = uploadedDocs?.artifacts?.flatMap((doc) => {
                 if (doc.type.length === 1) {
                     return {
                         ...doc,
@@ -211,6 +223,7 @@ export const useAgentDocs = () => {
                 const docsArray = doc.type.map((type) => ({ ...doc, type }))
                 return docsArray
             })
+
             sendAgentDocs.mutate({
                 userId: userId ?? '',
                 artifacts: docsToUpload,
@@ -228,19 +241,24 @@ export const useAgentDocs = () => {
         },
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [setActiveStep, uploadedDocs]
+        [
+            sendAgentDocs.mutate,
+            setActiveStep,
+            updateAgentDetail.mutate,
+            uploadedDocs,
+        ]
     )
 
     const onSaveAndExit = () => {
         if (uploadedDocs?.artifacts) {
-            handleUploadDocument(uploadedDocs, true)
+            handleUploadDocument(true)
         } else {
             setIsAddAgentOpen(false)
         }
     }
     useEffect(() => {
         setForwardAction({
-            callback: () => handleUploadDocument(uploadedDocs, false),
+            callback: () => handleUploadDocument(false),
         })
 
         return () => {
@@ -248,7 +266,9 @@ export const useAgentDocs = () => {
                 callback: () => {},
             })
         }
-    }, [handleUploadDocument, setForwardAction, uploadedDocs])
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [setForwardAction, uploadedDocs])
 
     return {
         handleGetRequiredDocument,

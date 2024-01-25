@@ -56,11 +56,9 @@ export const useAgentKycSummaryDetails = () => {
         setActiveStep,
         setForwardAction,
         updateErrorMessage,
-        uploadedDocs,
     } = useAddAgentContext()
     const { handleUploadDocument, handleSetUploadedDocs } = useAgentDocs()
 
-    const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
 
     const [searchParams] = useSearchParams()
@@ -176,6 +174,8 @@ export const useAgentKycSummaryDetails = () => {
                 firstName,
                 middleName,
                 lastName,
+                arn: values?.arn ?? '',
+                euin: values?.euin ?? '',
                 mobileNo: values?.mobileNo ?? '',
                 phoneNoBelongsTo: values?.phoneNoBelongsTo ?? '',
                 emailId: values?.emailId ?? '',
@@ -254,19 +254,24 @@ export const useAgentKycSummaryDetails = () => {
         // setActiveStep(EAddAgentSteps.addDoc)
     }
 
-    console.log({ uploadedDocs })
-
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit((values) => {
                 agentSubmitHandler(values)
-                handleUploadDocument(uploadedDocs, false)
+                handleUploadDocument(false)
 
                 const nameParts = values?.fullName?.split(' ') ?? []
                 // setActiveStep(EAddAgentSteps.addDetail)
             })(),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [AgentData, customerId, kycSummaryForm, setActiveStep, setAgentData]
+        [
+            AgentData,
+            customerId,
+            kycSummaryForm,
+            setActiveStep,
+            setAgentData,
+            handleUploadDocument,
+        ]
     )
     useEffect(() => {
         setForwardAction({

@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { emailRegex, nameRegex, phoneRegex, pinCodeRegex, regEx, yup } from '..'
+import { nameRegex, pinCodeRegex, regEx, yup } from '..'
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),
@@ -21,22 +21,14 @@ const documentResolver = yup.object().shape({
 })
 export const agentKycSchema = yup.object().shape({
     smokingStatus: yup.string().required(' smoking Status isRequired field'),
-    occupation: yup.string().required('Occupation is Required field'),
-    taxStatus: yup.string().required('Tax Status is Required field'),
+    occupation: yup.string(),
+    taxStatus: yup.string(),
     euin: yup.string().required('EUIN is Required field'),
     arn: yup.string().required('ARN is Required field'),
-    mobileNo: yup
-        .string()
-        .matches(phoneRegex, 'Invalid number')
-        .required('Mobile Number is Required Field'),
-    phoneNoBelongsTo: yup
-        .string()
-        .required('Phone Belongs To is Required Field'),
-    emailId: yup
-        .string()
-        .matches(emailRegex, 'Invalid email')
-        .required('EmailId is Required Field'),
-    emailBelongsTo: yup.string().required('Email Belongs To is Required Field'),
+    mobileNo: yup.string(),
+    phoneNoBelongsTo: yup.string(),
+    emailId: yup.string(),
+    emailBelongsTo: yup.string(),
     aadhaarNo: yup
         .string()
         .required('Required field')

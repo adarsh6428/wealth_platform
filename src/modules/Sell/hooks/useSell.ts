@@ -62,7 +62,10 @@ export const useSell = () => {
         name: 'sortBY',
     })
 
-    const [leadData, setLeadData] = useState<Nullable<ILeadData>>(null)
+    const [leadData, setLeadData] = useState<ILeadData>({
+        ONGOING: null,
+        STARTNEW: null,
+    })
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
 
@@ -78,32 +81,27 @@ export const useSell = () => {
                 ),
             onSuccess: (res: AxiosResponse) => {
                 if (tab === 'ONGOING') {
-                    return setLeadData((p) => {
-                        if (!p)
-                            return {
-                                ONGOING: res.data.response,
-                                STARTNEW: null,
-                            }
-                        return {
-                            ...p,
-                            ONGOING: res.data.response,
-                        }
-                    })
-                }
-                return setLeadData((p) => {
-                    if (!p)
-                        return {
-                            ONGOING: null,
-                            STARTNEW: res.data.response,
-                        }
-                    return {
+                    return setLeadData((p) => ({
                         ...p,
-                        STARTNEW: res.data.response,
-                    }
-                })
+                        ONGOING: res.data.response?.sort(
+                            (a: ILead, b: ILead) => {
+                                if (!a.createdOn) return 1
+                                if (!b.createdOn) return -1
+                                return (
+                                    new Date(b.createdOn ?? '').getTime() -
+                                    new Date(a.createdOn ?? '').getTime()
+                                )
+                            }
+                        ),
+                    }))
+                }
+                return setLeadData((p) => ({
+                    ...p,
+                    STARTNEW: res.data.response,
+                }))
             },
 
-            enabled: !!userId && !leadData,
+            enabled: !!userId,
         }))
     )
 

@@ -1,7 +1,6 @@
 import { Search } from '@mui/icons-material'
 import { Chip, Stack, Typography, alpha, useTheme } from '@mui/material'
 import { format } from 'date-fns'
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TextInput } from 'src/components'
 import { ILead } from '..'
@@ -90,30 +89,34 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                         }
                                     >
                                         <Stack
-                                            direction="row"
+                                            direction="row-reverse"
                                             justifyContent="space-between"
                                             alignItems="center"
                                         >
-                                            <Chip
-                                                label={category}
-                                                sx={{
-                                                    backgroundColor:
-                                                        'primary.dark',
-                                                    fontSize: 12,
-                                                    fontWeight: 700,
-                                                }}
-                                            />
                                             <Typography
                                                 variant="body2"
                                                 fontSize={11}
                                             >
-                                                {format(
-                                                    new Date(
-                                                        createdOn ?? new Date()
-                                                    ),
-                                                    'dd MMM yyyy'
-                                                )}
+                                                {createdOn &&
+                                                    format(
+                                                        new Date(
+                                                            createdOn ??
+                                                                new Date()
+                                                        ),
+                                                        'dd MMM yyyy'
+                                                    )}
                                             </Typography>
+                                            {category && (
+                                                <Chip
+                                                    label={category}
+                                                    sx={{
+                                                        backgroundColor:
+                                                            'primary.dark',
+                                                        fontSize: 12,
+                                                        fontWeight: 700,
+                                                    }}
+                                                />
+                                            )}
                                         </Stack>
                                         <Typography variant="h6">
                                             {fullName}

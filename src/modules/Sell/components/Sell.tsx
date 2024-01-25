@@ -1,18 +1,21 @@
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Tab, alpha, useTheme } from '@mui/material'
-import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { OngoingLeads, StartNew } from '.'
 import { useSell } from '..'
 
 export type SellTabs = 'ONGOING' | 'STARTNEW'
 export function Sell() {
-    const [value, setValue] = useState<SellTabs>('ONGOING')
     const theme = useTheme()
+    const [searchParam, setSearchParam] = useSearchParams()
 
     const handleChange = (event: React.SyntheticEvent, newValue: SellTabs) => {
-        setValue(newValue)
+        const newParams = new URLSearchParams(searchParam)
+        newParams.set('tab', newValue)
+        setSearchParam(newParams, { replace: true })
     }
+    const value = searchParam.get('tab') || 'ONGOING'
     const { formattedLeads, newStartLeads, form } = useSell()
     return (
         <TabContext value={value}>
@@ -43,22 +46,8 @@ export function Sell() {
                     },
                 }}
             >
-                <Tab
-                    sx={{
-                        fontWeight: value === 'ONGOING' ? 800 : 400,
-                        color: 'common.white',
-                    }}
-                    label="Ongoing Leads"
-                    value="ONGOING"
-                />
-                <Tab
-                    sx={{
-                        fontWeight: value === 'STARTNEW' ? 800 : 400,
-                        color: 'common.white',
-                    }}
-                    label="Start New"
-                    value="STARTNEW"
-                />
+                <Tab label="Ongoing Leads" value="ONGOING" />
+                <Tab label="Start New" value="STARTNEW" />
             </TabList>
             <FormProvider {...form}>
                 <TabPanel sx={{ p: 0 }} value="ONGOING">

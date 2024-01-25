@@ -239,7 +239,7 @@ export const AddKycCertiticates = () => {
             agentDetailAPI?.stagecode === 'TRCE' ||
             agentDetailAPI?.stagecode === 'STCO'
         ) {
-            if (isValid && isTrainingComplete) {
+            if (isValid) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',
                     loggedUserID: agentDetailAPI?.userId ?? '',
@@ -254,7 +254,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isValid, isTrainingComplete])
+    }, [isValid])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -742,14 +742,19 @@ export const AddKycCertiticates = () => {
                         </List>
                         <Button
                             variant="outlined"
-                            onClick={() => setIsTrainingComplete(true)}
+                            onClick={() =>
+                                window.open(
+                                    'https://staging.chaptervitamins.com/wealth-right/',
+                                    '_blank'
+                                )
+                            }
                         >
                             VISIT LEARNING PORTAL
                         </Button>
                     </Stack>
                 </Container>
 
-                {isValid && isTrainingComplete && <SuccessOrientation />}
+                {isValid && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )

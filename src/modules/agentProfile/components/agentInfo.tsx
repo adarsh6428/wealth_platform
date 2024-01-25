@@ -1,9 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { DescriptionOutlined, OpenInFull } from '@mui/icons-material'
+import { Close, DescriptionOutlined, OpenInFull } from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
+    Dialog,
+    DialogContent,
+    DialogTitle,
     IconButton,
     Stack,
     Tab,
@@ -12,13 +15,15 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { Document, Page } from 'react-pdf'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { Header, TextInput } from 'src/components'
+import { AddAccounts } from 'src/components/shared'
 import { useAgentBoardingContext } from 'src/providers'
-import { yup } from 'src/utilities'
+import { isPDF, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { stateMasters } from 'src/utilities/masters'
 
@@ -32,6 +37,24 @@ export function AgentInfo() {
     const navigate = useNavigate()
     const [value, setValue] = useState(0)
     const theme = useTheme()
+    const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
+    const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
+    const { agentId } = useParams()
+    const { agentDetailAPI } = useAgentBoardingContext()
+    const { setSearchText } = useAgentDetails()
+
+    useEffect(() => {
+        setSearchText(agentId ?? '')
+    })
+
+    const handleCurrentActiveDoc = (docId: number) => {
+        setCurrentActiveDoc(docId)
+        handleShowAgentDoc()
+    }
+
+    const handleShowAgentDoc = () => {
+        setShowAgentDoc(!showAgentDoc)
+    }
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue)
@@ -39,8 +62,8 @@ export function AgentInfo() {
 
     const AgentInfoForm = useForm({
         defaultValues: {
-            phone: '',
-            email: '',
+            phone: agentDetailAPI?.mobileNumber,
+            email: agentDetailAPI?.emailId,
         },
         resolver: yupResolver(
             yup.object({
@@ -48,14 +71,6 @@ export function AgentInfo() {
                 email: yup.string(),
             })
         ),
-    })
-
-    const { agentId } = useParams()
-    const { agentDetailAPI } = useAgentBoardingContext()
-    const { setSearchText } = useAgentDetails()
-
-    useEffect(() => {
-        setSearchText(agentId ?? '')
     })
 
     let fullAddress = ''
@@ -124,16 +139,6 @@ export function AgentInfo() {
                             height={60}
                             width={60}
                             border="2px solid white"
-                            // onClick={() =>
-                            //     openFilePreview({
-                            //         files: [
-                            //             {
-                            //                 id: 'userDocId',
-                            //                 path: profilePhoto,
-                            //             },
-                            //         ],
-                            //     })
-                            // }
                         />
                         <Button variant="text" component="label">
                             Retake / Re-upload photo
@@ -312,7 +317,13 @@ export function AgentInfo() {
                                     <Typography variant="body2">
                                         {docs.label}
                                     </Typography>
-                                    <IconButton>
+                                    <IconButton
+                                        onClick={() =>
+                                            handleCurrentActiveDoc(
+                                                docs.userDocId
+                                            )
+                                        }
+                                    >
                                         <OpenInFull
                                             sx={{
                                                 color: theme.palette.info.light,
@@ -324,39 +335,75 @@ export function AgentInfo() {
                         </Box>
                     ))}
 
-                    {/* {document.map((item) => (
-                        <Box key={item.label}>
-                            <Box sx={{ my: 1.5 }}>
-                                <Typography fontSize={18} fontWeight={800}>
-                                    {item.label}
-                                </Typography>
-                            </Box>
-                            <Card sx={{ p: 2, borderRadius: '18px' }}>
-                                <IconButton
-                                    sx={{
-                                        borderRadius: '60px',
-                                        background: theme.palette.info.main,
-                                        p: 1,
-                                    }}
-                                >
-                                    <DescriptionOutlined />
-                                </IconButton>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ mt: 1 }}
-                                >
-                                    <Typography>IMG939131.jpg</Typography>
-                                    <OpenInFull
-                                        sx={{ color: theme.palette.info.light }}
-                                    />
-                                </Stack>
-                            </Card>
-                        </Box>
-                    ))} */}
+                    <Dialog
+                        fullScreen
+                        open={showAgentDoc}
+                        onClose={handleShowAgentDoc}
+                        PaperProps={{
+                            style: {
+                                width: '100%',
+                                background: theme.palette.common.black,
+                                textAlign: 'center',
+                            },
+                        }}
+                    >
+                        {agentDetailAPI?.userDocs.map(
+                            (doc) =>
+                                doc.userDocId === currentActiveDoc && (
+                                    <Fragment key={doc.userDocId}>
+                                        <DialogTitle>
+                                            <Stack
+                                                flexDirection="row"
+                                                alignItems="center"
+                                                justifyContent="space-between"
+                                                gap={2}
+                                            >
+                                                <Typography variant="body2">
+                                                    {doc.shortname}
+                                                </Typography>
+                                                <IconButton
+                                                    onClick={handleShowAgentDoc}
+                                                    disableRipple
+                                                >
+                                                    <Close />
+                                                </IconButton>
+                                            </Stack>
+                                        </DialogTitle>
+                                        <DialogContent>
+                                            {isPDF(doc.docName) ? (
+                                                <Document file={doc.docpath}>
+                                                    <Page
+                                                        scale={0.7}
+                                                        pageNumber={1}
+                                                        renderTextLayer={false}
+                                                        renderAnnotationLayer={
+                                                            false
+                                                        }
+                                                    />
+                                                </Document>
+                                            ) : (
+                                                <img
+                                                    src={doc.docpath}
+                                                    alt="Uploaded"
+                                                    style={{
+                                                        maxWidth: '100%',
+                                                        maxHeight: '350px',
+                                                        objectFit: 'contain',
+                                                    }}
+                                                />
+                                            )}
+                                        </DialogContent>
+                                    </Fragment>
+                                )
+                        )}
+                    </Dialog>
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={2}>
-                    Test
+                    <AddAccounts
+                        maxAccounts={5}
+                        agentId={agentId}
+                        onSuccessAction={() => {}}
+                    />
                 </CustomTabPanel>
             </Box>
         </AgentInfoStyles>

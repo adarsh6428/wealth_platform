@@ -1,5 +1,13 @@
 import { Close } from '@mui/icons-material'
-import { Box, Button, Dialog, Divider, Stack } from '@mui/material'
+import {
+    Box,
+    Button,
+    CircularProgress,
+    Dialog,
+    Divider,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { UseQueryResult } from 'react-query'
@@ -8,7 +16,6 @@ import {
     EFundSetupSteps,
     useCustomerContext,
     useMFSetupFormContext,
-    useMutualFundsContext,
 } from 'src/providers'
 import { INomineeAuthenticationDetails, TNomineeSchema } from 'src/utilities'
 import { NomineeAuthStatus, NomineeCard, OtpVerification } from '.'
@@ -30,7 +37,8 @@ export const NomineeAuthentication = ({
     const { customerData } = useCustomerContext()
     const { jointAccountHolderDetails, bseClientDetails } =
         useMFSetupFormContext()
-    const { setActiveFundSetupStep } = useMutualFundsContext()
+    const { setActiveFundSetupStep, setIsFundSetupStatusOpen } =
+        useMFSetupFormContext()
     const [showNomineeAuthStatus, setShowNomineeAuthStatus] = useState(false)
 
     const onNext = async () => {
@@ -83,7 +91,8 @@ export const NomineeAuthentication = ({
     const onAuthStatusClose = () => {
         setShowNomineeAuthStatus(false)
         setOpenNomineeAuthentication(false)
-        setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+        setIsFundSetupStatusOpen(true)
+        setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration)
     }
 
     return (
@@ -122,42 +131,50 @@ export const NomineeAuthentication = ({
                     },
                 }}
             />
-            <Stack direction="column" p={2} gap={4}>
-                {nomineeDetails.map((nominee, index) => (
-                    <NomineeCard
-                        key={nominee.id + nominee.pan}
-                        index={index}
-                        nominee={nominee}
-                    />
-                ))}
-                <Divider />
-                {usersForNomineeAuth.map((user) => (
-                    <OtpVerification
-                        key={user.customerId}
-                        name={user.name ?? 'N/A'}
-                        applicantNumber={user.applicantNumber}
-                        customerId={user.customerId ?? ''}
-                        isAuthenticated={user.isAuthenticated}
-                    />
-                ))}
-            </Stack>
-            <ButtonContainer>
-                <Button
-                    onClick={() => {
-                        setActiveFundSetupStep(
-                            EFundSetupSteps.mandateRegistration
-                        )
-                    }}
-                    variant="outlined"
+            {getCustomerNominees.isFetching && (
+                <CircularProgress
+                    sx={{ my: 4, mx: 'auto' }}
                     color="secondary"
-                    fullWidth
-                >
-                    Skip for now
-                </Button>
-                <Button onClick={onNext} variant="contained" fullWidth>
-                    Save
-                </Button>
-            </ButtonContainer>
+                />
+            )}
+            {!getCustomerNominees.isFetching && (
+                <>
+                    <Stack direction="column" p={2} gap={3}>
+                        {nomineeDetails.map((nominee, index) => (
+                            <NomineeCard
+                                key={nominee.id + nominee.pan}
+                                index={index}
+                                nominee={nominee}
+                            />
+                        ))}
+                        <Button
+                            variant="outlined"
+                            onClick={() => setOpenNomineeAuthentication(false)}
+                        >
+                            Add more nominees
+                        </Button>
+                        <Divider />
+                        <Typography variant="h5">
+                            Nominee selection&apos;s authentication by all
+                            account holders
+                        </Typography>
+                        {usersForNomineeAuth.map((user) => (
+                            <OtpVerification
+                                key={user.customerId}
+                                name={user.name ?? 'N/A'}
+                                applicantNumber={user.applicantNumber}
+                                customerId={user.customerId ?? ''}
+                                isAuthenticated={user.isAuthenticated}
+                            />
+                        ))}
+                    </Stack>
+                    <ButtonContainer>
+                        <Button onClick={onNext} variant="contained" fullWidth>
+                            Save Progress
+                        </Button>
+                    </ButtonContainer>
+                </>
+            )}
         </Dialog>
     )
 }

@@ -259,7 +259,7 @@ export const MinorDetailsAndDocs = ({
                     variant="outlined"
                     fullWidth
                 >
-                    Save and Exit
+                    Continue Later
                 </Button>
                 <Button
                     onClick={handleMinorDetailsSubmit}

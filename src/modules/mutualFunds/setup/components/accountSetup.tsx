@@ -34,11 +34,8 @@ export const MutualFundsAccountSetup = () => {
     } = useMFAccountSetup()
 
     const { customerData } = useCustomerContext()
-    const {
-        minorDetails,
-        jointAccountHolderDetails,
-        setIsFundSetupStatusOpen,
-    } = useMFSetupFormContext()
+    const { minorDetails, jointAccountHolderDetails, toggleIsSetupStatusOpen } =
+        useMFSetupFormContext()
     const [isAddingForMinor, setIsAddingForMinor] = useState(false)
     const [searchParams, setSearchParams] = useSearchParams()
 
@@ -56,7 +53,7 @@ export const MutualFundsAccountSetup = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            setIsFundSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true)
                         },
                     },
                     text: {

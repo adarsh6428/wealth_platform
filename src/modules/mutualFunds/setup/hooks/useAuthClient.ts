@@ -4,7 +4,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import { useMFSetupFormContext } from 'src/providers'
 
 export const useAuthClient = () => {
-    const { bseClientDetails, getBseClientDetails, setIsFundSetupStatusOpen } =
+    const { bseClientDetails, getBseClientDetails, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
 
     const postClientAuth = useMutation(
@@ -17,9 +17,8 @@ export const useAuthClient = () => {
 
         {
             onSuccess: (res) => {
-                // TODO : this below line is for testing
                 getBseClientDetails?.refetch()
-                setIsFundSetupStatusOpen(true)
+                toggleIsSetupStatusOpen(true)
                 handleExternalSiteRedirect(res.data.response)
                 console.log(res)
             },
@@ -32,9 +31,9 @@ export const useAuthClient = () => {
     const onLoopBack = ({ url }: { url?: string }) => {
         const params = new URL(url ?? '').searchParams
         const status = params.get('STATUS')
-        if (status === 'Y') {
-            postClientAuth.mutate({ status: 'Y' })
-        }
+        // if (status === 'Y') { // TODO: uncomment it when bse starts working
+        postClientAuth.mutate({ status: 'Y' })
+        // }
     }
     const { handleExternalSiteRedirect } = useFlutterLoopBack(onLoopBack)
     const clientAuthMutation = useMutation(
@@ -47,7 +46,13 @@ export const useAuthClient = () => {
             ),
         {
             onSuccess: (res) => {
-                handleExternalSiteRedirect(res.data.response)
+                if (window.flutter_inappwebview) {
+                    handleExternalSiteRedirect(res.data.response)
+                    return
+                }
+                window.open(res.data.response, '_blank')
+                // TODO: this is for testing purpose only in web
+                postClientAuth.mutate({ status: 'Y' })
                 console.log(res)
             },
             onError: (err) => {

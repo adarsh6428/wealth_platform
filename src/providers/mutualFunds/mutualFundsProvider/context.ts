@@ -36,17 +36,6 @@ export interface IMutualFundsContext {
     setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
 }
 
-export enum EFundSetupSteps {
-    accountSetup = 'Investing Account Details',
-    nomineeDetails = 'Nominee Details',
-    mandateRegistration = 'Mandate Registration',
-    fatcaRegistration = 'FATCA',
-}
-export enum EMinorAccountSetupSteps {
-    detailsAndDocs = 'Details and Docs',
-    addBankAccount = 'Bank Account Credentials',
-}
-
 export const MutualFundsContext = createContext<IMutualFundsContext>({
     addToCart: () => {},
     mutualFundsCart: [] as ICart[],

@@ -26,15 +26,12 @@ export const useNomineeWrapper = () => {
     const bseClientCode = searchParam.get('bseId')
     const [isAuthPrimaryClientOpen, setIsAuthPrimaryClientOpen] =
         useState(false)
-    const { bseClientDetails, getBseClientDetails } = useMFSetupFormContext()
-
-    const [openNomineeAuthentication, setOpenNomineeAuthentication] =
-        useState<boolean>(
-            ((!!bseClientDetails?.nominees.length &&
-                bseClientDetails?.isCustomerAuthenticated) ||
-                bseClientDetails?.isNomineesAuthenticated) ??
-                false
-        )
+    const {
+        bseClientDetails,
+        getBseClientDetails,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
+    } = useMFSetupFormContext()
 
     const getCustomerNominees = useQuery(
         ['getCustomerNominees'],

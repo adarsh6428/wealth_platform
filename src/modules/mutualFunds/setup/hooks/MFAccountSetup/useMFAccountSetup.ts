@@ -42,7 +42,6 @@ export const useMFAccountSetup = () => {
         jointAccountHolderDetails,
         setJointAccountHolderDetails,
         getMinorCustomer,
-        setIsFundSetupStatusOpen,
     } = useMFSetupFormContext()
     const userType = searchParam.get('investingFor') ?? ''
     const investingAccountForm = useForm({
@@ -72,6 +71,7 @@ export const useMFAccountSetup = () => {
                 const param = new URLSearchParams(searchParam)
                 const response = res.data.response as ICreateBSEResponse
                 param.set('bseId', response?.bseRegistrationId)
+                param.set('stat', 'true')
                 if (userType === 'minor') {
                     getMinorCustomer?.refetch()
                     param.set('activeStep', EFundSetupSteps.mandateRegistration)
@@ -79,8 +79,7 @@ export const useMFAccountSetup = () => {
                     param.set('activeStep', EFundSetupSteps.nomineeDetails)
                 }
                 param.delete('editAcc')
-                setSearchParam(param)
-                setIsFundSetupStatusOpen(true)
+                setSearchParam(param, { replace: true })
             },
             onError: (err) => console.log(err),
         }

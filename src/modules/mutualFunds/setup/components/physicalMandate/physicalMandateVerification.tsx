@@ -16,8 +16,8 @@ import { useFormContext } from 'react-hook-form'
 import { UseQueryResult } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { TMandateFormSchema, useMFSetupFormContext } from 'src/providers'
-import { makeBase64 } from 'src/utilities'
+import { useMFSetupFormContext } from 'src/providers'
+import { TMandateFormSchema, makeBase64 } from 'src/utilities'
 import { PhysicalMandateForm } from '.'
 import { IMandateDetail } from '../..'
 
@@ -30,7 +30,7 @@ export const PhysicalMandateVerification: FC<
 > = ({ formLink, setIsDetailEditable, getMandatesFromBse, sx, ...props }) => {
     const [isAddingPhysicalMandate, setIsAddingPhysicalMandate] =
         useState(false)
-    const { handleSubmit, setValue, watch, reset, formState } =
+    const { handleSubmit, setValue, watch, reset } =
         useFormContext<TMandateFormSchema>()
     const { customerId } = useParams()
     const [searchParam] = useSearchParams()

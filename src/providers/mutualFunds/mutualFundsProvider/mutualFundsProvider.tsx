@@ -22,13 +22,9 @@ import {
     IUnselectCart,
     IVerifyOTP,
     Nullable,
-    mandateRegistrationResolver,
-    yup,
 } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { MutualFundsContext } from './context'
-
-export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
 
 interface IAddToCartRequest {
     agentId: string
@@ -46,7 +42,6 @@ interface IAddToCartRequest {
     orderType: string
     allRedeem: boolean
 }
-const { mandateRegistrationSchema } = mandateRegistrationResolver()
 export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [isMutualFundSetupComplete, setIsMutualFundSetupComplete] =
         useState(false)

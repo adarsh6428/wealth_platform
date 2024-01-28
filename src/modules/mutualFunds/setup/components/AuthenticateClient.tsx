@@ -12,7 +12,7 @@ import { useAuthClient } from '..'
 export const AuthenticateClient = () => {
     const { customerData, userAge, permanentAddress } = useCustomerContext()
     const {
-        setIsFundSetupStatusOpen,
+        toggleIsSetupStatusOpen,
         bseClientDetails,
         setActiveFundSetupStep,
         toggleEditInvestingAccount,
@@ -34,7 +34,7 @@ export const AuthenticateClient = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            setIsFundSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true)
                         },
                     },
                     text: {

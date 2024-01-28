@@ -2,12 +2,13 @@ import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseMutationResult, UseQueryResult } from 'react-query'
 import { IAddMandate } from 'src/modules/mutualFunds'
-import { EFundSetupSteps, IClientInfo, TMandateFormSchema } from 'src/providers'
+import { EFundSetupSteps, IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
     IMinorClientDetails,
     Nullable,
+    TMandateFormSchema,
 } from 'src/utilities'
 
 interface IMFSetupForm {
@@ -37,14 +38,18 @@ interface IMFSetupForm {
         step: EFundSetupSteps,
         additionalParams?: Record<string, string>
     ) => void
-    isFundSetupStatusOpen: boolean
-    setIsFundSetupStatusOpen: React.Dispatch<React.SetStateAction<boolean>>
+    toggleIsSetupStatusOpen: (
+        toggle?: boolean,
+        additionalParams?: Record<string, string>
+    ) => void
     toggleEditInvestingAccount: (toggle?: boolean) => void
     isEditInvestingAccount: boolean
     getBseClientDetails?: UseQueryResult<AxiosResponse>
     setBseClientDetails: React.Dispatch<
         React.SetStateAction<IBseClientDetails | undefined>
     >
+    openNomineeAuthentication: boolean
+    setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
@@ -71,10 +76,11 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
     >,
     activeFundSetupStep: EFundSetupSteps.accountSetup,
     setActiveFundSetupStep: () => {},
-    isFundSetupStatusOpen: true,
-    setIsFundSetupStatusOpen: () => {},
+    toggleIsSetupStatusOpen: () => {},
     toggleEditInvestingAccount: () => {},
     isEditInvestingAccount: false,
     setBseClientDetails: () => {},
+    openNomineeAuthentication: false,
+    setOpenNomineeAuthentication: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

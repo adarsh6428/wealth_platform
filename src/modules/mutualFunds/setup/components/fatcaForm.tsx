@@ -16,7 +16,7 @@ export const countryOptions = [
 export const FatcaRegistration = () => {
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
-    const { setIsFundSetupStatusOpen, bseClientDetails, minorDetails } =
+    const { toggleIsSetupStatusOpen, bseClientDetails, minorDetails } =
         useMFSetupFormContext()
     const {
         fatcaRegistrationForm,
@@ -82,7 +82,7 @@ export const FatcaRegistration = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            setIsFundSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true)
                         },
                     },
                     text: {
@@ -137,7 +137,7 @@ export const FatcaRegistration = () => {
                     fullWidth
                     variant="contained"
                     onClick={() => {
-                        setIsFundSetupStatusOpen(true)
+                        toggleIsSetupStatusOpen(true)
                     }}
                     loading={addFatca.isLoading}
                 >

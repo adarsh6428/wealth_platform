@@ -17,7 +17,7 @@ import { AuthPrimaryClientDialog } from './nomineeAuth/AuthPrimaryClientDialog'
 const MAX_NOMINEES = 3
 export const NomineeWrapper = () => {
     const { customerData } = useCustomerContext()
-    const { setActiveFundSetupStep, setIsFundSetupStatusOpen } =
+    const { setActiveFundSetupStep, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
     const {
         nomineesAuthenticated,
@@ -30,8 +30,6 @@ export const NomineeWrapper = () => {
         handleShareSubmit,
         handleOnDelete,
         handleOnSave,
-        openNomineeAuthentication,
-        setOpenNomineeAuthentication,
         isAuthPrimaryClientOpen,
         setIsAuthPrimaryClientOpen,
     } = useNomineeWrapper()
@@ -45,8 +43,9 @@ export const NomineeWrapper = () => {
 
     const handleValidateAndNext = () => {
         if (nomineesAuthenticated) {
-            setIsFundSetupStatusOpen(true)
-            setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration)
+            setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
+                stat: 'true',
+            })
             return
         }
         const invalidForm = savedForm
@@ -70,7 +69,7 @@ export const NomineeWrapper = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            setIsFundSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true)
                         },
                     },
                     text: {
@@ -85,8 +84,6 @@ export const NomineeWrapper = () => {
             />
             <NomineeAuthentication
                 nomineeDetails={activeNominees}
-                openNomineeAuthentication={openNomineeAuthentication}
-                setOpenNomineeAuthentication={setOpenNomineeAuthentication}
                 getCustomerNominees={getCustomerNominees}
                 authenticationDetails={nominees?.authenticationDetails}
             />

@@ -12,11 +12,11 @@ import { addDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header } from 'src/components'
 import {
-    TMandateFormSchema,
     useCountryContext,
     useCustomerContext,
     useMFSetupFormContext,
 } from 'src/providers'
+import { TMandateFormSchema } from 'src/utilities'
 import { AddMandateFormDialog, paymentOptions } from '.'
 import { IMandateDetail, useMandateRegistration } from '..'
 import { MandateRegistrationSuccess } from '../..'
@@ -43,9 +43,7 @@ export function MandateRegistration() {
         addMandate,
         getMandatesFromBse,
     } = useMandateRegistration()
-    const { symbol } = useCountryContext()
-    const { setActiveFundSetupStep, setIsFundSetupStatusOpen } =
-        useMFSetupFormContext()
+    const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const { customerData } = useCustomerContext()
 
     const resetForm = () =>
@@ -76,7 +74,7 @@ export function MandateRegistration() {
                     },
                     iconAction: {
                         primary: () => {
-                            setIsFundSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true)
                         },
                     },
                     text: {
@@ -192,7 +190,7 @@ export function MandateRegistration() {
                 <LoadingButton
                     fullWidth
                     variant="contained"
-                    onClick={() => setIsFundSetupStatusOpen(true)}
+                    onClick={() => toggleIsSetupStatusOpen(true)}
                     loading={addMandate.isLoading}
                 >
                     Save Progress
@@ -224,7 +222,6 @@ interface MandateCardProps {
 
 const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
     return (
         <Card
             key={mandate.mandateId}

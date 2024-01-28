@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import { CheckCircle, Close } from '@mui/icons-material'
 import {
     Box,
@@ -12,12 +13,13 @@ import {
     Typography,
 } from '@mui/material'
 import { Fragment } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext, useCustomerContext } from 'src/providers'
 import {
     EFundSetupSteps,
+    fundStepStatusParam,
     useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
@@ -35,19 +37,22 @@ interface IProps {}
 export const MutualFundsSetupStatus: React.FC<IProps> = () => {
     const { customerData } = useCustomerContext()
     const { formatCurrency } = useCountryContext()
-
+    const [searchParams] = useSearchParams()
+    const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
     const {
-        isFundSetupStatusOpen,
-        setIsFundSetupStatusOpen,
+        toggleIsSetupStatusOpen,
         setActiveFundSetupStep,
         bseClientDetails,
         jointAccountHolderDetails,
         minorDetails,
+        setOpenNomineeAuthentication,
     } = useMFSetupFormContext()
     const { isMobile } = useViewPort()
     const [searchParam] = useSearchParams()
     const goalId = searchParam.get('goalId')
     const fundId = searchParam.get('fundId')
+
+    const navigate = useNavigate()
 
     const users = [
         customerData,
@@ -134,6 +139,16 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled: false,
             hidden: false,
             value: EFundSetupSteps.accountSetup,
+            onClick: () => {
+                const editAcc = !bseClientDetails?.investingFor
+                    ? 'true'
+                    : 'false'
+
+                setActiveFundSetupStep(EFundSetupSteps.accountSetup, {
+                    editAcc,
+                    [fundStepStatusParam]: 'false',
+                })
+            },
             status: {
                 type: !bseClientDetails?.investingFor
                     ? 'error'
@@ -144,7 +159,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                     ? 'Pending'
                     : bseClientDetails?.isCustomerAuthenticated
                       ? 'Verified'
-                      : 'Authenication Pending',
+                      : 'Authentication Pending',
             },
         },
         [EFundSetupSteps.nomineeDetails]: {
@@ -159,6 +174,16 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled: !bseClientDetails?.investingFor,
             hidden: bseClientDetails?.investingFor.toLowerCase() === 'minor',
             value: EFundSetupSteps.nomineeDetails,
+            onClick: () => {
+                setActiveFundSetupStep(EFundSetupSteps.nomineeDetails, {
+                    [fundStepStatusParam]: 'false',
+                })
+                if (bseClientDetails?.isClientAuthenticated) {
+                    setOpenNomineeAuthentication(true)
+                    return
+                }
+                setOpenNomineeAuthentication(false)
+            },
             status: {
                 type: !bseClientDetails?.nominees.length
                     ? 'error'
@@ -174,10 +199,17 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         },
         [EFundSetupSteps.fatcaRegistration]: {
             title: 'FATCA Declaration',
-            disabled: !bseClientDetails?.isCustomerAuthenticated,
+            disabled:
+                !bseClientDetails?.isCustomerAuthenticated ||
+                !bseClientDetails.isNomineesAuthenticated,
             hidden: false,
             value: EFundSetupSteps.fatcaRegistration,
             description: fatcaDescription,
+            onClick: () => {
+                setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
+                    [fundStepStatusParam]: 'false',
+                })
+            },
             status: {
                 type: !bseClientDetails?.isFatcDeclarationDone
                     ? 'error'
@@ -189,10 +221,17 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         },
         [EFundSetupSteps.mandateRegistration]: {
             title: 'Mandate Registration',
-            disabled: !bseClientDetails?.isCustomerAuthenticated,
+            disabled:
+                !bseClientDetails?.isCustomerAuthenticated ||
+                !bseClientDetails.isNomineesAuthenticated,
             value: EFundSetupSteps.mandateRegistration,
             hidden: false,
             description: mandateDescription,
+            onClick: () => {
+                setActiveFundSetupStep(EFundSetupSteps.mandateRegistration, {
+                    [fundStepStatusParam]: 'false',
+                })
+            },
             status: {
                 type: !bseClientDetails?.isMandateRegistrationDone
                     ? 'error'
@@ -233,7 +272,10 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                         subtitle: customerData?.fullName,
                     },
                     iconAction: {
-                        secondary: () => setIsFundSetupStatusOpen(false),
+                        secondary: () => {
+                            navigate(-1)
+                            toggleIsSetupStatusOpen(false)
+                        },
                     },
                 }}
             />
@@ -265,19 +307,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                             >
                                 <CardActionArea
                                     disabled={step.disabled}
-                                    onClick={() => {
-                                        const additonalParam =
-                                            step.value ===
-                                                EFundSetupSteps.accountSetup &&
-                                            bseClientDetails?.investingFor
-                                                ? { editAcc: 'false' }
-                                                : undefined
-                                        setActiveFundSetupStep(
-                                            step.value,
-                                            additonalParam
-                                        )
-                                        setIsFundSetupStatusOpen(false)
-                                    }}
+                                    onClick={step.onClick}
                                 >
                                     <Stack gap={2} p={2}>
                                         <Stack

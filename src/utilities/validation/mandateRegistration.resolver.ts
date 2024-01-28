@@ -48,6 +48,6 @@ export const mandateRegistrationResolver = (
     return { mandateRegistrationSchema }
 }
 
-export type MandateRegistrationSchemaType = ReturnType<
-    typeof mandateRegistrationResolver
+export type TMandateFormSchema = yup.InferType<
+    ReturnType<typeof mandateRegistrationResolver>['mandateRegistrationSchema']
 >

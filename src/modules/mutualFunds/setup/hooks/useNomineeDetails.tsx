@@ -148,7 +148,7 @@ export const useNomineeDetails = () => {
             })),
         })
         // setIsMutualFundSetupComplete(true)
-        // setIsFundSetupStatusOpen(true)
+        // toggleIsSetupStatusOpen(true)
     })
     return {
         nomineeDetailsForm,

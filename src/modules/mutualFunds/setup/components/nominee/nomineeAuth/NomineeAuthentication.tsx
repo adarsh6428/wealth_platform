@@ -22,23 +22,24 @@ import { NomineeAuthStatus, NomineeCard, OtpVerification } from '.'
 
 interface INomineeAuthenticationProps {
     nomineeDetails: TNomineeSchema[]
-    openNomineeAuthentication: boolean
-    setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
+
     getCustomerNominees: UseQueryResult<AxiosResponse, unknown>
     authenticationDetails?: INomineeAuthenticationDetails[]
 }
 export const NomineeAuthentication = ({
     nomineeDetails,
-    openNomineeAuthentication,
-    setOpenNomineeAuthentication,
     getCustomerNominees,
     authenticationDetails,
 }: INomineeAuthenticationProps) => {
     const { customerData } = useCustomerContext()
     const { jointAccountHolderDetails, bseClientDetails } =
         useMFSetupFormContext()
-    const { setActiveFundSetupStep, setIsFundSetupStatusOpen } =
-        useMFSetupFormContext()
+    const {
+        setActiveFundSetupStep,
+        toggleIsSetupStatusOpen,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
+    } = useMFSetupFormContext()
     const [showNomineeAuthStatus, setShowNomineeAuthStatus] = useState(false)
 
     const onNext = async () => {
@@ -91,8 +92,10 @@ export const NomineeAuthentication = ({
     const onAuthStatusClose = () => {
         setShowNomineeAuthStatus(false)
         setOpenNomineeAuthentication(false)
-        setIsFundSetupStatusOpen(true)
-        setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration)
+
+        setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
+            stat: 'true',
+        })
     }
 
     return (
@@ -127,7 +130,10 @@ export const NomineeAuthentication = ({
                         secondary: <Close />,
                     },
                     iconAction: {
-                        secondary: () => setOpenNomineeAuthentication(false),
+                        secondary: () => {
+                            setOpenNomineeAuthentication(false)
+                            toggleIsSetupStatusOpen(true)
+                        },
                     },
                 }}
             />

@@ -8,14 +8,13 @@ import {
     useState,
 } from 'react'
 import { useMutation, useQueries, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAddMandate } from 'src/modules/mutualFunds'
 import {
     EFundSetupSteps,
     IAddLeadContext,
     IClientInfo,
-    TMandateFormSchema,
     useAddClientContext,
 } from 'src/providers'
 import {
@@ -23,6 +22,7 @@ import {
     IBseClientDetails,
     IMinorClientDetails,
     Nullable,
+    TMandateFormSchema,
 } from 'src/utilities'
 import { MFSetupFormContext } from './context'
 
@@ -34,8 +34,11 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
         {} as TMandateFormSchema
     )
+    const [openNomineeAuthentication, setOpenNomineeAuthentication] =
+        useState<boolean>(false)
     const [showMandateResult, setShowMandateResult] = useState(false)
-    const [isFundSetupStatusOpen, setIsFundSetupStatusOpen] = useState(true)
+
+    const { customerId } = useParams()
     const [searchParam, setSearchParam] = useSearchParams()
     const [minorDetails, setMinorDetails] =
         useState<Nullable<IMinorClientDetails>>(null)
@@ -45,20 +48,33 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const bseId = searchParams.get('bseId')
     const minorClientId = searchParams.get('minorClientId')
 
+    const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
+    const toggleIsSetupStatusOpen = useCallback(
+        (toggle?: boolean, additionalParams?: Record<string, string>) => {
+            const param = new URLSearchParams(searchParam)
+            param.set(
+                'stat',
+                toggle === undefined
+                    ? (!isFundSetupStatusOpen).toString()
+                    : toggle.toString()
+            )
+            if (additionalParams) {
+                Object.entries(additionalParams).forEach(([key, value]) => {
+                    param.set(key, value)
+                })
+            }
+            setSearchParam(param)
+        },
+        [isFundSetupStatusOpen, searchParam, setSearchParam]
+    )
+
     const activeFundSetupStep = (searchParams.get('activeStep') ??
         EFundSetupSteps.accountSetup) as EFundSetupSteps
 
     const getEditStatus = () => {
         if (!bseClientDetails?.investingFor) return true
 
-        if (bseClientDetails?.isCustomerAuthenticated) return true
-
-        if (
-            !bseClientDetails?.isCustomerAuthenticated &&
-            searchParams.get('editAcc') === 'true'
-        ) {
-            return true
-        }
+        if (searchParam.get('editAcc') === 'true') return true
 
         return false
     }
@@ -129,7 +145,19 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response as IBseClientDetails
-                setBseClientDetails(resData)
+                const eligibleFatcaDeclarationCustomerIds = // added for minor setup- should be handled at backend ideally
+                    resData.eligibleFatcaDeclarationCustomerIds.includes(
+                        customerId ?? ''
+                    )
+                        ? resData.eligibleFatcaDeclarationCustomerIds
+                        : [
+                              ...resData.eligibleFatcaDeclarationCustomerIds,
+                              customerId ?? '',
+                          ]
+                setBseClientDetails({
+                    ...resData,
+                    eligibleFatcaDeclarationCustomerIds,
+                })
                 // handleResetToLastStep(resData)
             },
             enabled: !!bseId,
@@ -243,12 +271,14 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             uploadPhysicalMandate,
             activeFundSetupStep,
             setActiveFundSetupStep,
-            isFundSetupStatusOpen,
-            setIsFundSetupStatusOpen,
+            toggleIsSetupStatusOpen,
             setBseClientDetails,
+            openNomineeAuthentication,
+            setOpenNomineeAuthentication,
         }),
         [
             mandateDetails,
+            showMandateResult,
             getBseClientDetails,
             isEditInvestingAccount,
             toggleEditInvestingAccount,
@@ -260,8 +290,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             uploadPhysicalMandate,
             activeFundSetupStep,
             setActiveFundSetupStep,
-            isFundSetupStatusOpen,
-            showMandateResult,
+            toggleIsSetupStatusOpen,
+            openNomineeAuthentication,
         ]
     )
     return (

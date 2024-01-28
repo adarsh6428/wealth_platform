@@ -112,14 +112,23 @@ export const AccountDetailsCard = ({
         case 'joint':
             return (
                 <Stack direction="column" gap={2}>
-                    <Card
-                        sx={{ borderRadius: 4, p: 2, gap: 2, display: 'grid' }}
-                    >
-                        <Typography variant="h6">
-                            {customerData?.fullName}
-                        </Typography>
-                        <Typography variant="body2">First Holder</Typography>
-                    </Card>
+                    {isEdit && (
+                        <Card
+                            sx={{
+                                borderRadius: 4,
+                                p: 2,
+                                gap: 2,
+                                display: 'grid',
+                            }}
+                        >
+                            <Typography variant="h6">
+                                {customerData?.fullName}
+                            </Typography>
+                            <Typography variant="body2">
+                                First Holder
+                            </Typography>
+                        </Card>
+                    )}
                     {jointAccountHolderDetails?.map((item) => (
                         <Card
                             sx={{

@@ -107,14 +107,14 @@ const KYCForm = () => {
                                     <Card className="kyc-form">
                                         {!isOtpSent || isDesktop ? (
                                             <Grid container spacing={2}>
-                                                <Grid item md={6}>
+                                                <Grid item md={6} width="100%">
                                                     <Stack>
                                                         <PasswordInput
                                                             name="panCardNumber"
                                                             label="PAN"
                                                             placeholder="XXXXXX456H"
                                                             fullWidth
-                                                            maxLength={10}
+                                                            maxLength={12}
                                                             disabled={
                                                                 !!watch(
                                                                     'panNotAvailable'
@@ -160,7 +160,7 @@ const KYCForm = () => {
                                                     </Stack>
                                                 </Grid>
                                                 <Grid item md={6}>
-                                                    <Stack gap={2}>
+                                                    <Stack>
                                                         <PasswordInput
                                                             name="aadhaarNumber"
                                                             label="Aadhaar Number"

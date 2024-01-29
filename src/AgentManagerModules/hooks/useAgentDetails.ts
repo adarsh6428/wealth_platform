@@ -20,6 +20,8 @@ export const useAgentDetails = () => {
             ),
         {
             onSuccess: (res) => {
+                console.log(res.data.response)
+
                 setAgentDetailAPI(res.data.response)
             },
             onError: (error: AxiosError) => {

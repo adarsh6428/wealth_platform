@@ -1,3 +1,5 @@
+import { Nullable } from '.'
+
 export interface IagentDetails {
     userId: string
     firstName: string
@@ -93,4 +95,25 @@ export interface UserDoc {
     extension?: null | string
     docpath: string
     addeddate: string
+}
+
+export interface IDocs {
+    userDocId?: number
+    userId?: string
+    shortname?: string
+    docName?: string
+    type?: string[]
+    label?: string
+    isocrchecked?: boolean
+    persontype?: Nullable<string>
+    extension?: Nullable<string>
+    addeddate?: string
+    subTypeDisplay?: string
+    customer?: Nullable<string>
+
+    id?: number
+    subtypedisplay?: string
+    subtypevalue?: string
+    journeyapplicable?: string
+    docpath?: string
 }

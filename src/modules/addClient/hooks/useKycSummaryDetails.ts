@@ -71,7 +71,6 @@ export const useKycSummaryDetails = () => {
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userId } = useParams()
     const { customerId } = useCustomerStore()
-    const [searchParams] = useSearchParams()
     const nameArray = [
         clientData?.firstName,
         clientData?.middleName,

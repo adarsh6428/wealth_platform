@@ -21,7 +21,6 @@ import { Document, Page } from 'react-pdf'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { Header, TextInput } from 'src/components'
-import { AddAccounts } from 'src/components/shared'
 import { useAgentBoardingContext } from 'src/providers'
 import { isPDF, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
@@ -399,11 +398,7 @@ export function AgentInfo() {
                     </Dialog>
                 </CustomTabPanel>
                 <CustomTabPanel value={value} index={2}>
-                    <AddAccounts
-                        maxAccounts={5}
-                        agentId={agentId}
-                        onSuccessAction={() => {}}
-                    />
+                    Test
                 </CustomTabPanel>
             </Box>
         </AgentInfoStyles>

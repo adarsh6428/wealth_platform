@@ -45,12 +45,10 @@ interface IAgentVerifyBank {
 export const useBankAccounts = ({
     onSuccessAction,
     customerId,
-    agentId,
     saveAndExitAction,
 }: {
-    onSuccessAction?: () => void
+    onSuccessAction: () => void
     customerId?: string
-    agentId?: string
     saveAndExitAction?: () => void
 }) => {
     const { setIsAddClientOpen } = useAddClientContext()

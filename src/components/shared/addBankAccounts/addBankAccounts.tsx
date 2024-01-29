@@ -43,18 +43,16 @@ const cityOptions = [
 
 interface IAddBankAccountProps {
     maxAccounts: number
-    skipForNowAction?: () => void
+    skipForNowAction: () => void
     saveAndExitAction?: () => void
-    onSuccessAction?: () => void
+    onSuccessAction: () => void
     customerId?: string
-    agentId?: string
 }
 export const AddAccounts = ({
     maxAccounts,
     skipForNowAction,
     onSuccessAction,
     customerId,
-    agentId,
     saveAndExitAction,
 }: IAddBankAccountProps) => {
     const {
@@ -68,7 +66,6 @@ export const AddAccounts = ({
     } = useBankAccounts({
         onSuccessAction,
         customerId,
-        agentId,
         saveAndExitAction,
     })
     const [isBankDetailsExpanded, setIsBankDetailsExpanded] = useState(

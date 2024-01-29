@@ -15,14 +15,19 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useEffect, useState } from 'react'
+import { ChangeEvent, Fragment, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Document, Page } from 'react-pdf'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useAgentDetails } from 'src/AgentManagerModules'
+import { toast } from 'react-toastify'
+import {
+    useAdminDocs,
+    useAgentDetails,
+    useUpdateAgent,
+} from 'src/AgentManagerModules'
 import { Header, TextInput } from 'src/components'
 import { useAgentBoardingContext } from 'src/providers'
-import { isPDF, yup } from 'src/utilities'
+import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 
 interface TabPanelProps {
@@ -40,6 +45,69 @@ export function AgentInfo() {
     const { agentId } = useParams()
     const { agentDetailAPI } = useAgentBoardingContext()
     const { setSearchText } = useAgentDetails()
+    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
+    const { updateAgentDetail } = useUpdateAgent()
+    const convertFileToBase64 = (file: File): Promise<string> =>
+        new Promise((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onloadend = () => resolve(reader.result as string)
+            reader.onerror = (error) => reject(error)
+            reader.readAsDataURL(file)
+        })
+
+    const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const { files } = e.target
+        if (files && files.length > 0) {
+            handleFileDrop(files)
+        }
+    }
+
+    const handleFileDrop = async (files: FileList) => {
+        const file = files[0]
+
+        if (file.size <= 5 * 1024 * 1024) {
+            if (
+                file.type === 'application/pdf' ||
+                file.name.toLowerCase().endsWith('.jpg') ||
+                file.name.toLowerCase().endsWith('.jpeg') ||
+                file.name.toLowerCase().endsWith('.png') ||
+                file.name.toLowerCase().endsWith('.pdf')
+            ) {
+                const base64String = await convertFileToBase64(file)
+                deleteAdminDocs.mutate(
+                    {
+                        docId:
+                            agentDetailAPI?.userDocs.find(
+                                (doc) => doc.shortname === 'APP'
+                            )?.userDocId ?? 0,
+                    },
+                    {
+                        onSuccess: () => {
+                            saveAdminDocs.mutate({
+                                userid: agentDetailAPI?.userId ?? '',
+                                artifacts: [
+                                    {
+                                        imagefile: base64String.slice(
+                                            base64String.indexOf(',') + 1
+                                        ),
+                                        type: 'USER_ID_PROOF',
+                                        subtype: 'APP',
+                                        label: file.name,
+                                        isOcrchecked: true,
+                                        contentyype: file.type,
+                                    },
+                                ],
+                            })
+                        },
+                    }
+                )
+            } else {
+                toast.error('Invalid File Type')
+            }
+        } else {
+            toast.error('Maximum Image size is 5MB')
+        }
+    }
 
     useEffect(() => {
         setSearchText(agentId ?? '')
@@ -60,16 +128,37 @@ export function AgentInfo() {
 
     const AgentInfoForm = useForm({
         defaultValues: {
-            phone: agentDetailAPI?.mobileNumber,
-            email: agentDetailAPI?.emailId,
+            phone: agentDetailAPI?.mobileNumber ?? '',
+            email: agentDetailAPI?.emailId ?? '',
         },
+
         resolver: yupResolver(
             yup.object({
-                phone: yup.string(),
-                email: yup.string(),
+                phone: yup
+                    .string()
+                    .required()
+                    .matches(phoneRegex, 'Please Enter Valid Phone No'),
+                email: yup
+                    .string()
+                    .required()
+                    .matches(emailRegex, 'Please Enter Valid Email'),
             })
         ),
     })
+
+    const saveChanges = AgentInfoForm.handleSubmit((data) => {
+        updateAgentDetail.mutate({
+            userId: agentDetailAPI?.userId ?? '',
+            loggedUserID: agentDetailAPI?.userId ?? '',
+            mobileNumber: AgentInfoForm.getValues('phone'),
+            emailId: AgentInfoForm.getValues('email'),
+        })
+    })
+
+    useEffect(() => {
+        AgentInfoForm.setValue('phone', agentDetailAPI?.mobileNumber || '')
+        AgentInfoForm.setValue('email', agentDetailAPI?.emailId || '')
+    }, [AgentInfoForm, agentDetailAPI])
 
     let fullAddress = ''
     const addressFields = [
@@ -132,7 +221,11 @@ export function AgentInfo() {
                     >
                         <Box
                             component="img"
-                            // src={profilePhoto}
+                            src={
+                                agentDetailAPI?.userDocs.find(
+                                    (doc) => doc.shortname === 'APP'
+                                )?.docpath ?? ''
+                            }
                             borderRadius="100%"
                             height={60}
                             width={60}
@@ -144,6 +237,7 @@ export function AgentInfo() {
                                 accept="image/*"
                                 id="upload-photo"
                                 type="file"
+                                onChange={(e) => handleFileInputChange(e)}
                             />
                         </Button>
                     </Stack>
@@ -244,83 +338,89 @@ export function AgentInfo() {
                             placeholder="Enter Email"
                             className="agent-contact-form-input"
                         />
+
+                        <Box sx={{ pt: 2, pb: 1 }}>
+                            <Typography fontSize={24} fontWeight={800}>
+                                PAN & Aadhaar Details
+                            </Typography>
+                        </Box>
+
+                        <Stack gap={1.5}>
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    PAN
+                                </Typography>
+                                <Typography variant="h6">
+                                    {agentDetailAPI?.panNumber ?? '-'}
+                                </Typography>
+                            </Stack>
+
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    Aadhar Number
+                                </Typography>
+                                <Typography variant="h6">
+                                    {agentDetailAPI?.aadharNo ?? '-'}
+                                </Typography>
+                            </Stack>
+
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    PAN Status
+                                </Typography>
+                                <Typography variant="h6">-</Typography>
+                            </Stack>
+
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    PAN Issue Date
+                                </Typography>
+                                <Typography variant="h6">-</Typography>
+                            </Stack>
+
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    Aadhar Link Status
+                                </Typography>
+                                <Typography variant="h6">-</Typography>
+                            </Stack>
+
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    Aadhar Match Status
+                                </Typography>
+                                <Typography variant="h6">-</Typography>
+                            </Stack>
+                        </Stack>
+
+                        <Box sx={{ mt: 2 }}>
+                            <Button
+                                fullWidth
+                                type="submit"
+                                onClick={saveChanges}
+                            >
+                                SAVE CHANGES
+                            </Button>
+                        </Box>
                     </FormProvider>
-
-                    <Box sx={{ pt: 2, pb: 1 }}>
-                        <Typography fontSize={24} fontWeight={800}>
-                            PAN & Aadhaar Details
-                        </Typography>
-                    </Box>
-
-                    <Stack gap={1.5}>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                PAN
-                            </Typography>
-                            <Typography variant="h6">
-                                {agentDetailAPI?.panNumber ?? '-'}
-                            </Typography>
-                        </Stack>
-
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                Aadhar Number
-                            </Typography>
-                            <Typography variant="h6">
-                                {agentDetailAPI?.aadharNo ?? '-'}
-                            </Typography>
-                        </Stack>
-
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                PAN Status
-                            </Typography>
-                            <Typography variant="h6">-</Typography>
-                        </Stack>
-
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                PAN Issue Date
-                            </Typography>
-                            <Typography variant="h6">-</Typography>
-                        </Stack>
-
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                Aadhar Link Status
-                            </Typography>
-                            <Typography variant="h6">-</Typography>
-                        </Stack>
-
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                Aadhar Match Status
-                            </Typography>
-                            <Typography variant="h6">-</Typography>
-                        </Stack>
-                    </Stack>
-
-                    <Box sx={{ mt: 2 }}>
-                        <Button fullWidth>SAVE CHANGES</Button>
-                    </Box>
                 </CustomTabPanel>
 
                 <CustomTabPanel value={value} index={1}>

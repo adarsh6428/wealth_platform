@@ -1,4 +1,4 @@
-import { ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
+import { Delete, ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
 import {
     Accordion,
     AccordionDetails,
@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
+import { useAdminDocs } from 'src/AgentManagerModules'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
@@ -62,6 +63,7 @@ export function AddDocuments() {
         setUploadedDocs,
         uploadedDocs,
     })
+    const { deleteAdminDocs } = useAdminDocs()
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
         () =>
@@ -121,11 +123,17 @@ export function AddDocuments() {
     )
     console.log({ requiredDocsFormat })
 
+    const handleDeleteDocs = (id: number) => {
+        deleteAdminDocs.mutate({
+            docId: id,
+        })
+    }
+
     return (
         <Stack height="100%">
             <AddDocumentsStyled>
                 <Grid container spacing={2}>
-                    <Grid item md={4} xs={12}>
+                    <Grid item xs={12}>
                         <Box
                             sx={{
                                 display: 'flex',
@@ -169,66 +177,91 @@ export function AddDocuments() {
                                     }}
                                 >
                                     <Stack direction="column" gap={2}>
-                                        {fetchedDocsFormat?.map((card) => (
-                                            <Card
-                                                key={card?.shortname}
-                                                className="card"
-                                                sx={{
-                                                    display: 'flex',
-                                                    padding: 1,
-                                                    paddingLeft: 2,
-                                                    justifyContent:
-                                                        'space-between',
-                                                    alignItems: 'center',
-                                                    gap: 2,
-                                                }}
-                                            >
-                                                <Box>
-                                                    <Typography
-                                                        textTransform="uppercase"
-                                                        variant="h6"
+                                        <Grid container spacing={2}>
+                                            {fetchedDocsFormat?.map(
+                                                (card, index) => (
+                                                    <Grid
+                                                        item
+                                                        md={4}
+                                                        xs={12}
+                                                        key="fetched-docs"
                                                     >
-                                                        {card.subTypeDisplay}
-                                                    </Typography>
-                                                    <Box display="flex" gap={1}>
-                                                        {card?.type?.map(
-                                                            (type) => (
-                                                                <Chip
-                                                                    key={type}
-                                                                    disabled
-                                                                    sx={{
-                                                                        marginTop: 1,
-                                                                        color: 'common.black',
-                                                                    }}
-                                                                    variant="filled"
-                                                                    label={
-                                                                        type ===
-                                                                        'ID_PROOF'
-                                                                            ? 'POI'
-                                                                            : 'POA'
+                                                        <Card
+                                                            key={
+                                                                card?.shortname
+                                                            }
+                                                            className="card"
+                                                            sx={{
+                                                                display: 'flex',
+                                                                padding: 1,
+                                                                paddingLeft: 2,
+                                                                justifyContent:
+                                                                    'space-between',
+                                                                alignItems:
+                                                                    'center',
+                                                                gap: 2,
+                                                            }}
+                                                        >
+                                                            <Box>
+                                                                <Typography
+                                                                    textTransform="uppercase"
+                                                                    variant="h6"
+                                                                >
+                                                                    {
+                                                                        card.shortname
                                                                     }
-                                                                    color="info"
-                                                                />
-                                                            )
-                                                        )}
-                                                    </Box>
-                                                </Box>
-                                                <IconButton
-                                                    onClick={() =>
-                                                        openFilePreview({
-                                                            files: [
-                                                                {
-                                                                    id: 'userDocId',
-                                                                    path: card.docpath,
-                                                                },
-                                                            ],
-                                                        })
-                                                    }
-                                                >
-                                                    <OpenInFullOutlined />
-                                                </IconButton>
-                                            </Card>
-                                        ))}
+                                                                </Typography>
+                                                                <Box
+                                                                    display="flex"
+                                                                    gap={1}
+                                                                >
+                                                                    {card?.type?.map(
+                                                                        (
+                                                                            type
+                                                                        ) => (
+                                                                            <Chip
+                                                                                key={
+                                                                                    type
+                                                                                }
+                                                                                disabled
+                                                                                sx={{
+                                                                                    marginTop: 1,
+                                                                                    color: 'common.black',
+                                                                                }}
+                                                                                variant="filled"
+                                                                                label={
+                                                                                    type ===
+                                                                                    'ID_PROOF'
+                                                                                        ? 'POI'
+                                                                                        : 'POA'
+                                                                                }
+                                                                                color="info"
+                                                                            />
+                                                                        )
+                                                                    )}
+                                                                </Box>
+                                                            </Box>
+                                                            <IconButton
+                                                                onClick={() =>
+                                                                    openFilePreview(
+                                                                        {
+                                                                            files: [
+                                                                                {
+                                                                                    id: 'userDocId',
+                                                                                    path: card.docpath,
+                                                                                },
+                                                                            ],
+                                                                        }
+                                                                    )
+                                                                }
+                                                            >
+                                                                <OpenInFullOutlined />
+                                                            </IconButton>
+                                                        </Card>
+                                                    </Grid>
+                                                )
+                                            )}
+                                        </Grid>
                                     </Stack>
                                 </AccordionDetails>
                             </Accordion>

@@ -100,7 +100,7 @@ export const useDocs = ({
     )
 
     const setRequiredDocs = () => {
-        const requiredDocs = [
+        const allDocs = [
             {
                 id: 15,
                 type: 'USER_ID_PROOF',
@@ -130,6 +130,17 @@ export const useDocs = ({
                 journeyapplicable: 'USERKYC',
             },
         ]
+
+        const requiredDocs = allDocs.filter((item) => {
+            if (isSkippingKyc) {
+                return true
+            }
+            if (item.subtypevalue === 'APP') {
+                return true
+            }
+            return false
+        })
+
         setClientData((prev) => {
             if (!prev) return null
             return {
@@ -242,18 +253,6 @@ export const useDocs = ({
     const handleUploadDocument = useCallback(
         (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
             if (!docs?.artifacts) {
-                if (userType === 'agent') {
-                    updateAgentDetail.mutate(
-                        {
-                            userId: userId ?? '',
-                            loggedUserID: userId ?? '',
-                            stagecode: 'KYCD',
-                        },
-                        {
-                            onSuccess: () => {},
-                        }
-                    )
-                }
                 setActiveStep(EAddClientSteps.addBankAccounts)
                 return
             }
@@ -268,28 +267,11 @@ export const useDocs = ({
                 const docsArray = doc.type.map((type) => ({ ...doc, type }))
                 return docsArray
             })
-            if (userType === 'agent') {
-                sendAgentDocs.mutate({
-                    userId: userId ?? '',
-                    artifacts: docsToUpload,
-                })
-                updateAgentDetail.mutate(
-                    {
-                        userId: userId ?? '',
-                        loggedUserID: userId ?? '',
-                        stagecode: 'KYCD',
-                    },
-                    {
-                        onSuccess: () => {},
-                    }
-                )
-            } else {
-                sendDocs.mutate({
-                    customerId,
-                    artifacts: docsToUpload,
-                    isSaveAndExit,
-                })
-            }
+            sendDocs.mutate({
+                customerId: docs.customerId,
+                artifacts: docsToUpload,
+                isSaveAndExit,
+            })
         },
 
         // eslint-disable-next-line react-hooks/exhaustive-deps

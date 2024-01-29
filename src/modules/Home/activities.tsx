@@ -25,9 +25,9 @@ import {
     TextField,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { DarkPaper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { activities, pendingActivities } from './dummyData'
@@ -38,7 +38,7 @@ export const Activities = () => {
     const [currentactivitie, setCurrentActivitie] = useState('')
     const [takeActionDrawer, setTakeActionDrawer] = useState(false)
     const [addComment, setAddComment] = useState(false)
-
+    const theme = useTheme()
     return (
         <ActivitiesStyled direction="column">
             <Box sx={{ gap: 2, display: 'grid' }}>
@@ -253,19 +253,19 @@ export const Activities = () => {
                                                             }
                                                         </Typography>
                                                     </Box>
-                                                    <Link
-                                                        to={`tel:${item?.activitiesInfo?.mobileNo}`}
+                                                    <IconButton
+                                                        sx={{
+                                                            background:
+                                                                theme.palette
+                                                                    .common
+                                                                    .themeBgBlue,
+                                                            color: theme.palette
+                                                                .common.white,
+                                                        }}
+                                                        href={`tel:${item?.activitiesInfo?.mobileNo}`}
                                                     >
-                                                        <IconButton
-                                                            sx={{
-                                                                background:
-                                                                    '#00BF4D',
-                                                                color: '#fffff',
-                                                            }}
-                                                        >
-                                                            <PhoneOutlined />
-                                                        </IconButton>
-                                                    </Link>
+                                                        <PhoneOutlined />
+                                                    </IconButton>
                                                 </Stack>
 
                                                 <Box sx={{ padding: '10px 0' }}>
@@ -436,19 +436,20 @@ export const Activities = () => {
                                                             }
                                                         </Typography>
                                                     </Box>
-                                                    <Link
-                                                        to={`tel:${item?.activitiesInfo?.mobileNo}`}
+
+                                                    <IconButton
+                                                        sx={{
+                                                            background:
+                                                                theme.palette
+                                                                    .common
+                                                                    .themeBgBlue,
+                                                            color: theme.palette
+                                                                .common.white,
+                                                        }}
+                                                        href={`tel:${item?.activitiesInfo?.mobileNo}`}
                                                     >
-                                                        <IconButton
-                                                            sx={{
-                                                                background:
-                                                                    '#00BF4D',
-                                                                color: '#fffff',
-                                                            }}
-                                                        >
-                                                            <PhoneOutlined />
-                                                        </IconButton>
-                                                    </Link>
+                                                        <PhoneOutlined />
+                                                    </IconButton>
                                                 </Stack>
 
                                                 <Box sx={{ padding: '10px 0' }}>

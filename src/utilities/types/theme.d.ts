@@ -14,6 +14,7 @@ declare module '@mui/material/styles' {
         incomeLeft?: string
         lightGreen?: string
         yellow?: string
+        themeBgBlue?: string
         // add new colors here in future is needed to excellent palette support
     }
 }

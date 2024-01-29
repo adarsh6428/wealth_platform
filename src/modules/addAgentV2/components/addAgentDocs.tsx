@@ -117,7 +117,6 @@ export function AddAgentDocuments({
             }
         })
     }
-    console.log({ fetchedDocsFormat, requiredDocsFormat })
 
     return (
         <Stack height="100%">

@@ -25,6 +25,7 @@ export interface IAddAgentV2 {
     arn: string
     euin: string
     Education: string
+    iskyc?: boolean
 }
 
 interface IAgentAddressesProps {
@@ -92,6 +93,7 @@ export const useAgentKycSummaryDetails = () => {
                 ? address.addressType === 'Permanent'
                 : address.addressType === 'Communication'
     )
+    console.log(AgentData)
 
     const kycSummaryForm = useForm({
         resolver: yupResolver(agentKycSchema),
@@ -194,6 +196,7 @@ export const useAgentKycSummaryDetails = () => {
                 lastName,
                 arn: values?.arn ?? '',
                 euin: values?.euin ?? '',
+                iskyc: true,
                 userAddresses: [
                     {
                         ...AgentData?.userAddresses?.[0],
@@ -232,6 +235,7 @@ export const useAgentKycSummaryDetails = () => {
             arn: values?.arn ?? '',
             euin: values?.euin ?? '',
             Education: values?.education ?? '',
+            iskyc: true,
         })
         const userAddress = [
             {

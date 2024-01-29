@@ -29,6 +29,7 @@ export interface IAgentInfo {
     arn: string
     euin: string
     education: string
+    iskyc: boolean
     userAddresses?: {
         addressType: string
         addressline1: string

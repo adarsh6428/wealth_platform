@@ -277,65 +277,57 @@ export const QuickLinks = () => {
                                                         </IconButton>
                                                     </Stack>
                                                 </Box>
+
                                                 {isActive && (
-                                                    <Box>
-                                                        {item.label !==
-                                                            ('Newly Assigned' ||
-                                                                'Expiring FNAs') && (
-                                                            <Box
-                                                                sx={{
-                                                                    paddingTop:
-                                                                        '10px',
-                                                                }}
+                                                    <Box
+                                                        sx={{
+                                                            paddingTop: '10px',
+                                                        }}
+                                                    >
+                                                        <Typography>
+                                                            {ele.address}
+                                                        </Typography>
+                                                        <Stack
+                                                            flexDirection="row"
+                                                            gap={4}
+                                                            sx={{
+                                                                padding:
+                                                                    '10px 0',
+                                                            }}
+                                                        >
+                                                            <Stack
+                                                                flexDirection="row"
+                                                                gap={1}
                                                             >
+                                                                <HighlightOff />
                                                                 <Typography>
-                                                                    {
-                                                                        ele.address
-                                                                    }
+                                                                    FNA
                                                                 </Typography>
-                                                                <Stack
-                                                                    flexDirection="row"
-                                                                    gap={4}
-                                                                    sx={{
-                                                                        padding:
-                                                                            '10px 0',
-                                                                    }}
-                                                                >
-                                                                    <Stack
-                                                                        flexDirection="row"
-                                                                        gap={1}
-                                                                    >
-                                                                        <HighlightOff />
-                                                                        <Typography>
-                                                                            FNA
-                                                                        </Typography>
-                                                                    </Stack>
-                                                                    <Stack
-                                                                        flexDirection="row"
-                                                                        gap={1}
-                                                                    >
-                                                                        <CheckCircleOutline />
-                                                                        <Typography>
-                                                                            FNA
-                                                                        </Typography>
-                                                                    </Stack>
-                                                                </Stack>
-                                                                <Stack
-                                                                    flexDirection="row"
-                                                                    gap={4}
-                                                                >
-                                                                    <Stack
-                                                                        flexDirection="row"
-                                                                        gap={1}
-                                                                    >
-                                                                        <CategoryOutlined />
-                                                                        <Typography>
-                                                                            FNA
-                                                                        </Typography>
-                                                                    </Stack>
-                                                                </Stack>
-                                                            </Box>
-                                                        )}
+                                                            </Stack>
+                                                            <Stack
+                                                                flexDirection="row"
+                                                                gap={1}
+                                                            >
+                                                                <CheckCircleOutline />
+                                                                <Typography>
+                                                                    FNA
+                                                                </Typography>
+                                                            </Stack>
+                                                        </Stack>
+                                                        <Stack
+                                                            flexDirection="row"
+                                                            gap={4}
+                                                        >
+                                                            <Stack
+                                                                flexDirection="row"
+                                                                gap={1}
+                                                            >
+                                                                <CategoryOutlined />
+                                                                <Typography>
+                                                                    FNA
+                                                                </Typography>
+                                                            </Stack>
+                                                        </Stack>
                                                     </Box>
                                                 )}
                                                 <Box>

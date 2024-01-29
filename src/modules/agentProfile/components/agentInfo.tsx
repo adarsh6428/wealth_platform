@@ -24,7 +24,6 @@ import { Header, TextInput } from 'src/components'
 import { useAgentBoardingContext } from 'src/providers'
 import { isPDF, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { stateMasters } from 'src/utilities/masters'
 
 interface TabPanelProps {
     children?: React.ReactNode
@@ -44,7 +43,7 @@ export function AgentInfo() {
 
     useEffect(() => {
         setSearchText(agentId ?? '')
-    })
+    }, [agentId, setSearchText])
 
     const handleCurrentActiveDoc = (docId: number) => {
         setCurrentActiveDoc(docId)
@@ -90,12 +89,12 @@ export function AgentInfo() {
         ) ?? {}
     if (permanentAddress) {
         fullAddress = Object.entries(permanentAddress)
-            .filter(([key]) => addressFields?.includes(key))
-            ?.map(([key, value]) =>
-                key === 'stateName'
-                    ? stateMasters.find((item) => item.value === value)?.label
-                    : value
+            .filter(
+                ([key]) =>
+                    addressFields?.includes(key) &&
+                    !addressFields[key as keyof typeof addressFields]
             )
+            ?.map(([key, value]) => value)
             ?.join(', ')
     }
 
@@ -145,36 +144,37 @@ export function AgentInfo() {
                                 accept="image/*"
                                 id="upload-photo"
                                 type="file"
-                                // onChange={(e) => {
-                                //     if (e.target.files) {
-                                //         handlePostProfilePhoto(
-                                //             e.target.files[0]
-                                //         )
-                                //     }
-                                // }}
                             />
                         </Button>
                     </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body1" color="common.lightgrey">
-                            Agent ID
-                        </Typography>
-                        <Typography variant="h6">
-                            {agentDetailAPI?.userId}
-                        </Typography>
-                    </Stack>
+                    <Stack gap={1.5}>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                Agent ID
+                            </Typography>
+                            <Typography variant="h6">
+                                {agentDetailAPI?.userId}
+                            </Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body1" color="common.lightgrey">
-                            Date of Joining
-                        </Typography>
-                        <Typography variant="h6">
-                            {convertTimestamp(
-                                agentDetailAPI?.createdon ??
-                                    new Date().toString()
-                            )}
-                        </Typography>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                Date of Joining
+                            </Typography>
+                            <Typography variant="h6">
+                                {convertTimestamp(
+                                    agentDetailAPI?.createdon ??
+                                        new Date().toString()
+                                )}
+                            </Typography>
+                        </Stack>
                     </Stack>
 
                     <Box sx={{ pt: 2, pb: 1 }}>
@@ -183,29 +183,40 @@ export function AgentInfo() {
                         </Typography>
                     </Box>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            Name
-                        </Typography>
-                        <Typography variant="h6">{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
-                    </Stack>
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            Gender
-                        </Typography>
-                        <Typography variant="h6">
-                            {agentDetailAPI?.gender}
-                        </Typography>
-                    </Stack>
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            DOB
-                        </Typography>
-                        <Typography variant="h6">
-                            {convertTimestamp(
-                                agentDetailAPI?.dob ?? new Date().toString()
-                            )}
-                        </Typography>
+                    <Stack gap={1.5}>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Name
+                            </Typography>
+                            <Typography variant="h6">{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
+                        </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Gender
+                            </Typography>
+                            <Typography variant="h6">
+                                {agentDetailAPI?.gender}
+                            </Typography>
+                        </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                DOB
+                            </Typography>
+                            <Typography variant="h6">
+                                {convertTimestamp(
+                                    agentDetailAPI?.dob ?? new Date().toString()
+                                )}
+                            </Typography>
+                        </Stack>
                     </Stack>
 
                     <Box sx={{ pt: 2, pb: 1 }}>
@@ -241,50 +252,70 @@ export function AgentInfo() {
                         </Typography>
                     </Box>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            PAN
-                        </Typography>
-                        <Typography variant="h6">
-                            {agentDetailAPI?.panNumber ?? '-'}
-                        </Typography>
-                    </Stack>
+                    <Stack gap={1.5}>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                PAN
+                            </Typography>
+                            <Typography variant="h6">
+                                {agentDetailAPI?.panNumber ?? '-'}
+                            </Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            Aadhar Number
-                        </Typography>
-                        <Typography variant="h6">
-                            {agentDetailAPI?.aadharNo ?? '-'}
-                        </Typography>
-                    </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Aadhar Number
+                            </Typography>
+                            <Typography variant="h6">
+                                {agentDetailAPI?.aadharNo ?? '-'}
+                            </Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            PAN Status
-                        </Typography>
-                        <Typography variant="h6">-</Typography>
-                    </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                PAN Status
+                            </Typography>
+                            <Typography variant="h6">-</Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            PAN Issue Date
-                        </Typography>
-                        <Typography variant="h6">-</Typography>
-                    </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                PAN Issue Date
+                            </Typography>
+                            <Typography variant="h6">-</Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            Aadhar Link Status
-                        </Typography>
-                        <Typography variant="h6">-</Typography>
-                    </Stack>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Aadhar Link Status
+                            </Typography>
+                            <Typography variant="h6">-</Typography>
+                        </Stack>
 
-                    <Stack direction="column" className="padding-top-bottom">
-                        <Typography variant="body2" color="common.lightgrey">
-                            Aadhar Match Status
-                        </Typography>
-                        <Typography variant="h6">-</Typography>
+                        <Stack direction="column">
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Aadhar Match Status
+                            </Typography>
+                            <Typography variant="h6">-</Typography>
+                        </Stack>
                     </Stack>
 
                     <Box sx={{ mt: 2 }}>
@@ -397,9 +428,7 @@ export function AgentInfo() {
                         )}
                     </Dialog>
                 </CustomTabPanel>
-                <CustomTabPanel value={value} index={2}>
-                    Test
-                </CustomTabPanel>
+                <CustomTabPanel value={value} index={2} />
             </Box>
         </AgentInfoStyles>
     )
@@ -418,10 +447,6 @@ function CustomTabPanel(props: TabPanelProps) {
 const AgentInfoStyles = styled(Box)(({ theme }) => ({
     '.agent-contact-form-input': {
         background: theme.palette.background.paper,
-    },
-    '.padding-top-bottom': {
-        paddingTop: theme.spacing(0.5),
-        paddingBottom: theme.spacing(0.5),
     },
     '.tab-list-container': {
         background: theme.palette.primary.dark,

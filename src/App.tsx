@@ -63,12 +63,16 @@ import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/Lif
 import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
 import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
 import Login from './modules/login/login'
-import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
+import {
+    Cart,
+    InvestmentOptions,
+    MFSetupFormWrapper,
+    Recommendations,
+} from './modules/mutualFunds'
 import { FundDetails } from './modules/mutualFunds/fundDetails'
 import { Holdings } from './modules/mutualFunds/holdings'
 import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
 import { Redemption } from './modules/mutualFunds/redemption'
-import { FundSetupForm } from './modules/mutualFunds/setup/mutualFundsSetup'
 import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
 import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
 import Goals from './pages/goals'
@@ -87,7 +91,6 @@ import {
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
-    MFSetupFormProvider,
     MutualFundsProvider,
     UserLoginAuthProvider,
 } from './providers'
@@ -275,18 +278,14 @@ function App() {
                                                                     <Cart />
                                                                 }
                                                             />
+
                                                             <Route
+                                                                path="/:customerId/mutual-funds/setupForm"
                                                                 element={
-                                                                    <MFSetupFormProvider />
+                                                                    <MFSetupFormWrapper />
                                                                 }
-                                                            >
-                                                                <Route
-                                                                    path="/:customerId/mutual-funds/setupForm"
-                                                                    element={
-                                                                        <FundSetupForm />
-                                                                    }
-                                                                />
-                                                            </Route>
+                                                            />
+
                                                             <Route
                                                                 path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
                                                                 element={

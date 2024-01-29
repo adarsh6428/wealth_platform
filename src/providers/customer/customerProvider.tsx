@@ -31,8 +31,15 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             enabled: !!customerId || !!id,
         }
     )
-    const { bankAddress, fullAddress, userAge, profilePhoto } = useMemo(() => {
-        let fullAddress = ''
+    const {
+        bankAddress,
+        fullAddress,
+        userAge,
+        profilePhoto,
+        permanentAddress,
+        communicationAddress,
+    } = useMemo(() => {
+        let fullAddress = 'Not Available'
         let bankAddress = ''
         if (!customerData?.customerAddresses) fullAddress = ''
         const addressFields = [
@@ -44,10 +51,13 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             'pinCode',
         ]
 
-        const permanentAddress =
-            customerData?.customerAddresses?.find(
-                (address) => address.addressType === 'Permanent'
-            ) ?? {}
+        const communicationAddress = customerData?.customerAddresses?.find(
+            (address) => address.addressType === 'Communication'
+        )
+
+        const permanentAddress = customerData?.customerAddresses?.find(
+            (address) => address.addressType === 'Permanent'
+        )
         if (permanentAddress) {
             fullAddress = Object.entries(permanentAddress)
                 .filter(([key]) => addressFields?.includes(key))
@@ -58,8 +68,6 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
                         : value
                 )
                 ?.join(', ')
-        } else {
-            fullAddress = 'Not Available'
         }
 
         const userAge = differenceInYears(
@@ -96,7 +104,14 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             customerData?.docDetails?.find((doc) => doc.shortname === 'CPHO')
                 ?.docpath ?? '/assets/icons/addUserIcon.svg'
 
-        return { fullAddress, userAge, bankAddress, profilePhoto }
+        return {
+            fullAddress,
+            userAge,
+            bankAddress,
+            profilePhoto,
+            permanentAddress,
+            communicationAddress,
+        }
     }, [customerData])
 
     const value = useMemo(
@@ -108,12 +123,16 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             fullAddress,
             userAge,
             profilePhoto,
+            communicationAddress,
+            permanentAddress,
         }),
         [
             bankAddress,
+            communicationAddress,
             customerData,
             fullAddress,
             getCustomer,
+            permanentAddress,
             profilePhoto,
             userAge,
         ]

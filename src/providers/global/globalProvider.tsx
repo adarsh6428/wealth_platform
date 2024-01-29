@@ -51,7 +51,7 @@ declare global {
     interface Window {
         goBack: () => void
 
-        onBackToApp?: () => void
+        onBackToApp?: ({ url }: { url: string }) => void
         flutter_inappwebview?: {
             postMessage: (message: string) => void
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

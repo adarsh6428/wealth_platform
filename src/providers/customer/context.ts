@@ -13,6 +13,8 @@ export interface ICustomerContext {
     fullAddress: string
     userAge: number
     profilePhoto: string
+    permanentAddress?: ICustomerAllDetails['customerAddresses'][number]
+    communicationAddress?: ICustomerAllDetails['customerAddresses'][number]
 }
 export const CustomerContext = createContext<ICustomerContext>({
     getCustomer: {} as UseQueryResult<AxiosResponse | null, unknown>,

@@ -4,19 +4,19 @@ export const mandateRegistrationResolver = (
     isAddingNewBankAccount?: boolean
 ) => {
     const mandateRegistrationSchema = yup.object().shape({
-        name: yup.string().required('Required field'),
-        maxLimit: yup
+        mandatename: yup.string().required('Required field'),
+        amount: yup
             .number()
             .required('Required field')
             .typeError('Required field'),
         // frequency: yup.string().required('Required field'),
-        startDate: yup.date().required('Required field'),
-        endDate: yup
+        startdate: yup.date().required('Required field'),
+        enddate: yup
             .date()
             .required('Required field')
             .min(new Date(), 'End Date should be more than today')
             .typeError('Required field'),
-        paymentMethod: yup.string().required('Required field'),
+        mandatetype: yup.string().required('Required field'),
         bankAccount: yup.string().required('Required field'),
         // newAccount: yup
         //     .object()
@@ -38,16 +38,16 @@ export const mandateRegistrationResolver = (
         //             ? schema.nonNullable().required('Required field')
         //             : schema
         //     ),
-        id: yup.number().nullable(),
-        physicalAuthUrl: yup.string().nullable(),
+        bseRegisteredMandateid: yup.number().nullable(),
+        mandateFormUrl: yup.string().nullable(),
         netBankingAuthUrl: yup.string().nullable(),
         signedCopyUrl: yup.string().nullable(),
-        physicalMandateSignedForm: yup.string().nullable(),
+        mandateSignedFormUrl: yup.string().nullable(),
     })
 
     return { mandateRegistrationSchema }
 }
 
-export type MandateRegistrationSchemaType = ReturnType<
-    typeof mandateRegistrationResolver
+export type TMandateFormSchema = yup.InferType<
+    ReturnType<typeof mandateRegistrationResolver>['mandateRegistrationSchema']
 >

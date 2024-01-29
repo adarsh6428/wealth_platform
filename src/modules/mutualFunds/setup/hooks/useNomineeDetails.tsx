@@ -6,7 +6,11 @@ import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
+import {
+    EFundSetupSteps,
+    useMFSetupFormContext,
+    useMutualFundsContext,
+} from 'src/providers'
 import {
     INomineeDetailsResponse,
     NomineeDetails,
@@ -26,7 +30,7 @@ interface INomineeResponse {
 export const useNomineeDetails = () => {
     const [searchParam] = useSearchParams()
     const bseClientCode = searchParam.get('bseId')
-    const { setActiveFundSetupStep } = useMutualFundsContext()
+    const { setActiveFundSetupStep } = useMFSetupFormContext()
     const nomineeDetailsForm = useForm<TNomineeDetailsFormSchema>({
         resolver: yupResolver(addNomineeSchema),
         defaultValues: {
@@ -144,7 +148,7 @@ export const useNomineeDetails = () => {
             })),
         })
         // setIsMutualFundSetupComplete(true)
-        // setIsFundSetupStatusOpen(true)
+        // toggleIsSetupStatusOpen(true)
     })
     return {
         nomineeDetailsForm,

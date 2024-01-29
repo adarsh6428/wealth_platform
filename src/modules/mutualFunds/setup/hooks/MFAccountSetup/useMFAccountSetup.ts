@@ -71,13 +71,15 @@ export const useMFAccountSetup = () => {
                 const param = new URLSearchParams(searchParam)
                 const response = res.data.response as ICreateBSEResponse
                 param.set('bseId', response?.bseRegistrationId)
+                param.set('stat', 'true')
                 if (userType === 'minor') {
                     getMinorCustomer?.refetch()
                     param.set('activeStep', EFundSetupSteps.mandateRegistration)
                 } else {
                     param.set('activeStep', EFundSetupSteps.nomineeDetails)
                 }
-                setSearchParam(param)
+                param.delete('editAcc')
+                setSearchParam(param, { replace: true })
             },
             onError: (err) => console.log(err),
         }

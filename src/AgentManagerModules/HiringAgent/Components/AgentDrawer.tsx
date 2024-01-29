@@ -505,7 +505,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={93}
+                                                progressValue={Number(
+                                                    agentDetailAPI?.userPsychometric.find(
+                                                        (item) =>
+                                                            item.category ===
+                                                            'Grit'
+                                                    )?.scorevalue
+                                                )}
                                                 maxValue={100}
                                                 size={70}
                                                 showPercentage
@@ -532,7 +538,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={45}
+                                                progressValue={Number(
+                                                    agentDetailAPI?.userPsychometric.find(
+                                                        (item) =>
+                                                            item.category ===
+                                                            'Extraversion'
+                                                    )?.scorevalue
+                                                )}
                                                 maxValue={100}
                                                 size={70}
                                                 showPercentage
@@ -559,7 +571,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={29}
+                                                progressValue={Number(
+                                                    agentDetailAPI?.userPsychometric.find(
+                                                        (item) =>
+                                                            item.category ===
+                                                            'Persuasion'
+                                                    )?.scorevalue
+                                                )}
                                                 maxValue={100}
                                                 size={70}
                                                 showPercentage
@@ -581,12 +599,18 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             </Typography>
                                             <Typography className="details-item">
                                                 Embraces learning and adapts for
-                                                ongoing sales improvement.s
+                                                ongoing sales improvement.
                                             </Typography>
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={75}
+                                                progressValue={Number(
+                                                    agentDetailAPI?.userPsychometric.find(
+                                                        (item) =>
+                                                            item.category ===
+                                                            'Growth Mindset'
+                                                    )?.scorevalue
+                                                )}
                                                 maxValue={100}
                                                 size={70}
                                                 showPercentage

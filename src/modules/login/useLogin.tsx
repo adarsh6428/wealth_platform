@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -14,6 +15,8 @@ export const useLogin = () => {
     const navigate = useNavigate()
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
+    const [timeRemaining, setTimeRemaining] = useState(0)
+
     const [loginApiResp, setLoginApiResp] = useState<IUserLoginAPIData | null>(
         null
     )
@@ -37,7 +40,34 @@ export const useLogin = () => {
             })
         ),
     })
+    const otpSuccessCallback = (res: AxiosResponse) => {
+        if (res.data.response?.userid) {
+            setIsOtpSent(true)
+            setTimeRemaining(30)
+            const remainingTimeTimer = setInterval(() => {
+                setTimeRemaining((prevTime) => {
+                    if (prevTime - 1 === 0) {
+                        clearInterval(remainingTimeTimer)
+                        return 0
+                    }
 
+                    return prevTime - 1
+                })
+            }, 1000)
+            setLoginApiResp(res.data.response)
+        }
+    }
+    const resendOtp = () => {
+        sendAgentOTP?.mutate(
+            {
+                mobileNumber: loginForm.watch('mobileNumber') ?? '',
+                loginUserType: loginForm.watch('loginUserType') ?? '',
+            },
+            {
+                onSuccess: otpSuccessCallback,
+            }
+        )
+    }
     const onFormSubmit = loginForm.handleSubmit((data) => {
         if (isOtpSent) {
             verifyAgentOtp?.mutate(otp, {
@@ -55,12 +85,7 @@ export const useLogin = () => {
                     loginUserType: data.loginUserType ?? '',
                 },
                 {
-                    onSuccess: (res) => {
-                        if (res.data.response?.userid) {
-                            setIsOtpSent(true)
-                            setLoginApiResp(res.data.response)
-                        }
-                    },
+                    onSuccess: otpSuccessCallback,
                 }
             )
         }
@@ -74,5 +99,8 @@ export const useLogin = () => {
         setOtp,
         sendAgentOTP,
         verifyAgentOtp,
+        resendOtp,
+        timeRemaining,
+        setTimeRemaining,
     }
 }

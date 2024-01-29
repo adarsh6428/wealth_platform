@@ -61,6 +61,7 @@ const KYCForm = () => {
         requestOtpForKyc,
         requestClientData,
         sendValuesForAgentKyc,
+        verifyAgentOtp,
     } = useAddAgentKyc()
 
     const { isDesktop } = useViewPort()
@@ -85,7 +86,7 @@ const KYCForm = () => {
 
     return (
         <Stack height="100%">
-            {AgentData ? (
+            {AgentData?.customerId ? (
                 <AgentKycSummaryDetails />
             ) : (
                 <FormProvider {...form}>
@@ -281,14 +282,17 @@ const KYCForm = () => {
                                                         ) : null}
                                                     </InputWrapper>
                                                 </Grid>
-                                                <Button
+                                                <LoadingButton
+                                                    loading={
+                                                        verifyAgentOtp.isLoading
+                                                    }
                                                     onClick={requestClientData}
                                                     className="button"
                                                     variant="contained"
                                                     color="info"
                                                 >
                                                     FETCH DATA
-                                                </Button>
+                                                </LoadingButton>
                                                 {isOtpSent &&
                                                     timeRemaining > 0 && (
                                                         <Typography>

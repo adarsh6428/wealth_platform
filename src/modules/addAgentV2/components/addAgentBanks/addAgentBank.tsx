@@ -200,7 +200,15 @@ export const AddAccounts = ({
                                             </Typography>
                                         </Stack>
                                     )}
-                                    {!isBankVerified && (
+                                    {(!watch(
+                                        `bankAccounts.${selectedBank}.isVerified`
+                                    ) ||
+                                        formState.dirtyFields?.bankAccounts?.[
+                                            selectedBank
+                                        ]?.bankAccountNumber ||
+                                        formState.dirtyFields?.bankAccounts?.[
+                                            selectedBank
+                                        ]?.ifscCode) && (
                                         <LoadingButton
                                             loading={
                                                 agentBankAccountVerification?.isLoading

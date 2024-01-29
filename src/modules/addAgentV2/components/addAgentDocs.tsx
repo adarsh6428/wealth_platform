@@ -12,10 +12,10 @@ import {
 } from '@mui/material'
 import { useMemo } from 'react'
 import { toast } from 'react-toastify'
-import { useAdminDocs } from 'src/AgentManagerModules'
 import { useGlobalContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { IDocs } from 'src/utilities'
+import { useAgentDocs } from '../hooks'
 
 interface IAddAgentDocumentsProps {
     handleSetUploadedDocs: ({
@@ -30,9 +30,8 @@ export function AddAgentDocuments({
     handleSetUploadedDocs,
 }: IAddAgentDocumentsProps) {
     const { AgentData, setUploadedDocs, uploadedDocs } = useAddAgentContext()
-
     const { openFilePreview } = useGlobalContext()
-    const { deleteAdminDocs } = useAdminDocs()
+    const { handleDeleteDocs } = useAgentDocs()
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
         () =>
@@ -60,6 +59,20 @@ export function AddAgentDocuments({
             }, []),
         [AgentData]
     )
+
+    const aadharPanRequired = useMemo(() => {
+        const aadhar = fetchedDocsFormat?.find((doc) => doc.shortname === 'ACS')
+            ?.docpath
+        const pan = fetchedDocsFormat?.find((doc) => doc.shortname === 'PAN')
+            ?.docpath
+        const uploadedAadhar = uploadedDocs?.artifacts?.find(
+            (doc) => doc.subtype === 'ACS'
+        )?.imagefile
+        const uploadedPan = uploadedDocs?.artifacts?.find(
+            (doc) => doc.subtype === 'PAN'
+        )?.imagefile
+        return (aadhar || uploadedAadhar) && (pan || uploadedPan)
+    }, [fetchedDocsFormat, uploadedDocs?.artifacts])
 
     const requiredDocsFormat = useMemo(
         () =>
@@ -91,24 +104,20 @@ export function AddAgentDocuments({
         [AgentData]
     )
 
-    const handleDeleteDocs = (card: IDocs) => {
+    const handleDeleteLocalDocs = (card: IDocs) => {
         const updatedArtifacts = uploadedDocs?.artifacts?.filter(
-            (doc) => doc.subtype !== card.subtypevalue
+            (doc) => doc.subtype !== card.shortname
         )
-        if (card?.docpath) {
-            deleteAdminDocs.mutate({
-                docId: card?.userDocId ?? 0,
-            })
-        } else {
-            setUploadedDocs((p) => {
-                if (!p) return null
-                return {
-                    ...p,
-                    artifacts: updatedArtifacts,
-                }
-            })
-        }
+
+        setUploadedDocs((p) => {
+            if (!p) return null
+            return {
+                ...p,
+                artifacts: updatedArtifacts,
+            }
+        })
     }
+    console.log({ fetchedDocsFormat, requiredDocsFormat })
 
     return (
         <Stack height="100%">
@@ -131,7 +140,11 @@ export function AddAgentDocuments({
                                                 key="fetched-docs"
                                             >
                                                 <Card
-                                                    key={card?.shortname}
+                                                    key={
+                                                        card?.subTypeDisplay ??
+                                                        card.subtypedisplay ??
+                                                        card.shortname
+                                                    }
                                                     className="card"
                                                     sx={{
                                                         display: 'flex',
@@ -148,7 +161,9 @@ export function AddAgentDocuments({
                                                             textTransform="uppercase"
                                                             variant="h6"
                                                         >
-                                                            {card.shortname}
+                                                            {card?.subTypeDisplay ?? // TODO: change after api is fixed
+                                                                card.subtypedisplay ??
+                                                                card.shortname}
                                                         </Typography>
                                                     </Box>
                                                     <Stack display="block">
@@ -175,8 +190,12 @@ export function AddAgentDocuments({
                                                                 color: 'info.light',
                                                             }}
                                                             onClick={() => {
-                                                                handleDeleteDocs(
+                                                                handleDeleteLocalDocs(
                                                                     card
+                                                                )
+                                                                handleDeleteDocs(
+                                                                    card.userDocId?.toString() ??
+                                                                        ''
                                                                 )
                                                             }}
                                                         >
@@ -221,9 +240,11 @@ export function AddAgentDocuments({
                                                         <Button
                                                             component="label"
                                                             variant="text"
-                                                            color="error"
+                                                            sx={{
+                                                                color: 'error.main',
+                                                            }}
                                                             onClick={() => {
-                                                                handleDeleteDocs(
+                                                                handleDeleteLocalDocs(
                                                                     card
                                                                 )
                                                             }}
@@ -310,6 +331,11 @@ export function AddAgentDocuments({
                         </Box>
                     </Grid>
                 </Grid>
+                {!aadharPanRequired && (
+                    <Typography sx={{ color: 'error.main' }}>
+                        Pan and Aadhaar card images are required
+                    </Typography>
+                )}
             </AddAgentDocumentsStyled>
         </Stack>
     )

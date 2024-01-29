@@ -1,13 +1,7 @@
-import {
-    FC,
-    PropsWithChildren,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react'
+import { AxiosResponse } from 'axios'
+import { FC, PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { IUploadedDocs, Nullable } from 'src/utilities'
@@ -68,24 +62,28 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
     const [forwardAction, setForwardAction] = useState<forwardActionCallback>({
         callback: () => {},
     })
+    const { userId } = useParams()
 
-    const getCustomer = useQuery(
-        ['getCustomerDetails', customerId],
-        () =>
+    const getAgentDetails = useQuery(
+        ['getAgentUserDetailContext'],
+        (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getCustomerDetails', {
-                    customerId: customerId ?? '',
+                getApiUrl('getAgentUserDetail', {
+                    searchText: userId ?? '',
+                    searchType: 'USERID',
                 })
             ),
         {
             onSuccess: (res) => {
-                const resData = res?.data?.response
-                setAgentData(resData)
+                setAgentData(res.data.response)
             },
-            onError: (err) => console.log(err),
-            enabled: !!customerId,
+            onError: (error) => {
+                console.error(error)
+            },
+            enabled: !!userId && !AgentData,
         }
     )
+    console.log(AgentData)
 
     const updateFormStepState = useCallback(
         (
@@ -151,15 +149,15 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
         setIsAddAgentOpen(false)
         setSearchParams(urlParams)
     }, [searchParams, setActiveStep, setSearchParams])
-    useEffect(() => {
-        if (
-            // activeStep === EAddAgentSteps.addDetail &&
-            !AgentData &&
-            !customerId
-        ) {
-            setActiveStep(EAddAgentSteps.kyc)
-        }
-    }, [activeStep, AgentData, customerId, setActiveStep])
+    // useEffect(() => {
+    //     if (
+    //         // activeStep === EAddAgentSteps.addDetail &&
+    //         !AgentData &&
+    //         !customerId
+    //     ) {
+    //         setActiveStep(EAddAgentSteps.kyc)
+    //     }
+    // }, [activeStep, AgentData, customerId, setActiveStep])
 
     const value = useMemo(
         () => ({

@@ -1,13 +1,22 @@
 import { Stack, Typography } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAgentDetails } from 'src/AgentManagerModules'
+import { useAgentOnboardStore } from 'src/providers'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
 import { AddAccounts } from './addAgentBanks'
 
 export const AddAgentBankAccounts = () => {
-    const { setIsDeclarationsOpen, setIsAddAgentOpen, setActiveStep } =
+    useAgentDetails()
+    const { setIsDeclarationsOpen, setActiveStep, AgentData } =
         useAddAgentContext()
     const [searchParam] = useSearchParams()
+    const navigate = useNavigate()
     const customerId = searchParam.get('id') || undefined
+    const { reset } = useAgentOnboardStore()
+    const onSaveExit = () => {
+        reset()
+        navigate('/agent-onboarding/login')
+    }
 
     return (
         <Stack minHeight="100vh">
@@ -19,7 +28,7 @@ export const AddAgentBankAccounts = () => {
                 skipForNowAction={() => setIsDeclarationsOpen(true)}
                 onSuccessAction={() => setActiveStep(EAddAgentSteps.aboutYou)}
                 customerId={customerId}
-                saveAndExitAction={() => setIsAddAgentOpen(false)}
+                saveAndExitAction={() => onSaveExit()}
             />
         </Stack>
     )

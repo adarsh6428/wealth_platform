@@ -36,7 +36,6 @@ export const agentKycSchema = yup.object().shape({
     isCommunicationAddSame: yup.boolean().required('Required field'),
     addresses: yup.array().of(addressResolver),
     docs: yup.array().of(documentResolver),
-    title: yup.string().required('Required field'),
     fullName: yup
         .string()
         .required('Name is required')

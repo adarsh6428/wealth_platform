@@ -17,6 +17,7 @@ import {
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
@@ -103,9 +104,7 @@ export const AgentKycSummaryDetails = () => {
                                         </Grid>
                                         <Grid item md={6}>
                                             <TextInput
-                                                disabled={
-                                                    !!AgentData?.aadharNumber
-                                                }
+                                                disabled={!!AgentData?.aadharNo}
                                                 name="aadhaarNo"
                                                 fullWidth
                                                 label="Aadhaar"
@@ -129,32 +128,6 @@ export const AgentKycSummaryDetails = () => {
                                     </Typography>
                                     <Card className="personal-details-card">
                                         <Grid container spacing={1}>
-                                            <Grid item md={3} xs={3}>
-                                                <DropDown
-                                                    name="title"
-                                                    label="Title"
-                                                    variant="dark"
-                                                    fullWidth
-                                                    // disabled={
-                                                    //     activeStep ===
-                                                    //     EAddAgentSteps.addDetail
-                                                    // }
-                                                    options={[
-                                                        {
-                                                            label: 'Mr',
-                                                            value: 'mr',
-                                                        },
-                                                        {
-                                                            label: 'Mrs',
-                                                            value: 'mrs',
-                                                        },
-                                                        {
-                                                            label: 'Miss',
-                                                            value: 'miss',
-                                                        },
-                                                    ]}
-                                                />
-                                            </Grid>
                                             <Grid item md={12} xs={9}>
                                                 <TextInput
                                                     name="fullName"
@@ -217,7 +190,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
-                                                            ?.addressLine1
+                                                            ?.addressline1
                                                     }
                                                 />
                                             </Grid>
@@ -229,12 +202,12 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
-                                                            ?.addressLine2
+                                                            ?.addressline2
                                                     }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
-                                                <DropDown
+                                                <AutoCompleteInput
                                                     variant="dark"
                                                     options={
                                                         CustomAddressCountryMasters
@@ -245,24 +218,40 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
-                                                            ?.countryName
+                                                            ?.countryname
                                                     }
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
                                                 {' '}
-                                                <DropDown
-                                                    variant="dark"
-                                                    options={stateMasters}
-                                                    fullWidth
-                                                    name="addresses.0.state"
-                                                    label="State"
-                                                    disabled={
-                                                        !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.stateName
-                                                    }
-                                                />
+                                                {kycSummaryForm.watch(
+                                                    'addresses.0.countryName'
+                                                ) === 'India' ? (
+                                                    <AutoCompleteInput
+                                                        variant="dark"
+                                                        options={stateMasters}
+                                                        fullWidth
+                                                        name="addresses.0.state"
+                                                        label="State"
+                                                        disabled={
+                                                            !!AgentData
+                                                                ?.userAddresses?.[0]
+                                                                ?.statename
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <TextInput
+                                                        variant="dark"
+                                                        fullWidth
+                                                        name="addresses.0.state"
+                                                        label="State"
+                                                        disabled={
+                                                            !!AgentData
+                                                                ?.userAddresses?.[0]
+                                                                ?.statename
+                                                        }
+                                                    />
+                                                )}
                                             </Grid>
                                             <Grid item md={12}>
                                                 <TextInput
@@ -272,7 +261,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
-                                                            ?.cityName
+                                                            ?.cityname
                                                     }
                                                 />
                                             </Grid>
@@ -285,7 +274,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
-                                                            ?.pinCode
+                                                            ?.pincode
                                                     }
                                                 />
                                             </Grid>
@@ -386,7 +375,7 @@ export const AgentKycSummaryDetails = () => {
                                         {/* )} */}
                                         {/* {((activeStep ===
                                             EAddAgentSteps.addDetail && */}
-                                        {(AgentData?.permanentCommonAddressSame ===
+                                        {(AgentData?.iscommunicationaddsame ===
                                             false ||
                                             activeStep ===
                                                 EAddAgentSteps.kyc) && (
@@ -414,7 +403,7 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 2"
                                                 />
 
-                                                <DropDown
+                                                <AutoCompleteInput
                                                     variant="dark"
                                                     options={
                                                         CustomAddressCountryMasters
@@ -426,16 +415,26 @@ export const AgentKycSummaryDetails = () => {
                                                     // }
                                                     label="Country"
                                                 />
-                                                <DropDown
-                                                    variant="dark"
-                                                    options={stateMasters}
-                                                    name="addresses.1.state"
-                                                    // disabled={
-                                                    //     activeStep ===
-                                                    //     EAddAgentSteps.addDetail
-                                                    // }
-                                                    label="State"
-                                                />
+                                                {kycSummaryForm.watch(
+                                                    'addresses.1.countryName'
+                                                ) === 'India' ? (
+                                                    <AutoCompleteInput
+                                                        variant="dark"
+                                                        options={stateMasters}
+                                                        name="addresses.1.state"
+                                                        // disabled={
+                                                        //     activeStep ===
+                                                        //     EAddAgentSteps.addDetail
+                                                        // }
+                                                        label="State"
+                                                    />
+                                                ) : (
+                                                    <TextInput
+                                                        variant="dark"
+                                                        name="addresses.1.state"
+                                                        label="State"
+                                                    />
+                                                )}
 
                                                 <TextInput
                                                     fullWidth
@@ -493,7 +492,7 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </>
                                         </Stack>
-                                        <Stack>
+                                        <Stack direction="column" gap={2}>
                                             <Stack>
                                                 <Typography
                                                     color={alpha(

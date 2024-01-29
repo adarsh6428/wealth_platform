@@ -1,5 +1,5 @@
 import { AxiosResponse } from 'axios'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
@@ -28,7 +28,6 @@ export const useAgentDocs = () => {
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IDocs }) => {
             const file = img
-
             const base64File = await makeBase64(file)
             setUploadedDocs((p) => {
                 if (!p)
@@ -103,6 +102,7 @@ export const useAgentDocs = () => {
                 subtypedisplay: 'Aadhaar Card',
                 subtypevalue: 'ACS',
                 journeyapplicable: 'USERKYC',
+                shortname: 'ACS',
             },
             {
                 id: 16,
@@ -110,6 +110,7 @@ export const useAgentDocs = () => {
                 subtypedisplay: 'PAN Card',
                 subtypevalue: 'PAN',
                 journeyapplicable: 'USERKYC',
+                shortname: 'PAN',
             },
             {
                 id: 17,
@@ -117,6 +118,7 @@ export const useAgentDocs = () => {
                 subtypedisplay: 'VOTING Card',
                 subtypevalue: 'Voter',
                 journeyapplicable: 'USERKYC',
+                shortname: 'Voter',
             },
             {
                 id: 18,
@@ -124,6 +126,7 @@ export const useAgentDocs = () => {
                 subtypedisplay: 'Agent Profile Photo',
                 subtypevalue: 'APP',
                 journeyapplicable: 'USERKYC',
+                shortname: 'APP',
             },
         ]
 
@@ -181,6 +184,20 @@ export const useAgentDocs = () => {
         }
     )
 
+    const aadharPanRequired = useMemo(() => {
+        const aadhar = AgentData?.docs?.find((doc) => doc.shortname === 'ACS')
+            ?.docpath
+        const pan = AgentData?.docs?.find((doc) => doc.shortname === 'PAN')
+            ?.docpath
+        const uploadedAadhar = uploadedDocs?.artifacts?.find(
+            (doc) => doc.subtype === 'ACS'
+        )?.imagefile
+        const uploadedPan = uploadedDocs?.artifacts?.find(
+            (doc) => doc.subtype === 'PAN'
+        )?.imagefile
+        return (aadhar || uploadedAadhar) && (pan || uploadedPan)
+    }, [AgentData?.docs, uploadedDocs?.artifacts])
+
     const sendAgentDocs = useMutation(
         ['submitAgentDocs'],
         (data: Nullable<ISendUploadedDocs>) =>
@@ -198,6 +215,9 @@ export const useAgentDocs = () => {
     const handleUploadDocument = useCallback(
         (isSaveAndExit: boolean = false) => {
             if (!uploadedDocs?.artifacts) {
+                if (!isSaveAndExit)
+                    setActiveStep(EAddAgentSteps.addBankAccounts)
+
                 updateAgentDetail.mutate(
                     {
                         userId: userId ?? '',
@@ -208,7 +228,6 @@ export const useAgentDocs = () => {
                         onSuccess: () => {},
                     }
                 )
-                setActiveStep(EAddAgentSteps.addBankAccounts)
                 return
             }
 
@@ -248,6 +267,18 @@ export const useAgentDocs = () => {
         ]
     )
 
+    const deleteDocs = useMutation(
+        (id: string) =>
+            authAxios.delete(getApiUrl('deleteAgentDocs', { userdocid: id })),
+        {
+            onSuccess: () => getFetchedAgentDocuments.refetch(),
+        }
+    )
+
+    const handleDeleteDocs = (id: string) => {
+        deleteDocs.mutate(id)
+    }
+
     const onSaveAndExit = () => {
         if (uploadedDocs?.artifacts) {
             handleUploadDocument(true)
@@ -275,5 +306,7 @@ export const useAgentDocs = () => {
         handleSetUploadedDocs,
         onSaveAndExit,
         handleFetchedDocuments,
+        aadharPanRequired,
+        handleDeleteDocs,
     }
 }

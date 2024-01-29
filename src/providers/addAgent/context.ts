@@ -7,14 +7,14 @@ export interface IAgentInfo {
     customerId?: string
     fullName: string
     title: string
-    aadharNumber: string
+    aadharNo: string
     panNumber: string
     firstName: string
     lastName: string
     middleName: string
     emailId: string
     mobileNo: string
-    permanentCommonAddressSame: boolean
+    iscommunicationaddsame: boolean
     countryCode?: string
     smokingStatus?: boolean
     gender?: string
@@ -28,19 +28,20 @@ export interface IAgentInfo {
     emailBelongsTo?: string
     arn: string
     euin: string
+    education: string
     userAddresses?: {
         addressType: string
-        addressLine1: string
-        addressLine2: string
-        addressLine3?: string
-        addressLine4?: string
-        addressLine5?: string
-        cityName: string
-        stateName: string
-        pinCode: string
+        addressline1: string
+        addressline2: string
+        addressline3?: string
+        addressline4?: string
+        addressline5?: string
+        cityname: string
+        statename: string
+        pincode: string
         status?: boolean
         userAddressId?: number
-        countryName: string
+        countryname: string
     }[]
     requiredDocs: {
         id: number

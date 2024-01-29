@@ -102,6 +102,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
+    updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
 
     getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,

@@ -25,6 +25,8 @@ interface IBankAccount {
         BankName?: string
         PreferredCommunicationMode?: string
         isbankverified?: Nullable<boolean>
+        BankdetailsId?: Nullable<string>
+        UserId?: string
     }[]
 }
 
@@ -100,7 +102,7 @@ export const useBankAccounts = ({
                         bankAccountHolder: bank.accHoldername,
                         bankAccountNumber: bank.bankAccountNo,
                         ifscCode: bank.ifscCode,
-                        bankRegId: bank.customerBankdetailsId ?? undefined,
+                        bankRegId: bank.BankdetailsId ?? undefined,
                         isVerified: bank.isbankverified ?? false,
                     })
                 )
@@ -126,9 +128,9 @@ export const useBankAccounts = ({
         ?.filter((item) => item.bankRegId)
 
     const updateBankAccount = useMutation(
-        ['updateBank'],
+        ['updateAgentBank'],
         (values: IBankAccount['bankDetails'][0]) =>
-            authAxios.put(getApiUrl('updateBank'), values)
+            authAxios.put(getApiUrl('updateAgentBank'), values)
     )
 
     const deleteBankAccount = useMutation(
@@ -164,6 +166,7 @@ export const useBankAccounts = ({
                                 customerBankdetailsId: account.bankRegId ?? '',
                                 bankAccountNo: account.bankAccountNumber,
                                 ifscCode: account.ifscCode,
+                                BankdetailsId: account?.bankRegId,
                             },
                         ]
                     }
@@ -179,9 +182,6 @@ export const useBankAccounts = ({
         (values: IAgentVerifyBank) =>
             authAxios.post(getApiUrl('bankAccountVerification'), values),
         {
-            onSuccess: (res) => {
-                toast.success(res?.data?.response?.bankResponse)
-            },
             onError: (error: AxiosError) => {
                 console.log(error)
             },
@@ -203,14 +203,14 @@ export const useBankAccounts = ({
             authAxios.post(getApiUrl('postAgentBankAccounts'), values),
         {
             onSuccess: () => {
-                onSuccessAction()
+                // onSuccessAction()
                 updateAgentDetail.mutate({
                     userId: userId ?? '',
                     loggedUserID: userId ?? '',
                     stagecode: 'APED',
                 })
 
-                showHideCongratulationsDialog()
+                // showHideCongratulationsDialog()
             },
             onError: (error: AxiosError) => {
                 console.log(error)
@@ -235,6 +235,9 @@ export const useBankAccounts = ({
                     ifscCode: bankDetailsForm.watch(
                         `bankAccounts.${id}.ifscCode`
                     ),
+                    isbankverified: bankDetailsForm.watch(
+                        `bankAccounts.${id}.isVerified`
+                    ),
                 },
             ],
         })
@@ -256,23 +259,27 @@ export const useBankAccounts = ({
             {
                 onSuccess: (res) => {
                     const resData: IBankVerificationRes = res?.data?.response
-
-                    bankDetailsForm.setValue(
-                        `bankAccounts.${index}.bankAccountHolder`,
-                        resData.accountName
-                    )
-                    bankDetailsForm.setValue(
-                        `bankAccounts.${index}.isVerified`,
-                        true
-                    )
-                    bankDetailsForm.resetField(
-                        `bankAccounts.${index}.bankAccountNumber`,
-                        { defaultValue: resData.accountNumber }
-                    )
-                    bankDetailsForm.resetField(
-                        `bankAccounts.${index}.ifscCode`,
-                        { defaultValue: resData.ifsc }
-                    )
+                    if (resData?.bankTxnStatus) {
+                        toast.success(res?.data?.response?.bankResponse)
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.bankAccountHolder`,
+                            resData.accountName
+                        )
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.isVerified`,
+                            true
+                        )
+                        bankDetailsForm.resetField(
+                            `bankAccounts.${index}.bankAccountNumber`,
+                            { defaultValue: resData.accountNumber }
+                        )
+                        bankDetailsForm.resetField(
+                            `bankAccounts.${index}.ifscCode`,
+                            { defaultValue: resData.ifsc }
+                        )
+                    } else {
+                        toast.error(res?.data?.response?.bankResponse)
+                    }
                 },
             }
         )
@@ -280,30 +287,31 @@ export const useBankAccounts = ({
 
     const handleSubmit = (action: 'exit' | 'next') => {
         const submit = bankDetailsForm.handleSubmit(async (values) => {
-            addAgentBankAccounts.mutate({
-                userId: userId ?? '',
-                bankDetails: makeBankAccount(),
-            })
-            const newBankAccounts = values?.bankAccounts?.filter(
-                (item) => !item.bankRegId
-            )
-            const addbank = newBankAccounts?.length
-                ? addBankAccounts.mutateAsync(
-                      {
-                          customerId: customerId ?? '',
-                          bankDetails: makeBankAccount(),
-                      },
-                      {
-                          onSuccess: () => {
-                              if (action === 'next') {
-                                  onSuccessAction()
-                              } else if (action === 'exit') {
-                                  saveAndExitAction?.()
-                              }
-                          },
-                      }
-                  )
-                : null
+            if (makeBankAccount().length > 0)
+                addAgentBankAccounts.mutate({
+                    userId: userId ?? '',
+                    bankDetails: makeBankAccount(),
+                })
+            // const newBankAccounts = values?.bankAccounts?.filter(
+            //     (item) => !item.bankRegId
+            // )
+            // const addbank = newBankAccounts?.length
+            //     ? addBankAccounts.mutateAsync(
+            //           {
+            //               customerId: customerId ?? '',
+            //               bankDetails: makeBankAccount(),
+            //           },
+            //           {
+            //               onSuccess: () => {
+            //                   if (action === 'next') {
+            //                       onSuccessAction()
+            //                   } else if (action === 'exit') {
+            //                       saveAndExitAction?.()
+            //                   }
+            //               },
+            //           }
+            //       )
+            //     : null
             let apiCalls: Promise<AxiosResponse>[] = []
             if (preExistingBanks?.length) {
                 apiCalls = (
@@ -316,12 +324,16 @@ export const useBankAccounts = ({
                             accHoldername: bank.bankAccountHolder ?? '',
                             bankAccountNo: bank.bankAccountNumber,
                             ifscCode: bank.ifscCode,
-                            customerBankdetailsId: bank.bankRegId ?? '',
+                            BankdetailsId: bank.bankRegId ?? '',
+                            AccType: 'NA',
+                            BankName: 'NA',
+                            UserId: userId ?? '',
+                            PreferredCommunicationMode: 'NA',
                         }),
                     ]
                 }, [] as Promise<AxiosResponse>[])
             }
-            await Promise.all([addbank, ...apiCalls])
+            await Promise.all([...apiCalls])
             getBanks.refetch()
             if (action === 'next') {
                 onSuccessAction()

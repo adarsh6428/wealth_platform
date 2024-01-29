@@ -5,7 +5,6 @@ import {
     Box,
     Chip,
     Divider,
-    Link,
     List,
     ListItem,
     ListItemIcon,
@@ -15,6 +14,7 @@ import {
     styled,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -82,10 +82,10 @@ export const OnboardingStepperForm = () => {
                         </Typography>
 
                         <Stack
-                            component={Link}
-                            href=""
-                            target="_blank"
-                            underline="hover"
+                            // component={Link}
+                            // href=""
+                            // target="_blank"
+                            // underline="hover"
                             direction="row"
                             gap={1}
                         >
@@ -147,18 +147,17 @@ export const OnboardingStepperForm = () => {
                         </List>
 
                         <Divider />
-                        <Stack
-                            component={Link}
-                            href=""
-                            underline="hover"
-                            direction="row"
-                            gap={1}
+                        <Link
+                            style={{ textDecoration: 'none' }}
+                            to="https://www.wealth-right.com/contact"
                         >
-                            <Typography color="info.main" fontWeight={700}>
-                                Contact Support
-                            </Typography>
-                            <HelpOutlineOutlinedIcon color="info" />
-                        </Stack>
+                            <Stack direction="row" gap={1}>
+                                <Typography color="info.main" fontWeight={700}>
+                                    Contact Support
+                                </Typography>
+                                <HelpOutlineOutlinedIcon color="info" />
+                            </Stack>
+                        </Link>
                     </Stack>
                 </Stack>
             ) : null}

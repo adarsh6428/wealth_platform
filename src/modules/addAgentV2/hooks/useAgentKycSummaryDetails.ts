@@ -3,8 +3,9 @@ import { AxiosError } from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAgentOnboardStore } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { LabelWithValue, TAgentKycSchema, agentKycSchema } from 'src/utilities'
 import { useAgentDocs } from '.'
@@ -18,11 +19,12 @@ export interface IAddAgentV2 {
     middleName: string
     fullName: string
     panNumber: string
-    aadharNumber: string
+    AadharNo: string
     dob: Date
     gender: string
     arn: string
     euin: string
+    Education: string
 }
 
 interface IAgentAddressesProps {
@@ -60,13 +62,13 @@ export const useAgentKycSummaryDetails = () => {
         updateErrorMessage,
         setIsAddAgentOpen,
     } = useAddAgentContext()
-    const { handleUploadDocument, handleSetUploadedDocs } = useAgentDocs()
+    const { handleUploadDocument, handleSetUploadedDocs, aadharPanRequired } =
+        useAgentDocs()
     const [educationOptions, setEducationOptions] = useState<
         LabelWithValue<string | number>[]
     >([])
 
     const { userId } = useParams()
-
     const [searchParams] = useSearchParams()
     const customerId = searchParams.get('id') ?? undefined
     const nameArray = [
@@ -74,6 +76,8 @@ export const useAgentKycSummaryDetails = () => {
         AgentData?.middleName,
         AgentData?.lastName,
     ]
+    const { reset } = useAgentOnboardStore()
+    const navigate = useNavigate()
     const friendlyNameArray = nameArray.filter((name) => !!name)
     const fullName = friendlyNameArray.join(' ')
 
@@ -84,7 +88,7 @@ export const useAgentKycSummaryDetails = () => {
 
     const clientCommunicationAddress = AgentData?.userAddresses?.find(
         (address) =>
-            AgentData?.permanentCommonAddressSame
+            AgentData?.iscommunicationaddsame
                 ? address.addressType === 'Permanent'
                 : address.addressType === 'Communication'
     )
@@ -92,8 +96,7 @@ export const useAgentKycSummaryDetails = () => {
     const kycSummaryForm = useForm({
         resolver: yupResolver(agentKycSchema),
         defaultValues: {
-            title: AgentData?.title ?? '',
-            aadhaarNo: AgentData?.aadharNumber,
+            aadhaarNo: AgentData?.aadharNo,
             dateOfBirth: AgentData?.dob ?? maxDOB,
             fullName: fullName ?? '',
             panNo: AgentData?.panNumber ?? '',
@@ -101,29 +104,28 @@ export const useAgentKycSummaryDetails = () => {
                 ReverseGenderMap[
                     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
                 ] ?? 'm',
-            isCommunicationAddSame: AgentData?.permanentCommonAddressSame,
-            education: '',
+            isCommunicationAddSame: AgentData?.iscommunicationaddsame ?? false,
+            education: AgentData?.education ?? '',
             euin: AgentData?.euin ?? '',
             arn: AgentData?.arn ?? '',
-
             addresses: [
                 {
-                    line1: clientPermanentAddress?.addressLine1,
-                    line2: clientPermanentAddress?.addressLine2,
-                    state: clientPermanentAddress?.stateName ?? '',
-                    city: clientPermanentAddress?.cityName,
-                    pinCode: clientPermanentAddress?.pinCode,
-                    countryName: clientPermanentAddress?.countryName ?? '',
+                    line1: clientPermanentAddress?.addressline1,
+                    line2: clientPermanentAddress?.addressline2,
+                    state: clientPermanentAddress?.statename ?? '',
+                    city: clientPermanentAddress?.cityname,
+                    pinCode: clientPermanentAddress?.pincode,
+                    countryName: clientPermanentAddress?.countryname ?? '',
                     customerAddressId:
                         clientPermanentAddress?.userAddressId?.toString(),
                 },
                 {
-                    line1: clientCommunicationAddress?.addressLine1,
-                    line2: clientCommunicationAddress?.addressLine2,
-                    state: clientCommunicationAddress?.stateName ?? '',
-                    city: clientCommunicationAddress?.cityName,
-                    pinCode: clientCommunicationAddress?.pinCode,
-                    countryName: clientCommunicationAddress?.countryName ?? '',
+                    line1: clientCommunicationAddress?.addressline1,
+                    line2: clientCommunicationAddress?.addressline2,
+                    state: clientCommunicationAddress?.statename ?? '',
+                    city: clientCommunicationAddress?.cityname,
+                    pinCode: clientCommunicationAddress?.pincode,
+                    countryName: clientCommunicationAddress?.countryname ?? '',
                     customerAddressId:
                         clientCommunicationAddress?.userAddressId?.toString(),
                 },
@@ -182,13 +184,11 @@ export const useAgentKycSummaryDetails = () => {
             setAgentData({
                 ...AgentData,
                 fullName: values.fullName ?? '',
-                title: values.title ?? '',
-                permanentCommonAddressSame:
-                    values?.isCommunicationAddSame ?? '',
+                iscommunicationaddsame: values?.isCommunicationAddSame ?? '',
                 dob: values?.dateOfBirth,
                 gender: values?.gender,
                 panNumber: values?.panNo ?? '',
-                aadharNumber: values?.aadhaarNo ?? '',
+                aadharNo: values?.aadhaarNo ?? '',
                 firstName,
                 middleName,
                 lastName,
@@ -198,22 +198,22 @@ export const useAgentKycSummaryDetails = () => {
                     {
                         ...AgentData?.userAddresses?.[0],
                         addressType: 'Permanent',
-                        addressLine1: values?.addresses[0]?.line1 ?? '',
-                        addressLine2: values?.addresses[0]?.line2 ?? '',
-                        cityName: values?.addresses[0]?.city ?? '',
-                        stateName: values?.addresses[0]?.state ?? '',
-                        pinCode: values?.addresses[0]?.pinCode,
-                        countryName: values?.addresses[0]?.countryName ?? '',
+                        addressline1: values?.addresses[0]?.line1 ?? '',
+                        addressline2: values?.addresses[0]?.line2 ?? '',
+                        cityname: values?.addresses[0]?.city ?? '',
+                        statename: values?.addresses[0]?.state ?? '',
+                        pincode: values?.addresses[0]?.pinCode,
+                        countryname: values?.addresses[0]?.countryName ?? '',
                     },
                     {
                         ...AgentData?.userAddresses?.[1],
                         addressType: 'Communication',
-                        addressLine1: values?.addresses[1]?.line1 ?? '',
-                        addressLine2: values?.addresses[1]?.line2 ?? '',
-                        cityName: values?.addresses[1]?.city ?? '',
-                        stateName: values?.addresses[1]?.state ?? '',
-                        pinCode: values?.addresses[1]?.pinCode,
-                        countryName: values?.addresses[1]?.countryName ?? '',
+                        addressline1: values?.addresses[1]?.line1 ?? '',
+                        addressline2: values?.addresses[1]?.line2 ?? '',
+                        cityname: values?.addresses[1]?.city ?? '',
+                        statename: values?.addresses[1]?.state ?? '',
+                        pincode: values?.addresses[1]?.pinCode,
+                        countryname: values?.addresses[1]?.countryName ?? '',
                     },
                 ],
             })
@@ -226,11 +226,12 @@ export const useAgentKycSummaryDetails = () => {
             lastName,
             fullName,
             panNumber: values?.panNo ?? '',
-            aadharNumber: values?.aadhaarNo ?? '',
+            AadharNo: values?.aadhaarNo ?? '',
             dob: values?.dateOfBirth ?? '',
             gender: values?.gender ?? '',
             arn: values?.arn ?? '',
             euin: values?.euin ?? '',
+            Education: values?.education ?? '',
         })
         const userAddress = [
             {
@@ -269,7 +270,8 @@ export const useAgentKycSummaryDetails = () => {
             {
                 onSuccess: () => {
                     if (isSaveAndExit) {
-                        setIsAddAgentOpen(false)
+                        reset()
+                        navigate('/agent-onboarding/login')
                     }
                 },
             }
@@ -280,6 +282,7 @@ export const useAgentKycSummaryDetails = () => {
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit((values) => {
+                if (!aadharPanRequired) return
                 agentSubmitHandler(values, false)
                 handleUploadDocument(false)
 
@@ -299,7 +302,6 @@ export const useAgentKycSummaryDetails = () => {
     const onSaveAndExit = kycSummaryForm.handleSubmit((values) => {
         agentSubmitHandler(values, true)
         handleUploadDocument(true)
-
         const nameParts = values?.fullName?.split(' ') ?? []
     })
 

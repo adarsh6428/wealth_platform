@@ -60,6 +60,10 @@ export const AgentOnboardAuthProvider = () => {
     )
 
     useEffect(() => {
+        if (!agentDetailAPI?.userId) {
+            navigate('/agent-onboarding/login')
+            return
+        }
         if (
             (agentLoggedInData?.loginTime &&
                 differenceInDays(
@@ -78,11 +82,17 @@ export const AgentOnboardAuthProvider = () => {
         if (agentLoggedInData?.refId) {
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
-                agentDetailAPI?.stagecode === 'ONBD' ||
-                agentDetailAPI?.stagecode === 'KYCD' ||
-                agentDetailAPI?.stagecode === 'BANK'
+                agentDetailAPI?.stagecode === 'ONBD'
             ) {
                 navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`)
+            } else if (agentDetailAPI?.stagecode === 'KYCD') {
+                navigate(
+                    `/agent-onboarding/kyc/${agentLoggedInData?.userid}?addAgentStep=addBankAccounts`
+                )
+            } else if (agentDetailAPI?.stagecode === 'BANK') {
+                navigate(
+                    `/agent-onboarding/kyc/${agentLoggedInData?.userid}?addAgentStep=MoreAboutYou`
+                )
             } else if (
                 agentDetailAPI?.stagecode === 'APPD' ||
                 agentDetailAPI?.stagecode === 'TRCE' ||
@@ -99,6 +109,7 @@ export const AgentOnboardAuthProvider = () => {
         }
     }, [
         agentDetailAPI?.stagecode,
+        agentDetailAPI?.userId,
         agentLoggedInData,
         location.pathname,
         navigate,

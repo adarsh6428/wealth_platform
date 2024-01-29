@@ -32,7 +32,7 @@ export const AgentGoalList = () => {
             <Header
                 options={{
                     text: {
-                        title: 'Goals',
+                        title: 'Targets',
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -49,7 +49,7 @@ export const AgentGoalList = () => {
                 >
                     {[
                         {
-                            label: 'Ongoing Goals',
+                            label: 'Ongoing Targets',
                             value: 'ongoing',
                         },
                         {

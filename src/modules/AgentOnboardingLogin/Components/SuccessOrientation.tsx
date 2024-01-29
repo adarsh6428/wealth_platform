@@ -1,5 +1,5 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import { Button, IconButton, Stack, Typography, styled } from '@mui/material'
+import { IconButton, Stack, Typography, styled } from '@mui/material'
 import { useAgentBoardingContext } from 'src/providers'
 
 export const SuccessOrientation = () => {
@@ -13,7 +13,6 @@ export const SuccessOrientation = () => {
                 👋 Congratulations {agentDetailAPI?.firstName}, you have
                 completed the orientation too!
             </Typography>
-            <Button className="green-btn">Access Full App</Button>
         </SuccessOrientationStyles>
     )
 }

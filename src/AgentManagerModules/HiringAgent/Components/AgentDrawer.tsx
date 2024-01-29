@@ -10,6 +10,7 @@ import {
     Button,
     Card,
     Chip,
+    CircularProgress,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -26,7 +27,12 @@ import { useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { PerformanceProgress } from 'src/components'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
-import { StatusColors, chipStatusColors, useSendOnboarding } from '..'
+import {
+    StatusColors,
+    chipStatusColors,
+    useSendOnboarding,
+    useUserQuestionAnswers,
+} from '..'
 import { useAgentDetails } from '../../hooks/useAgentDetails'
 
 interface AgentDrawerProps {
@@ -49,6 +55,9 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     const { updateAgentDetail } = useUpdateAgent()
 
     const { setSearchText, getAgentDetails } = useAgentDetails()
+
+    const { questionAnswerData, getUserQuestionAnswers } =
+        useUserQuestionAnswers()
 
     useEffect(() => {
         setSearchText(agentDetailsId)
@@ -119,6 +128,7 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
     const [open, setOpen] = useState(false)
 
     const handleClickOpen = () => {
+        getUserQuestionAnswers.mutate(agentDetailsId)
         setOpen(true)
     }
     const handleClose = () => {
@@ -318,16 +328,12 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                                             5+ years of experience
                                         </Typography>
                                     </Stack>
-                                    <Stack flexDirection="row">
-                                        <Check className="check-color" />
-                                        <Typography className="text-sm-gray details-item">
-                                            Good credit score
-                                        </Typography>
-                                    </Stack>
                                 </Box>
                                 <Box>
                                     <PerformanceProgress
-                                        progressValue={80}
+                                        progressValue={Number(
+                                            agentDetailAPI?.confidenceScore
+                                        )}
                                         maxValue={100}
                                         size={80}
                                         background={theme.palette.primary.dark}
@@ -525,36 +531,44 @@ export const AgentDrawer: React.FC<AgentDrawerProps> = ({
                             paddingBottom: '0 !important',
                         }}
                     >
-                        <Box
-                            className="border-bottom-inModal"
-                            sx={{ paddingTop: '0 !important' }}
-                        >
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
-                        <Box className="border-bottom-inModal">
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
-                        <Box
-                            className="border-bottom-inModal"
-                            sx={{ borderBottom: 'none !important' }}
-                        >
-                            <Typography>
-                                My interests change from year to year...
-                            </Typography>
-                            <Typography className="heading-drayer">
-                                Fully disagree
-                            </Typography>
-                        </Box>
+                        {getUserQuestionAnswers.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{ color: theme.palette.common.white }}
+                                />
+                            </Box>
+                        ) : (
+                            questionAnswerData.map((question, index) => (
+                                <Box
+                                    key={question.questionID}
+                                    sx={{
+                                        borderBottom:
+                                            index ===
+                                            questionAnswerData.length - 1
+                                                ? '0 !important'
+                                                : '1px solid #f3f3f3',
+                                    }}
+                                    className="border-bottom-inModal"
+                                >
+                                    <Typography>
+                                        {question.questionDesc}
+                                    </Typography>
+                                    <Typography className="heading-drayer">
+                                        {question.answers.map(
+                                            (answers) =>
+                                                answers.istrue === 1 &&
+                                                answers.answer
+                                        )}
+                                    </Typography>
+                                </Box>
+                            ))
+                        )}
                     </DialogContent>
                 </BootstrapDialog>
             </AgentDrawerStyles>

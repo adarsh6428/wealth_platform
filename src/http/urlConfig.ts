@@ -104,6 +104,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
     getRhythmChartData: `${RHYTHM_CHART_BASE_URL}/KafkaMessageConsume`,
+    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

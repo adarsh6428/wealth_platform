@@ -87,6 +87,7 @@ export const useAddKyc = () => {
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
+                setTimeRemaining(30)
                 const remainingTimeTimer = setInterval(() => {
                     setTimeRemaining((prevTime) => {
                         if (prevTime - 1 === 0) {

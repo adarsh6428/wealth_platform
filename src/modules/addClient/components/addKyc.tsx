@@ -291,12 +291,11 @@ const KYCForm = () => {
                                                 >
                                                     FETCH DATA
                                                 </Button>
-                                                {isOtpSent &&
-                                                    timeRemaining > 0 && (
-                                                        <Typography>
-                                                            {`Resend available in ${timeRemaining} seconds`}
-                                                        </Typography>
-                                                    )}
+                                                {timeRemaining !== 0 && (
+                                                    <Typography textAlign="center">
+                                                        {`Resend available in ${timeRemaining} seconds`}
+                                                    </Typography>
+                                                )}
                                                 {isOtpSent &&
                                                     timeRemaining === 0 && (
                                                         <Button

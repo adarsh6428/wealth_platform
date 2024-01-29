@@ -10,6 +10,7 @@ const taxCountrySchema = yup.object().shape({
         .required('Identification Document Number is required'),
 })
 export const fatcaRegistrationSchema = yup.object().shape({
+    customerId: yup.string().required('Required field'),
     addressType: yup.string().required('Required field'),
     birthPlace: yup.string().required('Required field'),
     birthCountry: yup.string().required('Required field'),

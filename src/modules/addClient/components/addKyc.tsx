@@ -15,7 +15,7 @@ import {
     styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -69,13 +69,13 @@ const KYCForm = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        timeRemaining,
     } = useAddKyc()
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
     const { isSkippingKyc, setIsSkippingKyc, setClientData } =
         useAddClientContext()
-    const [timeRemaining, setTimeRemaining] = useState(30)
 
     const handleSkipKyc = useCallback(() => {
         confirmBeforeAction(
@@ -89,21 +89,6 @@ const KYCForm = () => {
             }
         )
     }, [confirmBeforeAction, setClientData, setIsSkippingKyc])
-
-    useEffect(() => {
-        if (isOtpSent) {
-            const remainingTimeTimer = setTimeout(() => {
-                if (timeRemaining > 0) {
-                    setTimeRemaining((prevTime) => prevTime - 1)
-                }
-            }, 1000)
-
-            return () => {
-                clearTimeout(remainingTimeTimer)
-            }
-        }
-        return () => {}
-    }, [isOtpSent, timeRemaining])
 
     return (
         <Stack height="100%">
@@ -306,14 +291,11 @@ const KYCForm = () => {
                                                 >
                                                     FETCH DATA
                                                 </Button>
-                                                {isOtpSent &&
-                                                    timeRemaining > 0 && (
-                                                        <Typography>
-                                                            Resend available in{' '}
-                                                            {timeRemaining}{' '}
-                                                            seconds
-                                                        </Typography>
-                                                    )}
+                                                {timeRemaining !== 0 && (
+                                                    <Typography textAlign="center">
+                                                        {`Resend available in ${timeRemaining} seconds`}
+                                                    </Typography>
+                                                )}
                                                 {isOtpSent &&
                                                     timeRemaining === 0 && (
                                                         <Button

@@ -7,11 +7,8 @@ import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerContext } from 'src/providers'
-import {
-    useMFSetupFormContext,
-    useMutualFundsContext,
-} from 'src/providers/mutualFunds'
+import { useCustomerContext, useLoginStore } from 'src/providers'
+import { useMFSetupFormContext } from 'src/providers/mutualFunds'
 import { Nullable, mandateRegistrationResolver, yup } from 'src/utilities'
 
 export interface IAddMandate {
@@ -79,8 +76,9 @@ export const useMandateRegistration = () => {
     const { customerId } = useParams()
     const [searchParam] = useSearchParams()
     const bseClientRegistrationId = searchParam.get('bseId') ?? ''
+    const { userLoggedInData } = useLoginStore()
 
-    const { setShowMandateResult } = useMutualFundsContext()
+    const { setShowMandateResult } = useMFSetupFormContext()
     const { mandateRegistrationSchema } = mandateRegistrationResolver(
         isAddingNewBankAccount
     )
@@ -91,23 +89,36 @@ export const useMandateRegistration = () => {
         mandateRegistrationForm.reset()
     })
 
+    const { customer, bankAccountOptions } = useMemo(() => {
+        const customer =
+            bseClientDetails?.investingFor.toUpperCase() === 'MINOR'
+                ? minorDetails
+                : customerData
+
+        const bankAccountOptions = customer?.bankDetails?.map((bank) => ({
+            label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
+            value: bank.customerBankdetailsId.toString(),
+        }))
+        return { bankAccountOptions, customer }
+    }, [bseClientDetails?.investingFor, customerData, minorDetails])
+
     type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
     const mandateRegistrationForm = useForm<TMandateFormSchema>({
         resolver: yupResolver(mandateRegistrationSchema),
         defaultValues: {
-            name: '',
-            maxLimit: 0,
+            mandatename: '',
+            amount: 0,
             // frequency: frequencyOptions[0].label,
-            startDate: new Date(),
-            endDate: addDays(new Date(), 1),
-            paymentMethod: '',
+            startdate: new Date(),
+            enddate: addDays(new Date(), 1),
+            mandatetype: '',
             bankAccount: '',
             // newAccount: null,
-            id: null,
-            physicalAuthUrl: null,
+            bseRegisteredMandateid: null,
             netBankingAuthUrl: null,
+            mandateFormUrl: null,
             signedCopyUrl: null,
-            physicalMandateSignedForm: null,
+            mandateSignedFormUrl: null,
         },
     })
 
@@ -163,20 +174,21 @@ export const useMandateRegistration = () => {
     const onMandateFormSubmit = mandateRegistrationForm.handleSubmit(
         (values) => {
             // setActiveFundSetupStep(EFundSetupSteps.nomineeDetails)
-            if (!mandateRegistrationForm.watch('physicalAuthUrl')) {
+            if (!mandateRegistrationForm.watch('mandateFormUrl')) {
                 addMandate.mutate(
                     {
                         customerID: customerId ?? '',
                         bseClientRegistrationId,
-                        addedBy: null,
-                        amount: values.maxLimit,
+                        addedBy: userLoggedInData?.userid ?? '',
+                        amount: values.amount,
                         customer_bankdetailId: values.bankAccount,
-                        bseRegMandateId: values.id?.toString() ?? null,
-                        endDate: format(values.endDate, 'yyyy-MM-dd'),
+                        bseRegMandateId:
+                            values.bseRegisteredMandateid?.toString() ?? null,
+                        endDate: format(values.enddate, 'yyyy-MM-dd'),
                         isDeleted: false,
-                        mandateName: values.name,
-                        mandateType: values.paymentMethod,
-                        startDate: format(values.startDate, 'yyyy-MM-dd'),
+                        mandateName: values.mandatename,
+                        mandateType: values.mandatetype,
+                        startDate: format(values.startdate, 'yyyy-MM-dd'),
                     },
                     {
                         onSuccess: (res) => {
@@ -202,20 +214,9 @@ export const useMandateRegistration = () => {
                     }
                 )
             }
-        }
+        },
+        (err) => console.log(err)
     )
-
-    const bankAccountOptions = useMemo(() => {
-        const customer =
-            bseClientDetails?.investingFor.toUpperCase() === 'MINOR'
-                ? minorDetails
-                : customerData
-
-        return customer?.bankDetails?.map((bank) => ({
-            label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
-            value: bank.customerBankdetailsId.toString(),
-        }))
-    }, [bseClientDetails?.investingFor, customerData, minorDetails])
 
     return {
         mandateRegistrationForm,

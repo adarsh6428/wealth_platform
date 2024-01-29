@@ -7,7 +7,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMFSetupFormContext } from 'src/providers'
 import {
-    ICustomer,
     IGetFatcaDetails,
     IPostForFatca,
     TFatcaRegistrationSchema,
@@ -22,19 +21,13 @@ export const useFatcaRegistration = ({
     setIsEditingFatca: React.Dispatch<React.SetStateAction<boolean>>
 }) => {
     const [fatcaDetails, setFatcaDetails] = useState<IGetFatcaDetails[]>()
-    const [jointUserInfo, setJointUserInfo] = useState<ICustomer[]>()
     const [searchParam] = useSearchParams()
     const bseClientRegId = searchParam.get('bseId') ?? ''
     const goalId = searchParam.get('goalId')
     const fundId = searchParam.get('fundId')
     const { customerId } = useParams()
-    const { bseClientDetails } = useMFSetupFormContext()
-    const fatcaUserIds = [
-        bseClientDetails?.jointLife1CustomerId,
-        bseClientDetails?.jointLife2CustomerId,
-        bseClientDetails?.minorCustomerId,
-        customerId,
-    ]
+    const { bseClientDetails, getBseClientDetails, jointAccountHolderDetails } =
+        useMFSetupFormContext()
 
     const navigate = useNavigate()
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
@@ -51,20 +44,19 @@ export const useFatcaRegistration = ({
     })
 
     const getFatcas = useQueries(
-        fatcaUserIds
-            ?.filter((item) => !!item)
-            .map((id) => ({
-                queryKey: ['getFatcaDetails', id],
+        (bseClientDetails?.eligibleFatcaDeclarationCustomerIds ?? []).map(
+            (customerId) => ({
+                queryKey: ['getFatcaDetails', customerId],
                 queryFn: (): Promise<AxiosResponse> =>
                     authAxios.get(
                         getApiUrl('getFatcaDetails', {
                             bseId: bseClientRegId ?? '',
-                            customerId: id ?? '',
+                            customerId: customerId ?? '',
                         })
                     ),
 
                 enabled: !fatcaDetails?.some(
-                    ({ customerId }) => customerId === id
+                    (item) => item.customerId === customerId
                 ),
                 onSuccess: (res: AxiosResponse) => {
                     if (!res.data.response.length) return
@@ -75,85 +67,82 @@ export const useFatcaRegistration = ({
                         return [...prev, resData]
                     })
                 },
-            }))
+            })
+        )
     )
 
-    const getJointHolderData = useQueries(
-        [
-            bseClientDetails?.jointLife1CustomerId,
-            bseClientDetails?.jointLife2CustomerId,
-        ]?.map((id) => ({
-            queryKey: ['getCustomerDetails', id],
-            queryFn: (): Promise<AxiosResponse> =>
-                authAxios.get(
-                    getApiUrl('getCustomerDetails', {
-                        customerId: id ?? '',
-                    })
-                ),
-            enabled:
-                !fatcaDetails?.some(({ customerId }) => customerId === id) &&
-                !!id,
-            onSuccess: (res: AxiosResponse) => {
-                const resData = res.data.response
-                setJointUserInfo((prev) => {
-                    if (!prev) return [resData]
-                    return [...prev, resData]
-                })
-                console.log(res.data.response)
-            },
-        }))
-    )
+    // const getJointHolderData = useQueries(
+    //     [
+    //         bseClientDetails?.jointLife1CustomerId,
+    //         bseClientDetails?.jointLife2CustomerId,
+    //     ]?.map((id) => ({
+    //         queryKey: ['getCustomerDetails', id],
+    //         queryFn: (): Promise<AxiosResponse> =>
+    //             authAxios.get(
+    //                 getApiUrl('getCustomerDetails', {
+    //                     customerId: id ?? '',
+    //                 })
+    //             ),
+    //         enabled:
+    //             !fatcaDetails?.some(({ customerId }) => customerId === id) &&
+    //             !!id,
+    //         onSuccess: (res: AxiosResponse) => {
+    //             const resData = res.data.response
+    //             setJointUserInfo((prev) => {
+    //                 if (!prev) return [resData]
+    //                 return [...prev, resData]
+    //             })
+    //             console.log(res.data.response)
+    //         },
+    //     }))
+    // )
     const addFatca = useMutation(
         ['addFatca'],
         (data: IPostForFatca) => authAxios.post(getApiUrl('addFatca'), data),
         {
-            onSuccess: () => {
+            onSuccess: (res) => {
+                const response = res?.data?.response
                 setIsEditingFatca(false)
-                // getFatcas.refetch()
+                getFatcas
+                    .find(
+                        (item) =>
+                            item.data?.data?.response?.customerId ===
+                            response?.customerId
+                    )
+                    ?.refetch() // TODO: test this
+                getBseClientDetails?.refetch()
             },
             onError: (error) => {
-                setIsEditingFatca(false)
+                // setIsEditingFatca(false)
                 console.log(error)
             },
         }
     )
 
-    const handleNext = fatcaRegistrationForm.handleSubmit((values) => {
-        if (isEditingFatca) {
-            addFatca.mutate({
-                bseClientRegId,
-                customerId: customerId ?? '',
-                addressType: values.addressType,
-                birthCountry: values.birthCountry,
-                birthPlace: values.birthPlace,
-                dividendPayPreference: values.dividendPayout ?? null,
-                incomeSlab: values.incomeSlab,
-                politicalExposure: values.politicalExposure,
-                preferredCommunication:
-                    values.preferredCommunicationMode ?? null,
-                sourceOfWealth: values.incomeSource,
-                taxResidencies: values.taxResidenceCountry?.map((country) => ({
-                    countryCode: country.country,
-                    identificationDocumentType: country.identificationDocument,
-                    identificationNumber: country.identificationNumber,
-                })),
-            })
-        } else {
-            if (!goalId || !fundId) {
-                navigate(
-                    `/${customerId}/mutual-funds/cart?bseId=${bseClientRegId}`
-                )
-            }
-            navigate(
-                `/${customerId}/mutual-funds/${goalId}/${fundId}/invest?bseId=${bseClientRegId}`
-            )
-        }
+    const handlePostFatca = fatcaRegistrationForm.handleSubmit((values) => {
+        addFatca.mutate({
+            bseClientRegId,
+            customerId: values.customerId,
+            addressType: values.addressType,
+            birthCountry: values.birthCountry,
+            birthPlace: values.birthPlace,
+            dividendPayPreference: values.dividendPayout ?? null,
+            incomeSlab: values.incomeSlab,
+            politicalExposure: values.politicalExposure,
+            preferredCommunication: values.preferredCommunicationMode ?? null,
+            sourceOfWealth: values.incomeSource,
+            taxResidencies: values.taxResidenceCountry?.map((country) => ({
+                countryCode: country.country,
+                identificationDocumentType: country.identificationDocument,
+                identificationNumber: country.identificationNumber,
+            })),
+        })
     })
     return {
         fatcaRegistrationForm,
-        handleNext,
+        handlePostFatca,
         addFatca,
         fatcaDetails,
-        jointUserInfo,
+        jointAccountHolderDetails,
     }
 }

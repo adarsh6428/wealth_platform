@@ -81,6 +81,7 @@ export const getTheme = () => {
                 incomeLeft: '#3BB273',
                 lightGreen: '#75FF93',
                 yellow: '#FDFF9E',
+                themeBgBlue: '#00BF4D',
             },
         },
     })

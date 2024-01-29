@@ -12,6 +12,7 @@ import {
     Button,
     Card,
     Chip,
+    CircularProgress,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -24,13 +25,12 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
-import { StatusColors, chipStatusColors } from '.'
-import { useAgentDrawerFunction } from '..'
+import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
 
 export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,
@@ -43,38 +43,27 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     handleIsBankDetailsOpen,
 }) => {
     const theme = useTheme()
-    const quizArray = Array.from({ length: 10 })
 
     const {
         agentDetailAPI,
-        handleClickOpen,
         handleApproveAgent,
         handleDenyOnboarding,
         handleSendonboarding,
+        handleClickOpen,
         handleClose,
+        getUserQuestionAnswers,
+        questionAnswerData,
         open,
+        showDocDialog,
+        openDocUserId,
+        handleKycDocDialog,
+        showKycDocDialog,
+        circularProgressColors,
+        fullAddress,
     } = useAgentDrawerFunction({
         fetchGetAgentMasterData,
         agentDetailsId,
     })
-
-    const [showDocDialog, setShowDocDialog] = useState<boolean>(false)
-    const [openDocUserId, setOpenDocUserId] = useState<number>(0)
-
-    const handleKycDocDialog = () => {
-        setShowDocDialog(!showDocDialog)
-    }
-
-    const showKycDocDialog = (id: number) => {
-        setOpenDocUserId(id)
-        setShowDocDialog(true)
-    }
-
-    const circularProgressColors: [string, string, string] = [
-        '#BE123C',
-        '#D7824F',
-        theme.palette.common.lightGreen2 ?? '',
-    ]
 
     return (
         <Drawer
@@ -402,7 +391,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 Address
                                             </Typography>
                                             <Typography className="dryer-text-md">
-                                                {`${agentDetailAPI?.userAddresses[0].addressline1}, ${agentDetailAPI?.userAddresses[1].addressline2}, ${agentDetailAPI?.userAddresses[0].addressline3}, ${agentDetailAPI?.userAddresses[0].addressline4}, ${agentDetailAPI?.userAddresses[0].addressline5}, ${agentDetailAPI?.userAddresses[0].cityname}, ${agentDetailAPI?.userAddresses[0].statename}, ${agentDetailAPI.userAddresses[0].pincode}`}
+                                                {fullAddress}
                                             </Typography>
                                         </Box>
                                     )}
@@ -477,16 +466,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     5+ years of experience
                                                 </Typography>
                                             </Stack>
-                                            <Stack flexDirection="row">
-                                                <Check className="check-color" />
-                                                <Typography className="text-sm-gray details-item">
-                                                    Good credit score
-                                                </Typography>
-                                            </Stack>
                                         </Box>
                                         <Box>
                                             <PerformanceProgress
-                                                progressValue={80}
+                                                progressValue={Number(
+                                                    agentDetailAPI?.confidenceScore
+                                                )}
                                                 maxValue={100}
                                                 size={90}
                                                 thickness={4.5}
@@ -712,29 +697,51 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                     paddingTop: 0,
                                 }}
                             >
-                                {quizArray.map((_, index) => {
-                                    const uniqueKey = `interest_${index}`
-                                    return (
-                                        <Fragment key={uniqueKey}>
-                                            <Box>
-                                                <Typography variant="body2">
-                                                    My interests change from
-                                                    year to year...
-                                                </Typography>
-                                                <Box sx={{ fontWeight: 700 }}>
-                                                    Fully disagree
-                                                </Box>
-                                            </Box>
-                                            <Divider
+                                {getUserQuestionAnswers.isLoading ? (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            my: 4,
+                                        }}
+                                    >
+                                        <CircularProgress
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
+                                        />
+                                    </Box>
+                                ) : (
+                                    questionAnswerData.map(
+                                        (question, index) => (
+                                            <Box
+                                                key={question.questionID}
                                                 sx={{
-                                                    background:
-                                                        theme.palette.divider,
-                                                    my: 1,
+                                                    borderBottom:
+                                                        index ===
+                                                        questionAnswerData.length -
+                                                            1
+                                                            ? '0 !important'
+                                                            : '1px solid #f3f3f3',
+                                                    py: 1.5,
                                                 }}
-                                            />
-                                        </Fragment>
+                                            >
+                                                <Typography variant="body2">
+                                                    {question.questionDesc}
+                                                </Typography>
+                                                <Typography className="heading-drayer">
+                                                    {question.answers.map(
+                                                        (answers) =>
+                                                            answers.istrue ===
+                                                                1 &&
+                                                            answers.answer
+                                                    )}
+                                                </Typography>
+                                            </Box>
+                                        )
                                     )
-                                })}
+                                )}
                             </DialogContent>
                         </Dialog>
                     </>

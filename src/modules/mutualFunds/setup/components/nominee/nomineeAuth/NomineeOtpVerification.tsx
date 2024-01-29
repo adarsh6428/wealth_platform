@@ -1,12 +1,5 @@
-import {
-    Box,
-    Button,
-    Chip,
-    CircularProgress,
-    FormHelperText,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { Button, Chip, FormHelperText, Stack, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useNomineeAuthentication } from '../../..'
 
@@ -108,18 +101,13 @@ export const OtpVerification = ({
                 </>
             )}
             {isVerificationPending && (
-                <Button
-                    onClick={!isLoading ? handleOtp : undefined}
+                <LoadingButton
+                    onClick={handleOtp}
                     variant="contained"
+                    loading={isLoading}
                 >
-                    {isLoading ? (
-                        <CircularProgress color="secondary" size={26} />
-                    ) : (
-                        <Box>
-                            {isGeneratingOtp ? 'VERIFY OTP' : 'GENERATE OTP'}
-                        </Box>
-                    )}
-                </Button>
+                    {isGeneratingOtp ? 'VERIFY OTP' : 'GENERATE OTP'}
+                </LoadingButton>
             )}
         </Stack>
     )

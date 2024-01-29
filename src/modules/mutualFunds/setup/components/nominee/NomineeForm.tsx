@@ -14,7 +14,10 @@ import { FormProvider } from 'react-hook-form'
 import { DateInput, DropDown, TextInput } from 'src/components'
 import { maxDOB } from 'src/modules/addClient/constant'
 import { TNomineeSchema } from 'src/utilities'
-import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
+import {
+    RelationshipMaster,
+    emailPhoneBelongsToMasters,
+} from 'src/utilities/masters'
 import { useNomineeForm } from '../..'
 
 interface INomineeForm {
@@ -107,7 +110,7 @@ export const NomineeForm = ({
                         <DropDown
                             fullWidth
                             name="relation"
-                            options={emailPhoneBelongsToMasters}
+                            options={RelationshipMaster}
                             label="Relationship With User"
                             variant="dark"
                             placeholder="Select Relationship with user"

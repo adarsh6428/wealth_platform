@@ -21,6 +21,7 @@ import {
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { Document, Page } from 'react-pdf'
+import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
@@ -241,7 +242,7 @@ export const AddKycCertiticates = () => {
             agentDetailAPI?.stagecode === 'TRCE' ||
             agentDetailAPI?.stagecode === 'STCO'
         ) {
-            if (isValid && isTrainingComplete) {
+            if (isValid) {
                 updateAgentDetail.mutate({
                     userId: agentDetailAPI?.userId ?? '',
                     loggedUserID: agentDetailAPI?.userId ?? '',
@@ -256,7 +257,7 @@ export const AddKycCertiticates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isValid, isTrainingComplete])
+    }, [isValid])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {
@@ -742,16 +743,18 @@ export const AddKycCertiticates = () => {
                                 />
                             </ListItem>
                         </List>
-                        <Button
-                            variant="outlined"
-                            onClick={() => setIsTrainingComplete(true)}
+                        <Link
+                            to="https://staging.chaptervitamins.com/wealth-right/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="outlined-btn"
                         >
                             VISIT LEARNING PORTAL
-                        </Button>
+                        </Link>
                     </Stack>
                 </Container>
 
-                {isValid && isTrainingComplete && <SuccessOrientation />}
+                {isValid && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )
@@ -897,6 +900,15 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 textAlign: 'right',
             },
         },
+    },
+    '.outlined-btn': {
+        border: `1px solid ${theme.palette.info.dark}`,
+        padding: '5px 15px',
+        borderRadius: theme.spacing(6),
+        textAlign: 'center',
+        fontWeight: 700,
+        color: theme.palette.info.dark,
+        textDecoration: 'none',
     },
     '.form-list-item': {
         padding: '4px 0',

@@ -73,6 +73,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     getFamilyMembers: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetFamilyDetails/${apiArgs?.customerId}`,
     getCustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactions/${apiArgs?.customerId}`,
+    getMfSetupClientAuthentication: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Clientauthentication/${apiArgs?.bseClientCode}`,
+    postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
@@ -104,6 +106,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     saveUserQuestionAnswer: `${AGENT_MANAGER_BASE_URL}/SaveUserQuestionAnswer`,
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
     getRhythmChartData: `${RHYTHM_CHART_BASE_URL}/KafkaMessageConsume`,
+    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

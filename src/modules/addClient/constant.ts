@@ -24,3 +24,5 @@ export const CustomAddressCountryMasters = countryMasters.map((country) => ({
     label: country.label,
     value: country.label,
 }))
+
+export const COUNTRY_INDIA = 'India'

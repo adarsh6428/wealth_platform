@@ -13,6 +13,7 @@ export const CountrySelect: FC = () => {
                 sx={{
                     width: '150px',
                     marginX: 'auto',
+                    bgcolor: 'primary.dark',
                 }}
                 className="country-select"
                 color="info"

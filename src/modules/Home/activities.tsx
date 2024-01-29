@@ -25,6 +25,7 @@ import {
     TextField,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
 import { DarkPaper } from 'src/components'
@@ -37,6 +38,7 @@ export const Activities = () => {
     const [currentactivitie, setCurrentActivitie] = useState('')
     const [takeActionDrawer, setTakeActionDrawer] = useState(false)
     const [addComment, setAddComment] = useState(false)
+    const theme = useTheme()
     return (
         <ActivitiesStyled direction="column">
             <Box sx={{ gap: 2, display: 'grid' }}>
@@ -254,9 +256,13 @@ export const Activities = () => {
                                                     <IconButton
                                                         sx={{
                                                             background:
-                                                                '#00BF4D',
-                                                            color: '#fffff',
+                                                                theme.palette
+                                                                    .common
+                                                                    .themeBgBlue,
+                                                            color: theme.palette
+                                                                .common.white,
                                                         }}
+                                                        href={`tel:${item?.activitiesInfo?.mobileNo}`}
                                                     >
                                                         <PhoneOutlined />
                                                     </IconButton>
@@ -430,12 +436,17 @@ export const Activities = () => {
                                                             }
                                                         </Typography>
                                                     </Box>
+
                                                     <IconButton
                                                         sx={{
                                                             background:
-                                                                '#00BF4D',
-                                                            color: '#fffff',
+                                                                theme.palette
+                                                                    .common
+                                                                    .themeBgBlue,
+                                                            color: theme.palette
+                                                                .common.white,
                                                         }}
+                                                        href={`tel:${item?.activitiesInfo?.mobileNo}`}
                                                     >
                                                         <PhoneOutlined />
                                                     </IconButton>

@@ -24,6 +24,7 @@ export interface ILead {
     tag: Nullable<string>
     createdOn: Nullable<string>
     addedby: Nullable<string>
+    panNo: Nullable<string>
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>
@@ -35,31 +36,12 @@ export const useSell = () => {
     const form = useForm({
         defaultValues: {
             searchOngoingValue: '',
-            searchStartNewValue: '',
-            sortBY: '',
-            filters: {
-                AddedOn: '',
-                ClientType: '',
-                FnaStatus: '',
-                GoalStatus: '',
-                ProductsSold: '',
-                LastInteraction: '',
-                Source: '',
-            },
         },
     })
 
     const searchOngoingValue = useWatch({
         control: form.control,
         name: 'searchOngoingValue',
-    })
-    const searchStartNewValue = useWatch({
-        control: form.control,
-        name: 'searchStartNewValue',
-    })
-    const sortBY = useWatch({
-        control: form.control,
-        name: 'sortBY',
     })
 
     const [leadData, setLeadData] = useState<ILeadData>({
@@ -118,7 +100,22 @@ export const useSell = () => {
                 const searchByPolicy = lead?.planName
                     .toLowerCase()
                     .includes(searchOngoingValue.toLowerCase())
-                return searchByName || searchByPolicy
+                const searchByCustomerId = lead?.customerId
+                    ?.toLowerCase()
+                    ?.includes(searchOngoingValue.toLowerCase())
+                const searchByMobile = lead?.mobile
+                    ?.toString()
+                    ?.includes(searchOngoingValue.toLowerCase())
+                const searchByPan = lead.panNo
+                    ?.toLowerCase()
+                    ?.includes(searchOngoingValue.toLowerCase())
+                return (
+                    searchByName ||
+                    searchByPolicy ||
+                    searchByCustomerId ||
+                    searchByMobile ||
+                    searchByPan
+                )
             })
 
         const formattedLeads = [
@@ -168,77 +165,11 @@ export const useSell = () => {
         return { formattedLeads, searchedLeads }
     }, [leadData, searchOngoingValue])
 
-    const newStartLeads = useMemo(() => {
-        if (!leadData) return []
-        if (searchStartNewValue === '') return leadData.STARTNEW ?? []
-        const searchedLeads = leadData.STARTNEW?.filter((lead) => {
-            const searchByName = lead?.fullName
-                .toLowerCase()
-                .includes(searchStartNewValue.toLowerCase())
-            const searchByNumber = lead?.planName
-                .toLowerCase()
-                .includes(searchStartNewValue.toLowerCase())
-            return searchByName || searchByNumber
-        })
-        if (sortBY === '') return searchedLeads
-        switch (sortBY) {
-            case 'Added on - Recent to Oldest': {
-                return searchedLeads
-                    ?.slice()
-                    .sort(
-                        (lead1, lead2) =>
-                            new Date(lead2?.createdOn ?? new Date()).getTime() -
-                            new Date(lead1?.createdOn ?? new Date()).getTime()
-                    )
-            }
-            case 'Added On - Oldest to Recent': {
-                return searchedLeads
-                    ?.slice()
-                    .sort(
-                        (lead1, lead2) =>
-                            new Date(lead1.createdOn ?? new Date()).getTime() -
-                            new Date(lead2.createdOn ?? new Date()).getTime()
-                    )
-            }
-            case 'Last Interacted - Recent to Oldest': {
-                return searchedLeads
-                    ?.slice()
-                    .sort(
-                        (lead1, lead2) =>
-                            new Date(
-                                lead2.lastInteracted ?? new Date()
-                            ).getTime() -
-                            new Date(
-                                lead1.lastInteracted ?? new Date()
-                            ).getTime()
-                    )
-            }
-            case 'Last Interacted - Oldest to Recent': {
-                return searchedLeads
-                    ?.slice()
-                    .sort(
-                        (lead1, lead2) =>
-                            new Date(
-                                lead1.lastInteracted ?? new Date()
-                            ).getTime() -
-                            new Date(
-                                lead2.lastInteracted ?? new Date()
-                            ).getTime()
-                    )
-            }
-
-            default:
-                return searchedLeads
-        }
-    }, [leadData, searchStartNewValue, sortBY])
-
     return {
         leadData,
         searchOngoingValue,
         formattedLeads,
         searchedLeads,
-        searchStartNewValue,
-        newStartLeads,
         form,
         getLeadData,
     }

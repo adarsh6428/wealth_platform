@@ -15,8 +15,8 @@ export function Sell() {
         newParams.set('tab', newValue)
         setSearchParam(newParams, { replace: true })
     }
+    const { formattedLeads, form, leadData } = useSell()
     const value = searchParam.get('tab') || 'ONGOING'
-    const { formattedLeads, newStartLeads, form } = useSell()
     return (
         <TabContext value={value}>
             <TabList
@@ -53,10 +53,10 @@ export function Sell() {
                 <TabPanel sx={{ p: 0 }} value="ONGOING">
                     <OngoingLeads formattedLeads={formattedLeads} />
                 </TabPanel>
-                <TabPanel sx={{ p: 0 }} value="STARTNEW">
-                    <StartNew newStartLeads={newStartLeads} />
-                </TabPanel>
             </FormProvider>
+            <TabPanel sx={{ p: 0 }} value="STARTNEW">
+                <StartNew newStartLeads={leadData?.STARTNEW ?? []} />
+            </TabPanel>
         </TabContext>
     )
 }

@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
@@ -86,6 +86,12 @@ interface Question {
     answers: Answer[]
 }
 
+export interface IQuizSelectedAnswers {
+    answerid: number
+    userid: string
+    questionid: number
+}
+
 export const useQuizOnboarding = () => {
     const [quizCategory, setQuizCategory] = useState('GENERAL')
     const [quizQuestions, setQuizQuestions] = useState<Question[]>([])
@@ -108,8 +114,15 @@ export const useQuizOnboarding = () => {
         }
     )
 
+    const postUserQuestionAnswer = useMutation(
+        ['saveUserQuestionAnswer'],
+        (values: IQuizSelectedAnswers[]) =>
+            authAxios.post(getApiUrl('saveUserQuestionAnswer'), values)
+    )
+
     return {
         quizQuestions,
         getQuizQuestions,
+        postUserQuestionAnswer,
     }
 }

@@ -94,7 +94,7 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
     display: 'grid',
     gridTemplateColumns: '1fr',
     minHeight: '100vh',
-    background: '#003A4A',
+    background: theme.palette.common.darkBlue,
     [theme.breakpoints.up('md')]: {
         gridTemplateColumns: '5fr 4fr',
     },

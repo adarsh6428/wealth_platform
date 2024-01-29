@@ -18,7 +18,7 @@ export const SuccessOrientation = () => {
 }
 
 const SuccessOrientationStyles = styled(Stack)(({ theme }) => ({
-    background: '#268653',
+    background: theme.palette.common.greenWarm,
     borderRadius: theme.spacing(4),
     position: 'fixed',
     bottom: '10%',
@@ -45,6 +45,6 @@ const SuccessOrientationStyles = styled(Stack)(({ theme }) => ({
         },
     },
     '& .green-btn': {
-        background: '#5ecc76',
+        background: theme.palette.common.lightGreen2,
     },
 }))

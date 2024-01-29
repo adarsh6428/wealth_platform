@@ -46,24 +46,6 @@ export const useAdminDocs = () => {
         }
     )
 
-    // const getAdminDocs = useQuery(
-    //     ['getAgentDocs'],
-    //     (): Promise<AxiosResponse> =>
-    //         authAxios.get(
-    //             getApiUrl('getAgentDocs', {
-    //                 userId: agentDetailAPI?.userId ?? '',
-    //             })
-    //         ),
-
-    //     {
-    //         onSuccess: (res) => {
-    //             const resData = res?.data.response
-    //         },
-    //         onError: (error: AxiosError) => console.log(error),
-    //         enabled: (agentDetailAPI?.userId ?? '').length > 0,
-    //     }
-    // )
-
     const deleteAdminDocs = useMutation(
         ['deleteAgentDocs'],
         (values: { docId: number }) =>

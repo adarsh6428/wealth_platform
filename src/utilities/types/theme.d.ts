@@ -14,6 +14,12 @@ declare module '@mui/material/styles' {
         incomeLeft?: string
         lightGreen?: string
         yellow?: string
+        lightThemeBlue?: string
+        redWarning?: string
+        greenWarm?: string
+        lightGreen2?: string
+        darkBlue?: string
+        brightYellow?: string
         themeBgBlue?: string
         // add new colors here in future is needed to excellent palette support
     }

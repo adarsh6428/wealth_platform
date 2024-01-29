@@ -19,6 +19,7 @@ interface PerformanceProgressProps extends CircularProgressProps {
     showPercentage?: boolean
     hideContent?: boolean
     background?: string
+    colors?: [string, string, string]
 }
 
 export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
@@ -35,6 +36,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
         showPercentage,
         hideContent,
         background,
+        colors = [],
         ...circularProps
     } = props
 
@@ -58,7 +60,12 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                 value={(progressValue / maxValue) * 100}
                 sx={{
                     color:
-                        progressValue / maxValue < 0.4 ? '#F15959' : '#268653',
+                        progressValue / maxValue < 0.4
+                            ? colors[0] ?? theme.palette.common.redWarning
+                            : progressValue / maxValue >= 0.4 &&
+                                progressValue / maxValue <= 0.6
+                              ? colors[1] ?? theme.palette.common.greenWarm
+                              : colors[2] ?? theme.palette.common.greenWarm,
                     animationDuration: '550ms',
                     position: 'absolute',
                     left: 0,

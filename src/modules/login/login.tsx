@@ -1,7 +1,7 @@
 import { LoadingButton } from '@mui/lab'
 import { Box, Button, Card, Container, styled, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { CountrySelect, InputWrapper, PhoneInput } from 'src/components'
 import { useLogin } from './useLogin'
@@ -16,23 +16,9 @@ export default function Login() {
         setOtp,
         sendAgentOTP,
         verifyAgentOtp,
+        resendOtp,
+        timeRemaining,
     } = useLogin()
-    const [timeRemaining, setTimeRemaining] = useState(30)
-
-    useEffect(() => {
-        if (isOtpSent) {
-            const remainingTimeTimer = setTimeout(() => {
-                if (timeRemaining > 0) {
-                    setTimeRemaining((prevTime) => prevTime - 1)
-                }
-            }, 1000)
-
-            return () => {
-                clearTimeout(remainingTimeTimer)
-            }
-        }
-        return () => {}
-    }, [isOtpSent, timeRemaining])
 
     return (
         <FormProvider {...loginForm}>
@@ -109,17 +95,16 @@ export default function Login() {
                                             </>
                                         )}
                                     </Card>
-                                    {isOtpSent && (
+                                    {!!timeRemaining && (
                                         <Typography>
-                                            Resend available in {timeRemaining}{' '}
-                                            seconds
+                                            {`Resend available in ${timeRemaining} seconds`}
                                         </Typography>
                                     )}
                                     {isOtpSent && timeRemaining === 0 && (
                                         <Button
+                                            onClick={resendOtp}
                                             variant="contained"
                                             color="info"
-                                            type="submit"
                                         >
                                             Resend Otp
                                         </Button>

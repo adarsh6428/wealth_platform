@@ -1,6 +1,7 @@
 import { useMutation } from 'react-query'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { useAgentDocs } from 'src/modules/addAgentV2/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { IagentDetails, UserDoc } from 'src/utilities'
 
@@ -20,7 +21,7 @@ interface AddDocs {
 
 export const useAdminDocs = () => {
     const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
-
+    const { handleFetchedDocuments } = useAgentDocs()
     const saveAdminDocs = useMutation(
         ['addAgentDocs'],
         (values: AddDocs) => authAxios.post(getApiUrl('addAgentDocs'), values),
@@ -56,6 +57,19 @@ export const useAdminDocs = () => {
         {
             onSuccess: (res, values) => {
                 toast(res.data.response)
+                const userDocIdToRemove = values?.docId
+
+                if (userDocIdToRemove && agentDetailAPI?.userDocs) {
+                    const updatedUserDocs = agentDetailAPI.userDocs.filter(
+                        (doc) => doc.userDocId !== userDocIdToRemove
+                    )
+
+                    setAgentDetailAPI({
+                        ...agentDetailAPI,
+                        userDocs: updatedUserDocs,
+                    })
+                }
+                handleFetchedDocuments()
             },
             onError: (err) => {
                 console.error(err)

@@ -11,6 +11,7 @@ import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 
 export const useAddKyc = () => {
     const { setClientData } = useAddClientContext()
+    const [timeRemaining, setTimeRemaining] = useState(30)
 
     const [searchParam, setSearchParam] = useSearchParams()
 
@@ -86,6 +87,17 @@ export const useAddKyc = () => {
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
+                setTimeRemaining(30)
+                const remainingTimeTimer = setInterval(() => {
+                    setTimeRemaining((prevTime) => {
+                        if (prevTime - 1 === 0) {
+                            clearInterval(remainingTimeTimer)
+                            return 0
+                        }
+
+                        return prevTime - 1
+                    })
+                }, 1000)
             },
 
             onError: (error: AxiosError) => {
@@ -176,5 +188,6 @@ export const useAddKyc = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        timeRemaining,
     }
 }

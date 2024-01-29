@@ -1,12 +1,19 @@
-import { Box, Typography, styled } from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { Box, Stack, Typography, styled } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { FormProvider } from 'react-hook-form'
 import { CountrySelect, TextInput } from 'src/components'
 import { useAgentLogin } from '..'
 
 export const AgentOnboardingLogin = () => {
-    const { agentLoginForm, onFormSubmit, isOtpSent, otp, setOtp } =
-        useAgentLogin()
+    const {
+        agentLoginForm,
+        onFormSubmit,
+        isOtpSent,
+        otp,
+        setOtp,
+        sendAgentOTP,
+    } = useAgentLogin()
 
     return (
         <AgentOnboardingLoginStyles>
@@ -30,7 +37,8 @@ export const AgentOnboardingLogin = () => {
                         WealthRight
                     </Typography>
 
-                    <form
+                    <Stack
+                        component="form"
                         className="login-form-container"
                         onSubmit={onFormSubmit}
                     >
@@ -50,9 +58,13 @@ export const AgentOnboardingLogin = () => {
                                     onChange={setOtp}
                                     gap={1}
                                 />
-                                <button className="submit-btn" type="submit">
+                                <LoadingButton
+                                    variant="contained"
+                                    className="submit-btn"
+                                    type="submit"
+                                >
                                     Login
-                                </button>
+                                </LoadingButton>
                             </>
                         ) : (
                             <>
@@ -62,12 +74,16 @@ export const AgentOnboardingLogin = () => {
                                     className="input-dark-bg input"
                                     placeholder="Enter Phone Number"
                                 />
-                                <button className="submit-btn" type="submit">
+                                <LoadingButton
+                                    loading={sendAgentOTP?.isLoading}
+                                    variant="contained"
+                                    type="submit"
+                                >
                                     Send OTP
-                                </button>
+                                </LoadingButton>
                             </>
                         )}
-                    </form>
+                    </Stack>
                 </FormProvider>
             </Box>
         </AgentOnboardingLoginStyles>
@@ -100,6 +116,7 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',
+        gap: 40,
         padding: theme.spacing(2),
         '.custom-form': {
             marginTop: theme.spacing(6),
@@ -123,9 +140,11 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
             },
         },
         '& .login-form-container, & form': {
+            minWidth: '40%',
+            minHeight: 250,
+            justifyContent: 'space-between',
             display: 'flex',
             flexDirection: 'column',
-            marginTop: theme.spacing(2),
             padding: theme.spacing(2.5),
             borderRadius: theme.spacing(2),
             background: theme.palette.common.black,

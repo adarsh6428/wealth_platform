@@ -9,28 +9,26 @@ import {
     ListItem,
     ListItemIcon,
     ListItemText,
+    Stack,
     Typography,
     styled,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { FormStepper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
-    AddBankAccounts,
-    AddDocuments,
-    AddKyc,
-    UserCreated,
-} from 'src/modules/addClient/components'
-import {
-    EAddClientSteps,
-    useAddClientContext,
-    useAgentBoardingContext,
-} from 'src/providers'
+    AddAgentBankAccounts,
+    AddAgentKyc,
+} from 'src/modules/addAgentV2/components'
+import { useAgentBoardingContext } from 'src/providers'
+import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
 
-    const { activeStep, formSteps, setActiveStep } = useAddClientContext()
+    const { activeStep, formSteps, setActiveStep } = useAddAgentContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
     const { agentDetailAPI } = useAgentBoardingContext()
@@ -41,23 +39,24 @@ export const OnboardingStepperForm = () => {
 
     const disabledPrev = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            // [EAddClientSteps.addDetail]: false,
-            [EAddClientSteps.addDoc]: true,
-            [EAddClientSteps.addBankAccounts]: false,
+            [EAddAgentSteps.kyc]: true,
+            // [EAddAgentSteps.addDetail]: false,
+            // [EAddAgentSteps.addDoc]: true,
+            [EAddAgentSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
 
     const disabledNext = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            // [EAddClientSteps.addDetail]: true,
-            [EAddClientSteps.addDoc]: false,
-            [EAddClientSteps.addBankAccounts]: true,
+            [EAddAgentSteps.kyc]: true,
+            // [EAddAgentSteps.addDetail]: true,
+            // [EAddAgentSteps.addDoc]: false,
+            [EAddAgentSteps.addBankAccounts]: true,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
+    console.log(formSteps)
 
     return (
         <OnboardingStepperFormStyles
@@ -69,9 +68,10 @@ export const OnboardingStepperForm = () => {
             minHeight="100vh"
         >
             {isDesktop ? (
-                <Box className="login-sidebar">
-                    <Box>
-                        <img
+                <Stack className="login-sidebar">
+                    <Stack gap={2}>
+                        <Box
+                            component="img"
                             src="/assets/images/logo.svg"
                             className="logo"
                             alt="WealthRight Logo"
@@ -80,14 +80,26 @@ export const OnboardingStepperForm = () => {
                         <Typography className="sidebar-main-title">
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
-                        <Typography className="link-with-icon">
-                            KNOW MORE ABOUT US <OpenInNewOutlinedIcon />
-                        </Typography>
-                    </Box>
 
-                    <Box>
+                        <Stack
+                            // component={Link}
+                            // href=""
+                            // target="_blank"
+                            // underline="hover"
+                            direction="row"
+                            gap={1}
+                        >
+                            <Typography color="info.main" fontWeight={700}>
+                                KNOW MORE ABOUT US
+                            </Typography>
+                            <OpenInNewOutlinedIcon color="info" />
+                        </Stack>
+                    </Stack>
+
+                    <Stack gap={2}>
                         <Chip
-                            className="sidebar-roles-chip"
+                            color="primary"
+                            sx={{ fontWeight: 700 }}
                             label={`Role - ${agentDetailAPI?.roleName}`}
                         />
                         <Typography className="sidebar-resp-title">
@@ -134,36 +146,36 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                         </List>
 
-                        <Divider sx={{ marginTop: 1 }} />
-
-                        <Typography className="link-with-icon">
-                            Contact Support <HelpOutlineOutlinedIcon />
-                        </Typography>
-                    </Box>
-                </Box>
+                        <Divider />
+                        <Link
+                            style={{ textDecoration: 'none' }}
+                            to="https://www.wealth-right.com/contact"
+                        >
+                            <Stack direction="row" gap={1}>
+                                <Typography color="info.main" fontWeight={700}>
+                                    Contact Support
+                                </Typography>
+                                <HelpOutlineOutlinedIcon color="info" />
+                            </Stack>
+                        </Link>
+                    </Stack>
+                </Stack>
             ) : null}
 
             <Box>
-                {activeStep !== EAddClientSteps.userCreated && (
-                    <FormStepper
-                        onChange={(step) => setActiveStep(step)}
-                        steps={formSteps.filter(
-                            ({ value }) => value !== EAddClientSteps.userCreated
-                        )}
-                        showControls
-                        activeStep={activeStep}
-                        disableNext={disabledNext}
-                        disablePrev={disabledPrev}
-                    />
+                <FormStepper
+                    onChange={(step) => setActiveStep(step)}
+                    steps={formSteps}
+                    showControls
+                    activeStep={activeStep}
+                    disableNext={disabledNext}
+                    disablePrev={disabledPrev}
+                />
+                {activeStep === EAddAgentSteps.kyc && <AddAgentKyc />}
+                {activeStep === EAddAgentSteps.addBankAccounts && (
+                    <AddAgentBankAccounts />
                 )}
-
-                {activeStep === EAddClientSteps.kyc && <AddKyc />}
-                {/* {activeStep === EAddClientSteps.addDetail && <AddDetail />} */}
-                {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
-                {activeStep === EAddClientSteps.addBankAccounts && (
-                    <AddBankAccounts />
-                )}
-                {activeStep === EAddClientSteps.userCreated && <UserCreated />}
+                {activeStep === EAddAgentSteps.aboutYou && <QuizQuestion />}
             </Box>
         </OnboardingStepperFormStyles>
     )
@@ -171,7 +183,7 @@ export const OnboardingStepperForm = () => {
 
 const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
     '.login-sidebar': {
-        padding: theme.spacing(5),
+        padding: theme.spacing(5, 5, 3, 5),
         width: '100%',
         height: '100vh',
         position: 'sticky',
@@ -199,7 +211,7 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(3),
     },
     '.sidebar-roles-chip': {
-        background: '#0A5F75',
+        // background: '#0A5F75',
     },
     '.sidebar-resp-title': {
         fontWeight: 700,

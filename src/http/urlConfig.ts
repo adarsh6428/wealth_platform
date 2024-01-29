@@ -3,7 +3,7 @@ const MUTUAL_FUNDS_BASE_URL = 'https://dev.nvest.in:45690/api'
 const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
 const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
 const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
-const RHYTHM_CHART_BASE_URL = 'https://dev.nvest.in:45695/api'
+const USER_MANAGEMENT_BASE_URL = 'https://dev.nvest.in:45695/api'
 
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
@@ -105,7 +105,11 @@ const routes = (apiArgs?: ApiArgs) => ({
     getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
     saveUserQuestionAnswer: `${AGENT_MANAGER_BASE_URL}/SaveUserQuestionAnswer`,
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
-    getRhythmChartData: `${RHYTHM_CHART_BASE_URL}/KafkaMessageConsume`,
+    getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
+    updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
+
+    getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
+    getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 })
 

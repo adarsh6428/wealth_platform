@@ -94,6 +94,7 @@ import {
     MutualFundsProvider,
     UserLoginAuthProvider,
 } from './providers'
+import { AddAgentProvider } from './providers/addAgent'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
 
@@ -540,7 +541,7 @@ function App() {
                                     >
                                         <Route
                                             element={
-                                                <AddClientProvider userType="agent" />
+                                                <AddAgentProvider userType="agent" />
                                             }
                                         >
                                             <Route

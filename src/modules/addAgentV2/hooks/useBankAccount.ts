@@ -1,0 +1,394 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError, AxiosResponse } from 'axios'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useMutation, useQuery } from 'react-query'
+import { useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import { useUpdateAgent } from 'src/AgentManagerModules'
+import { authAxios, getApiUrl } from 'src/http'
+import { useGlobalContext } from 'src/providers'
+import { useAddAgentContext } from 'src/providers/addAgent'
+import { Nullable, ifscRegex, yup } from 'src/utilities'
+
+interface IBankAccount {
+    customerId?: string
+    userId?: string
+    primaryBankAccount?: number
+    bankDetails: {
+        accHoldername?: string
+        bankAccountNo: string
+        ifscCode: string
+        customerId?: string
+        customerBankdetailsId?: string
+        AccType?: string
+        BankName?: string
+        PreferredCommunicationMode?: string
+        isbankverified?: Nullable<boolean>
+        BankdetailsId?: Nullable<string>
+        UserId?: string
+    }[]
+}
+
+interface IAgentVerifyBank {
+    accountHolderName: string
+    accountNo: string
+    ifscCode: string
+}
+interface IBankVerificationRes {
+    accountNumber: string
+    ifsc: string
+    accountName: string
+    bankResponse: string
+    bankTxnStatus: boolean
+}
+export const useBankAccounts = ({
+    onSuccessAction,
+    customerId,
+    saveAndExitAction,
+}: {
+    onSuccessAction: () => void
+    customerId?: string
+    saveAndExitAction?: () => void
+}) => {
+    const { setIsAddAgentOpen } = useAddAgentContext()
+    const { confirmBeforeAction } = useGlobalContext()
+
+    const { userId } = useParams()
+    const { updateAgentDetail } = useUpdateAgent()
+    const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
+    const showHideCongratulationsDialog = () => {
+        setOpenCongDialog((prev) => !prev)
+    }
+    const { userType } = useAddAgentContext()
+    const bankDetailsForm = useForm({
+        resolver: yupResolver(
+            yup.object().shape({
+                bankAccounts: yup.array().of(
+                    yup.object().shape({
+                        bankAccountNumber: yup
+                            .string()
+                            .required('Bank Name is required'),
+                        ifscCode: yup
+                            .string()
+                            .required('IFSC Code is required')
+                            .matches(ifscRegex, 'Invalid regex'),
+                        isVerified: yup.boolean(),
+                        bankAccountHolder: yup.string(),
+                        bankRegId: yup.string().nullable(),
+                        id: yup.number(),
+                    })
+                ),
+            })
+        ),
+        defaultValues: {
+            bankAccounts: [],
+        },
+    })
+
+    const getBanks = useQuery(
+        ['getAgentBanks'],
+        () =>
+            authAxios.get(getApiUrl('getAgentBanks', { userId: userId ?? '' })),
+        {
+            onSuccess: (res) => {
+                const resData: {
+                    bankDetails: IBankAccount['bankDetails']
+                } = res.data.response
+
+                const bankAccounts = resData?.bankDetails?.map(
+                    (bank, index) => ({
+                        id: index,
+                        bankAccountHolder: bank.accHoldername,
+                        bankAccountNumber: bank.bankAccountNo,
+                        ifscCode: bank.ifscCode,
+                        bankRegId: bank.BankdetailsId ?? undefined,
+                        isVerified: bank.isbankverified ?? false,
+                    })
+                )
+                bankDetailsForm.reset({
+                    bankAccounts: bankAccounts.length
+                        ? bankAccounts
+                        : [
+                              {
+                                  id: 0,
+                                  bankAccountHolder: '',
+                                  bankAccountNumber: '',
+                                  ifscCode: '',
+                              },
+                          ],
+                })
+            },
+            enabled: !!userId,
+        }
+    )
+
+    const preExistingBanks = bankDetailsForm
+        .watch('bankAccounts')
+        ?.filter((item) => item.bankRegId)
+
+    const updateBankAccount = useMutation(
+        ['updateAgentBank'],
+        (values: IBankAccount['bankDetails'][0]) =>
+            authAxios.put(getApiUrl('updateAgentBank'), values)
+    )
+
+    const deleteBankAccount = useMutation(
+        ['deleteBank'],
+        (bankId: string) =>
+            authAxios.delete(
+                getApiUrl('deleteBank', {
+                    customerId: customerId ?? '',
+                    bankId: bankId ?? '',
+                })
+            ),
+        {
+            onSuccess: () => getBanks.refetch(),
+        }
+    )
+
+    const handleDeleteBankAccount = (id: string) => {
+        deleteBankAccount.mutate(id)
+    }
+
+    const makeBankAccount = () => {
+        const bankAccountsDetails =
+            bankDetailsForm.getValues('bankAccounts')?.reduce(
+                (acc, account) => {
+                    if (!account.bankRegId) {
+                        return [
+                            ...acc,
+                            {
+                                accHoldername: account.bankAccountHolder,
+                                AccType: 'NA',
+                                BankName: 'NA',
+                                PreferredCommunicationMode: 'NA',
+                                customerBankdetailsId: account.bankRegId ?? '',
+                                bankAccountNo: account.bankAccountNumber,
+                                ifscCode: account.ifscCode,
+                                BankdetailsId: account?.bankRegId,
+                            },
+                        ]
+                    }
+                    return acc
+                },
+                [] as IBankAccount['bankDetails']
+            ) ?? []
+
+        return bankAccountsDetails
+    }
+    const agentBankAccountVerification = useMutation(
+        ['bankAccountVerification'],
+        (values: IAgentVerifyBank) =>
+            authAxios.post(getApiUrl('bankAccountVerification'), values),
+        {
+            onError: (error: AxiosError) => {
+                console.log(error)
+            },
+        }
+    )
+    const addBankAccounts = useMutation(
+        ['postBankAccounts'],
+        (values: IBankAccount) =>
+            authAxios.post(getApiUrl('postBankAccounts'), values),
+        {
+            onError: (error: AxiosError) => {
+                console.log(error)
+            },
+        }
+    )
+    const addAgentBankAccounts = useMutation(
+        ['postAgentBankAccounts'],
+        (values: IBankAccount) =>
+            authAxios.post(getApiUrl('postAgentBankAccounts'), values),
+        {
+            onSuccess: () => {
+                // onSuccessAction()
+                updateAgentDetail.mutate({
+                    userId: userId ?? '',
+                    loggedUserID: userId ?? '',
+                    stagecode: 'APED',
+                })
+
+                // showHideCongratulationsDialog()
+            },
+            onError: (error: AxiosError) => {
+                console.log(error)
+            },
+        }
+    )
+
+    const handleAddAgentBankAccounts = (id: number) => {
+        addAgentBankAccounts.mutate({
+            userId: userId ?? '',
+            bankDetails: [
+                {
+                    AccType: 'NA',
+                    BankName: 'NA',
+                    PreferredCommunicationMode: 'NA',
+                    accHoldername: bankDetailsForm.watch(
+                        `bankAccounts.${id}.bankAccountHolder`
+                    ),
+                    bankAccountNo: bankDetailsForm.watch(
+                        `bankAccounts.${id}.bankAccountNumber`
+                    ),
+                    ifscCode: bankDetailsForm.watch(
+                        `bankAccounts.${id}.ifscCode`
+                    ),
+                    isbankverified: bankDetailsForm.watch(
+                        `bankAccounts.${id}.isVerified`
+                    ),
+                },
+            ],
+        })
+    }
+
+    const handleVerifyAccount = (index: number) => {
+        agentBankAccountVerification.mutate(
+            {
+                accountHolderName: 'NA',
+                accountNo:
+                    bankDetailsForm.getValues(
+                        `bankAccounts.${index}.bankAccountNumber`
+                    ) ?? '',
+                ifscCode:
+                    bankDetailsForm.getValues(
+                        `bankAccounts.${index}.ifscCode`
+                    ) ?? '',
+            },
+            {
+                onSuccess: (res) => {
+                    const resData: IBankVerificationRes = res?.data?.response
+                    if (resData?.bankTxnStatus) {
+                        toast.success(res?.data?.response?.bankResponse)
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.bankAccountHolder`,
+                            resData.accountName
+                        )
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.isVerified`,
+                            true
+                        )
+                        bankDetailsForm.resetField(
+                            `bankAccounts.${index}.bankAccountNumber`,
+                            { defaultValue: resData.accountNumber }
+                        )
+                        bankDetailsForm.resetField(
+                            `bankAccounts.${index}.ifscCode`,
+                            { defaultValue: resData.ifsc }
+                        )
+                    } else {
+                        toast.error(res?.data?.response?.bankResponse)
+                    }
+                },
+            }
+        )
+    }
+
+    const handleSubmit = (action: 'exit' | 'next') => {
+        const submit = bankDetailsForm.handleSubmit(async (values) => {
+            if (makeBankAccount().length > 0)
+                addAgentBankAccounts.mutate({
+                    userId: userId ?? '',
+                    bankDetails: makeBankAccount(),
+                })
+            // const newBankAccounts = values?.bankAccounts?.filter(
+            //     (item) => !item.bankRegId
+            // )
+            // const addbank = newBankAccounts?.length
+            //     ? addBankAccounts.mutateAsync(
+            //           {
+            //               customerId: customerId ?? '',
+            //               bankDetails: makeBankAccount(),
+            //           },
+            //           {
+            //               onSuccess: () => {
+            //                   if (action === 'next') {
+            //                       onSuccessAction()
+            //                   } else if (action === 'exit') {
+            //                       saveAndExitAction?.()
+            //                   }
+            //               },
+            //           }
+            //       )
+            //     : null
+            let apiCalls: Promise<AxiosResponse>[] = []
+            if (preExistingBanks?.length) {
+                apiCalls = (
+                    bankDetailsForm.getValues('bankAccounts') ?? []
+                )?.reduce((acc, bank) => {
+                    if (!bank.bankRegId) return acc
+                    return [
+                        ...acc,
+                        updateBankAccount?.mutateAsync({
+                            accHoldername: bank.bankAccountHolder ?? '',
+                            bankAccountNo: bank.bankAccountNumber,
+                            ifscCode: bank.ifscCode,
+                            BankdetailsId: bank.bankRegId ?? '',
+                            AccType: 'NA',
+                            BankName: 'NA',
+                            UserId: userId ?? '',
+                            PreferredCommunicationMode: 'NA',
+                        }),
+                    ]
+                }, [] as Promise<AxiosResponse>[])
+            }
+            await Promise.all([...apiCalls])
+            getBanks.refetch()
+            if (action === 'next') {
+                onSuccessAction()
+            } else if (action === 'exit') {
+                saveAndExitAction?.()
+            }
+        })
+        submit()
+    }
+
+    const onSaveAndExit = async () => {
+        const isValid = await bankDetailsForm.trigger()
+        if (isValid) {
+            handleSubmit('exit')
+        } else {
+            return confirmBeforeAction(
+                () => {
+                    setIsAddAgentOpen(false)
+                },
+                {
+                    title: 'Save and Exit?',
+                    description:
+                        'You have not filled valid details. Your details will not be saved if details are invalid?',
+                    confirmText: 'Save and Exit',
+                    cancelText: 'Cancel',
+                    buttonProps: {
+                        confirmation: {
+                            variant: 'contained',
+                            color: 'error',
+                        },
+                        cancel: {
+                            variant: 'outlined',
+                        },
+                    },
+                    typographyProps: {
+                        title: {
+                            variant: 'h4',
+                        },
+                        description: {
+                            variant: 'body1',
+                        },
+                    },
+                }
+            )
+        }
+    }
+
+    return {
+        bankDetailsForm,
+        handleSubmit,
+        onSaveAndExit,
+        handleDeleteBankAccount,
+        openCongDialog,
+        handleVerifyAccount,
+        agentBankAccountVerification,
+        handleAddAgentBankAccounts,
+    }
+}

@@ -611,9 +611,9 @@ export const ClientProfile = () => {
                         <Typography variant="h6">
                             Know exactly what you want to sell?
                         </Typography>
-                        <Button sx={{ p: 0 }} variant="text">
+                        {/* <Button sx={{ p: 0 }} variant="text">
                             START DIRECT SALE
-                        </Button>
+                        </Button> */}
                     </Stack>
                 </Stack>
             </Stack>

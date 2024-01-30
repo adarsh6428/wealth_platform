@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useAgentBoardingContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { maskString } from 'src/utilities'
 import { useAddAgentKyc } from '../hooks/useAddAgentKyc'
@@ -26,10 +27,11 @@ import { AgentKycSummaryDetails } from './agentKycSummaryDetails'
 
 export function AddAgentKyc() {
     const { AgentData } = useAddAgentContext()
+    const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
         <StyledKYCFormStep>
-            {!AgentData ? (
+            {!AgentData?.iskyc ? (
                 <>
                     <Typography
                         padding="16px 0px 0px 16px"

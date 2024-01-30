@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
-import { useAddClaimForm } from '../hooks/useAddClaimForm'
+import { useAddClaimForm } from '../hooks'
 import { PortfolioItem } from '../portfolio.constants'
 
 interface IPortfolioDetailsDrawerProps {
@@ -47,9 +47,9 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                 <Container>
                     <Stack className="content-between mtb">
                         <Typography className="dialog-title">
-                            More Details
+                            Add New Claim
                         </Typography>
-                        <IconButton onClick={() => handleShowClaimDialog()}>
+                        <IconButton onClick={handleShowClaimDialog}>
                             <Close />
                         </IconButton>
                     </Stack>
@@ -60,8 +60,11 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                         <Box className="add-claims-container">
                             <Box className="details-container">
                                 <Box className="details-box">
-                                    <Typography className="details-title">
-                                        Required Title
+                                    <Typography
+                                        variant="subtitle1"
+                                        className="details-title"
+                                    >
+                                        Claim Details
                                     </Typography>
                                     <Stack>
                                         <TextInput
@@ -93,6 +96,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Stack>
                                     <Typography
                                         className="details-title"
+                                        variant="subtitle1"
                                         mt={2}
                                     >
                                         Required Documents
@@ -110,6 +114,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             View
                                         </Button>
@@ -123,6 +128,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             Upload
                                         </Button>
@@ -136,6 +142,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                         <Button
                                             className="doc-upload-btn"
                                             variant="text"
+                                            disableRipple
                                         >
                                             Upload
                                         </Button>
@@ -144,7 +151,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                 <Box className="submit-btn-container">
                                     <Button
                                         variant="contained"
-                                        onClick={() => onClaimFormSubmit()}
+                                        onClick={onClaimFormSubmit}
                                     >
                                         SUBMIT CLAIM
                                     </Button>
@@ -243,7 +250,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
             marginBottom: theme.spacing(1),
         },
         '&.doc-upload-container': {
-            background: '#003A4A',
+            background: theme.palette.common.darkBlue,
             padding: theme.spacing(1.5),
             borderRadius: theme.spacing(1),
             '& .doc-title': {
@@ -260,7 +267,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dialog-title': {
-        fontSize: '22px',
+        fontSize: '18px',
         fontWeight: 700,
     },
     '.divider': {
@@ -281,7 +288,6 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 background: theme.palette.background.default,
             },
             '.details-title': {
-                fontSize: '36px',
                 fontWeight: 700,
             },
             '& label': {
@@ -296,7 +302,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                background: '#1B4753',
+                background: theme.palette.primary.dark,
             },
         },
     },

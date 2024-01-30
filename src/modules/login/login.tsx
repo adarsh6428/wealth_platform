@@ -1,133 +1,155 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Button, Card, Container, styled, Typography } from '@mui/material'
+import {
+    Box,
+    Button,
+    Card,
+    Container,
+    Dialog,
+    Stack,
+    styled,
+    Typography,
+} from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { CountrySelect, InputWrapper, PhoneInput } from 'src/components'
 import { useLogin } from './useLogin'
 
 export default function Login() {
-    const [showFace, setShowFace] = useState(false)
     const {
+        timeRemaining,
+        handleVerifyOtp,
+        showFace,
         loginForm,
         onFormSubmit,
         isOtpSent,
         otp,
         setOtp,
+        initiateFaceId,
+        initiateTouchId,
+        supportedBioMetric,
+        userLoggedInData,
         sendAgentOTP,
         verifyAgentOtp,
-        resendOtp,
-        timeRemaining,
     } = useLogin()
 
     return (
         <FormProvider {...loginForm}>
             <form onSubmit={onFormSubmit}>
                 <Container>
+                    <FaceIdDialog open={showFace} />
                     <LoginContainerStyled>
                         <CountrySelect />
-                        <Box className="login-container">
-                            <Box
-                                className="brand-logo"
-                                component="img"
-                                src="/assets/images/logo.png"
-                            />
+                        <Stack className="login-container" gap={5}>
+                            <Stack alignItems="center" gap={2}>
+                                <Box
+                                    className="brand-logo"
+                                    component="img"
+                                    src="/assets/images/logo.png"
+                                />
+                                <Typography
+                                    variant="h2"
+                                    fontSize={36}
+                                    fontWeight={900}
+                                    align="center"
+                                >
+                                    Login to WealthRight
+                                </Typography>
+                            </Stack>
+                            <Stack gap={2.5} width="100%">
+                                <Card className="card">
+                                    {!isOtpSent ? (
+                                        <>
+                                            <PhoneInput
+                                                name="mobileNumber"
+                                                label="Phone Number"
+                                                variant="dark"
+                                            />
+                                            <LoadingButton
+                                                color="info"
+                                                variant="contained"
+                                                type="submit"
+                                                loading={
+                                                    sendAgentOTP?.isLoading
+                                                }
+                                            >
+                                                Send OTP
+                                            </LoadingButton>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <InputWrapper label="OTP">
+                                                <MuiOtpInput
+                                                    length={6}
+                                                    value={otp}
+                                                    onChange={setOtp}
+                                                    gap={1}
+                                                />
+                                            </InputWrapper>
 
-                            {showFace ? (
-                                <Card className="faceIdVarification">
-                                    <Box className="biometric">
-                                        <Box className="biometric-options">
+                                            <LoadingButton
+                                                loading={
+                                                    verifyAgentOtp?.isLoading
+                                                }
+                                                color="info"
+                                                variant="contained"
+                                                onClick={handleVerifyOtp}
+                                            >
+                                                Login
+                                            </LoadingButton>
+                                        </>
+                                    )}
+                                </Card>
+                                {isOtpSent && !!timeRemaining && (
+                                    <Typography variant="body2" align="center">
+                                        Resend available in {timeRemaining}{' '}
+                                        seconds
+                                    </Typography>
+                                )}
+                            </Stack>
+                            {isOtpSent && timeRemaining === 0 && (
+                                <Button
+                                    variant="contained"
+                                    color="info"
+                                    type="submit"
+                                >
+                                    Resend Otp
+                                </Button>
+                            )}
+                        </Stack>
+                        {userLoggedInData && (
+                            <Stack mt="auto">
+                                {supportedBioMetric === 'faceID' && (
+                                    <Button
+                                        variant="text"
+                                        className="biometric-btn"
+                                        onClick={initiateFaceId}
+                                        startIcon={
                                             <Box
                                                 component="img"
-                                                src="/assets/images/faceID.png"
+                                                src="/assets/icons/FaceID.svg"
                                             />
-                                        </Box>
-                                        <Typography variant="h6">
-                                            FACE ID
-                                        </Typography>
-                                    </Box>
-                                </Card>
-                            ) : (
-                                <>
-                                    <Typography variant="h3" className="title">
-                                        Login to WealthRight
-                                    </Typography>
-                                    <Card className="card">
-                                        {!isOtpSent ? (
-                                            <>
-                                                <PhoneInput
-                                                    name="mobileNumber"
-                                                    label="Phone Number"
-                                                    variant="dark"
-                                                />
-                                                <LoadingButton
-                                                    loading={
-                                                        sendAgentOTP?.isLoading
-                                                    }
-                                                    color="info"
-                                                    variant="contained"
-                                                    type="submit"
-                                                >
-                                                    Send OTP
-                                                </LoadingButton>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <InputWrapper label="OTP">
-                                                    <MuiOtpInput
-                                                        length={6}
-                                                        value={otp}
-                                                        onChange={setOtp}
-                                                        gap={1}
-                                                    />
-                                                </InputWrapper>
-
-                                                <LoadingButton
-                                                    loading={
-                                                        verifyAgentOtp?.isLoading
-                                                    }
-                                                    color="info"
-                                                    variant="contained"
-                                                    type="submit"
-                                                >
-                                                    Login
-                                                </LoadingButton>
-                                            </>
-                                        )}
-                                    </Card>
-                                    {!!timeRemaining && (
-                                        <Typography>
-                                            {`Resend available in ${timeRemaining} seconds`}
-                                        </Typography>
-                                    )}
-                                    {isOtpSent && timeRemaining === 0 && (
-                                        <Button
-                                            onClick={resendOtp}
-                                            variant="contained"
-                                            color="info"
-                                        >
-                                            Resend Otp
-                                        </Button>
-                                    )}
-                                </>
-                            )}
-                        </Box>
-                        <Box className="biometric">
-                            <Box className="biometric-options">
-                                <Box
-                                    onClick={() => setShowFace(true)}
-                                    component="img"
-                                    src="/assets/images/faceID.png"
-                                />
-                                <Box
-                                    component="img"
-                                    src="/assets/images/touchID.png"
-                                />
-                            </Box>
-                            <Typography variant="h6">
-                                USE FACE ID / TOUCH ID
-                            </Typography>
-                        </Box>
+                                        }
+                                    >
+                                        USE FACE ID
+                                    </Button>
+                                )}
+                                {supportedBioMetric === 'touchID' && (
+                                    <Button
+                                        variant="text"
+                                        className="biometric-btn"
+                                        onClick={initiateTouchId}
+                                        startIcon={
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/TouchID.svg"
+                                            />
+                                        }
+                                    >
+                                        USE TOUCH ID
+                                    </Button>
+                                )}
+                            </Stack>
+                        )}
                     </LoginContainerStyled>
                 </Container>
             </form>
@@ -135,9 +157,34 @@ export default function Login() {
     )
 }
 
+const FaceIdDialog = ({ open }: { open: boolean }) => (
+    <Dialog
+        fullWidth
+        open={open}
+        PaperProps={{
+            sx: {
+                aspectRatio: '1/1',
+                borderRadius: 4,
+            },
+        }}
+    >
+        <Stack m="auto" alignItems="center" gap={2.5}>
+            <Box
+                component="img"
+                src="/assets/images/faceID.png"
+                height={64}
+                sx={{
+                    aspectRatio: '1/1',
+                }}
+            />
+            <Typography variant="h6">FACE ID</Typography>
+        </Stack>
+    </Dialog>
+)
+
 const LoginContainerStyled = styled(Box)(({ theme }) => ({
     display: 'flex',
-    justifyContent: 'space-between',
+    gap: theme.spacing(5),
     alignItems: 'center',
     height: '85vh',
     padding: theme.spacing(2, 0),
@@ -160,13 +207,8 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
     },
     '.login-container': {
         width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
         alignItems: 'center',
-        gap: theme.spacing(2),
-        '.title': {
-            textAlign: 'center',
-        },
+        gap: theme.spacing(5),
         '.brand-logo': {
             width: 100,
         },
@@ -189,22 +231,14 @@ const LoginContainerStyled = styled(Box)(({ theme }) => ({
         },
     },
 
-    '.biometric': {
+    '.biometric-btn': {
         display: 'flex',
         flexDirection: 'column',
-        gap: theme.spacing(2),
-        '.biometric-options': {
-            display: 'flex',
-            gap: theme.spacing(2),
-            justifyContent: 'center',
-        },
-    },
-
-    '.faceIdVarification': {
-        display: 'flex',
-        alignItems: 'center',
+        gap: theme.spacing(1),
         justifyContent: 'center',
-        height: '290px',
-        width: '100%',
+        '.MuiButton-startIcon': {
+            marginLeft: 0,
+            marginRight: 0,
+        },
     },
 }))

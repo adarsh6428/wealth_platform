@@ -11,44 +11,41 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { useQuizOnboarding } from '..'
-
-interface IQuizSelectedAnswers {
-    answerid: number
-    userid: string
-    questionid: number
-}
+import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 
 export const QuizQuestion = () => {
     const theme = useTheme()
-    const { quizQuestions, getQuizQuestions } = useQuizOnboarding()
+    const { quizQuestions, getQuizQuestions, postUserQuestionAnswer } =
+        useQuizOnboarding()
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
-    const { updateAgentDetail } = useUpdateAgent()
-    const { agentDetailAPI } = useAgentBoardingContext()
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
-
-    const initialSelectedAnswers = Array(quizQuestions.length).fill({
-        answerid: 0,
-        userid: '',
-        questionid: 0,
-    })
-
     const [selectedAnswers, setSelectedAnswers] = useState<
         IQuizSelectedAnswers[]
-    >(initialSelectedAnswers)
+    >([])
+
+    useEffect(() => {
+        if (getQuizQuestions.isFetched) {
+            setSelectedAnswers(Array(quizQuestions.length).fill({}))
+        }
+    }, [getQuizQuestions.isFetched, quizQuestions.length])
+
+    const { updateAgentDetail } = useUpdateAgent()
+    const { agentDetailAPI } = useAgentBoardingContext()
 
     const showHideCongratulationsDialog = () => {
         setOpenCongDialog((prev) => !prev)
     }
 
+    const [areAllQuestionsDone, setAreAllQuestionsDone] =
+        useState<boolean>(false)
+
     const handleSelectedAnswer = (
         answerid: number,
-        option: string,
         questionid: number,
         index: number
     ) => {
@@ -62,17 +59,34 @@ export const QuizQuestion = () => {
             }
 
             if (
-                newSelectedAnswers.length === quizQuestions.length &&
-                newSelectedAnswers.every(Boolean)
+                newSelectedAnswers.every(
+                    (obj) => !Object.values(obj).every((value) => value === '')
+                )
             ) {
-                updateAgentDetail.mutate({
-                    userId: agentDetailAPI?.userId ?? '',
-                    loggedUserID: agentDetailAPI?.userId ?? '',
-                    stagecode: 'APED',
-                })
-                showHideCongratulationsDialog()
+                setAreAllQuestionsDone(true)
+            } else {
+                setAreAllQuestionsDone(false)
             }
             return newSelectedAnswers
+        })
+    }
+
+    const quizSaveProceed = () => {
+        postUserQuestionAnswer.mutate(selectedAnswers, {
+            onSuccess: () => {
+                updateAgentDetail.mutate(
+                    {
+                        userId: agentDetailAPI?.userId ?? '',
+                        loggedUserID: agentDetailAPI?.userId ?? '',
+                        stagecode: 'APED',
+                    },
+                    {
+                        onSuccess: () => {
+                            showHideCongratulationsDialog()
+                        },
+                    }
+                )
+            },
         })
     }
 
@@ -89,16 +103,18 @@ export const QuizQuestion = () => {
     }
 
     const dotsColors = (index: number) => {
-        let col = ''
         if (index === currentQuestion) {
-            col = theme.palette.common.white
-        } else if (selectedAnswers[index]) {
-            col = '#5ecc76'
-        } else {
-            col = '#5b666b'
+            return theme.palette.common.white
         }
 
-        return col
+        if (
+            selectedAnswers[index] &&
+            Object.keys(selectedAnswers[index]).length === 0
+        ) {
+            return '#5b666b'
+        }
+
+        return theme.palette.common.lightGreen2 ?? ''
     }
 
     return (
@@ -153,7 +169,6 @@ export const QuizQuestion = () => {
                                                             onClick={() => {
                                                                 handleSelectedAnswer(
                                                                     option.questansid,
-                                                                    option.answer,
                                                                     option.questionid,
                                                                     index
                                                                 )
@@ -213,13 +228,29 @@ export const QuizQuestion = () => {
                         />
                     ))}
                 </Box>
+
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
+            <Stack className="footer-btns">
+                <Box>
+                    <Button variant="text">Continue Later</Button>
+                </Box>
+                <Box>
+                    <Button
+                        variant="contained"
+                        disabled={!areAllQuestionsDone}
+                        onClick={quizSaveProceed}
+                    >
+                        Save and Proceed
+                    </Button>
+                </Box>
+            </Stack>
         </QuizQuestionStyles>
     )
 }
 
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
+    const theme = useTheme()
     const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
@@ -229,7 +260,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
             open={open}
             PaperProps={{
                 style: {
-                    background: '#003A4A',
+                    background: theme.palette.common.darkBlue,
                 },
             }}
         >
@@ -243,8 +274,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                 />
 
                 <Typography className="dialog-title">
-                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}`}
-                    !
+                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}!`}
                 </Typography>
 
                 <Typography className="dialog-bold-txt">
@@ -321,18 +351,20 @@ const OnboardingSuccessDialogStyles = styled(Stack)(({ theme }) => ({
 const QuizQuestionStyles = styled(Box)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
-    height: 'calc(100vh - 120px)',
     background: 'url(/assets/images/agent-quiz-bg.png)',
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'top right',
     '.quiz-title': {
-        marginTop: '100px',
+        marginTop: '80px',
         fontWeight: 700,
     },
     '.quiz-container': {
-        marginTop: '100px',
+        marginTop: '80px',
         flexDirection: 'column',
         gap: theme.spacing(2),
+        background: theme.palette.background.default,
+        padding: `${theme.spacing(6)} ${theme.spacing(4)}`,
+        borderRadius: theme.spacing(4),
         [theme.breakpoints.up('md')]: {
             flexDirection: 'row',
         },
@@ -380,7 +412,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dots': {
-        marginTop: '120px',
+        marginTop: '40px',
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(1),
@@ -396,5 +428,14 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
                 height: '15px',
             },
         },
+    },
+    '.footer-btns': {
+        position: 'absolute',
+        bottom: 0,
+        width: '-webkit-fill-available',
+        padding: theme.spacing(2),
+        background: theme.palette.background.default,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
     },
 }))

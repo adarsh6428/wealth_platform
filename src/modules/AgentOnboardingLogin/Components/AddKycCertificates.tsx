@@ -17,6 +17,7 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { Document, Page } from 'react-pdf'
@@ -36,6 +37,7 @@ interface FileData {
 }
 
 export const AddKycCertiticates = () => {
+    const theme = useTheme()
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
 
@@ -45,7 +47,7 @@ export const AddKycCertiticates = () => {
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
-    const { agentDetailAPI } = useAgentBoardingContext()
+    const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
@@ -326,7 +328,7 @@ export const AddKycCertiticates = () => {
                 open={isWelcomeDialogOpen}
                 PaperProps={{
                     style: {
-                        background: '#003A4A',
+                        background: theme.palette.common.darkBlue,
                     },
                 }}
             >
@@ -760,7 +762,7 @@ export const AddKycCertiticates = () => {
 
 const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
     '.header-container': {
-        background: '#003A4A',
+        background: theme.palette.common.darkBlue,
         padding: theme.spacing(2.5),
     },
     '.header': {
@@ -810,7 +812,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 background: theme.palette.info.dark,
                 padding: theme.spacing(2),
                 '&.success': {
-                    background: '#5ecc76',
+                    background: theme.palette.common.lightGreen2,
                     padding: theme.spacing(1.5),
                 },
             },
@@ -857,7 +859,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                     gap: theme.spacing(1),
                 },
                 '& .certificate-list-green-btn': {
-                    color: '#5ecc76',
+                    color: theme.palette.common.lightGreen2,
                     padding: 0,
                     justifyContent: 'flex-start',
                     alignItems: 'center',
@@ -971,7 +973,7 @@ const AddCertificateDialogStyles = styled(Stack)(({ theme }) => ({
         padding: `${theme.spacing(1)} ${theme.spacing(4)}`,
     },
     '.green-button': {
-        background: '#268653',
+        background: theme.palette.common.greenWarm,
         padding: '8px 32px',
         fontWeight: 700,
     },

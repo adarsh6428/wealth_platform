@@ -46,8 +46,8 @@ export const SemiPerformanceProgress: React.FC<PerformanceProgressProps> = (
                         left: 0,
                         color:
                             progressValue / maxValue < 0.4
-                                ? '#F15959'
-                                : '#268653',
+                                ? theme.palette.common.redWarning
+                                : theme.palette.common.greenWarm,
                         [`& .${circularProgressClasses.circle}`]: {
                             strokeLinecap: 'round',
                         },

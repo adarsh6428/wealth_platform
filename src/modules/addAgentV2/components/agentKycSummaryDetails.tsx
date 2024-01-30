@@ -134,7 +134,7 @@ export const AgentKycSummaryDetails = () => {
                                                     fullWidth
                                                     label="Full Name"
                                                     disabled={
-                                                        !!AgentData?.fullName
+                                                        !!AgentData?.firstName
                                                     }
                                                 />
                                             </Grid>

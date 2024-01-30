@@ -95,6 +95,17 @@ export const useAddAgentKyc = () => {
         }
     )
 
+    const updateAgent = useMutation(
+        ['updateAgent'],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (values: any) => authAxios.post(getApiUrl('updateAgent'), values),
+        {
+            onError: (error: AxiosError) => {
+                updateErrorMessage(error?.message)
+            },
+        }
+    )
+
     const verifyAgentOtp = useMutation(
         ['agentOtpVerification'],
         (values: { otp: string; refId: string }) =>
@@ -103,6 +114,21 @@ export const useAddAgentKyc = () => {
             onSuccess: (response) => {
                 setAgentData({
                     ...response.data.response,
+                    aadharNo: response.data.response.aadharNumber,
+                    userAddresses: response.data.response.userAddresses?.map(
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        (item: any) => ({
+                            addressType: item.addressType ?? 'Permanent',
+                            addressline1: item.addressLine1,
+                            addressline2: item.addressLine2,
+
+                            cityname: item.cityName,
+                            statename: item.stateName,
+                            pincode: item.pinCode,
+                            countryname: item.countryName,
+                        })
+                    ),
+                    iskyc: true,
                     // permanentCommonAddressSame:
                     //     response?.data?.response?.permanentCommonAddressSame ??
                     //     true,
@@ -114,6 +140,10 @@ export const useAddAgentKyc = () => {
             },
         }
     )
+    // updateAgent.mutate({
+    //     userId: userId ?? '',
+    //     iskyc: false,
+    // })
 
     const requestClientData = () => {
         if (otp.length !== 6) {

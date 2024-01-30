@@ -140,7 +140,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 '& .MuiDrawer-paper': {
                     width: 100,
                     boxSizing: 'border-box',
-                    backgroundColor: '#003A4A',
+                    backgroundColor: theme.palette.common.darkBlue,
                     border: 0,
                     borderRight: `1px solid ${theme.palette.info.main}`,
                 },
@@ -367,7 +367,7 @@ export function AgentManagerLayout() {
 }
 
 const AMHeaderStyle = styled(Stack)(({ theme }) => ({
-    backgroundColor: '#003A4A',
+    backgroundColor: theme.palette.common.darkBlue,
     height: 55,
     position: 'sticky',
     zIndex: 100,

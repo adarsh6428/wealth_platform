@@ -58,7 +58,7 @@ export const UserLoginAuthProvider = () => {
                 ) > 10) ||
             !userLoggedInData
         ) {
-            setUserLoggedInData(null)
+            if (!window.flutter_inappwebview) setUserLoggedInData(null)
             navigate('/login') // TODO: comment this for development
             return
         }

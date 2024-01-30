@@ -1,8 +1,4 @@
-import {
-    FilterList,
-    ReadMoreOutlined,
-    SearchOutlined,
-} from '@mui/icons-material'
+import { ReadMoreOutlined, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -15,6 +11,7 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { PortfolioDetailsDrawer } from '.'
+import { useAgentHoldings } from '../hooks'
 import { PortfolioContentData } from '../portfolio.constants'
 
 type StatusColors = {
@@ -27,19 +24,32 @@ const chipStatusColors: StatusColors = {
     Inactive: '#671A1A',
 }
 
+const portfolioTabs = [
+    'Life',
+    'Health',
+    'Motor',
+    'Mutual Funds',
+    'Fixed Deposit',
+]
+const RenderChips = () =>
+    portfolioTabs.map((tabItem) => (
+        <Chip label={tabItem} key={tabItem} className="chip-item" />
+    ))
+
 export const ProfilePortfolio = () => {
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
         useState<number>(0)
+    const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
+        useState<boolean>(false)
+
+    const { getAgentMFHoldings } = useAgentHoldings()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
     }
-
-    const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
-        useState<boolean>(false)
 
     const handlePortfolioDetailsDrawer = () => [
         setPortfolioDetailsOpen(!portfolioDetailsOpen),
@@ -147,17 +157,6 @@ export const ProfilePortfolio = () => {
         handlePortfolioDetailsDrawer()
     }
 
-    const portfolioTabs = [
-        'Life',
-        'Health',
-        'Motor',
-        'Mutual Funds',
-        'Fixed Deposit',
-    ]
-    const RenderChips = () =>
-        portfolioTabs.map((tabItem) => (
-            <Chip label={tabItem} key={tabItem} className="chip-item" />
-        ))
     return (
         <PortfolioTabStyle>
             <Stack className="chip-filter-container">
@@ -166,12 +165,6 @@ export const ProfilePortfolio = () => {
                 </Stack>
 
                 <Stack className="filter-search-container">
-                    <Chip
-                        label="Filters"
-                        icon={<FilterList />}
-                        className="filter-chip-item"
-                    />
-
                     <OutlinedInput
                         type="text"
                         placeholder="search"
@@ -247,9 +240,9 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
     },
     '.filter-chip-item': {
         background: theme.palette.background.paper,
-        color: '#1CC7F4',
+        color: theme.palette.common.lightThemeBlue,
         '& .MuiChip-icon': {
-            color: '#1CC7F4',
+            color: theme.palette.common.lightThemeBlue,
         },
     },
     '.search-item': {
@@ -275,7 +268,7 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
             flexDirection: 'row',
             justifyContent: 'space-between',
             borderRadius: theme.spacing(1.6),
-            background: '#1B4753',
+            background: theme.palette.primary.dark,
             '& .title-text': {
                 fontSize: '14px',
             },
@@ -310,7 +303,7 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
         },
 
         '& .MuiDataGrid-row:hover': {
-            background: '#003A4A',
+            background: theme.palette.common.darkBlue,
         },
         '& .MuiDataGrid-cell': {
             border: 0,

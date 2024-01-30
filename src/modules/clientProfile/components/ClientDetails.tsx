@@ -56,11 +56,11 @@ const PersonalInfo = ({
     const docInfo = [
         {
             label: 'Aadhaar',
-            value: `XXXX XXXX XXXX ${customerData?.aadharNumber.slice(-4)}`,
+            value: `XXXX XXXX ${customerData?.aadharNumber.slice(-4)}`,
         },
         {
             label: 'PAN',
-            value: ` XXXXX ${customerData?.panNumber.slice(-5)}`,
+            value: ` XXXXXX ${customerData?.panNumber.slice(-4)}`,
         },
     ]
 

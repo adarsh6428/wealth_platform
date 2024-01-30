@@ -6,7 +6,6 @@ import {
     CircularProgress,
     FormControlLabel,
     Grid,
-    SelectChangeEvent,
     Stack,
     Typography,
     alpha,
@@ -15,6 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
@@ -36,9 +36,9 @@ export const KycSummaryDetails = () => {
         setIsAddClientOpen(false)
     }
 
-    const onCountryChange = (e: SelectChangeEvent<unknown>, index: number) => {
-        const { register, resetField } = kycSummaryForm
-        register(`addresses.${index}.countryName`).onChange(e)
+    const onCountryChange = (value: string, index: number) => {
+        const { resetField, setValue } = kycSummaryForm
+        setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
     const theme = useTheme()
@@ -184,7 +184,7 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="dark"
                                     options={CustomAddressCountryMasters}
                                     fullWidth
@@ -193,8 +193,11 @@ export const KycSummaryDetails = () => {
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
-                                    onChange={(e) => {
-                                        onCountryChange(e, 0)
+                                    onChange={(e, value) => {
+                                        onCountryChange(
+                                            (value ?? '')?.toString(),
+                                            0
+                                        )
                                     }}
                                 />
                                 {kycSummaryForm.watch(
@@ -371,20 +374,23 @@ export const KycSummaryDetails = () => {
                                             }
                                             label="Line 2"
                                         />
-
-                                        <DropDown
+                                        <AutoCompleteInput
                                             variant="dark"
                                             options={
                                                 CustomAddressCountryMasters
                                             }
+                                            fullWidth
                                             name="addresses.1.countryName"
+                                            label="Country"
                                             disabled={
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="Country"
-                                            onChange={(e) => {
-                                                onCountryChange(e, 1)
+                                            onChange={(e, value) => {
+                                                onCountryChange(
+                                                    (value ?? '')?.toString(),
+                                                    1
+                                                )
                                             }}
                                         />
                                         {kycSummaryForm.watch(

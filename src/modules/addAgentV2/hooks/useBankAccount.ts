@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError, AxiosResponse } from 'axios'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
@@ -56,10 +55,7 @@ export const useBankAccounts = ({
 
     const { userId } = useParams()
     const { updateAgentDetail } = useUpdateAgent()
-    const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
-    const showHideCongratulationsDialog = () => {
-        setOpenCongDialog((prev) => !prev)
-    }
+
     const { userType } = useAddAgentContext()
     const bankDetailsForm = useForm({
         resolver: yupResolver(
@@ -207,10 +203,8 @@ export const useBankAccounts = ({
                 updateAgentDetail.mutate({
                     userId: userId ?? '',
                     loggedUserID: userId ?? '',
-                    stagecode: 'APED',
+                    stagecode: 'BANK',
                 })
-
-                // showHideCongratulationsDialog()
             },
             onError: (error: AxiosError) => {
                 console.log(error)
@@ -386,7 +380,6 @@ export const useBankAccounts = ({
         handleSubmit,
         onSaveAndExit,
         handleDeleteBankAccount,
-        openCongDialog,
         handleVerifyAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,

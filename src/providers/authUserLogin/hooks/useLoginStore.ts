@@ -10,6 +10,8 @@ interface IUserSessionData extends IUserLoginAPIData {
 interface PersistStore {
     userLoggedInData: Nullable<IUserSessionData>
     setUserLoggedInData: (value: Nullable<IUserLoginAPIData>) => void
+    updateLoginTime: () => void
+    reset: () => void
 }
 export const useLoginStore = create(
     persist<PersistStore>(
@@ -20,6 +22,18 @@ export const useLoginStore = create(
                     userLoggedInData: value
                         ? { ...value, loginTime: new Date() }
                         : null,
+                }),
+            updateLoginTime: () =>
+                set((state) => {
+                    if (state.userLoggedInData) {
+                        return {
+                            userLoggedInData: {
+                                ...state.userLoggedInData,
+                                loginTime: new Date(),
+                            },
+                        }
+                    }
+                    return state
                 }),
             reset: () => set({ userLoggedInData: null }),
         }),

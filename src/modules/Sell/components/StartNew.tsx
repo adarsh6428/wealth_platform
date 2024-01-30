@@ -1,7 +1,7 @@
 import { CallOutlined, Close, EmailOutlined, Search } from '@mui/icons-material'
+import { TabContext, TabList } from '@mui/lab'
 import {
     Button,
-    Chip,
     Collapse,
     Dialog,
     Divider,
@@ -9,13 +9,15 @@ import {
     IconButton,
     Stack,
     Switch,
+    Tab,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
 import { differenceInDays, differenceInYears, format } from 'date-fns'
 import { useState } from 'react'
-import { useFormContext } from 'react-hook-form'
+import { FormProvider, useFormContext } from 'react-hook-form'
+import { Link } from 'react-router-dom'
 import {
     ButtonContainer,
     DarkPaper,
@@ -24,7 +26,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { ILead } from '..'
+import { ILead, useStartNew } from '..'
 
 interface IStartNewProps {
     newStartLeads?: ILead[]
@@ -65,6 +67,190 @@ const filterOptions = {
         { label: 'Agent', value: 'Agent' },
         { label: 'Agent Manager', value: 'Agent Manager' },
     ],
+}
+
+const ProspectCard = ({ prospectDetails }: { prospectDetails: ILead }) => {
+    const { lastInteracted, fullName, mobile, email, createdOn, addedby } =
+        prospectDetails
+    const daysSinceLastInteracted = differenceInDays(
+        new Date(),
+        new Date(lastInteracted ?? new Date())
+    )
+
+    return (
+        <Stack p={2} borderRadius={5} bgcolor="background.paper">
+            <Stack direction="row" justifyContent="space-between">
+                <Stack direction="column" gap={1}>
+                    <Typography variant="h6">{fullName}</Typography>
+
+                    {/* <Typography variant="body2" fontSize={11}>
+                        Last Interacted :
+                        {lastInteracted
+                            ? format(new Date(lastInteracted), 'dd,MMMM,yy')
+                            : 'Never'}
+                    </Typography> */}
+                    {Number(daysSinceLastInteracted) >= 3 && (
+                        <Typography variant="body2" color="error">
+                            No Interaction since {daysSinceLastInteracted} Days
+                        </Typography>
+                    )}
+                </Stack>
+
+                <Stack alignItems="end" direction="row" gap={1}>
+                    {mobile && (
+                        <IconButton
+                            sx={{
+                                backgroundColor: 'info.main',
+                                p: 0.6,
+                                height: 35,
+                                width: 35,
+                            }}
+                            disableRipple
+                        >
+                            <CallOutlined
+                                sx={{
+                                    alignSelf: 'end',
+                                }}
+                            />
+                        </IconButton>
+                    )}
+                    {email && (
+                        <IconButton
+                            sx={{
+                                backgroundColor: 'info.main',
+                                p: 0.6,
+                                height: 35,
+                                width: 35,
+                            }}
+                            disableRipple
+                        >
+                            <EmailOutlined
+                                sx={{
+                                    alignSelf: 'end',
+                                }}
+                            />
+                        </IconButton>
+                    )}
+                </Stack>
+            </Stack>
+            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
+            <Typography variant="body2" fontSize={11}>
+                Date Added:{' '}
+                {format(new Date(createdOn ?? new Date()), 'dd MMM, yy')} ,{' '}
+                {addedby ? `From ${addedby}` : 'By Self'}
+            </Typography>
+        </Stack>
+    )
+}
+
+const CustomerCard = ({
+    customerDetails,
+    showDetailedView,
+}: {
+    customerDetails: ILead
+    showDetailedView: boolean
+}) => {
+    const {
+        fullName,
+        lastInteracted,
+        dob,
+        gender,
+        smokingstatus,
+        marritalstatus,
+        email,
+        mobile,
+        city,
+        createdOn,
+        addedby,
+        customerId,
+    } = customerDetails
+
+    const age = differenceInYears(new Date(), new Date(dob ?? new Date()))
+    const theme = useTheme()
+
+    return (
+        <Link
+            to={`/${customerId}/profile/?type=customer`}
+            style={{
+                textDecoration: 'none',
+                width: '100%',
+                color: theme.palette.common.white,
+            }}
+        >
+            <Stack p={2} borderRadius={5} bgcolor="background.paper">
+                <Stack direction="row" justifyContent="space-between">
+                    <Stack direction="column" gap={1}>
+                        <Typography variant="h6">{fullName}</Typography>
+
+                        <Typography variant="body2" fontSize={11}>
+                            {age}
+                            {gender ?? ''},
+                            {smokingstatus ? 'Smoker' : 'Non-Smoker'},
+                            {city ?? ''}, {marritalstatus ?? ''}
+                        </Typography>
+
+                        <Typography variant="body2">{customerId}</Typography>
+
+                        <Typography variant="body2" fontSize={11}>
+                            Last Interacted :
+                            {lastInteracted
+                                ? format(new Date(lastInteracted), 'dd,MMMM,yy')
+                                : 'Never'}
+                        </Typography>
+                    </Stack>
+                    <Stack direction="row" gap={1} alignItems="end">
+                        {mobile && (
+                            <IconButton
+                                sx={{
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
+                                }}
+                                disableRipple
+                            >
+                                <CallOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                        {email && (
+                            <IconButton
+                                sx={{
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
+                                }}
+                                disableRipple
+                            >
+                                <EmailOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                    </Stack>
+                </Stack>
+                <Collapse in={showDetailedView}>
+                    <Stack direction="column" gap={1}>
+                        <Divider sx={{ mt: 2 }} />
+                        <Typography variant="body2" fontSize={11}>
+                            Date Added:{' '}
+                            {format(
+                                new Date(createdOn ?? new Date()),
+                                'dd MMM, yy'
+                            )}{' '}
+                            , {addedby ? `From ${addedby}` : 'By Self'}
+                        </Typography>
+                    </Stack>
+                </Collapse>
+            </Stack>
+        </Link>
+    )
 }
 
 const Filters = ({ open, setOpen }: IFilterProps) => {
@@ -139,6 +325,9 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const [showSortByMenu, setShowSortByMenu] = useState(false)
     const [showFilters, setShowFilters] = useState(false)
     const [showDetailedView, setShowDetailedView] = useState(false)
+    const [selectedTab, setSelectedTab] = useState<'customers' | 'prospects'>(
+        'customers'
+    )
     const sortByOptions = [
         {
             value: 'Added on - Recent to Oldest',
@@ -166,274 +355,197 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     }
 
     const theme = useTheme()
-    const { watch } = useFormContext()
+
+    const { searchedLeads, startNewForm } = useStartNew({
+        newStartLeads: newStartLeads ?? [],
+        selectedTab,
+    })
+    const { watch } = startNewForm
 
     return (
-        <StartNewStyled>
-            <Filters open={showFilters} setOpen={setShowFilters} />
-            <Stack
-                p="10px 15px"
-                bgcolor="primary.dark"
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-            >
-                <Typography variant="h6">Detailed view</Typography>
-                <Switch
-                    checked={showDetailedView}
-                    onChange={handleSwitchToggle}
-                    inputProps={{ 'aria-label': 'controlled' }}
-                />
-            </Stack>
-
-            <Stack p={2} direction="column" gap={2} mb={6}>
-                <TextInput
-                    label="Search"
-                    variant="light"
-                    name="searchStartNewValue"
-                    sx={{
-                        borderRadius: 4,
-                        backgroundColor: theme.palette.background.paper,
-                    }}
-                    endAdornment={<Search />}
-                    placeholder="Search"
-                />
-                {watch('searchStartNewValue') !== '' && (
-                    <Typography variant="h6">
-                        {newStartLeads?.length} FOUND
-                    </Typography>
-                )}
-
-                <Stack direction="column" gap={2}>
-                    {newStartLeads?.map(
-                        ({
-                            tag,
-                            fullName,
-                            planName,
-                            lastInteracted,
-                            status,
-                            createdOn,
-                            addedby,
-                            mobile,
-                            email,
-                            dob,
-                            city,
-                            gender,
-                            marritalstatus,
-                            smokingstatus,
-                        }) => {
-                            const isProspect = tag === 'Propspect'
-                            const daysSinceLastInteracted = differenceInDays(
-                                new Date(),
-                                new Date(lastInteracted ?? new Date())
-                            )
-                            const age = differenceInYears(
-                                new Date(),
-                                new Date(dob ?? new Date())
-                            )
-                            return (
-                                <Stack
-                                    p={2}
-                                    borderRadius={5}
-                                    bgcolor="background.paper"
-                                    border="1.5px solid"
-                                    borderColor={
-                                        isProspect ? 'warning.light' : 'none'
-                                    }
-                                    key={
-                                        (fullName ?? '') +
-                                        (planName ?? '') +
-                                        tag +
-                                        lastInteracted
-                                    }
-                                    gap={0.3}
-                                >
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Typography variant="h6">
-                                            {fullName}
-                                        </Typography>
-                                        {isProspect && (
-                                            <Chip
-                                                label="Prospect"
-                                                sx={{
-                                                    backgroundColor:
-                                                        'warning.light',
-                                                }}
-                                            />
-                                        )}
-                                    </Stack>
-                                    {!isProspect && (
-                                        <Typography
-                                            variant="body2"
-                                            fontSize={11}
-                                        >
-                                            {age}
-                                            {gender ?? ''},
-                                            {smokingstatus
-                                                ? 'Smoker'
-                                                : 'Non-Smoker'}
-                                            ,{city ?? ''},{' '}
-                                            {marritalstatus ?? ''}
-                                        </Typography>
-                                    )}
-                                    <Typography variant="body2">
-                                        {status}
-                                    </Typography>
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        alignItems="center"
-                                        gap={1}
-                                    >
-                                        <Typography
-                                            variant="body2"
-                                            fontSize={11}
-                                        >
-                                            Last Interacted :
-                                            {lastInteracted
-                                                ? format(
-                                                      new Date(lastInteracted),
-                                                      'dd,MMMM,yy'
-                                                  )
-                                                : 'Never'}
-                                        </Typography>
-                                        <Stack direction="row" gap={1}>
-                                            {mobile && (
-                                                <IconButton
-                                                    sx={{
-                                                        backgroundColor:
-                                                            'info.main',
-                                                        p: 0.6,
-                                                    }}
-                                                    disableRipple
-                                                >
-                                                    <CallOutlined
-                                                        sx={{
-                                                            alignSelf: 'end',
-                                                        }}
-                                                    />
-                                                </IconButton>
-                                            )}
-                                            {email && (
-                                                <IconButton
-                                                    sx={{
-                                                        backgroundColor:
-                                                            'info.main',
-                                                        p: 0.6,
-                                                    }}
-                                                    disableRipple
-                                                >
-                                                    <EmailOutlined
-                                                        sx={{
-                                                            alignSelf: 'end',
-                                                        }}
-                                                    />
-                                                </IconButton>
-                                            )}
-                                        </Stack>
-                                    </Stack>
-
-                                    {Number(daysSinceLastInteracted) >= 3 && (
-                                        <Typography fontSize={11} color="error">
-                                            No Interaction since{' '}
-                                            {daysSinceLastInteracted} Days
-                                        </Typography>
-                                    )}
-                                    <Collapse in={showDetailedView}>
-                                        <Stack direction="column" gap={1}>
-                                            <Divider sx={{ mt: 2 }} />
-                                            <Typography
-                                                variant="body2"
-                                                fontSize={11}
-                                            >
-                                                Date Added:{' '}
-                                                {format(
-                                                    new Date(
-                                                        createdOn ?? new Date()
-                                                    ),
-                                                    'dd MMM, yy'
-                                                )}{' '}
-                                                ,{' '}
-                                                {addedby
-                                                    ? `From ${addedby}`
-                                                    : 'By Self'}
-                                            </Typography>
-                                        </Stack>
-                                    </Collapse>
-                                </Stack>
-                            )
-                        }
-                    )}
-                </Stack>
-            </Stack>
-
-            <ButtonContainer
-                sx={{
-                    bottom: '56px',
-                    borderBottom: '1px solid',
-                    borderColor: 'common.white',
-                    justifyContent: 'space-around',
-                    p: 1,
-                    position: 'fixed',
-                }}
-            >
-                <Stack
-                    flexDirection="row"
-                    justifyContent="space-around"
-                    alignItems="center"
-                    width="100%"
-                >
-                    <Button
-                        onClick={() => setShowFilters(true)}
-                        variant="text"
-                        color="secondary"
+        <FormProvider {...startNewForm}>
+            <StartNewStyled>
+                <Filters open={showFilters} setOpen={setShowFilters} />
+                <TabContext value={selectedTab}>
+                    <TabList
+                        onChange={(_, value) => setSelectedTab(value)}
+                        textColor="secondary"
+                        TabIndicatorProps={{
+                            sx: {
+                                display: 'none',
+                            },
+                        }}
+                        sx={{
+                            '.MuiTabs-flexContainer': {
+                                p: 2,
+                                gap: 2,
+                                pb: 0,
+                            },
+                            '.MuiTab-root': {
+                                color: 'common.white',
+                                textTransform: 'inherit',
+                                flex: 0.35,
+                                fontSize: 14,
+                                fontWeight: 700,
+                                borderRadius: 20,
+                            },
+                        }}
                     >
-                        Filter
-                    </Button>
-                    <Divider orientation="vertical" sx={{ height: 20 }} />
-                    <Button
-                        onClick={() => setShowSortByMenu(true)}
-                        variant="text"
-                        color="secondary"
-                    >
-                        Sort
-                    </Button>
-                </Stack>
-            </ButtonContainer>
-            <Drawer
-                open={showSortByMenu}
-                onClose={() => setShowSortByMenu(false)}
-                anchor="bottom"
-                sx={{
-                    zIndex: '1500',
-                }}
-                PaperProps={{
-                    style: {
-                        borderRadius: '20px',
-                        margin: '16px',
-                    },
-                }}
-            >
-                <Stack p={2}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Typography variant="h4">Sort By</Typography>
-                        <IconButton onClick={() => setShowSortByMenu(false)}>
-                            <Close />
-                        </IconButton>
+                        <Tab
+                            sx={{
+                                backgroundColor:
+                                    selectedTab === 'customers'
+                                        ? 'info.main'
+                                        : 'primary.dark',
+                            }}
+                            label="Customers"
+                            value="customers"
+                        />
+                        <Tab
+                            sx={{
+                                backgroundColor:
+                                    selectedTab === 'prospects'
+                                        ? 'info.main'
+                                        : 'primary.dark',
+                            }}
+                            label="Prospects"
+                            value="prospects"
+                        />
+                    </TabList>
+
+                    <Stack p={2} direction="column" gap={2}>
+                        <TextInput
+                            label="Search"
+                            variant="light"
+                            name="searchStartNewValue"
+                            sx={{
+                                borderRadius: 4,
+                                backgroundColor: theme.palette.background.paper,
+                            }}
+                            endAdornment={<Search />}
+                            placeholder="Search"
+                        />
+                        {selectedTab === 'customers' && (
+                            <Stack
+                                p="8px 15px"
+                                bgcolor="primary.dark"
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                borderRadius={4}
+                            >
+                                <Typography variant="h6">
+                                    Detailed view
+                                </Typography>
+                                <Switch
+                                    checked={showDetailedView}
+                                    onChange={handleSwitchToggle}
+                                    inputProps={{ 'aria-label': 'controlled' }}
+                                />
+                            </Stack>
+                        )}
+                        {watch('searchStartNewValue') !== '' && (
+                            <Typography variant="h6">
+                                {searchedLeads?.length} FOUND
+                            </Typography>
+                        )}
                     </Stack>
-                    <RadioButtons
-                        label=""
-                        name="sortBy"
-                        options={sortByOptions}
-                        variant="light"
-                        sx={{ gap: 0, p: 0 }}
-                    />
-                </Stack>
-            </Drawer>
-        </StartNewStyled>
+                    <Stack direction="column" gap={2} p={2} mb={6}>
+                        {searchedLeads.map((lead) => (
+                            <Stack
+                                key={
+                                    lead.planName +
+                                    lead.fullName +
+                                    lead.customerId
+                                }
+                                direction="column"
+                            >
+                                {selectedTab === 'prospects' ? (
+                                    <ProspectCard prospectDetails={lead} />
+                                ) : (
+                                    <CustomerCard
+                                        customerDetails={lead}
+                                        showDetailedView={showDetailedView}
+                                    />
+                                )}
+                            </Stack>
+                        ))}
+                    </Stack>
+
+                    <ButtonContainer
+                        sx={{
+                            bottom: '56px',
+                            borderBottom: '1px solid',
+                            borderColor: 'common.white',
+                            justifyContent: 'space-around',
+                            p: 1,
+                            position: 'fixed',
+                        }}
+                    >
+                        <Stack
+                            flexDirection="row"
+                            justifyContent="space-around"
+                            alignItems="center"
+                            width="100%"
+                        >
+                            <Button
+                                onClick={() => setShowFilters(true)}
+                                variant="text"
+                                color="secondary"
+                            >
+                                Filter
+                            </Button>
+                            <Divider
+                                orientation="vertical"
+                                sx={{ height: 20 }}
+                            />
+                            <Button
+                                onClick={() => setShowSortByMenu(true)}
+                                variant="text"
+                                color="secondary"
+                            >
+                                Sort
+                            </Button>
+                        </Stack>
+                    </ButtonContainer>
+                    <Drawer
+                        open={showSortByMenu}
+                        onClose={() => setShowSortByMenu(false)}
+                        anchor="bottom"
+                        sx={{
+                            zIndex: '1500',
+                        }}
+                        PaperProps={{
+                            style: {
+                                borderRadius: '20px',
+                                margin: '16px',
+                            },
+                        }}
+                    >
+                        <Stack p={2}>
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="space-between"
+                            >
+                                <Typography variant="h4">Sort By</Typography>
+                                <IconButton
+                                    onClick={() => setShowSortByMenu(false)}
+                                >
+                                    <Close />
+                                </IconButton>
+                            </Stack>
+                            <RadioButtons
+                                label=""
+                                name="sortBy"
+                                options={sortByOptions}
+                                variant="light"
+                                sx={{ gap: 0, p: 0 }}
+                            />
+                        </Stack>
+                    </Drawer>
+                </TabContext>
+            </StartNewStyled>
+        </FormProvider>
     )
 }
 

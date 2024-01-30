@@ -226,7 +226,7 @@ export const AgentMainProfile = () => {
                         )
                     }
                 >
-                    <Typography variant="h5">Ongoing Goals</Typography>
+                    <Typography variant="h5">Ongoing Targets</Typography>
                     <Typography variant="body2">
                         <East />
                     </Typography>

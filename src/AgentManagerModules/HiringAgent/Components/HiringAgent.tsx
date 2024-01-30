@@ -350,12 +350,6 @@ export const HiringAgent = () => {
         } else if (searchParams.get('tab') === 'disqualified') {
             setTabValue('2')
         }
-
-        if (searchParams.get('category') === 'ALL') {
-            setCurrentTab('ALL')
-        } else if (searchParams.get('category') === 'NEW') {
-            setCurrentTab('NEW')
-        }
     }, [searchParams])
 
     return (

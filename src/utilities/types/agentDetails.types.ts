@@ -4,22 +4,21 @@ export interface IagentDetails {
     userId: string
     firstName: string
     lastName: string
-    confidenceScore: string
     mobileNumber: string
     emailId: string
     irdaCertificateCode: null | string
-    panNumber: null | string
-    source: null | string
+    panNumber: string
+    source: string
     pswdexpireson: null | string
     mpin: null | string
     deviceid: null | string
     version: null | string
     platform: null | string
-    password: null | string
+    password: string
     lastlogouttime: null | string
     lastlogintime: null | string
-    islogin: null | string
-    createdon: null | string
+    islogin: null | boolean
+    createdon: string
     createdby: null | string
     updatedon: null | string
     updatedby: null | string
@@ -27,16 +26,32 @@ export interface IagentDetails {
     stagecode: string
     statuscode: string
     aadharNo: null | string
-    dob: null | string
-    gender: null | string
+    dob: string
+    gender: string
     description: null | string
     userPlatFormRole: string
-    userRole: null | string
-    roleName: null | string
-    stageName: null | string
+    userRole: string
+    stageName: string
+    confidenceScore: string
+    iskyc: boolean
+    iscommunicationaddsame: null | boolean
+    education: string
+    bureauscore: null | string
+    roleName: string
+    arn: null | string
+    euin: null | string
     userAddresses: UserAddress[]
     userBankdetails: UserBankDetail[]
     userDocs: UserDoc[]
+    userPsychometric: UserPsychometric[]
+}
+
+export interface UserPsychometric {
+    id: number
+    category: string
+    scorevalue: string
+    userid: string
+    addeddate: null | string
 }
 
 export interface UserAddress {

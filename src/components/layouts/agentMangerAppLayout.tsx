@@ -20,6 +20,8 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
@@ -55,6 +57,21 @@ const AgentManagerHeader = () => {
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
+    const [activityShow, setActivityShow] = useState<string>('Activity Type')
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
+
+    const handleActivitySelect = (val: string) => {
+        setActivityShow(val)
+        handleClose()
+    }
 
     return (
         <AMHeaderStyle direction="row">
@@ -67,6 +84,51 @@ const AgentManagerHeader = () => {
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
                         {pathname.includes('/agent-manager/my-agents') &&
                             'My Agents'}
+                        {pathname.includes('/agent-manager/activities') && (
+                            <div>
+                                <Button
+                                    onClick={handleClick}
+                                    variant="text"
+                                    sx={{ textTransform: 'inherit' }}
+                                >
+                                    {`Managed Activities (${activityShow})`}
+                                </Button>
+                                <Menu
+                                    id="demo-positioned-menu"
+                                    aria-labelledby="demo-positioned-button"
+                                    anchorEl={anchorEl}
+                                    open={open}
+                                    onClose={handleClose}
+                                    anchorOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'left',
+                                    }}
+                                    transformOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'left',
+                                    }}
+                                >
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleActivitySelect(
+                                                'by Activity Type'
+                                            )
+                                        }
+                                    >
+                                        by Activity Type
+                                    </MenuItem>
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleActivitySelect(
+                                                'Across Reportees'
+                                            )
+                                        }
+                                    >
+                                        Across Reportees
+                                    </MenuItem>
+                                </Menu>
+                            </div>
+                        )}
                     </Typography>
                 </Box>
 
@@ -82,6 +144,12 @@ const AgentManagerHeader = () => {
                             }}
                         >
                             {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
+                        </Button>
+                    )}
+
+                    {pathname === '/agent-manager/activities' && (
+                        <Button className="blue-block-bg">
+                            {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
                     )}
                     <IconButton className="blue-block-bg">
@@ -129,6 +197,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
         }
         if (pathname.includes('/agent-manager/my-agents')) {
             setSelectedTab(4)
+        }
+        if (pathname.includes('/agent-manager/activities')) {
+            setSelectedTab(6)
         }
     }, [pathname, setSelectedTab])
 
@@ -326,7 +397,7 @@ export function AgentManagerLayout() {
                 />
             ),
             onClick: () => {
-                console.log('learn clicked')
+                navigate('/agent-manager/activities')
             },
         },
     ]

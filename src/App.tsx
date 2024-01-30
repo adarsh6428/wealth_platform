@@ -6,6 +6,7 @@ import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import {
+    ActivityList,
     AdminLogin,
     AgentProfile,
     HiringAgent,
@@ -19,7 +20,6 @@ import {
     AgentOnboardingLogin,
     OnboardingStepperForm,
 } from './modules/AgentOnboardingLogin'
-import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
 import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
@@ -520,12 +520,12 @@ function App() {
                                                     element={<MyAgents />}
                                                 />
                                                 <Route
-                                                    path="/agent-manager/quiz"
-                                                    element={<QuizQuestion />}
-                                                />
-                                                <Route
                                                     path="/agent-manager/my-agents/agent-profile"
                                                     element={<AgentProfile />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/activities"
+                                                    element={<ActivityList />}
                                                 />
                                                 <Route path="/agent-manager/logout" />
                                             </Route>

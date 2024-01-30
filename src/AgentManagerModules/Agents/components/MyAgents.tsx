@@ -351,7 +351,7 @@ export const MyAgents = () => {
     )
 }
 
-const AgentListStyles = styled(Box)(({ theme }) => ({
+export const AgentListStyles = styled(Box)(({ theme }) => ({
     '.chip-filter-container': {
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -404,7 +404,6 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
         },
         '& .MuiDataGrid-cell': {
             border: 0,
-            padding: '0 16px',
         },
         '& .MuiDataGrid-cell:focus': {
             outline: 'none',

@@ -46,6 +46,7 @@ export const Filters = (handleParamsOnApplyFilter: {
                         setFilterOptions({
                             ...filterOptions,
                             Category: event.target.value as string[],
+                            subCategory: [],
                         })
                     }}
                 />

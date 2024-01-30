@@ -451,12 +451,15 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>
-                        {searchedLeads.map((lead) => (
+                        {searchedLeads.map((lead, index) => (
                             <Stack
                                 key={
+                                    // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
+                                    // eslint-disable-next-line react/no-array-index-key
                                     lead.planName +
                                     lead.fullName +
-                                    lead.customerId
+                                    lead.customerId +
+                                    index
                                 }
                                 direction="column"
                             >

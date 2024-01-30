@@ -258,6 +258,7 @@ export const AddAccounts = ({
                                                                 label="Account Holder's Name*"
                                                                 placeholder="Enter Account Holder Name"
                                                                 fullWidth
+                                                                textOnly
                                                             />
                                                         </Grid>
                                                         <Grid

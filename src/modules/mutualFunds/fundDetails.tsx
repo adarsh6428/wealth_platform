@@ -530,7 +530,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Exit Load
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetails?.deferloadvalue ?? '-'}
@@ -545,7 +545,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Expense Ratio
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetailsToDisplay?.expenseRatio ?? '-'}

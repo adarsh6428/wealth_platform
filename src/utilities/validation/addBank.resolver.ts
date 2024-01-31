@@ -51,7 +51,7 @@ const bankAccountSchema = yup.object().shape({
 
     country: yup.string(),
     state: yup.string(),
-    city: yup.string().min(3, 'Enter valid name').max(50, 'Enter valid name'),
+    city: yup.string().max(50, 'Enter valid name').nullable(),
     bankEmail: yup
         .string()
         .max(50, 'Bank Email cannot exceed 50 Charaters')

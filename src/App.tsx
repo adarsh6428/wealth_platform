@@ -1,4 +1,3 @@
-import { Home } from '@mui/icons-material'
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { pdfjs } from 'react-pdf'
@@ -136,11 +135,6 @@ function App() {
                                                     path="/"
                                                     element={<AppLayout />}
                                                 >
-                                                    {/* <Route
-                                                    path="/"
-                                                    element={<Home />}
-                                                /> */}
-
                                                     <Route
                                                         path="/:agentId/agent-profile"
                                                         element={
@@ -240,8 +234,129 @@ function App() {
                                                         }
                                                     >
                                                         <Route
-                                                            path="/"
-                                                            element={<Home />}
+                                                            path="/:customerId/recommendations"
+                                                            element={
+                                                                <Recommendations />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId?"
+                                                            element={
+                                                                <SuggestedMutualFunds />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId/:fundId/details"
+                                                            element={
+                                                                <FundDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId?/:fundId/invest"
+                                                            element={
+                                                                <InvestmentOptions />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/cart"
+                                                            element={<Cart />}
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/setupForm"
+                                                            element={
+                                                                <MFSetupFormWrapper />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <CustomerAuthorisation />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <TransactionSuccess />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/holdings/:customerId/"
+                                                            element={
+                                                                <Holdings />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <TransactionsPage />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/redemption/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                            element={
+                                                                <Redemption />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/details/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                            element={
+                                                                <MFDetails />
+                                                            }
+                                                        />
+                                                    </Route>
+                                                    <Route
+                                                        path="/login"
+                                                        element={<Login />}
+                                                    />
+                                                    <Route
+                                                        element={
+                                                            <FnaGoalProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/fna"
+                                                            element={
+                                                                <FnaInfo />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/assessment-report"
+                                                            element={
+                                                                <FNAFinancialAssessmentReport />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/financial-analysis"
+                                                            element={
+                                                                <FinancialAnalysis />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/goals"
+                                                            element={
+                                                                <FuturePlanning />
+                                                            }
+                                                        />
+                                                    </Route>
+                                                    <Route
+                                                        element={
+                                                            <LifeInsurancePolicyProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/life-insurance"
+                                                            element={
+                                                                <LifeInsuranceWrapper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/life-insurance/policies"
+                                                            element={
+                                                                <Policies />
+                                                            }
                                                         />
                                                         <Route
                                                             element={

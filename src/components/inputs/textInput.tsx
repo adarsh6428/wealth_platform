@@ -14,6 +14,7 @@ type ITextInputProps = OutlinedInputProps & {
     textOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
+    onChangeAction?: (value: string | number) => void
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -25,6 +26,7 @@ export const TextInput: FC<ITextInputProps> = ({
     formControlProps,
     fullWidth,
     type,
+    onChangeAction,
     textOnly = false,
     ...props
 }) => {
@@ -76,8 +78,11 @@ export const TextInput: FC<ITextInputProps> = ({
                         type === 'number' &&
                         !numberRegex.test(value) &&
                         value !== ''
-                    )
-                        return field.onChange(field.value)
+                    ) {
+                        field.onChange(field.value)
+                        onChangeAction?.(field.value)
+                        return
+                    }
                     if (maxLength && e.target.value.length >= maxLength) {
                         value = value.slice(0, maxLength)
                     }
@@ -87,7 +92,8 @@ export const TextInput: FC<ITextInputProps> = ({
                     if (textOnly) {
                         value = value.replace(/[^a-zA-Z ]/g, '')
                     }
-                    return field.onChange(value)
+                    field.onChange(value)
+                    onChangeAction?.(value)
                 }}
                 inputProps={{
                     maxLength,

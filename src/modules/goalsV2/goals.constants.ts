@@ -222,7 +222,7 @@ export const GoalsSchema = {
             },
             {
                 label: 'For which I need',
-                placeHolder: 'Enter Gaol Amount',
+                placeHolder: 'Enter Goal Amount',
                 name: 'CG.goalAmount',
                 type: 'currency',
             },
@@ -285,7 +285,7 @@ export const LifeStageOptions: Array<{
     },
 ]
 
-const goalItems = [
+export const goalItems = [
     {
         title: 'Dream House',
         image: '/assets/images/Dream_House_ICON.png',

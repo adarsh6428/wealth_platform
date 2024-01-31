@@ -33,9 +33,9 @@ export const useAuthClient = () => {
         // uncomment if bse works
         // if (status === 'Y') {
         postClientAuth.mutate({ status: 'Y' })
-        return
+        // return
         // }
-        getBseClientDetails?.refetch()
+        // getBseClientDetails?.refetch()
     }
     const { handleExternalSiteRedirect } = useFlutterLoopBack(onLoopBack)
     const clientAuthMutation = useMutation(

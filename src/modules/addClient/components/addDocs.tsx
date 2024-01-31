@@ -1,4 +1,5 @@
-import { Delete, ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
+import { ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Accordion,
     AccordionDetails,
@@ -7,7 +8,6 @@ import {
     Button,
     Card,
     Chip,
-    CircularProgress,
     Grid,
     IconButton,
     Stack,
@@ -16,13 +16,12 @@ import {
     styled,
     useMediaQuery,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'react-toastify'
-import { useAdminDocs } from 'src/AgentManagerModules'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext, useGlobalContext } from 'src/providers'
-import { IArtifacts, IUploadedDocs, Nullable } from 'src/utilities'
-import { useCustomerStore, useDocs } from '../hooks'
+import { useGlobalContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
+import { useDocs } from '../hooks'
 
 export interface IDocs {
     userDocId?: number
@@ -46,88 +45,17 @@ export function AddDocuments() {
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { clientData, isSkippingKyc } = useAddClientContext()
-
-    const { customerId } = useCustomerStore()
-    const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
-        customerId,
-    })
-
     const { openFilePreview } = useGlobalContext()
     const {
+        uploadedDocs,
         handleUploadDocument,
         handleSetUploadedDocs,
         onSaveAndExit,
         isApiCalling,
-    } = useDocs({
-        setUploadedDocs,
-        uploadedDocs,
-    })
-    const { deleteAdminDocs } = useAdminDocs()
-
-    const fetchedDocsFormat: IDocs[] | undefined = useMemo(
-        () =>
-            clientData?.docs?.reduce((acc: IDocs[], current) => {
-                const foundRepeatingObj = acc?.some(
-                    (obj) => obj.shortname === current.shortname
-                )
-                if (foundRepeatingObj) {
-                    const result = acc?.map((doc) => {
-                        if (
-                            doc.shortname === current.shortname &&
-                            !doc.type.includes(current.type)
-                        ) {
-                            return {
-                                ...doc,
-                                type: [...doc.type, current.type],
-                            }
-                        }
-                        return doc
-                    })
-
-                    return result
-                }
-                return [...acc, { ...current, type: [current.type] }]
-            }, []),
-        [clientData]
-    )
-
-    const requiredDocsFormat = useMemo(
-        () =>
-            clientData?.requiredDocs
-                ?.filter(
-                    (requiredDoc) =>
-                        !clientData?.docs?.some(
-                            (doc) => doc.shortname === requiredDoc?.subtypevalue
-                        )
-                )
-                .reduce((acc: IArtifacts[], current) => {
-                    const foundSubtypeObj = acc.find(
-                        (obj) => obj.subtypevalue === current.subtypevalue
-                    )
-                    if (foundSubtypeObj) {
-                        const result = acc.map((obj) => {
-                            if (obj.subtypevalue === current.subtypevalue) {
-                                return {
-                                    ...obj,
-                                    type: [...obj.type, current.type],
-                                }
-                            }
-                            return obj
-                        })
-                        return result
-                    }
-                    return [...acc, { ...current, type: [current.type] }]
-                }, []),
-        [clientData]
-    )
-    console.log({ requiredDocsFormat })
-
-    const handleDeleteDocs = (id: number) => {
-        deleteAdminDocs.mutate({
-            docId: id,
-        })
-    }
+        areRequiredDocsUploaded,
+        requiredDocsFormat,
+        fetchedDocsFormat,
+    } = useDocs()
 
     return (
         <Stack height="100%">
@@ -384,17 +312,15 @@ export function AddDocuments() {
                 >
                     SAVE AND EXIT
                 </Button>
-                <Button
+                <LoadingButton
+                    disabled={!areRequiredDocsUploaded}
+                    loading={isApiCalling}
                     fullWidth={!isDesktop}
                     onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
                 >
-                    {isApiCalling ? (
-                        <CircularProgress color="secondary" size={20} />
-                    ) : (
-                        'NEXT STEP'
-                    )}
-                </Button>
+                    NEXT STEP
+                </LoadingButton>
             </ButtonContainer>
         </Stack>
     )

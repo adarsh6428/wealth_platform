@@ -351,6 +351,7 @@ export const BaseChildMarriageFields = [
         label: 'I have',
         type: 'dropDown',
         name: 'CM.count',
+        placeHolder: 'Choose an option',
         options: [
             { label: '1 Child', value: 1 },
             { label: '2 Children', value: 2 },

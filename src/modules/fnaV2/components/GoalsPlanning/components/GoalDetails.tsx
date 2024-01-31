@@ -26,7 +26,7 @@ export const GoalDetails = () => {
     console.log(clientGoalsData?.goalsDetails)
 
     const allGoals = clientGoalsData?.goalsDetails?.filter(
-        (goal) => goal.pendingGap > 0 && goal.goalId !== 'RE'
+        (goal) => goal.goalId !== 'RE'
     )
 
     const partiallyClosedGoals = allGoals?.filter(

@@ -51,7 +51,7 @@ export const KycSummaryDetails = () => {
                         <Grid item md={6}>
                             {activeStep !== EAddClientSteps.addDetail &&
                                 !isSkippingKyc && (
-                                    <Stack className="success-header">
+                                    <Stack className="success-header" mb={2}>
                                         <Box
                                             component="img"
                                             src="/assets/images/success.png"

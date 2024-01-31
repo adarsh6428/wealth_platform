@@ -237,7 +237,7 @@ export const getTheme = () => {
                     root: ({ ownerState }) => ({
                         ...(ownerState.variant === 'text'
                             ? {
-                                  ':disabled': {
+                                  '&.Mui-disabled': {
                                       color: 'inherit',
                                       opacity: 0.4,
                                   },

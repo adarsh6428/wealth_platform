@@ -72,8 +72,8 @@ export const AddAccounts = ({
     return (
         <Stack>
             <Stack minHeight="100vh" p={2} direction="column" gap={2}>
-                <Grid container spacing={2}>
-                    <Grid item md={8}>
+                <Stack spacing={2}>
+                    <Box>
                         <FormProvider {...bankDetailsForm}>
                             <RadioGroup
                                 sx={{ display: 'grid', gap: 2 }}
@@ -544,8 +544,8 @@ export const AddAccounts = ({
                                     ))}
                             </RadioGroup>
                         </FormProvider>
-                    </Grid>
-                    <Grid item md={8} sm={12} textAlign="center">
+                    </Box>
+                    <Box textAlign="center">
                         <Button
                             variant="text"
                             color="secondary"
@@ -590,6 +590,7 @@ export const AddAccounts = ({
                                 borderRadius: 0,
                                 p: 1,
                             }}
+                            fullWidth
                         >
                             ADD ANOTHER ACCOUNT
                         </Button>
@@ -597,8 +598,8 @@ export const AddAccounts = ({
                         <Typography variant="body2" textAlign="center" mt={1}>
                             Up to {maxAccounts} accounts can be added
                         </Typography>
-                    </Grid>
-                </Grid>
+                    </Box>
+                </Stack>
 
                 {/* <Button
                     onClick={skipForNowAction}
@@ -615,12 +616,14 @@ export const AddAccounts = ({
                     onClick={onSaveAndExit}
                     variant="outlined"
                     color="secondary"
+                    fullWidth
                 >
                     Save And Exit
                 </Button>
                 <Button
                     onClick={() => handleSubmit('next')}
                     variant="contained"
+                    fullWidth
                 >
                     {isApiCalling ? (
                         <CircularProgress size={20} color="secondary" />

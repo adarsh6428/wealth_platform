@@ -1,22 +1,19 @@
 import { CalendarToday, UnfoldMore } from '@mui/icons-material'
 import {
     Accordion,
+    AccordionDetails,
     AccordionSummary,
     Box,
     Button,
-    Collapse,
-    Typography,
-    AccordionDetails,
-    useTheme,
     CircularProgress,
     Stack,
+    Typography,
+    useTheme,
 } from '@mui/material'
 import { addDays, format, isSameDay, subDays } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DarkPaper } from 'src/components'
 import { Carousel } from 'src/components/carousel'
 import { useInView, useViewPort } from 'src/hooks'
-import { activities } from '.'
 
 interface DateInfo {
     day: string
@@ -24,7 +21,16 @@ interface DateInfo {
     isToday: boolean
 }
 
-export const Calender = () => {
+interface CalenderProps {
+    selectedDate: Date
+    setSelectedDate: React.Dispatch<React.SetStateAction<Date>>
+    totalActivities: number
+}
+export const Calender = ({
+    selectedDate,
+    setSelectedDate,
+    totalActivities,
+}: CalenderProps) => {
     const { isDesktop } = useViewPort()
     const calenderFactor = isDesktop ? 7 : 7
     const startRef = useRef(null)
@@ -39,7 +45,6 @@ export const Calender = () => {
     // const scrollableContainerRef = useRef<HTMLDivElement | null>(null)
     // const isLoadingMore = useRef(false)
 
-    const [selectedDate, setSelectedDate] = useState(new Date())
     const [dateRange, setDateRange] = useState({
         startDate: subDays(new Date(), calenderFactor + 1),
         endDate: addDays(new Date(), calenderFactor * 2 - 2),
@@ -96,7 +101,7 @@ export const Calender = () => {
                 <Box display="flex" gap={1}>
                     <CalendarToday />
                     <Typography variant="h5" fontWeight={800}>
-                        Today&apos;s activities({activities.length})
+                        Today&apos;s activities({totalActivities})
                     </Typography>
                 </Box>
             </AccordionSummary>

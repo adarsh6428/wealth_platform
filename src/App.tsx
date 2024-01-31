@@ -19,7 +19,6 @@ import {
     OnboardingStepperForm,
 } from './modules/AgentOnboardingLogin'
 import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
-import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
 import { AgentGenerateNewReport } from './modules/agentProfile/components/GenerateNewReport'
@@ -96,6 +95,7 @@ import {
 import { AddAgentProvider } from './providers/addAgent'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
+import { HomePage } from './modules/Home'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(

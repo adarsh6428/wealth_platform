@@ -78,6 +78,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     HoldingBySchemeCodeAndFolioNo: `${MUTUAL_FUNDS_BASE_URL}/MF/api/HoldingBySchemeCodeAndFolioNo`,
     getMfSetupClientAuthentication: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Clientauthentication/${apiArgs?.bseClientCode}`,
     postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
+    getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
@@ -111,9 +112,11 @@ const routes = (apiArgs?: ApiArgs) => ({
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
+    getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
 
     getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
+    getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 })
 

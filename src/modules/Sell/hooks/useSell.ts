@@ -25,6 +25,8 @@ export interface ILead {
     createdOn: Nullable<string>
     addedby: Nullable<string>
     panNo: Nullable<string>
+    fnacompleted: null | '0' | '1'
+    goalcompleted: null | '0' | '1'
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>

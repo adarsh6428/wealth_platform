@@ -73,6 +73,7 @@ import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
 import { Redemption } from './modules/mutualFunds/redemption'
 import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
 import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
+import { AuthStatus } from './modules/static'
 import Goals from './pages/goals'
 import {
     AddClientProvider,
@@ -120,6 +121,10 @@ function App() {
                         <CountryProvider>
                             <Routes>
                                 <Route path="/test" element={<Test />} />
+                                <Route
+                                    path="/auth-status"
+                                    element={<AuthStatus />}
+                                />
                                 <Route element={<AgentOnboardingProvider />}>
                                     <Route
                                         path="/"

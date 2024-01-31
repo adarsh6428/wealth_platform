@@ -19,8 +19,6 @@ export const useAuthClient = () => {
             onSuccess: (res) => {
                 getBseClientDetails?.refetch()
                 toggleIsSetupStatusOpen(true)
-                handleExternalSiteRedirect(res.data.response)
-                console.log(res)
             },
             onError: (err) => {
                 console.log(err)
@@ -31,9 +29,13 @@ export const useAuthClient = () => {
     const onLoopBack = ({ url }: { url?: string }) => {
         const params = new URL(url ?? '').searchParams
         const status = params.get('STATUS')
-        // if (status === 'Y') { // TODO: uncomment it when bse starts working
+
+        // uncomment if bse works
+        // if (status === 'Y') {
         postClientAuth.mutate({ status: 'Y' })
+        return
         // }
+        getBseClientDetails?.refetch()
     }
     const { handleExternalSiteRedirect } = useFlutterLoopBack(onLoopBack)
     const clientAuthMutation = useMutation(

@@ -21,10 +21,14 @@ import { SetStateAction, useState } from 'react'
 import { AgentListStyles } from 'src/AgentManagerModules'
 import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { activityAccrossReportee, activityListData } from './Activity.constant'
-import { ActivityDrawer } from './ActivityDrawer'
-import { DueComponent } from './DueTasks'
-import { PriorityIcons } from './PriorityIcons'
+import {
+    ActivityDrawer,
+    DueComponent,
+    PriorityIcons,
+    ReporteeActivityDrawer,
+    activityAccrossReportee,
+    activityListData,
+} from '.'
 
 const CustomFooter = () => (
     <Box
@@ -72,6 +76,10 @@ export const ActivityList = () => {
     const [activitySelected, setActivitySelected] = useState<number>(0)
     const [isActivityDetailsOpen, setIsActivityDetailsOpen] =
         useState<boolean>(false)
+
+    const [reporteeActivityDrawerOpen, setReporteeActivityDrawerOpen] =
+        useState<boolean>(false)
+
     const { activityShow } = useAgentManagerContext()
 
     const handleDiscardSelection = () => {
@@ -91,6 +99,10 @@ export const ActivityList = () => {
         setActivitySelected(rowData.row.id)
     }
 
+    const handleReporteeRowClick = (rowData: GridRowParams) => {
+        handleReporteeActivityDrawer()
+    }
+
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
     }) => {
@@ -100,6 +112,10 @@ export const ActivityList = () => {
     const handleActivityDrawer = () => {
         setActivityDrawerOpen(!activityDrawerOpen)
         setIsActivityDetailsOpen(false)
+    }
+
+    const handleReporteeActivityDrawer = () => {
+        setReporteeActivityDrawerOpen(!reporteeActivityDrawerOpen)
     }
 
     const activityTableColumns: GridColDef[] = [
@@ -488,7 +504,7 @@ export const ActivityList = () => {
                                         newRowSelectionModel
                                     )
                                 }}
-                                onRowClick={handleRowClick}
+                                onRowClick={handleReporteeRowClick}
                                 checkboxSelection
                                 disableRowSelectionOnClick
                                 slots={{
@@ -496,6 +512,15 @@ export const ActivityList = () => {
                                 }}
                             />
                         </Box>
+
+                        <ReporteeActivityDrawer
+                            reporteeActivityDrawerOpen={
+                                reporteeActivityDrawerOpen
+                            }
+                            handleReporteeActivityDrawer={
+                                handleReporteeActivityDrawer
+                            }
+                        />
                     </Container>
                 )}
             </AgentListStyles>

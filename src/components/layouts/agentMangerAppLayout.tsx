@@ -2,6 +2,7 @@ import {
     AccountBalanceOutlined,
     CurrencyRupeeOutlined,
     DashboardOutlined,
+    KeyboardArrowDownOutlined,
     NotificationsNoneOutlined,
     Person,
     PersonAdd,
@@ -90,9 +91,13 @@ const AgentManagerHeader = () => {
                                 <Button
                                     onClick={handleClick}
                                     variant="text"
-                                    sx={{ textTransform: 'inherit' }}
+                                    sx={{
+                                        textTransform: 'inherit',
+                                        color: theme.palette.common.white,
+                                    }}
                                 >
-                                    {`Managed Activities (${activityShow})`}
+                                    {`Managed Activities (${activityShow})`}{' '}
+                                    <KeyboardArrowDownOutlined />
                                 </Button>
                                 <Menu
                                     id="demo-positioned-menu"

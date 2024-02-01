@@ -1,7 +1,7 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { maskString, numberRegex } from 'src/utilities'
+import { alphaNumericRegex, maskString, numberRegex } from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
@@ -15,7 +15,7 @@ type ITextInputProps = OutlinedInputProps & {
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
-    ifscCodeOnly?: boolean
+    alphaNumericOnly?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -29,7 +29,7 @@ export const TextInput: FC<ITextInputProps> = ({
     type,
     onChangeAction,
     textOnly = false,
-    ifscCodeOnly = false,
+    alphaNumericOnly = false,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -94,8 +94,8 @@ export const TextInput: FC<ITextInputProps> = ({
                     if (textOnly) {
                         value = value.replace(/[^a-zA-Z ]/g, '')
                     }
-                    if (ifscCodeOnly) {
-                        value = value.replace(/[^a-zA-Z0-9]/g, '')
+                    if (alphaNumericOnly) {
+                        value = value.replace(alphaNumericRegex, '')
                     }
                     field.onChange(value)
                     onChangeAction?.(value)

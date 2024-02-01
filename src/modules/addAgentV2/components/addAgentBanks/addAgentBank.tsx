@@ -158,7 +158,7 @@ export const AddAccounts = ({
                                         key={`${selectedBank} ifsc`}
                                         label="IFSC Code"
                                         name={`bankAccounts.${selectedBank}.ifscCode`}
-                                        ifscCodeOnly
+                                        alphaNumericOnly
                                     />
                                 </Stack>
                                 <Stack

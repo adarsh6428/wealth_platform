@@ -132,11 +132,11 @@ export function AddDocuments() {
                                                         >
                                                             <Box>
                                                                 <Typography
-                                                                    textTransform="uppercase"
+                                                                    textTransform="capitalize"
                                                                     variant="h6"
                                                                 >
                                                                     {
-                                                                        card.shortname
+                                                                        card.subTypeDisplay
                                                                     }
                                                                 </Typography>
                                                                 <Box

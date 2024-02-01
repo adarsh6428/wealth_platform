@@ -19,6 +19,7 @@ import {
     OnboardingStepperForm,
 } from './modules/AgentOnboardingLogin'
 import { QuizQuestion } from './modules/AgentOnboardingLogin/Components/QuizQuestions'
+import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
 import { AgentGenerateNewReport } from './modules/agentProfile/components/GenerateNewReport'
@@ -96,7 +97,6 @@ import {
 import { AddAgentProvider } from './providers/addAgent'
 import { AgentManagerProvider } from './providers/agentManager'
 import { AgentManagerAuthProvider } from './providers/authAgentManager'
-import { HomePage } from './modules/Home'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -252,7 +252,7 @@ function App() {
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/mutual-funds/:goalId/:fundId/details"
+                                                            path="/:customerId/mutual-funds/:goalId?/:fundId/details"
                                                             element={
                                                                 <FundDetails />
                                                             }
@@ -363,87 +363,7 @@ function App() {
                                                                 <Policies />
                                                             }
                                                         />
-                                                        <Route
-                                                            element={
-                                                                <MutualFundsProvider />
-                                                            }
-                                                        >
-                                                            <Route
-                                                                path="/:customerId/recommendations"
-                                                                element={
-                                                                    <Recommendations />
-                                                                }
-                                                            />
 
-                                                            <Route
-                                                                path="/:customerId/mutual-funds/:goalId?"
-                                                                element={
-                                                                    <SuggestedMutualFunds />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/:customerId/mutual-funds/:goalId?/:fundId/details"
-                                                                element={
-                                                                    <FundDetails />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/:customerId/mutual-funds/:goalId?/:fundId/invest"
-                                                                element={
-                                                                    <InvestmentOptions />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/:customerId/mutual-funds/cart"
-                                                                element={
-                                                                    <Cart />
-                                                                }
-                                                            />
-
-                                                            <Route
-                                                                path="/:customerId/mutual-funds/setupForm"
-                                                                element={
-                                                                    <MFSetupFormWrapper />
-                                                                }
-                                                            />
-
-                                                            <Route
-                                                                path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
-                                                                element={
-                                                                    <CustomerAuthorisation />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
-                                                                element={
-                                                                    <TransactionSuccess />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/mutual-funds/holdings/:customerId/"
-                                                                element={
-                                                                    <Holdings />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
-                                                                element={
-                                                                    <TransactionsPage />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/mutual-funds/redemption/:customerId/:BSEStarClientCode"
-                                                                element={
-                                                                    <Redemption />
-                                                                }
-                                                            />
-                                                            <Route
-                                                                path="/mutual-funds/details/:customerId/:BSEStarClientCode"
-                                                                element={
-                                                                    <MFDetails />
-                                                                }
-                                                            />
-                                                        </Route>
                                                         <Route
                                                             path="/login"
                                                             element={<Login />}

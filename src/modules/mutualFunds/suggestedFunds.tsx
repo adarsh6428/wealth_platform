@@ -245,7 +245,7 @@ export function SuggestedMutualFunds() {
 
                     text: {
                         title: 'Suggested Mutual Funds',
-                        subtitle: `Goal: ${goalName}`,
+                        subtitle: goalName ? `Goal: ${goalName}` : '',
                     },
                 }}
             />

@@ -1,6 +1,13 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { addressLineRegex, nameRegex, pinCodeRegex, regEx, yup } from '..'
+import {
+    aadhaarRegex,
+    addressLineRegex,
+    nameRegex,
+    panRegex,
+    pinCodeRegex,
+    yup,
+} from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     const addressResolver = yup.object().shape({
@@ -40,11 +47,11 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         aadhaarNo: yup
             .string()
             .required('Required field')
-            .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
+            .matches(aadhaarRegex, 'Invalid Aadhaar number'),
         panNo: yup
             .string()
             .required('Required field')
-            .matches(regEx.pan, 'Invalid PAN number'),
+            .matches(panRegex, 'Invalid PAN number'),
 
         dateOfBirth: yup
             .date()

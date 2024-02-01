@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { nameRegex, pinCodeRegex, regEx, yup } from '..'
+import { aadhaarRegex, nameRegex, panRegex, pinCodeRegex, yup } from '..'
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),
@@ -26,11 +26,11 @@ export const agentKycSchema = yup.object().shape({
     aadhaarNo: yup
         .string()
         .required('Required field')
-        .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
+        .matches(aadhaarRegex, 'Invalid Aadhaar number'),
     panNo: yup
         .string()
         .required('Required field')
-        .matches(regEx.pan, 'Invalid PAN number'),
+        .matches(panRegex, 'Invalid PAN number'),
 
     gender: yup.string().required('Required field'),
     isCommunicationAddSame: yup.boolean().required('Required field'),

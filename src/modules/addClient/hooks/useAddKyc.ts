@@ -6,7 +6,7 @@ import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddClientContext, useLoginStore } from 'src/providers'
-import { IKYCForm, regEx, yup } from 'src/utilities'
+import { IKYCForm, aadhaarRegex, panRegex, yup } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 
 export const useAddKyc = () => {
@@ -44,12 +44,12 @@ export const useAddKyc = () => {
                             ? schema.notRequired()
                             : schema
                                   .required('PAN is required')
-                                  .matches(regEx.pan, 'Enter valid PAN Number')
+                                  .matches(panRegex, 'Enter valid PAN Number')
                     ),
                 aadhaarNumber: yup
                     .string()
                     .required('Aadhaar is required')
-                    .matches(regEx.aadhaar, 'Enter valid Aadhaar Number'),
+                    .matches(aadhaarRegex, 'Enter valid Aadhaar Number'),
                 consentForKyc: yup.boolean().required('Consent is required'),
                 panNotAvailable: yup.boolean().required(),
             })

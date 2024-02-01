@@ -116,3 +116,23 @@ export interface IQuickLinks {
     isFetching: boolean
     redirectTo: string
 }
+
+interface ICommentDoc {
+    docfile: string
+    docname: string
+    contentyype: Nullable<string>
+}
+export interface IComments {
+    comments: string
+    activityScheduleId: string
+    createdBy: string
+    createdOn: string
+    lstdocument?: ICommentDoc[]
+}
+
+export interface IPostComment {
+    comments: string
+    activityScheduleId: string
+    createdBy: string
+    lstdocument?: ICommentDoc[]
+}

@@ -69,7 +69,7 @@ export const Activities = ({
     return (
         <ActivitiesStyled direction="column">
             <ActivityDetails
-                activity={selectedActivity ?? null}
+                allActivities={allActivities ?? null}
                 color={getDividerColor(
                     EActivityPriority[
                         selectedActivity?.activityName as keyof typeof EActivityPriority

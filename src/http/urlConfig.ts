@@ -113,11 +113,13 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
+    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 
     getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
     getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
-    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
+    getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
+    pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

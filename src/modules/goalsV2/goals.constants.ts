@@ -562,7 +562,13 @@ export const getFormValidationSchema = (
                                   const elderAge = this.resolve(
                                       yup.ref('youngerAge')
                                   )
-                                  return Number(value) >= Number(elderAge)
+                                  const noOfChild = this.resolve(
+                                      yup.ref('count')
+                                  )
+                                  if (Number(noOfChild) > 1) {
+                                      return Number(value) >= Number(elderAge)
+                                  }
+                                  return true
                               }
                           )
                     : schema

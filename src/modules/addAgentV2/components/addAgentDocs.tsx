@@ -10,7 +10,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { toast } from 'react-toastify'
 import { useGlobalContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
@@ -130,85 +130,80 @@ export function AddAgentDocuments({
                             }}
                         >
                             <Stack direction="column">
-                                <Grid container>
-                                    {fetchedDocsFormat?.map((card) => (
-                                        <>
-                                            <Grid
-                                                item
-                                                md={12}
-                                                key="fetched-docs"
+                                {/* <Grid container> */}
+                                {fetchedDocsFormat?.map((card) => (
+                                    <Fragment
+                                        key={
+                                            card?.subTypeDisplay ??
+                                            card.subtypedisplay ??
+                                            card.shortname
+                                        }
+                                    >
+                                        <Stack key="fetched-docs">
+                                            <Card
+                                                className="card"
+                                                sx={{
+                                                    display: 'flex',
+                                                    // padding: 1,
+                                                    // paddingLeft: 2,
+                                                    justifyContent:
+                                                        'space-between',
+                                                    alignItems: 'center',
+                                                    gap: 2,
+                                                }}
                                             >
-                                                <Card
-                                                    key={
-                                                        card?.subTypeDisplay ??
-                                                        card.subtypedisplay ??
-                                                        card.shortname
-                                                    }
-                                                    className="card"
-                                                    sx={{
-                                                        display: 'flex',
-                                                        // padding: 1,
-                                                        // paddingLeft: 2,
-                                                        justifyContent:
-                                                            'space-between',
-                                                        alignItems: 'center',
-                                                        gap: 2,
-                                                    }}
-                                                >
-                                                    <Box>
-                                                        <Typography
-                                                            textTransform="uppercase"
-                                                            variant="h6"
-                                                        >
-                                                            {card?.subTypeDisplay ?? // TODO: change after api is fixed
-                                                                card.subtypedisplay ??
-                                                                card.shortname}
-                                                        </Typography>
-                                                    </Box>
-                                                    <Stack display="block">
-                                                        <IconButton
-                                                            onClick={() =>
-                                                                openFilePreview(
+                                                <Box>
+                                                    <Typography
+                                                        textTransform="uppercase"
+                                                        variant="h6"
+                                                    >
+                                                        {card?.subTypeDisplay ?? // TODO: change after api is fixed
+                                                            card.subtypedisplay ??
+                                                            card.shortname}
+                                                    </Typography>
+                                                </Box>
+                                                <Stack display="block">
+                                                    <IconButton
+                                                        onClick={() =>
+                                                            openFilePreview({
+                                                                files: [
                                                                     {
-                                                                        files: [
-                                                                            {
-                                                                                id: 'userDocId',
-                                                                                path:
-                                                                                    card?.docpath ??
-                                                                                    '',
-                                                                            },
-                                                                        ],
-                                                                    }
-                                                                )
-                                                            }
-                                                        >
-                                                            <OpenInFullOutlined />
-                                                        </IconButton>
-                                                        <IconButton
-                                                            sx={{
-                                                                color: 'info.light',
-                                                            }}
-                                                            onClick={() => {
-                                                                handleDeleteLocalDocs(
-                                                                    card
-                                                                )
-                                                                handleDeleteDocs(
-                                                                    card.userDocId?.toString() ??
-                                                                        ''
-                                                                )
-                                                            }}
-                                                        >
-                                                            <Delete />
-                                                        </IconButton>
-                                                    </Stack>
-                                                </Card>
-                                            </Grid>
-                                            <Grid item md={12} my={1}>
-                                                <Divider />
-                                            </Grid>
-                                        </>
-                                    ))}
-                                </Grid>
+                                                                        id: 'userDocId',
+                                                                        path:
+                                                                            card?.docpath ??
+                                                                            '',
+                                                                    },
+                                                                ],
+                                                            })
+                                                        }
+                                                    >
+                                                        <OpenInFullOutlined />
+                                                    </IconButton>
+                                                    <IconButton
+                                                        sx={{
+                                                            color: 'info.light',
+                                                        }}
+                                                        onClick={() => {
+                                                            handleDeleteLocalDocs(
+                                                                card
+                                                            )
+                                                            handleDeleteDocs(
+                                                                card.userDocId?.toString() ??
+                                                                    ''
+                                                            )
+                                                        }}
+                                                    >
+                                                        <Delete />
+                                                    </IconButton>
+                                                </Stack>
+                                            </Card>
+                                        </Stack>
+                                        <Grid item md={12} my={1}>
+                                            <Divider />
+                                        </Grid>
+                                    </Fragment>
+                                ))}
+                                {/* </Grid> */}
                             </Stack>
 
                             <Stack className="additional-docs">

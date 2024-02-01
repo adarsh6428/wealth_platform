@@ -58,6 +58,7 @@ export const useBankAccounts = ({
 
     const { userType } = useAddAgentContext()
     const bankDetailsForm = useForm({
+        mode: 'all',
         resolver: yupResolver(
             yup.object().shape({
                 bankAccounts: yup.array().of(
@@ -68,7 +69,7 @@ export const useBankAccounts = ({
                         ifscCode: yup
                             .string()
                             .required('IFSC Code is required')
-                            .matches(ifscRegex, 'Invalid regex'),
+                            .matches(ifscRegex, 'Invalid IFSC Code'),
                         isVerified: yup.boolean(),
                         bankAccountHolder: yup.string(),
                         bankRegId: yup.string().nullable(),

@@ -2,6 +2,7 @@ import { useMutation } from 'react-query'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMFSetupFormContext } from 'src/providers'
+import { isWebUrl } from 'src/utilities'
 
 export const useAuthClient = () => {
     const { bseClientDetails, getBseClientDetails, toggleIsSetupStatusOpen } =
@@ -27,15 +28,22 @@ export const useAuthClient = () => {
     )
 
     const onLoopBack = ({ url }: { url?: string }) => {
-        const params = new URL(url ?? '').searchParams
-        const status = params.get('STATUS')
+        const params = new URL(url ?? '')?.searchParams
+        const status = params?.get('STATUS') ?? ''
 
         // comment if bse failing
-        if (status === 'Y') {
+        if (status === 'SUCCESS') {
             postClientAuth.mutate({ status: 'Y' })
             return
         }
-        getBseClientDetails?.refetch()
+        clientAuthMutation.mutate(undefined, {
+            onSuccess: (res) => {
+                if (isWebUrl(res.data.response)) return
+
+                getBseClientDetails?.refetch()
+                toggleIsSetupStatusOpen(true)
+            },
+        })
     }
     const { handleExternalSiteRedirect } = useFlutterLoopBack(onLoopBack)
     const clientAuthMutation = useMutation(
@@ -48,21 +56,7 @@ export const useAuthClient = () => {
             ),
         {
             onSuccess: (res) => {
-                // TODO: this if case below should not come ideally
-                if (res.data.response === 'Authenticated !') {
-                    getBseClientDetails?.refetch()
-                    toggleIsSetupStatusOpen(true)
-                    return
-                }
-
-                if (window.flutter_inappwebview) {
-                    handleExternalSiteRedirect(res.data.response)
-                    return
-                }
-                window.open(res.data.response, '_blank')
-                // TODO: this is for testing purpose only in web
-                // postClientAuth.mutate({ status: 'Y' })
-                console.log(res)
+                console.log({ res })
             },
             onError: (err) => {
                 console.log(err)
@@ -72,5 +66,9 @@ export const useAuthClient = () => {
         }
     )
 
-    return { clientAuthMutation }
+    return {
+        clientAuthMutation,
+        getBseClientDetails,
+        handleExternalSiteRedirect,
+    }
 }

@@ -43,7 +43,7 @@ export default function Home() {
                 Goals
             </Button>
             <Button
-                href={`/${CUSTOMER_ID}/recommendations`}
+                href={`/${CUSTOMER_ID}/mutual-funds`}
                 variant="contained"
                 color="info"
             >

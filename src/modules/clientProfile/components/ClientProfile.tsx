@@ -614,7 +614,7 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0 }}
                             variant="text"
-                            href={`/${customerData?.customerId}/recommendations`}
+                            href={`/${customerData?.customerId}/mutual-funds`}
                         >
                             START DIRECT SALE
                         </Button>

@@ -100,7 +100,9 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
     const { customerId, goalId } = useParams()
     return (
         <Link
-            to={`/${customerId}/mutual-funds/${goalId}/${fund?.mStarID}/details`}
+            to={`/${customerId}/mutual-funds${
+                goalId ? `/${goalId}` : ''
+            }/${fund?.mStarID}/details`}
             key={fund?.mStarID}
             style={{ textDecoration: 'none' }}
         >

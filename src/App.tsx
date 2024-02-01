@@ -382,7 +382,7 @@ function App() {
                                                                 }
                                                             />
                                                             <Route
-                                                                path="/:customerId/mutual-funds/:goalId/:fundId/details"
+                                                                path="/:customerId/mutual-funds/:goalId?/:fundId/details"
                                                                 element={
                                                                     <FundDetails />
                                                                 }

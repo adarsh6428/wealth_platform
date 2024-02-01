@@ -146,7 +146,7 @@ export const useActivityDetails = ({
                 {
                     label: 'Redirect to Link',
                     action: () => {
-                        navigate(`/${activity?.uniqueID}/recommendations`)
+                        navigate(`/${activity?.uniqueID}/mutual-funds`)
                         handleClose()
                     },
                 },

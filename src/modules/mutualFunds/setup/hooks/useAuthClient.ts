@@ -30,12 +30,12 @@ export const useAuthClient = () => {
         const params = new URL(url ?? '').searchParams
         const status = params.get('STATUS')
 
-        // uncomment if bse works
-        // if (status === 'Y') {
-        postClientAuth.mutate({ status: 'Y' })
-        // return
-        // }
-        // getBseClientDetails?.refetch()
+        // comment if bse failing
+        if (status === 'Y') {
+            postClientAuth.mutate({ status: 'Y' })
+            return
+        }
+        getBseClientDetails?.refetch()
     }
     const { handleExternalSiteRedirect } = useFlutterLoopBack(onLoopBack)
     const clientAuthMutation = useMutation(
@@ -48,19 +48,24 @@ export const useAuthClient = () => {
             ),
         {
             onSuccess: (res) => {
+                if (res.data.response === 'Authenticated !') {
+                    getBseClientDetails?.refetch()
+                    toggleIsSetupStatusOpen(true)
+                    return
+                }
                 if (window.flutter_inappwebview) {
                     handleExternalSiteRedirect(res.data.response)
                     return
                 }
                 window.open(res.data.response, '_blank')
                 // TODO: this is for testing purpose only in web
-                postClientAuth.mutate({ status: 'Y' })
+                // postClientAuth.mutate({ status: 'Y' })
                 console.log(res)
             },
             onError: (err) => {
                 console.log(err)
                 // TODO: this is for testing purpose only
-                postClientAuth.mutate({ status: 'Y' })
+                // postClientAuth.mutate({ status: 'Y' })
             },
         }
     )

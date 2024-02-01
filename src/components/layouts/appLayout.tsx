@@ -50,7 +50,7 @@ const HomeHeader = () => {
     const location = useLocation()
     const navigate = useNavigate()
     const { pathname } = location
-    const { userLoggedInData } = useLoginStore()
+    const { userLoggedInData, expireLogin, reset } = useLoginStore()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
@@ -59,6 +59,14 @@ const HomeHeader = () => {
     }
     const handleClose = () => {
         setAnchorEl(null)
+    }
+
+    const handleLogoutUser = () => {
+        if (window.flutter_inappwebview) {
+            expireLogin()
+            return
+        }
+        reset()
     }
 
     return (
@@ -117,6 +125,10 @@ const HomeHeader = () => {
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Documentation
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleLogoutUser}>
+                        Log out
                     </MenuItem>
                 </Menu>
             </Box>

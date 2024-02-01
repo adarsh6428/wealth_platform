@@ -11,9 +11,14 @@ export const useFlutterLoopBack = (
             })
     }
     useEffect(() => {
-        window.onBackToApp = ({ url }) => {
-            onLoopBack?.({ url })
-            console.log('Back to App flutter hook')
+        window.onBackToApp = (res: string) => {
+            try {
+                const parsedRes = JSON.parse(res) as { url?: string }
+                onLoopBack?.(parsedRes)
+                console.log('Back to App flutter hook')
+            } catch (error) {
+                console.log(error)
+            }
         }
         return () => {
             window.onBackToApp = () => {}

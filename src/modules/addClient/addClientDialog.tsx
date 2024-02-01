@@ -28,6 +28,7 @@ export function AddClientDialog() {
         setActiveStep,
         reset,
         forwardAction,
+        isStepperNextDisable,
     } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
@@ -116,7 +117,7 @@ export function AddClientDialog() {
                     )}
                     showControls
                     activeStep={activeStep}
-                    disableNext={disabledNext}
+                    disableNext={disabledNext || isStepperNextDisable}
                     disablePrev={disabledPrev}
                 />
             )}

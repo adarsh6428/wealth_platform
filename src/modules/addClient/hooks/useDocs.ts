@@ -33,6 +33,7 @@ export const useDocs = () => {
         setIsAddClientOpen,
         setForwardAction,
         updateErrorMessage,
+        setIsStepperNextDisable,
     } = useAddClientContext()
 
     const { getCustomer } = useCustomerContext()
@@ -272,6 +273,13 @@ export const useDocs = () => {
             })
         }
     }, [handleUploadDocument, setForwardAction, uploadedDocs])
+
+    useEffect(() => {
+        setIsStepperNextDisable(!areRequiredDocsUploaded)
+        return () => {
+            setIsStepperNextDisable(false)
+        }
+    }, [areRequiredDocsUploaded, setIsStepperNextDisable])
 
     return {
         uploadedDocs,

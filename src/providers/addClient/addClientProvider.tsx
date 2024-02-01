@@ -7,7 +7,7 @@ import {
     useState,
 } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useNavigate, useSearchParams } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
@@ -16,6 +16,7 @@ import {
     AddClientContext,
     EAddClientSteps,
     IAddLeadContext,
+    IClientInfo,
     IErrors,
 } from './context'
 
@@ -33,17 +34,16 @@ interface AddClientProviderProps extends PropsWithChildren {
 export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
-    const [isSkippingKyc, setIsSkippingKyc] = useState(false)
     const [apiError, setApiError] = useState<IErrors>({
         isError: false,
         errorMessage: '',
         errors: [],
     })
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
-    const navigate = useNavigate()
 
     const [searchParams, setSearchParams] = useSearchParams()
-    const { customerId, setCustomerId } = useCustomerStore()
+    const { customerId, setCustomerId, isSkippingKyc, setIsSkippingKyc } =
+        useCustomerStore()
     const formStepsArray = [
         { value: EAddClientSteps.kyc, label: 'KYC' },
         { value: EAddClientSteps.addDetail, label: 'Additional Details' },
@@ -153,7 +153,28 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setCustomerId(null)
         setIsAddClientOpen(false)
         setSearchParams(urlParams)
-    }, [searchParams, setActiveStep, setCustomerId, setSearchParams])
+    }, [
+        searchParams,
+        setActiveStep,
+        setCustomerId,
+        setSearchParams,
+        setIsSkippingKyc,
+    ])
+
+    useEffect(() => {
+        if (activeStep !== EAddClientSteps.kyc) {
+            return
+        }
+        const isSkip = searchParams.get('isSkip')
+        if (isSkip === 'true') {
+            setIsSkippingKyc(true)
+            setClientData({} as IClientInfo)
+        } else {
+            setIsSkippingKyc(false)
+            setClientData(null)
+        }
+    }, [searchParams, activeStep, setIsSkippingKyc])
+
     useEffect(() => {
         if (
             activeStep === EAddClientSteps.addDetail &&
@@ -202,6 +223,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             setUploadedDocuments,
             documentUrl,
             isSkippingKyc,
+            setIsSkippingKyc,
             apiError,
             updateErrorMessage,
             updateErrors,

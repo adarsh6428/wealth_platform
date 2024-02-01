@@ -24,7 +24,13 @@ import {
     ChildrenMarriage,
 } from 'src/modules/goalsV2/components/GoalsQuestion'
 import {
+    BaseChildFields,
+    BaseChildMarriageFields,
+    ChildrenEducationFields,
+    ChildrenMarriageFields,
     GoalsSchema,
+    SingleChildEducationFields,
+    SingleChildMarriageFields,
     TGoalSchemaKey,
     TGoalSchemaValue,
 } from 'src/modules/goalsV2/goals.constants'
@@ -91,9 +97,7 @@ export const FuturePlanning = () => {
                                 goalId === 'RE'
                             )
                                 return null
-                            const values = clientGoalsData?.goalsDetails.find(
-                                (goal) => goalId === goal.goalId
-                            )
+
                             return (
                                 <GoalsCard
                                     isExpanded={isExpanded[goalId]}
@@ -166,6 +170,24 @@ const GoalsCard = ({
         onGoalsSubmit(newSkippedGoals)
     }
 
+    let goalFields = goal.fields
+    if (goalId === 'CE') {
+        if (form.watch('CE.count')?.toString() === '1') {
+            goalFields = SingleChildEducationFields
+        }
+        if (form.watch('CE.count')?.toString() === '2') {
+            goalFields = ChildrenEducationFields
+        }
+    }
+    if (goalId === 'CM') {
+        if (form.watch('CM.count')?.toString() === '1') {
+            goalFields = SingleChildMarriageFields
+        }
+        if (form.watch('CM.count')?.toString() === '2') {
+            goalFields = ChildrenMarriageFields
+        }
+    }
+
     return (
         <Card sx={{ borderRadius: 4 }}>
             <Stack px={2} py={1} gap={2}>
@@ -228,7 +250,7 @@ const GoalsCard = ({
                     <>
                         <Divider />
                         <Stack justifyContent="space-between" gap={2}>
-                            {goal.fields.map(({ label, name, type }) => {
+                            {goalFields.map(({ label, name, type }) => {
                                 const getValue = () => {
                                     switch (true) {
                                         case type === 'currency':
@@ -357,8 +379,19 @@ const MoreOptionsDialog = ({
         if (goal) {
             deleteGoal?.mutate(goalId, {
                 onSuccess: () => {
-                    const fieldsToResetValues =
-                        GoalsSchema[goalId]?.fields ?? []
+                    let fieldsToResetValues = GoalsSchema[goalId]?.fields ?? []
+                    if (goalId === 'CE') {
+                        fieldsToResetValues = [
+                            ...BaseChildFields,
+                            ...ChildrenEducationFields,
+                        ]
+                    }
+                    if (goalId === 'CM') {
+                        fieldsToResetValues = [
+                            ...BaseChildMarriageFields,
+                            ...ChildrenMarriageFields,
+                        ]
+                    }
                     goalsForm?.resetField(goalId)
                     fieldsToResetValues.forEach(({ name }) => {
                         goalsForm?.setValue(name, null)

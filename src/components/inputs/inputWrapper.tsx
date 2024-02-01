@@ -49,7 +49,7 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
                     variant="overline"
                     lineHeight={1.5}
                     style={{ fontSize: '1rem' }}
-                    py={1}
+                    py={label ? 1 : 0}
                     component="label"
                 >
                     {label}

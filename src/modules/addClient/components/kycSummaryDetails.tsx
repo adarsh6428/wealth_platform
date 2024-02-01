@@ -6,7 +6,6 @@ import {
     CircularProgress,
     FormControlLabel,
     Grid,
-    SelectChangeEvent,
     Stack,
     Typography,
     alpha,
@@ -15,6 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
@@ -36,9 +36,9 @@ export const KycSummaryDetails = () => {
         setIsAddClientOpen(false)
     }
 
-    const onCountryChange = (e: SelectChangeEvent<unknown>, index: number) => {
-        const { register, resetField } = kycSummaryForm
-        register(`addresses.${index}.countryName`).onChange(e)
+    const onCountryChange = (value: string, index: number) => {
+        const { resetField, setValue } = kycSummaryForm
+        setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
     const theme = useTheme()
@@ -51,7 +51,7 @@ export const KycSummaryDetails = () => {
                         <Grid item md={6}>
                             {activeStep !== EAddClientSteps.addDetail &&
                                 !isSkippingKyc && (
-                                    <Stack className="success-header">
+                                    <Stack className="success-header" mb={2}>
                                         <Box
                                             component="img"
                                             src="/assets/images/success.png"
@@ -82,7 +82,7 @@ export const KycSummaryDetails = () => {
                                         }
                                         name="panNo"
                                         fullWidth
-                                        label="Client's pan"
+                                        label="Client's PAN"
                                         maxLength={10}
                                         uppercaseOnly
                                     />
@@ -91,7 +91,7 @@ export const KycSummaryDetails = () => {
 
                             <Card className="personal-info-card">
                                 <Grid container spacing={1}>
-                                    <Grid item md={3} xs={3}>
+                                    <Grid item md={4} xs={4}>
                                         <DropDown
                                             name="title"
                                             label="Title"
@@ -117,7 +117,7 @@ export const KycSummaryDetails = () => {
                                             ]}
                                         />
                                     </Grid>
-                                    <Grid item md={9} xs={9}>
+                                    <Grid item md={8} xs={8}>
                                         <TextInput
                                             name="fullName"
                                             fullWidth
@@ -184,7 +184,7 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="dark"
                                     options={CustomAddressCountryMasters}
                                     fullWidth
@@ -193,8 +193,11 @@ export const KycSummaryDetails = () => {
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
-                                    onChange={(e) => {
-                                        onCountryChange(e, 0)
+                                    onChange={(e, value) => {
+                                        onCountryChange(
+                                            (value ?? '')?.toString(),
+                                            0
+                                        )
                                     }}
                                 />
                                 {kycSummaryForm.watch(
@@ -371,20 +374,23 @@ export const KycSummaryDetails = () => {
                                             }
                                             label="Line 2"
                                         />
-
-                                        <DropDown
+                                        <AutoCompleteInput
                                             variant="dark"
                                             options={
                                                 CustomAddressCountryMasters
                                             }
+                                            fullWidth
                                             name="addresses.1.countryName"
+                                            label="Country"
                                             disabled={
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="Country"
-                                            onChange={(e) => {
-                                                onCountryChange(e, 1)
+                                            onChange={(e, value) => {
+                                                onCountryChange(
+                                                    (value ?? '')?.toString(),
+                                                    1
+                                                )
                                             }}
                                         />
                                         {kycSummaryForm.watch(

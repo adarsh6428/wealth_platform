@@ -24,6 +24,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { dividendReinvestmentOptions } from 'src/utilities/masters'
 import {
     IFolioDetails,
     useInvestmentOptions,
@@ -172,20 +173,7 @@ const InvestmentForm = ({
                 <DropDown
                     label="Dividend"
                     placeholder="Select dividend option"
-                    options={[
-                        {
-                            label: 'Growth',
-                            value: 'Z',
-                        },
-                        {
-                            label: 'Dividend Reinvestment',
-                            value: 'Y',
-                        },
-                        {
-                            label: 'Dividend Payout',
-                            value: 'N',
-                        },
-                    ]}
+                    options={dividendReinvestmentOptions}
                     name="dividendreinestmentflag"
                 />
 

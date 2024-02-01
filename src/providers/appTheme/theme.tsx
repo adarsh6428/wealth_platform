@@ -81,6 +81,7 @@ export const getTheme = () => {
                 incomeLeft: '#3BB273',
                 lightGreen: '#75FF93',
                 yellow: '#FDFF9E',
+                warning: '#D7824F',
                 lightThemeBlue: '#1CC7F4',
                 redWarning: '#F15959',
                 greenWarm: '#268653',
@@ -237,7 +238,7 @@ export const getTheme = () => {
                     root: ({ ownerState }) => ({
                         ...(ownerState.variant === 'text'
                             ? {
-                                  ':disabled': {
+                                  '&.Mui-disabled': {
                                       color: 'inherit',
                                       opacity: 0.4,
                                   },

@@ -3,7 +3,7 @@ import { AxiosError } from 'axios'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { kycSummaryResolver, yup } from 'src/utilities'
@@ -106,6 +106,7 @@ export const useKycSummaryDetails = () => {
               )
 
     const kycSummaryForm = useForm({
+        mode: 'all',
         resolver: yupResolver(PersonalDetailFormSchema),
         defaultValues: {
             title: clientData?.title ?? '',

@@ -507,3 +507,22 @@ export interface JointHolderDetails {
     customerId: string
     customerName: string
 }
+
+export interface IAddToCartRequest {
+    agentId: string
+    customerid?: string
+    mstarid?: string
+    type: 'SIP' | 'Lumpsum'
+    amount: number
+    sipdate?: Nullable<number>
+    sipfreq?: string
+    noOfInstallments?: number
+    folioId?: Nullable<string>
+    mandateid?: number
+    goalorfinancialsecuritylink?: string
+    dividendreinestmentflag?: string
+    orderType: string
+    allRedeem: boolean
+    bankId?: number
+    schemeCode?: string
+}

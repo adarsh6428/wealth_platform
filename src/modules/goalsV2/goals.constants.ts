@@ -222,7 +222,7 @@ export const GoalsSchema = {
             },
             {
                 label: 'For which I need',
-                placeHolder: 'Enter Gaol Amount',
+                placeHolder: 'Enter Goal Amount',
                 name: 'CG.goalAmount',
                 type: 'currency',
             },
@@ -285,7 +285,7 @@ export const LifeStageOptions: Array<{
     },
 ]
 
-const goalItems = [
+export const goalItems = [
     {
         title: 'Dream House',
         image: '/assets/images/Dream_House_ICON.png',
@@ -351,6 +351,7 @@ export const BaseChildMarriageFields = [
         label: 'I have',
         type: 'dropDown',
         name: 'CM.count',
+        placeHolder: 'Choose an option',
         options: [
             { label: '1 Child', value: 1 },
             { label: '2 Children', value: 2 },

@@ -14,6 +14,7 @@ declare module '@mui/material/styles' {
         incomeLeft?: string
         lightGreen?: string
         yellow?: string
+        warning?: string
         lightThemeBlue?: string
         redWarning?: string
         greenWarm?: string

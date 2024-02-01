@@ -2,7 +2,6 @@ import { CallOutlined, Close, EmailOutlined, Search } from '@mui/icons-material'
 import { TabContext, TabList } from '@mui/lab'
 import {
     Button,
-    Collapse,
     Dialog,
     Divider,
     Drawer,
@@ -14,12 +13,12 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { differenceInDays, differenceInYears, format } from 'date-fns'
+import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
-import { Link } from 'react-router-dom'
 import {
     ButtonContainer,
+    CustomerDetailsCard,
     DarkPaper,
     DropDown,
     Header,
@@ -140,116 +139,6 @@ const ProspectCard = ({ prospectDetails }: { prospectDetails: ILead }) => {
                 {addedby ? `From ${addedby}` : 'By Self'}
             </Typography>
         </Stack>
-    )
-}
-
-const CustomerCard = ({
-    customerDetails,
-    showDetailedView,
-}: {
-    customerDetails: ILead
-    showDetailedView: boolean
-}) => {
-    const {
-        fullName,
-        lastInteracted,
-        dob,
-        gender,
-        smokingstatus,
-        marritalstatus,
-        email,
-        mobile,
-        city,
-        createdOn,
-        addedby,
-        customerId,
-    } = customerDetails
-
-    const age = differenceInYears(new Date(), new Date(dob ?? new Date()))
-    const theme = useTheme()
-
-    return (
-        <Link
-            to={`/${customerId}/profile/?type=customer`}
-            style={{
-                textDecoration: 'none',
-                width: '100%',
-                color: theme.palette.common.white,
-            }}
-        >
-            <Stack p={2} borderRadius={5} bgcolor="background.paper">
-                <Stack direction="row" justifyContent="space-between">
-                    <Stack direction="column" gap={1}>
-                        <Typography variant="h6">{fullName}</Typography>
-
-                        <Typography variant="body2" fontSize={11}>
-                            {age}
-                            {gender ?? ''},
-                            {smokingstatus ? 'Smoker' : 'Non-Smoker'},
-                            {city ?? ''}, {marritalstatus ?? ''}
-                        </Typography>
-
-                        <Typography variant="body2">{customerId}</Typography>
-
-                        <Typography variant="body2" fontSize={11}>
-                            Last Interacted :
-                            {lastInteracted
-                                ? format(new Date(lastInteracted), 'dd,MMMM,yy')
-                                : 'Never'}
-                        </Typography>
-                    </Stack>
-                    <Stack direction="row" gap={1} alignItems="end">
-                        {mobile && (
-                            <IconButton
-                                sx={{
-                                    backgroundColor: 'info.main',
-                                    p: 0.6,
-                                    height: 35,
-                                    width: 35,
-                                }}
-                                disableRipple
-                            >
-                                <CallOutlined
-                                    sx={{
-                                        alignSelf: 'end',
-                                    }}
-                                />
-                            </IconButton>
-                        )}
-                        {email && (
-                            <IconButton
-                                sx={{
-                                    backgroundColor: 'info.main',
-                                    p: 0.6,
-                                    height: 35,
-                                    width: 35,
-                                }}
-                                disableRipple
-                            >
-                                <EmailOutlined
-                                    sx={{
-                                        alignSelf: 'end',
-                                    }}
-                                />
-                            </IconButton>
-                        )}
-                    </Stack>
-                </Stack>
-                <Collapse in={showDetailedView}>
-                    <Stack direction="column" gap={1}>
-                        <Divider sx={{ mt: 2 }} />
-                        <Typography variant="body2" fontSize={11}>
-                            Date Added:{' '}
-                            {format(
-                                new Date(createdOn ?? new Date()),
-                                'dd MMM, yy'
-                            )}{' '}
-                            , {addedby ? `From ${addedby}` : 'By Self'}
-                        </Typography>
-                    </Stack>
-                </Collapse>
-            </Stack>
-        </Link>
     )
 }
 
@@ -451,25 +340,57 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>
-                        {searchedLeads.map((lead) => (
-                            <Stack
-                                key={
-                                    lead.planName +
-                                    lead.fullName +
-                                    lead.customerId
-                                }
-                                direction="column"
-                            >
-                                {selectedTab === 'prospects' ? (
-                                    <ProspectCard prospectDetails={lead} />
-                                ) : (
-                                    <CustomerCard
-                                        customerDetails={lead}
-                                        showDetailedView={showDetailedView}
-                                    />
-                                )}
-                            </Stack>
-                        ))}
+                        {searchedLeads.map((lead, index) => {
+                            const userDetails = [
+                                lead?.gender?.toUpperCase(),
+                                lead.smokingstatus ? 'Smoker' : 'Non-Smoker',
+                                lead.city,
+                                lead.marritalstatus,
+                            ]
+                            const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
+                            return (
+                                <Stack
+                                    key={
+                                        // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
+                                        // eslint-disable-next-line react/no-array-index-key
+                                        lead.planName +
+                                        lead.fullName +
+                                        lead.customerId +
+                                        index
+                                    }
+                                    direction="column"
+                                >
+                                    {selectedTab === 'prospects' ? (
+                                        <ProspectCard prospectDetails={lead} />
+                                    ) : (
+                                        <CustomerDetailsCard
+                                            redirectionUrl={redirectionUrl}
+                                            customerDetails={{
+                                                name: lead.fullName,
+                                                customerId:
+                                                    lead.customerId ?? '',
+                                                dob: lead.dob,
+                                                userDetails:
+                                                    userDetails.join(','),
+                                                lastInteraction:
+                                                    lead.lastInteracted,
+                                                isEmailAvailable: !!lead.email,
+                                                isMobileAvailable:
+                                                    !!lead.mobile,
+                                                createdOn: lead.createdOn,
+                                                isFnaDone:
+                                                    lead.fnacompleted === '1',
+                                                isGoalDone:
+                                                    lead.goalcompleted === '1',
+                                                productsSold: 0,
+                                                addedBy: lead.addedby,
+                                            }}
+                                            showDetailedView={showDetailedView}
+                                        />
+                                    )}
+                                </Stack>
+                            )
+                        })}
                     </Stack>
 
                     <ButtonContainer

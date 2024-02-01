@@ -5,6 +5,19 @@ import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { AllTransaction, Holding, IHoldings } from 'src/utilities'
 
+export interface IHoldingsArray {
+    currentValue: number
+    differenceInValue: number
+    schemeName: string
+    amountInvested: number
+    oneDayAmountChange: number
+    xirr: number
+    distinctOrderType: string[]
+    goal: string
+    schemeCode: string
+    folioNumber: string
+}
+
 export const useCustomerHoldings = () => {
     const [holdings, setHoldingsResp] = useState<IHoldings>()
     const { customerId } = useParams()

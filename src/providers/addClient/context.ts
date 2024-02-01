@@ -113,7 +113,7 @@ export interface IAddLeadContext {
     formSteps: IFormStepperProps<EAddClientSteps>['steps']
     documentUrl: object[]
     isSkippingKyc: boolean
-    setIsSkippingKyc: React.Dispatch<React.SetStateAction<boolean>>
+    setIsSkippingKyc: (isKYCSkip: boolean) => void
     apiError: IErrors
     setApiError: React.Dispatch<React.SetStateAction<IErrors>>
     updateErrorMessage: (message: string) => void

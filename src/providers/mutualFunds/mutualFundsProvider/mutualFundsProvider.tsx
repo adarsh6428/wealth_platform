@@ -12,6 +12,7 @@ import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
 import {
+    IAddToCartRequest,
     ICart,
     ICartDetails,
     IFilterOptions,
@@ -21,27 +22,10 @@ import {
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
-    Nullable,
 } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { MutualFundsContext } from './context'
 
-interface IAddToCartRequest {
-    agentId: string
-    customerid?: string
-    mstarid?: string
-    type: string
-    amount: number
-    sipdate?: Nullable<number>
-    sipfreq?: string
-    noOfInstallments: number
-    folioId: Nullable<string>
-    mandateid?: number
-    goalorfinancialsecuritylink: string
-    dividendreinestmentflag: string
-    orderType: string
-    allRedeem: boolean
-}
 export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [isMutualFundSetupComplete, setIsMutualFundSetupComplete] =
         useState(false)
@@ -121,7 +105,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             authAxios.get(
                 getApiUrl('sendAuthenticationLink', {
                     customerId: customerId ?? '',
-                    BSEStarClientCode: bseId ?? '',
+                    BSEStarClientCode: BSEStarClientCode ?? bseId ?? '',
                 })
             ),
 

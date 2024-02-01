@@ -63,6 +63,13 @@ export default function Home() {
             >
                 Health Insurance
             </Button>
+            <Button
+                href={`/mutual-funds/holdings/${CUSTOMER_ID}/T00035`}
+                variant="contained"
+                color="info"
+            >
+                Holdings
+            </Button>
         </Stack>
     )
 }

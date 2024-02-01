@@ -191,7 +191,7 @@ const FnaProfile = ({
                 alignItems="center"
             >
                 <Typography variant="h6" fontSize={18}>
-                    Financial Stability Score.
+                    FNA Score.
                 </Typography>
                 <Stack direction="row" sx={{ whiteSpace: 'nowrap' }}>
                     <Typography

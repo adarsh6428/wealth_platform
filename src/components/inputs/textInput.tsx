@@ -15,6 +15,7 @@ type ITextInputProps = OutlinedInputProps & {
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
+    ifscCodeOnly?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -28,6 +29,7 @@ export const TextInput: FC<ITextInputProps> = ({
     type,
     onChangeAction,
     textOnly = false,
+    ifscCodeOnly = false,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -91,6 +93,9 @@ export const TextInput: FC<ITextInputProps> = ({
                     }
                     if (textOnly) {
                         value = value.replace(/[^a-zA-Z ]/g, '')
+                    }
+                    if (ifscCodeOnly) {
+                        value = value.replace(/[^a-zA-Z0-9]/g, '')
                     }
                     field.onChange(value)
                     onChangeAction?.(value)

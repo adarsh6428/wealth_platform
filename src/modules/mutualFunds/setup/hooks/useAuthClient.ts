@@ -48,11 +48,13 @@ export const useAuthClient = () => {
             ),
         {
             onSuccess: (res) => {
+                // TODO: this if case below should not come ideally
                 if (res.data.response === 'Authenticated !') {
                     getBseClientDetails?.refetch()
                     toggleIsSetupStatusOpen(true)
                     return
                 }
+
                 if (window.flutter_inappwebview) {
                     handleExternalSiteRedirect(res.data.response)
                     return

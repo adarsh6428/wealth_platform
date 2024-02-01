@@ -1,11 +1,8 @@
-import { AxiosResponse } from 'axios'
 import { differenceInMonths, differenceInYears } from 'date-fns'
-import { useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers'
-import { IFundInfo, IRiskProfile, Nullable } from 'src/utilities'
+import { IRiskProfile } from 'src/utilities'
 import { TGraphTabs, TTechnicalDetailsTabs } from '..'
 
 interface IFundDetailsToDisplay {
@@ -38,26 +35,8 @@ export const useMutualFundDetails = ({
     selectedTechnicalDetailsTab,
     selectedGraphTab,
 }: IFundDetailsProps) => {
-    const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>()
-
     const { fundId } = useParams()
-    const { funds } = useMutualFundsContext()
-
-    const getMutualFundDetails = useQuery(
-        ['getMutualFundDetails'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getMutualFundDetails', { fundId: fundId ?? '' })
-            ),
-
-        {
-            onSuccess: (res) => {
-                setFundDetails(res?.data.response)
-            },
-            onError: (error) => console.log(error),
-            enabled: !fundDetails && !!fundId,
-        }
-    )
+    const { funds, fundDetails } = useMutualFundsContext()
 
     const expenseRatio = replaceZeroWithDash(
         Number(fundDetails?.netExpenseRatio ?? 0)

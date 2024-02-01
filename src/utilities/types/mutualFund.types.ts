@@ -1,4 +1,5 @@
 import { LabelWithValue, Nullable } from '.'
+import { TDividendReinvestmentCode } from '../masters'
 
 export interface IFilterOptions {
     Category?: string[]
@@ -187,6 +188,8 @@ export interface IFundInfo {
     stddev5yr: number
     minimumSipInvestment: number
     minimumLumpsumInvestment: number
+    dividendReInvestmentOptions: TDividendReinvestmentCode
+    fundName: string
 }
 
 export interface ISipDetails {

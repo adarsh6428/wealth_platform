@@ -17,11 +17,13 @@ import {
     ICartDetails,
     IFilterOptions,
     IFundDetails,
+    IFundInfo,
     IInvestmentOptionsDetails,
     IMFResp,
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
+    Nullable,
 } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { MutualFundsContext } from './context'
@@ -38,6 +40,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [searchParam, setSearchParam] = useSearchParams()
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
+
+    const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>(null)
 
     const { userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
@@ -408,6 +412,21 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         [unselectMFCart]
     )
 
+    const getMutualFundDetails = useQuery(
+        ['getMutualFundDetails'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMutualFundDetails', { fundId: fundId ?? '' })
+            ),
+        {
+            onSuccess: (res) => {
+                setFundDetails(res?.data.response)
+            },
+            onError: (error) => console.log(error),
+            enabled: !!fundId,
+        }
+    )
+
     const getInvestmentOptionsDetails = useQuery(
         ['getSipLumpsumDetails', { fundId }],
         (): Promise<AxiosResponse> =>
@@ -425,6 +444,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
+            fundDetails,
             addToCart,
             mutualFundsCart,
             removeFromCart,
@@ -447,6 +467,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             setFilterOptions,
         }),
         [
+            fundDetails,
             addToCart,
             mutualFundsCart,
             removeFromCart,

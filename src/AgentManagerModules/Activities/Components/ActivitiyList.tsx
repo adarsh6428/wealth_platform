@@ -1,8 +1,4 @@
-import {
-    MoreVert,
-    PriorityHighOutlined,
-    SearchOutlined,
-} from '@mui/icons-material'
+import { MoreVert, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -23,8 +19,12 @@ import {
 } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { AgentListStyles } from 'src/AgentManagerModules'
+import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
-import { activityListData } from './Activity.constant'
+import { activityAccrossReportee, activityListData } from './Activity.constant'
+import { ActivityDrawer } from './ActivityDrawer'
+import { DueComponent } from './DueTasks'
+import { PriorityIcons } from './PriorityIcons'
 
 const CustomFooter = () => (
     <Box
@@ -60,22 +60,35 @@ const chipStatusColors: StatusColors = {
 }
 
 export const ActivityList = () => {
-    const [currentHiringActiveChip, setCurrentHiringActiveChip] =
+    const [currentActivityActiveChip, setCurrentActivityActiveChip] =
         useState<string>('ACTV')
     const [searchValue, setSearchValue] = useState<string>('')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
+    const [reporteeRowSelectionModel, setReporteeRowSelectionModel] =
+        useState<GridRowSelectionModel>([])
+
+    const [activityDrawerOpen, setActivityDrawerOpen] = useState<boolean>(false)
+    const [activitySelected, setActivitySelected] = useState<number>(0)
+    const [isActivityDetailsOpen, setIsActivityDetailsOpen] =
+        useState<boolean>(false)
+    const { activityShow } = useAgentManagerContext()
 
     const handleDiscardSelection = () => {
         setRowSelectionModel([])
     }
 
     const handleCurrentActiveTab = (value: string) => {
-        setCurrentHiringActiveChip(value)
+        setCurrentActivityActiveChip(value)
+    }
+
+    const handleIsActivityDetailsOpen = () => {
+        setIsActivityDetailsOpen(!isActivityDetailsOpen)
     }
 
     const handleRowClick = (rowData: GridRowParams) => {
-        console.log(rowData)
+        handleActivityDrawer()
+        setActivitySelected(rowData.row.id)
     }
 
     const handleSearchValue = (event: {
@@ -84,13 +97,19 @@ export const ActivityList = () => {
         setSearchValue(event.target.value)
     }
 
-    const agentTableColumns: GridColDef[] = [
+    const handleActivityDrawer = () => {
+        setActivityDrawerOpen(!activityDrawerOpen)
+        setIsActivityDetailsOpen(false)
+    }
+
+    const activityTableColumns: GridColDef[] = [
         {
             field: 'activityType',
             headerName: 'Activity Type',
             sortable: true,
             disableColumnMenu: true,
             minWidth: 220,
+            flex: 4,
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
@@ -152,28 +171,7 @@ export const ActivityList = () => {
             disableColumnMenu: true,
             minWidth: 140,
             headerClassName: 'hiring-table-header',
-            renderCell: (params) => {
-                const priorityIcons = []
-                const priorityClass =
-                    params.row.priority === 1
-                        ? 'normal-class'
-                        : params.row.priority === 2
-                          ? 'medium-class'
-                          : params.row.priority === 3
-                            ? 'high-class'
-                            : ''
-
-                // eslint-disable-next-line no-plusplus
-                for (let i = 0; i < params.row.priority; i++) {
-                    priorityIcons.push(<PriorityHighOutlined key={i} />)
-                }
-
-                return (
-                    <div className={`priority-icons ${priorityClass}`}>
-                        {priorityIcons}
-                    </div>
-                )
-            },
+            renderCell: (params) => <PriorityIcons val={params.row.priority} />,
         },
         {
             field: 'comments',
@@ -222,75 +220,241 @@ export const ActivityList = () => {
         },
     ]
 
+    const reporteeActivityTableColumns: GridColDef[] = [
+        {
+            field: 'name',
+            headerName: 'Agent Name',
+            sortable: true,
+            disableColumnMenu: true,
+            minWidth: 220,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => (
+                <Stack>
+                    <Typography className="name">
+                        {`${params.row.firstName} ${params.row.lastName}`}
+                    </Typography>
+                    <Typography className="user-id">{params.row.id}</Typography>
+                </Stack>
+            ),
+        },
+        {
+            field: 'designation',
+            headerName: 'Designation',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+        },
+        {
+            field: 'completeDue',
+            headerName: 'Total Due Date',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => (
+                <DueComponent
+                    taskOpen={params.row.completeDue}
+                    totalTasks={params.row.totalDue}
+                />
+            ),
+        },
+        {
+            field: 'totalActivites',
+            headerName: 'Total Activities This Week',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+        },
+        {
+            field: 'pendingWork',
+            headerName: 'Total Pending This Week',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+        },
+        {
+            field: 'options',
+            headerName: '',
+            sortable: false,
+            disableColumnMenu: true,
+            headerClassName: 'hiring-table-header',
+            align: 'center',
+            width: 50,
+            renderCell: () => (
+                <IconButton
+                    onClick={(event) => {
+                        event.stopPropagation()
+                    }}
+                >
+                    <MoreVert />
+                </IconButton>
+            ),
+        },
+    ]
+
     return (
         <ActivityListStyles>
             <AgentListStyles>
-                <Container>
-                    {rowSelectionModel.length === 0 ? (
-                        <Stack className="chip-filter-container">
-                            <Stack className="chip-container">
-                                <Chip
-                                    label="Live"
-                                    className={`chip-item ${
-                                        currentHiringActiveChip === 'ACTV'
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                    onClick={() =>
-                                        handleCurrentActiveTab('ACTV')
-                                    }
-                                />
-                                <Chip
-                                    label="In Approval"
-                                    className={`chip-item ${
-                                        currentHiringActiveChip === 'INAP'
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                    onClick={() =>
-                                        handleCurrentActiveTab('INAP')
-                                    }
-                                />
-                                <Chip
-                                    label="Archived"
-                                    className={`chip-item ${
-                                        currentHiringActiveChip === 'ARCH'
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                    onClick={() =>
-                                        handleCurrentActiveTab('ARCH')
-                                    }
-                                />
-                                <Divider
-                                    flexItem
-                                    orientation="vertical"
-                                    variant="middle"
-                                />
-                                <Chip
-                                    label="Due Today"
-                                    className={`chip-item ${
-                                        currentHiringActiveChip === 'DUET'
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                    onClick={() =>
-                                        handleCurrentActiveTab('DUET')
-                                    }
-                                />
-                                <Chip
-                                    label="Expired"
-                                    className={`chip-item ${
-                                        currentHiringActiveChip === 'EXPY'
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                    onClick={() =>
-                                        handleCurrentActiveTab('EXPY')
-                                    }
-                                />
-                            </Stack>
+                {activityShow === 'by Activity Type' && (
+                    <Container>
+                        {rowSelectionModel.length === 0 ? (
+                            <Stack className="chip-filter-container">
+                                <Stack className="chip-container">
+                                    <Chip
+                                        label="Live"
+                                        className={`chip-item ${
+                                            currentActivityActiveChip === 'ACTV'
+                                                ? 'active'
+                                                : ''
+                                        }`}
+                                        onClick={() =>
+                                            handleCurrentActiveTab('ACTV')
+                                        }
+                                    />
+                                    <Chip
+                                        label="In Approval"
+                                        className={`chip-item ${
+                                            currentActivityActiveChip === 'INAP'
+                                                ? 'active'
+                                                : ''
+                                        }`}
+                                        onClick={() =>
+                                            handleCurrentActiveTab('INAP')
+                                        }
+                                    />
+                                    <Chip
+                                        label="Archived"
+                                        className={`chip-item ${
+                                            currentActivityActiveChip === 'ARCH'
+                                                ? 'active'
+                                                : ''
+                                        }`}
+                                        onClick={() =>
+                                            handleCurrentActiveTab('ARCH')
+                                        }
+                                    />
+                                    <Divider
+                                        flexItem
+                                        orientation="vertical"
+                                        variant="middle"
+                                    />
+                                    <Chip
+                                        label="Due Today"
+                                        className={`chip-item ${
+                                            currentActivityActiveChip === 'DUET'
+                                                ? 'active'
+                                                : ''
+                                        }`}
+                                        onClick={() =>
+                                            handleCurrentActiveTab('DUET')
+                                        }
+                                    />
+                                    <Chip
+                                        label="Expired"
+                                        className={`chip-item ${
+                                            currentActivityActiveChip === 'EXPY'
+                                                ? 'active'
+                                                : ''
+                                        }`}
+                                        onClick={() =>
+                                            handleCurrentActiveTab('EXPY')
+                                        }
+                                    />
+                                </Stack>
 
+                                <Stack className="filter-search-container">
+                                    <OutlinedInput
+                                        type="text"
+                                        placeholder="search"
+                                        className="search-item"
+                                        value={searchValue}
+                                        onChange={handleSearchValue}
+                                        endAdornment={
+                                            <IconButton>
+                                                <SearchOutlined />
+                                            </IconButton>
+                                        }
+                                    />
+                                </Stack>
+                            </Stack>
+                        ) : (
+                            <Stack className="selected-items-container">
+                                <Stack className="selected-items-btns">
+                                    <Typography className="title-text">
+                                        {rowSelectionModel.length} selected
+                                    </Typography>
+                                    <Typography>Available Options:</Typography>
+                                    <Stack className="selected-items-btns">
+                                        <Button
+                                            className="selected-items-btn"
+                                            variant="text"
+                                            disableRipple
+                                        >
+                                            SEND REMINDER
+                                        </Button>
+                                    </Stack>
+                                </Stack>
+                                <Box className="selected-items-btns">
+                                    <Button
+                                        variant="text"
+                                        className="selected-items-btn"
+                                        disableRipple
+                                        onClick={handleDiscardSelection}
+                                    >
+                                        Discard Selection
+                                    </Button>
+                                </Box>
+                            </Stack>
+                        )}
+
+                        <Box className="hiring-agent-table-data">
+                            <DataGrid
+                                rows={activityListData}
+                                columns={activityTableColumns}
+                                className="hiring-data-table"
+                                disableVirtualization
+                                pageSizeOptions={[100]}
+                                rowHeight={68}
+                                rowSelectionModel={rowSelectionModel}
+                                onRowSelectionModelChange={(
+                                    newRowSelectionModel
+                                ) => {
+                                    setRowSelectionModel(newRowSelectionModel)
+                                }}
+                                onRowClick={handleRowClick}
+                                checkboxSelection
+                                disableRowSelectionOnClick
+                                slots={{
+                                    footer: () => <CustomFooter />,
+                                }}
+                            />
+                        </Box>
+
+                        <ActivityDrawer
+                            activityDrawerOpen={activityDrawerOpen}
+                            handleActivityDrawer={handleActivityDrawer}
+                            activitySelected={activitySelected}
+                            isActivityDetailsOpen={isActivityDetailsOpen}
+                            handleIsActivityDetailsOpen={
+                                handleIsActivityDetailsOpen
+                            }
+                        />
+                    </Container>
+                )}
+
+                {activityShow === 'Across Reportees' && (
+                    <Container>
+                        <Stack className="selected-items-container">
+                            <Stack className="selected-items-btns">
+                                <Typography className="title-text">
+                                    83 activities to be closed yet this week
+                                    (across 23 agents, and 6 managers)
+                                </Typography>
+                            </Stack>
                             <Stack className="filter-search-container">
                                 <OutlinedInput
                                     type="text"
@@ -306,59 +470,34 @@ export const ActivityList = () => {
                                 />
                             </Stack>
                         </Stack>
-                    ) : (
-                        <Stack className="selected-items-container">
-                            <Stack className="selected-items-btns">
-                                <Typography className="title-text">
-                                    {rowSelectionModel.length} selected
-                                </Typography>
-                                <Typography>Available Options:</Typography>
-                                <Stack className="selected-items-btns">
-                                    <Button
-                                        className="selected-items-btn"
-                                        variant="text"
-                                        disableRipple
-                                    >
-                                        SEND REMINDER
-                                    </Button>
-                                </Stack>
-                            </Stack>
-                            <Box className="selected-items-btns">
-                                <Button
-                                    variant="text"
-                                    className="selected-items-btn"
-                                    disableRipple
-                                    onClick={handleDiscardSelection}
-                                >
-                                    Discard Selection
-                                </Button>
-                            </Box>
-                        </Stack>
-                    )}
 
-                    <Box className="hiring-agent-table-data">
-                        <DataGrid
-                            rows={activityListData}
-                            columns={agentTableColumns}
-                            className="hiring-data-table"
-                            disableVirtualization
-                            pageSizeOptions={[100]}
-                            rowHeight={68}
-                            rowSelectionModel={rowSelectionModel}
-                            onRowSelectionModelChange={(
-                                newRowSelectionModel
-                            ) => {
-                                setRowSelectionModel(newRowSelectionModel)
-                            }}
-                            onRowClick={handleRowClick}
-                            checkboxSelection
-                            disableRowSelectionOnClick
-                            slots={{
-                                footer: () => <CustomFooter />,
-                            }}
-                        />
-                    </Box>
-                </Container>
+                        <Box className="hiring-agent-table-data">
+                            <DataGrid
+                                rows={activityAccrossReportee}
+                                columns={reporteeActivityTableColumns}
+                                className="hiring-data-table"
+                                disableVirtualization
+                                pageSizeOptions={[100]}
+                                rowHeight={68}
+                                columnHeaderHeight={56}
+                                rowSelectionModel={reporteeRowSelectionModel}
+                                onRowSelectionModelChange={(
+                                    newRowSelectionModel
+                                ) => {
+                                    setReporteeRowSelectionModel(
+                                        newRowSelectionModel
+                                    )
+                                }}
+                                onRowClick={handleRowClick}
+                                checkboxSelection
+                                disableRowSelectionOnClick
+                                slots={{
+                                    footer: () => <CustomFooter />,
+                                }}
+                            />
+                        </Box>
+                    </Container>
+                )}
             </AgentListStyles>
         </ActivityListStyles>
     )

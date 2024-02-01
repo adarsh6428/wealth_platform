@@ -38,6 +38,7 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { useAgentManagerContext } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -57,7 +58,7 @@ const AgentManagerHeader = () => {
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
-    const [activityShow, setActivityShow] = useState<string>('Activity Type')
+    const { activityShow, setActivityShow } = useAgentManagerContext()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)

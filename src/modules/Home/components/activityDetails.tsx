@@ -320,140 +320,151 @@ export const ActivityDetails = ({
                     },
                 }}
             />
-            <Stack p={2} direction="column" gap={2} minHeight="100dvh">
-                <Stack direction="row" justifyContent="space-between">
-                    <Stack direction="row" alignItems="center">
-                        <Typography variant="h1" fontSize={11}>
-                            {format(
-                                new Date(activity?.startDate ?? new Date()),
-                                'dd MMM , yyyy'
+            <Stack>
+                <Stack p={2} direction="column" gap={2} minHeight="100dvh">
+                    <Stack direction="row" justifyContent="space-between">
+                        <Stack direction="row" alignItems="center">
+                            <Typography variant="h1" fontSize={11}>
+                                {format(
+                                    new Date(activity?.startDate ?? new Date()),
+                                    'dd MMM , yyyy'
+                                )}
+                            </Typography>
+                            {activity?.endDate && !isBirthday && (
+                                <Stack direction="row" alignItems="center">
+                                    <ArrowForward fontSize="small" />
+                                    <Typography variant="h1" fontSize={11}>
+                                        {format(
+                                            new Date(activity.endDate),
+                                            'dd MMM , yyyy'
+                                        )}
+                                    </Typography>
+                                </Stack>
                             )}
-                        </Typography>
-                        {activity?.endDate && !isBirthday && (
-                            <Stack direction="row" alignItems="center">
-                                <ArrowForward fontSize="small" />
-                                <Typography variant="h1" fontSize={11}>
-                                    {format(
-                                        new Date(activity.endDate),
-                                        'dd MMM , yyyy'
-                                    )}
-                                </Typography>
-                            </Stack>
-                        )}
-                    </Stack>
-                    <Typography variant="body2" fontSize={11}>
-                        {daysRemaining()}
-                    </Typography>
-                </Stack>
-
-                {isBirthday && getCustomer.isFetching ? (
-                    <CircularProgress
-                        size={40}
-                        color="secondary"
-                        sx={{ alignSelf: 'center' }}
-                    />
-                ) : (
-                    <Stack
-                        bgcolor="background.paper"
-                        direction="column"
-                        gap={2}
-                        p={2}
-                        borderRadius={4}
-                    >
-                        <Stack direction="row" justifyContent="space-between">
-                            <Chip
-                                label="OPEN"
-                                color="info"
-                                sx={{ fontWeight: 700, borderRadius: 4 }}
-                            />
-
-                            <Chip
-                                label={
-                                    <Stack
-                                        direction="row"
-                                        alignItems="center"
-                                        gap={0.5}
-                                    >
-                                        <OutlinedFlagRounded fontSize="small" />
-                                        <Typography variant="h6" fontSize={11}>
-                                            {priority}
-                                        </Typography>
-                                    </Stack>
-                                }
-                                sx={{
-                                    borderRadius: 2,
-                                    bgcolor: color,
-                                }}
-                            />
                         </Stack>
-                        <Typography variant="h5" fontWeight={700}>
-                            {activity?.taskHeading}
+                        <Typography variant="body2" fontSize={11}>
+                            {daysRemaining()}
                         </Typography>
-                        {!isBirthday && (
-                            <Typography variant="body1" fontSize={11}>
-                                {activity?.taskDescription}
-                            </Typography>
-                        )}
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack direction="column" gap={0.5}>
-                                <Typography variant="h6">{name}</Typography>
-                                <Typography variant="body2" fontSize={11}>
-                                    {phoneNumber}
-                                </Typography>
-                            </Stack>
-                            <IconButton
-                                sx={{
-                                    alignItems: 'center',
-                                    backgroundColor: 'common.themeBgBlue',
-                                    width: '45px',
-                                    height: '45px',
-                                }}
-                                disableRipple
+                    </Stack>
+
+                    {isBirthday && getCustomer.isFetching ? (
+                        <CircularProgress
+                            size={40}
+                            color="secondary"
+                            sx={{ alignSelf: 'center' }}
+                        />
+                    ) : (
+                        <Stack
+                            bgcolor="background.paper"
+                            direction="column"
+                            gap={2}
+                            p={2}
+                            borderRadius={4}
+                        >
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
                             >
-                                <LocalPhoneOutlined />
-                            </IconButton>
-                        </Stack>
-                        {isBirthday && customerData && (
-                            <Typography variant="h6">
-                                Turned{' '}
-                                {differenceInYears(
-                                    new Date(),
-                                    new Date(customerData?.dob)
-                                )}{' '}
-                                Today
-                            </Typography>
-                        )}
-                    </Stack>
-                )}
+                                <Chip
+                                    label="OPEN"
+                                    color="info"
+                                    sx={{ fontWeight: 700, borderRadius: 4 }}
+                                />
 
-                {getComments.isFetching ? (
-                    <CircularProgress
-                        size={40}
-                        sx={{ alignSelf: 'center' }}
-                        color="secondary"
+                                <Chip
+                                    label={
+                                        <Stack
+                                            direction="row"
+                                            alignItems="center"
+                                            gap={0.5}
+                                        >
+                                            <OutlinedFlagRounded fontSize="small" />
+                                            <Typography
+                                                variant="h6"
+                                                fontSize={11}
+                                            >
+                                                {priority}
+                                            </Typography>
+                                        </Stack>
+                                    }
+                                    sx={{
+                                        borderRadius: 2,
+                                        bgcolor: color,
+                                    }}
+                                />
+                            </Stack>
+                            <Typography variant="h5" fontWeight={700}>
+                                {activity?.taskHeading}
+                            </Typography>
+                            {!isBirthday && (
+                                <Typography variant="body1" fontSize={11}>
+                                    {activity?.taskDescription}
+                                </Typography>
+                            )}
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                            >
+                                <Stack direction="column" gap={0.5}>
+                                    <Typography variant="h6">{name}</Typography>
+                                    <Typography variant="body2" fontSize={11}>
+                                        {phoneNumber}
+                                    </Typography>
+                                </Stack>
+                                <IconButton
+                                    sx={{
+                                        alignItems: 'center',
+                                        backgroundColor: 'common.themeBgBlue',
+                                        width: '45px',
+                                        height: '45px',
+                                    }}
+                                    disableRipple
+                                >
+                                    <LocalPhoneOutlined />
+                                </IconButton>
+                            </Stack>
+                            {isBirthday && customerData && (
+                                <Typography variant="h6">
+                                    Turned{' '}
+                                    {differenceInYears(
+                                        new Date(),
+                                        new Date(customerData?.dob)
+                                    )}{' '}
+                                    Today
+                                </Typography>
+                            )}
+                        </Stack>
+                    )}
+
+                    {getComments.isFetching ? (
+                        <CircularProgress
+                            size={40}
+                            sx={{ alignSelf: 'center' }}
+                            color="secondary"
+                        />
+                    ) : (
+                        <Comments
+                            activityComments={activityComments}
+                            setIsAddCommentOpen={setIsAddCommentOpen}
+                        />
+                    )}
+                    <TakeActionCard
+                        name={activity?.activityName ?? ''}
+                        open={showTakeActionOptions}
+                        setOpen={setShowTakeActionOptions}
+                        takeActionMasters={takeActionMasters}
                     />
-                ) : (
-                    <Comments
-                        activityComments={activityComments}
-                        setIsAddCommentOpen={setIsAddCommentOpen}
-                    />
-                )}
-                <TakeActionCard
-                    name={activity?.activityName ?? ''}
-                    open={showTakeActionOptions}
-                    setOpen={setShowTakeActionOptions}
-                    takeActionMasters={takeActionMasters}
-                />
+                </Stack>
+                <ButtonContainer>
+                    <Button
+                        fullWidth
+                        onClick={() => setShowTakeActionOptions(true)}
+                        variant="contained"
+                    >
+                        Take Action
+                    </Button>
+                </ButtonContainer>
             </Stack>
-            <ButtonContainer noBackground>
-                <Button
-                    fullWidth
-                    onClick={() => setShowTakeActionOptions(true)}
-                    variant="contained"
-                >
-                    Take Action
-                </Button>
-            </ButtonContainer>
 
             <Drawer
                 open={isAddCommentOpen}

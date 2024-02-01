@@ -96,7 +96,7 @@ export function HomePage() {
 
     return (
         <Stack direction="column">
-            <SubHeader />
+            {/* <SubHeader /> */}
             <Container
                 sx={{
                     display: 'flex',

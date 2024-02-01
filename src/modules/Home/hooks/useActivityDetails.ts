@@ -146,7 +146,7 @@ export const useActivityDetails = ({
                 {
                     label: 'Redirect to Link',
                     action: () => {
-                        navigate('/')
+                        navigate(`/${activity?.uniqueID}/recommendations`)
                         handleClose()
                     },
                 },

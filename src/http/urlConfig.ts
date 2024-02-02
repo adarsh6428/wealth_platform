@@ -120,6 +120,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
     getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
     pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
+    updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

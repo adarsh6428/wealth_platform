@@ -141,10 +141,12 @@ export const ActivityList = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
+                    <Typography variant="button">
                         {params.row.activityType}
                     </Typography>
-                    <Typography className="user-id">{params.row.id}</Typography>
+                    <Typography variant="body2" className="user-id">
+                        {params.row.id}
+                    </Typography>
                 </Stack>
             ),
         },
@@ -259,10 +261,12 @@ export const ActivityList = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
+                    <Typography variant="button" className="name">
                         {`${params.row.firstName} ${params.row.lastName}`}
                     </Typography>
-                    <Typography className="user-id">{params.row.id}</Typography>
+                    <Typography variant="body2" className="user-id">
+                        {params.row.id}
+                    </Typography>
                 </Stack>
             ),
         },
@@ -416,10 +420,12 @@ export const ActivityList = () => {
                         ) : (
                             <Stack className="selected-items-container">
                                 <Stack className="selected-items-btns">
-                                    <Typography className="title-text">
+                                    <Typography variant="button">
                                         {rowSelectionModel.length} selected
                                     </Typography>
-                                    <Typography>Available Options:</Typography>
+                                    <Typography variant="body1">
+                                        Available Options:
+                                    </Typography>
                                     <Stack className="selected-items-btns">
                                         <Button
                                             className="selected-items-btn"
@@ -482,7 +488,7 @@ export const ActivityList = () => {
                     <Container>
                         <Stack className="selected-items-container">
                             <Stack className="selected-items-btns">
-                                <Typography className="title-text">
+                                <Typography variant="button">
                                     83 activities to be closed yet this week
                                     (across 23 agents, and 6 managers)
                                 </Typography>

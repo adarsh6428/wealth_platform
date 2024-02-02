@@ -270,22 +270,14 @@ export const ProfileCertificates = () => {
                                 formCertificateNumber === index ? 'active' : ''
                             }`}
                         >
-                            <Typography className="title">
+                            <Typography variant="button" className="title">
                                 {item.name}
                             </Typography>
-                            {
-                                item.isRequired && (
-                                    // (item.file.length > 0 ? (
-                                    //     <Typography variant="body2">
-                                    //         Uploaded, Approval Pending
-                                    //     </Typography>
-                                    // ) : (
-                                    <Typography className="required-text">
-                                        Required
-                                    </Typography>
-                                )
-                                // ))
-                            }
+                            {item.isRequired && (
+                                <Typography variant="body2">
+                                    Required
+                                </Typography>
+                            )}
                             <Divider flexItem />
                             {item.file === '' ? (
                                 <Button
@@ -324,7 +316,7 @@ export const ProfileCertificates = () => {
                     (item, index) =>
                         index === formCertificateNumber && (
                             <Stack key={item.name} className="image-container">
-                                <Typography className="title">
+                                <Typography variant="button" className="title">
                                     {item.name}
                                 </Typography>
 
@@ -381,7 +373,7 @@ export const ProfileCertificates = () => {
                                                     className="upload-doc-img"
                                                     src="/assets/icons/upload-doc.svg"
                                                 />
-                                                <Typography className="upload-doc-text">
+                                                <Typography variant="body1">
                                                     {isDragging
                                                         ? 'Drop here to upload'
                                                         : 'Drag & Drop / Click to Upload'}

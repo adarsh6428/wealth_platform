@@ -141,7 +141,7 @@ export const ActivityList = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
-                    <Typography variant="button">
+                    <Typography variant="h6">
                         {params.row.activityType}
                     </Typography>
                     <Typography variant="body2" className="user-id">

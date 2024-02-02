@@ -139,8 +139,8 @@ export const useMyAgentsFunction = () => {
             minWidth: 180,
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">{`${params.row.firstName} ${params.row.lastName}`}</Typography>
-                    <Typography className="user-id">
+                    <Typography variant="h6">{`${params.row.firstName} ${params.row.lastName}`}</Typography>
+                    <Typography variant="body2" className="user-id">
                         {params.row.userId}
                     </Typography>
                 </Stack>

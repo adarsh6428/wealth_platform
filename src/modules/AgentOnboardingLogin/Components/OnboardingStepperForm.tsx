@@ -56,7 +56,6 @@ export const OnboardingStepperForm = () => {
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
-    console.log(formSteps)
 
     return (
         <OnboardingStepperFormStyles
@@ -77,7 +76,7 @@ export const OnboardingStepperForm = () => {
                             alt="WealthRight Logo"
                         />
 
-                        <Typography className="sidebar-main-title">
+                        <Typography variant="h1" className="sidebar-main-title">
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
 
@@ -102,7 +101,7 @@ export const OnboardingStepperForm = () => {
                             sx={{ fontWeight: 700 }}
                             label={`Role - ${agentDetailAPI?.roleName}`}
                         />
-                        <Typography className="sidebar-resp-title">
+                        <Typography variant="h6" sx={{ mt: 2 }}>
                             You&apos;ll be able to perform the following
                             activities on the platform...
                         </Typography>
@@ -197,7 +196,6 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         width: 80,
     },
     '.sidebar-main-title': {
-        fontSize: '3em',
         fontWeight: 900,
         lineHeight: '60px',
     },
@@ -209,13 +207,6 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
         alignItems: 'center',
         gap: theme.spacing(2.5),
         marginTop: theme.spacing(3),
-    },
-    '.sidebar-roles-chip': {
-        // background: '#0A5F75',
-    },
-    '.sidebar-resp-title': {
-        fontWeight: 700,
-        marginTop: theme.spacing(2),
     },
     '.form-list-item': {
         padding: 0,

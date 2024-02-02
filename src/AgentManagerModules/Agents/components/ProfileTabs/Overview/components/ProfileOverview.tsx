@@ -35,7 +35,7 @@ export const ProfileOverview = () => (
             <Grid item xs={12} md={6}>
                 <Box className="overview-card-container nomargin">
                     <Stack className="overview-card-title">
-                        <Typography className="title">
+                        <Typography variant="h6">
                             This Month&apos;s Sales Performance
                         </Typography>
                     </Stack>
@@ -54,7 +54,7 @@ export const ProfileOverview = () => (
                             <Typography variant="h6">
                                 Longest Sales Streak: 5 days
                             </Typography>
-                            <Typography className="light-text">
+                            <Typography variant="body2" className="light-text">
                                 12th Sep 23 - 17th Sep 23 (4 days ago)
                             </Typography>
                         </Box>
@@ -64,16 +64,14 @@ export const ProfileOverview = () => (
             <Grid item xs={6}>
                 <Box className="overview-card-container nomargin">
                     <Stack className="overview-card-title">
-                        <Typography className="title">
-                            Progress on Goals
-                        </Typography>
+                        <Typography variant="h6">Progress on Goals</Typography>
                     </Stack>
                 </Box>
                 <Card className="overview-card">
                     <Stack className="progress-item">
-                        <Typography className="progress-data">1</Typography>/ 3
+                        <Typography variant="h3">1</Typography>/ 3
                     </Stack>
-                    <Typography className="text">Goals Acheived</Typography>
+                    <Typography variant="body2">Goals Acheived</Typography>
                     <List className="progress-list">
                         <ListItem
                             secondaryAction={
@@ -127,7 +125,7 @@ export const ProfileOverview = () => (
 
         <Box className="overview-card-container">
             <Stack className="overview-card-title">
-                <Typography className="title">Performance Metrics</Typography>
+                <Typography variant="h6">Performance Metrics</Typography>
             </Stack>
             <Grid container spacing={2}>
                 <Grid item xs={3}>
@@ -138,7 +136,7 @@ export const ProfileOverview = () => (
                             showMaxValue
                         />
                         <Box textAlign="center">
-                            <Typography>Renewals</Typography>
+                            <Typography variant="body1">Renewals</Typography>
                             <Typography variant="body2">
                                 Could be better
                             </Typography>
@@ -154,10 +152,8 @@ export const ProfileOverview = () => (
                             showMaxValue
                         />
                         <Box textAlign="center">
-                            <Typography>Redemptions</Typography>
-                            <Typography className="overview-font-sm">
-                                Excellent
-                            </Typography>
+                            <Typography variant="body1">Redemptions</Typography>
+                            <Typography variant="body2">Excellent</Typography>
                         </Box>
                         <InfoOutlined className="blue-icon" />
                     </Card>
@@ -170,10 +166,8 @@ export const ProfileOverview = () => (
                             showMaxValue
                         />
                         <Box textAlign="center">
-                            <Typography>Persistency</Typography>
-                            <Typography className="overview-font-sm">
-                                Good
-                            </Typography>
+                            <Typography variant="body1">Persistency</Typography>
+                            <Typography variant="body2">Good</Typography>
                         </Box>
                         <InfoOutlined className="blue-icon" />
                     </Card>
@@ -186,10 +180,8 @@ export const ProfileOverview = () => (
                             showMaxValue
                         />
                         <Box textAlign="center">
-                            <Typography>Claims</Typography>
-                            <Typography className="overview-font-sm">
-                                Good
-                            </Typography>
+                            <Typography variant="body1">Claims</Typography>
+                            <Typography variant="body2">Good</Typography>
                         </Box>
                         <InfoOutlined className="blue-icon" />
                     </Card>
@@ -202,9 +194,7 @@ export const ProfileOverview = () => (
                 <Grid item xs={6}>
                     <Box className="overview-card-container">
                         <Stack className="overview-card-title">
-                            <Typography className="title">
-                                Leaderboard
-                            </Typography>
+                            <Typography variant="h6">Leaderboard</Typography>
                             <EastOutlined className="blue-icon" />
                         </Stack>
                         <Card className="overview-card">
@@ -215,14 +205,12 @@ export const ProfileOverview = () => (
                                     gap={0.5}
                                     alignItems="flex-end"
                                 >
-                                    <Typography className="small-progress-data">
-                                        #2
-                                    </Typography>
-                                    / 13
+                                    <Typography variant="body1">#2</Typography>/
+                                    13
                                 </Stack>
                             </Stack>
                             <Box className="leaderBoard-btn">
-                                <Typography className="btn-txt">
+                                <Typography variant="h6">
                                     You&apos;re currently in GOLD league
                                 </Typography>
                             </Box>
@@ -231,7 +219,7 @@ export const ProfileOverview = () => (
 
                     <Box className="overview-card-container">
                         <Stack className="overview-card-title">
-                            <Typography className="title">Badges</Typography>
+                            <Typography variant="h6">Badges</Typography>
                             <EastOutlined className="blue-icon" />
                         </Stack>
                         <Card className="overview-card">
@@ -259,7 +247,7 @@ export const ProfileOverview = () => (
 
                     <Box className="overview-card-container">
                         <Stack className="overview-card-title">
-                            <Typography className="title">
+                            <Typography variant="h6">
                                 Rating From Clients
                             </Typography>
                         </Stack>
@@ -269,7 +257,10 @@ export const ProfileOverview = () => (
                                     <Typography variant="h5">
                                         Excellent
                                     </Typography>
-                                    <Typography className="light-text">
+                                    <Typography
+                                        variant="body2"
+                                        className="light-text"
+                                    >
                                         4 more reviews this month.
                                     </Typography>
                                 </Stack>
@@ -281,7 +272,7 @@ export const ProfileOverview = () => (
                                             gap={0.5}
                                             alignItems="flex-end"
                                         >
-                                            <Typography className="small-progress-data">
+                                            <Typography variant="h6">
                                                 1
                                             </Typography>
                                             / 3
@@ -301,7 +292,7 @@ export const ProfileOverview = () => (
                 <Grid item xs={6}>
                     <Box className="overview-card-container">
                         <Stack className="overview-card-title">
-                            <Typography className="title">
+                            <Typography variant="h6">
                                 Other Promotional Rewards
                             </Typography>
                             <EastOutlined className="blue-icon" />
@@ -319,7 +310,7 @@ export const ProfileOverview = () => (
                                 variant="determinate"
                                 value={70}
                             />
-                            <Typography className="small-text">
+                            <Typography variant="body2" className="small-text">
                                 7 SOLD
                             </Typography>
                             <Divider className="divider" />
@@ -335,7 +326,7 @@ export const ProfileOverview = () => (
                                 variant="determinate"
                                 value={40}
                             />
-                            <Typography className="small-text">
+                            <Typography variant="body2" className="small-text">
                                 4 SOLD
                             </Typography>
                         </Card>
@@ -379,7 +370,6 @@ const ProfileOverviewStyles = styled(Box)(({ theme }) => ({
     '.overview-card': {
         '.small-text': {
             marginTop: theme.spacing(1),
-            fontSize: '11px',
             fontWeight: 700,
         },
         '.overview-chip': {
@@ -424,7 +414,7 @@ const ProfileOverviewStyles = styled(Box)(({ theme }) => ({
     },
     '.light-text': {
         color: theme.palette.common.lightgrey,
-        fontSize: '14px',
+        // fontSize: '14px',
     },
     '.rating-container': {
         flexDirection: 'row',

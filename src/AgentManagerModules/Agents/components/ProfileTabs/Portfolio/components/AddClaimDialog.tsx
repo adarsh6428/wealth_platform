@@ -46,9 +46,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
             <AddClaimDialogStyles>
                 <Container>
                     <Stack className="content-between mtb">
-                        <Typography className="dialog-title">
-                            Add New Claim
-                        </Typography>
+                        <Typography variant="h6">Add New Claim</Typography>
                         <IconButton onClick={handleShowClaimDialog}>
                             <Close />
                         </IconButton>
@@ -103,11 +101,14 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Typography>
                                     <Stack className="content-between doc-upload-container mtb">
                                         <Stack>
-                                            <Typography className="doc-title">
+                                            <Typography variant="h6">
                                                 Original or certified copy of
                                                 the death certificate
                                             </Typography>
-                                            <Typography className="doc-name">
+                                            <Typography
+                                                variant="body2"
+                                                className="doc-name"
+                                            >
                                                 IMG2592424.jpeg
                                             </Typography>
                                         </Stack>
@@ -121,7 +122,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Stack>
                                     <Stack className="content-between doc-upload-container mtb">
                                         <Stack>
-                                            <Typography className="doc-title">
+                                            <Typography variant="h6">
                                                 Hospital records
                                             </Typography>
                                         </Stack>
@@ -135,7 +136,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Stack>
                                     <Stack className="content-between doc-upload-container mtb">
                                         <Stack>
-                                            <Typography className="doc-title">
+                                            <Typography variant="h6">
                                                 Post-mortem report (optional)
                                             </Typography>
                                         </Stack>
@@ -161,33 +162,33 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                 <Stack className="name-container">
                                     <Avatar src="https://picsum.photos/50/50" />
                                     <Stack>
-                                        <Typography className="client-name">
+                                        <Typography variant="body1">
                                             Ajay Sahu
                                         </Typography>
-                                        <Typography className="client-id">
+                                        <Typography variant="body1">
                                             #419940
                                         </Typography>
                                     </Stack>
                                 </Stack>
                                 <Divider className="divider" />
-                                <Typography className="sub-title">
+                                <Typography variant="body1">
                                     Premium Details
                                 </Typography>
                                 <Stack className="content-between mtb">
-                                    <Typography className="text">
+                                    <Typography variant="body1">
                                         Premium
                                     </Typography>
-                                    <Typography className="bold">
+                                    <Typography variant="body1">
                                         {`₹${portfolioInfo?.amounts.premiumDetails.premiumAmount.toLocaleString(
                                             'en-IN'
                                         )}`}
                                     </Typography>
                                 </Stack>
                                 <Stack className="content-between mtb">
-                                    <Typography className="text">
+                                    <Typography variant="body1">
                                         Frequency
                                     </Typography>
-                                    <Typography className="bold">
+                                    <Typography variant="body1">
                                         {
                                             portfolioInfo?.amounts
                                                 .premiumDetails.frequency
@@ -195,10 +196,10 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Typography>
                                 </Stack>
                                 <Stack className="content-between mtb">
-                                    <Typography className="text">
+                                    <Typography variant="body1">
                                         Paid to Date
                                     </Typography>
-                                    <Typography className="bold">
+                                    <Typography variant="body1">
                                         {
                                             portfolioInfo?.amounts
                                                 .premiumDetails.paidDate
@@ -206,24 +207,24 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                     </Typography>
                                 </Stack>
                                 <Divider className="divider" />
-                                <Typography className="sub-title">
+                                <Typography variant="body1">
                                     Premium Details
                                 </Typography>
                                 <Stack className="content-between mtb">
-                                    <Typography className="text">
+                                    <Typography variant="body1">
                                         Premium
                                     </Typography>
-                                    <Typography className="bold">
+                                    <Typography variant="body1">
                                         {`₹${portfolioInfo?.amounts.premiumDetails.premiumAmount.toLocaleString(
                                             'en-IN'
                                         )}`}
                                     </Typography>
                                 </Stack>
                                 <Stack className="content-between mtb">
-                                    <Typography className="text">
+                                    <Typography variant="body1">
                                         Frequency
                                     </Typography>
-                                    <Typography className="bold">
+                                    <Typography variant="body1">
                                         {
                                             portfolioInfo?.amounts
                                                 .premiumDetails.frequency
@@ -258,7 +259,6 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
                 fontWeight: 600,
             },
             '& .doc-name': {
-                fontSize: '14px',
                 opacity: 0.5,
             },
             '& .doc-upload-btn': {

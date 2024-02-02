@@ -341,7 +341,7 @@ export const AddKycCertiticates = () => {
                         src="/assets/images/logo.svg"
                     />
 
-                    <Typography className="dialog-title">
+                    <Typography variant="h3" className="dialog-title">
                         {`Congratulations on completing your onboarding, 
                         ${agentDetailAPI?.firstName}!`}
                     </Typography>
@@ -411,7 +411,7 @@ export const AddKycCertiticates = () => {
                 <Box className="header-container">
                     <Container>
                         <Stack className="header">
-                            <Typography className="header-title">
+                            <Typography variant="h5">
                                 Hey {agentDetailAPI?.firstName}, let&apos;s
                                 complete some essentials...
                             </Typography>
@@ -457,10 +457,10 @@ export const AddKycCertiticates = () => {
                             )}
 
                             <Stack className="steps-title-container">
-                                <Typography className="step-title">
+                                <Typography variant="h5">
                                     1. Following Certificates Required!
                                 </Typography>
-                                <Typography className="step-text">
+                                <Typography variant="body2">
                                     You can complete the necessary courses at
                                     your convenience, and then upload the
                                     certificates too.
@@ -475,7 +475,10 @@ export const AddKycCertiticates = () => {
                                         key={item.name}
                                         className="certificate-list-item"
                                     >
-                                        <Typography className="title">
+                                        <Typography
+                                            variant="h6"
+                                            className="title"
+                                        >
                                             {item.name}
                                         </Typography>
                                         {item.isRequired &&
@@ -484,7 +487,10 @@ export const AddKycCertiticates = () => {
                                                     Uploaded, Approval Pending
                                                 </Typography>
                                             ) : (
-                                                <Typography className="required-text">
+                                                <Typography
+                                                    variant="body2"
+                                                    className="required-text"
+                                                >
                                                     Required
                                                 </Typography>
                                             ))}
@@ -540,7 +546,10 @@ export const AddKycCertiticates = () => {
                                             key={item.name}
                                             className="upload-section"
                                         >
-                                            <Typography className="title">
+                                            <Typography
+                                                variant="h6"
+                                                className="title"
+                                            >
                                                 {item.name}
                                             </Typography>
 
@@ -640,7 +649,7 @@ export const AddKycCertiticates = () => {
                                                                 className="upload-doc-img"
                                                                 src="/assets/icons/upload-doc.svg"
                                                             />
-                                                            <Typography className="upload-doc-text">
+                                                            <Typography variant="body1">
                                                                 {isDragging
                                                                     ? 'Drop here to upload'
                                                                     : 'Drag & Drop / Click to Upload'}
@@ -692,7 +701,7 @@ export const AddKycCertiticates = () => {
                             </IconButton>
                         )}
                         <Stack className="steps-title-container">
-                            <Typography className="step-title">
+                            <Typography variant="h5" className="step-title">
                                 2. Mandatory Training To Be Completed!
                             </Typography>
                         </Stack>
@@ -798,10 +807,12 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 flexDirection: 'column',
                 gap: theme.spacing(0.5),
                 '& .step-title': {
+                    // h5
                     fontSize: theme.spacing(2.5),
                     fontWeight: 700,
                 },
                 '& .step-text': {
+                    // body2
                     fontSize: theme.spacing(1.75),
                 },
             },
@@ -843,8 +854,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
                 padding: theme.spacing(1.5),
                 gap: theme.spacing(1),
                 '& .title': {
-                    fontSize: '16px',
-                    fontWeight: 700,
+                    // h6
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     display: '-webkit-box',
@@ -894,7 +904,6 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         },
         '& .required-text': {
             color: theme.palette.error.dark,
-            fontSize: '14px',
             fontWeight: '700',
             '&.end': {
                 textAlign: 'right',
@@ -961,7 +970,6 @@ const AddCertificateDialogStyles = styled(Stack)(({ theme }) => ({
     alignItems: 'center',
     padding: '100px 0',
     '.dialog-title': {
-        fontSize: theme.spacing(4),
         fontWeight: 900,
         lineHeight: '44px',
         maxWidth: 550,

@@ -212,7 +212,7 @@ export const AgentMainProfile = () => {
                         </Stack>
                     </Stack>
                     <Box className="leaderBoard-btn">
-                        <Typography className="btn-txt">
+                        <Typography variant="body2" className="btn-txt">
                             You&apos;re currently in GOLD league
                         </Typography>
                     </Box>
@@ -280,50 +280,10 @@ export const AgentMainProfile = () => {
                     </List>
                 </Card>
 
-                {/* <Box>
-                    <Stack className="content-between">
-                        <Typography variant="h5">
-                            Other Promotional Rewards
-                        </Typography>
-                        <Typography variant="body2">
-                            <East />
-                        </Typography>
-                    </Stack>
-
-                    <Card sx={{ p: 2 }}>
-                        <Box className="bg-green-btn">
-                            <Typography>FIXED BONUS</Typography>
-                        </Box>
-                        <Typography variant="body2">
-                            Sell 30 more policies to earn a bonus of ₹20,000!
-                        </Typography>
-                        <BorderLinearProgress
-                            variant="determinate"
-                            value={70}
-                        />
-                        <Typography className="small-text" sx={{ mb: 2 }}>
-                            7 SOLD
-                        </Typography>
-                        <Divider className="divider" />
-                        <Typography className="bg-green-btn" sx={{ mt: 2 }}>
-                            CHANCE TO WIN AN INTERNATIONAL TRIP
-                        </Typography>
-                        <Typography variant="body2">
-                            Complete 20 SIP transactions this year to earn a
-                            chance for a trip to Bangkok.
-                        </Typography>
-                        <BorderLinearProgress
-                            variant="determinate"
-                            value={40}
-                        />
-                        <Typography className="small-text">4 SOLD</Typography>
-                    </Card>
-                </Box> */}
-
                 <Grid item xs={6}>
                     <Box className="overview-card-container">
                         <Stack className="overview-card-title">
-                            <Typography className="title">
+                            <Typography variant="h6">
                                 Other Promotional Rewards
                             </Typography>
                             <EastOutlined className="blue-icon" />
@@ -341,7 +301,7 @@ export const AgentMainProfile = () => {
                                 variant="determinate"
                                 value={70}
                             />
-                            <Typography className="small-text">
+                            <Typography variant="body2" className="small-text">
                                 7 SOLD
                             </Typography>
                             <Divider className="divider" />
@@ -357,7 +317,7 @@ export const AgentMainProfile = () => {
                                 variant="determinate"
                                 value={40}
                             />
-                            <Typography className="small-text">
+                            <Typography variant="body2" className="small-text">
                                 4 SOLD
                             </Typography>
                         </Card>
@@ -756,6 +716,7 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
             justifyContent: 'space-between',
             marginBottom: theme.spacing(0.5),
             '& .title': {
+                // h6
                 fontSize: '18px',
                 fontWeight: 700,
             },
@@ -802,14 +763,12 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
     '.leaderBoard-btn': {
         borderRadius: theme.spacing(6),
         padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
-        border: '1px solid #FFB800',
+        border: `1px solid ${theme.palette.common.brightYellow}`,
         background: '#352600',
         marginTop: theme.spacing(1),
         '& .btn-txt': {
             textAlign: 'center',
-            fontSize: '14px',
-            fontWeight: '400',
-            color: '#FFB800;',
+            color: theme.palette.common.brightYellow,
         },
     },
     '.badges-img-group': {

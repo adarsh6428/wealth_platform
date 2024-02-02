@@ -785,6 +785,11 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('WC')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
             goalAmount: yup
                 .string()
@@ -792,6 +797,11 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('WC')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
             timeToGoal: yup
                 .string()
@@ -835,7 +845,7 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CG')
-                        ? schema.required('Required')
+                        ? schema.required('Required').min(3, 'Enter Valid Goal')
                         : schema
                 ),
             timeToGoal: yup
@@ -844,13 +854,19 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('CG')
                         ? schema.required('Required')
                         : schema
-                ),
+                )
+                .test('min', 'Enter valid Time', (value) => Number(value) > 0),
             goalAmount: yup
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CG')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
             investments: yup
                 .string()
@@ -863,7 +879,9 @@ export const getFormValidationSchema = (
                 .string()
                 .when([], (_, schema) =>
                     goalsWithValues.includes('CG')
-                        ? schema.required('Required')
+                        ? schema
+                              .required('Required')
+                              .min(3, 'Enter Valid Notes')
                         : schema
                 ),
         }),

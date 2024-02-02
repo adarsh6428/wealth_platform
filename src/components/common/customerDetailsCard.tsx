@@ -1,7 +1,6 @@
 import {
     CallOutlined,
     CancelOutlined,
-    CategoryOutlined,
     CheckCircleOutlined,
     EmailOutlined,
 } from '@mui/icons-material'
@@ -34,6 +33,8 @@ interface ICustomerCardProps {
         isMobileAvailable: boolean
         isEmailAvailable: boolean
         dob: Nullable<string>
+        phoneNumber: Nullable<string>
+        emailId: Nullable<string>
     }
 }
 
@@ -103,6 +104,10 @@ export const CustomerDetailsCard = ({
                     <Stack direction="row" gap={1} alignItems="end">
                         {isMobileAvailable && (
                             <IconButton
+                                onClick={(e) => e.stopPropagation()}
+                                href={`tel:${customerDetails.phoneNumber}`}
+                                target="_blank"
+                                LinkComponent="a"
                                 sx={{
                                     backgroundColor: 'info.main',
                                     p: 0.6,
@@ -120,6 +125,10 @@ export const CustomerDetailsCard = ({
                         )}
                         {isEmailAvailable && (
                             <IconButton
+                                onClick={(e) => e.stopPropagation()}
+                                href={`mailto:${customerDetails.emailId}`}
+                                target="_blank"
+                                LinkComponent="a"
                                 sx={{
                                     backgroundColor: 'info.main',
                                     p: 0.6,
@@ -159,20 +168,20 @@ export const CustomerDetailsCard = ({
                                     alignItems="center"
                                 >
                                     <IsActivityDone
-                                        key="isGoalDone"
-                                        isDone={isGoalDone}
+                                        key="isFnaDone"
+                                        isDone={isFnaDone}
                                     />
                                     <Typography variant="body2">
                                         Goal
                                     </Typography>
                                 </Stack>
                             </Stack>
-                            <Stack direction="row" gap={1} alignItems="center">
+                            {/* <Stack direction="row" gap={1} alignItems="center">
                                 <CategoryOutlined />
                                 <Typography variant="body2">
                                     {productsSold} Products Sold
                                 </Typography>
-                            </Stack>
+                            </Stack> */}
                             <Typography variant="body2" fontSize={11}>
                                 Date Added:{' '}
                                 {format(

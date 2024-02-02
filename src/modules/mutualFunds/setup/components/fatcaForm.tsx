@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header } from 'src/components'
 import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
-import { IGetFatcaDetails } from 'src/utilities'
 import { AddFatcaFormDialog, useFatcaRegistration } from '..'
 
 export const countryOptions = [
@@ -16,14 +15,14 @@ export const countryOptions = [
 export const FatcaRegistration = () => {
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
-    const { toggleIsSetupStatusOpen, bseClientDetails, minorDetails } =
-        useMFSetupFormContext()
+    const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const {
         fatcaRegistrationForm,
         handlePostFatca,
         addFatca,
         fatcaDetails,
-        jointAccountHolderDetails,
+        fatcaEligibleUsers,
+        usersDefaultIncomeSlab,
     } = useFatcaRegistration({
         setIsEditingFatca,
         isEditingFatca,
@@ -32,15 +31,16 @@ export const FatcaRegistration = () => {
     const { reset } = fatcaRegistrationForm
 
     const handleOnAddFatca = (id: string) => {
-        const resData: IGetFatcaDetails[] | undefined = fatcaDetails
-        const userData = resData?.find((item) => item.customerId === id)
+        const userData = fatcaDetails?.find((item) => item.customerId === id)
+
         setIsEditingFatca(true)
         reset({
             customerId: id,
             addressType: userData?.addressType ?? '',
             birthCountry: userData?.birthCountry ?? '',
             birthPlace: userData?.birthPlace ?? '',
-            incomeSlab: userData?.incomeSlab ?? '',
+            incomeSlab:
+                userData?.incomeSlab ?? usersDefaultIncomeSlab[id] ?? '',
             incomeSource: userData?.sourceOfWealth ?? '',
             politicalExposure: userData?.politicalExposure ?? '',
             dividendPayout: userData?.dividendPayPreference ?? '',
@@ -54,19 +54,6 @@ export const FatcaRegistration = () => {
                 })) ?? [],
         })
     }
-
-    const users = [
-        customerData,
-        minorDetails,
-        ...(jointAccountHolderDetails ?? []),
-    ]
-
-    const fatcaEligibleUsers = users.filter(
-        (user) =>
-            bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
-                user?.customerId ?? ''
-            )
-    )
 
     return (
         <Stack height="100dvh">
@@ -95,7 +82,7 @@ export const FatcaRegistration = () => {
             <FormProvider {...fatcaRegistrationForm}>
                 <AddFatcaFormDialog
                     customerName={
-                        users.find(
+                        fatcaEligibleUsers.find(
                             (user) =>
                                 user?.customerId ===
                                 fatcaRegistrationForm.watch('customerId')

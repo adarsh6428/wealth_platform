@@ -1,17 +1,23 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosResponse } from 'axios'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueries } from 'react-query'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useMFSetupFormContext } from 'src/providers'
+import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
 import {
+    IClientFnaResponse,
+    ICustomerAllDetails,
+    IFnaInput,
+    IFnaOutput,
     IGetFatcaDetails,
+    IMinorClientDetails,
     IPostForFatca,
     TFatcaRegistrationSchema,
     fatcaRegistrationSchema,
 } from 'src/utilities'
+import { getDefaultIncomeSlab } from 'src/utilities/masters'
 
 export const useFatcaRegistration = ({
     isEditingFatca,
@@ -21,15 +27,19 @@ export const useFatcaRegistration = ({
     setIsEditingFatca: React.Dispatch<React.SetStateAction<boolean>>
 }) => {
     const [fatcaDetails, setFatcaDetails] = useState<IGetFatcaDetails[]>()
+    const [usersDefaultIncomeSlab, setUsersDefaultIncomeSlab] = useState<
+        Record<string, string>
+    >({})
     const [searchParam] = useSearchParams()
     const bseClientRegId = searchParam.get('bseId') ?? ''
-    const goalId = searchParam.get('goalId')
-    const fundId = searchParam.get('fundId')
-    const { customerId } = useParams()
-    const { bseClientDetails, getBseClientDetails, jointAccountHolderDetails } =
-        useMFSetupFormContext()
+    const { customerData } = useCustomerContext()
+    const {
+        bseClientDetails,
+        getBseClientDetails,
+        jointAccountHolderDetails,
+        minorDetails,
+    } = useMFSetupFormContext()
 
-    const navigate = useNavigate()
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
         resolver: yupResolver(fatcaRegistrationSchema),
         defaultValues: {
@@ -71,31 +81,6 @@ export const useFatcaRegistration = ({
         )
     )
 
-    // const getJointHolderData = useQueries(
-    //     [
-    //         bseClientDetails?.jointLife1CustomerId,
-    //         bseClientDetails?.jointLife2CustomerId,
-    //     ]?.map((id) => ({
-    //         queryKey: ['getCustomerDetails', id],
-    //         queryFn: (): Promise<AxiosResponse> =>
-    //             authAxios.get(
-    //                 getApiUrl('getCustomerDetails', {
-    //                     customerId: id ?? '',
-    //                 })
-    //             ),
-    //         enabled:
-    //             !fatcaDetails?.some(({ customerId }) => customerId === id) &&
-    //             !!id,
-    //         onSuccess: (res: AxiosResponse) => {
-    //             const resData = res.data.response
-    //             setJointUserInfo((prev) => {
-    //                 if (!prev) return [resData]
-    //                 return [...prev, resData]
-    //             })
-    //             console.log(res.data.response)
-    //         },
-    //     }))
-    // )
     const addFatca = useMutation(
         ['addFatca'],
         (data: IPostForFatca) => authAxios.post(getApiUrl('addFatca'), data),
@@ -109,7 +94,7 @@ export const useFatcaRegistration = ({
                             item.data?.data?.response?.customerId ===
                             response?.customerId
                     )
-                    ?.refetch() // TODO: test this
+                    ?.refetch()
                 getBseClientDetails?.refetch()
             },
             onError: (error) => {
@@ -138,11 +123,66 @@ export const useFatcaRegistration = ({
             })),
         })
     })
+
+    const fatcaEligibleUsers = useMemo(() => {
+        const users = [
+            customerData ?? ({} as ICustomerAllDetails),
+            minorDetails ?? ({} as IMinorClientDetails),
+            ...(jointAccountHolderDetails ?? []),
+        ]
+
+        const fatcaEligibleUsers = users.filter(
+            (user) =>
+                bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
+                    user?.customerId ?? ''
+                )
+        )
+        return fatcaEligibleUsers
+    }, [
+        bseClientDetails?.eligibleFatcaDeclarationCustomerIds,
+        customerData,
+        jointAccountHolderDetails,
+        minorDetails,
+    ])
+
+    const getFnaDetails = useQueries(
+        fatcaEligibleUsers?.map(({ customerId: id }) => ({
+            queryKey: ['getCustomerFNAs', id],
+            queryFn: () =>
+                authAxios.get(
+                    getApiUrl('getCustomerFNAs', {
+                        customerId: id ?? '',
+                    })
+                ),
+
+            onSuccess: (res: AxiosResponse) => {
+                const resData: IClientFnaResponse = res?.data?.response
+                const parsedData = resData.custFNAList.map((fna) => {
+                    const input: IFnaInput = JSON.parse(fna.input.toString())
+                    const output: IFnaOutput = JSON.parse(fna.output.toString())
+                    return { ...fna, input, output }
+                })
+                const allFna = parsedData?.find(({ fnaId }) => fnaId === 'all')
+                const monthlyIncome = allFna?.input.formValues?.monthlyIncome
+                if (!monthlyIncome) return
+                const requiredObj = {
+                    [id ?? '']: getDefaultIncomeSlab(monthlyIncome) ?? '',
+                }
+                setUsersDefaultIncomeSlab((p) => ({
+                    ...p,
+                    ...requiredObj,
+                }))
+            },
+        }))
+    )
+
     return {
+        usersDefaultIncomeSlab,
         fatcaRegistrationForm,
         handlePostFatca,
         addFatca,
         fatcaDetails,
         jointAccountHolderDetails,
+        fatcaEligibleUsers,
     }
 }

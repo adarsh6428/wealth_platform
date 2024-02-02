@@ -71,6 +71,9 @@ export const GoalSelection: React.FC<GoalSelectionProps> = ({ onClose }) => {
         [selectedGoals, setSelectedGoals]
     )
 
+    const selectedGoalsCount =
+        selectedGoals?.filter((goalId) => goalId !== 'RE')?.length ?? 0
+
     return (
         <Box component="form" onSubmit={handleSubmit}>
             <Container
@@ -163,7 +166,7 @@ export const GoalSelection: React.FC<GoalSelectionProps> = ({ onClose }) => {
                 </Stack>
             </Container>
             <NextButton
-                btnText={`Add Selected Goals (${selectedGoals.length})`}
+                btnText={`Add Selected Goals (${selectedGoalsCount})`}
                 onClick={handleSubmit}
             />
         </Box>

@@ -4,8 +4,10 @@ import {
     AttachFile,
     HelpOutlineOutlined,
     LocalPhoneOutlined,
+    OpenInFullOutlined,
     OutlinedFlagRounded,
 } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Button,
     Card,
@@ -17,18 +19,24 @@ import {
     Stack,
     TextField,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
 import { differenceInDays, differenceInYears, format } from 'date-fns'
-import { Fragment, useState } from 'react'
+import { Fragment, SetStateAction, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
-import { IActivityDetails, Nullable, TakeActionMasters } from 'src/utilities'
-import { useActivityDetails } from '..'
+import { useGlobalContext, useLoginStore } from 'src/providers'
+import {
+    IActivityDetails,
+    IComments,
+    Nullable,
+    TakeActionMasters,
+} from 'src/utilities'
+import { IDocFormat, useActivityDetails } from '..'
 
 interface ActivityDetailsProps {
-    activity: Nullable<IActivityDetails>
-
+    allActivities: Nullable<IActivityDetails[]>
     priority: 'HIGH' | 'MEDIUM' | 'LOW'
     color?: string
 }
@@ -96,9 +104,135 @@ const TakeActionCard = ({
         </Drawer>
     )
 }
-export const ActivityDetails = ({
-    activity,
 
+const Comments = ({
+    activityComments,
+    setIsAddCommentOpen,
+}: {
+    activityComments: Nullable<IComments[]>
+    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+}) => {
+    const { openFilePreview } = useGlobalContext()
+    const { userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
+
+    return (
+        <Stack direction="column" gap={2}>
+            <Stack direction="row" justifyContent="space-between">
+                <Typography variant="h6">
+                    {' '}
+                    {activityComments?.length
+                        ? `${activityComments.length} Comments`
+                        : 'No Comments yet'}
+                </Typography>
+                <IconButton
+                    sx={{ alignItems: 'center', p: 0 }}
+                    onClick={() => setIsAddCommentOpen(true)}
+                >
+                    <AddCommentOutlined />
+                </IconButton>
+            </Stack>
+            <Stack direction="column" gap={2}>
+                {activityComments?.map((comment) => {
+                    const time = format(new Date(comment.createdOn), 'h:mm a')
+                    const date = () => {
+                        if (
+                            new Date(comment.createdOn).getDate() ===
+                            new Date().getDate()
+                        ) {
+                            return 'Today'
+                        }
+                        if (
+                            new Date(comment.createdOn).getDate() ===
+                            new Date().getDate() - 1
+                        ) {
+                            return 'Yesterday'
+                        }
+                        return format(new Date(comment.createdOn), 'dd MMM')
+                    }
+
+                    return (
+                        <Stack
+                            key={comment.createdOn + comment.comments}
+                            direction="column"
+                            gap={0.5}
+                        >
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                            >
+                                <Typography variant="h6">
+                                    {comment.createdBy === userId
+                                        ? 'You'
+                                        : comment.createdBy}
+                                </Typography>
+                                <Typography fontSize={11} variant="body2">
+                                    {date()} {time}
+                                </Typography>
+                            </Stack>
+                            <Typography variant="body2">
+                                {comment.comments}
+                            </Typography>
+                            {comment.lstdocument?.length ? (
+                                <Stack
+                                    direction="row"
+                                    gap={1}
+                                    overflow="scroll"
+                                    sx={{
+                                        '::-webkit-scrollbar': {
+                                            display: 'none',
+                                        },
+                                        '-ms-overflow-style': 'none',
+                                        'scrollbar-width': 'none',
+                                    }}
+                                >
+                                    {comment.lstdocument.map((doc) => (
+                                        <Stack
+                                            key={doc.docfile + doc.docname}
+                                            direction="row"
+                                            gap={1}
+                                            bgcolor="primary.dark"
+                                            borderRadius={5}
+                                            px={2}
+                                            py={1}
+                                            alignItems="center"
+                                            flexWrap="nowrap"
+                                            whiteSpace="nowrap"
+                                        >
+                                            <Typography
+                                                variant="h2"
+                                                fontSize={11}
+                                            >
+                                                {doc.docname}
+                                            </Typography>
+
+                                            <OpenInFullOutlined
+                                                onClick={() =>
+                                                    openFilePreview({
+                                                        files: [
+                                                            {
+                                                                id: 'userDocId',
+                                                                path: doc.docfile,
+                                                            },
+                                                        ],
+                                                    })
+                                                }
+                                                color="info"
+                                                fontSize="small"
+                                            />
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                            ) : null}
+                        </Stack>
+                    )
+                })}
+            </Stack>
+        </Stack>
+    )
+}
+export const ActivityDetails = ({
+    allActivities,
     color,
     priority,
 }: ActivityDetailsProps) => {
@@ -106,29 +240,54 @@ export const ActivityDetails = ({
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
     const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
+    const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
+
     const handleClose = () => {
         const params = new URLSearchParams(searchParam)
         params.delete('activity')
         setSearchParam(params)
         setIsAddCommentOpen(false)
         setShowTakeActionOptions(false)
+        setDocs(null)
     }
-
-    const { takeActionMasters, customerData, getCustomer } = useActivityDetails(
-        {
-            activity,
-            handleClose,
-        }
+    const activity = allActivities?.find(
+        (item) => item.id === searchParam.get('activity')
     )
+
+    const {
+        updateActivityStatus,
+        takeActionMasters,
+        customerData,
+        getCustomer,
+        commentText,
+        setCommentText,
+        postActivityComment,
+        activityComments,
+        getComments,
+        handleDocs,
+        postComment,
+    } = useActivityDetails({
+        activity,
+        handleClose,
+        setIsAddCommentOpen,
+        docs,
+        setDocs,
+    })
     const isBirthday = activity?.activityName === 'BIRTHDAY_GREETINGS'
 
-    const daysRemaining =
-        !isBirthday && activity?.endDate
-            ? `${differenceInDays(
-                  new Date(activity?.endDate),
-                  new Date()
-              )} Days Left`
-            : 'Due Today'
+    const daysRemaining = () => {
+        if (!isBirthday && activity?.endDate) {
+            const days = differenceInDays(
+                new Date(activity?.endDate),
+                new Date()
+            )
+            if (days >= 0) {
+                return `${days} Days Left`
+            }
+            return 'Due Date Passed'
+        }
+        return 'Due Today'
+    }
     const name = activity?.taskSubHeading?.slice(
         0,
         activity?.taskSubHeading?.indexOf('|')
@@ -163,133 +322,152 @@ export const ActivityDetails = ({
                     },
                 }}
             />
-            <Stack p={2} direction="column" gap={2} minHeight="100dvh">
-                <Stack direction="row" justifyContent="space-between">
-                    <Stack direction="row" alignItems="center">
-                        <Typography variant="h1" fontSize={11}>
-                            {format(
-                                new Date(activity?.startDate ?? new Date()),
-                                'dd MMM , yyyy'
+            <Stack>
+                <Stack p={2} direction="column" gap={2} minHeight="100dvh">
+                    <Stack direction="row" justifyContent="space-between">
+                        <Stack direction="row" alignItems="center">
+                            <Typography variant="h1" fontSize={11}>
+                                {format(
+                                    new Date(activity?.startDate ?? new Date()),
+                                    'dd MMM , yyyy'
+                                )}
+                            </Typography>
+                            {activity?.endDate && !isBirthday && (
+                                <Stack direction="row" alignItems="center">
+                                    <ArrowForward fontSize="small" />
+                                    <Typography variant="h1" fontSize={11}>
+                                        {format(
+                                            new Date(activity.endDate),
+                                            'dd MMM , yyyy'
+                                        )}
+                                    </Typography>
+                                </Stack>
                             )}
+                        </Stack>
+                        <Typography variant="body2" fontSize={11}>
+                            {daysRemaining()}
                         </Typography>
-                        {activity?.endDate && !isBirthday && (
-                            <Stack direction="row" alignItems="center">
-                                <ArrowForward fontSize="small" />
-                                <Typography variant="h1" fontSize={11}>
-                                    {format(
-                                        new Date(activity.endDate),
-                                        'dd MMM , yyyy'
-                                    )}
-                                </Typography>
-                            </Stack>
-                        )}
                     </Stack>
-                    <Typography variant="body2" fontSize={11}>
-                        {daysRemaining}
-                    </Typography>
-                </Stack>
 
-                {isBirthday && getCustomer.isFetching ? (
-                    <CircularProgress
-                        size={40}
-                        color="secondary"
-                        sx={{ alignSelf: 'center' }}
-                    />
-                ) : (
-                    <Card
-                        sx={{ display: 'grid', gap: 2, p: 2, borderRadius: 4 }}
-                    >
-                        <Stack direction="row" justifyContent="space-between">
-                            <Chip
-                                label="OPEN"
-                                color="info"
-                                sx={{ fontWeight: 700, borderRadius: 4 }}
-                            />
-
-                            <Chip
-                                label={
-                                    <Stack
-                                        direction="row"
-                                        alignItems="center"
-                                        gap={0.5}
-                                    >
-                                        <OutlinedFlagRounded fontSize="small" />
-                                        <Typography variant="h6" fontSize={11}>
-                                            {priority}
-                                        </Typography>
-                                    </Stack>
-                                }
-                                sx={{
-                                    borderRadius: 2,
-                                    bgcolor: color,
-                                }}
-                            />
-                        </Stack>
-                        <Typography variant="h5" fontWeight={700}>
-                            {activity?.taskHeading}
-                        </Typography>
-                        {!isBirthday && (
-                            <Typography variant="body1" fontSize={11}>
-                                {activity?.taskDescription}
-                            </Typography>
-                        )}
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack direction="column" gap={0.5}>
-                                <Typography variant="h6">{name}</Typography>
-                                <Typography variant="body2" fontSize={11}>
-                                    {phoneNumber}
-                                </Typography>
-                            </Stack>
-                            <IconButton
-                                sx={{
-                                    alignItems: 'center',
-                                    backgroundColor: 'common.themeBgBlue',
-                                    width: '45px',
-                                    height: '45px',
-                                }}
-                                disableRipple
+                    {isBirthday && getCustomer.isFetching ? (
+                        <CircularProgress
+                            size={40}
+                            color="secondary"
+                            sx={{ alignSelf: 'center' }}
+                        />
+                    ) : (
+                        <Stack
+                            bgcolor="background.paper"
+                            direction="column"
+                            gap={2}
+                            p={2}
+                            borderRadius={4}
+                        >
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
                             >
-                                <LocalPhoneOutlined />
-                            </IconButton>
-                        </Stack>
-                        {isBirthday && customerData && (
-                            <Typography variant="h6">
-                                Turned{' '}
-                                {differenceInYears(
-                                    new Date(),
-                                    new Date(customerData?.dob)
-                                )}{' '}
-                                Today
-                            </Typography>
-                        )}
-                    </Card>
-                )}
+                                <Chip
+                                    label="OPEN"
+                                    color="info"
+                                    sx={{ fontWeight: 700, borderRadius: 4 }}
+                                />
 
-                <Stack direction="row" justifyContent="space-between">
-                    <Typography variant="h6">No Comments yet</Typography>
-                    <IconButton
-                        sx={{ alignItems: 'center', p: 0 }}
-                        onClick={() => setIsAddCommentOpen(true)}
-                    >
-                        <AddCommentOutlined />
-                    </IconButton>
+                                <Chip
+                                    label={
+                                        <Stack
+                                            direction="row"
+                                            alignItems="center"
+                                            gap={0.5}
+                                        >
+                                            <OutlinedFlagRounded fontSize="small" />
+                                            <Typography
+                                                variant="h6"
+                                                fontSize={11}
+                                            >
+                                                {priority}
+                                            </Typography>
+                                        </Stack>
+                                    }
+                                    sx={{
+                                        borderRadius: 2,
+                                        bgcolor: color,
+                                    }}
+                                />
+                            </Stack>
+                            <Typography variant="h5" fontWeight={700}>
+                                {activity?.taskHeading}
+                            </Typography>
+                            {!isBirthday && (
+                                <Typography variant="body1" fontSize={11}>
+                                    {activity?.taskDescription}
+                                </Typography>
+                            )}
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                            >
+                                <Stack direction="column" gap={0.5}>
+                                    <Typography variant="h6">{name}</Typography>
+                                    <Typography variant="body2" fontSize={11}>
+                                        {phoneNumber}
+                                    </Typography>
+                                </Stack>
+                                <IconButton
+                                    sx={{
+                                        alignItems: 'center',
+                                        backgroundColor: 'common.themeBgBlue',
+                                        width: '45px',
+                                        height: '45px',
+                                    }}
+                                    disableRipple
+                                >
+                                    <LocalPhoneOutlined />
+                                </IconButton>
+                            </Stack>
+                            {isBirthday && customerData && (
+                                <Typography variant="h6">
+                                    Turned{' '}
+                                    {differenceInYears(
+                                        new Date(),
+                                        new Date(customerData?.dob)
+                                    )}{' '}
+                                    Today
+                                </Typography>
+                            )}
+                        </Stack>
+                    )}
+
+                    {getComments.isFetching ? (
+                        <CircularProgress
+                            size={40}
+                            sx={{ alignSelf: 'center' }}
+                            color="secondary"
+                        />
+                    ) : (
+                        <Comments
+                            activityComments={activityComments}
+                            setIsAddCommentOpen={setIsAddCommentOpen}
+                        />
+                    )}
+                    <TakeActionCard
+                        name={activity?.activityName ?? ''}
+                        open={showTakeActionOptions}
+                        setOpen={setShowTakeActionOptions}
+                        takeActionMasters={takeActionMasters}
+                    />
                 </Stack>
-                <TakeActionCard
-                    name={activity?.activityName ?? ''}
-                    open={showTakeActionOptions}
-                    setOpen={setShowTakeActionOptions}
-                    takeActionMasters={takeActionMasters}
-                />
+                <ButtonContainer>
+                    <LoadingButton
+                        loading={updateActivityStatus.isLoading}
+                        fullWidth
+                        onClick={() => setShowTakeActionOptions(true)}
+                        variant="contained"
+                    >
+                        Take Action
+                    </LoadingButton>
+                </ButtonContainer>
             </Stack>
-            <ButtonContainer noBackground>
-                <Button
-                    fullWidth
-                    onClick={() => setShowTakeActionOptions(true)}
-                    variant="contained"
-                >
-                    Take Action
-                </Button>
-            </ButtonContainer>
 
             <Drawer
                 open={isAddCommentOpen}
@@ -305,19 +483,84 @@ export const ActivityDetails = ({
                     },
                 }}
             >
-                <Card>
-                    <TextField
-                        InputProps={{
-                            endAdornment: <AttachFile />,
-                            sx: {
-                                position: 'sticky',
-                                borderRadius: '20px',
-                            },
-                        }}
-                        fullWidth
+                {postComment.isLoading ? (
+                    <CircularProgress
+                        size={30}
+                        color="secondary"
+                        sx={{ alignSelf: 'center', m: 2 }}
                     />
-                </Card>
+                ) : (
+                    <Card sx={{ backgroundColor: 'transparent' }}>
+                        {docs ? (
+                            <Stack
+                                bgcolor="transparent"
+                                p={1}
+                                direction="row"
+                                gap={1}
+                                overflow="scroll"
+                            >
+                                {docs?.map((doc) => (
+                                    <Chip
+                                        color="info"
+                                        key={doc.name}
+                                        label={doc.name}
+                                    />
+                                ))}
+                            </Stack>
+                        ) : null}
+                        <TextField
+                            InputProps={{
+                                endAdornment: (
+                                    <Button
+                                        variant="text"
+                                        component="label"
+                                        color="secondary"
+                                    >
+                                        {' '}
+                                        <AttachFile />
+                                        <VisuallyHiddenInput
+                                            type="file"
+                                            id="file"
+                                            multiple
+                                            onChange={(e) => {
+                                                handleDocs({
+                                                    imgList:
+                                                        e.target.files ??
+                                                        ({} as FileList),
+                                                })
+                                            }}
+                                        />
+                                    </Button>
+                                ),
+                                sx: {
+                                    position: 'sticky',
+                                    borderRadius: '20px',
+                                },
+                            }}
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            fullWidth
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    postActivityComment()
+                                }
+                            }}
+                        />
+                    </Card>
+                )}
             </Drawer>
         </Drawer>
     )
 }
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

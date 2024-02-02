@@ -40,6 +40,8 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         errors: [],
     })
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
+    const [isStepperNextDisable, setIsStepperNextDisable] =
+        useState<boolean>(false)
 
     const [searchParams, setSearchParams] = useSearchParams()
     const { customerId, setCustomerId, isSkippingKyc, setIsSkippingKyc } =
@@ -189,6 +191,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         () => ({
             userType,
             isAddClientOpen,
+            isStepperNextDisable,
             setIsAddClientOpen,
             activeStep,
             setActiveStep,
@@ -211,10 +214,12 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
             reset,
             forwardAction,
             setForwardAction,
+            setIsStepperNextDisable,
         }),
         [
             userType,
             isAddClientOpen,
+            isStepperNextDisable,
             activeStep,
             setActiveStep,
             formSteps,

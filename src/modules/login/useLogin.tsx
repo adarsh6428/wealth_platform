@@ -48,14 +48,22 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
-        verifyAgentOtp?.mutate(otp, {
-            onSuccess: (res) => {
-                if (res.data.response === 'Verified') {
-                    navigate('/')
-                    // if u want show userID in url ${loginApiResp?.userid}
-                }
+        verifyAgentOtp?.mutate(
+            {
+                otp,
+                refId: loginApiResp?.refId ?? '',
+                otpScreen: 'APP',
+                userId: loginApiResp?.userid ?? '',
             },
-        })
+            {
+                onSuccess: (res) => {
+                    if (res.data.response === 'Verified') {
+                        navigate('/')
+                        // if u want show userID in url ${loginApiResp?.userid}
+                    }
+                },
+            }
+        )
     }
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {
@@ -113,14 +121,18 @@ export const useLogin = () => {
     useEffect(() => {
         window.flutter_inappwebview
             ?.callHandler('getSuportedBioMetrics')
-            .then((res: { touchId: boolean; faceId: boolean }) => {
-                console.log('getSuportedBioMetricsRes', res)
-                if (res.touchId) {
-                    setSupportedBioMetric('touchID')
-                    return
-                }
-                if (res.faceId) {
-                    setSupportedBioMetric('faceID')
+            .then((res: string) => {
+                try {
+                    const parsedRes = JSON.parse(res)
+                    if (parsedRes?.touchId) {
+                        setSupportedBioMetric('touchID')
+                        return
+                    }
+                    if (parsedRes?.faceId) {
+                        setSupportedBioMetric('faceID')
+                    }
+                } catch (error) {
+                    console.log(error)
                 }
             })
     }, [])

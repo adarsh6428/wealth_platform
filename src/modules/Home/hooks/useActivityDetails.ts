@@ -1,25 +1,44 @@
-import { useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { SetStateAction, useCallback, useMemo, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { EFundSetupSteps } from 'src/providers'
+import { EFundSetupSteps, useLoginStore } from 'src/providers'
 import {
     IActivityDetails,
+    IComments,
     ICustomerAllDetails,
+    IPostComment,
     Nullable,
     TakeActionMasters,
+    makeBase64,
 } from 'src/utilities'
 
+export interface IDocFormat {
+    image: string
+    name: string
+}
 export const useActivityDetails = ({
     activity,
     handleClose,
+    setIsAddCommentOpen,
+    docs,
+    setDocs,
 }: {
-    activity: Nullable<IActivityDetails>
+    activity?: Nullable<IActivityDetails>
     handleClose: () => void
+    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+    docs: Nullable<IDocFormat[]>
+    setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
 }) => {
+    const { userLoggedInData } = useLoginStore()
+    const userId = userLoggedInData?.userid
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
+    const [activityComments, setActivityComments] =
+        useState<Nullable<IComments[]>>(null)
+    const [commentText, setCommentText] = useState('')
     const navigate = useNavigate()
+
     const getCustomer = useQuery(
         ['getCustomerAllDetails', activity?.uniqueID],
         () =>
@@ -39,6 +58,90 @@ export const useActivityDetails = ({
                 activity?.activityName === 'BIRTHDAY_GREETINGS',
         }
     )
+
+    const getComments = useQuery(
+        ['getActivityComments', activity],
+        () =>
+            authAxios.get(
+                getApiUrl('getActivityComments', {
+                    activityId: activity?.id ?? '',
+                })
+            ),
+        {
+            enabled: !!activity?.id,
+            onSuccess: (res) => {
+                const resData: IComments[] = res?.data?.response
+                const sortedData = resData?.sort(
+                    (c1, c2) =>
+                        new Date(c2.createdOn).getTime() -
+                        new Date(c1.createdOn).getTime()
+                )
+                setActivityComments(sortedData)
+            },
+        }
+    )
+
+    const postComment = useMutation(
+        ['pushActivityComment'],
+        (data: IPostComment) =>
+            authAxios.post(getApiUrl('pushActivityComment'), data),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setActivityComments(resData)
+                getComments.refetch()
+                setCommentText('')
+                setIsAddCommentOpen(false)
+                setDocs(null)
+            },
+        }
+    )
+
+    const handleDocs = useCallback(
+        ({ imgList }: { imgList: FileList }) => {
+            const uploaded = Array.from(imgList).map(async (file) => {
+                const toBeConvertedFile = file
+                const base64File = await makeBase64(toBeConvertedFile)
+                return { image: base64File, name: file.name }
+            })
+            Promise.all(uploaded).then((res) => {
+                setDocs(res)
+            })
+        },
+        [setDocs]
+    )
+
+    const postActivityComment = () => {
+        postComment.mutate({
+            comments: commentText,
+            activityScheduleId: activity?.id ?? '',
+            createdBy: userId ?? '',
+            lstdocument: docs?.map((doc) => ({
+                docfile: doc.image.slice(doc.image.indexOf(',') + 1),
+                docname: doc.name,
+                contentyype: doc.image.substring(
+                    doc.image.indexOf('data:') + 5,
+                    doc.image.indexOf(';')
+                ),
+            })),
+        })
+    }
+    const queryClient = useQueryClient()
+
+    const updateActivityStatus = useMutation({
+        mutationFn: (payload: { status: string }) =>
+            authAxios.post(getApiUrl('updateActivityStatus'), {
+                activityScheduleId: activity?.id,
+                status: payload.status,
+                updatedBy: userId,
+            }),
+        onSuccess: () => {
+            queryClient.refetchQueries('getAgentActivities')
+            handleClose()
+        },
+    })
+
+    // MASTERS FOR TAKE ACTION BUTTON
     const { takeActionMasters } = useMemo(() => {
         const takeActionMasters: TakeActionMasters = {
             NEW_LEADS_ASSIGNED: [
@@ -49,7 +152,7 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({ status: 'CLOSED' })
                     },
                 },
             ],
@@ -57,14 +160,16 @@ export const useActivityDetails = ({
                 {
                     label: 'Redirect to Link',
                     action: () => {
-                        navigate('/')
+                        navigate(`/${activity?.uniqueID}/mutual-funds`)
                         handleClose()
                     },
                 },
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -76,7 +181,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -91,7 +198,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -106,7 +215,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -121,7 +232,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -136,7 +249,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -151,7 +266,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -166,7 +283,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -178,7 +297,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -193,7 +314,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -208,7 +331,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -223,7 +348,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -239,7 +366,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -255,7 +384,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -271,7 +402,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -286,7 +419,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -301,7 +436,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -316,7 +453,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -331,7 +470,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -346,7 +487,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -361,7 +504,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -376,7 +521,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -391,7 +538,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -406,7 +555,7 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({ status: 'CLOSED' })
                     },
                 },
             ],
@@ -418,7 +567,9 @@ export const useActivityDetails = ({
                 {
                     label: 'Close Activity',
                     action: () => {
-                        handleClose()
+                        updateActivityStatus.mutate({
+                            status: 'CLOSED',
+                        })
                     },
                 },
             ],
@@ -426,5 +577,17 @@ export const useActivityDetails = ({
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activity?.uniqueID])
-    return { takeActionMasters, customerData, getCustomer }
+    return {
+        takeActionMasters,
+        customerData,
+        getCustomer,
+        commentText,
+        setCommentText,
+        postActivityComment,
+        activityComments,
+        getComments,
+        handleDocs,
+        postComment,
+        updateActivityStatus,
+    }
 }

@@ -249,10 +249,11 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         bseClientDetails?.isFatcDeclarationDone &&
         bseClientDetails?.isMandateRegistrationDone
 
-    const navLink =
-        !goalId || !fundId
-            ? `/${customerData?.customerId}/mutual-funds/cart?bseId=${bseClientDetails?.bseRegistrationId}`
-            : `/${customerData?.customerId}/mutual-funds/${goalId}/${fundId}/invest?bseId=${bseClientDetails?.bseRegistrationId}`
+    const navLink = fundId
+        ? `/${customerData?.customerId}/mutual-funds${
+              goalId ? `/${goalId}` : ''
+          }/${fundId}/invest?bseId=${bseClientDetails?.bseRegistrationId}`
+        : `/${customerData?.customerId}/mutual-funds/cart?bseId=${bseClientDetails?.bseRegistrationId}`
 
     return (
         <Dialog

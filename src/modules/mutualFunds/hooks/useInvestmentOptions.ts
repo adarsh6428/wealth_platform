@@ -31,7 +31,7 @@ export interface IFolioDetails {
 }
 
 export const useInvestmentOptions = () => {
-    const { investmentOptionsDetails, addToCart, funds } =
+    const { investmentOptionsDetails, addToCart, fundDetails } =
         useMutualFundsContext()
     const [searchParam] = useSearchParams()
     const { customerId, fundId, goalId } = useParams()
@@ -74,7 +74,6 @@ export const useInvestmentOptions = () => {
             folio: '',
             mandate: '',
             goal: goalId ?? '',
-            // dividendOption: '',
         },
     })
 
@@ -90,7 +89,6 @@ export const useInvestmentOptions = () => {
             folio: '',
             mandate: '',
             goal: goalId ?? '',
-            // dividendOption: '',
         },
     })
     const navigate = useNavigate()
@@ -195,8 +193,6 @@ export const useInvestmentOptions = () => {
         return { sipFrequencyOptions, sipDateOptions }
     }, [investmentOptionsDetails?.sips, amount, sipFrequency])
 
-    const fund = funds?.find((fund) => fund.mStarID === fundId)
-
     const handleInvestNow = () => {
         addToMutualFundCart(() =>
             navigate(`/${customerId}/mutual-funds/cart?bseId=${bseId}`)
@@ -215,7 +211,7 @@ export const useInvestmentOptions = () => {
         if (selectedTab === 'SIP')
             addToCart(
                 {
-                    fundName: fund?.fundName,
+                    fundName: fundDetails?.fundName,
                     fundId,
                     investmentType: selectedTab,
                     formValues: {
@@ -225,11 +221,10 @@ export const useInvestmentOptions = () => {
                         installments: sipForm.watch('installments'),
                         folio: sipForm.watch('folio'),
                         goal: sipForm.watch('goal'),
-                        // mandate: sipForm.watch('mandate'),
-                        mandate: '1',
-                        dividendreinestmentflag: sipForm.watch(
-                            'dividendreinestmentflag'
-                        ),
+                        mandate: sipForm.watch('mandate'),
+                        // mandate: '1',
+                        dividendreinestmentflag:
+                            fundDetails?.dividendReInvestmentOptions ?? '',
                     },
                 },
                 successCallback
@@ -237,18 +232,17 @@ export const useInvestmentOptions = () => {
         else if (selectedTab === 'Lumpsum')
             addToCart(
                 {
-                    fundName: fund?.fundName,
+                    fundName: fundDetails?.fundName,
                     fundId,
                     investmentType: selectedTab,
                     formValues: {
                         amount: lumpsumForm.watch('amount'),
                         folio: lumpsumForm.watch('folio'),
                         goal: lumpsumForm.watch('goal'),
-                        mandate: '1',
-                        // mandate: lumpsumForm.watch('mandate'),
-                        dividendreinestmentflag: lumpsumForm.watch(
-                            'dividendreinestmentflag'
-                        ),
+                        // mandate: '1',
+                        mandate: lumpsumForm.watch('mandate'),
+                        dividendreinestmentflag:
+                            fundDetails?.dividendReInvestmentOptions ?? '',
                     },
                 },
                 successCallback

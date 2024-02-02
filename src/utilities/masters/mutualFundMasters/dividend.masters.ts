@@ -1,14 +1,17 @@
 export const dividendReinvestmentOptions = [
     {
         label: 'Growth',
-        value: 'Z',
+        value: 'Z' as const,
     },
     {
         label: 'Dividend Reinvestment',
-        value: 'Y',
+        value: 'Y' as const,
     },
     {
         label: 'Dividend Payout',
-        value: 'N',
+        value: 'N' as const,
     },
 ]
+
+export type TDividendReinvestmentCode =
+    (typeof dividendReinvestmentOptions)[number]['value']

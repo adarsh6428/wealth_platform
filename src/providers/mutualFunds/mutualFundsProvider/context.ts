@@ -6,11 +6,13 @@ import {
     ICartDetails,
     IFilterOptions,
     IFundDetails,
+    IFundInfo,
     IInvestmentOptionsDetails,
     IMFResp,
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
+    Nullable,
 } from 'src/utilities'
 
 export interface IMutualFundsContext {
@@ -34,9 +36,11 @@ export interface IMutualFundsContext {
     getRecommendedMutualFunds: UseQueryResult<AxiosResponse | null, unknown>
     filterOptions: IFilterOptions
     setFilterOptions: React.Dispatch<React.SetStateAction<IFilterOptions>>
+    fundDetails: Nullable<IFundInfo>
 }
 
 export const MutualFundsContext = createContext<IMutualFundsContext>({
+    fundDetails: null,
     addToCart: () => {},
     mutualFundsCart: [] as ICart[],
     MFCartResponse: [] as IMFResp[],

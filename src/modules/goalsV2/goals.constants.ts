@@ -550,24 +550,48 @@ export const getFormValidationSchema = (
                         ? schema.required('Required')
                         : schema
                 ),
-            elderAge: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CE')
-                        ? schema
-                              .required('Required')
-                              .matches(childAgeRegex, 'Enter valid Age')
-                        : schema
-                ),
-            elderCollegeAge: yup
-                .string()
-                .when([], (_, schema) =>
-                    goalsWithValues.includes('CE')
-                        ? schema
-                              .required('Required')
-                              .matches(childAgeRegex, 'Enter valid Age')
-                        : schema
-                ),
+            elderAge: yup.string().when([], (_, schema) =>
+                goalsWithValues.includes('CE')
+                    ? schema
+                          .required('Required')
+                          .matches(childAgeRegex, 'Enter valid Age')
+                          .test(
+                              'is-same-as-elder-age',
+                              'Elder Age must be greater than Younger Age',
+                              function (value) {
+                                  const elderAge = this.resolve(
+                                      yup.ref('youngerAge')
+                                  )
+                                  const noOfChild = this.resolve(
+                                      yup.ref('count')
+                                  )
+                                  if (Number(noOfChild) > 1) {
+                                      return Number(value) >= Number(elderAge)
+                                  }
+                                  return true
+                              }
+                          )
+                    : schema
+            ),
+            elderCollegeAge: yup.string().when([], (_, schema) =>
+                goalsWithValues.includes('CE')
+                    ? schema
+                          .required('Required')
+                          .matches(childAgeRegex, 'Enter valid Age')
+                          .test(
+                              'is-same-as-elderCollegeAge-age',
+                              'Enter valid Age',
+                              function (value) {
+                                  const elderCollegeAge = this.resolve(
+                                      yup.ref('elderAge')
+                                  )
+                                  return (
+                                      Number(value) >= Number(elderCollegeAge)
+                                  )
+                              }
+                          )
+                    : schema
+            ),
             elderCollegeFee: yup
                 .string()
                 .when([], (_, schema) =>
@@ -594,7 +618,17 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age'),
+                        .matches(childAgeRegex, 'Enter valid Age')
+                        .test(
+                            'is-same-as-younger-age',
+                            'Younger Age must be lesser than Elder Age',
+                            function (value) {
+                                const youngerAge = this.resolve(
+                                    yup.ref('elderAge')
+                                )
+                                return Number(value) <= Number(youngerAge)
+                            }
+                        ),
                 otherwise: (schema) => schema,
             }),
             youngerCollegeAge: yup.string().when(['count'], {
@@ -603,7 +637,19 @@ export const getFormValidationSchema = (
                 then: (schema) =>
                     schema
                         .required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age'),
+                        .matches(childAgeRegex, 'Enter valid Age')
+                        .test(
+                            'is-same-as-youngerCollegeAge-age',
+                            'Enter valid Age',
+                            function (value) {
+                                const youngerCollegeAge = this.resolve(
+                                    yup.ref('youngerAge')
+                                )
+                                return (
+                                    Number(value) >= Number(youngerCollegeAge)
+                                )
+                            }
+                        ),
                 otherwise: (schema) => schema,
             }),
             youngerCollegeFee: yup.string().when(['count'], {

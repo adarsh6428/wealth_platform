@@ -302,7 +302,9 @@ export const AddAccounts = ({
                                                     </Grid>
                                                     {userType === 'agent' ? (
                                                         <Button
-                                                            sx={{ mt: 2 }}
+                                                            sx={{
+                                                                mt: 2,
+                                                            }}
                                                             onClick={() =>
                                                                 handleVerifyAccount(
                                                                     index

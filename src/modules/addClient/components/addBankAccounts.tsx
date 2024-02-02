@@ -1,4 +1,5 @@
 import { Stack, Typography } from '@mui/material'
+import { useCallback, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AddAccounts } from 'src/components/shared'
 import { useAddClientContext } from 'src/providers'
@@ -6,8 +7,19 @@ import { useCustomerStore } from '../hooks'
 
 export const AddBankAccounts = () => {
     const { setIsDeclarationsOpen, setIsAddClientOpen } = useAddClientContext()
-    const [searchParam] = useSearchParams()
+    const [searchParam, setSearchParam] = useSearchParams()
     const { customerId } = useCustomerStore()
+
+    const onSuccessAction = useCallback(() => {
+        searchParam.set('declare', 'true')
+        setSearchParam(searchParam)
+        setIsDeclarationsOpen(true)
+    }, [setIsDeclarationsOpen, searchParam, setSearchParam])
+
+    useEffect(() => {
+        const isDeclareOpen = searchParam.get('declare') === 'true'
+        setIsDeclarationsOpen(isDeclareOpen)
+    }, [searchParam, setIsDeclarationsOpen])
 
     return (
         <Stack minHeight="100vh">
@@ -17,7 +29,7 @@ export const AddBankAccounts = () => {
             <AddAccounts
                 maxAccounts={5}
                 skipForNowAction={() => setIsDeclarationsOpen(true)}
-                onSuccessAction={() => setIsDeclarationsOpen(true)}
+                onSuccessAction={onSuccessAction}
                 customerId={customerId ?? ''}
                 saveAndExitAction={() => setIsAddClientOpen(false)}
             />

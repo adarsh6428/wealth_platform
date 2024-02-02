@@ -6,6 +6,7 @@ import {
     useCustomerContext,
     useMFSetupFormContext,
 } from 'src/providers'
+import { isWebUrl } from 'src/utilities'
 import { AccountDetailsCard } from '.'
 import { useAuthClient } from '..'
 
@@ -18,7 +19,34 @@ export const AuthenticateClient = () => {
         toggleEditInvestingAccount,
     } = useMFSetupFormContext()
 
-    const { clientAuthMutation } = useAuthClient()
+    const {
+        clientAuthMutation,
+        getBseClientDetails,
+        handleExternalSiteRedirect,
+    } = useAuthClient()
+
+    const onAuthenticateClick = () => {
+        clientAuthMutation.mutate(undefined, {
+            onSuccess: (res) => {
+                if (isWebUrl(res.data.response)) {
+                    if (window.flutter_inappwebview) {
+                        handleExternalSiteRedirect(res.data.response)
+                        return
+                    }
+                    window.open(res.data.response, '_blank')
+                    return
+                }
+                // if (res.data.response === 'Authenticated !') {
+                getBseClientDetails?.refetch()
+                toggleIsSetupStatusOpen(true)
+                //     return
+                // }
+
+                // TODO: this is for testing purpose only in web
+                // postClientAuth.mutate({ status: 'Y' })
+            },
+        })
+    }
 
     return (
         <Stack sx={{ height: '100dvh' }}>
@@ -91,7 +119,7 @@ export const AuthenticateClient = () => {
                             <Stack gap={1}>
                                 <LoadingButton
                                     loading={clientAuthMutation.isLoading}
-                                    onClick={() => clientAuthMutation.mutate()}
+                                    onClick={onAuthenticateClick}
                                     variant="contained"
                                     disabled={
                                         bseClientDetails?.investingFor.toLowerCase() !==

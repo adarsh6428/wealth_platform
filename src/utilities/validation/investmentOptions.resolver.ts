@@ -59,7 +59,7 @@ export const getInvestOptionsSIPSchema = (
         folio: yup.string().required('Required field'),
         mandate: yup.string().required('Required field'),
         goal: yup.string().required('Required field'),
-        dividendreinestmentflag: yup.string().required('Required field'),
+        // dividendreinestmentflag: yup.string().required('Required field'),
     })
 
 export const getInvestOptionsLumpSumSchema = (
@@ -96,7 +96,7 @@ export const getInvestOptionsLumpSumSchema = (
         folio: yup.string().required('Required field'),
         mandate: yup.string().required('Required field'),
         goal: yup.string().required('Required field'),
-        dividendreinestmentflag: yup.string().required('Required field'),
+        // dividendreinestmentflag: yup.string().required('Required field'),
     })
 
 export type TSipInvestmentSchema = yup.InferType<

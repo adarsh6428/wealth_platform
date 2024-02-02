@@ -1,16 +1,14 @@
-import { AxiosResponse } from 'axios'
 import { differenceInDays } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { AgentOnboardAuthContext, IAgentOnboardAuthContext } from '.'
 import { useAgentBoardingContext } from '..'
 import { useAgentOnboardStore } from './hooks/useAgentOnboardStore'
-import { IAgentLoginAPIData, ILoginAgentData } from './types'
+import { IAgentLoginAPIData, ILoginAgentData, IVerifyAgentOTP } from './types'
 
 const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 
@@ -21,12 +19,7 @@ export const AgentOnboardAuthProvider = () => {
         useAgentOnboardStore()
     const [agentData, setAgentData] =
         useState<Nullable<IAgentLoginAPIData>>(null)
-    const { agentDetailAPI } = useAgentBoardingContext()
-    const { setSearchText } = useAgentDetails()
-
-    useEffect(() => {
-        setSearchText(agentLoggedInData?.userid ?? '')
-    })
+    const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
 
     const sendAgentOTP = useMutation(
         (values: ILoginAgentData) =>
@@ -40,19 +33,14 @@ export const AgentOnboardAuthProvider = () => {
     )
 
     const verifyAgentOtp = useMutation(
-        ['getOTPvalidation'],
-        (otp: string): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getOTPvalidation', {
-                    otp,
-                    refId: agentData?.refId ?? '',
-                    otpScreen: 'AGNT',
-                })
-            ),
+        ['verifyUserOtp'],
+        (values: IVerifyAgentOTP) =>
+            authAxios.post(getApiUrl('verifyUserOtp'), values),
         {
             onSuccess: (res) => {
-                if (res.data.response === 'Verified') {
+                if (res.data.statusMsg === 'Success') {
                     setAgentLoggedInData(agentData)
+                    setAgentDetailAPI(res.data.response)
                 }
             },
             onError: (error) => console.log(error),
@@ -60,10 +48,6 @@ export const AgentOnboardAuthProvider = () => {
     )
 
     useEffect(() => {
-        if (!agentDetailAPI?.userId) {
-            navigate('/agent-onboarding/login')
-            return
-        }
         if (
             (agentLoggedInData?.loginTime &&
                 differenceInDays(
@@ -74,7 +58,7 @@ export const AgentOnboardAuthProvider = () => {
             location.pathname === '/agent-onboarding/logout'
         ) {
             reset()
-            // setAgentLoggedInData(null)
+            setAgentLoggedInData(null)
             navigate('/agent-onboarding/login')
             return
         }
@@ -106,6 +90,11 @@ export const AgentOnboardAuthProvider = () => {
                 toast('Please wait for Approval!')
                 reset()
             }
+        }
+
+        if (!agentDetailAPI?.userId) {
+            reset()
+            navigate('/agent-onboarding/login')
         }
     }, [
         agentDetailAPI?.stagecode,

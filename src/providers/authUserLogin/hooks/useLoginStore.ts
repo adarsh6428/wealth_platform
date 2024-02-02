@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { IUserLoginAPIData } from '../types'
 
 interface IUserSessionData extends IUserLoginAPIData {
-    loginTime: Date
+    loginTime: Nullable<Date>
 }
 
 interface PersistStore {
@@ -12,6 +12,7 @@ interface PersistStore {
     setUserLoggedInData: (value: Nullable<IUserLoginAPIData>) => void
     updateLoginTime: () => void
     reset: () => void
+    expireLogin: () => void
 }
 export const useLoginStore = create(
     persist<PersistStore>(
@@ -30,6 +31,18 @@ export const useLoginStore = create(
                             userLoggedInData: {
                                 ...state.userLoggedInData,
                                 loginTime: new Date(),
+                            },
+                        }
+                    }
+                    return state
+                }),
+            expireLogin: () =>
+                set((state) => {
+                    if (state.userLoggedInData) {
+                        return {
+                            userLoggedInData: {
+                                ...state.userLoggedInData,
+                                loginTime: null,
                             },
                         }
                     }

@@ -100,6 +100,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
     getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
     getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
+    verifyUserOtp: `${AGENT_MANAGER_BASE_URL}/VerifyUserOTP`,
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
     addAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
     deleteAgentDocs: `${AGENT_MANAGER_BASE_URL}/DeleteDocs/${apiArgs?.userdocid}`,
@@ -113,11 +114,14 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
+    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
 
     getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
     getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
-    getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
+    getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
+    pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
+    updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

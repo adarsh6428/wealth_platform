@@ -134,10 +134,7 @@ export function FundDetails() {
             <Stack p={2} gap={2}>
                 <Stack gap={2}>
                     <Typography variant="h4" fontWeight={800}>
-                        {
-                            funds?.find((fund) => fund.mStarID === fundId)
-                                ?.fundName
-                        }
+                        {fundDetails?.fundName}
                     </Typography>
                     <Stack
                         display="flex"

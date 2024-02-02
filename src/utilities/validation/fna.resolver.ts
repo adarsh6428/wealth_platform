@@ -22,14 +22,17 @@ export type TFnaFormSchema = yup.InferType<typeof fnaFormResolverV2>
 export const retirementFormResolver = yup.object().shape({
     retireAge: yup
         .number()
+        .min(1)
         .required('This field is Required')
         .typeError('This field is Required'),
     corpus: yup
         .number()
+        .min(1)
         .required('This field is Required')
         .typeError('This field is Required'),
     saved: yup
         .number()
+        .min(1)
         .required('This field is Required')
         .typeError('This field is Required'),
     planning: yup

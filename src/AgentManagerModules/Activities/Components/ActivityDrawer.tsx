@@ -1,8 +1,8 @@
 import {
-    AddCommentOutlined,
     ArrowForwardOutlined,
     Close,
     East,
+    MoreVert,
     SearchOutlined,
     West,
 } from '@mui/icons-material'
@@ -59,9 +59,22 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     const [activeAssigneeTab, setActiveAssigneeTab] = useState<string>('All')
     const [searchValue, setSearchValue] = useState('')
     const [activityDetailsInfo, setActivityDetailsInfo] = useState<number>(0)
+    const [activityComment, setActivityComment] = useState<string>('')
+    const [isTakeActionDialogOpen, setIsTakeActionDialogOpen] =
+        useState<boolean>(false)
+
+    const handleIsTakeActionDialogOpen = () => {
+        setIsTakeActionDialogOpen(!isTakeActionDialogOpen)
+    }
 
     const handleActiveAssigeeTab = (value: string) => {
         setActiveAssigneeTab(value)
+    }
+
+    const handleActivityComment = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setActivityComment(event.target.value)
     }
 
     const circularProgressColors: [string, string, string] = [
@@ -404,33 +417,116 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 </Stack>
                             </Stack>
                         </Card>
-                        <Stack sx={{ mt: 2 }} className="content-between">
-                            <Typography variant="h5">
-                                No Comments Yet
-                            </Typography>
-                            <IconButton>
-                                <AddCommentOutlined
-                                    sx={{
-                                        color: theme.palette.common
-                                            .lightThemeBlue,
-                                    }}
-                                />
-                            </IconButton>
+
+                        <Typography variant="h5" sx={{ mt: 2 }}>
+                            2 Comments
+                        </Typography>
+                        <Card sx={{ mt: 2, p: 2 }}>
+                            <OutlinedInput
+                                type="text"
+                                fullWidth
+                                placeholder="Add Comment"
+                                className="add-comment"
+                                value={activityComment}
+                                onChange={handleActivityComment}
+                            />
+                            <Stack
+                                flexDirection="row"
+                                justifyContent="flex-end"
+                            >
+                                <Button variant="text">Add Comment</Button>
+                            </Stack>
+                        </Card>
+
+                        <Stack gap={3} sx={{ mt: 2 }}>
+                            <Stack gap={0.5}>
+                                <Stack className="content-between">
+                                    <Typography variant="button">
+                                        You
+                                    </Typography>
+                                    <Stack
+                                        gap={0.5}
+                                        flexDirection="row"
+                                        alignItems="center"
+                                    >
+                                        <Typography variant="caption">
+                                            Today, 3:54 PM
+                                        </Typography>
+                                        <IconButton
+                                            sx={{
+                                                p: 0,
+                                                color: theme.palette.info.light,
+                                            }}
+                                        >
+                                            <MoreVert />
+                                        </IconButton>
+                                    </Stack>
+                                </Stack>
+                                <Typography variant="body1">
+                                    Called Arjun, seemed hesitant to make
+                                    payment by this week.
+                                </Typography>
+                            </Stack>
+
+                            <Stack gap={0.5}>
+                                <Stack className="content-between">
+                                    <Typography variant="button">
+                                        You
+                                    </Typography>
+                                    <Stack
+                                        gap={0.5}
+                                        flexDirection="row"
+                                        alignItems="center"
+                                    >
+                                        <Typography variant="caption">
+                                            Today, 3:54 PM
+                                        </Typography>
+                                        <IconButton
+                                            sx={{
+                                                p: 0,
+                                                color: theme.palette.info.light,
+                                            }}
+                                        >
+                                            <MoreVert />
+                                        </IconButton>
+                                    </Stack>
+                                </Stack>
+                                <Typography variant="body1">
+                                    Called Arjun, seemed hesitant to make
+                                    payment by this week.
+                                </Typography>
+                            </Stack>
                         </Stack>
 
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                bottom: '0',
-                                padding: 3,
-                                left: 0,
-                                width: '100%',
-                            }}
-                        >
-                            <Button fullWidth variant="contained">
+                        <Box sx={{ mt: 3 }}>
+                            <Button
+                                fullWidth
+                                variant="contained"
+                                onClick={handleIsTakeActionDialogOpen}
+                            >
                                 Take Action
                             </Button>
                         </Box>
+
+                        <Drawer
+                            open={isTakeActionDialogOpen}
+                            onClose={handleIsTakeActionDialogOpen}
+                            anchor="bottom" // bottom-right
+                            PaperProps={{
+                                sx: {
+                                    background: '#f00',
+                                    margin: '0 20px',
+                                    width: '100%',
+                                    maxWidth: '420px',
+                                    position: 'fixed',
+                                    bottom: theme.spacing(2),
+                                    right: theme.spacing(2),
+                                    left: 'unset',
+                                },
+                            }}
+                        >
+                            <Typography>Test</Typography>
+                        </Drawer>
                     </DialogContent>
                 )}
             </ActivityDrawerStyle>
@@ -462,6 +558,10 @@ const ActivityDrawerStyle = styled(Box)(({ theme }) => ({
     '.search-item': {
         background: theme.palette.background.paper,
         borderRadius: theme.spacing(4),
+    },
+    '.add-comment': {
+        background: theme.palette.background.paper,
+        border: 0,
     },
     '.hiring-agent-table-data': {
         marginTop: '1em',

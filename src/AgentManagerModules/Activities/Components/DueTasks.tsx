@@ -13,9 +13,9 @@ export const DueComponent: React.FC<IDueTasksProps> = ({
 
     if (taskOpen / totalTasks > 0.7) {
         textCol = 'green'
-    } else if (taskOpen / totalTasks >= 0.4 && taskOpen / totalTasks <= 0.7) {
+    } else if (taskOpen / totalTasks >= 0.3 && taskOpen / totalTasks <= 0.7) {
         textCol = 'yellow'
-    } else if (taskOpen / totalTasks < 0.4) {
+    } else if (taskOpen / totalTasks < 0.3) {
         textCol = 'red'
     }
 

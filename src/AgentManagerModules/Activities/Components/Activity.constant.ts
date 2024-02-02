@@ -260,7 +260,7 @@ export const activityAccrossReportee = [
         firstName: 'Usain',
         lastName: 'Bolt',
         designation: 'Sprinter',
-        completeDue: 5,
+        completeDue: 2,
         totalDue: 10,
         totalActivites: 30,
         pendingWork: 5,

@@ -17,7 +17,7 @@ import {
     GridRowParams,
     GridRowSelectionModel,
 } from '@mui/x-data-grid'
-import { SetStateAction, useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { AgentListStyles } from 'src/AgentManagerModules'
 import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
@@ -117,6 +117,18 @@ export const ActivityList = () => {
     const handleReporteeActivityDrawer = () => {
         setReporteeActivityDrawerOpen(!reporteeActivityDrawerOpen)
     }
+
+    const searchFilterActivityList = activityListData.filter((activity) =>
+        activity.activityType.toLowerCase().includes(searchValue.toLowerCase())
+    )
+
+    const searchFilterActivityAccrossReportee = activityAccrossReportee.filter(
+        (activity) =>
+            activity.firstName
+                .toLowerCase()
+                .includes(searchValue.toLowerCase()) ||
+            activity.lastName.toLowerCase().includes(searchValue.toLowerCase())
+    )
 
     const activityTableColumns: GridColDef[] = [
         {
@@ -312,6 +324,10 @@ export const ActivityList = () => {
         },
     ]
 
+    useEffect(() => {
+        setSearchValue('')
+    }, [activityShow])
+
     return (
         <ActivityListStyles>
             <AgentListStyles>
@@ -429,7 +445,7 @@ export const ActivityList = () => {
 
                         <Box className="hiring-agent-table-data">
                             <DataGrid
-                                rows={activityListData}
+                                rows={searchFilterActivityList}
                                 columns={activityTableColumns}
                                 className="hiring-data-table"
                                 disableVirtualization
@@ -489,7 +505,7 @@ export const ActivityList = () => {
 
                         <Box className="hiring-agent-table-data">
                             <DataGrid
-                                rows={activityAccrossReportee}
+                                rows={searchFilterActivityAccrossReportee}
                                 columns={reporteeActivityTableColumns}
                                 className="hiring-data-table"
                                 disableVirtualization

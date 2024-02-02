@@ -1,4 +1,4 @@
-import { Typography, styled } from '@mui/material'
+import { Typography, useTheme } from '@mui/material'
 
 interface IDueTasksProps {
     taskOpen: number
@@ -9,32 +9,21 @@ export const DueComponent: React.FC<IDueTasksProps> = ({
     taskOpen,
     totalTasks,
 }) => {
+    const theme = useTheme()
     let textCol = ''
 
     if (taskOpen / totalTasks > 0.7) {
-        textCol = 'green'
+        textCol = theme.palette.common.lightGreen2 ?? ''
     } else if (taskOpen / totalTasks >= 0.3 && taskOpen / totalTasks <= 0.7) {
-        textCol = 'yellow'
+        textCol = theme.palette.error.dark
     } else if (taskOpen / totalTasks < 0.3) {
-        textCol = 'red'
+        textCol = theme.palette.common.redWarning ?? ''
     }
 
     return (
-        <DueActivityStyles
+        <Typography
             variant="body1"
-            className={textCol}
-        >{`${taskOpen} / ${totalTasks}`}</DueActivityStyles>
+            sx={{ color: textCol }}
+        >{`${taskOpen} / ${totalTasks}`}</Typography>
     )
 }
-
-const DueActivityStyles = styled(Typography)(({ theme }) => ({
-    '&.green': {
-        color: theme.palette.common.lightGreen2,
-    },
-    '&.yellow': {
-        color: theme.palette.error.dark,
-    },
-    '&.red': {
-        color: theme.palette.common.redWarning,
-    },
-}))

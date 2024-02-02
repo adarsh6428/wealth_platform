@@ -99,7 +99,7 @@ export const ActivityList = () => {
         setActivitySelected(rowData.row.id)
     }
 
-    const handleReporteeRowClick = (rowData: GridRowParams) => {
+    const handleReporteeRowClick = () => {
         handleReporteeActivityDrawer()
     }
 

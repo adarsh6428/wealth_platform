@@ -11,11 +11,15 @@ import {
     Button,
     Card,
     Chip,
+    Dialog,
     DialogContent,
     DialogTitle,
     Divider,
     Drawer,
     IconButton,
+    List,
+    ListItem,
+    ListItemText,
     OutlinedInput,
     Stack,
     Typography,
@@ -31,7 +35,7 @@ import { PriorityIcons } from './PriorityIcons'
 interface IActivityDrawerProps {
     activityDrawerOpen: boolean
     handleActivityDrawer: () => void
-    activitySelected: number
+    activitySelected?: number
     isActivityDetailsOpen: boolean
     handleIsActivityDetailsOpen: () => void
 }
@@ -51,7 +55,7 @@ const chipStatusColors: StatusColors = {
 export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     activityDrawerOpen,
     handleActivityDrawer,
-    activitySelected,
+    // activitySelected,
     isActivityDetailsOpen,
     handleIsActivityDetailsOpen,
 }) => {
@@ -508,25 +512,63 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </Button>
                         </Box>
 
-                        <Drawer
+                        <Dialog
                             open={isTakeActionDialogOpen}
                             onClose={handleIsTakeActionDialogOpen}
-                            anchor="bottom" // bottom-right
                             PaperProps={{
                                 sx: {
-                                    background: '#f00',
+                                    background: theme.palette.background.paper,
+                                    textAlign: 'center',
                                     margin: '0 20px',
                                     width: '100%',
                                     maxWidth: '420px',
                                     position: 'fixed',
                                     bottom: theme.spacing(2),
-                                    right: theme.spacing(2),
+                                    right: theme.spacing(4),
                                     left: 'unset',
+                                    padding: theme.spacing(2),
                                 },
                             }}
                         >
-                            <Typography>Test</Typography>
-                        </Drawer>
+                            <Typography variant="h6">Take Action</Typography>
+                            <List>
+                                <ListItem
+                                    sx={{
+                                        textAlign: 'center',
+                                        color: theme.palette.info.light,
+                                    }}
+                                >
+                                    <ListItemText primary="SEND PAYMENT LINK TO CUSTOMER" />
+                                </ListItem>
+                                <Divider />
+                                <ListItem
+                                    sx={{
+                                        textAlign: 'center',
+                                        color: theme.palette.info.light,
+                                    }}
+                                >
+                                    <ListItemText primary="COPY PAYMENT LINK TO CLIPBOARD" />
+                                </ListItem>
+                                <Divider />
+                                <ListItem
+                                    sx={{
+                                        textAlign: 'center',
+                                        color: theme.palette.info.light,
+                                    }}
+                                >
+                                    <ListItemText primary="REGISTER PAYMENT - CASH / CHEQUE" />
+                                </ListItem>
+                                <Divider />
+                                <ListItem
+                                    sx={{
+                                        textAlign: 'center',
+                                        color: theme.palette.common.redWarning,
+                                    }}
+                                >
+                                    <ListItemText primary="CLOSE POLICY" />
+                                </ListItem>
+                            </List>
+                        </Dialog>
                     </DialogContent>
                 )}
             </ActivityDrawerStyle>

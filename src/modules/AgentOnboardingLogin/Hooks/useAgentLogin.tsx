@@ -39,9 +39,17 @@ export const useAgentLogin = () => {
 
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyAgentOtp?.mutate(otp, {
-                onSuccess: (res) => {},
-            })
+            verifyAgentOtp?.mutate(
+                {
+                    otp,
+                    refId: agentOnboardApiResp?.refId ?? '',
+                    otpScreen: 'AGNT',
+                    userId: agentOnboardApiResp?.userid ?? '',
+                },
+                {
+                    onSuccess: (res) => {},
+                }
+            )
         } else {
             sendAgentOTP?.mutate(
                 {

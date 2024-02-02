@@ -14,3 +14,10 @@ export interface IAgentLoginAPIData {
     refId: string
     userid: string
 }
+
+export interface IVerifyAgentOTP {
+    otp: string
+    refId: string
+    otpScreen: string
+    userId: string
+}

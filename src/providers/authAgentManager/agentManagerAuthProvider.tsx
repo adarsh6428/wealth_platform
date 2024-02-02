@@ -1,4 +1,3 @@
-import { AxiosResponse } from 'axios'
 import { differenceInDays } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
@@ -6,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { AgentManagerAuthContext, IAgentManagerAuthContext } from '.'
-import { IAgentLoginAPIData, ILoginAgentManagerData } from '..'
+import { IAgentLoginAPIData, ILoginAgentManagerData, IVerifyAgentOTP } from '..'
 import { useAgentManagerStore } from './hooks/useAgentManager'
 
 // const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
@@ -34,24 +33,39 @@ export const AgentManagerAuthProvider = () => {
     )
 
     const verifyAgentOtp = useMutation(
-        ['getOTPvalidation'],
-        (otp: string): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getOTPvalidation', {
-                    otp,
-                    refId: agentManagerData?.refId ?? '',
-                    otpScreen: 'AGMT',
-                })
-            ),
+        ['verifyUserOtp'],
+        (values: IVerifyAgentOTP) =>
+            authAxios.post(getApiUrl('verifyUserOtp'), values),
         {
             onSuccess: (res) => {
-                if (res.data.response === 'Verified') {
+                if (res.data.statusMsg === 'Success') {
                     setAgentLoggedInData(agentManagerData)
+                    // setAgentDetailAPI(res.data.response)
                 }
             },
             onError: (error) => console.log(error),
         }
     )
+
+    // const verifyAgentOtp = useMutation(
+    //     ['getOTPvalidation'],
+    //     (otp: string): Promise<AxiosResponse> =>
+    //         authAxios.get(
+    //             getApiUrl('getOTPvalidation', {
+    //                 otp,
+    //                 refId: agentManagerData?.refId ?? '',
+    //                 otpScreen: 'AGMT',
+    //             })
+    //         ),
+    //     {
+    //         onSuccess: (res) => {
+    //             if (res.data.response === 'Verified') {
+    //                 setAgentLoggedInData(agentManagerData)
+    //             }
+    //         },
+    //         onError: (error) => console.log(error),
+    //     }
+    // )
 
     useEffect(() => {
         if (

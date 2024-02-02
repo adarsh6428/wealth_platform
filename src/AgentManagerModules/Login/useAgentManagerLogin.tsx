@@ -32,13 +32,21 @@ export const useAgentManagerLogin = () => {
 
     const onFormSubmit = agentManagerLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyAgentOtp?.mutate(otp, {
-                onSuccess: (res) => {
-                    if (res.data.response === 'Verified') {
-                        navigate(`/agent-manager`)
-                    }
+            verifyAgentOtp?.mutate(
+                {
+                    otp,
+                    refId: agentManagerDetailAPI?.refId ?? '',
+                    otpScreen: 'AGMT',
+                    userId: agentManagerDetailAPI?.userid ?? '',
                 },
-            })
+                {
+                    onSuccess: (res) => {
+                        if (res.data.statusMsg === 'Success') {
+                            navigate(`/agent-manager`)
+                        }
+                    },
+                }
+            )
         } else {
             sendAgentOTP?.mutate(
                 {

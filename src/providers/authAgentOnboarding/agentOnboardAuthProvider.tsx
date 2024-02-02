@@ -64,7 +64,6 @@ export const AgentOnboardAuthProvider = () => {
         }
 
         if (agentLoggedInData?.refId) {
-            console.log('test')
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
                 agentDetailAPI?.stagecode === 'ONBD'

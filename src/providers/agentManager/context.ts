@@ -11,10 +11,14 @@ interface IAgentBoarding {
     setAgentManagerDetailAPI: React.Dispatch<
         React.SetStateAction<IuseAgentLoginAPIData | undefined>
     >
+    activityShow: string
+    setActivityShow: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const AgentManagerContext = createContext<IAgentBoarding>({
     setAgentManagerDetailAPI: () => {},
+    activityShow: 'by Activity Type',
+    setActivityShow: () => {},
 })
 
 export const useAgentManagerContext = () => useContext(AgentManagerContext)

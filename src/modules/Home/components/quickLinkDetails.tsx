@@ -130,6 +130,7 @@ export const QuickLinkDetailDialog = ({ quickLink }: IQuickLinkProps) => {
                                     item.marritalstatus,
                                 ]
                                 const redirectionUrl = `/${item.customerId}${displayValue?.redirectTo}`
+
                                 return (
                                     <CustomerDetailsCard
                                         redirectionUrl={redirectionUrl}
@@ -158,6 +159,8 @@ export const QuickLinkDetailDialog = ({ quickLink }: IQuickLinkProps) => {
                                                 item.goalcompleted === '1',
                                             productsSold: 0,
                                             addedBy: item.addedby,
+                                            emailId: item.email,
+                                            phoneNumber: item.mobile,
                                         }}
                                     />
                                 )

@@ -7,6 +7,7 @@ import {
     OpenInFullOutlined,
     OutlinedFlagRounded,
 } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Button,
     Card,
@@ -254,6 +255,7 @@ export const ActivityDetails = ({
     )
 
     const {
+        updateActivityStatus,
         takeActionMasters,
         customerData,
         getCustomer,
@@ -456,13 +458,14 @@ export const ActivityDetails = ({
                     />
                 </Stack>
                 <ButtonContainer>
-                    <Button
+                    <LoadingButton
+                        loading={updateActivityStatus.isLoading}
                         fullWidth
                         onClick={() => setShowTakeActionOptions(true)}
                         variant="contained"
                     >
                         Take Action
-                    </Button>
+                    </LoadingButton>
                 </ButtonContainer>
             </Stack>
 

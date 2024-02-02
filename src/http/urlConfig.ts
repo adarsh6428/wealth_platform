@@ -100,6 +100,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
     getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
     getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
+    verifyUserOtp: `${AGENT_MANAGER_BASE_URL}/VerifyUserOTP`,
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
     addAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
     deleteAgentDocs: `${AGENT_MANAGER_BASE_URL}/DeleteDocs/${apiArgs?.userdocid}`,
@@ -120,6 +121,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
     getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
     pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
+    updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

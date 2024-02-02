@@ -342,7 +342,19 @@ const MoreOptionsDialog = ({
 
     const handleReset = () => {
         if (!goalId) return
-        const fieldsToResetValues = GoalsSchema[goalId]?.fields ?? []
+        let fieldsToResetValues = GoalsSchema[goalId]?.fields ?? []
+        if (goalId === 'CE') {
+            fieldsToResetValues = [
+                ...BaseChildFields,
+                ...ChildrenEducationFields,
+            ]
+        }
+        if (goalId === 'CM') {
+            fieldsToResetValues = [
+                ...BaseChildMarriageFields,
+                ...ChildrenMarriageFields,
+            ]
+        }
         goalsForm?.resetField(goalId)
         fieldsToResetValues.forEach(({ name }) => {
             goalsForm?.setValue(name, null)

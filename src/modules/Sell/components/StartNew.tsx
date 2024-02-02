@@ -384,6 +384,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                                     lead.goalcompleted === '1',
                                                 productsSold: 0,
                                                 addedBy: lead.addedby,
+                                                emailId: lead.email,
+                                                phoneNumber: lead.mobile,
                                             }}
                                             showDetailedView={showDetailedView}
                                         />

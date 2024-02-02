@@ -24,7 +24,12 @@ export const RetirementDialog = ({
         setRetirementData,
     } = useFnaGoalContext()
     const retirementQuestions = RetirementQuestions.fields as IFNAField[]
-    const { trigger, reset, handleSubmit } = useFormContext<TRetirementSchema>()
+    const {
+        trigger,
+        reset,
+        handleSubmit,
+        formState: { isValid },
+    } = useFormContext<TRetirementSchema>()
     const onClose = () => {
         setIsAddRetirementOptionsOpen(false)
     }
@@ -87,7 +92,12 @@ export const RetirementDialog = ({
                     />
                 ))}
             </Stack>
-            <Button onClick={onSave} variant="contained" fullWidth>
+            <Button
+                onClick={onSave}
+                variant="contained"
+                disabled={!isValid}
+                fullWidth
+            >
                 Save Details
             </Button>
         </Dialog>

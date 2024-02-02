@@ -269,21 +269,22 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     new Set(resData?.map((fund) => fund.indianRiskLevel))
                 )
 
-                setFilterOptions({
-                    Category: appliedCategoryOptions || [],
-                    subCategory:
-                        appliedSubCategoryOptions?.map((subCategory) => ({
-                            label: subCategory,
-                            value: subCategory,
-                        })) || [],
-                    risk: searchParam.get('risk') ? appliedRiskOptions : [],
-                    rating: appliedRatingOptions,
-                    AMC:
-                        appliedAMCOptions?.map((amc) => ({
-                            label: amc,
-                            value: amc,
-                        })) || [],
-                })
+                if (searchParam.get('recommended') === 'true')
+                    setFilterOptions({
+                        Category: appliedCategoryOptions || [],
+                        subCategory:
+                            appliedSubCategoryOptions?.map((subCategory) => ({
+                                label: subCategory,
+                                value: subCategory,
+                            })) || [],
+                        risk: searchParam.get('risk') ? appliedRiskOptions : [],
+                        rating: appliedRatingOptions,
+                        AMC:
+                            appliedAMCOptions?.map((amc) => ({
+                                label: amc,
+                                value: amc,
+                            })) || [],
+                    })
                 const params = new URLSearchParams(searchParam)
                 params.set('Category', appliedCategoryOptions?.join(',') ?? '')
                 params.set(
@@ -304,7 +305,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             enabled:
                 !!customerId &&
                 !!goalId && // this condition will be removed in future
-                (searchParam.get('recommended') === 'true' || !funds.length),
+                searchParam.get('recommended') === 'true',
         }
     )
 

@@ -612,66 +612,79 @@ export const getFormValidationSchema = (
                               .matches(positiveRegexNum, 'Enter valid Savings')
                         : schema
                 ),
-            youngerAge: yup.string().when(['count'], {
-                is: (count: string) =>
-                    count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) =>
-                    schema
-                        .required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
-                        .test(
-                            'is-same-as-younger-age',
-                            'Younger Age must be lesser than Elder Age',
-                            function (value) {
-                                const youngerAge = this.resolve(
-                                    yup.ref('elderAge')
-                                )
-                                return Number(value) <= Number(youngerAge)
-                            }
-                        ),
-                otherwise: (schema) => schema,
-            }),
-            youngerCollegeAge: yup.string().when(['count'], {
-                is: (count: string) =>
-                    count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) =>
-                    schema
-                        .required('Required')
-                        .matches(childAgeRegex, 'Enter valid Age')
-                        .test(
-                            'is-same-as-youngerCollegeAge-age',
-                            'Enter valid Age',
-                            function (value) {
-                                const youngerCollegeAge = this.resolve(
-                                    yup.ref('youngerAge')
-                                )
-                                return (
-                                    Number(value) >= Number(youngerCollegeAge)
-                                )
-                            }
-                        ),
-                otherwise: (schema) => schema,
-            }),
-            youngerCollegeFee: yup.string().when(['count'], {
-                is: (count: string) =>
-                    count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) =>
-                    schema
-                        .required('Required')
-                        .max(18, 'maximum limit is 18')
-                        .matches(positiveRegexNum, 'Enter valid Savings'),
-                otherwise: (schema) => schema,
-            }),
-            youngerSavings: yup.string().when(['count'], {
-                is: (count: string) =>
-                    count === '2' && goalsWithValues.includes('CE'),
-                then: (schema) =>
-                    schema
-                        .required('Required')
-                        .max(18, 'maximum limit is 18')
-                        .matches(positiveRegexNum, 'Enter valid Savings'),
-                otherwise: (schema) => schema,
-            }),
+            youngerAge: yup
+                .string()
+                .nullable()
+                .when(['count'], {
+                    is: (count: string) =>
+                        count === '2' && goalsWithValues.includes('CE'),
+                    then: (schema) =>
+                        schema
+                            .required('Required')
+                            .matches(childAgeRegex, 'Enter valid Age')
+                            .test(
+                                'is-same-as-younger-age',
+                                'Younger Age must be lesser than Elder Age',
+                                function (value) {
+                                    const youngerAge = this.resolve(
+                                        yup.ref('elderAge')
+                                    )
+                                    return Number(value) <= Number(youngerAge)
+                                }
+                            ),
+                    otherwise: (schema) => schema,
+                }),
+            youngerCollegeAge: yup
+                .string()
+                .nullable()
+                .when(['count'], {
+                    is: (count: string) =>
+                        count === '2' && goalsWithValues.includes('CE'),
+                    then: (schema) =>
+                        schema
+                            .required('Required')
+                            .matches(childAgeRegex, 'Enter valid Age')
+                            .test(
+                                'is-same-as-youngerCollegeAge-age',
+                                'Enter valid Age',
+                                function (value) {
+                                    const youngerCollegeAge = this.resolve(
+                                        yup.ref('youngerAge')
+                                    )
+                                    return (
+                                        Number(value) >=
+                                        Number(youngerCollegeAge)
+                                    )
+                                }
+                            ),
+                    otherwise: (schema) => schema,
+                }),
+            youngerCollegeFee: yup
+                .string()
+                .nullable()
+                .when(['count'], {
+                    is: (count: string) =>
+                        count === '2' && goalsWithValues.includes('CE'),
+                    then: (schema) =>
+                        schema
+                            .required('Required')
+                            .max(18, 'maximum limit is 18')
+                            .matches(positiveRegexNum, 'Enter valid Savings'),
+                    otherwise: (schema) => schema,
+                }),
+            youngerSavings: yup
+                .string()
+                .nullable()
+                .when(['count'], {
+                    is: (count: string) =>
+                        count === '2' && goalsWithValues.includes('CE'),
+                    then: (schema) =>
+                        schema
+                            .required('Required')
+                            .max(18, 'maximum limit is 18')
+                            .matches(positiveRegexNum, 'Enter valid Savings'),
+                    otherwise: (schema) => schema,
+                }),
         }),
         RE: yup.object().shape({
             age: yup

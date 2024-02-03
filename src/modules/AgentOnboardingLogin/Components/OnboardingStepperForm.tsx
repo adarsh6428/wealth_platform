@@ -32,7 +32,6 @@ export const OnboardingStepperForm = () => {
     const ref = useRef<HTMLDivElement | null>(null)
 
     const { agentDetailAPI } = useAgentBoardingContext()
-    console.log(agentDetailAPI, '==========>')
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
     }, [activeStep])

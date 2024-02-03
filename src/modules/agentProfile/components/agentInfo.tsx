@@ -236,6 +236,7 @@ export function AgentInfo() {
                             <VisuallyHiddenInput
                                 accept="image/*"
                                 id="upload-photo"
+                                capture="user"
                                 type="file"
                                 onChange={(e) => handleFileInputChange(e)}
                             />

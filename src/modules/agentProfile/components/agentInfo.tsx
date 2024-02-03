@@ -234,7 +234,7 @@ export function AgentInfo() {
                         <Button variant="text" component="label">
                             Retake / Re-upload photo
                             <VisuallyHiddenInput
-                                accept="image/*;capture=camera"
+                                accept="capture=camera,image/*"
                                 id="upload-photo"
                                 type="file"
                                 onChange={(e) => handleFileInputChange(e)}

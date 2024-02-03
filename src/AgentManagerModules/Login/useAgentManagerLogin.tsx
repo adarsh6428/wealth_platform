@@ -42,7 +42,7 @@ export const useAgentManagerLogin = () => {
                 {
                     onSuccess: (res) => {
                         if (res.data.statusMsg === 'Success') {
-                            navigate(`/agent-manager`)
+                            navigate(`/agent-manager/hiring`)
                         }
                     },
                 }

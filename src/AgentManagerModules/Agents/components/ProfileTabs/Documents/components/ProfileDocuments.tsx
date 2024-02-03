@@ -50,7 +50,7 @@ export const ProfileDocuments = () => {
                                 key={item.userDocId}
                                 className="image-container"
                             >
-                                <Typography className="title">
+                                <Typography variant="h6" className="title">
                                     {item.docName}
                                 </Typography>
                                 <Box className="image-section">
@@ -64,7 +64,10 @@ export const ProfileDocuments = () => {
                                         }}
                                     />
                                     <Divider />
-                                    <Typography className="image-title">
+                                    <Typography
+                                        variant="body1"
+                                        className="image-title"
+                                    >
                                         {item.label}
                                     </Typography>
                                 </Box>
@@ -96,8 +99,6 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
                 background: theme.palette.background.paper,
             },
             '& .title': {
-                fontSize: '16px',
-                fontWeight: 700,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 display: '-webkit-box',
@@ -163,7 +164,6 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
                 opacity: 0.8,
             },
             '& .details-item': {
-                fontSize: '13px',
                 color: theme.palette.common.lightgrey,
             },
             '.name-container': {

@@ -80,12 +80,18 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
             {!hideContent && (
                 <Box className="performance-progress-content">
                     <Stack className="performance-progress-item">
-                        <Typography className="performance-progress-data">
+                        <Typography
+                            variant="h6"
+                            className="performance-progress-data"
+                        >
                             {progressValue}
                             {showPercentage && '%'}
                         </Typography>
                         {showMaxValue && (
-                            <Typography className="performance-progress-text">
+                            <Typography
+                                variant="body2"
+                                className="performance-progress-text"
+                            >
                                 / {maxValue}
                             </Typography>
                         )}
@@ -116,7 +122,6 @@ const PerformanceProgressStyles = styled(Box)(({ theme }) => ({
         '& .performance-progress-data': {
             fontSize: '15px',
             lineHeight: '1',
-            fontWeight: 700,
         },
         '& .performance-progress-text': {
             lineHeight: '1',

@@ -53,9 +53,7 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
         >
             <PortfolioDetailsDrawerStyles>
                 <Stack className="content-between">
-                    <Typography className="drawer-title">
-                        More Details
-                    </Typography>
+                    <Typography variant="h5">More Details</Typography>
                     <IconButton onClick={() => handlePortfolioDetailsDrawer()}>
                         <Close />
                     </IconButton>
@@ -78,39 +76,45 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                     />
                     <Chip label={portfolioInfo?.status} />
                 </Stack>
-                <Typography className="sub-title">
-                    {portfolioInfo?.planName}
-                </Typography>
-                <Typography className="text">
+                <Typography variant="h6">{portfolioInfo?.planName}</Typography>
+                <Typography variant="body2" className="light-text">
                     {portfolioInfo?.insuranceType}
                 </Typography>
                 <Divider className="divider" />
-                <Typography className="sub-title">Premium Details</Typography>
+                <Typography variant="h6">Premium Details</Typography>
                 <Stack className="content-between mtb">
-                    <Typography className="text">Premium</Typography>
-                    <Typography className="bold">
+                    <Typography variant="body2" className="light-text">
+                        Premium
+                    </Typography>
+                    <Typography variant="body1">
                         {`₹${portfolioInfo?.amounts.premiumDetails.premiumAmount.toLocaleString(
                             'en-IN'
                         )}`}
                     </Typography>
                 </Stack>
                 <Stack className="content-between mtb">
-                    <Typography className="text">Frequency</Typography>
-                    <Typography className="bold">
+                    <Typography variant="body2" className="light-text">
+                        Frequency
+                    </Typography>
+                    <Typography variant="body1">
                         {portfolioInfo?.amounts.premiumDetails.frequency}
                     </Typography>
                 </Stack>
                 <Stack className="content-between mtb">
-                    <Typography className="text">Paid to Date</Typography>
-                    <Typography className="bold">
+                    <Typography variant="body2" className="light-text">
+                        Paid to Date
+                    </Typography>
+                    <Typography variant="body1">
                         {portfolioInfo?.amounts.premiumDetails.paidDate}
                     </Typography>
                 </Stack>
                 <Divider className="divider" />
-                <Typography className="sub-title">Coverage</Typography>
+                <Typography variant="h6">Coverage</Typography>
                 <Stack className="content-between mtb">
-                    <Typography className="text">Basic</Typography>
-                    <Typography className="bold">
+                    <Typography variant="body2" className="light-text">
+                        Basic
+                    </Typography>
+                    <Typography variant="body1">
                         {`₹${portfolioInfo?.amounts.coverage.coverageAmount.toLocaleString(
                             'en-IN'
                         )}`}
@@ -118,16 +122,20 @@ export const PortfolioDetailsDrawer: React.FC<PortfolioDetailsDrawerProps> = ({
                 </Stack>
                 {portfolioInfo?.amounts.coverage.riders.map((item) => (
                     <Stack key={item.name} className="content-between mtb">
-                        <Typography className="text">{item?.name}</Typography>
-                        <Typography className="bold">
+                        <Typography variant="body2" className="light-text">
+                            {item?.name}
+                        </Typography>
+                        <Typography variant="body1">
                             {`₹${item?.amount.toLocaleString('en-IN')}`}
                         </Typography>
                     </Stack>
                 ))}
 
                 <Stack className="content-between mtb">
-                    <Typography className="text">Total</Typography>
-                    <Typography className="bold">
+                    <Typography variant="body2" className="light-text">
+                        Total
+                    </Typography>
+                    <Typography variant="body1">
                         {`₹${portfolioInfo?.amounts.totalAmount.toLocaleString(
                             'en-IN'
                         )}`}
@@ -168,22 +176,12 @@ const PortfolioDetailsDrawerStyles = styled(Box)(({ theme }) => ({
             marginBottom: theme.spacing(1),
         },
     },
-    '.drawer-title': {
-        fontSize: '20px',
-        fontWeight: 800,
-    },
     '.divider': {
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(2),
     },
-    '.sub-title': {
-        fontSize: '20px',
-        fontWeight: 800,
-    },
-    '.text': {
-        fontSize: '16px',
+    '.light-text': {
         opacity: 0.7,
-        fontWeight: 400,
     },
     '.footer-btns': {
         position: 'absolute',

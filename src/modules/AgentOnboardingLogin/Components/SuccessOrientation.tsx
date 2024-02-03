@@ -9,7 +9,7 @@ export const SuccessOrientation = () => {
             <IconButton>
                 <CheckCircleIcon />
             </IconButton>
-            <Typography className="text">
+            <Typography variant="h6" className="text">
                 👋 Congratulations {agentDetailAPI?.firstName}, you have
                 completed the orientation too!
             </Typography>
@@ -38,10 +38,8 @@ const SuccessOrientationStyles = styled(Stack)(({ theme }) => ({
     '& .text': {
         flex: 1,
         textAlign: 'center',
-        fontWeight: 700,
         [theme.breakpoints.up('md')]: {
             textAlign: 'left',
-            fontSize: theme.spacing(2.5),
         },
     },
     '& .green-btn': {

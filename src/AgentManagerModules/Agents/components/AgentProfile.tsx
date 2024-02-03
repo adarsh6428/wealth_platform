@@ -150,12 +150,19 @@ export const AgentProfile = () => {
                             </Typography>
                             <Stack className="performance-sidebar">
                                 <Stack className="content-between">
-                                    <Typography className="performance-title light-text">
+                                    <Typography
+                                        variant="body1"
+                                        className="light-text"
+                                    >
                                         Activities Closed
                                     </Typography>
                                     <Stack className="content-between performance-stats">
-                                        <Typography>03</Typography>
-                                        <Typography>/ 06</Typography>
+                                        <Typography variant="body2">
+                                            03
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            / 06
+                                        </Typography>
                                     </Stack>
                                 </Stack>
                             </Stack>

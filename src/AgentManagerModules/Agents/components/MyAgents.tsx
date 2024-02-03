@@ -183,10 +183,12 @@ export const MyAgents = () => {
                 ) : (
                     <Stack className="selected-items-container">
                         <Stack className="selected-items-btns">
-                            <Typography className="title-text">
+                            <Typography variant="h6">
                                 {rowSelectionModel.length} selected
                             </Typography>
-                            <Typography>Available Options:</Typography>
+                            <Typography variant="body1">
+                                Available Options:
+                            </Typography>
                             <Stack className="selected-items-btns">
                                 <Button
                                     className="selected-items-btn"
@@ -351,7 +353,7 @@ export const MyAgents = () => {
     )
 }
 
-const AgentListStyles = styled(Box)(({ theme }) => ({
+export const AgentListStyles = styled(Box)(({ theme }) => ({
     '.chip-filter-container': {
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -393,7 +395,6 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
                 fontWeight: 700,
             },
             '& .user-id': {
-                fontSize: '14px',
                 color: theme.palette.common.white,
                 opacity: '0.4',
             },
@@ -404,7 +405,6 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
         },
         '& .MuiDataGrid-cell': {
             border: 0,
-            padding: '0 16px',
         },
         '& .MuiDataGrid-cell:focus': {
             outline: 'none',
@@ -459,6 +459,7 @@ const AgentListStyles = styled(Box)(({ theme }) => ({
     },
     '.selected-items-btns': {
         flexDirection: 'row',
+        alignItems: 'center',
         gap: theme.spacing(2),
         '.selected-items-btn': {
             padding: 0,

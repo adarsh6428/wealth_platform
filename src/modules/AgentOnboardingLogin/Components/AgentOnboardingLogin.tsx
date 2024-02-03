@@ -31,7 +31,7 @@ export const AgentOnboardingLogin = () => {
                         className="logo"
                         alt="WealthRight Logo"
                     />
-                    <Typography className="form-page-title">
+                    <Typography variant="h3" className="form-page-title">
                         Login to
                         <br />
                         WealthRight
@@ -44,7 +44,7 @@ export const AgentOnboardingLogin = () => {
                     >
                         {isOtpSent ? (
                             <>
-                                <Typography>
+                                <Typography variant="body1">
                                     A 6-digit OTP has been sent across to your
                                     login email address.
                                 </Typography>
@@ -132,12 +132,9 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
             },
         },
         '& .form-page-title': {
-            fontSize: '28px',
             fontWeight: 900,
             textAlign: 'center',
-            [theme.breakpoints.up('md')]: {
-                fontSize: theme.spacing(5),
-            },
+            marginBottom: theme.spacing(2),
         },
         '& .login-form-container, & form': {
             minWidth: '40%',

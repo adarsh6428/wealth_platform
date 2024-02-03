@@ -95,7 +95,9 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 >
                                     <ArrowBack />
                                 </IconButton>
-                                <Typography>KYC Documents</Typography>
+                                <Typography variant="body1">
+                                    KYC Documents
+                                </Typography>
                             </Stack>
                             <IconButton
                                 onClick={handleHiringUserDrawer}
@@ -199,7 +201,9 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 >
                                     <ArrowBack />
                                 </IconButton>
-                                <Typography>Bank Account Details</Typography>
+                                <Typography variant="body1">
+                                    Bank Account Details
+                                </Typography>
                             </Stack>
                             <IconButton
                                 onClick={handleHiringUserDrawer}
@@ -254,7 +258,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                 {!isKycDetailsOpen && !isBankDetailsOpen && (
                     <>
                         <Stack className="header">
-                            <Typography>More Details</Typography>
+                            <Typography variant="h6">More Details</Typography>
                             <IconButton
                                 onClick={handleHiringUserDrawer}
                                 type="button"
@@ -264,7 +268,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                         </Stack>
 
                         <Stack className="details">
-                            <Typography>{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
+                            <Typography variant="body1">{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
                             <Chip
                                 label={agentDetailAPI?.stageName}
                                 sx={{
@@ -287,7 +291,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 <IconButton disableRipple>
                                     <PhoneOutlined className="blue-text" />
                                 </IconButton>
-                                <Typography>
+                                <Typography variant="body1">
                                     {agentDetailAPI?.mobileNumber}
                                 </Typography>
                             </Stack>
@@ -301,34 +305,46 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 <IconButton disableRipple>
                                     <EmailOutlined className="blue-text" />
                                 </IconButton>
-                                <Typography>
+                                <Typography variant="body1">
                                     {agentDetailAPI?.emailId}
                                 </Typography>
                             </Stack>
                         </Stack>
 
                         <Box>
-                            <Typography className="description-que">
+                            <Typography variant="h5" sx={{ mt: 2 }}>
                                 Why do they want to join WealthRight?
                             </Typography>
-                            <Typography className="description-text">
+                            <Typography variant="body2" sx={{ mt: 1 }}>
                                 {agentDetailAPI?.description}
                             </Typography>
 
                             <Grid container spacing={2} sx={{ marginTop: 2 }}>
                                 <Grid xs={6} item>
-                                    <Typography className="details-item">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-item"
+                                    >
                                         Requested Role
                                     </Typography>
-                                    <Typography className="details-text">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-text"
+                                    >
                                         {agentDetailAPI?.roleName}
                                     </Typography>
                                 </Grid>
                                 <Grid xs={6} item>
-                                    <Typography className="details-item">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-item"
+                                    >
                                         Source
                                     </Typography>
-                                    <Typography className="details-text">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-text"
+                                    >
                                         {agentDetailAPI?.source}
                                     </Typography>
                                 </Grid>
@@ -336,10 +352,16 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                             <Grid container spacing={2} sx={{ marginTop: 2 }}>
                                 <Grid xs={6} item>
-                                    <Typography className="details-item">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-item"
+                                    >
                                         Originated On
                                     </Typography>
-                                    <Typography className="details-text">
+                                    <Typography
+                                        variant="body2"
+                                        className="details-text"
+                                    >
                                         {convertTimestamp(
                                             agentDetailAPI?.createdon ??
                                                 new Date().toString()
@@ -355,7 +377,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                             agentDetailAPI?.stagecode === 'STCO') && (
                             <Box>
                                 <Box className="drayer-border">
-                                    <Typography className="description-que">
+                                    <Typography variant="h5" sx={{ mt: 2 }}>
                                         KYC Verified Data
                                     </Typography>
 
@@ -365,10 +387,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         sx={{ marginTop: 0.5 }}
                                     >
                                         <Grid xs={6} item>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Date of Birth
                                             </Typography>
-                                            <Typography className="dryer-text-md">
+                                            <Typography variant="h6">
                                                 {agentDetailAPI?.dob &&
                                                     convertTimestamp(
                                                         agentDetailAPI?.dob
@@ -376,10 +401,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             </Typography>
                                         </Grid>
                                         <Grid xs={6} item>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Gender
                                             </Typography>
-                                            <Typography className="dryer-text-md">
+                                            <Typography variant="h6">
                                                 {agentDetailAPI?.gender}
                                             </Typography>
                                         </Grid>
@@ -387,10 +415,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                                     {agentDetailAPI?.userAddresses[0] && (
                                         <Box sx={{ marginTop: 2 }}>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Address
                                             </Typography>
-                                            <Typography className="dryer-text-md">
+                                            <Typography variant="h6">
                                                 {fullAddress}
                                             </Typography>
                                         </Box>
@@ -411,7 +442,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         width="100%"
                                         color="White"
                                     >
-                                        <Typography>
+                                        <Typography variant="body1">
                                             KYC Documents (
                                             {agentDetailAPI?.userDocs.length})
                                         </Typography>
@@ -433,7 +464,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         width="100%"
                                         color="White"
                                     >
-                                        <Typography>
+                                        <Typography variant="body1">
                                             Bank Account Details (
                                             {
                                                 agentDetailAPI?.userBankdetails
@@ -451,18 +482,24 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 >
                                     <Stack className="kyc-quiz-info-contianer">
                                         <Box>
-                                            <Typography className="heading-drayer">
+                                            <Typography variant="h6">
                                                 Overall Confidence Score
                                             </Typography>
                                             <Stack flexDirection="row">
                                                 <Check className="check-color" />
-                                                <Typography className="text-sm-gray details-item">
+                                                <Typography
+                                                    variant="body2"
+                                                    className="text-sm-gray"
+                                                >
                                                     Good credit score
                                                 </Typography>
                                             </Stack>
                                             <Stack flexDirection="row">
                                                 <Check className="check-color" />
-                                                <Typography className="text-sm-gray details-item">
+                                                <Typography
+                                                    variant="body2"
+                                                    className="text-sm-gray"
+                                                >
                                                     5+ years of experience
                                                 </Typography>
                                             </Stack>
@@ -486,7 +523,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                                     <Divider className="divider" />
 
-                                    <Typography className="heading-drayer">
+                                    <Typography variant="h6">
                                         Psychometric Analysis Results
                                     </Typography>
 
@@ -495,10 +532,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         sx={{ mt: 2 }}
                                     >
                                         <Box>
-                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                            <Typography variant="h5">
                                                 Grit
                                             </Typography>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Persistent in overcoming
                                                 challenges for sales success.
                                             </Typography>
@@ -528,10 +568,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                                     <Stack className="kyc-quiz-info-contianer">
                                         <Box>
-                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                            <Typography variant="h5">
                                                 Extraversion
                                             </Typography>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Outgoing and sociable, fostering
                                                 positive connections.
                                             </Typography>
@@ -561,10 +604,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                                     <Stack className="kyc-quiz-info-contianer">
                                         <Box>
-                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                            <Typography variant="h5">
                                                 Persuasion
                                             </Typography>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Effective communicator, adept at
                                                 conveying product value.
                                             </Typography>
@@ -594,10 +640,13 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
 
                                     <Stack className="kyc-quiz-info-contianer">
                                         <Box>
-                                            <Typography className="heading-drayer text-alignment-drawer-head">
+                                            <Typography variant="h5">
                                                 Growth Mindset
                                             </Typography>
-                                            <Typography className="details-item">
+                                            <Typography
+                                                variant="body2"
+                                                className="details-item"
+                                            >
                                                 Embraces learning and adapts for
                                                 ongoing sales improvement.
                                             </Typography>
@@ -633,7 +682,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         disableRipple
                                         sx={{ p: 0 }}
                                     >
-                                        <Typography className="arrow-btn">
+                                        <Typography variant="h6">
                                             VIEW TEST ANSWERS
                                         </Typography>
                                         <Box className="arrow-btn">
@@ -754,7 +803,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 <Typography variant="body2">
                                                     {question.questionDesc}
                                                 </Typography>
-                                                <Typography className="heading-drayer">
+                                                <Typography variant="h6">
                                                     {question.answers.map(
                                                         (answers) =>
                                                             answers.istrue ===
@@ -795,22 +844,11 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     '.blue-text': {
         color: theme.palette.info.main,
     },
-    '.description-que': {
-        fontSize: '18px',
-        fontWeight: '800',
-        marginTop: theme.spacing(2),
-    },
-    '.description-text': {
-        marginTop: theme.spacing(1),
-        fontSize: '14px',
-    },
     '.details-item': {
-        fontSize: '14px',
         color: theme.palette.common.lightgrey,
         marginBottom: theme.spacing(0.5),
     },
     '.details-text': {
-        fontSize: '14px',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         display: '-webkit-box',
@@ -840,16 +878,8 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(2),
         background: theme.palette.background.paper,
     },
-    '.heading-drayer': {
-        fontSize: '18px',
-        fontWeight: '800',
-    },
     '.check-color': {
         color: theme.palette.common.lightGreen,
-    },
-    '.dryer-text-md': {
-        fontSize: '16px',
-        fontWidth: '700',
     },
     '.border-padding': {
         paddingTop: theme.spacing(1.5),
@@ -877,6 +907,7 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     '.text-sm-gray': {
         paddingLeft: theme.spacing(1),
         color: theme.palette.common.white,
+        marginBottom: theme.spacing(0.5),
     },
     '.margin-top-bottom': {
         marginTop: theme.spacing(0.5),

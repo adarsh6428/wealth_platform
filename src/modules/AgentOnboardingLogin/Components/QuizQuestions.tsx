@@ -184,7 +184,7 @@ export const QuizQuestion = () => {
                             )
                         )}
 
-                        <Typography className="sub-text" variant="body2">
+                        <Typography variant="body2" sx={{ mt: 2 }}>
                             Select the option that best applies to you
                         </Typography>
                     </Box>
@@ -273,22 +273,22 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                     src="/assets/images/logo.svg"
                 />
 
-                <Typography className="dialog-title">
+                <Typography variant="h3" className="dialog-title">
                     {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}!`}
                 </Typography>
 
-                <Typography className="dialog-bold-txt">
+                <Typography variant="body2" className="dialog-bold-txt">
                     Your form has been submitted to one of our managers, You
                     will hear back from us soon.
                 </Typography>
 
-                <Typography className="dialog-txt">
+                <Typography variant="body2">
                     Manager: Vikram Sharma, Mumbai | +91 8343 31 3913
                 </Typography>
 
                 <Divider className="dialog-divider" />
 
-                <Typography className="dialog-bold-txt">
+                <Typography variant="body2" className="dialog-bold-txt">
                     Stay tuned for further updates on your email and SMS.
                 </Typography>
 
@@ -313,14 +313,12 @@ const OnboardingSuccessDialogStyles = styled(Stack)(({ theme }) => ({
         background: theme.palette.common.lightGreen,
     },
     '.dialog-title': {
-        fontSize: theme.spacing(4),
         fontWeight: 900,
         lineHeight: '40px',
         maxWidth: 500,
         textAlign: 'center',
     },
     '.dialog-bold-txt': {
-        fontSize: theme.spacing(1.8),
         fontWeight: 700,
         maxWidth: 500,
         textAlign: 'center',

@@ -11,7 +11,6 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { PortfolioDetailsDrawer } from '.'
-import { useAgentHoldings } from '../hooks'
 import { PortfolioContentData } from '../portfolio.constants'
 
 type StatusColors = {
@@ -43,7 +42,7 @@ export const ProfilePortfolio = () => {
     const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
         useState<boolean>(false)
 
-    const { getAgentMFHoldings } = useAgentHoldings()
+    // const { getAgentMFHoldings } = useAgentHoldings()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -66,10 +65,8 @@ export const ProfilePortfolio = () => {
             minWidth: 180,
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
-                        {params.row.planName}
-                    </Typography>
-                    <Typography className="user-id">
+                    <Typography variant="h6">{params.row.planName}</Typography>
+                    <Typography variant="body2" className="user-id">
                         {params.row.planCompany}
                     </Typography>
                 </Stack>
@@ -85,10 +82,10 @@ export const ProfilePortfolio = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
+                    <Typography variant="h6">
                         {params.row.policyType}
                     </Typography>
-                    <Typography className="user-id">
+                    <Typography variant="body2" className="user-id">
                         {params.row.policySubType}
                     </Typography>
                 </Stack>
@@ -182,16 +179,16 @@ export const ProfilePortfolio = () => {
 
             <Stack className="sales-info-container">
                 <Stack className="sales-info">
-                    <Typography className="title-text">New Sales</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">New Sales</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
                 <Stack className="sales-info">
-                    <Typography className="title-text">Renewals</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">Renewals</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
                 <Stack className="sales-info">
-                    <Typography className="title-text">Total Sales</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">Total Sales</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
             </Stack>
 
@@ -296,7 +293,6 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
                 fontWeight: 700,
             },
             '& .user-id': {
-                fontSize: '14px',
                 color: theme.palette.common.white,
                 opacity: '0.4',
             },

@@ -330,6 +330,7 @@ const MoreOptionsDialog = ({
     goalId,
 }: moreOptionsDialogProps) => {
     const {
+        skippedGoals,
         setSkippedGoals,
         deleteGoal,
         clientGoalsData,
@@ -359,27 +360,23 @@ const MoreOptionsDialog = ({
         fieldsToResetValues.forEach(({ name }) => {
             goalsForm?.setValue(name, null)
         })
-        setSkippedGoals((p) => {
-            if (p.includes(goalId)) {
-                return p
-            }
-            const skipped = [...new Set([...p, goalId])]
+
+        if (!skippedGoals.includes(goalId)) {
+            const skipped = [...new Set([...skippedGoals, goalId])]
             onGoalsSubmit(skipped)
-            return skipped
-        })
+            setSkippedGoals(skipped)
+        }
+
         onCloseDialog()
     }
     const handleSkip = () => {
         if (!goalId) return
 
-        setSkippedGoals((p) => {
-            if (p.includes(goalId)) {
-                return p
-            }
-            const skipped = [...new Set([...p, goalId])]
+        if (!skippedGoals.includes(goalId)) {
+            const skipped = [...new Set([...skippedGoals, goalId])]
             onGoalsSubmit(skipped)
-            return skipped
-        })
+            setSkippedGoals(skipped)
+        }
 
         onClose()
     }

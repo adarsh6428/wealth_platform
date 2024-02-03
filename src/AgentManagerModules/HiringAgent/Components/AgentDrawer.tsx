@@ -500,7 +500,16 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     variant="body2"
                                                     className="text-sm-gray"
                                                 >
-                                                    5+ years of experience
+                                                    KYC Completed
+                                                </Typography>
+                                            </Stack>
+                                            <Stack flexDirection="row">
+                                                <Check className="check-color" />
+                                                <Typography
+                                                    variant="body2"
+                                                    className="text-sm-gray"
+                                                >
+                                                    Documents Submitted
                                                 </Typography>
                                             </Stack>
                                         </Box>

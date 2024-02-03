@@ -11,6 +11,7 @@ import {
     Button,
     Card,
     Chip,
+    CircularProgress,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -29,13 +30,12 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
+import { IActivitySidebar, useAgentActivityTypeData } from '..'
 import { assigneeActivityList } from './Activity.constant'
-import { PriorityIcons } from './PriorityIcons'
 
 interface IActivityDrawerProps {
     activityDrawerOpen: boolean
     handleActivityDrawer: () => void
-    activitySelected?: number
     isActivityDetailsOpen: boolean
     handleIsActivityDetailsOpen: () => void
 }
@@ -55,7 +55,6 @@ const chipStatusColors: StatusColors = {
 export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     activityDrawerOpen,
     handleActivityDrawer,
-    // activitySelected,
     isActivityDetailsOpen,
     handleIsActivityDetailsOpen,
 }) => {
@@ -66,6 +65,12 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     const [activityComment, setActivityComment] = useState<string>('')
     const [isTakeActionDialogOpen, setIsTakeActionDialogOpen] =
         useState<boolean>(false)
+
+    const {
+        selectedActivityName,
+        activitySideBarDetails,
+        getAgentActivityTypeSidebarData,
+    } = useAgentActivityTypeData()
 
     const handleIsTakeActionDialogOpen = () => {
         setIsTakeActionDialogOpen(!isTakeActionDialogOpen)
@@ -99,13 +104,51 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         handleIsActivityDetailsOpen()
     }
 
-    const searchFilterActivityList = assigneeActivityList.filter((activity) =>
-        activity.name.toLowerCase().includes(searchValue.toLowerCase())
+    interface ReducedTask {
+        assignedName: string
+        totalTasks: number
+        id: string
+    }
+    console.log(selectedActivityName)
+
+    function reduceTasks(data: IActivitySidebar[]): ReducedTask[] {
+        const reducedData: Record<
+            string,
+            { id: string; activityName: string; count: number }
+        > = {}
+
+        data.forEach((task) => {
+            const { id, assignedName, activityName } = task
+            if (activityName === selectedActivityName) {
+                if (!reducedData[assignedName]) {
+                    reducedData[assignedName] = { id, activityName, count: 0 }
+                }
+                reducedData[assignedName].count += 1
+            }
+        })
+
+        const result: ReducedTask[] = Object.entries(reducedData).map(
+            ([assignedName, { id, activityName, count }]) => ({
+                id,
+                activityName,
+                assignedName,
+                totalTasks: count,
+            })
+        )
+
+        return result
+    }
+
+    const searchFilterActivityList = reduceTasks(activitySideBarDetails).filter(
+        (activity) =>
+            activity.assignedName
+                .toLowerCase()
+                .includes(searchValue.toLowerCase())
     )
 
     const assigneeTableColumns: GridColDef[] = [
         {
-            field: 'name',
+            field: 'assignedName',
             headerName: 'Name',
             sortable: true,
             disableColumnMenu: true,
@@ -113,8 +156,8 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
             headerClassName: 'hiring-table-header',
         },
         {
-            field: 'comments',
-            headerName: 'Comments',
+            field: 'totalTasks',
+            headerName: 'tasks',
             sortable: true,
             disableColumnMenu: true,
             flex: 3,
@@ -127,14 +170,11 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
             disableColumnMenu: true,
             flex: 3,
             headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
+            renderCell: () => (
                 <Chip
-                    label={params.value}
+                    label="Open"
                     sx={{
-                        background:
-                            chipStatusColors[
-                                params.value as keyof StatusColors
-                            ] || null,
+                        background: '#671A1A',
                     }}
                 />
             ),
@@ -215,7 +255,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     gap={2}
                                     alignItems="flex-start"
                                 >
-                                    <PriorityIcons val={2} />
+                                    {/* <PriorityIcons val={2} /> */}
                                     <Stack
                                         flexDirection="row"
                                         gap={1}
@@ -294,20 +334,36 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             />
                         </Box>
 
-                        <Box className="hiring-agent-table-data">
-                            <DataGrid
-                                rows={searchFilterActivityList}
-                                columns={assigneeTableColumns}
-                                className="hiring-data-table"
-                                disableVirtualization
-                                pageSizeOptions={[100]}
-                                rowHeight={54}
-                                columnHeaderHeight={44}
-                                hideFooter
-                                onRowClick={handleRowClick}
-                                // onRowClick={handleRowClick}
-                            />
-                        </Box>
+                        {getAgentActivityTypeSidebarData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                    }}
+                                />
+                            </Box>
+                        ) : (
+                            <Box className="hiring-agent-table-data">
+                                <DataGrid
+                                    rows={searchFilterActivityList}
+                                    columns={assigneeTableColumns}
+                                    className="hiring-data-table"
+                                    disableVirtualization
+                                    pageSizeOptions={[100]}
+                                    rowHeight={54}
+                                    columnHeaderHeight={44}
+                                    hideFooter
+                                    onRowClick={handleRowClick}
+                                    // onRowClick={handleRowClick}
+                                />
+                            </Box>
+                        )}
                     </DialogContent>
                 )}
 
@@ -365,7 +421,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                                 ] || null,
                                         }}
                                     />
-                                    <PriorityIcons val={2} />
+                                    {/* <PriorityIcons val={2} /> */}
                                 </Stack>
 
                                 <Stack gap={0.5}>

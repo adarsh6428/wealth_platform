@@ -3,6 +3,7 @@ import {
     Box,
     Button,
     Chip,
+    CircularProgress,
     Container,
     Divider,
     IconButton,
@@ -10,6 +11,7 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import {
     DataGrid,
@@ -20,53 +22,19 @@ import {
 import { SetStateAction, useEffect, useState } from 'react'
 import {
     AgentListStyles,
+    useAgentActivityReporteeData,
     useAgentActivityTypeData,
 } from 'src/AgentManagerModules'
 import { useAgentManagerContext } from 'src/providers'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import {
     ActivityDrawer,
     DueComponent,
     PriorityIcons,
     ReporteeActivityDrawer,
-    activityAccrossReportee,
-    activityListData,
 } from '.'
 
-const CustomFooter = () => (
-    <Box
-        sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '16px 0',
-        }}
-    >
-        <Box>
-            <Button variant="text" color="primary">
-                Previous Page
-            </Button>
-        </Box>
-
-        <Button variant="text" color="primary">
-            Next Page
-        </Button>
-    </Box>
-)
-
-type StatusColors = {
-    open: string
-    partial: string
-    closed: string
-}
-
-const chipStatusColors: StatusColors = {
-    open: '#671A1A',
-    partial: '#846C17',
-    closed: '#45716B',
-}
-
 export const ActivityList = () => {
+    const theme = useTheme()
     const [currentActivityActiveChip, setCurrentActivityActiveChip] =
         useState<string>('ACTV')
     const [searchValue, setSearchValue] = useState<string>('')
@@ -76,7 +44,7 @@ export const ActivityList = () => {
         useState<GridRowSelectionModel>([])
 
     const [activityDrawerOpen, setActivityDrawerOpen] = useState<boolean>(false)
-    const [activitySelected, setActivitySelected] = useState<number>(0)
+    // const [activitySelected, setActivitySelected] = useState<number>(0)
     const [isActivityDetailsOpen, setIsActivityDetailsOpen] =
         useState<boolean>(false)
 
@@ -84,6 +52,14 @@ export const ActivityList = () => {
         useState<boolean>(false)
 
     const { activityShow } = useAgentManagerContext()
+    const {
+        activityTypeList,
+        getAgentActivityTypeData,
+        setSelectedActivityName,
+    } = useAgentActivityTypeData()
+
+    const { agentActivityReporteeData, getAgentActivityReporteeData } =
+        useAgentActivityReporteeData()
 
     const handleDiscardSelection = () => {
         setRowSelectionModel([])
@@ -99,7 +75,8 @@ export const ActivityList = () => {
 
     const handleRowClick = (rowData: GridRowParams) => {
         handleActivityDrawer()
-        setActivitySelected(rowData.row.id)
+        setSelectedActivityName(rowData.row.activityName)
+        // setActivitySelected(rowData.row.activityName)
     }
 
     const handleReporteeRowClick = () => {
@@ -121,81 +98,24 @@ export const ActivityList = () => {
         setReporteeActivityDrawerOpen(!reporteeActivityDrawerOpen)
     }
 
-    const searchFilterActivityList = activityListData.filter((activity) =>
-        activity.activityType.toLowerCase().includes(searchValue.toLowerCase())
+    const searchFilterActivityList = activityTypeList.filter((activity) =>
+        activity.activityDesc.toLowerCase().includes(searchValue.toLowerCase())
     )
 
-    const searchFilterActivityAccrossReportee = activityAccrossReportee.filter(
-        (activity) =>
-            activity.firstName
-                .toLowerCase()
-                .includes(searchValue.toLowerCase()) ||
-            activity.lastName.toLowerCase().includes(searchValue.toLowerCase())
-    )
+    const searchFilterActivityAccrossReportee =
+        agentActivityReporteeData.filter((activity) =>
+            activity.agentName.toLowerCase().includes(searchValue.toLowerCase())
+        )
 
     const activityTableColumns: GridColDef[] = [
         {
-            field: 'activityType',
+            field: 'activityDesc',
             headerName: 'Activity Type',
             sortable: true,
             disableColumnMenu: true,
             minWidth: 220,
             flex: 4,
             headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
-                <Stack>
-                    <Typography variant="h6">
-                        {params.row.activityType}
-                    </Typography>
-                    <Typography variant="body2" className="user-id">
-                        {params.row.id}
-                    </Typography>
-                </Stack>
-            ),
-        },
-        {
-            field: 'assignedBy',
-            headerName: 'Assigned By',
-            sortable: true,
-            disableColumnMenu: true,
-            minWidth: 140,
-            headerClassName: 'hiring-table-header',
-        },
-        {
-            field: 'startDate',
-            headerName: 'Start Date',
-            sortable: true,
-            disableColumnMenu: true,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) => convertTimestamp(params.row.startDate),
-        },
-        {
-            field: 'endDate',
-            headerName: 'End Date',
-            sortable: true,
-            disableColumnMenu: true,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) => {
-                const today = new Date()
-                const cellClassName =
-                    params.row.endDate &&
-                    new Date(params.row.endDate).getDate() ===
-                        today.getDate() &&
-                    new Date(params.row.endDate).getMonth() ===
-                        today.getMonth() &&
-                    new Date(params.row.endDate).getFullYear() ===
-                        today.getFullYear()
-                        ? 'error-text'
-                        : ''
-
-                return (
-                    <div className={cellClassName}>
-                        {convertTimestamp(params.row.endDate)}
-                    </div>
-                )
-            },
         },
         {
             field: 'priority',
@@ -207,31 +127,20 @@ export const ActivityList = () => {
             renderCell: (params) => <PriorityIcons val={params.row.priority} />,
         },
         {
-            field: 'comments',
-            headerName: 'Comments',
+            field: 'activityCount',
+            headerName: 'Activity Count',
             sortable: true,
             disableColumnMenu: true,
-            minWidth: 120,
+            minWidth: 140,
             headerClassName: 'hiring-table-header',
         },
         {
-            field: 'status',
-            headerName: 'Status',
+            field: 'activityClosed',
+            headerName: 'Activity Closed',
             sortable: true,
             disableColumnMenu: true,
-            minWidth: 100,
+            minWidth: 140,
             headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    sx={{
-                        background:
-                            chipStatusColors[
-                                params.value as keyof StatusColors
-                            ] || null,
-                    }}
-                />
-            ),
         },
         {
             field: 'options',
@@ -255,7 +164,7 @@ export const ActivityList = () => {
 
     const reporteeActivityTableColumns: GridColDef[] = [
         {
-            field: 'name',
+            field: 'agentName',
             headerName: 'Agent Name',
             sortable: true,
             disableColumnMenu: true,
@@ -265,21 +174,13 @@ export const ActivityList = () => {
             renderCell: (params) => (
                 <Stack>
                     <Typography variant="button" className="name">
-                        {`${params.row.firstName} ${params.row.lastName}`}
+                        {params.row.agentName}
                     </Typography>
                     <Typography variant="body2" className="user-id">
                         {params.row.id}
                     </Typography>
                 </Stack>
             ),
-        },
-        {
-            field: 'designation',
-            headerName: 'Designation',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 4,
-            headerClassName: 'hiring-table-header',
         },
         {
             field: 'completeDue',
@@ -290,13 +191,13 @@ export const ActivityList = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <DueComponent
-                    taskOpen={params.row.completeDue}
-                    totalTasks={params.row.totalDue}
+                    taskOpen={params.row.totalClosedToday}
+                    totalTasks={params.row.totalDueToday}
                 />
             ),
         },
         {
-            field: 'totalActivites',
+            field: 'totalActivityWeek',
             headerName: 'Total Activities This Week',
             sortable: true,
             disableColumnMenu: true,
@@ -304,7 +205,7 @@ export const ActivityList = () => {
             headerClassName: 'hiring-table-header',
         },
         {
-            field: 'pendingWork',
+            field: 'totalPendingActivityWeek',
             headerName: 'Total Pending This Week',
             sortable: true,
             disableColumnMenu: true,
@@ -330,9 +231,6 @@ export const ActivityList = () => {
             ),
         },
     ]
-
-    const { activityTypeList } = useAgentActivityTypeData()
-    console.log(activityTypeList)
 
     useEffect(() => {
         setSearchValue('')
@@ -455,33 +353,51 @@ export const ActivityList = () => {
                             </Stack>
                         )}
 
-                        <Box className="hiring-agent-table-data">
-                            <DataGrid
-                                rows={searchFilterActivityList}
-                                columns={activityTableColumns}
-                                className="hiring-data-table"
-                                disableVirtualization
-                                pageSizeOptions={[100]}
-                                rowHeight={68}
-                                rowSelectionModel={rowSelectionModel}
-                                onRowSelectionModelChange={(
-                                    newRowSelectionModel
-                                ) => {
-                                    setRowSelectionModel(newRowSelectionModel)
+                        {getAgentActivityTypeData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
                                 }}
-                                onRowClick={handleRowClick}
-                                checkboxSelection
-                                disableRowSelectionOnClick
-                                slots={{
-                                    footer: () => <CustomFooter />,
-                                }}
-                            />
-                        </Box>
+                            >
+                                <CircularProgress
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                    }}
+                                />
+                            </Box>
+                        ) : (
+                            <Box
+                                className="hiring-agent-table-data"
+                                sx={{ mb: 2 }}
+                            >
+                                <DataGrid
+                                    rows={searchFilterActivityList}
+                                    columns={activityTableColumns}
+                                    className="hiring-data-table"
+                                    disableVirtualization
+                                    pageSizeOptions={[100]}
+                                    rowHeight={58}
+                                    rowSelectionModel={rowSelectionModel}
+                                    onRowSelectionModelChange={(
+                                        newRowSelectionModel
+                                    ) => {
+                                        setRowSelectionModel(
+                                            newRowSelectionModel
+                                        )
+                                    }}
+                                    onRowClick={handleRowClick}
+                                    checkboxSelection
+                                    disableRowSelectionOnClick
+                                    hideFooter
+                                />
+                            </Box>
+                        )}
 
                         <ActivityDrawer
                             activityDrawerOpen={activityDrawerOpen}
                             handleActivityDrawer={handleActivityDrawer}
-                            activitySelected={activitySelected}
                             isActivityDetailsOpen={isActivityDetailsOpen}
                             handleIsActivityDetailsOpen={
                                 handleIsActivityDetailsOpen
@@ -515,31 +431,50 @@ export const ActivityList = () => {
                             </Stack>
                         </Stack>
 
-                        <Box className="hiring-agent-table-data">
-                            <DataGrid
-                                rows={searchFilterActivityAccrossReportee}
-                                columns={reporteeActivityTableColumns}
-                                className="hiring-data-table"
-                                disableVirtualization
-                                pageSizeOptions={[100]}
-                                rowHeight={68}
-                                columnHeaderHeight={56}
-                                rowSelectionModel={reporteeRowSelectionModel}
-                                onRowSelectionModelChange={(
-                                    newRowSelectionModel
-                                ) => {
-                                    setReporteeRowSelectionModel(
+                        {getAgentActivityReporteeData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                    }}
+                                />
+                            </Box>
+                        ) : (
+                            <Box
+                                className="hiring-agent-table-data"
+                                sx={{ mb: 2 }}
+                            >
+                                <DataGrid
+                                    rows={searchFilterActivityAccrossReportee}
+                                    columns={reporteeActivityTableColumns}
+                                    className="hiring-data-table"
+                                    disableVirtualization
+                                    pageSizeOptions={[100]}
+                                    rowHeight={68}
+                                    columnHeaderHeight={56}
+                                    rowSelectionModel={
+                                        reporteeRowSelectionModel
+                                    }
+                                    onRowSelectionModelChange={(
                                         newRowSelectionModel
-                                    )
-                                }}
-                                onRowClick={handleReporteeRowClick}
-                                checkboxSelection
-                                disableRowSelectionOnClick
-                                slots={{
-                                    footer: () => <CustomFooter />,
-                                }}
-                            />
-                        </Box>
+                                    ) => {
+                                        setReporteeRowSelectionModel(
+                                            newRowSelectionModel
+                                        )
+                                    }}
+                                    onRowClick={handleReporteeRowClick}
+                                    checkboxSelection
+                                    disableRowSelectionOnClick
+                                    hideFooter
+                                />
+                            </Box>
+                        )}
 
                         <ReporteeActivityDrawer
                             reporteeActivityDrawerOpen={

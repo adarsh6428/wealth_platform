@@ -1,20 +1,23 @@
 import { PriorityHighOutlined } from '@mui/icons-material'
 import { Box, styled } from '@mui/material'
 
-export const PriorityIcons = ({ val }: { val: number }) => {
+export const PriorityIcons = ({ val }: { val: string }) => {
     const priorityIcons = []
     let priorityClass = ''
 
-    if (val === 1) {
+    if (val === 'HIGH') {
         priorityClass = 'normal-class'
-    } else if (val === 2) {
+        for (let i = 0; i < 3; i += 1) {
+            priorityIcons.push(<PriorityHighOutlined key={i} />)
+        }
+    } else if (val === 'MEDIUM') {
         priorityClass = 'medium-class'
-    } else if (val === 3) {
+        for (let i = 0; i < 2; i += 1) {
+            priorityIcons.push(<PriorityHighOutlined key={i} />)
+        }
+    } else if (val === 'LOW') {
         priorityClass = 'high-class'
-    }
-
-    for (let i = 0; i < val; i += 1) {
-        priorityIcons.push(<PriorityHighOutlined key={i} />)
+        priorityIcons.push(<PriorityHighOutlined key={0} />)
     }
 
     return (

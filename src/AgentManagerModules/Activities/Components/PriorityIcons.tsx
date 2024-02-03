@@ -6,7 +6,7 @@ export const PriorityIcons = ({ val }: { val: string }) => {
     let priorityClass = ''
 
     if (val === 'HIGH') {
-        priorityClass = 'normal-class'
+        priorityClass = 'high-class'
         for (let i = 0; i < 3; i += 1) {
             priorityIcons.push(<PriorityHighOutlined key={i} />)
         }
@@ -16,7 +16,7 @@ export const PriorityIcons = ({ val }: { val: string }) => {
             priorityIcons.push(<PriorityHighOutlined key={i} />)
         }
     } else if (val === 'LOW') {
-        priorityClass = 'high-class'
+        priorityClass = 'normal-class'
         priorityIcons.push(<PriorityHighOutlined key={0} />)
     }
 

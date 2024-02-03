@@ -1,4 +1,4 @@
-export * from './ActivitiyList'
+export * from './ActivityList'
 export * from './Activity.constant'
 export * from './ActivityDrawer'
 export * from './DueTasks'

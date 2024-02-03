@@ -18,7 +18,10 @@ import {
     GridRowSelectionModel,
 } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
-import { AgentListStyles } from 'src/AgentManagerModules'
+import {
+    AgentListStyles,
+    useAgentActivityTypeData,
+} from 'src/AgentManagerModules'
 import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import {
@@ -327,6 +330,9 @@ export const ActivityList = () => {
             ),
         },
     ]
+
+    const { activityTypeList } = useAgentActivityTypeData()
+    console.log(activityTypeList)
 
     useEffect(() => {
         setSearchValue('')

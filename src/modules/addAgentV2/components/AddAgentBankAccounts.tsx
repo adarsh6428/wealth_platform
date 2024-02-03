@@ -19,7 +19,7 @@ export const AddAgentBankAccounts = () => {
     }
 
     return (
-        <Stack minHeight="100vh">
+        <Stack flex={1}>
             <Typography p={2} variant="h5" fontWeight={800}>
                 Bank Details
             </Typography>

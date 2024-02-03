@@ -32,7 +32,7 @@ export const OnboardingStepperForm = () => {
     const ref = useRef<HTMLDivElement | null>(null)
 
     const { agentDetailAPI } = useAgentBoardingContext()
-
+    console.log(agentDetailAPI, '==========>')
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
     }, [activeStep])
@@ -161,7 +161,7 @@ export const OnboardingStepperForm = () => {
                 </Stack>
             ) : null}
 
-            <Box>
+            <Stack flex={1}>
                 <FormStepper
                     onChange={(step) => setActiveStep(step)}
                     steps={formSteps}
@@ -175,7 +175,7 @@ export const OnboardingStepperForm = () => {
                     <AddAgentBankAccounts />
                 )}
                 {activeStep === EAddAgentSteps.aboutYou && <QuizQuestion />}
-            </Box>
+            </Stack>
         </OnboardingStepperFormStyles>
     )
 }
@@ -184,7 +184,7 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
     '.login-sidebar': {
         padding: theme.spacing(5, 5, 3, 5),
         width: '100%',
-        height: '100vh',
+        // minHeight: '100vh',
         position: 'sticky',
         top: '0',
         backgroundColor: '#003A4A',

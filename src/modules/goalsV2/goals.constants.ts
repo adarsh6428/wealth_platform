@@ -533,6 +533,11 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('DH')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
             futureYear: yup
                 .string()
@@ -759,6 +764,11 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('DC')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
             futureYear: yup
                 .string()
@@ -789,6 +799,11 @@ export const getFormValidationSchema = (
                     goalsWithValues.includes('VP')
                         ? schema.required('Required')
                         : schema
+                )
+                .test(
+                    'min',
+                    'Enter valid Amount',
+                    (value) => Number(value) > 0
                 ),
         }),
         WC: yup.object().shape({

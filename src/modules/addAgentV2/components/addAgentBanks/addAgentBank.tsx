@@ -48,8 +48,8 @@ export const AddAccounts = ({
     const isBankVerified = watch(`bankAccounts.${selectedBank}.isVerified`)
 
     return (
-        <Stack>
-            <Stack minHeight="100vh" p={2} direction="column" gap={2}>
+        <Stack flex={1}>
+            <Stack p={2} direction="column" gap={2}>
                 <Grid container spacing={2}>
                     <FormProvider {...bankDetailsForm}>
                         <Stack

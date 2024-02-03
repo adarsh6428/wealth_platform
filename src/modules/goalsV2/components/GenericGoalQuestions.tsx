@@ -32,6 +32,8 @@ interface IGoalQuestionsProps {
 
 export const GenericGoalQuestions = ({ fields }: IGoalQuestionsProps) => {
     const { register, clearErrors, watch } = useFormContext()
+    const currentDate = new Date()
+    const currentYear = currentDate.getFullYear()
     return (
         <>
             {fields.map(({ label, placeHolder, name, type, options }) => (
@@ -72,6 +74,12 @@ export const GenericGoalQuestions = ({ fields }: IGoalQuestionsProps) => {
                             closeOnSelect
                             placeholder={placeHolder}
                             disablePast
+                            minDate={
+                                name.split('.')[0] === 'DH' ||
+                                name.split('.')[0] === 'DC'
+                                    ? new Date(currentYear + 1, 0, 1)
+                                    : new Date()
+                            }
                         />
                     )}
                     {['text', 'number'].includes(type) && (

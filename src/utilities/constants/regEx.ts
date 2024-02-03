@@ -17,3 +17,5 @@ export const pinCodeRegex = /^(?!000000)\d{6}$/
 export const numberRegex = /^[0-9]+$/
 export const addressLineRegex = /^[a-zA-Z0-9 /,'._-]*$/
 export const alphaNumericRegex = /[^a-zA-Z0-9]/
+export const euinRegex = /^[A-Z0-9]{5}$/
+export const arnRegex = /^[0-9]{6}[A-Z]{2}[0-9A-Z]{3}$/

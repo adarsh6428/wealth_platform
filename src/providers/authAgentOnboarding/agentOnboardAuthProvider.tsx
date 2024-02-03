@@ -40,7 +40,7 @@ export const AgentOnboardAuthProvider = () => {
             onSuccess: (res) => {
                 if (res.data.statusMsg === 'Success') {
                     setAgentLoggedInData(agentData)
-                    setAgentDetailAPI(res.data.response)
+                    // setAgentDetailAPI(res.data.response)
                 }
             },
             onError: (error) => console.log(error),

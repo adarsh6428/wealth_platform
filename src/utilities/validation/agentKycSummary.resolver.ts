@@ -1,6 +1,14 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { aadhaarRegex, nameRegex, panRegex, pinCodeRegex, yup } from '..'
+import {
+    aadhaarRegex,
+    arnRegex,
+    euinRegex,
+    nameRegex,
+    panRegex,
+    pinCodeRegex,
+    yup,
+} from '..'
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),
@@ -20,8 +28,14 @@ const documentResolver = yup.object().shape({
     subtype: yup.string(),
 })
 export const agentKycSchema = yup.object().shape({
-    euin: yup.string().required('EUIN is Required field'),
-    arn: yup.string().required('ARN is Required field'),
+    euin: yup
+        .string()
+        .required('EUIN is Required field')
+        .matches(euinRegex, 'Enter Valid EUIN'),
+    arn: yup
+        .string()
+        .required('ARN is Required field')
+        .matches(arnRegex, 'Enter Valid ARN'),
     education: yup.string().required('Education is Required field'),
     aadhaarNo: yup
         .string()

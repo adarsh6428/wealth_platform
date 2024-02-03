@@ -1,6 +1,7 @@
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
+    Box,
     Button,
     Card,
     Checkbox,
@@ -32,7 +33,7 @@ export function AddAgentKyc() {
     return (
         <StyledKYCFormStep>
             {!AgentData?.iskyc ? (
-                <>
+                <Box flex={1}>
                     <Typography
                         padding="16px 0px 0px 16px"
                         className="dialog-label"
@@ -41,7 +42,7 @@ export function AddAgentKyc() {
                         Let&apos;s do your KYC first..
                     </Typography>
                     <KYCForm />
-                </>
+                </Box>
             ) : (
                 <AgentKycSummaryDetails />
             )}
@@ -256,7 +257,7 @@ const KYCForm = () => {
                                                         />
                                                     </IconButton>
                                                 </Stack>
-                                                <Grid md={5} sm={12}>
+                                                <Grid md={6} sm={12}>
                                                     <InputWrapper
                                                         error={Boolean(
                                                             otpError

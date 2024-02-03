@@ -1,7 +1,7 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { maskString, numberRegex } from 'src/utilities'
+import { alphaNumericRegex, maskString, numberRegex } from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
@@ -14,6 +14,8 @@ type ITextInputProps = OutlinedInputProps & {
     textOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
+    onChangeAction?: (value: string | number) => void
+    alphaNumericOnly?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -25,7 +27,9 @@ export const TextInput: FC<ITextInputProps> = ({
     formControlProps,
     fullWidth,
     type,
+    onChangeAction,
     textOnly = false,
+    alphaNumericOnly = false,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -58,6 +62,7 @@ export const TextInput: FC<ITextInputProps> = ({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
+                    borderRadius: '8px',
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
@@ -75,8 +80,11 @@ export const TextInput: FC<ITextInputProps> = ({
                         type === 'number' &&
                         !numberRegex.test(value) &&
                         value !== ''
-                    )
-                        return field.onChange(field.value)
+                    ) {
+                        field.onChange(field.value)
+                        onChangeAction?.(field.value)
+                        return
+                    }
                     if (maxLength && e.target.value.length >= maxLength) {
                         value = value.slice(0, maxLength)
                     }
@@ -86,7 +94,11 @@ export const TextInput: FC<ITextInputProps> = ({
                     if (textOnly) {
                         value = value.replace(/[^a-zA-Z ]/g, '')
                     }
-                    return field.onChange(value)
+                    if (alphaNumericOnly) {
+                        value = value.replace(alphaNumericRegex, '')
+                    }
+                    field.onChange(value)
+                    onChangeAction?.(value)
                 }}
                 inputProps={{
                     maxLength,

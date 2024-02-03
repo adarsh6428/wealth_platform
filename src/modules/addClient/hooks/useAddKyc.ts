@@ -6,14 +6,19 @@ import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAddClientContext, useLoginStore } from 'src/providers'
-import { IKYCForm, regEx, yup } from 'src/utilities'
+import {
+    IKYCForm,
+    aadhaarRegex,
+    panRegex,
+    trimCommaAndWhiteSpaces,
+    yup,
+} from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 
 export const useAddKyc = () => {
     const { setClientData } = useAddClientContext()
-
+    const [timeRemaining, setTimeRemaining] = useState(30)
     const [searchParam, setSearchParam] = useSearchParams()
-
     const [otp, setOtp] = useState('')
     const [otpError, setOtpError] = useState('')
     const [sendOtpResponse, setSendOtpResponse] = useState<{
@@ -43,12 +48,12 @@ export const useAddKyc = () => {
                             ? schema.notRequired()
                             : schema
                                   .required('PAN is required')
-                                  .matches(regEx.pan, 'Enter valid PAN Number')
+                                  .matches(panRegex, 'Enter valid PAN Number')
                     ),
                 aadhaarNumber: yup
                     .string()
                     .required('Aadhaar is required')
-                    .matches(regEx.aadhaar, 'Enter valid Aadhaar Number'),
+                    .matches(aadhaarRegex, 'Enter valid Aadhaar Number'),
                 consentForKyc: yup.boolean().required('Consent is required'),
                 panNotAvailable: yup.boolean().required(),
             })
@@ -86,6 +91,17 @@ export const useAddKyc = () => {
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
+                setTimeRemaining(30)
+                const remainingTimeTimer = setInterval(() => {
+                    setTimeRemaining((prevTime) => {
+                        if (prevTime - 1 === 0) {
+                            clearInterval(remainingTimeTimer)
+                            return 0
+                        }
+
+                        return prevTime - 1
+                    })
+                }, 1000)
             },
 
             onError: (error: AxiosError) => {
@@ -102,6 +118,7 @@ export const useAddKyc = () => {
             onSuccess: (response) => {
                 const resData = response.data.response
                 const { panDetails } = resData
+
                 setClientData({
                     ...(resData ?? panDetails),
                     aadharNumber:
@@ -117,12 +134,24 @@ export const useAddKyc = () => {
                     )?.map(
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         (item: any) => ({
-                            addressType: item?.addressType ?? 'Permanent',
-                            addressLine1: item?.addressLine1,
-                            addressLine2: item?.addressLine2,
-                            addressLine3: '',
-                            addressLine4: '',
-                            addressLine5: '',
+                            addressType:
+                                trimCommaAndWhiteSpaces(item?.addressType) ??
+                                'Permanent',
+                            addressLine1: trimCommaAndWhiteSpaces(
+                                item?.addressLine1
+                            ),
+                            addressLine2: trimCommaAndWhiteSpaces(
+                                item?.addressLine2
+                            ),
+                            addressLine3: trimCommaAndWhiteSpaces(
+                                item?.addressLine3
+                            ),
+                            addressLine4: trimCommaAndWhiteSpaces(
+                                item?.addressLine4
+                            ),
+                            addressLine5: trimCommaAndWhiteSpaces(
+                                item?.addressLine5
+                            ),
                             cityName: item?.cityName,
                             stateName: item?.stateName,
                             pinCode: item?.pinCode,
@@ -176,5 +205,6 @@ export const useAddKyc = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        timeRemaining,
     }
 }

@@ -103,15 +103,22 @@ export function AgentSales() {
                                 flexDirection="row"
                                 justifyContent="space-between"
                             >
-                                <Typography>{ele.insuranceType}</Typography>
-                                <Typography>{ele.deposite}</Typography>
+                                <Typography variant="body1">
+                                    {ele.insuranceType}
+                                </Typography>
+                                <Typography variant="body1">
+                                    {ele.deposite}
+                                </Typography>
                             </Stack>
                             <Typography variant="body2">
                                 Add-ons ({ele.addOn})
                             </Typography>
 
                             <Box sx={{ textAlign: 'center', py: 2 }}>
-                                <Typography className="see-details">
+                                <Typography
+                                    variant="body1"
+                                    className="see-details"
+                                >
                                     SEE DETAILS
                                 </Typography>
                             </Box>
@@ -273,11 +280,7 @@ function CustomTabPanel(props: TabPanelProps) {
             aria-labelledby={`simple-tab-${index}`}
             {...other}
         >
-            {value === index && (
-                <Box sx={{ p: 3 }}>
-                    <Typography>{children}</Typography>
-                </Box>
-            )}
+            {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
         </div>
     )
 }

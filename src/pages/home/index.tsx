@@ -43,7 +43,7 @@ export default function Home() {
                 Goals
             </Button>
             <Button
-                href={`/${CUSTOMER_ID}/recommendations`}
+                href={`/${CUSTOMER_ID}/mutual-funds`}
                 variant="contained"
                 color="info"
             >
@@ -62,6 +62,13 @@ export default function Home() {
                 color="info"
             >
                 Health Insurance
+            </Button>
+            <Button
+                href={`/mutual-funds/holdings/${CUSTOMER_ID}/T00035`}
+                variant="contained"
+                color="info"
+            >
+                Holdings
             </Button>
         </Stack>
     )

@@ -49,6 +49,7 @@ export const useGoal = () => {
 
     const retirementForm = useForm<TRetirementSchema>({
         resolver: yupResolver(retirementFormResolver),
+        mode: 'all',
     })
 
     const deleteGoal = useMutation(

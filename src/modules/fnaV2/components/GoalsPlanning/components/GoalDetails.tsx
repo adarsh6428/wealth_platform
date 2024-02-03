@@ -26,7 +26,7 @@ export const GoalDetails = () => {
     console.log(clientGoalsData?.goalsDetails)
 
     const allGoals = clientGoalsData?.goalsDetails?.filter(
-        (goal) => goal.pendingGap > 0 && goal.goalId !== 'RE'
+        (goal) => goal.goalId !== 'RE' && !goal.isSkipped
     )
 
     const partiallyClosedGoals = allGoals?.filter(
@@ -52,23 +52,23 @@ export const GoalDetails = () => {
                     score={score}
                     total={goalOptions?.length ?? 0}
                 /> */}
-                {!!allGoals?.length && (
-                    <Stack
-                        direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
-                    >
-                        <Typography variant="h6" fontSize={18}>
-                            Yet to start investing..
-                        </Typography>
-                        <IconButton href={`/${customerId}/goals`}>
-                            <Box
-                                component="img"
-                                src="/assets/icons/border_color.svg"
-                            />
-                        </IconButton>
-                    </Stack>
-                )}
+
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                >
+                    <Typography variant="h6" fontSize={18}>
+                        Yet to start investing..
+                    </Typography>
+                    <IconButton href={`/${customerId}/goals`}>
+                        <Box
+                            component="img"
+                            src="/assets/icons/border_color.svg"
+                        />
+                    </IconButton>
+                </Stack>
+
                 {allGoals?.map((goal) => (
                     <UnplannedGoalCard key={goal.goalId} goal={goal} />
                 ))}

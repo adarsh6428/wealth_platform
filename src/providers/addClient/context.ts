@@ -97,6 +97,7 @@ export enum EAddClientSteps {
 export interface IAddLeadContext {
     userType: 'agent' | 'client'
     isAddClientOpen: boolean
+    isStepperNextDisable: boolean
     setIsAddClientOpen: React.Dispatch<React.SetStateAction<boolean>>
     activeStep: EAddClientSteps
     setActiveStep: (
@@ -113,13 +114,14 @@ export interface IAddLeadContext {
     formSteps: IFormStepperProps<EAddClientSteps>['steps']
     documentUrl: object[]
     isSkippingKyc: boolean
-    setIsSkippingKyc: React.Dispatch<React.SetStateAction<boolean>>
+    setIsSkippingKyc: (isKYCSkip: boolean) => void
     apiError: IErrors
     setApiError: React.Dispatch<React.SetStateAction<IErrors>>
     updateErrorMessage: (message: string) => void
     updateErrors: (errors: string[][]) => void
     isDeclarationsOpen: boolean
     setIsDeclarationsOpen: React.Dispatch<React.SetStateAction<boolean>>
+    setIsStepperNextDisable: React.Dispatch<React.SetStateAction<boolean>>
     addClientSuccess: addClientCallBack
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
     reset: () => void
@@ -141,6 +143,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     setUploadedDocuments: () => {},
     documentUrl: [{}],
     isSkippingKyc: false,
+    isStepperNextDisable: false,
     setIsSkippingKyc: () => {},
     apiError: {
         isError: false,
@@ -153,6 +156,7 @@ export const AddClientContext = createContext<IAddLeadContext>({
     updateErrors: () => {},
     isDeclarationsOpen: false,
     setIsDeclarationsOpen: () => {},
+    setIsStepperNextDisable: () => {},
     addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
     setAddClientSuccess: () => {},
     reset: () => {},

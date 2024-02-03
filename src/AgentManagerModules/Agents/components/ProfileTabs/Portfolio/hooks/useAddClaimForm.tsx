@@ -1,6 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError, AxiosResponse } from 'axios'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { yup } from 'src/utilities'
+import { useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
+import { addClaimFormSchema } from 'src/utilities'
 
 export const useAddClaimForm = () => {
     const claimForm = useForm({
@@ -10,22 +15,7 @@ export const useAddClaimForm = () => {
             relationshipWithInsured: '',
             phoneNumberNominee: '',
         },
-        resolver: yupResolver(
-            yup.object({
-                causeOfDeath: yup.string(),
-                nameOfNominee: yup
-                    .string()
-                    .required(
-                        'Name of Nominee is Required is a required field'
-                    ),
-                relationshipWithInsured: yup
-                    .string()
-                    .required('Relationship With Insured is a required field'),
-                phoneNumberNominee: yup
-                    .string()
-                    .required('Phone Number of Nominee is a required field'),
-            })
-        ),
+        resolver: yupResolver(addClaimFormSchema),
     })
 
     const onClaimFormSubmit = claimForm.handleSubmit((data) => {
@@ -35,5 +25,33 @@ export const useAddClaimForm = () => {
     return {
         claimForm,
         onClaimFormSubmit,
+    }
+}
+
+export const useAgentHoldings = () => {
+    const [searchParams] = useSearchParams()
+    const [agentMFHoldings, setAgentMFHoldings] = useState([])
+
+    const getAgentMFHoldings = useQuery(
+        ['AgentHoldings'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('AgentHoldings', {
+                    userId: searchParams.get('agentId') ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                console.log(res.data.response)
+            },
+            onError: (error: AxiosError) => {
+                console.error(error)
+            },
+            enabled: Boolean(searchParams.get('agentId')),
+        }
+    )
+
+    return {
+        getAgentMFHoldings,
     }
 }

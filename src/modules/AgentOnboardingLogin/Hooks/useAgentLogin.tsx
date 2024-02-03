@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useQuery } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
@@ -39,9 +39,17 @@ export const useAgentLogin = () => {
 
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyAgentOtp?.mutate(otp, {
-                onSuccess: (res) => {},
-            })
+            verifyAgentOtp?.mutate(
+                {
+                    otp,
+                    refId: agentOnboardApiResp?.refId ?? '',
+                    otpScreen: 'AGNT',
+                    userId: agentOnboardApiResp?.userid ?? '',
+                },
+                {
+                    onSuccess: (res) => {},
+                }
+            )
         } else {
             sendAgentOTP?.mutate(
                 {
@@ -67,6 +75,7 @@ export const useAgentLogin = () => {
         isOtpSent,
         otp,
         setOtp,
+        sendAgentOTP,
     }
 }
 
@@ -83,6 +92,12 @@ interface Question {
     questionDesc: string
     randomNumber: string
     answers: Answer[]
+}
+
+export interface IQuizSelectedAnswers {
+    answerid: number
+    userid: string
+    questionid: number
 }
 
 export const useQuizOnboarding = () => {
@@ -107,8 +122,15 @@ export const useQuizOnboarding = () => {
         }
     )
 
+    const postUserQuestionAnswer = useMutation(
+        ['saveUserQuestionAnswer'],
+        (values: IQuizSelectedAnswers[]) =>
+            authAxios.post(getApiUrl('saveUserQuestionAnswer'), values)
+    )
+
     return {
         quizQuestions,
         getQuizQuestions,
+        postUserQuestionAnswer,
     }
 }

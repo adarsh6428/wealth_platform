@@ -32,13 +32,21 @@ export const useAgentManagerLogin = () => {
 
     const onFormSubmit = agentManagerLoginForm.handleSubmit((data) => {
         if (isOtpSent) {
-            verifyAgentOtp?.mutate(otp, {
-                onSuccess: (res) => {
-                    if (res.data.response === 'Verified') {
-                        navigate(`/agent-manager`)
-                    }
+            verifyAgentOtp?.mutate(
+                {
+                    otp,
+                    refId: agentManagerDetailAPI?.refId ?? '',
+                    otpScreen: 'AGMT',
+                    userId: agentManagerDetailAPI?.userid ?? '',
                 },
-            })
+                {
+                    onSuccess: (res) => {
+                        if (res.data.statusMsg === 'Success') {
+                            navigate(`/agent-manager/hiring`)
+                        }
+                    },
+                }
+            )
         } else {
             sendAgentOTP?.mutate(
                 {
@@ -55,55 +63,6 @@ export const useAgentManagerLogin = () => {
             )
         }
     })
-
-    // const onFormSubmit = agentManagerLoginForm.handleSubmit((data) => {
-    //     if (isOtpSent) {
-    //         verifyAgentOtp.mutate()
-    //     } else {
-    //         useSaveAgentUserData.mutate({
-    //             userId: data.userId ?? '',
-    //             password: data.password ?? '',
-    //             loginUserType: data.loginUserType ?? '',
-    //         })
-    //     }
-    // })
-
-    // const useSaveAgentUserData = useMutation(
-    //     ['getAgentOnboardLogin'],
-    //     (values: ILoginAgentData) =>
-    //         authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
-    //     {
-    //         onSuccess: (data) => {
-    //             setIsOtpSent(true)
-    //             setAgentManagerDetailAPI(data.data.response)
-    //         },
-    //         onError: (error: AxiosError) => {
-    //             console.log(error)
-    //         },
-    //     }
-    // )
-
-    // const verifyAgentOtp = useMutation(
-    //     ['getOTPvalidation'],
-    //     (): Promise<AxiosResponse> =>
-    //         authAxios.get(
-    //             getApiUrl('getOTPvalidation', {
-    //                 otp,
-    //                 refId: agentManagerDetailAPI?.refId ?? '',
-    //                 otpScreen: 'AGMT',
-    //             })
-    //         ),
-    //     {
-    //         onSuccess: (data) => {
-    //             if (data.data.response === 'Verified') {
-    //                 navigate(`/agent-manager`)
-    //             }
-    //         },
-    //         onError: (error: AxiosError) => {
-    //             console.log(error)
-    //         },
-    //     }
-    // )
 
     return {
         agentManagerLoginForm,

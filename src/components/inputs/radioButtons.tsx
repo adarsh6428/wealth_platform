@@ -48,7 +48,8 @@ export const RadioButtons: FC<Props> = ({
                 onBlur={field.onBlur}
                 value={field.value ?? null}
                 onChange={(e, v) => {
-                    setValue(name, v)
+                    field.onChange(v)
+                    // setValue(name, v)
                 }}
                 {...rest}
             >

@@ -35,7 +35,7 @@ export function AgentEarning() {
             <Card sx={{ px: '14px', py: '10px' }}>
                 <Stack flexDirection="row" justifyContent="space-between">
                     <ArrowBack className="back-next-arrow" />
-                    <Typography>September 2023</Typography>
+                    <Typography variant="body1">September 2023</Typography>
                     <ArrowForward className="back-next-arrow" />
                 </Stack>
             </Card>
@@ -56,14 +56,16 @@ export function AgentEarning() {
                             className="agent-earning-percent"
                         >
                             <ArrowOutward />
-                            <Typography>20%</Typography>
+                            <Typography variant="body1">20%</Typography>
                         </Stack>
                     </Stack>
                     <Typography sx={{ fontWeight: 700 }}>
                         Total Earnings
                     </Typography>
                     <Box sx={{ textAlign: 'center', py: '10px' }}>
-                        <Typography>As of 21 Sep, 23</Typography>
+                        <Typography variant="body1">
+                            As of 21 Sep, 23
+                        </Typography>
                     </Box>
                 </Card>
 

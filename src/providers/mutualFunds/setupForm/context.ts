@@ -2,15 +2,20 @@ import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseMutationResult, UseQueryResult } from 'react-query'
 import { IAddMandate } from 'src/modules/mutualFunds'
-import { IClientInfo } from 'src/providers'
+import { EFundSetupSteps, IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
     IMinorClientDetails,
     Nullable,
+    TMandateFormSchema,
 } from 'src/utilities'
 
 interface IMFSetupForm {
+    mandateDetails: TMandateFormSchema
+    setMandateDetails: React.Dispatch<React.SetStateAction<TMandateFormSchema>>
+    showMandateResult: boolean
+    setShowMandateResult: React.Dispatch<boolean>
     bseClientDetails: IBseClientDetails | undefined
     minorDetails: Nullable<IMinorClientDetails>
     setMinorDetails: React.Dispatch<
@@ -28,9 +33,30 @@ interface IMFSetupForm {
         unknown
     >
     getMinorCustomer?: UseQueryResult<AxiosResponse>
+    activeFundSetupStep: EFundSetupSteps
+    setActiveFundSetupStep: (
+        step: EFundSetupSteps,
+        additionalParams?: Record<string, string>
+    ) => void
+    toggleIsSetupStatusOpen: (
+        toggle?: boolean,
+        additionalParams?: Record<string, string>
+    ) => void
+    toggleEditInvestingAccount: (toggle?: boolean) => void
+    isEditInvestingAccount: boolean
+    getBseClientDetails?: UseQueryResult<AxiosResponse>
+    setBseClientDetails: React.Dispatch<
+        React.SetStateAction<IBseClientDetails | undefined>
+    >
+    openNomineeAuthentication: boolean
+    setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
+    mandateDetails: {} as TMandateFormSchema,
+    setMandateDetails: () => {},
+    showMandateResult: false,
+    setShowMandateResult: () => {},
     bseClientDetails: undefined,
     minorDetails: null,
     setMinorDetails: () => {},
@@ -48,5 +74,13 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
         IAddMandateSignedForm,
         unknown
     >,
+    activeFundSetupStep: EFundSetupSteps.accountSetup,
+    setActiveFundSetupStep: () => {},
+    toggleIsSetupStatusOpen: () => {},
+    toggleEditInvestingAccount: () => {},
+    isEditInvestingAccount: false,
+    setBseClientDetails: () => {},
+    openNomineeAuthentication: false,
+    setOpenNomineeAuthentication: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

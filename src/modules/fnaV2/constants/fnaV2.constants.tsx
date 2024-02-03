@@ -5,6 +5,7 @@ import {
     IInvestingAttitudeGroup,
     TFNAQuestionGroup,
 } from 'src/utilities'
+import { FnaMonthlyIncomeMaster } from 'src/utilities/masters'
 
 export const FnaV2Constants = (
     customerData: ICustomerContext['customerData']
@@ -410,28 +411,7 @@ export const incomeOverview: IFNAGroup = {
             label: 'Monthly Income',
             value: 'monthlyIncome',
             type: 'radio',
-            options: [
-                {
-                    label: 'Up to ₹25k',
-                    value: 12500,
-                },
-                {
-                    label: '₹25k to ₹50K',
-                    value: 37500,
-                },
-                {
-                    label: '₹50K to ₹1L',
-                    value: 75000,
-                },
-                {
-                    label: '₹1L to ₹2L',
-                    value: 150000,
-                },
-                {
-                    label: 'Above ₹2L',
-                    value: 300000,
-                },
-            ],
+            options: FnaMonthlyIncomeMaster,
         },
         {
             label: 'Income Stability',

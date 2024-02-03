@@ -22,13 +22,21 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
+
+interface IHoldingDetails {
+    totalCurr: number
+    totalInvested: number
+    totalReturns: number
+    totalXirr: number
+    distinctOrderType: string[]
+}
 
 export function Holdings() {
     const { isDesktop } = useViewPort()
@@ -45,7 +53,6 @@ export function Holdings() {
         tabValue,
         existingHolders,
         totalHoldings,
-
         selfHoldings,
         getCustomerHoldings,
         dynamicTabs,
@@ -188,10 +195,7 @@ export function Holdings() {
                                     justifyContent="space-between"
                                 >
                                     <Stack direction="column">
-                                        <Typography
-                                            variant="body2"
-                                            lineHeight={theme.spacing(3)}
-                                        >
+                                        <Typography variant="body2">
                                             Invested
                                         </Typography>
                                         <Typography
@@ -205,10 +209,7 @@ export function Holdings() {
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
-                                        <Typography
-                                            variant="body2"
-                                            lineHeight={theme.spacing(3)}
-                                        >
+                                        <Typography variant="body2">
                                             Returns
                                         </Typography>
                                         <Typography
@@ -231,10 +232,7 @@ export function Holdings() {
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
-                                        <Typography
-                                            variant="body2"
-                                            lineHeight={theme.spacing(3)}
-                                        >
+                                        <Typography variant="body2">
                                             XIRR
                                         </Typography>
                                         <Typography
@@ -362,80 +360,92 @@ export function Holdings() {
                                 ) : null}
                                 <Stack direction="column" gap={2}>
                                     {userHoldings?.map((holding) => (
-                                        <Stack
+                                        <Link
+                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${holding.folioNumber}`}
                                             key={
                                                 holding.schemeCode +
                                                 holding.folioNumber
                                             }
-                                            bgcolor="background.paper"
-                                            borderRadius={4}
-                                            direction="column"
-                                            gap={2}
-                                            p={2}
+                                            style={{
+                                                textDecoration: 'none',
+                                                color: theme.palette.common
+                                                    .white,
+                                            }}
                                         >
                                             <Stack
-                                                fontSize={11}
-                                                direction="row"
-                                                justifyContent="space-between"
-                                            >
-                                                <Typography variant="body2">
-                                                    {GoalsSchema[
-                                                        holding.goal as keyof typeof GoalsSchema
-                                                    ]?.title ??
-                                                        'Independent Purchase'}
-                                                </Typography>
-                                                <Typography variant="body2">
-                                                    {holding.distinctOrderType.join(
-                                                        ', '
-                                                    )}
-                                                </Typography>
-                                            </Stack>
-                                            <Stack
-                                                direction="row"
-                                                justifyContent="space-between"
+                                                bgcolor="background.paper"
+                                                borderRadius={4}
+                                                direction="column"
                                                 gap={2}
+                                                p={2}
                                             >
-                                                <Typography
-                                                    lineHeight={1.5}
-                                                    textTransform="inherit"
-                                                    variant="overline"
-                                                >
-                                                    {holding.schemeName}
-                                                </Typography>
-                                                <Typography variant="overline">
-                                                    {symbol}
-                                                    {holding.currentValue}
-                                                </Typography>
-                                            </Stack>
-                                            <Stack
-                                                direction="row"
-                                                justifyContent="space-between"
-                                                gap={2}
-                                                color={
-                                                    holding.xirr > 0
-                                                        ? theme.palette.common
-                                                              .lightGreen
-                                                        : theme.palette.error
-                                                              .main
-                                                }
-                                            >
-                                                <Typography
-                                                    variant="h2"
+                                                <Stack
                                                     fontSize={11}
+                                                    direction="row"
+                                                    justifyContent="space-between"
                                                 >
-                                                    XIRR
-                                                </Typography>
-                                                <Typography
-                                                    variant="h2"
-                                                    fontSize={11}
+                                                    <Typography variant="body2">
+                                                        {GoalsSchema[
+                                                            holding.goal as keyof typeof GoalsSchema
+                                                        ]?.title ??
+                                                            'Independent Purchase'}
+                                                    </Typography>
+                                                    <Typography variant="body2">
+                                                        {holding.distinctOrderType.join(
+                                                            ', '
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    gap={2}
                                                 >
-                                                    {holding.xirr > 0
-                                                        ? '+'
-                                                        : '-'}
-                                                    {holding.xirr.toFixed(2)}
-                                                </Typography>
+                                                    <Typography
+                                                        lineHeight={1.5}
+                                                        textTransform="inherit"
+                                                        variant="overline"
+                                                    >
+                                                        {holding.schemeName}
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {symbol}
+                                                        {holding.currentValue}
+                                                    </Typography>
+                                                </Stack>
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    gap={2}
+                                                    color={
+                                                        holding.xirr > 0
+                                                            ? theme.palette
+                                                                  .common
+                                                                  .lightGreen
+                                                            : theme.palette
+                                                                  .error.main
+                                                    }
+                                                >
+                                                    <Typography
+                                                        variant="h2"
+                                                        fontSize={11}
+                                                    >
+                                                        XIRR
+                                                    </Typography>
+                                                    <Typography
+                                                        variant="h2"
+                                                        fontSize={11}
+                                                    >
+                                                        {holding.xirr > 0
+                                                            ? '+'
+                                                            : '-'}
+                                                        {holding.xirr.toFixed(
+                                                            2
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
                                             </Stack>
-                                        </Stack>
+                                        </Link>
                                     ))}
                                 </Stack>
                                 <Button
@@ -447,34 +457,31 @@ export function Holdings() {
                                     VIEW ALL TRANSACTIONS
                                 </Button>
                             </Stack>
-                            <ButtonContainer
-                                noBackground={isDesktop}
-                                sx={{
-                                    position: 'fixed',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <Stack
-                                    // onClick={() => setSearchParam('')}
-                                    direction="row"
-                                    gap={1}
-                                    onClick={() => setShowReportDialog(true)}
-                                >
-                                    <Box
-                                        component="img"
-                                        src="/assets/icons/lab_profile_icon.svg"
-                                        width="24px"
-                                        height="24px"
-                                    />
-                                    <Typography
-                                        variant="overline"
-                                        lineHeight={theme.spacing(3)}
-                                    >
-                                        REPORTS
-                                    </Typography>
-                                </Stack>
-                            </ButtonContainer>
                         </Stack>
+                        <ButtonContainer
+                            noBackground={isDesktop}
+                            sx={{
+                                // position: 'fixed',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <Stack
+                                // onClick={() => setSearchParam('')}
+                                direction="row"
+                                gap={1}
+                                onClick={() => setShowReportDialog(true)}
+                            >
+                                <Box
+                                    component="img"
+                                    src="/assets/icons/lab_profile_icon.svg"
+                                    width="24px"
+                                    height="24px"
+                                />
+                                <Typography variant="overline">
+                                    REPORTS
+                                </Typography>
+                            </Stack>
+                        </ButtonContainer>
                     </HoldingsStyled>
                     <ReportsDialog
                         open={showReportDialog}
@@ -635,6 +642,7 @@ export function Holdings() {
 
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
+    flex: 1,
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

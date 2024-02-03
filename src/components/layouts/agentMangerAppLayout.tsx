@@ -2,6 +2,7 @@ import {
     AccountBalanceOutlined,
     CurrencyRupeeOutlined,
     DashboardOutlined,
+    KeyboardArrowDownOutlined,
     NotificationsNoneOutlined,
     Person,
     PersonAdd,
@@ -20,6 +21,8 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
@@ -36,6 +39,7 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
+import { useAgentManagerContext } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -55,6 +59,21 @@ const AgentManagerHeader = () => {
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
+    const { activityShow, setActivityShow } = useAgentManagerContext()
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
+
+    const handleActivitySelect = (val: string) => {
+        setActivityShow(val)
+        handleClose()
+    }
 
     return (
         <AMHeaderStyle direction="row">
@@ -67,6 +86,55 @@ const AgentManagerHeader = () => {
                         {pathname === '/agent-manager/hiring' && 'Hiring'}
                         {pathname.includes('/agent-manager/my-agents') &&
                             'My Agents'}
+                        {pathname.includes('/agent-manager/activities') && (
+                            <div>
+                                <Button
+                                    onClick={handleClick}
+                                    variant="text"
+                                    sx={{
+                                        textTransform: 'inherit',
+                                        color: theme.palette.common.white,
+                                    }}
+                                >
+                                    {`Managed Activities (${activityShow})`}{' '}
+                                    <KeyboardArrowDownOutlined />
+                                </Button>
+                                <Menu
+                                    id="demo-positioned-menu"
+                                    aria-labelledby="demo-positioned-button"
+                                    anchorEl={anchorEl}
+                                    open={open}
+                                    onClose={handleClose}
+                                    anchorOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'left',
+                                    }}
+                                    transformOrigin={{
+                                        vertical: 'top',
+                                        horizontal: 'left',
+                                    }}
+                                >
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleActivitySelect(
+                                                'by Activity Type'
+                                            )
+                                        }
+                                    >
+                                        by Activity Type
+                                    </MenuItem>
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleActivitySelect(
+                                                'Across Reportees'
+                                            )
+                                        }
+                                    >
+                                        Across Reportees
+                                    </MenuItem>
+                                </Menu>
+                            </div>
+                        )}
                     </Typography>
                 </Box>
 
@@ -82,6 +150,12 @@ const AgentManagerHeader = () => {
                             }}
                         >
                             {isDesktop ? 'ONBOARD NEW AGENT' : <PersonAdd />}
+                        </Button>
+                    )}
+
+                    {pathname === '/agent-manager/activities' && (
+                        <Button className="blue-block-bg">
+                            {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
                     )}
                     <IconButton className="blue-block-bg">
@@ -130,6 +204,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
         if (pathname.includes('/agent-manager/my-agents')) {
             setSelectedTab(4)
         }
+        if (pathname.includes('/agent-manager/activities')) {
+            setSelectedTab(6)
+        }
     }, [pathname, setSelectedTab])
 
     return (
@@ -140,7 +217,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 '& .MuiDrawer-paper': {
                     width: 100,
                     boxSizing: 'border-box',
-                    backgroundColor: '#003A4A',
+                    backgroundColor: theme.palette.common.darkBlue,
                     border: 0,
                     borderRight: `1px solid ${theme.palette.info.main}`,
                 },
@@ -326,7 +403,7 @@ export function AgentManagerLayout() {
                 />
             ),
             onClick: () => {
-                console.log('learn clicked')
+                navigate('/agent-manager/activities')
             },
         },
     ]
@@ -367,7 +444,7 @@ export function AgentManagerLayout() {
 }
 
 const AMHeaderStyle = styled(Stack)(({ theme }) => ({
-    backgroundColor: '#003A4A',
+    backgroundColor: theme.palette.common.darkBlue,
     height: 55,
     position: 'sticky',
     zIndex: 100,

@@ -165,7 +165,9 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                         <Box
                             width="100%"
                             p={1}
-                            style={{ backgroundColor: '#268653' }}
+                            style={{
+                                backgroundColor: theme.palette.common.greenWarm,
+                            }}
                             fontSize={14}
                             borderRadius={2}
                         >
@@ -203,7 +205,8 @@ export function InsuranceFixDialog(props: INormalDialogProps) {
                                         size={60}
                                         variant="determinate"
                                         sx={{
-                                            color: '#268653',
+                                            color: theme.palette.common
+                                                .greenWarm,
                                         }}
                                         value={100}
                                     />

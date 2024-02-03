@@ -1,13 +1,34 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { nameRegex, pinCodeRegex, regEx, yup } from '..'
+import {
+    aadhaarRegex,
+    addressLineRegex,
+    nameRegex,
+    panRegex,
+    pinCodeRegex,
+    yup,
+} from '..'
 
 export const kycSummaryResolver = (isSkippingKyc: boolean) => {
     const addressResolver = yup.object().shape({
-        line1: yup.string().required('Required field'),
-        line2: yup.string().required('Required field'),
+        line1: yup
+            .string()
+            .required('Required field')
+            .min(3, 'Enter Valid line1')
+            .max(100, 'Enter Valid line1')
+            .matches(addressLineRegex, 'Enter Valid line1'),
+        line2: yup
+            .string()
+            .required('Required field')
+            .min(3, 'Enter Valid line2')
+            .max(100, 'Enter Valid line2')
+            .matches(addressLineRegex, 'Enter Valid line2'),
         state: yup.string().required('Required field'),
-        city: yup.string().required('Required field'),
+        city: yup
+            .string()
+            .required('Required field')
+            .min(3, 'Enter Valid City')
+            .max(50, 'Enter Valid City'),
         pinCode: yup
             .string()
             .matches(pinCodeRegex, 'Invalid Pin Code')
@@ -26,11 +47,11 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         aadhaarNo: yup
             .string()
             .required('Required field')
-            .matches(regEx.aadhaar, 'Invalid Aadhaar number'),
+            .matches(aadhaarRegex, 'Invalid Aadhaar number'),
         panNo: yup
             .string()
             .required('Required field')
-            .matches(regEx.pan, 'Invalid PAN number'),
+            .matches(panRegex, 'Invalid PAN number'),
 
         dateOfBirth: yup
             .date()

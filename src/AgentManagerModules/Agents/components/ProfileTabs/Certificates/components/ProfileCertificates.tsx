@@ -8,6 +8,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import clsx from 'clsx'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext } from 'src/providers'
@@ -31,7 +32,7 @@ export const ProfileCertificates = () => {
     const [isDragging, setIsDragging] = useState(false)
     const [isFileLoading, setIsFileLoading] = useState(false)
     const { updateAgentDetail } = useUpdateAgent()
-    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
+    const { saveAdminDocs } = useAdminDocs()
 
     const [filesData, setFilesData] = useState<FileData[]>([
         {
@@ -269,22 +270,14 @@ export const ProfileCertificates = () => {
                                 formCertificateNumber === index ? 'active' : ''
                             }`}
                         >
-                            <Typography className="title">
+                            <Typography variant="button" className="title">
                                 {item.name}
                             </Typography>
-                            {
-                                item.isRequired && (
-                                    // (item.file.length > 0 ? (
-                                    //     <Typography variant="body2">
-                                    //         Uploaded, Approval Pending
-                                    //     </Typography>
-                                    // ) : (
-                                    <Typography className="required-text">
-                                        Required
-                                    </Typography>
-                                )
-                                // ))
-                            }
+                            {item.isRequired && (
+                                <Typography variant="body2">
+                                    Required
+                                </Typography>
+                            )}
                             <Divider flexItem />
                             {item.file === '' ? (
                                 <Button
@@ -323,7 +316,7 @@ export const ProfileCertificates = () => {
                     (item, index) =>
                         index === formCertificateNumber && (
                             <Stack key={item.name} className="image-container">
-                                <Typography className="title">
+                                <Typography variant="button" className="title">
                                     {item.name}
                                 </Typography>
 
@@ -346,9 +339,9 @@ export const ProfileCertificates = () => {
                                     </Card>
                                 ) : (
                                     <Box
-                                        className={`upload-doc ${
-                                            isDragging ? 'dragging' : ''
-                                        }`}
+                                        className={clsx('upload-doc', {
+                                            dragging: isDragging,
+                                        })}
                                         onDragEnter={handleDragEnter}
                                         onDragLeave={handleDragLeave}
                                         onDragOver={handleDragOver}
@@ -380,7 +373,7 @@ export const ProfileCertificates = () => {
                                                     className="upload-doc-img"
                                                     src="/assets/icons/upload-doc.svg"
                                                 />
-                                                <Typography className="upload-doc-text">
+                                                <Typography variant="body1">
                                                     {isDragging
                                                         ? 'Drop here to upload'
                                                         : 'Drag & Drop / Click to Upload'}

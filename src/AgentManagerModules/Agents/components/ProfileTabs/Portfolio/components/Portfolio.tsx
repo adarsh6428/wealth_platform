@@ -1,8 +1,4 @@
-import {
-    FilterList,
-    ReadMoreOutlined,
-    SearchOutlined,
-} from '@mui/icons-material'
+import { ReadMoreOutlined, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -27,19 +23,32 @@ const chipStatusColors: StatusColors = {
     Inactive: '#671A1A',
 }
 
+const portfolioTabs = [
+    'Life',
+    'Health',
+    'Motor',
+    'Mutual Funds',
+    'Fixed Deposit',
+]
+const RenderChips = () =>
+    portfolioTabs.map((tabItem) => (
+        <Chip label={tabItem} key={tabItem} className="chip-item" />
+    ))
+
 export const ProfilePortfolio = () => {
     const [searchValue, setSearchValue] = useState<string>('')
     const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
         useState<number>(0)
+    const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
+        useState<boolean>(false)
+
+    // const { getAgentMFHoldings } = useAgentHoldings()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
     }) => {
         setSearchValue(event.target.value)
     }
-
-    const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
-        useState<boolean>(false)
 
     const handlePortfolioDetailsDrawer = () => [
         setPortfolioDetailsOpen(!portfolioDetailsOpen),
@@ -56,10 +65,8 @@ export const ProfilePortfolio = () => {
             minWidth: 180,
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
-                        {params.row.planName}
-                    </Typography>
-                    <Typography className="user-id">
+                    <Typography variant="h6">{params.row.planName}</Typography>
+                    <Typography variant="body2" className="user-id">
                         {params.row.planCompany}
                     </Typography>
                 </Stack>
@@ -75,10 +82,10 @@ export const ProfilePortfolio = () => {
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Stack>
-                    <Typography className="name">
+                    <Typography variant="h6">
                         {params.row.policyType}
                     </Typography>
-                    <Typography className="user-id">
+                    <Typography variant="body2" className="user-id">
                         {params.row.policySubType}
                     </Typography>
                 </Stack>
@@ -147,17 +154,6 @@ export const ProfilePortfolio = () => {
         handlePortfolioDetailsDrawer()
     }
 
-    const portfolioTabs = [
-        'Life',
-        'Health',
-        'Motor',
-        'Mutual Funds',
-        'Fixed Deposit',
-    ]
-    const RenderChips = () =>
-        portfolioTabs.map((tabItem) => (
-            <Chip label={tabItem} key={tabItem} className="chip-item" />
-        ))
     return (
         <PortfolioTabStyle>
             <Stack className="chip-filter-container">
@@ -166,12 +162,6 @@ export const ProfilePortfolio = () => {
                 </Stack>
 
                 <Stack className="filter-search-container">
-                    <Chip
-                        label="Filters"
-                        icon={<FilterList />}
-                        className="filter-chip-item"
-                    />
-
                     <OutlinedInput
                         type="text"
                         placeholder="search"
@@ -189,16 +179,16 @@ export const ProfilePortfolio = () => {
 
             <Stack className="sales-info-container">
                 <Stack className="sales-info">
-                    <Typography className="title-text">New Sales</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">New Sales</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
                 <Stack className="sales-info">
-                    <Typography className="title-text">Renewals</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">Renewals</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
                 <Stack className="sales-info">
-                    <Typography className="title-text">Total Sales</Typography>
-                    <Typography className="text-value">₹13,150</Typography>
+                    <Typography variant="body2">Total Sales</Typography>
+                    <Typography variant="h6">₹13,150</Typography>
                 </Stack>
             </Stack>
 
@@ -247,9 +237,9 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
     },
     '.filter-chip-item': {
         background: theme.palette.background.paper,
-        color: '#1CC7F4',
+        color: theme.palette.common.lightThemeBlue,
         '& .MuiChip-icon': {
-            color: '#1CC7F4',
+            color: theme.palette.common.lightThemeBlue,
         },
     },
     '.search-item': {
@@ -275,7 +265,7 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
             flexDirection: 'row',
             justifyContent: 'space-between',
             borderRadius: theme.spacing(1.6),
-            background: '#1B4753',
+            background: theme.palette.primary.dark,
             '& .title-text': {
                 fontSize: '14px',
             },
@@ -303,14 +293,13 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
                 fontWeight: 700,
             },
             '& .user-id': {
-                fontSize: '14px',
                 color: theme.palette.common.white,
                 opacity: '0.4',
             },
         },
 
         '& .MuiDataGrid-row:hover': {
-            background: '#003A4A',
+            background: theme.palette.common.darkBlue,
         },
         '& .MuiDataGrid-cell': {
             border: 0,

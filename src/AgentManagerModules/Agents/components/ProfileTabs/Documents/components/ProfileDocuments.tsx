@@ -1,59 +1,56 @@
 import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography, styled } from '@mui/material'
+import clsx from 'clsx'
 import { useState } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
 
 export const ProfileDocuments = () => {
-    const [activeDocNumber, setActiveDocNumber] = useState<number>(-1)
+    const [activeDocNumber, setActiveDocNumber] = useState<number>(0)
     const handleShowCertificate = (value: number) => {
         setActiveDocNumber(value)
     }
 
     const { agentDetailAPI } = useAgentBoardingContext()
+    const docsDetails = agentDetailAPI?.userDocs.filter(
+        (docs) => docs.type === 'USER_ID_PROOF'
+    )
+
+    const [docDetails, setDocDetails] = useState(docsDetails)
 
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
                 <Stack className="certificate-list">
-                    {agentDetailAPI?.userDocs.map(
-                        (item, index) =>
-                            item.type === 'USER_ID_PROOF' && (
-                                <Stack
-                                    key={item.userDocId}
-                                    className={`document-list-item ${
-                                        activeDocNumber === index
-                                            ? 'active'
-                                            : ''
-                                    }`}
-                                >
-                                    <Typography className="title">
-                                        {item.docName}
-                                    </Typography>
-                                    <Divider flexItem />
-                                    <Button
-                                        variant="text"
-                                        className="document-list-btn"
-                                        disableRipple
-                                        onClick={() =>
-                                            handleShowCertificate(index)
-                                        }
-                                    >
-                                        View Document
-                                        <NavigateNextOutlined />
-                                    </Button>
-                                </Stack>
-                            )
-                    )}
+                    {docDetails?.map((item, index) => (
+                        <Stack
+                            key={item.userDocId}
+                            className={clsx('document-list-item', {
+                                active: activeDocNumber === index,
+                            })}
+                        >
+                            <Typography variant="h6">{item.docName}</Typography>
+                            <Divider flexItem />
+                            <Button
+                                variant="text"
+                                className="document-list-btn"
+                                disableRipple
+                                onClick={() => handleShowCertificate(index)}
+                            >
+                                View Document
+                                <NavigateNextOutlined />
+                            </Button>
+                        </Stack>
+                    ))}
                 </Stack>
 
-                {agentDetailAPI?.userDocs.map(
+                {docDetails?.map(
                     (item, index) =>
                         index === activeDocNumber && (
                             <Stack
                                 key={item.userDocId}
                                 className="image-container"
                             >
-                                <Typography className="title">
+                                <Typography variant="h6" className="title">
                                     {item.docName}
                                 </Typography>
                                 <Box className="image-section">
@@ -67,7 +64,10 @@ export const ProfileDocuments = () => {
                                         }}
                                     />
                                     <Divider />
-                                    <Typography className="image-title">
+                                    <Typography
+                                        variant="body1"
+                                        className="image-title"
+                                    >
                                         {item.label}
                                     </Typography>
                                 </Box>
@@ -99,8 +99,6 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
                 background: theme.palette.background.paper,
             },
             '& .title': {
-                fontSize: '16px',
-                fontWeight: 700,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 display: '-webkit-box',
@@ -166,7 +164,6 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
                 opacity: 0.8,
             },
             '& .details-item': {
-                fontSize: '13px',
                 color: theme.palette.common.lightgrey,
             },
             '.name-container': {

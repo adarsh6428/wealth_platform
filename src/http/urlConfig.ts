@@ -3,7 +3,7 @@ const MUTUAL_FUNDS_BASE_URL = 'https://dev.nvest.in:45690/api'
 const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
 const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
 const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
-const RHYTHM_CHART_BASE_URL = 'https://dev.nvest.in:45695/api'
+const USER_MANAGEMENT_BASE_URL = 'https://dev.nvest.in:45695/api'
 
 const routes = (apiArgs?: ApiArgs) => ({
     // for reference ================
@@ -68,10 +68,18 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBSEClientDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/GetClientByBSEClientId/${apiArgs?.bseId}`,
     transactionInProgress: `${MUTUAL_FUNDS_BASE_URL}/MF/api/TransactionInProgress/${apiArgs?.BSEStarClientCode}`,
     CustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/CustomerHoldings/${apiArgs?.BSEStarClientCode}`,
+    AgentHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AgentHoldings/${apiArgs?.userId}`,
     sendOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/SendOTPAuth`,
     verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     getFamilyMembers: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetFamilyDetails/${apiArgs?.customerId}`,
     getCustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactions/${apiArgs?.customerId}`,
+    AllTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AllTransactions?clientCode=${apiArgs?.clientCode}`,
+    getUserTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Transactions`,
+    HoldingBySchemeCodeAndFolioNo: `${MUTUAL_FUNDS_BASE_URL}/MF/api/HoldingBySchemeCodeAndFolioNo`,
+    getMfSetupClientAuthentication: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Clientauthentication/${apiArgs?.bseClientCode}`,
+    postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
+    getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
+    postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
@@ -92,6 +100,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
     getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
     getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
+    verifyUserOtp: `${AGENT_MANAGER_BASE_URL}/VerifyUserOTP`,
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
     addAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
     deleteAgentDocs: `${AGENT_MANAGER_BASE_URL}/DeleteDocs/${apiArgs?.userdocid}`,
@@ -100,9 +109,19 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateUserStatusinBulk: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusinBulk`,
     getAllAgentManager: `${AGENT_MANAGER_BASE_URL}/GetAllAgentManager/${apiArgs?.userId}`,
     getQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetQuestionWithAnswer/${apiArgs?.category}`,
+    saveUserQuestionAnswer: `${AGENT_MANAGER_BASE_URL}/SaveUserQuestionAnswer`,
     GetUserLeadDetails: `${AGENT_MANAGER_BASE_URL}/GetUserLeadDetails/${apiArgs?.userId}/${apiArgs?.tabValue}`,
-    getRhythmChartData: `${RHYTHM_CHART_BASE_URL}/KafkaMessageConsume`,
+    getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
+    updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
+    getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}`,
+
+    getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
+    getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
+    getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
+    getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
+    pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
+    updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

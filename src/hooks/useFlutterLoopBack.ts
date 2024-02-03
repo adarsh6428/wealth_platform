@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 
-export const useFlutterLoopBack = (onLoopBack: () => void) => {
+export const useFlutterLoopBack = (
+    onLoopBack?: ({ url }: { url?: string }) => void
+) => {
     const handleExternalSiteOpen = (url: string) => {
         window.flutter_inappwebview
             ?.callHandler('openUrlScreen', url)
@@ -9,9 +11,14 @@ export const useFlutterLoopBack = (onLoopBack: () => void) => {
             })
     }
     useEffect(() => {
-        window.onBackToApp = () => {
-            onLoopBack()
-            console.log('Back to App flutter hook')
+        window.onBackToApp = (res: string) => {
+            try {
+                const parsedRes = JSON.parse(res) as { url?: string }
+                onLoopBack?.(parsedRes)
+                console.log('Back to App flutter hook')
+            } catch (error) {
+                console.log(error)
+            }
         }
         return () => {
             window.onBackToApp = () => {}

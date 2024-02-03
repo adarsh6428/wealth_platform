@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { maxDOB } from 'src/modules/addClient/constant'
+import { useMFSetupFormContext } from 'src/providers'
 import {
     INomineeAuthenticationDetails,
     INomineeDetailsResponse,
@@ -23,9 +24,14 @@ export const useNomineeWrapper = () => {
     const [nomineesAuthenticated, setNomineesAuthenticated] = useState(false)
     const [searchParam] = useSearchParams()
     const bseClientCode = searchParam.get('bseId')
-
-    const [openNomineeAuthentication, setOpenNomineeAuthentication] =
+    const [isAuthPrimaryClientOpen, setIsAuthPrimaryClientOpen] =
         useState(false)
+    const {
+        bseClientDetails,
+        getBseClientDetails,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
+    } = useMFSetupFormContext()
 
     const getCustomerNominees = useQuery(
         ['getCustomerNominees'],
@@ -53,11 +59,14 @@ export const useNomineeWrapper = () => {
 
                 setSavedForm(formValues)
                 setNominees(resData)
-                setNomineesAuthenticated(
+                const isNomineesAuthenticated =
                     resData?.authenticationDetails?.every(
                         (item) => !!item.isAuthenticated
                     ) ?? false
-                )
+                setNomineesAuthenticated(isNomineesAuthenticated)
+
+                // update bseClientDetails nominee authentication status
+                getBseClientDetails?.refetch()
             },
         }
     )
@@ -70,7 +79,11 @@ export const useNomineeWrapper = () => {
             onSuccess: () => {
                 getCustomerNominees.refetch()
                 // setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
-                setOpenNomineeAuthentication(true)
+                if (!bseClientDetails?.isCustomerAuthenticated) {
+                    setIsAuthPrimaryClientOpen(true)
+                } else {
+                    setOpenNomineeAuthentication(true)
+                }
             },
         }
     )
@@ -160,5 +173,7 @@ export const useNomineeWrapper = () => {
         openNomineeAuthentication,
         setOpenNomineeAuthentication,
         nomineesAuthenticated,
+        isAuthPrimaryClientOpen,
+        setIsAuthPrimaryClientOpen,
     }
 }

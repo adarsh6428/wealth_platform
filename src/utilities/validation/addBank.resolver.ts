@@ -18,7 +18,9 @@ const bankAccountSchema = yup.object().shape({
     bankAccountHolder: yup
         .string()
         .required('Required field')
-        .matches(nameRegex, 'Enter valid name'),
+        .matches(nameRegex, 'Enter valid name')
+        .min(3, 'Enter valid name')
+        .max(50, 'Enter valid name'),
     bankAccountNumber: yup
         .string()
         .required('Required field')
@@ -49,7 +51,12 @@ const bankAccountSchema = yup.object().shape({
 
     country: yup.string(),
     state: yup.string(),
-    city: yup.string(),
+    city: yup
+        .string()
+        .min(3, 'Enter valid name')
+        .max(50, 'Enter valid name')
+        .nullable()
+        .transform((originalValue) => originalValue || undefined),
     bankEmail: yup
         .string()
         .max(50, 'Bank Email cannot exceed 50 Charaters')

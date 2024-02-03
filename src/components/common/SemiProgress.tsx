@@ -46,8 +46,8 @@ export const SemiPerformanceProgress: React.FC<PerformanceProgressProps> = (
                         left: 0,
                         color:
                             progressValue / maxValue < 0.4
-                                ? '#F15959'
-                                : '#268653',
+                                ? theme.palette.common.redWarning
+                                : theme.palette.common.greenWarm,
                         [`& .${circularProgressClasses.circle}`]: {
                             strokeLinecap: 'round',
                         },
@@ -59,22 +59,31 @@ export const SemiPerformanceProgress: React.FC<PerformanceProgressProps> = (
             </Box>
             <Box className="performance-progress-content">
                 <Box className="performance-progress-item">
-                    <Typography className="performance-progress-data">
-                        {progressValue}
-                    </Typography>
-                    <Typography className="performance-progress-text">
+                    <Typography variant="h4">{progressValue}</Typography>
+                    <Typography
+                        variant="body2"
+                        className="performance-progress-text"
+                    >
                         sales this month
                     </Typography>
                 </Box>
             </Box>
             <Box className="speed">
-                <Typography className="speed-1">{0}</Typography>
-                <Typography className="speed-2">{maxValue / 4}</Typography>
-                <Typography className="speed-3">{maxValue / 2}</Typography>
-                <Typography className="speed-4">
+                <Typography variant="body2" className="speed-1">
+                    {0}
+                </Typography>
+                <Typography variant="body2" className="speed-2">
+                    {maxValue / 4}
+                </Typography>
+                <Typography variant="body2" className="speed-3">
+                    {maxValue / 2}
+                </Typography>
+                <Typography variant="body2" className="speed-4">
                     {maxValue * (3 / 4)}
                 </Typography>
-                <Typography className="speed-5">{maxValue}</Typography>
+                <Typography variant="body2" className="speed-5">
+                    {maxValue}
+                </Typography>
             </Box>
         </PerformanceProgressStyles>
     )
@@ -103,14 +112,11 @@ const PerformanceProgressStyles = styled(Box)(({ theme }) => ({
         alignItems: 'flex-end',
         gap: theme.spacing(0.5),
         '& .performance-progress-data': {
-            fontSize: '24px',
-            fontWeight: 700,
             marginTop: theme.spacing(8),
             paddingBottom: theme.spacing(1),
         },
         '& .performance-progress-text': {
             lineHeight: '1',
-            fontSize: '14px',
         },
     },
     '.speed': {

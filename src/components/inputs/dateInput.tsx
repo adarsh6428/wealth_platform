@@ -51,6 +51,7 @@ export const DateInput: FC<TDateInputProps> = ({
                                     variant === 'light'
                                         ? theme.palette.background.paper
                                         : theme.palette.background.default,
+                                borderRadius: '8px',
                             }),
                         },
                     },

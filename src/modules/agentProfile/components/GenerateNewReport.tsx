@@ -149,7 +149,7 @@ export const AgentGenerateNewReport = () => {
                                     <Stack gap={1}>
                                         {isAutoGenerateRequested && (
                                             <>
-                                                <Typography>
+                                                <Typography variant="body1">
                                                     Auto-generates{' '}
                                                     {form.getValues(
                                                         'AGFrequency'

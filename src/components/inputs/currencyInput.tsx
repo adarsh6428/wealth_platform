@@ -16,6 +16,7 @@ export const CurrencyInput: FC<
         tooltip?: string
         inWords?: boolean
         formControlProps?: Omit<FormControlProps, 'children'>
+        onChangeAction?: (value: string | number) => void
     }
 > = ({
     label,
@@ -25,6 +26,7 @@ export const CurrencyInput: FC<
     inWords,
     formControlProps,
     inputProps,
+    onChangeAction,
     ...props
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -59,13 +61,16 @@ export const CurrencyInput: FC<
                 onChange={(e) => {
                     if (!e.target.value) {
                         setValue(name, e.target.value)
+                        onChangeAction?.(e.target.value)
                         return
                     }
                     if (numberRegex.test(e.target.value)) {
                         setValue(name, Math.abs(Number(e.target.value)))
+                        onChangeAction?.(Math.abs(Number(e.target.value)))
                         return
                     }
                     setValue(name, field.value)
+                    onChangeAction?.(field.value)
                 }}
                 value={field.value}
                 startAdornment={Icon || null}

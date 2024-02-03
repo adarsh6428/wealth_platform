@@ -20,11 +20,29 @@ export const fnaFormResolverV2 = yup.object().shape({
 export type TFnaFormSchema = yup.InferType<typeof fnaFormResolverV2>
 
 export const retirementFormResolver = yup.object().shape({
-    retireAge: yup.number().required('This field is Required'),
-    corpus: yup.number().required('This field is Required'),
-    saved: yup.number().required('This field is Required'),
-    planning: yup.string().required('This field is Required'),
-    benefitDisbursal: yup.string().required('This field is Required'),
+    retireAge: yup
+        .number()
+        .min(1)
+        .required('This field is Required')
+        .typeError('This field is Required'),
+    corpus: yup
+        .number()
+        .min(1)
+        .required('This field is Required')
+        .typeError('This field is Required'),
+    saved: yup
+        .number()
+        .min(1)
+        .required('This field is Required')
+        .typeError('This field is Required'),
+    planning: yup
+        .string()
+        .required('This field is Required')
+        .typeError('This field is Required'),
+    benefitDisbursal: yup
+        .string()
+        .required('This field is Required')
+        .typeError('This field is Required'),
 })
 
 export type TRetirementSchema = yup.InferType<typeof retirementFormResolver>

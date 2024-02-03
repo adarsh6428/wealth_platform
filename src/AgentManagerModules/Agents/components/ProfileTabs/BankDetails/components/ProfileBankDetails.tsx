@@ -1,4 +1,4 @@
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined'
+import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Grid, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useAgentBoardingContext } from 'src/providers'
@@ -37,7 +37,7 @@ export const ProfileBankDetails = () => {
                                 activeDocNumber === index ? 'active' : ''
                             }`}
                         >
-                            <Typography className="title">
+                            <Typography variant="h6">
                                 {item.bankname}
                             </Typography>
                             <Divider flexItem />
@@ -48,7 +48,7 @@ export const ProfileBankDetails = () => {
                                 onClick={() => handleShowCertificate(index)}
                             >
                                 View / Edit
-                                <NavigateNextOutlinedIcon />
+                                <NavigateNextOutlined />
                             </Button>
                         </Stack>
                     ))}
@@ -61,7 +61,7 @@ export const ProfileBankDetails = () => {
                                 key={item.bankdetailsId}
                                 className="image-container"
                             >
-                                <Typography className="title">
+                                <Typography variant="h6">
                                     Account Details
                                 </Typography>
 
@@ -71,55 +71,76 @@ export const ProfileBankDetails = () => {
                                     sx={{ marginTop: 1 }}
                                 >
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             Account Holder Name
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography
+                                            variant="body1"
+                                            className="details-info"
+                                        >
                                             {item.accHoldername}
                                         </Typography>
                                     </Grid>
 
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             Bank Account Number
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography variant="body1">
                                             {item.bankaccountno}
                                         </Typography>
                                     </Grid>
 
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             Account Type
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography variant="body1">
                                             {item.accType}
                                         </Typography>
                                     </Grid>
 
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             IFSC Code
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography variant="body1">
                                             {item.ifscCode}
                                         </Typography>
                                     </Grid>
 
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             Default Bank
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography variant="body1">
                                             {item.isprimary ? 'Yes' : 'No'}
                                         </Typography>
                                     </Grid>
 
                                     <Grid xs={6} item>
-                                        <Typography className="details-item">
+                                        <Typography
+                                            variant="body2"
+                                            className="details-item"
+                                        >
                                             Preferred Communication Mode
                                         </Typography>
-                                        <Typography className="details-info">
+                                        <Typography variant="body1">
                                             {getCommunicationMode(
                                                 item.preferredCommunicationmode
                                             )}

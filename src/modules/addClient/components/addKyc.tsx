@@ -15,15 +15,12 @@ import {
     styled,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { FormProvider } from 'react-hook-form'
+import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import {
-    IClientInfo,
-    useAddClientContext,
-    useGlobalContext,
-} from 'src/providers'
+import { useAddClientContext, useGlobalContext } from 'src/providers'
 import { maskString } from 'src/utilities'
 import { useAddKyc } from '../hooks/useAddKyc'
 import { KycSummaryDetails } from './kycSummaryDetails'
@@ -69,41 +66,26 @@ const KYCForm = () => {
         isOtpSent,
         requestOtpForKyc,
         requestClientData,
+        timeRemaining,
     } = useAddKyc()
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setIsSkippingKyc, setClientData } =
-        useAddClientContext()
-    const [timeRemaining, setTimeRemaining] = useState(30)
+    const { isSkippingKyc } = useAddClientContext()
+    const [searchParam, setSearchParams] = useSearchParams()
 
     const handleSkipKyc = useCallback(() => {
         confirmBeforeAction(
             () => {
-                setIsSkippingKyc(true)
-                setClientData({} as IClientInfo)
+                searchParam.set('isSkip', 'true')
+                setSearchParams(searchParam)
             },
             {
                 title: 'Are you sure your client wants to skip KYC?',
                 confirmText: 'Skip KYC',
             }
         )
-    }, [confirmBeforeAction, setClientData, setIsSkippingKyc])
-
-    useEffect(() => {
-        if (isOtpSent) {
-            const remainingTimeTimer = setTimeout(() => {
-                if (timeRemaining > 0) {
-                    setTimeRemaining((prevTime) => prevTime - 1)
-                }
-            }, 1000)
-
-            return () => {
-                clearTimeout(remainingTimeTimer)
-            }
-        }
-        return () => {}
-    }, [isOtpSent, timeRemaining])
+    }, [confirmBeforeAction, searchParam, setSearchParams])
 
     return (
         <Stack height="100%">
@@ -122,14 +104,14 @@ const KYCForm = () => {
                                     <Card className="kyc-form">
                                         {!isOtpSent || isDesktop ? (
                                             <Grid container spacing={2}>
-                                                <Grid item md={6}>
+                                                <Grid item md={6} width="100%">
                                                     <Stack>
                                                         <PasswordInput
                                                             name="panCardNumber"
                                                             label="PAN"
                                                             placeholder="XXXXXX456H"
                                                             fullWidth
-                                                            maxLength={10}
+                                                            maxLength={12}
                                                             disabled={
                                                                 !!watch(
                                                                     'panNotAvailable'
@@ -175,7 +157,7 @@ const KYCForm = () => {
                                                     </Stack>
                                                 </Grid>
                                                 <Grid item md={6}>
-                                                    <Stack gap={2}>
+                                                    <Stack>
                                                         <PasswordInput
                                                             name="aadhaarNumber"
                                                             label="Aadhaar Number"
@@ -306,14 +288,11 @@ const KYCForm = () => {
                                                 >
                                                     FETCH DATA
                                                 </Button>
-                                                {isOtpSent &&
-                                                    timeRemaining > 0 && (
-                                                        <Typography>
-                                                            Resend available in{' '}
-                                                            {timeRemaining}{' '}
-                                                            seconds
-                                                        </Typography>
-                                                    )}
+                                                {timeRemaining !== 0 && (
+                                                    <Typography textAlign="center">
+                                                        {`Resend available in ${timeRemaining} seconds`}
+                                                    </Typography>
+                                                )}
                                                 {isOtpSent &&
                                                     timeRemaining === 0 && (
                                                         <Button
@@ -342,6 +321,7 @@ const KYCForm = () => {
                                             className="button"
                                             variant="contained"
                                             onClick={requestOtpForKyc}
+                                            fullWidth
                                             // sx={{ flex: { xs: 1, md: 'none' } }}
                                         >
                                             Send Otp
@@ -353,6 +333,7 @@ const KYCForm = () => {
                                             className="button"
                                             variant="contained"
                                             onClick={handleSkipKyc}
+                                            fullWidth
                                             // sx={{
                                             //     flex: { xs: 1, md: 'none' },
                                             // }}

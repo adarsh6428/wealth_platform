@@ -21,7 +21,7 @@ export const AdminLogin = () => {
                 <FormProvider {...agentManagerLoginForm}>
                     <CountrySelect />
                     <Box className="custom-form">
-                        <Typography className="form-page-title">
+                        <Typography variant="h3" className="form-page-title">
                             Login to
                             <br />
                             WealthRight
@@ -32,7 +32,7 @@ export const AdminLogin = () => {
                         >
                             {isOtpSent ? (
                                 <>
-                                    <Typography>
+                                    <Typography variant="body1">
                                         A 6-digit OTP has been sent across to
                                         your login email address.
                                     </Typography>

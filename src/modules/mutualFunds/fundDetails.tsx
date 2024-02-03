@@ -134,10 +134,7 @@ export function FundDetails() {
             <Stack p={2} gap={2}>
                 <Stack gap={2}>
                     <Typography variant="h4" fontWeight={800}>
-                        {
-                            funds?.find((fund) => fund.mStarID === fundId)
-                                ?.fundName
-                        }
+                        {fundDetails?.fundName}
                     </Typography>
                     <Stack
                         display="flex"
@@ -530,7 +527,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Exit Load
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetails?.deferloadvalue ?? '-'}
@@ -545,7 +542,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Expense Ratio
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetailsToDisplay?.expenseRatio ?? '-'}

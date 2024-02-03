@@ -1,7 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseMutationResult } from 'react-query'
-import { ILoginAgentManagerData } from '..'
+import { ILoginAgentManagerData, IVerifyAgentOTP } from '..'
 
 export interface IAgentManagerAuthContext {
     sendAgentOTP?: UseMutationResult<
@@ -10,7 +10,12 @@ export interface IAgentManagerAuthContext {
         ILoginAgentManagerData,
         unknown
     >
-    verifyAgentOtp?: UseMutationResult<AxiosResponse, unknown, string, unknown>
+    verifyAgentOtp?: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IVerifyAgentOTP,
+        unknown
+    >
 }
 export const AgentManagerAuthContext = createContext<IAgentManagerAuthContext>(
     {}

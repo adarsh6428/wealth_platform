@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
@@ -22,7 +23,7 @@ import {
 } from 'src/components'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 import { stateMasters } from 'src/utilities/masters'
-import { CustomAddressCountryMasters, maxDOB } from '../constant'
+import { COUNTRY_INDIA, CustomAddressCountryMasters, maxDOB } from '../constant'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
@@ -34,6 +35,12 @@ export const KycSummaryDetails = () => {
     function handleSaveAndExit() {
         setIsAddClientOpen(false)
     }
+
+    const onCountryChange = (value: string, index: number) => {
+        const { resetField, setValue } = kycSummaryForm
+        setValue(`addresses.${index}.countryName`, value)
+        resetField(`addresses.${index}.state`)
+    }
     const theme = useTheme()
 
     return (
@@ -44,7 +51,7 @@ export const KycSummaryDetails = () => {
                         <Grid item md={6}>
                             {activeStep !== EAddClientSteps.addDetail &&
                                 !isSkippingKyc && (
-                                    <Stack className="success-header">
+                                    <Stack className="success-header" mb={2}>
                                         <Box
                                             component="img"
                                             src="/assets/images/success.png"
@@ -75,7 +82,7 @@ export const KycSummaryDetails = () => {
                                         }
                                         name="panNo"
                                         fullWidth
-                                        label="Client's pan"
+                                        label="Client's PAN"
                                         maxLength={10}
                                         uppercaseOnly
                                     />
@@ -83,8 +90,8 @@ export const KycSummaryDetails = () => {
                             )}
 
                             <Card className="personal-info-card">
-                                <Grid container spacing={2} width="100%">
-                                    <Grid item md={3} xs={3}>
+                                <Grid container spacing={1}>
+                                    <Grid item md={4} xs={4}>
                                         <DropDown
                                             name="title"
                                             label="Title"
@@ -110,7 +117,7 @@ export const KycSummaryDetails = () => {
                                             ]}
                                         />
                                     </Grid>
-                                    <Grid item md={9} xs={9}>
+                                    <Grid item md={8} xs={8}>
                                         <TextInput
                                             name="fullName"
                                             fullWidth
@@ -177,7 +184,7 @@ export const KycSummaryDetails = () => {
                                         activeStep === EAddClientSteps.addDetail
                                     }
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="dark"
                                     options={CustomAddressCountryMasters}
                                     fullWidth
@@ -186,17 +193,46 @@ export const KycSummaryDetails = () => {
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
+                                    onChange={(e, value) => {
+                                        onCountryChange(
+                                            (value ?? '')?.toString(),
+                                            0
+                                        )
+                                    }}
                                 />
-                                <DropDown
-                                    variant="dark"
-                                    options={stateMasters}
-                                    fullWidth
-                                    name="addresses.0.state"
-                                    label="State"
-                                    disabled={
-                                        activeStep === EAddClientSteps.addDetail
-                                    }
-                                />
+                                {kycSummaryForm.watch(
+                                    'addresses.0.countryName'
+                                ) === COUNTRY_INDIA ? (
+                                    <DropDown
+                                        variant="dark"
+                                        options={stateMasters}
+                                        fullWidth
+                                        name="addresses.0.state"
+                                        label="State"
+                                        disabled={
+                                            activeStep ===
+                                                EAddClientSteps.addDetail ||
+                                            !kycSummaryForm.watch(
+                                                'addresses.0.countryName'
+                                            )
+                                        }
+                                    />
+                                ) : (
+                                    <TextInput
+                                        fullWidth
+                                        name="addresses.0.state"
+                                        label="State"
+                                        disabled={
+                                            activeStep ===
+                                                EAddClientSteps.addDetail ||
+                                            !kycSummaryForm.watch(
+                                                'addresses.0.countryName'
+                                            )
+                                        }
+                                        textOnly
+                                    />
+                                )}
+
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.city"
@@ -338,29 +374,56 @@ export const KycSummaryDetails = () => {
                                             }
                                             label="Line 2"
                                         />
-
-                                        <DropDown
+                                        <AutoCompleteInput
                                             variant="dark"
                                             options={
                                                 CustomAddressCountryMasters
                                             }
+                                            fullWidth
                                             name="addresses.1.countryName"
-                                            disabled={
-                                                activeStep ===
-                                                EAddClientSteps.addDetail
-                                            }
                                             label="Country"
-                                        />
-                                        <DropDown
-                                            variant="dark"
-                                            options={stateMasters}
-                                            name="addresses.1.state"
                                             disabled={
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="State"
+                                            onChange={(e, value) => {
+                                                onCountryChange(
+                                                    (value ?? '')?.toString(),
+                                                    1
+                                                )
+                                            }}
                                         />
+                                        {kycSummaryForm.watch(
+                                            'addresses.1.countryName'
+                                        ) === COUNTRY_INDIA ? (
+                                            <DropDown
+                                                variant="dark"
+                                                options={stateMasters}
+                                                name="addresses.1.state"
+                                                disabled={
+                                                    activeStep ===
+                                                        EAddClientSteps.addDetail ||
+                                                    !kycSummaryForm.watch(
+                                                        'addresses.1.countryName'
+                                                    )
+                                                }
+                                                label="State"
+                                            />
+                                        ) : (
+                                            <TextInput
+                                                fullWidth
+                                                name="addresses.1.state"
+                                                disabled={
+                                                    activeStep ===
+                                                        EAddClientSteps.addDetail ||
+                                                    !kycSummaryForm.watch(
+                                                        'addresses.1.countryName'
+                                                    )
+                                                }
+                                                label="State"
+                                                textOnly
+                                            />
+                                        )}
 
                                         <TextInput
                                             fullWidth

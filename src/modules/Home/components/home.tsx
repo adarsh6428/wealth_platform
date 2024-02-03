@@ -1,6 +1,7 @@
 import { Stars } from '@mui/icons-material'
 import {
     Box,
+    CircularProgress,
     Container,
     Stack,
     styled,
@@ -9,9 +10,11 @@ import {
 } from '@mui/material'
 import { PerformanceProgress } from 'src/components/common/PerformanceProgress'
 import { Activities, Calender, QuickLinks } from '.'
+import { useHomePage } from '..'
 
 const SubHeader = () => {
     const theme = useTheme()
+
     return (
         <SubHeaderStyled direction="row">
             <Box>
@@ -81,9 +84,19 @@ const SubHeader = () => {
 }
 
 export function HomePage() {
+    const {
+        activityDetails,
+        selectedDate,
+        getAgentActivities,
+        setSelectedDate,
+        pendingActivities,
+        todoActivities,
+        quickLinks,
+    } = useHomePage()
+
     return (
         <Stack direction="column">
-            <SubHeader />
+            {/* <SubHeader /> */}
             <Container
                 sx={{
                     display: 'flex',
@@ -93,10 +106,26 @@ export function HomePage() {
                     overflowX: 'scroll',
                 }}
             >
-                <QuickLinks />
+                <QuickLinks quickLinks={quickLinks} />
                 <Stack direction="column">
-                    <Calender />
-                    <Activities />
+                    <Calender
+                        selectedDate={selectedDate}
+                        setSelectedDate={setSelectedDate}
+                        totalActivities={activityDetails?.length ?? 0}
+                    />
+                    {getAgentActivities.isLoading ? (
+                        <CircularProgress
+                            size={40}
+                            color="secondary"
+                            sx={{ alignSelf: 'center' }}
+                        />
+                    ) : (
+                        <Activities
+                            pendingActivities={pendingActivities ?? []}
+                            todoActivities={todoActivities ?? []}
+                            allActivities={activityDetails ?? []}
+                        />
+                    )}
                 </Stack>
             </Container>
         </Stack>

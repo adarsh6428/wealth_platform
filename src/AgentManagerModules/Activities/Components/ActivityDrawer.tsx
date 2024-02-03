@@ -30,7 +30,8 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
-import { IActivitySidebar, useAgentActivityTypeData } from '..'
+import { useAgentManagerContext } from 'src/providers'
+import { IActivitySidebar, PriorityIcons, useAgentActivityTypeData } from '..'
 import { assigneeActivityList } from './Activity.constant'
 
 interface IActivityDrawerProps {
@@ -67,10 +68,12 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         useState<boolean>(false)
 
     const {
-        selectedActivityName,
+        activityTypeList,
         activitySideBarDetails,
         getAgentActivityTypeSidebarData,
     } = useAgentActivityTypeData()
+
+    const { selectedActivityName } = useAgentManagerContext()
 
     const handleIsTakeActionDialogOpen = () => {
         setIsTakeActionDialogOpen(!isTakeActionDialogOpen)
@@ -100,7 +103,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
 
     const handleRowClick = (rowData: GridRowParams) => {
         setActivityDetailsInfo(rowData.row.id)
-        // console.log(rowData.row.id)
         handleIsActivityDetailsOpen()
     }
 
@@ -109,9 +111,8 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         totalTasks: number
         id: string
     }
-    console.log(selectedActivityName)
 
-    function reduceTasks(data: IActivitySidebar[]): ReducedTask[] {
+    const reduceTasks = (data: IActivitySidebar[]): ReducedTask[] => {
         const reducedData: Record<
             string,
             { id: string; activityName: string; count: number }
@@ -199,6 +200,10 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         },
     ]
 
+    const currentActivityObject = activityTypeList.find(
+        (activity) => activity.activityName === selectedActivityName
+    )
+
     return (
         <Drawer
             open={activityDrawerOpen}
@@ -229,7 +234,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 </IconButton>
                             )}
                             <Typography variant="h6">
-                                Managed Activity’s Details
+                                Managed Activity&apos;s Details
                             </Typography>
                         </Stack>
                         <IconButton
@@ -248,14 +253,19 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                         <Stack className="content-between">
                             <Stack gap={2}>
                                 <Typography variant="h3">
-                                    Product Training
+                                    {currentActivityObject?.activityDesc}
                                 </Typography>
                                 <Stack
                                     flexDirection="row"
                                     gap={2}
                                     alignItems="flex-start"
                                 >
-                                    {/* <PriorityIcons val={2} /> */}
+                                    <PriorityIcons
+                                        val={
+                                            currentActivityObject?.priority ??
+                                            ''
+                                        }
+                                    />
                                     <Stack
                                         flexDirection="row"
                                         gap={1}
@@ -272,8 +282,12 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 </Stack>
                             </Stack>
                             <PerformanceProgress
-                                progressValue={70}
-                                maxValue={100}
+                                progressValue={
+                                    currentActivityObject?.activityClosed ?? 0
+                                }
+                                maxValue={
+                                    currentActivityObject?.activityCount ?? 0
+                                }
                                 isBlock
                                 background={theme.palette.grey[300]}
                                 colors={circularProgressColors}

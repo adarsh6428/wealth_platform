@@ -51,12 +51,9 @@ export const ActivityList = () => {
     const [reporteeActivityDrawerOpen, setReporteeActivityDrawerOpen] =
         useState<boolean>(false)
 
-    const { activityShow } = useAgentManagerContext()
-    const {
-        activityTypeList,
-        getAgentActivityTypeData,
-        setSelectedActivityName,
-    } = useAgentActivityTypeData()
+    const { activityShow, setSelectedActivityName } = useAgentManagerContext()
+    const { activityTypeList, getAgentActivityTypeData } =
+        useAgentActivityTypeData()
 
     const { agentActivityReporteeData, getAgentActivityReporteeData } =
         useAgentActivityReporteeData()
@@ -184,7 +181,7 @@ export const ActivityList = () => {
         },
         {
             field: 'completeDue',
-            headerName: 'Total Due Date',
+            headerName: 'Total Due Today',
             sortable: true,
             disableColumnMenu: true,
             flex: 4,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAgentManagerStore } from 'src/providers'
+import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
 
 interface IActivityType {
     activityName: string
@@ -40,7 +40,8 @@ export const useAgentActivityTypeData = () => {
     const [activityTypeList, setActivityTypeList] = useState<IActivityType[]>(
         []
     )
-    const [selectedActivityName, setSelectedActivityName] = useState<string>('')
+
+    const { selectedActivityName } = useAgentManagerContext()
 
     const getAgentActivityTypeData = useQuery(
         ['getUserActivityType'],
@@ -73,19 +74,14 @@ export const useAgentActivityTypeData = () => {
         {
             onSuccess: (res) => {
                 setActivitySideBarDetails(res.data.response)
-                console.log(res)
             },
         }
     )
-
-    console.log(selectedActivityName)
 
     return {
         activityTypeList,
         getAgentActivityTypeData,
         getAgentActivityTypeSidebarData,
-        selectedActivityName,
-        setSelectedActivityName,
         activitySideBarDetails,
     }
 }

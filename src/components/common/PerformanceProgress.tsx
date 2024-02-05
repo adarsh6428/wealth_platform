@@ -19,6 +19,7 @@ interface PerformanceProgressProps extends CircularProgressProps {
     showPercentage?: boolean
     hideContent?: boolean
     background?: string
+    valueInCompletePercent?: boolean
     colors?: [string, string, string]
 }
 
@@ -36,9 +37,16 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
         showPercentage,
         hideContent,
         background,
+        valueInCompletePercent,
         colors = [],
         ...circularProps
     } = props
+
+    const displayValue = valueInCompletePercent
+        ? maxValue !== 0
+            ? Math.round((progressValue / maxValue) * 100)
+            : 0
+        : progressValue
 
     return (
         <PerformanceProgressStyles>
@@ -57,7 +65,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
             />
             <CircularProgress
                 variant="determinate"
-                value={(progressValue / maxValue) * 100}
+                value={displayValue}
                 sx={{
                     color:
                         progressValue / maxValue < 0.4
@@ -84,7 +92,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                             variant="h6"
                             className="performance-progress-data"
                         >
-                            {progressValue}
+                            {displayValue}
                             {showPercentage && '%'}
                         </Typography>
                         {showMaxValue && (
@@ -92,7 +100,7 @@ export const PerformanceProgress: React.FC<PerformanceProgressProps> = (
                                 variant="body2"
                                 className="performance-progress-text"
                             >
-                                / {maxValue}
+                                / {valueInCompletePercent ? '100' : maxValue}
                             </Typography>
                         )}
                     </Stack>

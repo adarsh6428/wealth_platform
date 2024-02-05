@@ -238,6 +238,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 background={theme.palette.grey[300]}
                                 colors={circularProgressColors}
                                 size={80}
+                                valueInCompletePercent
                                 showPercentage
                             />
                         </Stack>

@@ -28,7 +28,7 @@ import {
 import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { convertTimestampDOB } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
 import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
 
@@ -362,7 +362,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {convertTimestamp(
+                                        {convertTimestampDOB(
                                             agentDetailAPI?.createdon ??
                                                 new Date().toString()
                                         )}
@@ -395,7 +395,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             </Typography>
                                             <Typography variant="h6">
                                                 {agentDetailAPI?.dob &&
-                                                    convertTimestamp(
+                                                    convertTimestampDOB(
                                                         agentDetailAPI?.dob
                                                     )}
                                             </Typography>

@@ -57,9 +57,9 @@ export const AddAccounts = ({
                             gap={2}
                             width="100%"
                             p={2}
-                            pr={isMobile ? 0 : 30}
+                            pr={isMobile ? 0 : 15}
                         >
-                            <Stack direction="column" gap={2} flex={0.7}>
+                            <Stack direction="column" gap={2} flex={0.5}>
                                 {watch('bankAccounts')?.map((bank, index) => (
                                     <Stack
                                         key={

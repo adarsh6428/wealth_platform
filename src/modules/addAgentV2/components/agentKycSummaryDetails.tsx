@@ -47,7 +47,7 @@ export const AgentKycSummaryDetails = () => {
     } = useAgentKycSummaryDetails()
 
     const theme = useTheme()
-
+    console.log(AgentData?.gender)
     return (
         <Stack>
             <KycSummaryDetailsStyled>

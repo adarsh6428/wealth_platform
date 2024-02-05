@@ -159,6 +159,7 @@ export const AddAccounts = ({
                                         label="IFSC Code"
                                         name={`bankAccounts.${selectedBank}.ifscCode`}
                                         alphaNumericOnly
+                                        uppercaseOnly
                                     />
                                 </Stack>
                                 <Stack

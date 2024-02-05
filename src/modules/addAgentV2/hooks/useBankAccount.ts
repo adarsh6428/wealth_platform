@@ -230,9 +230,10 @@ export const useBankAccounts = ({
                     ifscCode: bankDetailsForm.watch(
                         `bankAccounts.${id}.ifscCode`
                     ),
-                    isbankverified: bankDetailsForm.watch(
-                        `bankAccounts.${id}.isVerified`
-                    ),
+                    isbankverified: true,
+                    // isbankverified: bankDetailsForm.watch(
+                    //     `bankAccounts.${id}.isVerified`
+                    // ),
                 },
             ],
         })

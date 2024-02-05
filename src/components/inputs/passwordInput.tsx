@@ -1,5 +1,10 @@
 import { VisibilityOffOutlined, VisibilityOutlined } from '@mui/icons-material'
-import { IconButton, OutlinedInput, OutlinedInputProps } from '@mui/material'
+import {
+    IconButton,
+    OutlinedInput,
+    OutlinedInputProps,
+    useTheme,
+} from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { numberRegex } from 'src/utilities'
@@ -21,6 +26,7 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     disabled,
     ...props
 }) => {
+    const theme = useTheme()
     const { control, register } = useFormContext()
     const [showPassword, setShowPassword] = useState(false)
     const {
@@ -53,9 +59,13 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                         }}
                     >
                         {showPassword ? (
-                            <VisibilityOffOutlined />
+                            <VisibilityOffOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
                         ) : (
-                            <VisibilityOutlined />
+                            <VisibilityOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
                         )}
                     </IconButton>
                 }

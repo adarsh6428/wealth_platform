@@ -402,7 +402,7 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
 const SwitchStyle = styled(Switch)(({ theme }) => ({
     size: 'small',
     '& .MuiSwitch-track': {
-        borderRadius: 26 / 2,
+        borderRadius: 12,
         opacity: 1,
         border: `1px solid ${theme.palette.info.light}`,
         transition: theme.transitions.create(['background-color'], {
@@ -411,7 +411,7 @@ const SwitchStyle = styled(Switch)(({ theme }) => ({
     },
     '& .Mui-checked + .MuiSwitch-track': {
         background: `${theme.palette.common.black} !important`,
-        opacity: '1 !important',
+        opacity: '1',
     },
     '& .MuiSwitch-thumb': {
         background: theme.palette.info.light,

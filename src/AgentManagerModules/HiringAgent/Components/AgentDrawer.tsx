@@ -25,10 +25,10 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
-import { convertTimestampDOB } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
 import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
 
@@ -362,9 +362,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {convertTimestampDOB(
-                                            agentDetailAPI?.createdon ??
-                                                new Date().toString()
+                                        {format(
+                                            new Date(
+                                                agentDetailAPI?.createdon ??
+                                                    new Date().toString()
+                                            ),
+                                            'do MMM, yyyy'
                                         )}
                                     </Typography>
                                 </Grid>
@@ -394,10 +397,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 Date of Birth
                                             </Typography>
                                             <Typography variant="h6">
-                                                {agentDetailAPI?.dob &&
-                                                    convertTimestampDOB(
+                                                {format(
+                                                    new Date(
                                                         agentDetailAPI?.dob
-                                                    )}
+                                                    ),
+                                                    'do MMM, yyyy'
+                                                )}
                                             </Typography>
                                         </Grid>
                                         <Grid xs={6} item>

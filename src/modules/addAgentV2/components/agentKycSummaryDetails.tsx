@@ -47,7 +47,6 @@ export const AgentKycSummaryDetails = () => {
     } = useAgentKycSummaryDetails()
 
     const theme = useTheme()
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -473,25 +472,27 @@ export const AgentKycSummaryDetails = () => {
                                                     placeholder="Select Education"
                                                 />
                                             </>
-                                            <>
-                                                <Divider />
-                                                <Typography variant="h4">
-                                                    Licensing Details
-                                                </Typography>
-                                                <TextInput
-                                                    name="euin"
-                                                    placeholder="Enter EUIN"
-                                                    label="EUIN"
-                                                    maxLength={7}
-                                                />
-                                                <TextInput
-                                                    name="arn"
-                                                    placeholder="Enter ARN"
-                                                    label="ARN"
-                                                    maxLength={6}
-                                                    type="number"
-                                                />
-                                            </>
+                                            {AgentData?.userRole === 'SUBR' && (
+                                                <>
+                                                    <Divider />
+                                                    <Typography variant="h4">
+                                                        Licensing Details
+                                                    </Typography>
+                                                    <TextInput
+                                                        name="euin"
+                                                        placeholder="Enter EUIN"
+                                                        label="EUIN"
+                                                        maxLength={7}
+                                                    />
+                                                    <TextInput
+                                                        name="arn"
+                                                        placeholder="Enter ARN"
+                                                        label="ARN"
+                                                        maxLength={6}
+                                                        type="number"
+                                                    />
+                                                </>
+                                            )}
                                         </Stack>
                                         <Stack direction="column" gap={2}>
                                             <Stack>

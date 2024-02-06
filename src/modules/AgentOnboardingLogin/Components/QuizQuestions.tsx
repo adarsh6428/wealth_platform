@@ -414,6 +414,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(1),
+        paddingLeft: theme.spacing(4),
         '& .dot': {
             cursor: 'pointer',
             display: 'inline-block',
@@ -428,7 +429,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.footer-btns': {
-        position: 'absolute',
+        position: 'fixed',
         bottom: 0,
         width: '-webkit-fill-available',
         padding: theme.spacing(2),

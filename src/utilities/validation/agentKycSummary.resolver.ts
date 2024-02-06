@@ -2,7 +2,6 @@ import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
 import {
     aadhaarRegex,
-    arnRegex,
     euinRegex,
     nameRegex,
     panRegex,
@@ -32,10 +31,7 @@ export const agentKycSchema = yup.object().shape({
         .string()
         .required('EUIN is Required field')
         .matches(euinRegex, 'Enter Valid EUIN'),
-    arn: yup
-        .string()
-        .required('ARN is Required field')
-        .matches(arnRegex, 'Enter Valid ARN'),
+    arn: yup.string().required('ARN is Required field'),
     education: yup.string().required('Education is Required field'),
     aadhaarNo: yup
         .string()

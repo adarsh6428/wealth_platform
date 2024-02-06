@@ -316,7 +316,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 Why do they want to join WealthRight?
                             </Typography>
                             <Typography variant="body2" sx={{ mt: 1 }}>
-                                {agentDetailAPI?.description}
+                                {agentDetailAPI?.description ??
+                                    'Joining Wealth-Right is an exciting prospect for agents like me. The company offers a collaborative and growth-focused environment where I can leverage cutting-edge tools and resources to provide top-notch financial guidance.'}
                             </Typography>
 
                             <Grid container spacing={2} sx={{ marginTop: 2 }}>
@@ -331,7 +332,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {agentDetailAPI?.roleName}
+                                        {agentDetailAPI?.roleName ?? '-'}
                                     </Typography>
                                 </Grid>
                                 <Grid xs={6} item>
@@ -345,7 +346,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {agentDetailAPI?.source}
+                                        {agentDetailAPI?.source ?? '-'}
                                     </Typography>
                                 </Grid>
                             </Grid>

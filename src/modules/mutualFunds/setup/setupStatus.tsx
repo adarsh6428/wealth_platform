@@ -201,7 +201,8 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             title: 'FATCA Declaration',
             disabled:
                 !bseClientDetails?.isCustomerAuthenticated ||
-                !bseClientDetails.isNomineesAuthenticated,
+                (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+                    !bseClientDetails.isNomineesAuthenticated),
             hidden: false,
             value: EFundSetupSteps.fatcaRegistration,
             description: fatcaDescription,
@@ -223,7 +224,8 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             title: 'Mandate Registration',
             disabled:
                 !bseClientDetails?.isCustomerAuthenticated ||
-                !bseClientDetails.isNomineesAuthenticated,
+                (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+                    !bseClientDetails.isNomineesAuthenticated),
             value: EFundSetupSteps.mandateRegistration,
             hidden: false,
             description: mandateDescription,

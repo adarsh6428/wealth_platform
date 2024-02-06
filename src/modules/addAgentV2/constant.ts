@@ -14,9 +14,9 @@ export const GenderMap = {
 }
 
 export const ReverseGenderMap = {
-    female: 'f',
-    male: 'm',
-    transgender: 't',
+    Female: 'f',
+    Male: 'm',
+    Transgender: 't',
 }
 
 export const CustomAddressCountryMasters = countryMasters.map((country) => ({

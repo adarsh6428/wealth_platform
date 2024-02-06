@@ -129,11 +129,13 @@ export const AuthenticateClient = () => {
                                 >
                                     Authenticate Primary Client
                                 </LoadingButton>
-                                {!bseClientDetails?.nominees.length && (
-                                    <Typography variant="body1">
-                                        *Available after nominee setup
-                                    </Typography>
-                                )}
+                                {bseClientDetails?.investingFor?.toLowerCase() !==
+                                    'minor' &&
+                                    !bseClientDetails?.nominees.length && (
+                                        <Typography variant="body1">
+                                            *Available after nominee setup
+                                        </Typography>
+                                    )}
                             </Stack>
                         )}
                     </Stack>

@@ -79,19 +79,17 @@ export const OnboardingStepperForm = () => {
                             Welcome to WealthRight, {agentDetailAPI?.firstName}!
                         </Typography>
 
-                        <Stack
-                            // component={Link}
-                            // href=""
-                            // target="_blank"
-                            // underline="hover"
-                            direction="row"
-                            gap={1}
+                        <Link
+                            to="https://www.wealth-right.com/about"
+                            style={{ width: '100%', textDecoration: 'none' }}
                         >
-                            <Typography color="info.main" fontWeight={700}>
-                                KNOW MORE ABOUT US
-                            </Typography>
-                            <OpenInNewOutlinedIcon color="info" />
-                        </Stack>
+                            <Stack direction="row" gap={1}>
+                                <Typography color="info.main" fontWeight={700}>
+                                    KNOW MORE ABOUT US
+                                </Typography>
+                                <OpenInNewOutlinedIcon color="info" />
+                            </Stack>
+                        </Link>
                     </Stack>
 
                     <Stack gap={2}>

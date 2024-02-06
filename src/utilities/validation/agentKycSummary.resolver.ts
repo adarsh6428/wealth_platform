@@ -1,5 +1,6 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
+import { useAddAgentContext } from 'src/providers/addAgent'
 import {
     aadhaarRegex,
     euinRegex,
@@ -26,40 +27,57 @@ const documentResolver = yup.object().shape({
     type: yup.string().required('Required field'),
     subtype: yup.string(),
 })
-export const agentKycSchema = yup.object().shape({
-    euin: yup
-        .string()
-        .required('EUIN is Required field')
-        .matches(euinRegex, 'Enter Valid EUIN'),
-    arn: yup.string().required('ARN is Required field'),
-    education: yup.string().required('Education is Required field'),
-    aadhaarNo: yup
-        .string()
-        .required('Required field')
-        .matches(aadhaarRegex, 'Invalid Aadhaar number'),
-    panNo: yup
-        .string()
-        .required('Required field')
-        .matches(panRegex, 'Invalid PAN number'),
 
-    gender: yup.string().required('Required field'),
-    isCommunicationAddSame: yup.boolean().required('Required field'),
-    addresses: yup.array().of(addressResolver),
-    docs: yup.array().of(documentResolver),
-    fullName: yup
-        .string()
-        .required('Name is required')
-        .min(3, 'Name must be at least 3 characters')
-        .max(50, 'Name cannot exceed 50 characters')
-        .matches(nameRegex, 'Enter valid name'),
-    dateOfBirth: yup
-        .date()
-        .max(
-            maxDOB,
-            `Date of Birth field must be earlier than ${format(maxDOB, 'yyyy')}`
-        )
-        .required('Required field')
-        .typeError('Required field'),
-})
+export const AddAgentKycResolver = () => {
+    const { AgentData } = useAddAgentContext()
 
-export type TAgentKycSchema = yup.InferType<typeof agentKycSchema>
+    const agentKycSchema = yup.object().shape({
+        euin: yup.string().when({
+            is: () =>
+                AgentData?.channelid === 2 &&
+                (AgentData?.userRole === 'MEUIN' ||
+                    AgentData?.userRole === 'MSUBR'),
+            then: (schema) =>
+                schema
+                    .required('EUIN is Required field')
+                    .matches(euinRegex, 'Enter Valid EUIN'),
+        }),
+        arn: yup.string().when({
+            is: () =>
+                AgentData?.channelid === 2 && AgentData?.userRole === 'MSUBR',
+            then: (schema) => schema.required('ARN number is Required field'),
+        }),
+        education: yup.string().required('Education is Required field'),
+        aadhaarNo: yup
+            .string()
+            .required('Required field')
+            .matches(aadhaarRegex, 'Invalid Aadhaar number'),
+        panNo: yup
+            .string()
+            .required('Required field')
+            .matches(panRegex, 'Invalid PAN number'),
+
+        gender: yup.string().required('Required field'),
+        isCommunicationAddSame: yup.boolean().required('Required field'),
+        addresses: yup.array().of(addressResolver),
+        docs: yup.array().of(documentResolver),
+        fullName: yup
+            .string()
+            .required('Name is required')
+            .min(3, 'Name must be at least 3 characters')
+            .max(50, 'Name cannot exceed 50 characters')
+            .matches(nameRegex, 'Enter valid name'),
+        dateOfBirth: yup
+            .date()
+            .max(
+                maxDOB,
+                `Date of Birth field must be earlier than ${format(
+                    maxDOB,
+                    'yyyy'
+                )}`
+            )
+            .required('Required field')
+            .typeError('Required field'),
+    })
+    return agentKycSchema
+}

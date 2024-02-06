@@ -9,6 +9,18 @@ import { useAddAgentContext } from 'src/providers/addAgent'
 import { IKYCForm, aadhaarRegex, panRegex, yup } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 
+interface IUserAddress {
+    addressType: string
+    addressLine1: string
+    addressLine2: string
+    addressLine3: string
+    addressLine4: string
+    addressLine5: string
+    cityName: string
+    stateName: string
+    pinCode: string
+    countryName: string
+}
 export const useAddAgentKyc = () => {
     const { setAgentData, userType, AgentData } = useAddAgentContext()
 
@@ -112,16 +124,17 @@ export const useAddAgentKyc = () => {
             authAxios.get(getApiUrl('agentOtpVerification', values)),
         {
             onSuccess: (response) => {
-                setAgentData({
+                setAgentData((p) => ({
                     ...response.data.response,
+                    channelid: p?.channelid,
                     aadharNo: response.data.response.aadharNumber,
+                    userRole: p?.userRole,
                     userAddresses: response.data.response.userAddresses?.map(
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        (item: any) => ({
+                        (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',
                             addressline1: item.addressLine1,
                             addressline2: item.addressLine2,
-
                             cityname: item.cityName,
                             statename: item.stateName,
                             pincode: item.pinCode,
@@ -132,7 +145,7 @@ export const useAddAgentKyc = () => {
                     // permanentCommonAddressSame:
                     //     response?.data?.response?.permanentCommonAddressSame ??
                     //     true,
-                })
+                }))
             },
             onError: (error: AxiosError) => {
                 updateErrorMessage(error?.message)

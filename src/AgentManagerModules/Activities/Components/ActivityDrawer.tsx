@@ -2,25 +2,18 @@ import {
     ArrowForwardOutlined,
     Close,
     East,
-    MoreVert,
     SearchOutlined,
     West,
 } from '@mui/icons-material'
 import {
     Box,
-    Button,
-    Card,
     Chip,
     CircularProgress,
-    Dialog,
     DialogContent,
     DialogTitle,
     Divider,
     Drawer,
     IconButton,
-    List,
-    ListItem,
-    ListItemText,
     OutlinedInput,
     Stack,
     Typography,
@@ -30,15 +23,16 @@ import {
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
+import { ActivityDetails } from 'src/modules/Home'
 import { useAgentManagerContext } from 'src/providers'
+import { convertTimestamp } from 'src/utilities'
 import { IActivitySidebar, PriorityIcons, useAgentActivityTypeData } from '..'
-import { assigneeActivityList } from './Activity.constant'
 
 interface IActivityDrawerProps {
     activityDrawerOpen: boolean
     handleActivityDrawer: () => void
-    isActivityDetailsOpen: boolean
-    handleIsActivityDetailsOpen: () => void
+    isActivityOpenSection: 'agent' | 'client' | 'activity'
+    handleIsActivityOpen: (val: 'agent' | 'client' | 'activity') => void
 }
 
 type StatusColors = {
@@ -56,13 +50,16 @@ const chipStatusColors: StatusColors = {
 export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     activityDrawerOpen,
     handleActivityDrawer,
-    isActivityDetailsOpen,
-    handleIsActivityDetailsOpen,
+    isActivityOpenSection,
+    handleIsActivityOpen,
 }) => {
     const theme = useTheme()
     const [activeAssigneeTab, setActiveAssigneeTab] = useState<string>('All')
     const [searchValue, setSearchValue] = useState('')
-    const [activityDetailsInfo, setActivityDetailsInfo] = useState<number>(0)
+    const [activityAgentDetailsInfo, setActivityAgentDetailsInfo] =
+        useState<string>('')
+    const [currentActiveClientActivity, setCurrentActiveClientActivity] =
+        useState<string>('')
     const [activityComment, setActivityComment] = useState<string>('')
     const [isTakeActionDialogOpen, setIsTakeActionDialogOpen] =
         useState<boolean>(false)
@@ -101,9 +98,20 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         setSearchValue(event.target.value)
     }
 
-    const handleRowClick = (rowData: GridRowParams) => {
-        setActivityDetailsInfo(rowData.row.id)
-        handleIsActivityDetailsOpen()
+    const handleRowClick = (
+        rowData: GridRowParams,
+        val: 'agent' | 'client' | 'activity'
+    ) => {
+        setActivityAgentDetailsInfo(rowData.row.assignedTo)
+        handleIsActivityOpen(val)
+    }
+
+    const handleAgentRowClick = (
+        rowData: GridRowParams,
+        val: 'agent' | 'client' | 'activity'
+    ) => {
+        setCurrentActiveClientActivity(rowData.row.id)
+        handleIsActivityOpen(val)
     }
 
     interface ReducedTask {
@@ -115,25 +123,34 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     const reduceTasks = (data: IActivitySidebar[]): ReducedTask[] => {
         const reducedData: Record<
             string,
-            { id: string; activityName: string; count: number }
+            {
+                id: string
+                activityName: string
+                count: number
+                assignedTo: string
+            }
         > = {}
 
         data.forEach((task) => {
-            const { id, assignedName, activityName } = task
+            const { assignedName, activityName } = task
             if (activityName === selectedActivityName) {
                 if (!reducedData[assignedName]) {
-                    reducedData[assignedName] = { id, activityName, count: 0 }
+                    reducedData[assignedName] = {
+                        count: 0,
+                        ...task,
+                    }
                 }
                 reducedData[assignedName].count += 1
             }
         })
 
         const result: ReducedTask[] = Object.entries(reducedData).map(
-            ([assignedName, { id, activityName, count }]) => ({
+            ([assignedName, { id, activityName, count, assignedTo }]) => ({
                 id,
                 activityName,
                 assignedName,
                 totalTasks: count,
+                assignedTo,
             })
         )
 
@@ -145,6 +162,10 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
             activity.assignedName
                 .toLowerCase()
                 .includes(searchValue.toLowerCase())
+    )
+
+    const searchAgentActivityListFilter = activitySideBarDetails.filter(
+        (activity) => activity.assignedTo === activityAgentDetailsInfo
     )
 
     const assigneeTableColumns: GridColDef[] = [
@@ -200,8 +221,49 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         },
     ]
 
-    const currentActivityObject = activityTypeList.find(
+    const agentActivityListColumns: GridColDef[] = [
+        {
+            field: 'taskSubHeading',
+            headerName: 'Name',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 4,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => params.row.taskSubHeading.split('|')[0],
+        },
+        {
+            field: 'closedDate',
+            headerName: 'Due Date',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 3,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => convertTimestamp(params.row.closedDate),
+        },
+        {
+            field: 'status',
+            headerName: 'Status',
+            sortable: true,
+            disableColumnMenu: true,
+            flex: 3,
+            headerClassName: 'hiring-table-header',
+            renderCell: (params) => (
+                <Chip
+                    label={params.row.status}
+                    sx={{
+                        background: '#671A1A',
+                    }}
+                />
+            ),
+        },
+    ]
+
+    const currentSelectedActivityObject = activityTypeList.find(
         (activity) => activity.activityName === selectedActivityName
+    )
+
+    const currentClientActivityObject = activitySideBarDetails.find(
+        (activity) => activity.id === currentActiveClientActivity
     )
 
     return (
@@ -226,15 +288,22 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                 <DialogTitle>
                     <Stack className="content-between">
                         <Stack flexDirection="row" alignItems="center" gap={1}>
-                            {isActivityDetailsOpen && (
+                            {(isActivityOpenSection === 'client' ||
+                                isActivityOpenSection === 'activity') && (
                                 <IconButton
-                                    onClick={handleIsActivityDetailsOpen}
+                                    onClick={() =>
+                                        isActivityOpenSection === 'client'
+                                            ? handleIsActivityOpen('agent')
+                                            : handleIsActivityOpen('client')
+                                    }
                                 >
                                     <West />
                                 </IconButton>
                             )}
                             <Typography variant="h6">
-                                Managed Activity&apos;s Details
+                                {isActivityOpenSection === 'client'
+                                    ? 'List of Activity Instances'
+                                    : `Managed Activity's Details`}
                             </Typography>
                         </Stack>
                         <IconButton
@@ -248,12 +317,14 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
 
                 <Divider />
 
-                {!isActivityDetailsOpen && (
+                {isActivityOpenSection === 'agent' && (
                     <DialogContent>
                         <Stack className="content-between">
                             <Stack gap={2}>
                                 <Typography variant="h3">
-                                    {currentActivityObject?.activityDesc}
+                                    {
+                                        currentSelectedActivityObject?.activityDesc
+                                    }
                                 </Typography>
                                 <Stack
                                     flexDirection="row"
@@ -262,7 +333,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 >
                                     <PriorityIcons
                                         val={
-                                            currentActivityObject?.priority ??
+                                            currentSelectedActivityObject?.priority ??
                                             ''
                                         }
                                     />
@@ -283,16 +354,19 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </Stack>
                             <PerformanceProgress
                                 progressValue={
-                                    currentActivityObject?.activityClosed ?? 0
+                                    currentSelectedActivityObject?.activityClosed ??
+                                    0
                                 }
                                 maxValue={
-                                    currentActivityObject?.activityCount ?? 0
+                                    currentSelectedActivityObject?.activityCount ??
+                                    0
                                 }
                                 isBlock
                                 background={theme.palette.grey[300]}
                                 colors={circularProgressColors}
                                 size={80}
                                 showPercentage
+                                valueInCompletePercent
                             />
                         </Stack>
 
@@ -373,24 +447,183 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     rowHeight={54}
                                     columnHeaderHeight={44}
                                     hideFooter
-                                    onRowClick={handleRowClick}
-                                    // onRowClick={handleRowClick}
+                                    onRowClick={(data) =>
+                                        handleRowClick(data, 'client')
+                                    }
                                 />
                             </Box>
                         )}
                     </DialogContent>
                 )}
 
-                {isActivityDetailsOpen && (
+                {isActivityOpenSection === 'client' && (
+                    <DialogContent>
+                        <Stack className="content-between">
+                            <Stack gap={1}>
+                                <Typography variant="h4">
+                                    {
+                                        activitySideBarDetails.find(
+                                            (activity) =>
+                                                activity.assignedTo ===
+                                                activityAgentDetailsInfo
+                                        )?.assignedName
+                                    }
+                                </Typography>
+                                <Box>
+                                    <Typography variant="body2">
+                                        {
+                                            activitySideBarDetails.find(
+                                                (activity) =>
+                                                    activity.assignedTo ===
+                                                    activityAgentDetailsInfo
+                                            )?.assignedTo
+                                        }
+                                    </Typography>
+                                </Box>
+                            </Stack>
+                        </Stack>
+
+                        <Divider sx={{ mt: 3 }} />
+
+                        <Stack className="content-between" sx={{ mt: 3 }}>
+                            <Stack gap={0.5} alignItems="flex-start">
+                                <Typography variant="h4">
+                                    {
+                                        currentSelectedActivityObject?.activityDesc
+                                    }
+                                </Typography>
+
+                                <Stack flexDirection="row" alignItems="center">
+                                    <Typography variant="body2">
+                                        23rd Nov, 23
+                                    </Typography>
+                                    <ArrowForwardOutlined />
+                                    <Typography variant="body2">
+                                        30th Nov, 23
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                            <PerformanceProgress
+                                progressValue={
+                                    currentSelectedActivityObject?.activityClosed ??
+                                    0
+                                }
+                                maxValue={
+                                    currentSelectedActivityObject?.activityCount ??
+                                    0
+                                }
+                                isBlock
+                                background={theme.palette.grey[300]}
+                                colors={circularProgressColors}
+                                size={80}
+                                showPercentage
+                                valueInCompletePercent
+                            />
+                        </Stack>
+
+                        <Typography variant="h4" sx={{ mt: 3 }}>
+                            All Instances
+                        </Typography>
+
+                        <Stack className="chip-container">
+                            <Chip
+                                label="All"
+                                className={`chip-item ${
+                                    activeAssigneeTab === 'All' ? 'active' : ''
+                                }`}
+                                onClick={() => handleActiveAssigeeTab('All')}
+                            />
+                            <Chip
+                                label="Open"
+                                className={`chip-item ${
+                                    activeAssigneeTab === 'OPEN' ? 'active' : ''
+                                }`}
+                                onClick={() => handleActiveAssigeeTab('OPEN')}
+                            />
+                            <Chip
+                                label="In Progress"
+                                className={`chip-item ${
+                                    activeAssigneeTab === 'INPG' ? 'active' : ''
+                                }`}
+                                onClick={() => handleActiveAssigeeTab('INPG')}
+                            />
+                            <Chip
+                                label="Closed"
+                                className={`chip-item ${
+                                    activeAssigneeTab === 'CLSD' ? 'active' : ''
+                                }`}
+                                onClick={() => handleActiveAssigeeTab('CLSD')}
+                            />
+                        </Stack>
+
+                        <Box sx={{ mt: 2 }}>
+                            <OutlinedInput
+                                fullWidth
+                                type="text"
+                                placeholder="search"
+                                className="search-item"
+                                value={searchValue}
+                                onChange={handleSearchValue}
+                                endAdornment={
+                                    <IconButton>
+                                        <SearchOutlined
+                                            sx={{
+                                                color: theme.palette.common
+                                                    .lightThemeBlue,
+                                            }}
+                                        />
+                                    </IconButton>
+                                }
+                            />
+                        </Box>
+
+                        {getAgentActivityTypeSidebarData.isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    my: 4,
+                                }}
+                            >
+                                <CircularProgress
+                                    sx={{
+                                        color: theme.palette.common.white,
+                                    }}
+                                />
+                            </Box>
+                        ) : (
+                            <Box className="hiring-agent-table-data">
+                                <DataGrid
+                                    rows={searchAgentActivityListFilter}
+                                    columns={agentActivityListColumns}
+                                    className="hiring-data-table"
+                                    disableVirtualization
+                                    pageSizeOptions={[100]}
+                                    rowHeight={54}
+                                    columnHeaderHeight={44}
+                                    hideFooter
+                                    onRowClick={(data) =>
+                                        handleAgentRowClick(data, 'activity')
+                                    }
+                                />
+                            </Box>
+                        )}
+                    </DialogContent>
+                )}
+
+                <ActivityDetails
+                    allActivities={[currentClientActivityObject]}
+                />
+
+                {/* {isActivityOpenSection === 'activity' && (
                     <DialogContent>
                         <Stack className="viewing-stack">
                             <Typography variant="body2">Viewing</Typography>
                             <Typography variant="h6">
                                 {
-                                    assigneeActivityList.find(
-                                        (assignee) =>
-                                            assignee.id === activityDetailsInfo
-                                    )?.name
+                                    currentClientActivityObject?.taskSubHeading.split(
+                                        '|'
+                                    )[0]
                                 }
                             </Typography>
                         </Stack>
@@ -402,14 +635,31 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 alignItems="center"
                             >
                                 <Typography variant="body2">
-                                    23rd Nov, 23
+                                    {convertTimestamp(
+                                        currentClientActivityObject?.createdon ??
+                                            ''
+                                    )}
                                 </Typography>
                                 <ArrowForwardOutlined />
                                 <Typography variant="body2">
-                                    30th Nov, 23
+                                    {convertTimestamp(
+                                        currentClientActivityObject?.endDate ??
+                                            ''
+                                    )}
                                 </Typography>
                             </Stack>
-                            <Typography variant="body2">2 days left</Typography>
+                            <Typography variant="body2">
+                                {`${differenceInDays(
+                                    new Date(
+                                        currentClientActivityObject?.endDate ??
+                                            ''
+                                    ),
+                                    new Date(
+                                        currentClientActivityObject?.createdon ??
+                                            ''
+                                    )
+                                )} days left`}
+                            </Typography>
                         </Stack>
 
                         <Card sx={{ mt: 2, p: 2 }}>
@@ -417,26 +667,44 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 <Stack className="content-between">
                                     <Chip
                                         label={
-                                            assigneeActivityList.find(
-                                                (assignee) =>
-                                                    assignee.id ===
-                                                    activityDetailsInfo
+                                            activitySideBarDetails.find(
+                                                (activity) =>
+                                                    activity.assignedTo ===
+                                                    activityAgentDetailsInfo
                                             )?.status
                                         }
                                         sx={{
                                             background:
                                                 chipStatusColors[
-                                                    assigneeActivityList.find(
-                                                        (assignee) =>
-                                                            assignee.id ===
-                                                            activityDetailsInfo
+                                                    activitySideBarDetails.find(
+                                                        (activity) =>
+                                                            activity.assignedTo ===
+                                                            activityAgentDetailsInfo
                                                     )
                                                         ?.status as keyof StatusColors
                                                 ] || null,
                                         }}
                                     />
-                                    {/* <PriorityIcons val={2} /> */}
                                 </Stack>
+
+                                 <ActivityCard
+                                    activity={item}
+                                    key={
+                                        item.uniqueID +
+                                        item.activityName +
+                                        item.closedDate +
+                                        item.startDate +
+                                        item.updatedby
+                                    }
+                                    onClickAction={() => {
+                                        setSelectedActivity(item)
+                                        const params = new URLSearchParams(
+                                            searchParam
+                                        )
+                                        params.set('activity', item.id)
+                                        setSearchParam(params)
+                                    }}
+                                /> 
 
                                 <Stack gap={0.5}>
                                     <Typography variant="h5">
@@ -640,7 +908,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </List>
                         </Dialog>
                     </DialogContent>
-                )}
+                )} */}
             </ActivityDrawerStyle>
         </Drawer>
     )

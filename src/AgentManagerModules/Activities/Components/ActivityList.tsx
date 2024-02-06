@@ -44,14 +44,15 @@ export const ActivityList = () => {
         useState<GridRowSelectionModel>([])
 
     const [activityDrawerOpen, setActivityDrawerOpen] = useState<boolean>(false)
-    // const [activitySelected, setActivitySelected] = useState<number>(0)
-    const [isActivityDetailsOpen, setIsActivityDetailsOpen] =
-        useState<boolean>(false)
+    const [isActivityOpenSection, setIsActivityOpenSection] = useState<
+        'agent' | 'client' | 'activity'
+    >('agent')
 
     const [reporteeActivityDrawerOpen, setReporteeActivityDrawerOpen] =
         useState<boolean>(false)
 
-    const { activityShow, setSelectedActivityName } = useAgentManagerContext()
+    const { activityShow, setSelectedActivityName, setReporteeAgentActive } =
+        useAgentManagerContext()
     const { activityTypeList, getAgentActivityTypeData } =
         useAgentActivityTypeData()
 
@@ -66,8 +67,8 @@ export const ActivityList = () => {
         setCurrentActivityActiveChip(value)
     }
 
-    const handleIsActivityDetailsOpen = () => {
-        setIsActivityDetailsOpen(!isActivityDetailsOpen)
+    const handleIsActivityOpen = (val: 'agent' | 'client' | 'activity') => {
+        setIsActivityOpenSection(val)
     }
 
     const handleRowClick = (rowData: GridRowParams) => {
@@ -76,8 +77,10 @@ export const ActivityList = () => {
         // setActivitySelected(rowData.row.activityName)
     }
 
-    const handleReporteeRowClick = () => {
+    const handleReporteeRowClick = (rowData: GridRowParams) => {
         handleReporteeActivityDrawer()
+        console.log(rowData)
+        setReporteeAgentActive(rowData.row.userId)
     }
 
     const handleSearchValue = (event: {
@@ -88,7 +91,7 @@ export const ActivityList = () => {
 
     const handleActivityDrawer = () => {
         setActivityDrawerOpen(!activityDrawerOpen)
-        setIsActivityDetailsOpen(false)
+        setIsActivityOpenSection('agent')
     }
 
     const handleReporteeActivityDrawer = () => {
@@ -236,7 +239,7 @@ export const ActivityList = () => {
     return (
         <ActivityListStyles>
             <AgentListStyles>
-                {activityShow === 'by Activity Type' && (
+                {activityShow === 'All Activities' && (
                     <Container>
                         {rowSelectionModel.length === 0 ? (
                             <Stack className="chip-filter-container">
@@ -395,15 +398,13 @@ export const ActivityList = () => {
                         <ActivityDrawer
                             activityDrawerOpen={activityDrawerOpen}
                             handleActivityDrawer={handleActivityDrawer}
-                            isActivityDetailsOpen={isActivityDetailsOpen}
-                            handleIsActivityDetailsOpen={
-                                handleIsActivityDetailsOpen
-                            }
+                            isActivityOpenSection={isActivityOpenSection}
+                            handleIsActivityOpen={handleIsActivityOpen}
                         />
                     </Container>
                 )}
 
-                {activityShow === 'Across Reportees' && (
+                {activityShow === 'Activities by Reportees' && (
                     <Container>
                         <Stack className="selected-items-container">
                             <Stack className="selected-items-btns">

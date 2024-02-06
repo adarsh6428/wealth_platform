@@ -26,6 +26,7 @@ import { differenceInDays, differenceInYears, format } from 'date-fns'
 import { Fragment, SetStateAction, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useGlobalContext, useLoginStore } from 'src/providers'
 import {
     IActivityDetails,
@@ -236,6 +237,7 @@ export const ActivityDetails = ({
     color,
     priority,
 }: ActivityDetailsProps) => {
+    const { isMobile } = useViewPort()
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
     const theme = useTheme()
@@ -301,7 +303,7 @@ export const ActivityDetails = ({
         <Drawer
             PaperProps={{
                 sx: {
-                    width: '100%',
+                    width: isMobile ? '100%' : '540px',
                     backgroundColor: theme.palette.background.default,
                 },
             }}

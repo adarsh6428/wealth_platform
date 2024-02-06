@@ -268,7 +268,7 @@ export const HiringAgent = () => {
             minWidth: 120,
             headerClassName: 'hiring-table-header',
             renderCell: (params) =>
-                params?.value?.length === 0 ? (
+                params?.value === '0' ? (
                     '-'
                 ) : (
                     <Chip

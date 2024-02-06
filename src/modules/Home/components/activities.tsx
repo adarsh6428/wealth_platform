@@ -24,7 +24,7 @@ const getDividerColor = (priority: 'HIGH' | 'MEDIUM' | 'LOW') => {
             return 'common.white'
     }
 }
-const ActivityCard = ({
+export const ActivityCard = ({
     activity,
     onClickAction,
 }: {

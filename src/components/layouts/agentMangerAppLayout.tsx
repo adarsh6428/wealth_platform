@@ -96,7 +96,7 @@ const AgentManagerHeader = () => {
                                         color: theme.palette.common.white,
                                     }}
                                 >
-                                    {`Managed Activities (${activityShow})`}{' '}
+                                    {activityShow}
                                     <KeyboardArrowDownOutlined />
                                 </Button>
                                 <Menu
@@ -117,20 +117,20 @@ const AgentManagerHeader = () => {
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'by Activity Type'
+                                                'All Activities'
                                             )
                                         }
                                     >
-                                        by Activity Type
+                                        All Activities
                                     </MenuItem>
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'Across Reportees'
+                                                'Activities by Reportees'
                                             )
                                         }
                                     >
-                                        Across Reportees
+                                        Activities by Reportees
                                     </MenuItem>
                                 </Menu>
                             </div>

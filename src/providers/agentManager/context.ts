@@ -15,13 +15,16 @@ interface IAgentBoarding {
     setActivityShow: React.Dispatch<React.SetStateAction<string>>
     selectedActivityName?: string
     setSelectedActivityName: React.Dispatch<React.SetStateAction<string>>
+    reporteeAgentActive?: string
+    setReporteeAgentActive: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const AgentManagerContext = createContext<IAgentBoarding>({
     setAgentManagerDetailAPI: () => {},
-    activityShow: 'by Activity Type',
+    activityShow: 'All Activities',
     setActivityShow: () => {},
     setSelectedActivityName: () => {},
+    setReporteeAgentActive: () => {},
 })
 
 export const useAgentManagerContext = () => useContext(AgentManagerContext)

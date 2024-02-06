@@ -45,10 +45,12 @@ export const useBankAccounts = ({
     onSuccessAction,
     customerId,
     saveAndExitAction,
+    selectedBankIndex,
 }: {
     onSuccessAction: () => void
     customerId?: string
     saveAndExitAction?: () => void
+    selectedBankIndex: number
 }) => {
     const { setIsAddAgentOpen } = useAddAgentContext()
     const { confirmBeforeAction } = useGlobalContext()
@@ -56,7 +58,6 @@ export const useBankAccounts = ({
     const { userId } = useParams()
     const { updateAgentDetail } = useUpdateAgent()
 
-    const { userType } = useAddAgentContext()
     const bankDetailsForm = useForm({
         mode: 'all',
         resolver: yupResolver(
@@ -74,6 +75,7 @@ export const useBankAccounts = ({
                         bankAccountHolder: yup.string(),
                         bankRegId: yup.string().nullable(),
                         id: yup.number(),
+                        isSaveDisabled: yup.boolean(),
                     })
                 ),
             })
@@ -101,6 +103,7 @@ export const useBankAccounts = ({
                         ifscCode: bank.ifscCode,
                         bankRegId: bank.BankdetailsId ?? undefined,
                         isVerified: bank.isbankverified ?? false,
+                        isSaveDisabled: true,
                     })
                 )
                 bankDetailsForm.reset({
@@ -112,6 +115,7 @@ export const useBankAccounts = ({
                                   bankAccountHolder: '',
                                   bankAccountNumber: '',
                                   ifscCode: '',
+                                  isSaveDisabled: true,
                               },
                           ],
                 })
@@ -201,6 +205,7 @@ export const useBankAccounts = ({
         {
             onSuccess: () => {
                 // onSuccessAction()
+                getBanks.refetch()
                 updateAgentDetail.mutate({
                     userId: userId ?? '',
                     loggedUserID: userId ?? '',
@@ -265,13 +270,20 @@ export const useBankAccounts = ({
                             `bankAccounts.${index}.isVerified`,
                             true
                         )
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.isSaveDisabled`,
+                            false
+                        )
                         bankDetailsForm.resetField(
                             `bankAccounts.${index}.bankAccountNumber`,
-                            { defaultValue: resData.accountNumber }
+                            {
+                                defaultValue: resData.accountNumber,
+                                keepDirty: false,
+                            }
                         )
                         bankDetailsForm.resetField(
                             `bankAccounts.${index}.ifscCode`,
-                            { defaultValue: resData.ifsc }
+                            { defaultValue: resData.ifsc, keepDirty: false }
                         )
                     } else {
                         toast.error(res?.data?.response?.bankResponse)

@@ -370,7 +370,11 @@ export const ActivityDetails = ({
                                 <Chip
                                     label="OPEN"
                                     color="info"
-                                    sx={{ fontWeight: 700, borderRadius: 4 }}
+                                    sx={{
+                                        fontWeight: 700,
+                                        borderRadius: 4,
+                                        backgroundColor: 'primary.dark',
+                                    }}
                                 />
 
                                 <Chip
@@ -475,6 +479,11 @@ export const ActivityDetails = ({
                 anchor="bottom"
                 sx={{
                     zIndex: '1500',
+                    backgroundColor: 'transparent !important',
+                    '.MuiDrawer-paper': {
+                        backgroundColor: 'transparent !important',
+                        borderRadius: '0px !important',
+                    },
                 }}
                 PaperProps={{
                     style: {
@@ -509,6 +518,7 @@ export const ActivityDetails = ({
                             </Stack>
                         ) : null}
                         <TextField
+                            placeholder="Enter your comment here"
                             InputProps={{
                                 endAdornment: (
                                     <Button

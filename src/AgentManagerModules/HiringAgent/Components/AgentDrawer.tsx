@@ -221,7 +221,9 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 variant="h6"
                                                 sx={{ fontWeight: 700 }}
                                             >
-                                                {bank.bankname}
+                                                {bank.bankname === 'NA'
+                                                    ? 'Bank Details'
+                                                    : bank.bankname}
                                             </Typography>
                                             <Typography
                                                 variant="body2"

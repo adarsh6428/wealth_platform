@@ -38,7 +38,10 @@ export const useAgentDrawerFunction = ({
     }, [agentDetailsId, setSearchText])
 
     const handleClickOpen = () => {
-        getUserQuestionAnswers.mutate(agentDetailsId)
+        getUserQuestionAnswers.mutate({
+            userId: agentDetailsId,
+            isRandom: '0',
+        })
         setOpen(true)
     }
     const handleClose = () => {

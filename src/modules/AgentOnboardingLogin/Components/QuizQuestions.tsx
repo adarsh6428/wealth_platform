@@ -12,15 +12,17 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, useEffect, useState } from 'react'
-import { useUpdateAgent } from 'src/AgentManagerModules'
+import { useUpdateAgent, useUserQuestionAnswers } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 
 export const QuizQuestion = () => {
     const theme = useTheme()
-    const { quizQuestions, getQuizQuestions, postUserQuestionAnswer } =
-        useQuizOnboarding()
+    const { postUserQuestionAnswer } = useQuizOnboarding()
+    const { questionAnswerData, getUserQuestionAnswers } =
+        useUserQuestionAnswers()
+    const { agentDetailAPI } = useAgentBoardingContext()
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
@@ -29,13 +31,23 @@ export const QuizQuestion = () => {
     >([])
 
     useEffect(() => {
-        if (getQuizQuestions.isFetched) {
-            setSelectedAnswers(Array(quizQuestions.length).fill({}))
-        }
-    }, [getQuizQuestions.isFetched, quizQuestions.length])
+        getUserQuestionAnswers.mutate(
+            {
+                userId: agentDetailAPI?.userId ?? '',
+                isRandom: '1',
+            },
+            {
+                onSuccess: () => {
+                    setSelectedAnswers(
+                        Array(questionAnswerData.length).fill({})
+                    )
+                },
+            }
+        )
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [agentDetailAPI?.userId, questionAnswerData.length])
 
     const { updateAgentDetail } = useUpdateAgent()
-    const { agentDetailAPI } = useAgentBoardingContext()
 
     const showHideCongratulationsDialog = () => {
         setOpenCongDialog((prev) => !prev)
@@ -49,26 +61,39 @@ export const QuizQuestion = () => {
         questionid: number,
         index: number
     ) => {
-        setSelectedAnswers((prevState) => {
-            const newSelectedAnswers = [...prevState]
+        // setSelectedAnswers((prevState) => {
+        //     const newSelectedAnswers = [...prevState]
 
-            newSelectedAnswers[index] = {
-                answerid,
-                userid: agentDetailAPI?.userId ?? '',
-                questionid,
-            }
+        //     newSelectedAnswers[index] = {
+        //         answerid,
+        //         userid: agentDetailAPI?.userId ?? '',
+        //         questionid,
+        //     }
 
-            if (
-                newSelectedAnswers.every(
-                    (obj) => !Object.values(obj).every((value) => value === '')
-                )
-            ) {
-                setAreAllQuestionsDone(true)
-            } else {
-                setAreAllQuestionsDone(false)
+        //     if (
+        //         newSelectedAnswers.every(
+        //             (obj) => !Object.values(obj).every((value) => value === '')
+        //         )
+        //     ) {
+        //         setAreAllQuestionsDone(true)
+        //     } else {
+        //         setAreAllQuestionsDone(false)
+        //     }
+        //     return newSelectedAnswers
+        // })
+
+        postUserQuestionAnswer.mutate(
+            [
+                {
+                    answerid,
+                    userid: agentDetailAPI?.userId ?? '',
+                    questionid,
+                },
+            ],
+            {
+                onSuccess: () => {},
             }
-            return newSelectedAnswers
-        })
+        )
     }
 
     const quizSaveProceed = () => {
@@ -125,7 +150,7 @@ export const QuizQuestion = () => {
                 </Typography>
                 <Stack className="quiz-container">
                     <Box className="quiz-question-container">
-                        {getQuizQuestions.isLoading ? (
+                        {getUserQuestionAnswers.isLoading ? (
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -138,7 +163,7 @@ export const QuizQuestion = () => {
                                 />
                             </Box>
                         ) : (
-                            quizQuestions.map(
+                            questionAnswerData.map(
                                 (question, index) =>
                                     index === currentQuestion && (
                                         <Fragment key={question.questionID}>
@@ -159,11 +184,8 @@ export const QuizQuestion = () => {
                                                                 option.questansid
                                                             }
                                                             className={`${
-                                                                option.questansid ===
-                                                                    selectedAnswers[
-                                                                        currentQuestion
-                                                                    ]
-                                                                        ?.answerid &&
+                                                                option.istrue ===
+                                                                    1 &&
                                                                 'selected'
                                                             }`}
                                                             onClick={() => {
@@ -203,7 +225,7 @@ export const QuizQuestion = () => {
                             </Button>
                         )}
 
-                        {currentQuestion + 1 < quizQuestions.length && (
+                        {currentQuestion + 1 < questionAnswerData.length && (
                             <Button
                                 variant="text"
                                 onClick={() => handleNextQuestion()}
@@ -215,7 +237,7 @@ export const QuizQuestion = () => {
                 </Stack>
 
                 <Box className="dots">
-                    {quizQuestions.map((question, index) => (
+                    {questionAnswerData.map((question, index) => (
                         <Box
                             key={question.questionID}
                             onClick={() => handleDotClick(index)}

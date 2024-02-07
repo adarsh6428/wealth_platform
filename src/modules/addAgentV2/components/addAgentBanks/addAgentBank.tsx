@@ -157,6 +157,7 @@ export const AddAccounts = ({
                                         name={`bankAccounts.${selectedBankIndex}.ifscCode`}
                                         alphaNumericOnly
                                         uppercaseOnly
+                                        maxLength={11}
                                     />
                                 </Stack>
                                 <Stack

@@ -1,4 +1,5 @@
 import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Button,
@@ -67,6 +68,7 @@ const KYCForm = () => {
         requestOtpForKyc,
         requestClientData,
         timeRemaining,
+        verifyOtp,
     } = useAddKyc()
 
     const { confirmBeforeAction } = useGlobalContext()
@@ -280,14 +282,17 @@ const KYCForm = () => {
                                                         ) : null}
                                                     </InputWrapper>
                                                 </Grid>
-                                                <Button
+                                                <LoadingButton
+                                                    loading={
+                                                        verifyOtp.isLoading
+                                                    }
                                                     onClick={requestClientData}
                                                     className="button"
                                                     variant="contained"
                                                     color="info"
                                                 >
                                                     FETCH DATA
-                                                </Button>
+                                                </LoadingButton>
                                                 {timeRemaining !== 0 && (
                                                     <Typography textAlign="center">
                                                         {`Resend available in ${timeRemaining} seconds`}

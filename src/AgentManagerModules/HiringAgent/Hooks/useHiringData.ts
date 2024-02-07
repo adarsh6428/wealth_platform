@@ -167,7 +167,6 @@ interface IQuestionAnswerData {
 
 export const useUserQuestionAnswers = () => {
     const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
-    const [isRandom, setIsRandom] = useState<string>('0')
     const getUserQuestionAnswers = useMutation(
         ['getUserQuestionWithAnswer'],
         (values: IQuestionAnswerData): Promise<AxiosResponse> =>
@@ -186,6 +185,5 @@ export const useUserQuestionAnswers = () => {
     return {
         getUserQuestionAnswers,
         questionAnswerData,
-        setIsRandom,
     }
 }

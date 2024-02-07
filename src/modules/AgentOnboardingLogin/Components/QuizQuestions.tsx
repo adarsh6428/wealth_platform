@@ -30,20 +30,37 @@ export const QuizQuestion = () => {
         IQuizSelectedAnswers[]
     >([])
 
+    console.log(questionAnswerData)
+
     useEffect(() => {
-        getUserQuestionAnswers.mutate(
-            {
+        if (agentDetailAPI?.userId) {
+            getUserQuestionAnswers.mutate({
                 userId: agentDetailAPI?.userId ?? '',
                 isRandom: '1',
-            },
-            {
-                onSuccess: () => {
-                    setSelectedAnswers(
-                        Array(questionAnswerData.length).fill({})
+            })
+        }
+
+        setSelectedAnswers(() => {
+            const processedQuestions = new Set<number>()
+            return questionAnswerData.reduce((acc, curr) => {
+                // Check if the question has already been processed
+                if (!processedQuestions.has(curr.questionID)) {
+                    const answers = curr.answers.filter(
+                        (answer) => answer.istrue === 1
                     )
-                },
-            }
-        )
+                    answers.forEach((answer) => {
+                        acc.push({
+                            answerid: answer.questansid,
+                            userid: agentDetailAPI?.userId ?? '',
+                            questionid: curr.questionID,
+                        })
+                    })
+                    processedQuestions.add(curr.questionID)
+                }
+                return acc
+            }, [] as IQuizSelectedAnswers[])
+        })
+
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [agentDetailAPI?.userId, questionAnswerData.length])
 
@@ -61,26 +78,26 @@ export const QuizQuestion = () => {
         questionid: number,
         index: number
     ) => {
-        // setSelectedAnswers((prevState) => {
-        //     const newSelectedAnswers = [...prevState]
+        setSelectedAnswers((prevState) => {
+            const newSelectedAnswers = [...prevState]
 
-        //     newSelectedAnswers[index] = {
-        //         answerid,
-        //         userid: agentDetailAPI?.userId ?? '',
-        //         questionid,
-        //     }
+            newSelectedAnswers[index] = {
+                answerid,
+                userid: agentDetailAPI?.userId ?? '',
+                questionid,
+            }
 
-        //     if (
-        //         newSelectedAnswers.every(
-        //             (obj) => !Object.values(obj).every((value) => value === '')
-        //         )
-        //     ) {
-        //         setAreAllQuestionsDone(true)
-        //     } else {
-        //         setAreAllQuestionsDone(false)
-        //     }
-        //     return newSelectedAnswers
-        // })
+            if (
+                newSelectedAnswers.every(
+                    (obj) => !Object.values(obj).every((value) => value === '')
+                )
+            ) {
+                setAreAllQuestionsDone(true)
+            } else {
+                setAreAllQuestionsDone(false)
+            }
+            return newSelectedAnswers
+        })
 
         postUserQuestionAnswer.mutate(
             [
@@ -95,6 +112,8 @@ export const QuizQuestion = () => {
             }
         )
     }
+
+    console.log(selectedAnswers)
 
     const quizSaveProceed = () => {
         postUserQuestionAnswer.mutate(selectedAnswers, {
@@ -184,8 +203,11 @@ export const QuizQuestion = () => {
                                                                 option.questansid
                                                             }
                                                             className={`${
-                                                                option.istrue ===
-                                                                    1 &&
+                                                                option.questansid ===
+                                                                    selectedAnswers[
+                                                                        index
+                                                                    ]
+                                                                        ?.answerid &&
                                                                 'selected'
                                                             }`}
                                                             onClick={() => {

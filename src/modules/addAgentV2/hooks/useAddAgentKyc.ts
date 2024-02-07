@@ -130,7 +130,6 @@ export const useAddAgentKyc = () => {
                     aadharNo: response.data.response.aadharNumber,
                     userRole: p?.userRole,
                     userAddresses: response.data.response.userAddresses?.map(
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',
                             addressline1: item.addressLine1,

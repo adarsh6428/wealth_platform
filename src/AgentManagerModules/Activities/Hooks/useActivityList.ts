@@ -22,16 +22,16 @@ export interface IActivitySidebar {
     taskHeading: string
     taskSubHeading: string
     taskDescription: string
-    remarks: string | null
+    remarks: string
     status: string
-    redirectionURL: string | null
+    redirectionURL: string
     assignedTo: string
     assignedBy: string
     createdon: string
     createdby: string
-    updatedon: string | null
-    updatedby: string | null
-    otherKeyID: string | null
+    updatedon: string
+    updatedby: string
+    otherKeyID: string
     assignedName: string
 }
 

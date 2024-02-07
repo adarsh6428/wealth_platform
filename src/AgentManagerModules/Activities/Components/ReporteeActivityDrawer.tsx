@@ -138,7 +138,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                             </Stack>
                         </Stack>
 
-                        <Box sx={{ width: '100%', overflowX: 'scroll' }}>
+                        <Box>
                             <Calender
                                 selectedDate={selectedDate}
                                 setSelectedDate={setSelectedDate}

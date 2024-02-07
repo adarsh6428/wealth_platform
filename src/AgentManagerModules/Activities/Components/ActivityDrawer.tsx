@@ -2,18 +2,25 @@ import {
     ArrowForwardOutlined,
     Close,
     East,
+    MoreVert,
     SearchOutlined,
     West,
 } from '@mui/icons-material'
 import {
     Box,
+    Button,
+    Card,
     Chip,
     CircularProgress,
+    Dialog,
     DialogContent,
     DialogTitle,
     Divider,
     Drawer,
     IconButton,
+    List,
+    ListItem,
+    ListItemText,
     OutlinedInput,
     Stack,
     Typography,
@@ -21,9 +28,9 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
+import { differenceInDays } from 'date-fns'
 import { SetStateAction, useState } from 'react'
 import { PerformanceProgress } from 'src/components'
-import { ActivityDetails } from 'src/modules/Home'
 import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities'
 import { IActivitySidebar, PriorityIcons, useAgentActivityTypeData } from '..'
@@ -165,7 +172,11 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     )
 
     const searchAgentActivityListFilter = activitySideBarDetails.filter(
-        (activity) => activity.assignedTo === activityAgentDetailsInfo
+        (activity) =>
+            activity.taskSubHeading
+                .split('|')[0]
+                .toLowerCase()
+                .includes(searchValue.toLowerCase())
     )
 
     const assigneeTableColumns: GridColDef[] = [
@@ -367,7 +378,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 size={80}
                                 valueInCompletePercent
                                 showPercentage
-                                valueInCompletePercent
                             />
                         </Stack>
 
@@ -612,11 +622,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                     </DialogContent>
                 )}
 
-                <ActivityDetails
-                    allActivities={[currentClientActivityObject]}
-                />
-
-                {/* {isActivityOpenSection === 'activity' && (
+                {isActivityOpenSection === 'activity' && (
                     <DialogContent>
                         <Stack className="viewing-stack">
                             <Typography variant="body2">Viewing</Typography>
@@ -687,25 +693,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                         }}
                                     />
                                 </Stack>
-
-                                 <ActivityCard
-                                    activity={item}
-                                    key={
-                                        item.uniqueID +
-                                        item.activityName +
-                                        item.closedDate +
-                                        item.startDate +
-                                        item.updatedby
-                                    }
-                                    onClickAction={() => {
-                                        setSelectedActivity(item)
-                                        const params = new URLSearchParams(
-                                            searchParam
-                                        )
-                                        params.set('activity', item.id)
-                                        setSearchParam(params)
-                                    }}
-                                /> 
 
                                 <Stack gap={0.5}>
                                     <Typography variant="h5">
@@ -909,7 +896,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </List>
                         </Dialog>
                     </DialogContent>
-                )} */}
+                )}
             </ActivityDrawerStyle>
         </Drawer>
     )

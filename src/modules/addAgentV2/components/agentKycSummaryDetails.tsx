@@ -482,13 +482,14 @@ export const AgentKycSummaryDetails = () => {
                                                     name="euin"
                                                     placeholder="Enter EUIN"
                                                     label="EUIN"
-                                                    maxLength={50}
+                                                    maxLength={7}
                                                 />
                                                 <TextInput
                                                     name="arn"
                                                     placeholder="Enter ARN"
                                                     label="ARN"
-                                                    maxLength={50}
+                                                    maxLength={6}
+                                                    type="number"
                                                 />
                                             </>
                                         </Stack>

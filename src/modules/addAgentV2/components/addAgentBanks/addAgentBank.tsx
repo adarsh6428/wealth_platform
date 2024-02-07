@@ -7,14 +7,6 @@ import { ButtonContainer, TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useBankAccounts } from '../../hooks/useBankAccount'
 
-const cityOptions = [
-    { value: 'delhi', label: 'Delhi' },
-    { value: 'noida', label: 'Noida' },
-    { value: 'gurgaon', label: 'Gurgaon' },
-    { value: 'ghaziabad', label: 'Ghaziabad' },
-    { value: 'other', label: 'Other' },
-]
-
 interface IAddBankAccountProps {
     maxAccounts: number
     skipForNowAction: () => void
@@ -29,6 +21,8 @@ export const AddAccounts = ({
     customerId,
     saveAndExitAction,
 }: IAddBankAccountProps) => {
+    const [selectedBankIndex, setSelectedBankIndex] = useState<number>(0)
+
     const {
         bankDetailsForm,
         handleSubmit,
@@ -40,12 +34,12 @@ export const AddAccounts = ({
         onSuccessAction,
         customerId,
         saveAndExitAction,
+        selectedBankIndex,
     })
 
     const { watch, formState } = bankDetailsForm
     const { isMobile } = useViewPort()
-    const [selectedBank, setSelectedBank] = useState<number>(0)
-    const isBankVerified = watch(`bankAccounts.${selectedBank}.isVerified`)
+    const isBankVerified = watch(`bankAccounts.${selectedBankIndex}.isVerified`)
 
     return (
         <Stack flex={1}>
@@ -57,9 +51,9 @@ export const AddAccounts = ({
                             gap={2}
                             width="100%"
                             p={2}
-                            pr={isMobile ? 0 : 30}
+                            pr={isMobile ? 0 : 15}
                         >
-                            <Stack direction="column" gap={2} flex={0.7}>
+                            <Stack direction="column" gap={2} flex={0.5}>
                                 {watch('bankAccounts')?.map((bank, index) => (
                                     <Stack
                                         key={
@@ -84,7 +78,9 @@ export const AddAccounts = ({
                                         <Divider />
                                         <Button
                                             onClick={() =>
-                                                setSelectedBank(bank.id ?? 0)
+                                                setSelectedBankIndex(
+                                                    bank.id ?? 0
+                                                )
                                             }
                                             fullWidth
                                             variant="text"
@@ -114,6 +110,7 @@ export const AddAccounts = ({
                                                     bankAccountHolder: '',
                                                     bankAccountNumber: '',
                                                     ifscCode: '',
+                                                    isSaveDisabled: true,
                                                 },
                                             ]
                                         )
@@ -149,16 +146,18 @@ export const AddAccounts = ({
                                 </Typography>
                                 <Stack direction="row" gap={1}>
                                     <TextInput
-                                        key={`${selectedBank} number`}
+                                        key={`${selectedBankIndex} number`}
                                         label="Bank Account Number"
-                                        name={`bankAccounts.${selectedBank}.bankAccountNumber`}
+                                        name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
                                         type="number"
                                     />
                                     <TextInput
-                                        key={`${selectedBank} ifsc`}
+                                        key={`${selectedBankIndex} ifsc`}
                                         label="IFSC Code"
-                                        name={`bankAccounts.${selectedBank}.ifscCode`}
+                                        name={`bankAccounts.${selectedBankIndex}.ifscCode`}
                                         alphaNumericOnly
+                                        uppercaseOnly
+                                        maxLength={11}
                                     />
                                 </Stack>
                                 <Stack
@@ -185,19 +184,19 @@ export const AddAccounts = ({
                                             <Typography>
                                                 Name at bank:{' '}
                                                 {watch(
-                                                    `bankAccounts.${selectedBank}.bankAccountHolder`
+                                                    `bankAccounts.${selectedBankIndex}.bankAccountHolder`
                                                 )}
                                             </Typography>
                                         </Stack>
                                     )}
-                                    {(!watch(
-                                        `bankAccounts.${selectedBank}.isVerified`
-                                    ) ||
+                                    {((watch(
+                                        `bankAccounts.${selectedBankIndex}.isVerified`
+                                    ) &&
                                         formState.dirtyFields?.bankAccounts?.[
-                                            selectedBank
-                                        ]?.bankAccountNumber ||
+                                            selectedBankIndex
+                                        ]?.bankAccountNumber) ||
                                         formState.dirtyFields?.bankAccounts?.[
-                                            selectedBank
+                                            selectedBankIndex
                                         ]?.ifscCode) && (
                                         <LoadingButton
                                             loading={
@@ -205,19 +204,19 @@ export const AddAccounts = ({
                                             }
                                             onClick={() =>
                                                 handleVerifyAccount(
-                                                    selectedBank
+                                                    selectedBankIndex
                                                 )
                                             }
                                             variant={
                                                 watch(
-                                                    `bankAccounts.${selectedBank}.isVerified`
+                                                    `bankAccounts.${selectedBankIndex}.isVerified`
                                                 )
                                                     ? 'outlined'
                                                     : 'contained'
                                             }
                                         >
                                             {!watch(
-                                                `bankAccounts.${selectedBank}.isVerified`
+                                                `bankAccounts.${selectedBankIndex}.isVerified`
                                             )
                                                 ? ' VERIFY BANK A/C'
                                                 : 'RETRY VERIFICATION'}
@@ -227,19 +226,21 @@ export const AddAccounts = ({
                                 <Divider />
                                 <Button
                                     onClick={() =>
-                                        handleAddAgentBankAccounts(selectedBank)
+                                        handleAddAgentBankAccounts(
+                                            selectedBankIndex
+                                        )
                                     }
                                     sx={{ alignSelf: 'end', width: '20%' }}
                                     variant="contained"
                                     disabled={
-                                        !watch(
-                                            `bankAccounts.${selectedBank}.isVerified`
+                                        watch(
+                                            `bankAccounts.${selectedBankIndex}.isSaveDisabled`
                                         ) ||
                                         formState.dirtyFields?.bankAccounts?.[
-                                            selectedBank
+                                            selectedBankIndex
                                         ]?.bankAccountNumber ||
                                         formState.dirtyFields?.bankAccounts?.[
-                                            selectedBank
+                                            selectedBankIndex
                                         ]?.ifscCode
                                     }
                                 >

@@ -25,10 +25,10 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
 import { IAgentDrawerProps } from 'src/utilities'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
 import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
 
@@ -221,7 +221,9 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 variant="h6"
                                                 sx={{ fontWeight: 700 }}
                                             >
-                                                {bank.bankname}
+                                                {bank.bankname === 'NA'
+                                                    ? 'Bank Details'
+                                                    : bank.bankname}
                                             </Typography>
                                             <Typography
                                                 variant="body2"
@@ -316,7 +318,8 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 Why do they want to join WealthRight?
                             </Typography>
                             <Typography variant="body2" sx={{ mt: 1 }}>
-                                {agentDetailAPI?.description}
+                                {agentDetailAPI?.description ??
+                                    'Joining Wealth-Right is an exciting prospect for agents like me. The company offers a collaborative and growth-focused environment where I can leverage cutting-edge tools and resources to provide top-notch financial guidance.'}
                             </Typography>
 
                             <Grid container spacing={2} sx={{ marginTop: 2 }}>
@@ -331,7 +334,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {agentDetailAPI?.roleName}
+                                        {agentDetailAPI?.roleName ?? '-'}
                                     </Typography>
                                 </Grid>
                                 <Grid xs={6} item>
@@ -345,7 +348,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {agentDetailAPI?.source}
+                                        {agentDetailAPI?.source ?? '-'}
                                     </Typography>
                                 </Grid>
                             </Grid>
@@ -362,9 +365,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {convertTimestamp(
-                                            agentDetailAPI?.createdon ??
-                                                new Date().toString()
+                                        {format(
+                                            new Date(
+                                                agentDetailAPI?.createdon ??
+                                                    new Date().toString()
+                                            ),
+                                            'do MMM, yyyy'
                                         )}
                                     </Typography>
                                 </Grid>
@@ -394,10 +400,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                 Date of Birth
                                             </Typography>
                                             <Typography variant="h6">
-                                                {agentDetailAPI?.dob &&
-                                                    convertTimestamp(
+                                                {format(
+                                                    new Date(
                                                         agentDetailAPI?.dob
-                                                    )}
+                                                    ),
+                                                    'do MMM, yyyy'
+                                                )}
                                             </Typography>
                                         </Grid>
                                         <Grid xs={6} item>

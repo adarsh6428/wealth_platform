@@ -22,7 +22,6 @@ import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import { maskString } from 'src/utilities'
 import { useAddAgentKyc } from '../hooks/useAddAgentKyc'
 import { AgentKycSummaryDetails } from './agentKycSummaryDetails'
 
@@ -125,7 +124,9 @@ const KYCForm = () => {
                                                         />
                                                         <FormControlLabel
                                                             label="NOT AVAILABLE?"
-                                                            control={<Switch />}
+                                                            control={
+                                                                <SwitchStyle />
+                                                            }
                                                             componentsProps={{
                                                                 typography: {
                                                                     variant:
@@ -177,7 +178,10 @@ const KYCForm = () => {
                                                             mt={1}
                                                             alignItems="center"
                                                         >
-                                                            <InfoOutlined fontSize="small" />
+                                                            <InfoOutlined
+                                                                fontSize="small"
+                                                                className="icon-color"
+                                                            />
                                                             <Typography variant="caption">
                                                                 Re-confirm if
                                                                 Aadhaar is
@@ -204,7 +208,9 @@ const KYCForm = () => {
                                                                 'consentForKyc'
                                                             )
                                                         }
-                                                        control={<Checkbox />}
+                                                        control={
+                                                            <Checkbox className="icon-color" />
+                                                        }
                                                         label="I CONSENT <SUMMIT-ADVISORS> TO FETCH MY C-KYC AND OTHER RELEVANT DATA FROM ABOVE DETAILS."
                                                     />
                                                 </Grid>
@@ -240,12 +246,15 @@ const KYCForm = () => {
                                                                 variant="body2"
                                                                 component="span"
                                                             >
-                                                                {AgentData
+                                                                {/* {AgentData
                                                                     ? `OTP Sent to ${maskString(
                                                                           sendOtpResponse?.mobileNumber,
                                                                           6
                                                                       )}`
-                                                                    : sendOtpResponse?.mobileNumber}
+                                                                    : sendOtpResponse?.mobileNumber} */}
+                                                                {
+                                                                    sendOtpResponse?.mobileNumber
+                                                                }
                                                             </Typography>
                                                         </Typography>
                                                     </Stack>
@@ -379,10 +388,32 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
                 alignSelf: 'flex-start',
             },
         },
+        '.icon-color': {
+            color: theme.palette.info.light,
+        },
     },
     '.bottom-button': {
         position: 'fixed',
         bottom: 0,
         width: '100%',
+    },
+}))
+
+const SwitchStyle = styled(Switch)(({ theme }) => ({
+    size: 'small',
+    '& .MuiSwitch-track': {
+        borderRadius: 12,
+        opacity: 1,
+        border: `1px solid ${theme.palette.info.light}`,
+        transition: theme.transitions.create(['background-color'], {
+            duration: 500,
+        }),
+    },
+    '& .Mui-checked + .MuiSwitch-track': {
+        background: `${theme.palette.common.black} !important`,
+        opacity: '1',
+    },
+    '& .MuiSwitch-thumb': {
+        background: theme.palette.info.light,
     },
 }))

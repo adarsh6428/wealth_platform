@@ -24,7 +24,7 @@ import {
 } from '@mui/material'
 import { differenceInDays, differenceInYears, format } from 'date-fns'
 import { Fragment, SetStateAction, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useGlobalContext, useLoginStore } from 'src/providers'
@@ -372,7 +372,11 @@ export const ActivityDetails = ({
                                 <Chip
                                     label="OPEN"
                                     color="info"
-                                    sx={{ fontWeight: 700, borderRadius: 4 }}
+                                    sx={{
+                                        fontWeight: 700,
+                                        borderRadius: 4,
+                                        backgroundColor: 'primary.dark',
+                                    }}
                                 />
 
                                 <Chip
@@ -415,17 +419,21 @@ export const ActivityDetails = ({
                                         {phoneNumber}
                                     </Typography>
                                 </Stack>
-                                <IconButton
-                                    sx={{
-                                        alignItems: 'center',
-                                        backgroundColor: 'common.themeBgBlue',
-                                        width: '45px',
-                                        height: '45px',
-                                    }}
-                                    disableRipple
-                                >
-                                    <LocalPhoneOutlined />
-                                </IconButton>
+                                <Link to={`tel:${phoneNumber}`} target="_blank">
+                                    <IconButton
+                                        sx={{
+                                            alignItems: 'center',
+                                            backgroundColor:
+                                                'common.themeBgBlue',
+                                            width: '45px',
+                                            height: '45px',
+                                        }}
+                                        disableRipple
+                                        className="call"
+                                    >
+                                        <LocalPhoneOutlined />
+                                    </IconButton>
+                                </Link>
                             </Stack>
                             {isBirthday && customerData && (
                                 <Typography variant="h6">
@@ -477,6 +485,11 @@ export const ActivityDetails = ({
                 anchor="bottom"
                 sx={{
                     zIndex: '1500',
+                    backgroundColor: 'transparent !important',
+                    '.MuiDrawer-paper': {
+                        backgroundColor: 'transparent !important',
+                        borderRadius: '0px !important',
+                    },
                 }}
                 PaperProps={{
                     style: {
@@ -511,6 +524,7 @@ export const ActivityDetails = ({
                             </Stack>
                         ) : null}
                         <TextField
+                            placeholder="Enter your comment here"
                             InputProps={{
                                 endAdornment: (
                                     <Button

@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
+import { addDays } from 'date-fns'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -230,11 +231,7 @@ export const useAgentKycSummaryDetails = () => {
             fullName,
             panNumber: values?.panNo ?? '',
             AadharNo: values?.aadhaarNo ?? '',
-            dob: new Date(
-                new Date(values?.dateOfBirth).setDate(
-                    new Date(values?.dateOfBirth).getDate() + 1
-                )
-            ),
+            dob: addDays(values?.dateOfBirth, 1),
             gender: values?.gender ?? '',
             arn: values?.arn ?? '',
             euin: values?.euin ?? '',

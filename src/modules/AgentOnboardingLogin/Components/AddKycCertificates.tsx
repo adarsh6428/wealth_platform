@@ -416,11 +416,13 @@ export const AddKycCertiticates = () => {
                                 complete some essentials...
                             </Typography>
                             <Stack className="header-links">
-                                <Link to="https://www.wealth-right.com/contact">
-                                    <Button variant="text">
-                                        CONTACT SUPPORT
-                                    </Button>
-                                </Link>
+                                <Button
+                                    variant="text"
+                                    href="https://www.wealth-right.com/contact"
+                                >
+                                    CONTACT SUPPORT
+                                </Button>
+
                                 <Divider
                                     orientation="vertical"
                                     variant="middle"

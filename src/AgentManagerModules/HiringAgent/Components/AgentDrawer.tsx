@@ -348,7 +348,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         variant="body2"
                                         className="details-text"
                                     >
-                                        {agentDetailAPI?.source ?? '-'}
+                                        {agentDetailAPI?.source ?? 'Website'}
                                     </Typography>
                                 </Grid>
                             </Grid>

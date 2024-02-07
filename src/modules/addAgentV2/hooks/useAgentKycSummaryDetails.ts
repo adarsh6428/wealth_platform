@@ -230,7 +230,11 @@ export const useAgentKycSummaryDetails = () => {
             fullName,
             panNumber: values?.panNo ?? '',
             AadharNo: values?.aadhaarNo ?? '',
-            dob: values?.dateOfBirth ?? '',
+            dob: new Date(
+                new Date(values?.dateOfBirth).setDate(
+                    new Date(values?.dateOfBirth).getDate() + 1
+                )
+            ),
             gender: values?.gender ?? '',
             arn: values?.arn ?? '',
             euin: values?.euin ?? '',

@@ -39,7 +39,7 @@ export const QuizQuestion = () => {
                 isRandom: '1',
             })
         }
-
+        console.log(selectedAnswers)
         setSelectedAnswers(() => {
             const processedQuestions = new Set<number>()
             return questionAnswerData.reduce((acc, curr) => {
@@ -203,12 +203,11 @@ export const QuizQuestion = () => {
                                                                 option.questansid
                                                             }
                                                             className={`${
-                                                                option.questansid ===
-                                                                    selectedAnswers[
-                                                                        index
-                                                                    ]
-                                                                        ?.answerid &&
-                                                                'selected'
+                                                                selectedAnswers.find(
+                                                                    (ele) =>
+                                                                        ele.answerid ===
+                                                                        option.questansid
+                                                                ) && 'selected'
                                                             }`}
                                                             onClick={() => {
                                                                 handleSelectedAnswer(

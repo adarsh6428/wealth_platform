@@ -10,6 +10,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
+import { useQueryClient } from 'react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useCustomerContext } from 'src/providers'
@@ -144,7 +145,9 @@ export function UserCreated() {
     const isAddingJointHolders = pathname.includes('mutual-funds')
     const { profilePhoto } = useCustomerContext()
     const { customerId } = useCustomerStore()
-
+    const queryClient = useQueryClient()
+    queryClient.refetchQueries('getCustomersWithPendingFna')
+    queryClient.refetchQueries('getCustomersWithPendingApplications')
     return (
         <Stack height="100%" bgcolor="#1A2A30">
             <UserCreatedStyled direction="column">

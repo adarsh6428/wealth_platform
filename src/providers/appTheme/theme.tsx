@@ -198,6 +198,11 @@ export const getTheme = () => {
                             '-webkit-text-fill-color':
                                 baseTheme.palette.grey[700],
                         },
+                        '&:-internal-autofill-selected': {
+                            '-webkit-box-shadow': `0 0 0 100px ${baseTheme.palette.background.default} inset !important`,
+                            '-webkit-text-fill-color':
+                                baseTheme.palette.common.white,
+                        },
                     },
                 },
             },

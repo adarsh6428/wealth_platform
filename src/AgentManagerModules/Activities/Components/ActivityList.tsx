@@ -74,12 +74,10 @@ export const ActivityList = () => {
     const handleRowClick = (rowData: GridRowParams) => {
         handleActivityDrawer()
         setSelectedActivityName(rowData.row.activityName)
-        // setActivitySelected(rowData.row.activityName)
     }
 
     const handleReporteeRowClick = (rowData: GridRowParams) => {
         handleReporteeActivityDrawer()
-        console.log(rowData)
         setReporteeAgentActive(rowData.row.userId)
     }
 

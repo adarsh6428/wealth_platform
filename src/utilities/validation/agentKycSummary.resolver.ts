@@ -3,6 +3,7 @@ import { maxDOB } from 'src/modules/addClient/constant'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import {
     aadhaarRegex,
+    arnRegex,
     euinRegex,
     nameRegex,
     panRegex,
@@ -32,21 +33,26 @@ export const AddAgentKycResolver = () => {
     const { AgentData } = useAddAgentContext()
 
     const agentKycSchema = yup.object().shape({
-        euin: yup.string().when({
-            is: () =>
-                AgentData?.channelid === 2 &&
-                (AgentData?.userRole === 'MEUIN' ||
-                    AgentData?.userRole === 'MSUBR'),
-            then: (schema) =>
-                schema
-                    .required('EUIN is Required field')
-                    .matches(euinRegex, 'Enter Valid EUIN'),
-        }),
-        arn: yup.string().when({
-            is: () =>
-                AgentData?.channelid === 2 && AgentData?.userRole === 'MSUBR',
-            then: (schema) => schema.required('ARN number is Required field'),
-        }),
+        euin: yup
+            .string()
+            .matches(euinRegex, 'Enter Valid EUIN')
+            .when({
+                is: () =>
+                    AgentData?.channelid === 2 &&
+                    (AgentData?.userRole === 'MEUIN' ||
+                        AgentData?.userRole === 'MSUBR'),
+                then: (schema) => schema.required('EUIN is Required field'),
+            }),
+        arn: yup
+            .string()
+            .matches(arnRegex, 'Enter Valid ARN')
+            .when({
+                is: () =>
+                    AgentData?.channelid === 2 &&
+                    AgentData?.userRole === 'MSUBR',
+                then: (schema) =>
+                    schema.required('ARN number is Required field'),
+            }),
         education: yup.string().required('Education is Required field'),
         aadhaarNo: yup
             .string()

@@ -483,6 +483,8 @@ export const AgentKycSummaryDetails = () => {
                                                     placeholder="Enter EUIN"
                                                     label="EUIN"
                                                     maxLength={7}
+                                                    uppercaseOnly
+                                                    alphaNumericOnly
                                                 />
                                                 <TextInput
                                                     name="arn"

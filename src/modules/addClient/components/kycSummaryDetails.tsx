@@ -22,8 +22,8 @@ import {
     TextInput,
 } from 'src/components'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { stateMasters } from 'src/utilities/masters'
-import { COUNTRY_INDIA, CustomAddressCountryMasters, maxDOB } from '../constant'
+import { countryMasters, stateMasters } from 'src/utilities/masters'
+import { COUNTRY_INDIA, maxDOB } from '../constant'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
@@ -186,7 +186,7 @@ export const KycSummaryDetails = () => {
                                 />
                                 <AutoCompleteInput
                                     variant="dark"
-                                    options={CustomAddressCountryMasters}
+                                    options={countryMasters}
                                     fullWidth
                                     name="addresses.0.countryName"
                                     label="Country"
@@ -376,9 +376,7 @@ export const KycSummaryDetails = () => {
                                         />
                                         <AutoCompleteInput
                                             variant="dark"
-                                            options={
-                                                CustomAddressCountryMasters
-                                            }
+                                            options={countryMasters}
                                             fullWidth
                                             name="addresses.1.countryName"
                                             label="Country"

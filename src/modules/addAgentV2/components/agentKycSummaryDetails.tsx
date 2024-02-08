@@ -47,7 +47,6 @@ export const AgentKycSummaryDetails = () => {
     } = useAgentKycSummaryDetails()
 
     const theme = useTheme()
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>

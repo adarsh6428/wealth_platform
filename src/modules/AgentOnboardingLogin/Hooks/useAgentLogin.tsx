@@ -93,7 +93,7 @@ export const useAgentLogin = () => {
     }
 }
 
-interface Answer {
+export interface Answer {
     questansid: number
     answer: string
     questionid: number

@@ -50,6 +50,15 @@ export const AgentOnboardAuthProvider = () => {
 
     useEffect(() => {
         if (
+            !agentLoggedInData?.userid ||
+            (userId && agentLoggedInData?.userid !== userId)
+        ) {
+            reset()
+            navigate('/agent-onboarding/login')
+            return
+        }
+
+        if (
             (agentLoggedInData?.loginTime &&
                 differenceInDays(
                     new Date(),
@@ -92,11 +101,6 @@ export const AgentOnboardAuthProvider = () => {
                 reset()
             }
         }
-
-        if (!agentLoggedInData?.userid) {
-            reset()
-            navigate('/agent-onboarding/login')
-        }
     }, [
         agentDetailAPI?.stagecode,
         agentLoggedInData,
@@ -106,14 +110,6 @@ export const AgentOnboardAuthProvider = () => {
         setAgentLoggedInData,
         userId,
     ])
-
-    useEffect(() => {
-        if (agentLoggedInData?.userid !== userId) {
-            reset()
-            navigate('/agent-onboarding/login')
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userId])
 
     const value: IAgentOnboardAuthContext = useMemo(
         () => ({

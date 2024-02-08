@@ -11,7 +11,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useUpdateAgent, useUserQuestionAnswers } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
@@ -29,6 +29,8 @@ export const QuizQuestion = () => {
     const [selectedAnswers, setSelectedAnswers] = useState<
         IQuizSelectedAnswers[]
     >([])
+    const [areAllQuestionsDone, setAreAllQuestionsDone] =
+        useState<boolean>(false)
 
     // console.log(questionAnswerData)
 
@@ -64,14 +66,19 @@ export const QuizQuestion = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [agentDetailAPI?.userId, questionAnswerData.length])
 
+    useMemo(() => {
+        if (selectedAnswers.length === questionAnswerData.length) {
+            setAreAllQuestionsDone(true)
+        } else {
+            setAreAllQuestionsDone(false)
+        }
+    }, [questionAnswerData.length, selectedAnswers.length])
+
     const { updateAgentDetail } = useUpdateAgent()
 
     const showHideCongratulationsDialog = () => {
         setOpenCongDialog((prev) => !prev)
     }
-
-    const [areAllQuestionsDone, setAreAllQuestionsDone] =
-        useState<boolean>(false)
 
     const handleSelectedAnswer = (
         answerid: number,
@@ -97,16 +104,6 @@ export const QuizQuestion = () => {
                     questionid,
                 })
             }
-
-            if (
-                newSelectedAnswers.every(
-                    (obj) => !Object.values(obj).every((value) => value === '')
-                )
-            ) {
-                setAreAllQuestionsDone(true)
-            } else {
-                setAreAllQuestionsDone(false)
-            }
             return newSelectedAnswers
         })
 
@@ -123,8 +120,6 @@ export const QuizQuestion = () => {
             }
         )
     }
-
-    // console.log(selectedAnswers)
 
     const quizSaveProceed = () => {
         postUserQuestionAnswer.mutate(selectedAnswers, {
@@ -157,26 +152,15 @@ export const QuizQuestion = () => {
         setCurrentQuestion(index)
     }
 
-    // const dotsColors = (answers: Answer) => 'red'
-
-    const dotsColors = (questionid: number) => {
-        console.log(selectedAnswers)
-
-        // return theme.palette.common.lightGreen2 ?? 'red'
-
-        //     // if(answers.questansid)
-        //     //     if (index === currentQuestion) {
-        //     //         return theme.palette.common.white
-        //     //     }
-        //     //     let isAnswerSelected = selectedAnswers.find(answer => answer.questionid === )
-        //     //     if (questionAnswerData[index].answers.map(answer => answer.istrue === ))
-        //     //     // if (
-        //     //     //     selectedAnswers[index] &&
-        //     //     //     Object.keys(selectedAnswers[index]).length === 0
-        //     //     // ) {
-        //     //     //     return '#5b666b'
-        //     //     // }
-        //     return theme.palette.common.lightGreen2 ?? ''
+    const dotsColors = (index: number, questionID: number) => {
+        if (index === currentQuestion) {
+            return theme.palette.common.white
+        }
+        const answeredQuestion = selectedAnswers.map((ele) => ele.questionid)
+        if (answeredQuestion.includes(questionID)) {
+            return theme.palette.common.lightGreen2
+        }
+        return '#5b666b'
     }
 
     return (
@@ -283,9 +267,12 @@ export const QuizQuestion = () => {
                             className={`dot ${
                                 index === currentQuestion && 'active'
                             }`}
-                            // style={{
-                            //     background: dotsColors(question.questionID),
-                            // }}
+                            style={{
+                                background: dotsColors(
+                                    index,
+                                    question?.questionID
+                                ),
+                            }}
                         />
                     ))}
                 </Box>

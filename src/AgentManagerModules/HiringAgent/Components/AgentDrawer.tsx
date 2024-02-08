@@ -217,14 +217,14 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 (bank, index) => (
                                     <Fragment key={bank.bankdetailsId}>
                                         <Box>
-                                            <Typography
+                                            {/* <Typography
                                                 variant="h6"
                                                 sx={{ fontWeight: 700 }}
                                             >
                                                 {bank.bankname === 'NA'
                                                     ? 'Bank Details'
                                                     : bank.bankname}
-                                            </Typography>
+                                            </Typography> */}
                                             <Typography
                                                 variant="body2"
                                                 sx={{ mt: 1 }}

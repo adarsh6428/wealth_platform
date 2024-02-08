@@ -160,15 +160,21 @@ interface Answer {
     addeddate: null | Date
 }
 
+interface IQuestionAnswerData {
+    userId: string
+    isRandom: string
+}
+
 export const useUserQuestionAnswers = () => {
     const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
 
     const getUserQuestionAnswers = useMutation(
         ['getUserQuestionWithAnswer'],
-        (userId: string): Promise<AxiosResponse> =>
+        (values: IQuestionAnswerData): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getUserQuestionWithAnswer', {
-                    userId,
+                    userId: values.userId,
+                    isRandom: values.isRandom,
                 })
             ),
         {

@@ -1,3 +1,4 @@
+import imageCompression from 'browser-image-compression'
 import { useMemo } from 'react'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
@@ -67,7 +68,19 @@ export const useClientDocsPreview = () => {
 
     const handlePostProfilePhoto = async (img: File) => {
         const file = img
-        const base64File = await makeBase64(file)
+
+        const compressionOptions = {
+            maxSizeMB: 4.9,
+            maxWidthOrHeight: 1920,
+            useWebWorker: true,
+        }
+        const compressedFile = await imageCompression(file, compressionOptions)
+
+        if (compressedFile.size > 5000000) {
+            toast.error('Upload compressed image')
+            return Promise.reject()
+        }
+        const base64File = await makeBase64(compressedFile)
         submitProfilePhoto.mutate({
             customerId: customerId ?? '',
             artifacts: [

@@ -544,9 +544,9 @@ function App() {
                                     </Route>
                                 </Route>
 
-                                <Route element={<AgentManagerAuthProvider />}>
+                                <Route element={<AgentOnboardingProvider />}>
                                     <Route
-                                        element={<AgentOnboardingProvider />}
+                                        element={<AgentManagerAuthProvider />}
                                     >
                                         <Route
                                             element={<AgentManagerProvider />}
@@ -580,6 +580,7 @@ function App() {
                                             />
                                         </Route>
                                     </Route>
+
                                     <Route
                                         element={<AgentOnboardAuthProvider />}
                                     >

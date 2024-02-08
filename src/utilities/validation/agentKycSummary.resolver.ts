@@ -36,20 +36,24 @@ export const AddAgentKycResolver = () => {
         euin: yup
             .string()
             .matches(euinRegex, 'Enter Valid EUIN')
+            .nullable()
+            .transform((value) => value || null)
             .when({
                 is: () =>
                     AgentData?.channelid === 2 &&
-                    (AgentData?.userRole === 'MEUIN' ||
-                        AgentData?.userRole === 'MSUBR'),
+                    (AgentData?.userRole === 'EUIN' ||
+                        AgentData?.userRole === 'SUBR'),
                 then: (schema) => schema.required('EUIN is Required field'),
             }),
         arn: yup
             .string()
             .matches(arnRegex, 'Enter Valid ARN')
+            .nullable()
+            .transform((value) => value || null)
             .when({
                 is: () =>
                     AgentData?.channelid === 2 &&
-                    AgentData?.userRole === 'MSUBR',
+                    AgentData?.userRole === 'SUBR',
                 then: (schema) =>
                     schema.required('ARN number is Required field'),
             }),

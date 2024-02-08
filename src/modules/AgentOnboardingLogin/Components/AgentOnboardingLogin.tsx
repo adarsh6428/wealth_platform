@@ -2,7 +2,7 @@ import { LoadingButton } from '@mui/lab'
 import { Box, Button, Stack, Typography, styled } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { FormProvider } from 'react-hook-form'
-import { CountrySelect, TextInput } from 'src/components'
+import { CountrySelect, PhoneInput } from 'src/components'
 import { useAgentLogin } from '..'
 
 export const AgentOnboardingLogin = () => {
@@ -87,7 +87,7 @@ export const AgentOnboardingLogin = () => {
                             </>
                         ) : (
                             <>
-                                <TextInput
+                                <PhoneInput
                                     label="Phone Number"
                                     name="mobileNumber"
                                     className="input-dark-bg input"

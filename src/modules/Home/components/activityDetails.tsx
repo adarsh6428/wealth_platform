@@ -32,7 +32,6 @@ import {
     IComments,
     Nullable,
     TakeActionMasters,
-    handleLaunchPhone,
 } from 'src/utilities'
 import { IDocFormat, useActivityDetails } from '..'
 
@@ -420,14 +419,7 @@ export const ActivityDetails = ({
                                 </Stack>
 
                                 <IconButton
-                                    onClick={(e) => {
-                                        if (!window.flutter_inappwebview) return
-                                        e.preventDefault()
-                                        if (!phoneNumber) return
-                                        handleLaunchPhone(phoneNumber)
-                                    }}
                                     href={`tel:${phoneNumber}`}
-                                    target="_blank"
                                     sx={{
                                         alignItems: 'center',
                                         backgroundColor: 'common.themeBgBlue',

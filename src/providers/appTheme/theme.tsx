@@ -4,17 +4,46 @@ import React from 'react'
 import {
     Link as RouterLink,
     LinkProps as RouterLinkProps,
+    To,
 } from 'react-router-dom'
 import { RadioCheckedIcon } from 'src/components'
+import { handleLaunchEmail, handleLaunchPhone } from 'src/utilities'
 import { typography } from './typography'
+
+const handleFlutterLink =
+    (href: To, isNotLink: boolean) =>
+    (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+        if (!window.flutter_inappwebview || !isNotLink) return
+        e.preventDefault()
+        if (href.toString().startsWith('tel:')) {
+            handleLaunchPhone(href.toString().replace('tel:', ''))
+            return
+        }
+        if (href.toString().startsWith('mailto:')) {
+            handleLaunchEmail({
+                emailId: href.toString().replace('mailto:', ''),
+            })
+        }
+    }
 
 const LinkBehavior = React.forwardRef<
     HTMLAnchorElement,
     Omit<RouterLinkProps, 'to'> & { href: RouterLinkProps['to'] }
 >((props, ref) => {
-    const { href, ...other } = props
+    const { href, onClick, ...other } = props
+    const isNotLink =
+        href?.toString().startsWith('tel:') ||
+        href?.toString().startsWith('mailto:')
     // Map href (Material UI) -> to (react-router)
-    return <RouterLink ref={ref} to={href} {...other} role="link" />
+    return (
+        <RouterLink
+            ref={ref}
+            to={href}
+            onClick={onClick ?? handleFlutterLink(href, isNotLink)}
+            {...other}
+            role="link"
+        />
+    )
 })
 
 const colorScheme = {

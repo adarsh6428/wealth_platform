@@ -34,7 +34,7 @@ export const AddAccounts = ({
         onSuccessAction,
         customerId,
         saveAndExitAction,
-        selectedBankIndex,
+        setSelectedBankIndex,
     })
 
     const { watch, formState } = bankDetailsForm
@@ -111,6 +111,7 @@ export const AddAccounts = ({
                                                     bankAccountNumber: '',
                                                     ifscCode: '',
                                                     isSaveDisabled: true,
+                                                    bankRegId: null,
                                                 },
                                             ]
                                         )
@@ -227,7 +228,10 @@ export const AddAccounts = ({
                                 <Button
                                     onClick={() =>
                                         handleAddAgentBankAccounts(
-                                            selectedBankIndex
+                                            selectedBankIndex,
+                                            watch(
+                                                `bankAccounts.${selectedBankIndex}.bankRegId`
+                                            )
                                         )
                                     }
                                     sx={{ alignSelf: 'end', width: '20%' }}

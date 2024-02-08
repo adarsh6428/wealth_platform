@@ -80,6 +80,7 @@ import {
     AddClientProvider,
     AgentOnboardAuthProvider,
     AgentOnboardingProvider,
+    AgentProvider,
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
@@ -125,11 +126,12 @@ function App() {
                                     path="/auth-status"
                                     element={<AuthStatus />}
                                 />
-                                <Route element={<AgentOnboardingProvider />}>
-                                    <Route
-                                        path="/"
-                                        element={<UserLoginAuthProvider />}
-                                    >
+
+                                <Route
+                                    path="/"
+                                    element={<UserLoginAuthProvider />}
+                                >
+                                    <Route element={<AgentProvider />}>
                                         <Route element={<CustomerProvider />}>
                                             <Route
                                                 element={
@@ -540,7 +542,9 @@ function App() {
                                             </Route>
                                         </Route>
                                     </Route>
+                                </Route>
 
+                                <Route element={<AgentOnboardingProvider />}>
                                     <Route
                                         element={<AgentManagerAuthProvider />}
                                     >
@@ -576,6 +580,7 @@ function App() {
                                             />
                                         </Route>
                                     </Route>
+
                                     <Route
                                         element={<AgentOnboardAuthProvider />}
                                     >

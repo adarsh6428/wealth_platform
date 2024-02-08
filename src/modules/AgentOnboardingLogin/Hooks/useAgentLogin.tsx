@@ -10,6 +10,7 @@ import { indianPhoneNumberRegex, yup } from 'src/utilities'
 
 export const useAgentLogin = () => {
     const [otp, setOtp] = useState<string>('')
+    const [timeRemaining, setTimeRemaining] = useState(0)
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const [agentOnboardApiResp, setAgentOnboardApiResp] =
         useState<IAgentLoginAPIData | null>(null)
@@ -38,36 +39,45 @@ export const useAgentLogin = () => {
     const { setSearchText } = useAgentDetails()
 
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
-        if (isOtpSent) {
-            verifyAgentOtp?.mutate(
-                {
-                    otp,
-                    refId: agentOnboardApiResp?.refId ?? '',
-                    otpScreen: 'AGNT',
-                    userId: agentOnboardApiResp?.userid ?? '',
-                },
-                {
-                    onSuccess: (res) => {},
-                }
-            )
-        } else {
-            sendAgentOTP?.mutate(
-                {
-                    mobileNumber: data.mobileNumber ?? '',
-                    loginUserType: data.loginUserType ?? '',
-                },
-                {
-                    onSuccess: (res) => {
-                        if (res.data.response?.userid) {
-                            setIsOtpSent(true)
-                            setAgentOnboardApiResp(res.data.response)
-                            setSearchText(res.data.response?.userid)
-                        }
-                    },
-                }
-            )
-        }
+        sendAgentOTP?.mutate(
+            {
+                mobileNumber: data.mobileNumber ?? '',
+                loginUserType: data.loginUserType ?? '',
+            },
+            {
+                onSuccess: otpSuccessCallback,
+            }
+        )
     })
+
+    const otpSuccessCallback = (res: AxiosResponse) => {
+        if (res.data.response?.userid) {
+            setIsOtpSent(true)
+            setAgentOnboardApiResp(res.data.response)
+            setSearchText(res.data.response?.userid)
+            setTimeRemaining(res.data.response.expiryTimer)
+            const remainingTimeTimer = setInterval(() => {
+                setTimeRemaining((prevTime) => {
+                    if (prevTime - 1 === 0) {
+                        clearInterval(remainingTimeTimer)
+                        return 0
+                    }
+
+                    return prevTime - 1
+                })
+            }, 1000)
+        }
+    }
+
+    const handleVerifyOtp = () => {
+        if (verifyAgentOtp?.isLoading || otp.length !== 6) return
+        verifyAgentOtp?.mutate({
+            otp,
+            refId: agentOnboardApiResp?.refId ?? '',
+            otpScreen: 'AGNT',
+            userId: agentOnboardApiResp?.userid ?? '',
+        })
+    }
 
     return {
         agentLoginForm,
@@ -75,7 +85,11 @@ export const useAgentLogin = () => {
         isOtpSent,
         otp,
         setOtp,
+        timeRemaining,
+        setTimeRemaining,
+        handleVerifyOtp,
         sendAgentOTP,
+        verifyAgentOtp,
     }
 }
 

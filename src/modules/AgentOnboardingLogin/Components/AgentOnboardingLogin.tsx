@@ -1,8 +1,8 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Stack, Typography, styled } from '@mui/material'
+import { Box, Button, Stack, Typography, styled } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { FormProvider } from 'react-hook-form'
-import { CountrySelect, TextInput } from 'src/components'
+import { CountrySelect, PhoneInput } from 'src/components'
 import { useAgentLogin } from '..'
 
 export const AgentOnboardingLogin = () => {
@@ -12,7 +12,10 @@ export const AgentOnboardingLogin = () => {
         isOtpSent,
         otp,
         setOtp,
+        timeRemaining,
+        handleVerifyOtp,
         sendAgentOTP,
+        verifyAgentOtp,
     } = useAgentLogin()
 
     return (
@@ -58,17 +61,33 @@ export const AgentOnboardingLogin = () => {
                                     onChange={setOtp}
                                     gap={1}
                                 />
+                                {isOtpSent && !!timeRemaining && (
+                                    <Typography variant="body2" align="center">
+                                        {`Resend available in ${timeRemaining} 
+                                        seconds`}
+                                    </Typography>
+                                )}
+                                {isOtpSent && timeRemaining === 0 && (
+                                    <Button
+                                        variant="text"
+                                        color="info"
+                                        type="submit"
+                                    >
+                                        Resend Otp
+                                    </Button>
+                                )}
                                 <LoadingButton
+                                    loading={verifyAgentOtp?.isLoading}
                                     variant="contained"
                                     className="submit-btn"
-                                    type="submit"
+                                    onClick={handleVerifyOtp}
                                 >
                                     Login
                                 </LoadingButton>
                             </>
                         ) : (
                             <>
-                                <TextInput
+                                <PhoneInput
                                     label="Phone Number"
                                     name="mobileNumber"
                                     className="input-dark-bg input"

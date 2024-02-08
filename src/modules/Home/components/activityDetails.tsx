@@ -24,7 +24,7 @@ import {
 } from '@mui/material'
 import { differenceInDays, differenceInYears, format } from 'date-fns'
 import { Fragment, SetStateAction, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
 import { useGlobalContext, useLoginStore } from 'src/providers'
 import {
@@ -32,6 +32,7 @@ import {
     IComments,
     Nullable,
     TakeActionMasters,
+    handleLaunchPhone,
 } from 'src/utilities'
 import { IDocFormat, useActivityDetails } from '..'
 
@@ -417,21 +418,27 @@ export const ActivityDetails = ({
                                         {phoneNumber}
                                     </Typography>
                                 </Stack>
-                                <Link to={`tel:${phoneNumber}`} target="_blank">
-                                    <IconButton
-                                        sx={{
-                                            alignItems: 'center',
-                                            backgroundColor:
-                                                'common.themeBgBlue',
-                                            width: '45px',
-                                            height: '45px',
-                                        }}
-                                        disableRipple
-                                        className="call"
-                                    >
-                                        <LocalPhoneOutlined />
-                                    </IconButton>
-                                </Link>
+
+                                <IconButton
+                                    onClick={(e) => {
+                                        if (!window.flutter_inappwebview) return
+                                        e.preventDefault()
+                                        if (!phoneNumber) return
+                                        handleLaunchPhone(phoneNumber)
+                                    }}
+                                    href={`tel:${phoneNumber}`}
+                                    target="_blank"
+                                    sx={{
+                                        alignItems: 'center',
+                                        backgroundColor: 'common.themeBgBlue',
+                                        width: '45px',
+                                        height: '45px',
+                                    }}
+                                    disableRipple
+                                    className="call"
+                                >
+                                    <LocalPhoneOutlined />
+                                </IconButton>
                             </Stack>
                             {isBirthday && customerData && (
                                 <Typography variant="h6">

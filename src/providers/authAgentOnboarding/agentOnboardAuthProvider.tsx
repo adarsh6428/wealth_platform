@@ -1,7 +1,7 @@
 import { differenceInDays } from 'date-fns'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from 'react-query'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 export const AgentOnboardAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
+    const { userId } = useParams()
     const { agentLoggedInData, setAgentLoggedInData, reset } =
         useAgentOnboardStore()
     const [agentData, setAgentData] =
@@ -40,7 +41,7 @@ export const AgentOnboardAuthProvider = () => {
             onSuccess: (res) => {
                 if (res.data.statusMsg === 'Success') {
                     setAgentLoggedInData(agentData)
-                    // setAgentDetailAPI(res.data.response)
+                    setAgentDetailAPI(res.data.response)
                 }
             },
             onError: (error) => console.log(error),
@@ -48,6 +49,15 @@ export const AgentOnboardAuthProvider = () => {
     )
 
     useEffect(() => {
+        if (
+            !agentLoggedInData?.userid ||
+            (userId && agentLoggedInData?.userid !== userId)
+        ) {
+            reset()
+            navigate('/agent-onboarding/login')
+            return
+        }
+
         if (
             (agentLoggedInData?.loginTime &&
                 differenceInDays(
@@ -91,19 +101,14 @@ export const AgentOnboardAuthProvider = () => {
                 reset()
             }
         }
-
-        if (!agentDetailAPI?.userId) {
-            reset()
-            navigate('/agent-onboarding/login')
-        }
     }, [
         agentDetailAPI?.stagecode,
-        agentDetailAPI?.userId,
         agentLoggedInData,
         location.pathname,
         navigate,
         reset,
         setAgentLoggedInData,
+        userId,
     ])
 
     const value: IAgentOnboardAuthContext = useMemo(

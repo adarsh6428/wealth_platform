@@ -3,7 +3,6 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useAgentDetails } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
 import { indianPhoneNumberRegex, yup } from 'src/utilities'
@@ -36,8 +35,6 @@ export const useAgentLogin = () => {
         ),
     })
 
-    const { setSearchText } = useAgentDetails()
-
     const onFormSubmit = agentLoginForm.handleSubmit((data) => {
         sendAgentOTP?.mutate(
             {
@@ -54,7 +51,6 @@ export const useAgentLogin = () => {
         if (res.data.response?.userid) {
             setIsOtpSent(true)
             setAgentOnboardApiResp(res.data.response)
-            setSearchText(res.data.response?.userid)
             setTimeRemaining(res.data.response.expiryTimer)
             const remainingTimeTimer = setInterval(() => {
                 setTimeRemaining((prevTime) => {

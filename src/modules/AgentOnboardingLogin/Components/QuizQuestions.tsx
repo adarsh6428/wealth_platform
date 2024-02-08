@@ -30,7 +30,7 @@ export const QuizQuestion = () => {
         IQuizSelectedAnswers[]
     >([])
 
-    console.log(questionAnswerData)
+    // console.log(questionAnswerData)
 
     useEffect(() => {
         if (agentDetailAPI?.userId) {
@@ -39,7 +39,7 @@ export const QuizQuestion = () => {
                 isRandom: '1',
             })
         }
-        console.log(selectedAnswers)
+        // console.log(selectedAnswers)
         setSelectedAnswers(() => {
             const processedQuestions = new Set<number>()
             return questionAnswerData.reduce((acc, curr) => {
@@ -81,10 +81,21 @@ export const QuizQuestion = () => {
         setSelectedAnswers((prevState) => {
             const newSelectedAnswers = [...prevState]
 
-            newSelectedAnswers[index] = {
-                answerid,
-                userid: agentDetailAPI?.userId ?? '',
-                questionid,
+            const answerObjIndex = prevState.findIndex(
+                (answer) => answer.questionid === questionid
+            )
+            if (answerObjIndex > -1) {
+                newSelectedAnswers[answerObjIndex] = {
+                    answerid,
+                    userid: agentDetailAPI?.userId ?? '',
+                    questionid,
+                }
+            } else {
+                newSelectedAnswers.push({
+                    answerid,
+                    userid: agentDetailAPI?.userId ?? '',
+                    questionid,
+                })
             }
 
             if (
@@ -113,7 +124,7 @@ export const QuizQuestion = () => {
         )
     }
 
-    console.log(selectedAnswers)
+    // console.log(selectedAnswers)
 
     const quizSaveProceed = () => {
         postUserQuestionAnswer.mutate(selectedAnswers, {
@@ -146,19 +157,26 @@ export const QuizQuestion = () => {
         setCurrentQuestion(index)
     }
 
-    const dotsColors = (index: number) => {
-        if (index === currentQuestion) {
-            return theme.palette.common.white
-        }
+    // const dotsColors = (answers: Answer) => 'red'
 
-        if (
-            selectedAnswers[index] &&
-            Object.keys(selectedAnswers[index]).length === 0
-        ) {
-            return '#5b666b'
-        }
+    const dotsColors = (questionid: number) => {
+        console.log(selectedAnswers)
 
-        return theme.palette.common.lightGreen2 ?? ''
+        // return theme.palette.common.lightGreen2 ?? 'red'
+
+        //     // if(answers.questansid)
+        //     //     if (index === currentQuestion) {
+        //     //         return theme.palette.common.white
+        //     //     }
+        //     //     let isAnswerSelected = selectedAnswers.find(answer => answer.questionid === )
+        //     //     if (questionAnswerData[index].answers.map(answer => answer.istrue === ))
+        //     //     // if (
+        //     //     //     selectedAnswers[index] &&
+        //     //     //     Object.keys(selectedAnswers[index]).length === 0
+        //     //     // ) {
+        //     //     //     return '#5b666b'
+        //     //     // }
+        //     return theme.palette.common.lightGreen2 ?? ''
     }
 
     return (
@@ -265,9 +283,9 @@ export const QuizQuestion = () => {
                             className={`dot ${
                                 index === currentQuestion && 'active'
                             }`}
-                            style={{
-                                background: dotsColors(index),
-                            }}
+                            // style={{
+                            //     background: dotsColors(question.questionID),
+                            // }}
                         />
                     ))}
                 </Box>

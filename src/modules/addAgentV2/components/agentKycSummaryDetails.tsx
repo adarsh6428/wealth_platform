@@ -100,6 +100,7 @@ export const AgentKycSummaryDetails = () => {
                                                 label="PAN"
                                                 maxLength={10}
                                                 uppercaseOnly
+                                                autoComplete="off"
                                             />
                                         </Grid>
                                         <Grid item md={6}>
@@ -110,6 +111,7 @@ export const AgentKycSummaryDetails = () => {
                                                 label="Aadhaar"
                                                 type="number"
                                                 maxLength={12}
+                                                autoComplete="off"
                                             />
                                         </Grid>
                                     </Grid>
@@ -136,6 +138,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData?.firstName
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -192,6 +195,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline1
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -204,6 +208,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline2
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -250,6 +255,7 @@ export const AgentKycSummaryDetails = () => {
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
                                                         }
+                                                        autoComplete="off"
                                                     />
                                                 )}
                                             </Grid>
@@ -263,6 +269,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.cityname
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -276,6 +283,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.pincode
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                         </Grid>
@@ -392,6 +400,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Line 1"
+                                                    autoComplete="off"
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -401,6 +410,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Line 2"
+                                                    autoComplete="off"
                                                 />
 
                                                 <AutoCompleteInput
@@ -433,6 +443,7 @@ export const AgentKycSummaryDetails = () => {
                                                         variant="dark"
                                                         name="addresses.1.state"
                                                         label="State"
+                                                        autoComplete="off"
                                                     />
                                                 )}
 
@@ -444,6 +455,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="City"
+                                                    autoComplete="off"
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -454,6 +466,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Pin Code"
+                                                    autoComplete="off"
                                                 />
                                             </>
                                         )}
@@ -485,6 +498,7 @@ export const AgentKycSummaryDetails = () => {
                                                     maxLength={7}
                                                     uppercaseOnly
                                                     alphaNumericOnly
+                                                    autoComplete="off"
                                                 />
                                                 <TextInput
                                                     name="arn"
@@ -492,6 +506,7 @@ export const AgentKycSummaryDetails = () => {
                                                     label="ARN"
                                                     maxLength={6}
                                                     type="number"
+                                                    autoComplete="off"
                                                 />
                                             </>
                                         </Stack>

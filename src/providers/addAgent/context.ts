@@ -32,6 +32,7 @@ export interface IAgentInfo {
     iskyc: boolean
     channelid: 1 | 2
     userRole: string
+    roleName?: string
     userAddresses?: {
         addressType: string
         addressline1: string

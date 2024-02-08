@@ -151,6 +151,7 @@ export const AddAccounts = ({
                                         label="Bank Account Number"
                                         name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
                                         type="number"
+                                        autoComplete="off"
                                     />
                                     <TextInput
                                         key={`${selectedBankIndex} ifsc`}
@@ -159,6 +160,7 @@ export const AddAccounts = ({
                                         alphaNumericOnly
                                         uppercaseOnly
                                         maxLength={11}
+                                        autoComplete="off"
                                     />
                                 </Stack>
                                 <Stack

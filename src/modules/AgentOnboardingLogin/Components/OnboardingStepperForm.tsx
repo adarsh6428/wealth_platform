@@ -21,17 +21,16 @@ import {
     AddAgentBankAccounts,
     AddAgentKyc,
 } from 'src/modules/addAgentV2/components'
-import { useAgentBoardingContext } from 'src/providers'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
 import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
     const { isDesktop } = useViewPort()
 
-    const { activeStep, formSteps, setActiveStep } = useAddAgentContext()
+    const { activeStep, formSteps, setActiveStep, AgentData } =
+        useAddAgentContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
-    const { agentDetailAPI } = useAgentBoardingContext()
     useEffect(() => {
         ref.current?.scrollTo(0, 0)
     }, [activeStep])
@@ -76,7 +75,7 @@ export const OnboardingStepperForm = () => {
                         />
 
                         <Typography variant="h1" className="sidebar-main-title">
-                            Welcome to WealthRight, {agentDetailAPI?.firstName}!
+                            Welcome to WealthRight, {AgentData?.firstName}!
                         </Typography>
 
                         <Link
@@ -96,7 +95,7 @@ export const OnboardingStepperForm = () => {
                         <Chip
                             color="primary"
                             sx={{ fontWeight: 700 }}
-                            label={`Role - ${agentDetailAPI?.roleName}`}
+                            label={`Role - ${AgentData?.roleName}`}
                         />
                         <Typography variant="h6" sx={{ mt: 2 }}>
                             You&apos;ll be able to perform the following

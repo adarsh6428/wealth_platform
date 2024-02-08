@@ -92,6 +92,7 @@ export const AgentOnboardingLogin = () => {
                                     name="mobileNumber"
                                     className="input-dark-bg input"
                                     placeholder="Enter Phone Number"
+                                    autoComplete="off"
                                 />
                                 <LoadingButton
                                     loading={sendAgentOTP?.isLoading}

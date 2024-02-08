@@ -165,20 +165,21 @@ interface IQuestionAnswerData {
     isRandom: string
 }
 
-export const useUserQuestionAnswers = () => {
+export const useUserQuestionAnswers = (userId: string, isRandom: string) => {
     const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
-    const getUserQuestionAnswers = useMutation(
-        ['getUserQuestionWithAnswer'],
-        (values: IQuestionAnswerData): Promise<AxiosResponse> =>
+    const getUserQuestionAnswers = useQuery(
+        ['getUserQuestionWithAnswer', userId, isRandom],
+        (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getUserQuestionWithAnswer', {
-                    userId: values.userId,
-                    isRandom: values.isRandom,
+                    userId,
+                    isRandom,
                 })
             ),
         {
             onSuccess: (res) => setQuestionAnswerData(res.data.response),
             onError: (err) => console.log(err),
+            enabled: userId.length > 1,
         }
     )
 

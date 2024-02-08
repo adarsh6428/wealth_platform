@@ -20,9 +20,9 @@ import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 export const QuizQuestion = () => {
     const theme = useTheme()
     const { postUserQuestionAnswer } = useQuizOnboarding()
-    const { questionAnswerData, getUserQuestionAnswers } =
-        useUserQuestionAnswers()
     const { agentDetailAPI } = useAgentBoardingContext()
+    const { questionAnswerData, getUserQuestionAnswers } =
+        useUserQuestionAnswers(agentDetailAPI?.userId ?? '', '1')
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
@@ -32,16 +32,7 @@ export const QuizQuestion = () => {
     const [areAllQuestionsDone, setAreAllQuestionsDone] =
         useState<boolean>(false)
 
-    // console.log(questionAnswerData)
-
     useEffect(() => {
-        if (agentDetailAPI?.userId) {
-            getUserQuestionAnswers.mutate({
-                userId: agentDetailAPI?.userId ?? '',
-                isRandom: '1',
-            })
-        }
-        // console.log(selectedAnswers)
         setSelectedAnswers(() => {
             const processedQuestions = new Set<number>()
             return questionAnswerData.reduce((acc, curr) => {
@@ -62,9 +53,7 @@ export const QuizQuestion = () => {
                 return acc
             }, [] as IQuizSelectedAnswers[])
         })
-
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [agentDetailAPI?.userId, questionAnswerData.length])
+    }, [agentDetailAPI?.userId, questionAnswerData])
 
     useMemo(() => {
         if (selectedAnswers.length === questionAnswerData.length) {

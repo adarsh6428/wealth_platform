@@ -1,6 +1,14 @@
-import { Search } from '@mui/icons-material'
-import { Chip, Stack, Typography, alpha, useTheme } from '@mui/material'
+import { OpenInFull, Search } from '@mui/icons-material'
+import {
+    Chip,
+    Collapse,
+    Stack,
+    Typography,
+    alpha,
+    useTheme,
+} from '@mui/material'
 import { format } from 'date-fns'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TextInput } from 'src/components'
 import { ILead } from '..'
@@ -14,6 +22,7 @@ interface IOngoingLeadsProps {
 export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
     const theme = useTheme()
     const navigate = useNavigate()
+    const [detailView, setDetailView] = useState({ isOpen: false, index: 0 })
 
     return (
         <Stack direction="column" gap={2} p={2}>
@@ -30,104 +39,116 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
             />
             <Stack direction="column" gap={1}>
                 {formattedLeads?.map((item, index) => (
-                    <Stack
-                        alignItems="start"
-                        direction="column"
-                        gap={2}
-                        key={item?.label}
-                    >
-                        <Chip
-                            label={
-                                <Typography variant="overline">
-                                    {index + 1}. {item.label} (
-                                    {item?.lead?.length})
-                                </Typography>
-                            }
-                            sx={{
-                                backgroundColor: 'success.light',
-                                p: 1.5,
-                            }}
-                        />
+                    <Stack direction="column" gap={2} key={item?.label}>
                         <Stack
-                            direction="column"
-                            width="100%"
-                            borderLeft="2px dashed"
-                            borderColor={alpha(
-                                theme.palette.common.lightgrey ??
-                                    'common.white',
-                                0.5
-                            )}
-                            pl={2}
+                            flexDirection="row"
+                            justifyContent="space-between"
                         >
-                            {item?.lead?.map(
-                                ({
-                                    category,
-                                    createdOn,
-                                    fullName,
-                                    planName,
-                                    customerId,
-                                }) => (
-                                    <Stack
-                                        key={
-                                            (category ?? '') +
-                                            (createdOn ?? '') +
-                                            fullName +
-                                            planName +
-                                            customerId
-                                        }
-                                        p={2}
-                                        borderRadius={5}
-                                        direction="column"
-                                        gap={1.5}
-                                        bgcolor="background.paper"
-                                        width="100%"
-                                        mb={2}
-                                        onClick={() =>
-                                            navigate(
-                                                `/${customerId}/profile/?type=ongoingLead`
-                                            )
-                                        }
-                                    >
-                                        <Stack
-                                            direction="row-reverse"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography
-                                                variant="body2"
-                                                fontSize={11}
-                                            >
-                                                {createdOn &&
-                                                    format(
-                                                        new Date(
-                                                            createdOn ??
-                                                                new Date()
-                                                        ),
-                                                        'dd MMM yyyy'
-                                                    )}
-                                            </Typography>
-                                            {category && (
-                                                <Chip
-                                                    label={category}
-                                                    sx={{
-                                                        backgroundColor:
-                                                            'primary.dark',
-                                                        fontSize: 12,
-                                                        fontWeight: 700,
-                                                    }}
-                                                />
-                                            )}
-                                        </Stack>
-                                        <Typography variant="h6">
-                                            {fullName}
-                                        </Typography>
-                                        <Typography variant="body1">
-                                            {planName}
-                                        </Typography>
-                                    </Stack>
-                                )
-                            )}
+                            <Chip
+                                label={
+                                    <Typography variant="overline">
+                                        {index + 1}. {item.label} (
+                                        {item?.lead?.length})
+                                    </Typography>
+                                }
+                                sx={{
+                                    backgroundColor: 'success.light',
+                                    p: 1.5,
+                                }}
+                            />
+                            <OpenInFull
+                                onClick={() =>
+                                    setDetailView({
+                                        isOpen: !detailView.isOpen,
+                                        index,
+                                    })
+                                }
+                            />
                         </Stack>
+                        <Collapse
+                            in={detailView.isOpen && detailView.index === index}
+                        >
+                            <Stack
+                                direction="column"
+                                width="100%"
+                                borderLeft="2px dashed"
+                                borderColor={alpha(
+                                    theme.palette.common.lightgrey ??
+                                        'common.white',
+                                    0.5
+                                )}
+                                pl={2}
+                            >
+                                {item?.lead?.map(
+                                    ({
+                                        category,
+                                        createdOn,
+                                        fullName,
+                                        planName,
+                                        customerId,
+                                    }) => (
+                                        <Stack
+                                            key={
+                                                (category ?? '') +
+                                                (createdOn ?? '') +
+                                                fullName +
+                                                planName +
+                                                customerId
+                                            }
+                                            p={2}
+                                            borderRadius={5}
+                                            direction="column"
+                                            gap={1.5}
+                                            bgcolor="background.paper"
+                                            width="100%"
+                                            mb={2}
+                                            onClick={() =>
+                                                navigate(
+                                                    `/${customerId}/profile/?type=ongoingLead`
+                                                )
+                                            }
+                                        >
+                                            <Stack
+                                                direction="row-reverse"
+                                                justifyContent="space-between"
+                                                alignItems="center"
+                                            >
+                                                <Typography
+                                                    variant="body2"
+                                                    fontSize={11}
+                                                >
+                                                    {createdOn &&
+                                                        format(
+                                                            new Date(
+                                                                createdOn ??
+                                                                    new Date()
+                                                            ),
+                                                            'dd MMM yyyy'
+                                                        )}
+                                                </Typography>
+                                                {category && (
+                                                    <Chip
+                                                        label={category}
+                                                        sx={{
+                                                            backgroundColor:
+                                                                'primary.dark',
+                                                            fontSize: 12,
+                                                            fontWeight: 700,
+                                                        }}
+                                                    />
+                                                )}
+                                            </Stack>
+                                            <Typography variant="h6">
+                                                {fullName}
+                                            </Typography>
+                                            <Typography variant="body1">
+                                                {planName}
+                                            </Typography>
+                                        </Stack>
+                                    )
+                                )}
+                            </Stack>
+                        </Collapse>
                     </Stack>
                 ))}
             </Stack>

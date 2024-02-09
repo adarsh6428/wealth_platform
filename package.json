@@ -31,6 +31,8 @@
         "dompurify": "^3.0.6",
         "eslint-config-prettier": "^9.0.0",
         "eslint-import-resolver-typescript": "^3.6.0",
+        "html2canvas": "^1.4.1",
+        "jspdf": "^2.5.1",
         "keen-slider": "^6.8.6",
         "mui-one-time-password-input": "^2.0.0",
         "numbro": "^2.4.0",

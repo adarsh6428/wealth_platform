@@ -52,6 +52,14 @@ export const AddKycCertiticates = () => {
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
+    const onLearnClick = () => {
+        updateAgentDetail.mutate({
+            userId: AgentData?.userId ?? '',
+            loggedUserID: AgentData?.userId ?? '',
+            stagecode: 'STCO',
+        })
+    }
+
     const [filesData, setFilesData] = useState<FileData[]>([
         {
             name: 'IRDAI Agent Pre-Licensing Certificate',
@@ -255,6 +263,7 @@ export const AddKycCertiticates = () => {
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
     useEffect(() => {
+        if (AgentData?.stagecode === 'STCO') return
         if (
             AgentData?.stagecode === 'APPD' ||
             AgentData?.stagecode === 'TRCE' ||
@@ -766,12 +775,13 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                         </List>
                         <Link
-                            to="https://staging.chaptervitamins.com/wealth-right/"
+                            onClick={onLearnClick}
+                            to="https://dev.nvest.in:45680/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="outlined-btn"
                         >
-                            VISIT LEARNING PORTAL
+                            Download App
                         </Link>
                     </Stack>
                 </Container>

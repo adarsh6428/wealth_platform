@@ -32,12 +32,18 @@ import {
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext, useLoginStore } from 'src/providers'
+import { useLearn } from 'src/modules/learning'
+import {
+    useAddClientContext,
+    useAgentContext,
+    useLoginStore,
+} from 'src/providers'
 
 interface IProps {
     selectedTab: number
     setSelectedTab: React.Dispatch<React.SetStateAction<number>>
     sidebarContents: {
+        isDisabled: boolean
         value: string
         icon: JSX.Element
         onClick: () => void
@@ -156,16 +162,17 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 {sidebarContents.map((item, index) => (
                     <ListItem disablePadding key={item.value}>
                         <ListItemButton
+                            disabled={item.isDisabled}
                             onClick={() => {
+                                item.onClick?.()
+                                if (item.value === 'Learn') return
                                 setSelectedTab(index)
-                                if (item.onClick) {
-                                    item.onClick()
-                                }
                             }}
                             sx={{
                                 display: 'grid',
                                 justifyContent: 'center',
                                 alignItems: 'center',
+                                opacity: item.isDisabled ? 0.5 : 1,
                             }}
                         >
                             <ListItemIcon
@@ -215,6 +222,7 @@ const BottomBar = ({
         showLabels
         value={selectedTab}
         onChange={(event, newValue) => {
+            if (newValue === sidebarContents.length - 1) return
             setSelectedTab(newValue)
         }}
     >
@@ -224,6 +232,10 @@ const BottomBar = ({
             }
             return (
                 <BottomNavigationAction
+                    sx={{
+                        opacity: item.isDisabled ? 0.5 : 1,
+                    }}
+                    disabled={item.isDisabled}
                     key={item.value}
                     onClick={item.onClick}
                     LinkComponent={Link}
@@ -249,6 +261,7 @@ const modulesWithNoAppBarInMobile = [
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
+    const { isUserLearning } = useAgentContext()
     const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
@@ -267,9 +280,12 @@ export function AppLayout() {
         }
     }, [pathname])
 
+    const { onLearnClick, getUserLearningLink } = useLearn()
+
     const sidebarContents = [
         {
             value: '',
+            isDisabled: isUserLearning,
             icon: (
                 <Box
                     height={45}
@@ -284,6 +300,7 @@ export function AppLayout() {
             },
         },
         {
+            isDisabled: false,
             value: 'Home',
             icon: <DashboardOutlined />,
             onClick: () => {
@@ -291,6 +308,7 @@ export function AppLayout() {
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Sell',
             icon: <Storefront />,
             onClick: () => {
@@ -298,14 +316,15 @@ export function AppLayout() {
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Add Client',
             icon: <AddCircleOutline />,
             onClick: () => {
                 setIsAddClientOpen(true)
-                console.log('add client clicked')
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Service',
             icon: <Handyman />,
             onClick: () => {
@@ -313,11 +332,10 @@ export function AppLayout() {
             },
         },
         {
+            isDisabled: false,
             value: 'Learn',
             icon: <School />,
-            onClick: () => {
-                console.log('learn clicked')
-            },
+            onClick: onLearnClick,
         },
     ]
 

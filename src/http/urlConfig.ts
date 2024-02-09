@@ -115,6 +115,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}/${apiArgs?.isRandom}`,
+    getUserLearningLink: `${AGENT_MANAGER_BASE_URL}/GenerateUserLearningLink/${apiArgs?.userId}`,
 
     getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,

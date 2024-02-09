@@ -20,8 +20,8 @@ export const useRhythmChart = () => {
         ['getRhythmChart'],
         () =>
             authAxios.post(getApiUrl('getRhythmChartData'), {
-                topic: 'CustomerActivity',
                 uniqueID: customerId ?? '',
+                journeyType: 'CUSTOMER',
             }),
         {
             onSuccess: (res) => {

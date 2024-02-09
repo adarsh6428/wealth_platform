@@ -4,7 +4,7 @@ import { useLearn } from '..'
 
 // note: this page is not in use
 export const LearnPage = () => {
-    const { userLearningLink, getUserLearningLink } = useLearn()
+    const { getUserLearningLink, userLearningLink } = useLearn()
     return (
         <Stack minHeight="100dvh">
             {getUserLearningLink.isLoading && (

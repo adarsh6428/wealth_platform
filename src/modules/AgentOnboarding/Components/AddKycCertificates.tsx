@@ -24,7 +24,8 @@ import { Document, Page } from 'react-pdf'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
-import { useAgentBoardingContext } from 'src/providers'
+import { IAgentInfo, useAddAgentContext } from 'src/providers/addAgent'
+import { UserDoc } from 'src/utilities'
 import { SuccessOrientation } from '.'
 
 interface FileData {
@@ -40,14 +41,14 @@ export const AddKycCertiticates = () => {
     const theme = useTheme()
     const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
         useState<boolean>(true)
+    const { AgentData, setAgentData } = useAddAgentContext()
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
-    const [isTrainingComplete, setIsTrainingComplete] = useState<boolean>(false)
+    const [isTrainingComplete] = useState<boolean>(false)
     const [deletionStatus, setDeletionStatus] = useState(false)
     const maxCertificatesLength = 10
 
-    const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
@@ -77,6 +78,8 @@ export const AddKycCertiticates = () => {
             isRequired: true,
         },
     ])
+
+    console.log(filesData)
 
     const checkFilesValidity = (files: FileData[]): boolean =>
         files.every((file) => !file.isRequired || file.file !== '')
@@ -199,10 +202,10 @@ export const AddKycCertiticates = () => {
                 setIsFileLoading(true)
                 const base64String = await convertFileToBase64(file)
 
-                if (agentDetailAPI?.userId) {
+                if (AgentData?.userId) {
                     saveAdminDocs.mutate(
                         {
-                            userid: agentDetailAPI?.userId,
+                            userid: AgentData?.userId,
                             artifacts: [
                                 {
                                     imagefile: base64String.slice(
@@ -218,8 +221,28 @@ export const AddKycCertiticates = () => {
                                 },
                             ],
                         },
+
                         {
-                            onSuccess: () => setIsFileLoading(false),
+                            onSuccess: (res) => {
+                                setIsFileLoading(false)
+                                setAgentData((prevState) => {
+                                    if (!prevState) {
+                                        return {
+                                            userDocs: res.data
+                                                .response as UserDoc[],
+                                        } as IAgentInfo
+                                    }
+
+                                    return {
+                                        ...prevState,
+                                        userDocs: res.data
+                                            .response as UserDoc[],
+                                    }
+                                })
+                            },
+                            onError: (err) => {
+                                console.log(err)
+                            },
                         }
                     )
                 }
@@ -232,26 +255,23 @@ export const AddKycCertiticates = () => {
     }
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
-    const filesDataRef = useRef(filesData)
 
     useEffect(() => {
-        filesDataRef.current = filesData
-
         if (
-            agentDetailAPI?.stagecode === 'APPD' ||
-            agentDetailAPI?.stagecode === 'TRCE' ||
-            agentDetailAPI?.stagecode === 'STCO'
+            AgentData?.stagecode === 'APPD' ||
+            AgentData?.stagecode === 'TRCE' ||
+            AgentData?.stagecode === 'TRCO'
         ) {
             if (isValid) {
                 updateAgentDetail.mutate({
-                    userId: agentDetailAPI?.userId ?? '',
-                    loggedUserID: agentDetailAPI?.userId ?? '',
-                    stagecode: 'STCO',
+                    userId: AgentData?.userId ?? '',
+                    loggedUserID: AgentData?.userId ?? '',
+                    stagecode: 'TRCO',
                 })
             } else {
                 updateAgentDetail.mutate({
-                    userId: agentDetailAPI?.userId ?? '',
-                    loggedUserID: agentDetailAPI?.userId ?? '',
+                    userId: AgentData?.userId ?? '',
+                    loggedUserID: AgentData?.userId ?? '',
                     stagecode: 'TRCE',
                 })
             }
@@ -266,7 +286,7 @@ export const AddKycCertiticates = () => {
             )
 
             const updatedFilesData = filteredPrevFilesData.map((fileData) => {
-                const matchingUserDoc = agentDetailAPI?.userDocs.find(
+                const matchingUserDoc = AgentData?.userDocs.find(
                     (userDoc) => userDoc.shortname === fileData.subtype
                 )
 
@@ -288,7 +308,7 @@ export const AddKycCertiticates = () => {
                     .map((fileData) => fileData.name)
             )
 
-            ;(agentDetailAPI?.userDocs || [])
+            ;(AgentData?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
                 .forEach((otherData, index) => {
                     const existingName = otherData.label || ''
@@ -310,15 +330,7 @@ export const AddKycCertiticates = () => {
 
             return updatedFilesData
         })
-
-        setDeletionStatus(true)
-    }, [agentDetailAPI])
-
-    useEffect(() => {
-        if (deletionStatus) {
-            setDeletionStatus(false)
-        }
-    }, [deletionStatus])
+    }, [AgentData?.userDocs])
 
     return (
         <>
@@ -343,13 +355,10 @@ export const AddKycCertiticates = () => {
 
                     <Typography variant="h3" className="dialog-title">
                         {`Congratulations on completing your onboarding, 
-                        ${agentDetailAPI?.firstName}!`}
+                        ${AgentData?.firstName}!`}
                     </Typography>
 
-                    <Chip
-                        className="roles-chip"
-                        label={agentDetailAPI?.roleName}
-                    />
+                    <Chip className="roles-chip" label={AgentData?.roleName} />
 
                     <List>
                         <ListItem className="form-list-item">
@@ -412,8 +421,8 @@ export const AddKycCertiticates = () => {
                     <Container>
                         <Stack className="header">
                             <Typography variant="h5">
-                                Hey {agentDetailAPI?.firstName}, let&apos;s
-                                complete some essentials...
+                                Hey {AgentData?.firstName}, let&apos;s complete
+                                some essentials...
                             </Typography>
                             <Stack className="header-links">
                                 <Button

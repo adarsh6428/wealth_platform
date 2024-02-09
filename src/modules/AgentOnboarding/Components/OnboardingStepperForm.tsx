@@ -1,6 +1,8 @@
-import DoneIcon from '@mui/icons-material/Done'
-import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined'
-import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined'
+import {
+    Done,
+    HelpOutlineOutlined,
+    OpenInNewOutlined,
+} from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -86,7 +88,7 @@ export const OnboardingStepperForm = () => {
                                 <Typography color="info.main" fontWeight={700}>
                                     KNOW MORE ABOUT US
                                 </Typography>
-                                <OpenInNewOutlinedIcon color="info" />
+                                <OpenInNewOutlined color="info" />
                             </Stack>
                         </Link>
                     </Stack>
@@ -105,7 +107,7 @@ export const OnboardingStepperForm = () => {
                         <List>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -114,7 +116,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -123,7 +125,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -132,7 +134,7 @@ export const OnboardingStepperForm = () => {
                             </ListItem>
                             <ListItem className="form-list-item">
                                 <ListItemIcon className="form-list-item-icon">
-                                    <DoneIcon />
+                                    <Done />
                                 </ListItemIcon>
                                 <ListItemText
                                     className="form-list-item-text"
@@ -150,7 +152,7 @@ export const OnboardingStepperForm = () => {
                                 <Typography color="info.main" fontWeight={700}>
                                     Contact Support
                                 </Typography>
-                                <HelpOutlineOutlinedIcon color="info" />
+                                <HelpOutlineOutlined color="info" />
                             </Stack>
                         </Link>
                     </Stack>
@@ -180,7 +182,8 @@ const OnboardingStepperFormStyles = styled(Box)(({ theme }) => ({
     '.login-sidebar': {
         padding: theme.spacing(5, 5, 3, 5),
         width: '100%',
-        // minHeight: '100vh',
+        minHeight: '100vh',
+        height: 'min-content',
         position: 'sticky',
         top: '0',
         backgroundColor: '#003A4A',

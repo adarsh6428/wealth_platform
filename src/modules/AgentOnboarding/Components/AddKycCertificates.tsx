@@ -776,7 +776,7 @@ export const AddKycCertiticates = () => {
                         </List>
                         <Link
                             onClick={onLearnClick}
-                            to="https://dev.nvest.in:45680/apk/summitapp.apk"
+                            to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="outlined-btn"

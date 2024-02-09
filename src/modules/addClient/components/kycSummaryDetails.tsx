@@ -71,7 +71,7 @@ export const KycSummaryDetails = () => {
                                         }
                                         name="aadhaarNo"
                                         fullWidth
-                                        label="Client's Aadhaar"
+                                        label="Client's Aadhaar *"
                                         type="number"
                                         maxLength={12}
                                     />
@@ -82,7 +82,7 @@ export const KycSummaryDetails = () => {
                                         }
                                         name="panNo"
                                         fullWidth
-                                        label="Client's PAN"
+                                        label="Client's PAN *"
                                         maxLength={10}
                                         uppercaseOnly
                                     />
@@ -94,7 +94,7 @@ export const KycSummaryDetails = () => {
                                     <Grid item md={4} xs={4}>
                                         <DropDown
                                             name="title"
-                                            label="Title"
+                                            label="Title *"
                                             fullWidth
                                             disabled={
                                                 activeStep ===
@@ -121,7 +121,7 @@ export const KycSummaryDetails = () => {
                                         <TextInput
                                             name="fullName"
                                             fullWidth
-                                            label="Full Name"
+                                            label="Full Name *"
                                             disabled={
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
@@ -132,7 +132,7 @@ export const KycSummaryDetails = () => {
                                 <DateInput
                                     name="dateOfBirth"
                                     fullWidth
-                                    label="Date Of Birth"
+                                    label="Date Of Birth *"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -171,7 +171,7 @@ export const KycSummaryDetails = () => {
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.line1"
-                                    label="Line 1"
+                                    label="Line 1 *"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -179,7 +179,7 @@ export const KycSummaryDetails = () => {
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.line2"
-                                    label="Line 2"
+                                    label="Line 2 *"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -189,7 +189,7 @@ export const KycSummaryDetails = () => {
                                     options={countryMasters}
                                     fullWidth
                                     name="addresses.0.countryName"
-                                    label="Country"
+                                    label="Country *"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -203,12 +203,12 @@ export const KycSummaryDetails = () => {
                                 {kycSummaryForm.watch(
                                     'addresses.0.countryName'
                                 ) === COUNTRY_INDIA ? (
-                                    <DropDown
+                                    <AutoCompleteInput
                                         variant="dark"
                                         options={stateMasters}
                                         fullWidth
                                         name="addresses.0.state"
-                                        label="State"
+                                        label="State *"
                                         disabled={
                                             activeStep ===
                                                 EAddClientSteps.addDetail ||
@@ -221,7 +221,7 @@ export const KycSummaryDetails = () => {
                                     <TextInput
                                         fullWidth
                                         name="addresses.0.state"
-                                        label="State"
+                                        label="State *"
                                         disabled={
                                             activeStep ===
                                                 EAddClientSteps.addDetail ||
@@ -236,7 +236,7 @@ export const KycSummaryDetails = () => {
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.city"
-                                    label="City"
+                                    label="City *"
                                     textOnly
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
@@ -246,7 +246,7 @@ export const KycSummaryDetails = () => {
                                     type="number"
                                     fullWidth
                                     name="addresses.0.pinCode"
-                                    label="Pin Code"
+                                    label="Pin Code *"
                                     disabled={
                                         activeStep === EAddClientSteps.addDetail
                                     }
@@ -363,7 +363,7 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="Line 1"
+                                            label="Line 1 *"
                                         />
                                         <TextInput
                                             fullWidth
@@ -372,14 +372,14 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="Line 2"
+                                            label="Line 2 *"
                                         />
                                         <AutoCompleteInput
                                             variant="dark"
                                             options={countryMasters}
                                             fullWidth
                                             name="addresses.1.countryName"
-                                            label="Country"
+                                            label="Country *"
                                             disabled={
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
@@ -405,7 +405,7 @@ export const KycSummaryDetails = () => {
                                                         'addresses.1.countryName'
                                                     )
                                                 }
-                                                label="State"
+                                                label="State *"
                                             />
                                         ) : (
                                             <TextInput
@@ -418,7 +418,7 @@ export const KycSummaryDetails = () => {
                                                         'addresses.1.countryName'
                                                     )
                                                 }
-                                                label="State"
+                                                label="State *"
                                                 textOnly
                                             />
                                         )}
@@ -430,7 +430,7 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="City"
+                                            label="City *"
                                             textOnly
                                         />
                                         <TextInput
@@ -441,7 +441,7 @@ export const KycSummaryDetails = () => {
                                                 activeStep ===
                                                 EAddClientSteps.addDetail
                                             }
-                                            label="Pin Code"
+                                            label="Pin Code *"
                                         />
                                     </>
                                 )}

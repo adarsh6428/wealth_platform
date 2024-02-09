@@ -116,7 +116,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}/${apiArgs?.isRandom}`,
 
-    getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/KafkaMessageConsume`,
+    getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/PullJourneyLog`,
     getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
     getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
     getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,

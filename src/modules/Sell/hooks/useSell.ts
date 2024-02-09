@@ -127,13 +127,13 @@ export const useSell = () => {
                     searchedLeads?.filter((lead) => lead.tag === 'OpenLeads') ??
                     [],
             },
-            {
-                label: 'IN FINANCIAL ASSESSMENT',
-                lead:
-                    searchedLeads?.filter(
-                        (lead) => lead.tag === 'FinancialAssessment'
-                    ) ?? [],
-            },
+            // {
+            //     label: 'IN FINANCIAL ASSESSMENT',
+            //     lead:
+            //         searchedLeads?.filter(
+            //             (lead) => lead.tag === 'FinancialAssessment'
+            //         ) ?? [],
+            // },
             {
                 label: 'PRODUCT CHOSEN',
                 lead:

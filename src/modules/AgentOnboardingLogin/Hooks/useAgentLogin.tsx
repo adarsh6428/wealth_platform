@@ -50,6 +50,7 @@ export const useAgentLogin = () => {
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {
             setIsOtpSent(true)
+            setOtp('')
             setAgentOnboardApiResp(res.data.response)
             setTimeRemaining(res.data.response.expiryTimer)
             const remainingTimeTimer = setInterval(() => {

@@ -12,6 +12,7 @@ import {
 import { useFnaGoalContext } from 'src/providers/fnaV2'
 
 interface IFnaScoreProps {
+    onShareClick: () => void
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
@@ -62,12 +63,13 @@ const IsLoading = () => (
     </Stack>
 )
 
-const Score = ({ score }: { score: number }) => {
+const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
     const color = () => {
         if (score < 4) return 'error.main'
         if (score >= 4 && score < 7) return 'error.dark'
         if (score > 7) return 'common.lightGreen'
     }
+
     return (
         <Stack direction="column" gap={2} p={2}>
             <Stack bgcolor="primary.dark" p={2} borderRadius={3} gap={2}>
@@ -121,7 +123,7 @@ const Score = ({ score }: { score: number }) => {
                             <OpenInFull color="info" />
                         </IconButton>
                         <Divider sx={{ height: 20 }} orientation="vertical" />
-                        <IconButton>
+                        <IconButton onClick={onClick}>
                             <Share color="info" />
                         </IconButton>
                     </Stack>
@@ -130,8 +132,9 @@ const Score = ({ score }: { score: number }) => {
         </Stack>
     )
 }
-export const FnaScore = ({ open, setOpen }: IFnaScoreProps) => {
+export const FnaScore = ({ open, setOpen, onShareClick }: IFnaScoreProps) => {
     const { clientFnaData, getClientFna, postUserFNA } = useFnaGoalContext()
+
     return (
         <Dialog
             onClose={() => setOpen(false)}
@@ -146,7 +149,10 @@ export const FnaScore = ({ open, setOpen }: IFnaScoreProps) => {
             {getClientFna?.isLoading || postUserFNA?.isLoading ? (
                 <IsLoading />
             ) : (
-                <Score score={clientFnaData?.custFnaScore ?? 0} />
+                <Score
+                    score={clientFnaData?.custFnaScore ?? 0}
+                    onClick={onShareClick}
+                />
             )}
         </Dialog>
     )

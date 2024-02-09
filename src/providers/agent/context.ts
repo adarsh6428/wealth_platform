@@ -6,10 +6,12 @@ interface IAgentContext {
     setAgentDetails: React.Dispatch<
         React.SetStateAction<IagentDetails | undefined>
     >
+    isUserLearning: boolean
 }
 
 export const AgentContext = createContext<IAgentContext>({
     setAgentDetails: () => {},
+    isUserLearning: true,
 })
 
 export const useAgentContext = () => useContext(AgentContext)

@@ -1,10 +1,13 @@
 import { useMutation } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMFSetupFormContext } from 'src/providers'
 import { isWebUrl } from 'src/utilities'
 
 export const useAuthClient = () => {
+    const [searchParams] = useSearchParams()
+    const bseId = searchParams.get('bseId')
     const { bseClientDetails, getBseClientDetails, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
 
@@ -12,10 +15,10 @@ export const useAuthClient = () => {
         ['postMfSetupUpdateClientAuth'],
         (values: { status: 'Y' | 'N' }) =>
             authAxios.post(getApiUrl('postMfSetupUpdateClientAuth'), {
-                bseClientCode: bseClientDetails?.bseRegistrationId ?? '',
+                bseClientCode:
+                    bseClientDetails?.bseRegistrationId || bseId || '',
                 status: values.status,
             }),
-
         {
             onSuccess: (res) => {
                 getBseClientDetails?.refetch()
@@ -51,7 +54,8 @@ export const useAuthClient = () => {
         () =>
             authAxios.get(
                 getApiUrl('getMfSetupClientAuthentication', {
-                    bseClientCode: bseClientDetails?.bseRegistrationId ?? '',
+                    bseClientCode:
+                        bseClientDetails?.bseRegistrationId || bseId || '',
                 })
             ),
         {

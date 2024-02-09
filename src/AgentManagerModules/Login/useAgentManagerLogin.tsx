@@ -2,8 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
-import { useAgentManagerContext } from 'src/providers/agentManager'
-import { useAgentManagerAuth } from 'src/providers/authAgentManager'
+import { useAgentManagerAuth, useAgentManagerContext } from 'src/providers'
 import { yup } from 'src/utilities'
 
 export const useAgentManagerLogin = () => {

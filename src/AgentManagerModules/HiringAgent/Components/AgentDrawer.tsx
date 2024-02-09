@@ -28,9 +28,9 @@ import {
 import { format } from 'date-fns'
 import { Fragment } from 'react'
 import { PerformanceProgress } from 'src/components'
-import { IAgentDrawerProps } from 'src/utilities'
-import { maskPhoneNumber } from 'src/utilities/helpers/maskingData'
-import { StatusColors, chipStatusColors, useAgentDrawerFunction } from '..'
+import { IAgentDrawerProps, maskPhoneNumber } from 'src/utilities'
+import { StatusColors, chipStatusColors } from '.'
+import { useAgentDrawerFunction } from '..'
 
 export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,

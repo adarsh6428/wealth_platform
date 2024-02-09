@@ -2,8 +2,8 @@ import { Box, Typography } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { FormProvider } from 'react-hook-form'
 import { CountrySelect, PasswordInput, TextInput } from 'src/components'
-import { AgentOnboardingLoginStyles } from 'src/modules/AgentOnboardingLogin'
-import { useAgentManagerLogin } from './useAgentManagerLogin'
+import { AgentOnboardingLoginStyles } from 'src/modules/AgentOnboarding'
+import { useAgentManagerLogin } from '.'
 
 export const AdminLogin = () => {
     const { agentManagerLoginForm, onFormSubmit, isOtpSent, otp, setOtp } =

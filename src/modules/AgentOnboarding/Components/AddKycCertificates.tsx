@@ -79,8 +79,6 @@ export const AddKycCertiticates = () => {
         },
     ])
 
-    console.log(filesData)
-
     const checkFilesValidity = (files: FileData[]): boolean =>
         files.every((file) => !file.isRequired || file.file !== '')
 

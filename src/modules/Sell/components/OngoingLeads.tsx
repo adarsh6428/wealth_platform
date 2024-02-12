@@ -1,4 +1,4 @@
-import { OpenInFull, Search } from '@mui/icons-material'
+import { ExpandLess, Search } from '@mui/icons-material'
 import {
     Chip,
     Collapse,
@@ -56,13 +56,29 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                     p: 1.5,
                                 }}
                             />
-                            <OpenInFull
+                            {/* <OpenInFull
                                 onClick={() =>
                                     setDetailView({
                                         isOpen: !detailView.isOpen,
                                         index,
                                     })
                                 }
+                            /> */}
+                            <ExpandLess
+                                onClick={() =>
+                                    setDetailView({
+                                        isOpen: !detailView.isOpen,
+                                        index,
+                                    })
+                                }
+                                sx={{
+                                    transform:
+                                        detailView.isOpen &&
+                                        detailView.index === index
+                                            ? ''
+                                            : 'rotate(180deg)',
+                                    transition: '0.3s',
+                                }}
                             />
                         </Stack>
                         <Collapse
@@ -126,7 +142,8 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                                             'dd MMM yyyy'
                                                         )}
                                                 </Typography>
-                                                {category && (
+
+                                                {/* {category && (
                                                     <Chip
                                                         label={category}
                                                         sx={{
@@ -136,14 +153,17 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                                             fontWeight: 700,
                                                         }}
                                                     />
-                                                )}
+                                                )} */}
+                                                <Typography variant="h6">
+                                                    {fullName}
+                                                </Typography>
                                             </Stack>
-                                            <Typography variant="h6">
+                                            {/* <Typography variant="h6">
                                                 {fullName}
-                                            </Typography>
-                                            <Typography variant="body1">
+                                            </Typography> */}
+                                            {/* <Typography variant="body1">
                                                 {planName}
-                                            </Typography>
+                                            </Typography> */}
                                         </Stack>
                                     )
                                 )}

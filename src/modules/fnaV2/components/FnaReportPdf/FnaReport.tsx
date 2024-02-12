@@ -61,6 +61,7 @@ export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
             </Backdrop>
             <Stack
                 sx={{
+                    overflowX: isDownloading ? 'visible' : 'auto',
                     zIndex: '-99999',
                     width: '100%',
                     display: 'none',

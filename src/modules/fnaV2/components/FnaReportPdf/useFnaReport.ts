@@ -57,6 +57,7 @@ export const useFnaReport = () => {
         setIsDownloading(true)
         const parent = page1Ref.current?.parentElement
         parent?.style.setProperty('display', 'flex')
+        parent?.style.setProperty('overflow-x', 'visible')
         try {
             const pdf = new JsPDF('p', 'mm', 'a4', true)
             if (
@@ -110,6 +111,7 @@ export const useFnaReport = () => {
                 }
             }
             parent?.style.setProperty('display', 'none')
+            parent?.style.setProperty('overflow-x', 'auto')
             // Share PDF file if supported.
             if (navigator.share) {
                 const pdfArraybuffer = pdf.output('arraybuffer')
@@ -148,6 +150,7 @@ export const useFnaReport = () => {
         } catch (error) {
             setIsDownloading(false)
             parent?.style.setProperty('display', 'none')
+            parent?.style.setProperty('overflow-x', 'auto')
         }
     }, [theme.palette.primary.dark])
 

@@ -14,8 +14,8 @@ export const GenderMap = {
 }
 
 export const ReverseGenderMap = {
-    female: 'f',
-    male: 'm',
+    Female: 'f',
+    Male: 'm',
     Others: 'o',
 }
 

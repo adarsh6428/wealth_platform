@@ -31,9 +31,14 @@ export const AgentProvider = () => {
         }
     )
 
+    const isUserLearning = useMemo(
+        () => !agentDetails || agentDetails?.stagecode === 'STCO',
+        [agentDetails]
+    )
+
     const value = useMemo(
-        () => ({ agentDetails, setAgentDetails }),
-        [agentDetails, setAgentDetails]
+        () => ({ isUserLearning, agentDetails, setAgentDetails }),
+        [agentDetails, isUserLearning]
     )
     return (
         <AgentContext.Provider value={value}>

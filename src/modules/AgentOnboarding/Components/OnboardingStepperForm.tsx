@@ -77,7 +77,18 @@ export const OnboardingStepperForm = () => {
                         />
 
                         <Typography variant="h1" className="sidebar-main-title">
-                            Welcome to WealthRight, {AgentData?.firstName}!
+                            Welcome to WealthRight,
+                            <Typography
+                                variant="h1"
+                                className="sidebar-main-title"
+                                sx={{
+                                    width: '100%',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                }}
+                            >
+                                {AgentData?.firstName}!
+                            </Typography>
                         </Typography>
 
                         <Link

@@ -131,11 +131,10 @@ export const useFatcaRegistration = ({
             ...(jointAccountHolderDetails ?? []),
         ]
 
-        const fatcaEligibleUsers = users.filter(
-            (user) =>
-                bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
-                    user?.customerId ?? ''
-                )
+        const fatcaEligibleUsers = users.filter((user) =>
+            bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
+                user?.customerId ?? ''
+            )
         )
         return fatcaEligibleUsers
     }, [

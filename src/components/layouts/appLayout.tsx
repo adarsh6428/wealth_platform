@@ -341,12 +341,12 @@ export function AppLayout() {
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {(modulesWithNoAppBarInMobile?.some(
-                (item) => pathname?.includes(item)
+            {(modulesWithNoAppBarInMobile?.some((item) =>
+                pathname?.includes(item)
             ) &&
                 isMobile) ||
-            (modulesWithNoAppBarInDesktop.some(
-                (item) => pathname?.includes(item)
+            (modulesWithNoAppBarInDesktop.some((item) =>
+                pathname?.includes(item)
             ) &&
                 isDesktop) ? null : (
                 <HomeHeader />
@@ -361,8 +361,8 @@ export function AppLayout() {
                 <Outlet />
             </Box>
             {isDesktop ? (
-                modulesWithNoAppBarInDesktop.some(
-                    (item) => pathname?.includes(item)
+                modulesWithNoAppBarInDesktop.some((item) =>
+                    pathname?.includes(item)
                 ) ? null : (
                     <SideBar
                         selectedTab={selectedTab}
@@ -370,8 +370,8 @@ export function AppLayout() {
                         sidebarContents={sidebarContents}
                     />
                 )
-            ) : modulesWithNoAppBarInMobile?.some(
-                  (item) => pathname?.includes(item)
+            ) : modulesWithNoAppBarInMobile?.some((item) =>
+                  pathname?.includes(item)
               ) ? null : (
                 <BottomBar
                     selectedTab={selectedTab}

@@ -410,8 +410,8 @@ export function AgentManagerLayout() {
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
-                (item) => pathname?.includes(item)
+            {modulesWithNoAppBarInMobile?.some((item) =>
+                pathname?.includes(item)
             ) && !isDesktop ? null : (
                 <AgentManagerHeader />
             )}
@@ -430,8 +430,8 @@ export function AgentManagerLayout() {
                     setSelectedTab={setSelectedTab}
                     sidebarContents={sidebarContents}
                 />
-            ) : modulesWithNoAppBarInMobile?.some(
-                  (item) => pathname?.includes(item)
+            ) : modulesWithNoAppBarInMobile?.some((item) =>
+                  pathname?.includes(item)
               ) ? null : (
                 <BottomBar
                     selectedTab={selectedTab}

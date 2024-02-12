@@ -270,7 +270,9 @@ export const QuizQuestion = () => {
             </Container>
             <Stack className="footer-btns">
                 <Box>
-                    <Button variant="text">Continue Later</Button>
+                    <Button variant="text" href="/agent-onboarding/logout">
+                        Continue Later
+                    </Button>
                 </Box>
                 <Box>
                     <Button

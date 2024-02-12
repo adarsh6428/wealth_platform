@@ -60,11 +60,10 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         ...(jointAccountHolderDetails ?? []),
     ]
 
-    const fatcaEligibleUsers = users.filter(
-        (user) =>
-            bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
-                user?.customerId ?? ''
-            )
+    const fatcaEligibleUsers = users.filter((user) =>
+        bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
+            user?.customerId ?? ''
+        )
     )
 
     const fatcaDescription = (
@@ -166,10 +165,12 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             title: 'Nominee Details',
             description: bseClientDetails?.nominees.map(
                 (item) =>
-                    `${item.nomineeName} (${emailPhoneBelongsToMasters.find(
-                        (master) =>
-                            master.value === item.relationshipwithcustomer
-                    )?.label})`
+                    `${item.nomineeName} (${
+                        emailPhoneBelongsToMasters.find(
+                            (master) =>
+                                master.value === item.relationshipwithcustomer
+                        )?.label
+                    })`
             ),
             disabled: !bseClientDetails?.investingFor,
             hidden: bseClientDetails?.investingFor.toLowerCase() === 'minor',

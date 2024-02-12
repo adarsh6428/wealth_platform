@@ -63,8 +63,9 @@ export const useClientDocsPreview = () => {
         return documentMap
     }, [customerData?.docDetails])
 
-    const id = customerData?.docDetails?.find((doc) => doc.shortname === 'CPHO')
-        ?.custDocId
+    const id = customerData?.docDetails?.find(
+        (doc) => doc.shortname === 'CPHO'
+    )?.custDocId
 
     const handlePostProfilePhoto = async (img: File) => {
         const file = img

@@ -4,8 +4,7 @@ import { JSONValue } from 'src/utilities'
 import { IFundsTableData } from '../types'
 
 interface IUseLoadFundValue {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturn<any, any, undefined>
+    form: UseFormReturn
     funds: JSONValue[]
 }
 

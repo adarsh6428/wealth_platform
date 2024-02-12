@@ -5,8 +5,7 @@ import { Input, OptionLevel, OptionMaster, PtPptMaster } from 'src/utilities'
 import { IDynamicDropdown } from '../types'
 
 interface IUseLoadOptions {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturn<any, any, undefined>
+    form: UseFormReturn
     fields: Record<string, boolean>
     mainProduct?: Input
     pptSeq: number

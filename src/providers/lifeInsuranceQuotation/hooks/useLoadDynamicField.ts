@@ -4,8 +4,7 @@ import { DynamicKeywordList } from 'src/utilities'
 import { IGenericInsuranceField } from '../types'
 
 interface IUseLoadDynamicField {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturn<any, any, undefined>
+    form: UseFormReturn
     dynamicKeywordList?: DynamicKeywordList
 }
 export const useLoadDynamicField = ({

@@ -93,6 +93,7 @@ export const useRedemption = () => {
         (values) => {
             console.log({ data: values })
             postToCart.mutate({
+                bseregistrationid: BSEStarClientCode ?? '',
                 agentId: userLoggedInData?.userid ?? '',
                 customerid: customerId ?? '',
                 mstarid: holdingDetails?.mstarId ?? '',

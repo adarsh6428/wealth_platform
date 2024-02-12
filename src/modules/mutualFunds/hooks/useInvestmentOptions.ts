@@ -214,6 +214,7 @@ export const useInvestmentOptions = () => {
                     fundName: fundDetails?.fundName,
                     fundId,
                     investmentType: selectedTab,
+                    bseregistrationid: bseId ?? '',
                     formValues: {
                         amount: sipForm.watch('amount'),
                         date: sipForm.watch('date') ?? null,
@@ -235,6 +236,7 @@ export const useInvestmentOptions = () => {
                     fundName: fundDetails?.fundName,
                     fundId,
                     investmentType: selectedTab,
+                    bseregistrationid: bseId ?? '',
                     formValues: {
                         amount: lumpsumForm.watch('amount'),
                         folio: lumpsumForm.watch('folio'),

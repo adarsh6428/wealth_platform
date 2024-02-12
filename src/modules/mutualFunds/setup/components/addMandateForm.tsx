@@ -96,6 +96,10 @@ export const AddMandateFormDialog = ({
                     name="amount"
                     label="Maximum Limit"
                     disabled={watch('mandateFormUrl')}
+                    inputProps={{
+                        maxLength: 8,
+                    }}
+                    onChangeAction={() => mandateForm.trigger('amount')}
                 />
                 <Typography variant="body2" fontSize={11}>
                     This is the maximum permissible limit. Deductions will be
@@ -210,6 +214,10 @@ export const AddMandateFormDialog = ({
                         variant="light"
                         disabled={watch('mandateFormUrl')}
                         placeholder="Select Payment Method"
+                        onChange={(e) => {
+                            mandateForm.register('mandatetype').onChange(e)
+                            mandateForm.trigger('amount')
+                        }}
                     />
                     <Typography variant="body2" fontSize={11} pt={2}>
                         Please ask the client to approve the payment request of

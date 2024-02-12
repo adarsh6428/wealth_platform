@@ -322,6 +322,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     agentId,
                     customerid: customerId,
                     mstarid: fundId,
+                    bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
                     sipdate: Number(values?.formValues?.date) || null,

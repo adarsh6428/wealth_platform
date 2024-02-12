@@ -223,10 +223,11 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         },
         [EFundSetupSteps.mandateRegistration]: {
             title: 'Mandate Registration',
-            disabled:
-                !bseClientDetails?.isCustomerAuthenticated ||
-                (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
-                    !bseClientDetails.isNomineesAuthenticated),
+            disabled: false,
+            // disabled:
+            //     !bseClientDetails?.isCustomerAuthenticated ||
+            //     (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+            //         !bseClientDetails.isNomineesAuthenticated),
             value: EFundSetupSteps.mandateRegistration,
             hidden: false,
             description: mandateDescription,

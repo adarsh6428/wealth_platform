@@ -1,4 +1,4 @@
-import { ArrowBack, ArrowForward, East, West } from '@mui/icons-material'
+import { ArrowBack, ArrowForward } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -6,7 +6,6 @@ import {
     Container,
     Dialog,
     Divider,
-    IconButton,
     Stack,
     Typography,
     styled,
@@ -223,30 +222,6 @@ export const QuizQuestion = () => {
                             Select the option that best applies to you
                         </Typography>
                     </Box>
-
-                    <Stack
-                        className={`next-prev-btns ${
-                            currentQuestion === 0 && 'align-end'
-                        }`}
-                    >
-                        {currentQuestion > 0 && (
-                            <Button
-                                variant="text"
-                                onClick={() => handlePreviousQuestion()}
-                            >
-                                {!isDesktop && <West />}
-                            </Button>
-                        )}
-
-                        {currentQuestion + 1 < questionAnswerData.length && (
-                            <Button
-                                variant="text"
-                                onClick={() => handleNextQuestion()}
-                            >
-                                {!isDesktop && <East />}
-                            </Button>
-                        )}
-                    </Stack>
                 </Stack>
 
                 <Stack flexDirection="row" gap={4}>
@@ -268,18 +243,23 @@ export const QuizQuestion = () => {
                         ))}
                     </Box>
                     <Box>
-                        {currentQuestion > 0 && (
-                            <IconButton
-                                onClick={() => handlePreviousQuestion()}
-                            >
-                                <ArrowBack className="btn-arrow-color" />
-                            </IconButton>
-                        )}
-                        {currentQuestion + 1 < questionAnswerData.length && (
-                            <IconButton onClick={() => handleNextQuestion()}>
-                                <ArrowForward className="btn-arrow-color" />
-                            </IconButton>
-                        )}
+                        <Button
+                            onClick={() => handlePreviousQuestion()}
+                            disabled={currentQuestion < 1}
+                            variant="text"
+                        >
+                            <ArrowBack className="btn-arrow-color" />
+                        </Button>
+
+                        <Button
+                            onClick={() => handleNextQuestion()}
+                            disabled={
+                                currentQuestion > questionAnswerData.length - 2
+                            }
+                            variant="text"
+                        >
+                            <ArrowForward className="btn-arrow-color" />
+                        </Button>
                     </Box>
                 </Stack>
                 <OnboardingSuccessDialog open={openCongDialog} />

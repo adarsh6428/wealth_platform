@@ -1,4 +1,4 @@
-import { East, North, South, West } from '@mui/icons-material'
+import { ArrowBack, ArrowForward, East, West } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -6,6 +6,7 @@ import {
     Container,
     Dialog,
     Divider,
+    IconButton,
     Stack,
     Typography,
     styled,
@@ -233,7 +234,7 @@ export const QuizQuestion = () => {
                                 variant="text"
                                 onClick={() => handlePreviousQuestion()}
                             >
-                                {isDesktop ? <North /> : <West />}
+                                {!isDesktop && <West />}
                             </Button>
                         )}
 
@@ -242,30 +243,45 @@ export const QuizQuestion = () => {
                                 variant="text"
                                 onClick={() => handleNextQuestion()}
                             >
-                                {isDesktop ? <South /> : <East />}
+                                {!isDesktop && <East />}
                             </Button>
                         )}
                     </Stack>
                 </Stack>
 
-                <Box className="dots">
-                    {questionAnswerData.map((question, index) => (
-                        <Box
-                            key={question.questionID}
-                            onClick={() => handleDotClick(index)}
-                            className={`dot ${
-                                index === currentQuestion && 'active'
-                            }`}
-                            style={{
-                                background: dotsColors(
-                                    index,
-                                    question?.questionID
-                                ),
-                            }}
-                        />
-                    ))}
-                </Box>
-
+                <Stack flexDirection="row" gap={4}>
+                    <Box className="dots">
+                        {questionAnswerData.map((question, index) => (
+                            <Box
+                                key={question.questionID}
+                                onClick={() => handleDotClick(index)}
+                                className={`dot ${
+                                    index === currentQuestion && 'active'
+                                }`}
+                                style={{
+                                    background: dotsColors(
+                                        index,
+                                        question?.questionID
+                                    ),
+                                }}
+                            />
+                        ))}
+                    </Box>
+                    <Box>
+                        {currentQuestion > 0 && (
+                            <IconButton
+                                onClick={() => handlePreviousQuestion()}
+                            >
+                                <ArrowBack className="btn-arrow-color" />
+                            </IconButton>
+                        )}
+                        {currentQuestion + 1 < questionAnswerData.length && (
+                            <IconButton onClick={() => handleNextQuestion()}>
+                                <ArrowForward className="btn-arrow-color" />
+                            </IconButton>
+                        )}
+                    </Box>
+                </Stack>
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
             <Stack className="footer-btns">
@@ -449,7 +465,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dots': {
-        marginTop: '40px',
+        // marginTop: '40px',
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(1),
@@ -475,5 +491,8 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         background: theme.palette.background.default,
         flexDirection: 'row',
         justifyContent: 'space-between',
+    },
+    '.btn-arrow-color': {
+        color: theme.palette.info.light,
     },
 }))

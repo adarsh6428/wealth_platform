@@ -97,7 +97,17 @@ export const useDocsUpload = () => {
             )
             return {
                 customerId,
-                artifacts: artifacts.flatMap((item) => item).filter(Boolean),
+                artifacts: artifacts
+                    .flatMap((item) => item)
+                    .filter(Boolean) as {
+                    custDocID: number
+                    imagefile: string
+                    type: string
+                    subtype: string
+                    label: string
+                    isOcrchecked: boolean
+                    contentyype: string
+                }[],
             }
         } catch (error) {
             console.error(error)

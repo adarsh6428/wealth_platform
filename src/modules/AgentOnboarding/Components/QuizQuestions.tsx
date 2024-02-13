@@ -1,4 +1,4 @@
-import { East, North, South, West } from '@mui/icons-material'
+import { ArrowBack, ArrowForward } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -222,50 +222,46 @@ export const QuizQuestion = () => {
                             Select the option that best applies to you
                         </Typography>
                     </Box>
-
-                    <Stack
-                        className={`next-prev-btns ${
-                            currentQuestion === 0 && 'align-end'
-                        }`}
-                    >
-                        {currentQuestion > 0 && (
-                            <Button
-                                variant="text"
-                                onClick={() => handlePreviousQuestion()}
-                            >
-                                {isDesktop ? <North /> : <West />}
-                            </Button>
-                        )}
-
-                        {currentQuestion + 1 < questionAnswerData.length && (
-                            <Button
-                                variant="text"
-                                onClick={() => handleNextQuestion()}
-                            >
-                                {isDesktop ? <South /> : <East />}
-                            </Button>
-                        )}
-                    </Stack>
                 </Stack>
 
-                <Box className="dots">
-                    {questionAnswerData.map((question, index) => (
-                        <Box
-                            key={question.questionID}
-                            onClick={() => handleDotClick(index)}
-                            className={`dot ${
-                                index === currentQuestion && 'active'
-                            }`}
-                            style={{
-                                background: dotsColors(
-                                    index,
-                                    question?.questionID
-                                ),
-                            }}
-                        />
-                    ))}
-                </Box>
+                <Stack flexDirection="row" gap={4}>
+                    <Box className="dots">
+                        {questionAnswerData.map((question, index) => (
+                            <Box
+                                key={question.questionID}
+                                onClick={() => handleDotClick(index)}
+                                className={`dot ${
+                                    index === currentQuestion && 'active'
+                                }`}
+                                style={{
+                                    background: dotsColors(
+                                        index,
+                                        question?.questionID
+                                    ),
+                                }}
+                            />
+                        ))}
+                    </Box>
+                    <Box>
+                        <Button
+                            onClick={() => handlePreviousQuestion()}
+                            disabled={currentQuestion < 1}
+                            variant="text"
+                        >
+                            <ArrowBack className="btn-arrow-color" />
+                        </Button>
 
+                        <Button
+                            onClick={() => handleNextQuestion()}
+                            disabled={
+                                currentQuestion > questionAnswerData.length - 2
+                            }
+                            variant="text"
+                        >
+                            <ArrowForward className="btn-arrow-color" />
+                        </Button>
+                    </Box>
+                </Stack>
                 <OnboardingSuccessDialog open={openCongDialog} />
             </Container>
             <Stack className="footer-btns">
@@ -449,7 +445,7 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.dots': {
-        marginTop: '40px',
+        // marginTop: '40px',
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(1),
@@ -475,5 +471,8 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         background: theme.palette.background.default,
         flexDirection: 'row',
         justifyContent: 'space-between',
+    },
+    '.btn-arrow-color': {
+        color: theme.palette.info.light,
     },
 }))

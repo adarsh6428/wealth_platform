@@ -1,11 +1,18 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { Stack } from '@mui/material'
 import { AxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
+import { IConfirmationDialogProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext, useLoginStore } from 'src/providers'
+import {
+    EAddClientSteps,
+    useAddClientContext,
+    useGlobalContext,
+    useLoginStore,
+} from 'src/providers'
 import {
     IKYCForm,
     aadhaarRegex,
@@ -14,9 +21,50 @@ import {
     yup,
 } from 'src/utilities'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
+import { useCustomerStore } from '.'
+
+const confirmationDialogConfig: Pick<
+    IConfirmationDialogProps,
+    'icon' | 'buttonProps' | 'typographyProps'
+> = {
+    icon: (
+        <Stack
+            justifyContent="center"
+            sx={{
+                p: 2,
+                borderRadius: '50%',
+                width: '60px',
+                bgcolor: 'common.redWarning',
+            }}
+        >
+            <img src="/assets/icons/emergency_icon.svg" alt="icon" />
+        </Stack>
+    ),
+    buttonProps: {
+        confirmation: {
+            variant: 'contained',
+            sx: {},
+        },
+
+        cancel: {
+            variant: 'text',
+            sx: {
+                color: 'info.light',
+            },
+        },
+    },
+    typographyProps: {
+        title: {
+            variant: 'h5',
+            sx: { textAlign: 'center' },
+        },
+    },
+}
 
 export const useAddKyc = () => {
-    const { setClientData } = useAddClientContext()
+    const { setClientData, setActiveStep } = useAddClientContext()
+    const { confirmBeforeAction } = useGlobalContext()
+    const { setCustomerId } = useCustomerStore()
     const [timeRemaining, setTimeRemaining] = useState(30)
     const [searchParam, setSearchParam] = useSearchParams()
     const [otp, setOtp] = useState('')
@@ -80,14 +128,30 @@ export const useAddKyc = () => {
     const sendValuesForKyc = useMutation(
         ['postDataForKyc'],
         (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
-            authAxios.post(getApiUrl('postDataForAgentKyc'), values),
+            authAxios.post(getApiUrl('postDataForAgentKyc'), {
+                ...values,
+                callingSource: 'CUSTOMER',
+            }),
         {
             onSuccess: (res) => {
-                const resData = res.data.response
+                const resData = {
+                    ...res.data.response,
+                    customerType: res.data.response.customerType ?? 'LEAD',
+                }
                 setSendOtpResponse({
                     mobileNumber: resData.mobileNumber,
                     refId: resData.refId,
                 })
+                if (resData.customerId && resData.customerType) {
+                    setCustomerId(resData.customerId)
+                    if (resData.customerType === 'PROSPECT') {
+                        setActiveStep(EAddClientSteps.personalDetails)
+                    } else {
+                        searchParam.set('existing', 'true')
+                        setSearchParam(searchParam)
+                    }
+                    return
+                }
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
@@ -105,7 +169,20 @@ export const useAddKyc = () => {
             },
 
             onError: (error: AxiosError) => {
-                updateErrorMessage(error?.message)
+                if (error?.response?.status === 400) {
+                    confirmBeforeAction(
+                        () => {
+                            setActiveStep(EAddClientSteps.personalDetails, {
+                                isSkip: 'true',
+                            })
+                        },
+                        {
+                            title: 'No existing details found against the KYC & Aadhaar credentials.',
+                            confirmText: 'PROCEED WITHOUT KYC',
+                            ...confirmationDialogConfig,
+                        }
+                    )
+                }
             },
         }
     )

@@ -49,28 +49,10 @@ export interface IAddClient {
     addedUpdatedBy?: string
 }
 
-interface IAddressesProps {
+export interface IAddressesProps {
     customerId: string
     isCommunicationAddSame: boolean
-    customerAddresses: {
-        addressType?: string
-        addressLine1?: string
-        addressLine2?: string
-        addressLine3?: string
-        addressLine4?: string
-        addressLine5?: string
-        cityName?: string
-        stateName?: string
-        pinCode?: string
-        status?: boolean
-        countryName?: string
-    }[]
-}
-
-interface IAddressesProps {
-    customerId: string
-    isCommunicationAddSame: boolean
-    customerAddresses: {
+    customerAddresses?: {
         addressType?: string
         addressLine1?: string
         addressLine2?: string

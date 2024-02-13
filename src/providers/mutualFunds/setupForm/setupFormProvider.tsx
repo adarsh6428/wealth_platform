@@ -13,7 +13,6 @@ import { authAxios, getApiUrl } from 'src/http'
 import { IAddMandate } from 'src/modules/mutualFunds'
 import {
     EFundSetupSteps,
-    IAddLeadContext,
     IClientInfo,
     useAddClientContext,
 } from 'src/providers'
@@ -211,7 +210,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         })
         return () => {
             setAddClientSuccess({
-                callback: (data: IAddLeadContext['clientData']) => {},
+                callback: null,
             })
         }
     }, [setAddClientSuccess])

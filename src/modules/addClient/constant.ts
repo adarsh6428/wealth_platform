@@ -20,3 +20,12 @@ export const ReverseGenderMap = {
 }
 
 export const COUNTRY_INDIA = 'India'
+
+export const AllowedTypes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'application/pdf',
+]
+
+export const ProfileShortName = 'CPHO'

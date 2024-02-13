@@ -86,7 +86,7 @@ export const Activities = ({
                     <ActivityCard
                         activity={item}
                         key={
-                            item.uniqueID +
+                            item.id +
                             item.activityName +
                             item.closedDate +
                             item.startDate +
@@ -111,7 +111,7 @@ export const Activities = ({
                     <ActivityCard
                         activity={item}
                         key={
-                            item.uniqueID +
+                            item.id +
                             item.activityName +
                             item.closedDate +
                             item.startDate +

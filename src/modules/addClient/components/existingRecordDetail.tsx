@@ -7,7 +7,7 @@ import {
     ClientDocs,
     PersonalInfo,
     useClientDocsPreview,
-} from 'src/modules/clientProfile'
+} from 'src/components/shared'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
 enum TabValue {
@@ -22,7 +22,7 @@ export const ExistingRecordDetail = () => {
         setTabValue(newValue)
     const { addClientSuccess, clientData, reset, setActiveStep } =
         useAddClientContext()
-    const [searchParam, setSearchParam] = useSearchParams()
+    const [searchParam] = useSearchParams()
     const isOpen = useMemo(
         () => searchParam.get('existingDetail') === 'true',
         [searchParam]
@@ -32,11 +32,6 @@ export const ExistingRecordDetail = () => {
 
     const onBack = () => {
         navigate(-1)
-    }
-
-    const onClose = () => {
-        searchParam.delete('existingDetail')
-        setSearchParam(searchParam, { replace: true })
     }
 
     return (
@@ -117,6 +112,7 @@ export const ExistingRecordDetail = () => {
                                 <ClientDocs
                                     handleDeleteDocs={handleDeleteDocs}
                                     uniqueDocs={uniqueDocs ?? []}
+                                    isEdit={false}
                                 />
                             </TabPanel>
                         </Box>
@@ -132,7 +128,6 @@ export const ExistingRecordDetail = () => {
                                 reset()
                                 return
                             }
-                            // onClose()
                             setActiveStep(EAddClientSteps.personalDetails, {
                                 existingDetail: 'false',
                             })

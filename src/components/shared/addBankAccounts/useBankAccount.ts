@@ -142,7 +142,7 @@ export const useBankAccounts = ({
                 bankAccountNo: bank?.bankAccountNumber ?? '',
                 ifscCode: bank?.ifscCode ?? '',
                 customerBankdetailsId: bank?.bankRegId ?? '',
-                accType: 'NA',
+                accType: bank?.accType ?? 'NA',
                 bankName: 'NA',
                 customerId: customerId ?? '',
                 preferredCommunicationMode: 'M',
@@ -193,7 +193,9 @@ export const useBankAccounts = ({
                     isbankverified: !!bankDetailsForm.watch(
                         `bankAccounts.${id}.isVerified`
                     ),
-                    accType: 'NA',
+                    accType:
+                        bankDetailsForm.watch(`bankAccounts.${id}.accType`) ||
+                        'NA',
                     bankName: 'NA',
                     preferredCommunicationMode: 'M',
                     isPrimary:

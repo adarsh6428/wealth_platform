@@ -13,9 +13,8 @@ import {
     styled,
     useMediaQuery,
 } from '@mui/material'
-import { useState } from 'react'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext, useGlobalContext } from 'src/providers'
+import { useAddClientContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { ProfileShortName } from '../constant'
 import { useDocs } from '../hooks'
@@ -38,11 +37,9 @@ export interface IDocs {
     customer?: Nullable<string>
 }
 export function AddDocuments() {
-    const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { openFilePreview } = useGlobalContext()
     const {
         uploadedDocs,
         handleUploadDocument,

@@ -87,7 +87,10 @@ export const useAddAgentKyc = () => {
     const sendValuesForAgentKyc = useMutation(
         ['postDataForAgentKyc'],
         (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
-            authAxios.post(getApiUrl('postDataForAgentKyc'), values),
+            authAxios.post(getApiUrl('postDataForAgentKyc'), {
+                ...values,
+                callingSource: 'USER',
+            }),
         {
             onSuccess: (res) => {
                 const outputData = res.data.response

@@ -2,10 +2,7 @@ import {
     AddCommentOutlined,
     ArrowForward,
     AttachFile,
-    CalendarMonthOutlined,
-    Close,
     Delete,
-    DeleteOutline,
     DeleteOutlineOutlined,
     HelpOutlineOutlined,
     LocalPhoneOutlined,
@@ -16,12 +13,10 @@ import {
 } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
-    Box,
     Button,
     Card,
     Chip,
     CircularProgress,
-    Dialog,
     Divider,
     Drawer,
     IconButton,
@@ -32,7 +27,6 @@ import {
     TextField,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
 import { Fragment, SetStateAction, useState } from 'react'
@@ -45,7 +39,16 @@ import {
     Nullable,
     TakeActionMasters,
 } from 'src/utilities'
-import { IDocFormat, useActivityDetails } from '..'
+import {
+    ActivityPostponementDialog,
+    ActivityRequestClosureDialog,
+    DeleteCommentAttachmentDialog,
+    DeleteCommentDialog,
+    IDocFormat,
+    RequestCompletionDateChangeDialog,
+    ViewDocBeforeUpload,
+    useActivityDetails,
+} from '..'
 
 interface ActivityDetailsProps {
     allActivities: Nullable<IActivityDetails[]>
@@ -65,35 +68,32 @@ const TakeActionCard = ({
     setOpen,
     name,
     takeActionMasters,
-}: TakeActionCardProps) => {
-    const theme = useTheme()
-    return (
-        <Drawer
-            open={open}
-            onClose={() => setOpen(false)}
-            anchor="bottom"
-            sx={{
-                zIndex: '1500',
-            }}
-            PaperProps={{
-                sx: {
-                    borderRadius: 4,
-                    m: 2,
-                },
-            }}
+}: TakeActionCardProps) => (
+    <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        anchor="bottom"
+        sx={{
+            zIndex: '1500',
+        }}
+        PaperProps={{
+            sx: {
+                borderRadius: 4,
+                m: 2,
+            },
+        }}
+    >
+        <Stack
+            bgcolor="background.paper"
+            textAlign="center"
+            gap={2}
+            p={2}
+            direction="column"
         >
-            <Stack
-                bgcolor={theme.palette.background.paper}
-                textAlign="center"
-                gap={2}
-                p={2}
-                direction="column"
-            >
-                <Typography variant="h5">Take Action</Typography>
-                <Stack direction="column" gap={1}>
-                    {takeActionMasters[
-                        name as keyof typeof takeActionMasters
-                    ]?.map((item, index) => (
+            <Typography variant="h5">Take Action</Typography>
+            <Stack direction="column" gap={1}>
+                {takeActionMasters[name as keyof typeof takeActionMasters]?.map(
+                    (item, index) => (
                         <Fragment key={item.label}>
                             {index !== 0 && <Divider />}
                             <Button
@@ -110,12 +110,12 @@ const TakeActionCard = ({
                                 {item.label}
                             </Button>
                         </Fragment>
-                    ))}
-                </Stack>
+                    )
+                )}
             </Stack>
-        </Drawer>
-    )
-}
+        </Stack>
+    </Drawer>
+)
 
 const Comments = ({
     activityComments,
@@ -128,7 +128,6 @@ const Comments = ({
     setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
     setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
 }) => {
-    const theme = useTheme()
     const { openFilePreview } = useGlobalContext()
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
@@ -209,7 +208,7 @@ const Comments = ({
                                     >
                                         <MoreVert
                                             sx={{
-                                                color: theme.palette.info.light,
+                                                color: 'info.light',
                                             }}
                                         />
                                     </IconButton>
@@ -310,432 +309,6 @@ const Comments = ({
     )
 }
 
-const ViewDocBeforeUpload = ({
-    isViewDocOpen,
-    setIsViewDocOpen,
-    currentViewDoc,
-    handleDeleteDoc,
-}: {
-    isViewDocOpen: boolean
-    setIsViewDocOpen: React.Dispatch<SetStateAction<boolean>>
-    currentViewDoc: { name: string; file: string }
-    handleDeleteDoc: (docName: string) => void
-}) => {
-    const theme = useTheme()
-    return (
-        <DrawerOptionsStyle
-            open={isViewDocOpen}
-            onClose={() => setIsViewDocOpen(false)}
-            anchor="right"
-            PaperProps={{
-                style: {
-                    width: '100%',
-                    padding: '12px',
-                    backgroundColor: `${theme.palette.primary.dark} !important`,
-                },
-            }}
-        >
-            <Stack className="content-between">
-                <Typography variant="h6" className="showDocTitle">
-                    {currentViewDoc.name}
-                </Typography>
-                <Stack flexDirection="row">
-                    <IconButton
-                        sx={{ color: theme.palette.common.redWarning }}
-                        onClick={() => {
-                            setIsViewDocOpen(false)
-                            handleDeleteDoc(currentViewDoc.name)
-                        }}
-                    >
-                        <Delete />
-                    </IconButton>
-                    <IconButton
-                        sx={{ color: theme.palette.info.light }}
-                        onClick={() => setIsViewDocOpen(false)}
-                    >
-                        <Close />
-                    </IconButton>
-                </Stack>
-            </Stack>
-
-            <Stack className="dialog-img-center">
-                <Box
-                    component="img"
-                    src={currentViewDoc.file}
-                    maxWidth="360px"
-                />
-            </Stack>
-        </DrawerOptionsStyle>
-    )
-}
-
-const ActivityRequestClosureDialog = ({
-    isActivityClosure,
-    setIsActivityClosure,
-    activity,
-    name,
-    handleRequestforClosure,
-}: {
-    isActivityClosure: boolean
-    setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
-    activity?: Nullable<IActivityDetails>
-    name?: Nullable<string>
-    handleRequestforClosure: (str: string) => void
-}) => {
-    const theme = useTheme()
-    const [reasonClosure, setReasonClosure] = useState<string>('')
-    return (
-        <DialogActivityOptionsStyle
-            open={isActivityClosure}
-            onClose={() => setIsActivityClosure(!isActivityClosure)}
-            fullWidth
-            PaperProps={{
-                style: {
-                    padding: '30px 15px',
-                },
-            }}
-        >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon" disableRipple>
-                        <Close />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Closure
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Reason For Closure
-                    </Typography>
-                    <TextField
-                        placeholder="Enter Reason For Closure"
-                        fullWidth
-                        multiline
-                        value={reasonClosure}
-                        onChange={(e) => setReasonClosure(e.target.value)}
-                        rows={4}
-                        InputProps={{
-                            sx: {
-                                position: 'sticky',
-                                border: 0,
-                                background: `${theme.palette.background.default} !important`,
-                            },
-                        }}
-                    />
-                </Box>
-
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            handleRequestforClosure(reasonClosure)
-                        }}
-                    >
-                        Request Closure
-                    </Button>
-                    <Button
-                        onClick={() => setIsActivityClosure(!isActivityClosure)}
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
-        </DialogActivityOptionsStyle>
-    )
-}
-
-const ActivityPostponementDialog = ({
-    isActivityPostponement,
-    setIsActivityPostponement,
-    activity,
-    name,
-    handleRequestforPostponement,
-}: {
-    isActivityPostponement: boolean
-    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
-    activity?: Nullable<IActivityDetails>
-    name?: Nullable<string>
-    handleRequestforPostponement: (reqPayload: {
-        comment: string
-        date: string
-    }) => void
-}) => {
-    const theme = useTheme()
-    const [comment, setComment] = useState<string>('')
-    const [date, setDate] = useState<string>('')
-    return (
-        <DialogActivityOptionsStyle
-            open={isActivityPostponement}
-            onClose={() => setIsActivityPostponement(!isActivityPostponement)}
-            fullWidth
-            PaperProps={{
-                style: {
-                    padding: '30px 15px',
-                },
-            }}
-        >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon">
-                        <CalendarMonthOutlined />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Postponement
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Suggested Date of Closure
-                    </Typography>
-                    <TextField
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                        placeholder="Select Date"
-                        fullWidth
-                    />
-                    <Typography variant="h6" className="text-req">
-                        Reason For Postponement
-                    </Typography>
-                    <TextField
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        placeholder="Enter Reason For Postponement"
-                        fullWidth
-                        multiline
-                        rows={4}
-                        InputProps={{
-                            sx: {
-                                position: 'sticky',
-                                border: 0,
-                                background: `${theme.palette.background.default} !important`,
-                            },
-                        }}
-                    />
-                </Box>
-
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            handleRequestforPostponement({
-                                comment,
-                                date,
-                            })
-                        }}
-                    >
-                        REQUEST POSTPONEMENT
-                    </Button>
-                    <Button
-                        onClick={() =>
-                            setIsActivityPostponement(!isActivityPostponement)
-                        }
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
-        </DialogActivityOptionsStyle>
-    )
-}
-
-const RequestCompletionDateChangeDialog = ({
-    isCompletionDateChangeOpen,
-    setIsCompletionDateChangeOpen,
-}: {
-    isCompletionDateChangeOpen: boolean
-    setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
-}) => {
-    const theme = useTheme()
-    return (
-        <DialogActivityOptionsStyle
-            open={isCompletionDateChangeOpen}
-            onClose={() =>
-                setIsCompletionDateChangeOpen(!isCompletionDateChangeOpen)
-            }
-            fullWidth
-            PaperProps={{
-                style: {
-                    padding: '30px 15px',
-                },
-            }}
-        >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon">
-                        <CalendarMonthOutlined />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Request Completion Date Change
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        New Completion Date
-                    </Typography>
-                    <TextField placeholder="Select Date" fullWidth />
-                    <Typography
-                        variant="h6"
-                        className="text-req"
-                        sx={{ mt: 1 }}
-                    >
-                        Comments(if any)
-                    </Typography>
-                    <TextField
-                        placeholder="Enter Comments"
-                        fullWidth
-                        multiline
-                        rows={4}
-                        InputProps={{
-                            sx: {
-                                position: 'sticky',
-                                border: 0,
-                                background: `${theme.palette.background.default} !important`,
-                            },
-                        }}
-                    />
-                </Box>
-
-                <Box>
-                    <Button fullWidth variant="contained">
-                        REQUEST Date Change
-                    </Button>
-                    <Button
-                        onClick={() =>
-                            setIsCompletionDateChangeOpen(
-                                !isCompletionDateChangeOpen
-                            )
-                        }
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
-        </DialogActivityOptionsStyle>
-    )
-}
-
-const DeleteCommentDialog = ({
-    isDeleteCommentActive,
-    setIsDeleteCommentActive,
-}: {
-    isDeleteCommentActive: boolean
-    setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
-}) => (
-    <DialogActivityOptionsStyle
-        open={isDeleteCommentActive}
-        onClose={() => setIsDeleteCommentActive(!isDeleteCommentActive)}
-        fullWidth
-        PaperProps={{
-            style: {
-                padding: '30px 15px',
-            },
-        }}
-    >
-        <Stack className="main-container">
-            <Stack className="align-center">
-                <IconButton className="main-dialog-icon delete-icon">
-                    <DeleteOutline />
-                </IconButton>
-                <Typography
-                    variant="h1"
-                    className="dialog-title"
-                    sx={{ textAlign: 'center' }}
-                >
-                    Are you sure you want to delete this comment?
-                </Typography>
-            </Stack>
-
-            <Box>
-                <Button fullWidth variant="contained">
-                    Delete Comment
-                </Button>
-                <Button
-                    onClick={() =>
-                        setIsDeleteCommentActive(!isDeleteCommentActive)
-                    }
-                    fullWidth
-                    variant="text"
-                    sx={{ mt: 2 }}
-                >
-                    Cancel
-                </Button>
-            </Box>
-        </Stack>
-    </DialogActivityOptionsStyle>
-)
-
-const DeleteCommentAttachmentDialog = ({
-    isDeleteCommentAttachmentActive,
-    setIsDeleteCommentAttachmentActive,
-}: {
-    isDeleteCommentAttachmentActive: boolean
-    setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
-}) => (
-    <DialogActivityOptionsStyle
-        open={isDeleteCommentAttachmentActive}
-        onClose={() =>
-            setIsDeleteCommentAttachmentActive(!isDeleteCommentAttachmentActive)
-        }
-        fullWidth
-        PaperProps={{
-            style: {
-                padding: '30px 15px',
-            },
-        }}
-    >
-        <Stack className="main-container">
-            <Stack className="align-center">
-                <IconButton className="main-dialog-icon delete-icon">
-                    <DeleteOutline />
-                </IconButton>
-                <Typography
-                    variant="h1"
-                    className="dialog-title"
-                    sx={{ textAlign: 'center' }}
-                >
-                    Are you sure you want to delete this attachment?
-                </Typography>
-            </Stack>
-
-            <Box>
-                <Button fullWidth variant="contained">
-                    Delete Comment
-                </Button>
-                <Button
-                    onClick={() =>
-                        setIsDeleteCommentAttachmentActive(
-                            !isDeleteCommentAttachmentActive
-                        )
-                    }
-                    fullWidth
-                    variant="text"
-                    sx={{ mt: 2 }}
-                >
-                    Cancel
-                </Button>
-            </Box>
-        </Stack>
-    </DialogActivityOptionsStyle>
-)
-
 export const ActivityDetails = ({
     allActivities,
     color,
@@ -743,7 +316,6 @@ export const ActivityDetails = ({
 }: ActivityDetailsProps) => {
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
-    const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
     const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
     const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
@@ -794,6 +366,8 @@ export const ActivityDetails = ({
         cardActivityTitle,
         cardActivityDesText,
         handleStatusChange,
+        handleRequestforClosure,
+        handleRequestforPostponement,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -805,38 +379,6 @@ export const ActivityDetails = ({
         setShowTakeActionOptions,
         setIsCompletionDateChangeOpen,
     })
-
-    const handleRequestforClosure = (comment: string) => {
-        updateActivityStatus.mutate(
-            {
-                review: comment,
-                status: 'REQUEST_CLOSED',
-            },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
-    }
-
-    const handleRequestforPostponement = (commentPayload: {
-        comment: string
-        date: string
-    }) => {
-        updateActivityStatus.mutate(
-            {
-                review: commentPayload.comment,
-                date: commentPayload.date,
-                status: 'POSTPONEMENT',
-            },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
-    }
 
     const showHideActivityContent = handleShowHideContent(
         activity?.activityName ?? ''
@@ -869,7 +411,7 @@ export const ActivityDetails = ({
             PaperProps={{
                 sx: {
                     width: '100%',
-                    backgroundColor: theme.palette.background.default,
+                    backgroundColor: 'background.default',
                 },
             }}
             open={!!searchParam.get('activity')}
@@ -898,7 +440,7 @@ export const ActivityDetails = ({
                             justifyContent="space-between"
                             alignItems="center"
                             sx={{
-                                background: theme.palette.common.darkBlue,
+                                backgroundColor: 'common.darkBlue',
                                 p: 1.5,
                                 borderRadius: 6,
                             }}
@@ -1022,7 +564,7 @@ export const ActivityDetails = ({
                                         <Typography
                                             variant="h6"
                                             sx={{
-                                                color: theme.palette.info.light,
+                                                color: 'info.light',
                                                 textDecoration: 'underline',
                                             }}
                                         >
@@ -1060,8 +602,9 @@ export const ActivityDetails = ({
                                     <Stack direction="column" gap={0.5}>
                                         <Typography
                                             variant="h6"
+                                            color="info.light"
                                             sx={{
-                                                color: theme.palette.info.light,
+                                                color: 'info.light',
                                                 textDecoration: 'underline',
                                             }}
                                         >
@@ -1165,15 +708,15 @@ export const ActivityDetails = ({
                 anchor="bottom"
                 sx={{
                     zIndex: '1500',
-                    backgroundColor: 'transparent !important',
+                    backgroundColor: 'transparent',
                     '.MuiDrawer-paper': {
-                        backgroundColor: `${theme.palette.primary.dark} !important`,
+                        backgroundColor: 'primary.dark',
                     },
                 }}
                 PaperProps={{
                     style: {
-                        borderRadius: '0px !important',
-                        backgroundColor: `${theme.palette.primary.dark} !important`,
+                        borderRadius: '0px',
+                        backgroundColor: 'primary.dark',
                     },
                 }}
             >
@@ -1224,7 +767,7 @@ export const ActivityDetails = ({
                                 sx: {
                                     position: 'sticky',
                                     border: 0,
-                                    background: `${theme.palette.primary.dark} !important`,
+                                    backgroundColor: 'primary.dark',
                                 },
                             }}
                             value={commentText}
@@ -1255,9 +798,8 @@ export const ActivityDetails = ({
                                 {docs?.map((doc) => (
                                     <Chip
                                         sx={{
-                                            background:
-                                                theme.palette.background
-                                                    .default,
+                                            backgroundColor:
+                                                'background.default',
                                             height: '40px',
                                             borderRadius: 6,
                                             px: 2,
@@ -1274,8 +816,7 @@ export const ActivityDetails = ({
                                                     })
                                                 }}
                                                 sx={{
-                                                    color: theme.palette.common
-                                                        .redWarning,
+                                                    color: 'common.redWarning',
                                                 }}
                                             />
                                         }
@@ -1347,46 +888,3 @@ const VisuallyHiddenInput = styled('input')({
     whiteSpace: 'nowrap',
     width: 1,
 })
-
-const DrawerOptionsStyle = styled(Drawer)(() => ({
-    zIndex: `1550 !important`,
-    '.content-between': {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    '.showDocTitle': {
-        maxWidth: '250px',
-        textOverflow: 'ellipsis',
-        overflow: 'hidden',
-    },
-    '.dialog-img-center': {
-        alignItems: 'center',
-        marginTop: 3,
-    },
-}))
-
-const DialogActivityOptionsStyle = styled(Dialog)(({ theme }) => ({
-    '.main-container': {
-        gap: theme.spacing(4),
-    },
-    '.align-center': {
-        alignItems: 'center',
-    },
-    '.main-dialog-icon': {
-        width: '64px',
-        height: '64px',
-        background: theme.palette.primary.dark,
-        '&.delete-icon': {
-            background: '#6A2320',
-        },
-    },
-    '.dialog-title': {
-        fontSize: '20px',
-        marginTop: theme.spacing(3),
-    },
-    '.text-req': {
-        fontSize: '14px',
-        marginBottom: theme.spacing(0.5),
-    },
-}))

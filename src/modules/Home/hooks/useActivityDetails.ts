@@ -179,6 +179,38 @@ export const useActivityDetails = ({
         }
     }
 
+    const handleRequestforClosure = (comment: string) => {
+        updateActivityStatus.mutate(
+            {
+                review: comment,
+                status: 'REQUEST_CLOSED',
+            },
+            {
+                onSuccess: () => {
+                    handleClose()
+                },
+            }
+        )
+    }
+
+    const handleRequestforPostponement = (commentPayload: {
+        comment: string
+        date: string
+    }) => {
+        updateActivityStatus.mutate(
+            {
+                review: commentPayload.comment,
+                date: commentPayload.date,
+                status: 'POSTPONEMENT',
+            },
+            {
+                onSuccess: () => {
+                    handleClose()
+                },
+            }
+        )
+    }
+
     const handleOpenActivityClosure = () => {
         setIsActivityClosure(true)
         setIsActivityPostponement(false)
@@ -806,5 +838,7 @@ export const useActivityDetails = ({
         cardActivityTitle,
         cardActivityDesText,
         handleStatusChange,
+        handleRequestforClosure,
+        handleRequestforPostponement,
     }
 }

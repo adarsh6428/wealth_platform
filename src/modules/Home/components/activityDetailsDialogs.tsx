@@ -1,0 +1,468 @@
+import {
+    CalendarMonthOutlined,
+    Close,
+    Delete,
+    DeleteOutline,
+} from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Dialog,
+    Drawer,
+    IconButton,
+    Stack,
+    TextField,
+    Typography,
+    styled,
+} from '@mui/material'
+import { SetStateAction, useState } from 'react'
+import { IActivityDetails, Nullable } from 'src/utilities'
+
+export const ViewDocBeforeUpload = ({
+    isViewDocOpen,
+    setIsViewDocOpen,
+    currentViewDoc,
+    handleDeleteDoc,
+}: {
+    isViewDocOpen: boolean
+    setIsViewDocOpen: React.Dispatch<SetStateAction<boolean>>
+    currentViewDoc: { name: string; file: string }
+    handleDeleteDoc: (docName: string) => void
+}) => (
+    <DrawerOptionsStyle
+        open={isViewDocOpen}
+        onClose={() => setIsViewDocOpen(false)}
+        anchor="right"
+        PaperProps={{
+            style: {
+                width: '100%',
+                padding: '12px',
+                backgroundColor: 'primary.dark',
+            },
+        }}
+    >
+        <Stack className="content-between">
+            <Typography variant="h6" className="showDocTitle">
+                {currentViewDoc.name}
+            </Typography>
+            <Stack flexDirection="row">
+                <IconButton
+                    sx={{ color: 'common.redWarning' }}
+                    onClick={() => {
+                        setIsViewDocOpen(false)
+                        handleDeleteDoc(currentViewDoc.name)
+                    }}
+                >
+                    <Delete />
+                </IconButton>
+                <IconButton
+                    sx={{ color: 'info.light' }}
+                    onClick={() => setIsViewDocOpen(false)}
+                >
+                    <Close />
+                </IconButton>
+            </Stack>
+        </Stack>
+
+        <Stack className="dialog-img-center">
+            <Box component="img" src={currentViewDoc.file} maxWidth="360px" />
+        </Stack>
+    </DrawerOptionsStyle>
+)
+
+export const ActivityRequestClosureDialog = ({
+    isActivityClosure,
+    setIsActivityClosure,
+    activity,
+    name,
+    handleRequestforClosure,
+}: {
+    isActivityClosure: boolean
+    setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
+    activity?: Nullable<IActivityDetails>
+    name?: Nullable<string>
+    handleRequestforClosure: (str: string) => void
+}) => {
+    const [reasonClosure, setReasonClosure] = useState<string>('')
+    return (
+        <DialogActivityOptionsStyle
+            open={isActivityClosure}
+            onClose={() => setIsActivityClosure(!isActivityClosure)}
+            fullWidth
+            PaperProps={{
+                style: {
+                    padding: '30px 15px',
+                },
+            }}
+        >
+            <Stack className="main-container">
+                <Stack className="align-center">
+                    <IconButton className="main-dialog-icon" disableRipple>
+                        <Close />
+                    </IconButton>
+                    <Typography variant="h1" className="dialog-title">
+                        Activity Closure
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1 }}>
+                        {`${activity?.taskHeading} - ${name}`}
+                    </Typography>
+                </Stack>
+                <Box>
+                    <Typography variant="h6" className="text-req">
+                        Reason For Closure
+                    </Typography>
+                    <TextField
+                        placeholder="Enter Reason For Closure"
+                        fullWidth
+                        multiline
+                        value={reasonClosure}
+                        onChange={(e) => setReasonClosure(e.target.value)}
+                        rows={4}
+                        InputProps={{
+                            className: 'reason-multiline',
+                        }}
+                    />
+                </Box>
+
+                <Box>
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        onClick={() => {
+                            handleRequestforClosure(reasonClosure)
+                        }}
+                    >
+                        Request Closure
+                    </Button>
+                    <Button
+                        onClick={() => setIsActivityClosure(!isActivityClosure)}
+                        fullWidth
+                        variant="text"
+                        sx={{ mt: 2 }}
+                    >
+                        Cancel
+                    </Button>
+                </Box>
+            </Stack>
+        </DialogActivityOptionsStyle>
+    )
+}
+
+export const ActivityPostponementDialog = ({
+    isActivityPostponement,
+    setIsActivityPostponement,
+    activity,
+    name,
+    handleRequestforPostponement,
+}: {
+    isActivityPostponement: boolean
+    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    activity?: Nullable<IActivityDetails>
+    name?: Nullable<string>
+    handleRequestforPostponement: (reqPayload: {
+        comment: string
+        date: string
+    }) => void
+}) => {
+    const [comment, setComment] = useState<string>('')
+    const [date, setDate] = useState<string>('')
+    return (
+        <DialogActivityOptionsStyle
+            open={isActivityPostponement}
+            onClose={() => setIsActivityPostponement(!isActivityPostponement)}
+            fullWidth
+            PaperProps={{
+                style: {
+                    padding: '30px 15px',
+                },
+            }}
+        >
+            <Stack className="main-container">
+                <Stack className="align-center">
+                    <IconButton className="main-dialog-icon">
+                        <CalendarMonthOutlined />
+                    </IconButton>
+                    <Typography variant="h1" className="dialog-title">
+                        Activity Postponement
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1 }}>
+                        {`${activity?.taskHeading} - ${name}`}
+                    </Typography>
+                </Stack>
+                <Box>
+                    <Typography variant="h6" className="text-req">
+                        Suggested Date of Closure
+                    </Typography>
+                    <TextField
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        placeholder="Select Date"
+                        fullWidth
+                    />
+                    <Typography
+                        variant="h6"
+                        className="text-req"
+                        sx={{ mt: 1.5 }}
+                    >
+                        Reason For Postponement
+                    </Typography>
+                    <TextField
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        placeholder="Enter Reason For Postponement"
+                        fullWidth
+                        multiline
+                        rows={4}
+                        InputProps={{
+                            className: 'reason-multiline',
+                        }}
+                    />
+                </Box>
+
+                <Box>
+                    <Button
+                        fullWidth
+                        variant="contained"
+                        onClick={() => {
+                            handleRequestforPostponement({
+                                comment,
+                                date,
+                            })
+                        }}
+                    >
+                        REQUEST POSTPONEMENT
+                    </Button>
+                    <Button
+                        onClick={() =>
+                            setIsActivityPostponement(!isActivityPostponement)
+                        }
+                        fullWidth
+                        variant="text"
+                        sx={{ mt: 2 }}
+                    >
+                        Cancel
+                    </Button>
+                </Box>
+            </Stack>
+        </DialogActivityOptionsStyle>
+    )
+}
+
+export const RequestCompletionDateChangeDialog = ({
+    isCompletionDateChangeOpen,
+    setIsCompletionDateChangeOpen,
+}: {
+    isCompletionDateChangeOpen: boolean
+    setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
+}) => (
+    <DialogActivityOptionsStyle
+        open={isCompletionDateChangeOpen}
+        onClose={() =>
+            setIsCompletionDateChangeOpen(!isCompletionDateChangeOpen)
+        }
+        fullWidth
+        PaperProps={{
+            style: {
+                padding: '30px 15px',
+            },
+        }}
+    >
+        <Stack className="main-container">
+            <Stack className="align-center">
+                <IconButton className="main-dialog-icon">
+                    <CalendarMonthOutlined />
+                </IconButton>
+                <Typography variant="h1" className="dialog-title">
+                    Request Completion Date Change
+                </Typography>
+            </Stack>
+            <Box>
+                <Typography variant="h6" className="text-req">
+                    New Completion Date
+                </Typography>
+                <TextField placeholder="Select Date" fullWidth />
+                <Typography variant="h6" className="text-req" sx={{ mt: 1 }}>
+                    Comments(if any)
+                </Typography>
+                <TextField
+                    placeholder="Enter Comments"
+                    fullWidth
+                    multiline
+                    rows={4}
+                    InputProps={{
+                        className: 'reason-multiline',
+                    }}
+                />
+            </Box>
+
+            <Box>
+                <Button fullWidth variant="contained">
+                    REQUEST Date Change
+                </Button>
+                <Button
+                    onClick={() =>
+                        setIsCompletionDateChangeOpen(
+                            !isCompletionDateChangeOpen
+                        )
+                    }
+                    fullWidth
+                    variant="text"
+                    sx={{ mt: 2 }}
+                >
+                    Cancel
+                </Button>
+            </Box>
+        </Stack>
+    </DialogActivityOptionsStyle>
+)
+
+export const DeleteCommentDialog = ({
+    isDeleteCommentActive,
+    setIsDeleteCommentActive,
+}: {
+    isDeleteCommentActive: boolean
+    setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
+}) => (
+    <DialogActivityOptionsStyle
+        open={isDeleteCommentActive}
+        onClose={() => setIsDeleteCommentActive(!isDeleteCommentActive)}
+        fullWidth
+        PaperProps={{
+            style: {
+                padding: '30px 15px',
+            },
+        }}
+    >
+        <Stack className="main-container">
+            <Stack className="align-center">
+                <IconButton className="main-dialog-icon delete-icon">
+                    <DeleteOutline />
+                </IconButton>
+                <Typography
+                    variant="h1"
+                    className="dialog-title"
+                    sx={{ textAlign: 'center' }}
+                >
+                    Are you sure you want to delete this comment?
+                </Typography>
+            </Stack>
+
+            <Box>
+                <Button fullWidth variant="contained">
+                    Delete Comment
+                </Button>
+                <Button
+                    onClick={() =>
+                        setIsDeleteCommentActive(!isDeleteCommentActive)
+                    }
+                    fullWidth
+                    variant="text"
+                    sx={{ mt: 2 }}
+                >
+                    Cancel
+                </Button>
+            </Box>
+        </Stack>
+    </DialogActivityOptionsStyle>
+)
+
+export const DeleteCommentAttachmentDialog = ({
+    isDeleteCommentAttachmentActive,
+    setIsDeleteCommentAttachmentActive,
+}: {
+    isDeleteCommentAttachmentActive: boolean
+    setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
+}) => (
+    <DialogActivityOptionsStyle
+        open={isDeleteCommentAttachmentActive}
+        onClose={() =>
+            setIsDeleteCommentAttachmentActive(!isDeleteCommentAttachmentActive)
+        }
+        fullWidth
+        PaperProps={{
+            style: {
+                padding: '30px 15px',
+            },
+        }}
+    >
+        <Stack className="main-container">
+            <Stack className="align-center">
+                <IconButton className="main-dialog-icon delete-icon">
+                    <DeleteOutline />
+                </IconButton>
+                <Typography
+                    variant="h1"
+                    className="dialog-title"
+                    sx={{ textAlign: 'center' }}
+                >
+                    Are you sure you want to delete this attachment?
+                </Typography>
+            </Stack>
+
+            <Box>
+                <Button fullWidth variant="contained">
+                    Delete Comment
+                </Button>
+                <Button
+                    onClick={() =>
+                        setIsDeleteCommentAttachmentActive(
+                            !isDeleteCommentAttachmentActive
+                        )
+                    }
+                    fullWidth
+                    variant="text"
+                    sx={{ mt: 2 }}
+                >
+                    Cancel
+                </Button>
+            </Box>
+        </Stack>
+    </DialogActivityOptionsStyle>
+)
+
+const DialogActivityOptionsStyle = styled(Dialog)(({ theme }) => ({
+    '.main-container': {
+        gap: theme.spacing(4),
+    },
+    '.align-center': {
+        alignItems: 'center',
+    },
+    '.main-dialog-icon': {
+        width: '64px',
+        height: '64px',
+        background: theme.palette.primary.dark,
+        '&.delete-icon': {
+            background: '#6A2320',
+        },
+    },
+    '.dialog-title': {
+        fontSize: '20px',
+        marginTop: theme.spacing(3),
+    },
+    '.text-req': {
+        fontSize: '14px',
+        marginBottom: theme.spacing(0.5),
+    },
+    '.reason-multiline': {
+        border: 0,
+        backgroundColor: theme.palette.background.default,
+    },
+}))
+
+const DrawerOptionsStyle = styled(Drawer)(() => ({
+    zIndex: 1550,
+    '.content-between': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    '.showDocTitle': {
+        maxWidth: '250px',
+        textOverflow: 'ellipsis',
+        overflow: 'hidden',
+    },
+    '.dialog-img-center': {
+        alignItems: 'center',
+        marginTop: 3,
+    },
+}))

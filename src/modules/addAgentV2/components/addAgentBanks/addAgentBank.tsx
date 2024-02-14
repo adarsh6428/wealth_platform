@@ -1,6 +1,15 @@
 import { Check } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
-import { Button, Divider, Grid, Stack, Typography } from '@mui/material'
+import {
+    Box,
+    Button,
+    Divider,
+    FormControlLabel,
+    Grid,
+    Radio,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, TextInput } from 'src/components'
@@ -41,6 +50,19 @@ export const AddAccounts = ({
     const { isMobile } = useViewPort()
     const isBankVerified = watch(`bankAccounts.${selectedBankIndex}.isVerified`)
 
+    const deleteBankAcc = (idToDelete: number | undefined) => {
+        const bankAccounts = bankDetailsForm.getValues('bankAccounts')
+
+        const indexToDelete =
+            bankAccounts?.findIndex((account) => account.id === idToDelete) ?? 0
+
+        if (indexToDelete !== -1) {
+            bankAccounts?.splice(indexToDelete, 1)
+
+            bankDetailsForm.setValue('bankAccounts', bankAccounts)
+        }
+    }
+
     return (
         <Stack flex={1}>
             <Stack p={2} direction="column" gap={2}>
@@ -53,7 +75,7 @@ export const AddAccounts = ({
                             p={2}
                             pr={isMobile ? 0 : 15}
                         >
-                            <Stack direction="column" gap={2} flex={0.5}>
+                            <Stack direction="column" gap={2} flex={0.6}>
                                 {watch('bankAccounts')?.map((bank, index) => (
                                     <Stack
                                         key={
@@ -68,25 +90,58 @@ export const AddAccounts = ({
                                         p={2}
                                         maxHeight={200}
                                     >
-                                        <Typography
-                                            fontSize={18}
-                                            fontWeight={800}
+                                        <Stack
+                                            flexDirection="row"
+                                            justifyContent="space-between"
                                         >
-                                            {bank.bankAccountHolder ||
-                                                `Bank Account ${index + 1}`}
-                                        </Typography>
-                                        <Divider />
-                                        <Button
+                                            <FormControlLabel
+                                                label="Default Account"
+                                                sx={{
+                                                    opacity:
+                                                        bankDetailsForm.watch(
+                                                            'primaryBankAccount'
+                                                        ) === index
+                                                            ? '1'
+                                                            : '0.3',
+                                                }}
+                                                control={
+                                                    <Radio
+                                                        name={`bankAccounts.${index}.isPrimary`}
+                                                        checked={
+                                                            bankDetailsForm.watch(
+                                                                'primaryBankAccount'
+                                                            ) === index
+                                                        }
+                                                        onChange={(event) => {
+                                                            bankDetailsForm.setValue(
+                                                                'primaryBankAccount',
+                                                                index
+                                                            )
+                                                        }}
+                                                    />
+                                                }
+                                            />
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/deleteIcon.svg"
+                                                onClick={() =>
+                                                    deleteBankAcc(bank?.id)
+                                                }
+                                                sx={{ cursor: 'pointer' }}
+                                            />
+                                        </Stack>
+                                        <Typography
+                                            fontSize={16}
+                                            fontWeight={700}
                                             onClick={() =>
                                                 setSelectedBankIndex(
                                                     bank.id ?? 0
                                                 )
                                             }
-                                            fullWidth
-                                            variant="text"
                                         >
-                                            ADD BANK ACCOUNT DETAILS
-                                        </Button>
+                                            {bank.bankAccountHolder ||
+                                                `Add New Bank Account`}
+                                        </Typography>
                                     </Stack>
                                 ))}
                                 <Button

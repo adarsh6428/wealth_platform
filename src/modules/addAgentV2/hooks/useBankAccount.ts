@@ -62,6 +62,7 @@ export const useBankAccounts = ({
         mode: 'all',
         resolver: yupResolver(
             yup.object().shape({
+                primaryBankAccount: yup.number(),
                 bankAccounts: yup.array().of(
                     yup.object().shape({
                         bankAccountNumber: yup
@@ -76,6 +77,11 @@ export const useBankAccounts = ({
                         bankRegId: yup.string().nullable(),
                         id: yup.number(),
                         isSaveDisabled: yup.boolean(),
+                        isPrimary: yup
+                            .boolean()
+                            .transform(
+                                (originalValue) => originalValue || false
+                            ),
                     })
                 ),
             })

@@ -262,6 +262,7 @@ export function AddDocuments() {
                     color="secondary"
                     variant="outlined"
                     onClick={onSaveAndExit}
+                    sx={{ fontSize: '14px' }}
                 >
                     SAVE AND EXIT
                 </Button>
@@ -271,6 +272,7 @@ export function AddDocuments() {
                     fullWidth={!isDesktop}
                     onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
+                    sx={{ fontSize: '14px' }}
                 >
                     NEXT STEP
                 </LoadingButton>

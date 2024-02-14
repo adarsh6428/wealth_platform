@@ -384,7 +384,7 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         padding: theme.spacing(2),
-
+        paddingBottom: theme.spacing(9),
         '.otp-container': {
             gridColumn: '1 / 3',
             gap: theme.spacing(2),
@@ -400,5 +400,11 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
         position: 'fixed',
         bottom: 0,
         width: '100%',
+        [theme.breakpoints.up('md')]: {
+            width: 'auto',
+        },
+        '.button': {
+            fontSize: '14px',
+        },
     },
 }))

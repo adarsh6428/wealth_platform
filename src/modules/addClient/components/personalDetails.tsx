@@ -604,6 +604,9 @@ export const PersonalDetails = () => {
                     variant="contained"
                     loading={isApiLoading}
                     fullWidth
+                    sx={{
+                        fontSize: '14px',
+                    }}
                 >
                     Next Step
                 </LoadingButton>

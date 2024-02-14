@@ -487,6 +487,7 @@ export const ActivityDetails = ({
                             <Stack
                                 direction="row"
                                 justifyContent="space-between"
+                                gap={1}
                             >
                                 <Chip
                                     label={
@@ -517,11 +518,11 @@ export const ActivityDetails = ({
                                             : 'primary.dark'
                                     }
                                     sx={{
-                                        px: 2,
+                                        px: 1,
                                         borderRadius: 6,
                                         flexDirection: 'row',
                                         alignItems: 'center',
-                                        gap: 1,
+                                        gap: 0.5,
                                     }}
                                 >
                                     <Typography variant="body2">
@@ -529,7 +530,7 @@ export const ActivityDetails = ({
                                     </Typography>
                                     <Switch
                                         checked={activity?.status === 'WIP'}
-                                        sx={{ p: 1 }}
+                                        sx={{ alignSelf: 'center' }}
                                         onChange={() => handleStatusChange()}
                                     />
                                 </Stack>

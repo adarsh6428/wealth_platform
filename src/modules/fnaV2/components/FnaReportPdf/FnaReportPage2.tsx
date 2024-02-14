@@ -1,276 +1,453 @@
-import { Box, Card, Divider, Stack, Typography } from '@mui/material'
-import { DoughnutProgress } from 'src/components'
+import { useTheme } from '@mui/material'
+import {
+    BarControllerChartOptions,
+    BarElement,
+    CategoryScale,
+    ChartData,
+    Chart as ChartJS,
+    CoreChartOptions,
+    DatasetChartOptions,
+    ElementChartOptions,
+    Legend,
+    LinearScale,
+    PluginChartOptions,
+    ScaleChartOptions,
+    Title,
+    Tooltip,
+} from 'chart.js'
+import ChartDataLabels from 'chartjs-plugin-datalabels'
+import { _DeepPartialObject } from 'node_modules/chart.js/dist/types/utils'
+import { Bar } from 'react-chartjs-2'
 import { useCountryContext, useFnaGoalContext } from 'src/providers'
 import { ReportFooter } from './ReportFooter'
 
-export const FnaReportPage2 = () => (
-    <Stack
-        // height={831}
-        // width={588}
-        position="relative"
-        bgcolor="common.black"
-        minHeight={900}
-        height="100%"
-        width={640}
-        sx={{
-            aspectRatio: 1 / 1.414,
-        }}
-        // sx={{
-        //     aspectRatio: 588 / 831,
-        // }}
-    >
-        <Header />
-        <Stack
-            mt="-185px"
-            zIndex={100}
-            height="100%"
-            p={2.5}
-            sx={{
-                backgroundImage: 'url(/assets/images/report_bg.png)',
-                backgroundSize: '391px 65px',
-                backgroundPositionX: 'left',
-                backgroundPositionY: 'bottom',
-                backgroundRepeat: 'no-repeat',
+export const FnaReportPage2 = () => {
+    const theme = useTheme()
+    return (
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative',
+                backgroundColor: '#000',
+                minHeight: 900,
+                height: '100%',
+                width: 640,
+                aspectRatio: '1 / 1.414',
             }}
         >
-            <Stack gap={2} mb={2.5}>
-                <Typography variant="h2" fontSize={36} fontWeight={900}>
-                    The 4 Foundational Goals.
-                </Typography>
-                <Typography variant="body2">
-                    We have expert & data-backed understanding of the{' '}
-                    <b>ideal financial conditions for your age </b>. Here&apos;s{' '}
-                    <b>how you perform across</b> these 4 parameters.
-                </Typography>
-            </Stack>
-            <FnaFoundationSection />
-        </Stack>
-        <ReportFooter page={2} />
-    </Stack>
-)
+            <Header />
+            <div
+                style={{
+                    padding: '20px',
+                    zIndex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    marginTop: '-185px',
+                    height: '100%',
+                    backgroundImage: 'url(/assets/images/report_bg.png)',
+                    backgroundSize: '391px 65px',
+                    backgroundPositionX: 'left',
+                    backgroundPositionY: 'bottom',
+                    backgroundRepeat: 'no-repeat',
+                    gap: 24,
+                }}
+            >
+                <p
+                    style={{
+                        margin: 0,
+                        fontSize: 36,
+                        fontWeight: 900,
+                    }}
+                >
+                    First, let&apos;s take a look at your{' '}
+                    <span
+                        style={{ color: theme.palette.common.lightThemeBlue }}
+                    >
+                        Spends
+                    </span>{' '}
+                    &
+                    <span
+                        style={{ color: theme.palette.common.lightThemeBlue }}
+                    >
+                        {' '}
+                        Investments
+                    </span>
+                    .
+                </p>
+                <FinancialChart />
+                <GoodHabits />
+            </div>
+            <ReportFooter page={2} />
+        </div>
+    )
+}
 
-const Header = () => (
-    <Box
-        height={185}
-        sx={{
-            // position: 'absolute',
-            // top: 0,
-            // left: 0,
-            // right: 0,
-            zIndex: 0,
-            backgroundImage: 'url(/assets/images/report-logo.png)',
-            backgroundSize: 'contain',
-            backgroundPositionX: 'right',
-            backgroundRepeat: 'no-repeat',
-            bgcolor: 'common.darkBlue', // only used in pdf design
-        }}
-    />
-)
+const Header = () => {
+    const theme = useTheme()
+    return (
+        <div
+            style={{
+                height: '185px',
+                zIndex: 0,
+                backgroundImage: 'url(/assets/images/report-logo.png)',
+                backgroundSize: 'contain',
+                backgroundPositionX: 'right',
+                backgroundRepeat: 'no-repeat',
+                backgroundColor: theme.palette.common.darkBlue,
+            }}
+        />
+    )
+}
 
-const FnaFoundationSection = () => {
-    const { allFna, retirementData } = useFnaGoalContext()
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
-    if (!allFna?.output) return null
-    const {
-        output: { backupSavings, lifeProtection, medical },
-    } = allFna
-    const actualRetirementGap =
-        (retirementData?.formValues?.corpus ?? 0) -
-        (retirementData?.formValues?.saved ?? 0)
-    const retirementGapToDisplay =
-        actualRetirementGap < 0 ? 0 : actualRetirementGap
-    const fnaAnalysis = [
+const labels = ['Rent', 'EMIs', 'Expenses', 'Investments']
+
+const FinancialChart = () => {
+    const { formatCurrency } = useCountryContext()
+    const theme = useTheme()
+    const { allFna } = useFnaGoalContext()
+
+    const input = allFna?.input
+
+    const monthlyIncome = Number(input?.formValues?.monthlyIncome ?? 0)
+    const emi = Number(input?.formValues?.monthlyBills ?? 0)
+    const rent = Number(input?.formValues?.monthlyRent ?? 0)
+    const investment = Number(input?.formValues?.investmentPerMonth ?? 0)
+    const expenses = Number(input?.formValues?.monthlyExpenses ?? 0)
+    const customerData = [rent, emi, expenses, investment]
+
+    const suggestedRent = monthlyIncome * 0.3
+    const suggestedEmi = monthlyIncome * 0.3
+    const suggestedExpense = monthlyIncome * 0.2
+    const suggestedInvestment = monthlyIncome * 0.2
+    const suggestedData = [
+        suggestedRent,
+        suggestedEmi,
+        suggestedExpense,
+        suggestedInvestment,
+    ]
+    const options: _DeepPartialObject<
+        CoreChartOptions<'bar'> &
+            ElementChartOptions<'bar'> &
+            PluginChartOptions<'bar'> &
+            DatasetChartOptions<'bar'> &
+            ScaleChartOptions<'bar'> &
+            BarControllerChartOptions
+    > = {
+        responsive: true,
+        color: '#fff',
+        scales: {
+            y: {
+                ticks: {
+                    // display: false,
+
+                    color: 'white',
+                },
+            },
+            x: {
+                min: -100,
+                ticks: {
+                    color: 'white',
+                },
+            },
+        },
+        plugins: {
+            tooltip: {
+                enabled: false,
+            },
+            datalabels: {
+                formatter: (value) =>
+                    new Intl.NumberFormat('en-US', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0,
+                        notation: 'compact',
+                    }).format(value),
+                display: true,
+                color: '#fff',
+                anchor: 'end',
+                align: 'end',
+            },
+            legend: {
+                display: false,
+            },
+            title: {
+                display: false,
+            },
+
+            // colors: {
+            //     enabled: true,
+            //     forceOverride: true,
+            // },
+        },
+    }
+    const data: ChartData<'bar', number[], string> = {
+        labels: ['Rent', 'EMIs', 'Expenses', 'Investments'],
+        datasets: [
+            {
+                label: 'Yours',
+                data: customerData,
+                backgroundColor: theme.palette.info.dark,
+                borderRadius: 14,
+                // color: theme.palette.common.white,
+            },
+            {
+                label: 'Suggested*',
+                data: suggestedData,
+                borderRadius: 8,
+                backgroundColor: theme.palette.success.light,
+                // color: theme.palette.common.white,
+            },
+        ],
+    }
+
+    return (
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 24,
+                backgroundColor: theme.palette.background.default,
+                borderRadius: 8,
+                padding: 20,
+            }}
+        >
+            <div>
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginBottom: 20,
+                    }}
+                >
+                    <div style={{ display: 'flex', gap: 20 }}>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div
+                                style={{
+                                    width: '18px',
+                                    height: '18px',
+                                    borderRadius: '50%',
+                                    backgroundColor: theme.palette.info.dark,
+                                }}
+                            />
+                            <p
+                                style={{
+                                    margin: 0,
+                                    fontSize: 14,
+                                    fontWeight: 400,
+                                }}
+                            >
+                                Yours
+                            </p>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <div
+                                style={{
+                                    width: '18px',
+                                    height: '18px',
+                                    borderRadius: '50%',
+                                    backgroundColor:
+                                        theme.palette.success.light,
+                                }}
+                            />
+                            <p
+                                style={{
+                                    margin: 0,
+                                    fontSize: 14,
+                                    fontWeight: 400,
+                                }}
+                            >
+                                Suggested*
+                            </p>
+                        </div>
+                    </div>
+                    <p
+                        style={{
+                            margin: 0,
+                            fontWeight: 400,
+                            fontSize: '14px',
+                            opacity: 0.5,
+                        }}
+                    >
+                        All values in ₹
+                    </p>
+                </div>
+                <Bar
+                    options={options}
+                    data={data}
+                    plugins={[ChartDataLabels]}
+                />
+            </div>
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                }}
+            >
+                <p
+                    style={{
+                        margin: 0,
+                        fontSize: 14,
+                        fontWeight: 400,
+                    }}
+                >
+                    As of March 2024
+                </p>
+                <p
+                    style={{
+                        margin: 0,
+                        fontSize: 12,
+                        fontWeight: 400,
+                        opacity: 0.5,
+                    }}
+                >
+                    *Suggested values are by research & knowledge from
+                    WealthRight&apos;s expertise only.
+                </p>
+            </div>
+        </div>
+    )
+}
+
+const GoodHabits = () => {
+    const theme = useTheme()
+    const { allFna } = useFnaGoalContext()
+
+    const input = allFna?.input
+
+    const monthlyIncome = Number(input?.formValues?.monthlyIncome ?? 0)
+    const emi = Number(input?.formValues?.monthlyBills ?? 0)
+    const rent = Number(input?.formValues?.monthlyRent ?? 0)
+    const investment = Number(input?.formValues?.investmentPerMonth ?? 0)
+    const expenses = Number(input?.formValues?.monthlyExpenses ?? 0)
+
+    const suggestedRent = monthlyIncome * 0.3
+    const suggestedEmi = monthlyIncome * 0.3
+    const suggestedExpense = monthlyIncome * 0.2
+    const suggestedInvestment = monthlyIncome * 0.2
+
+    const data = [
         {
-            id: 'backupSavings',
-            title: 'Backup Savings',
-            current: backupSavings?.current ?? 0,
-            ideal: backupSavings?.recommended ?? 0,
-            gap: backupSavings?.gap < 0 ? 0 : backupSavings?.gap ?? 0,
-            subtitle: 'Financial safety for unexpected moments.',
-            status:
-                backupSavings?.gap < 0
-                    ? 'All good here!'
-                    : 'We’ll work with you to get this covered by end of month',
+            icon: '/assets/icons/credit_card_off.svg',
+            title: 'Lowering Expenses',
+            current: `${Math.trunc((expenses / monthlyIncome) * 100)}% of income`,
+            suggested: '< 20% of income',
         },
         {
-            id: 'medical',
-            title: 'Medical Emergency',
-            current: medical?.current ?? 0,
-            ideal: medical?.recommended ?? 0,
-            gap: medical?.gap < 0 ? 0 : medical?.gap ?? 0,
-            subtitle: 'Wellness coverage for peace of mind.',
-            status:
-                medical?.gap < 0
-                    ? 'All good here!'
-                    : 'We’ll work with you to get this covered by end of month',
-        },
-        {
-            id: 'lifeProtection',
-            title: 'Life Protection',
-            current: lifeProtection?.current ?? 0,
-            ideal: lifeProtection?.recommended ?? 0,
-            gap: lifeProtection?.gap < 0 ? 0 : lifeProtection?.gap ?? 0,
-            subtitle: "Family income protection for life's uncertainties.",
-            status:
-                lifeProtection?.gap < 0
-                    ? 'All good here!'
-                    : 'We’ll work with you to get this covered by end of month',
-        },
-        {
-            id: 'retirement',
-            title: 'Retirement Fund',
-            current: retirementData?.formValues?.saved ?? 0,
-            ideal: retirementData?.formValues?.corpus ?? 0,
-            gap: retirementGapToDisplay,
-            subtitle: 'Savings for a secure retirement.',
-            status:
-                retirementGapToDisplay < 0
-                    ? 'All good here!'
-                    : 'We’ll help you to start investing on this by next month',
+            icon: '/assets/icons/card_membership.svg',
+            title: 'Increasing Investments',
+            current: `${Math.trunc((0 / monthlyIncome) * 100)}% of income`,
+            suggested: 'Min. 10% of income',
         },
     ]
 
     return (
-        <Stack flex={1} gap={2}>
-            {fnaAnalysis.map((fna, index) => (
-                <FinancialAnalysisCard
-                    key={fna.title}
-                    index={index + 1}
-                    {...fna}
-                />
-            ))}
-        </Stack>
-    )
-}
-
-interface IFinancialAnalysisCard {
-    index: number
-    title: string
-    subtitle: string
-    current: number
-    ideal: number
-    gap: number
-    id: string
-    status: string
-}
-
-const FinancialAnalysisCard = ({
-    id,
-    index,
-    title,
-    subtitle,
-    current,
-    ideal,
-    gap,
-    status,
-}: IFinancialAnalysisCard) => {
-    const { formatCurrency } = useCountryContext()
-    const value = !current ? 0 : Math.trunc((current / ideal) * 100)
-    const getColor = () => {
-        switch (true) {
-            case value < 50:
-                return 'error.main'
-            case value < 75:
-                return 'common.warning'
-            case value >= 75:
-                return 'success.light'
-            default:
-                return 'error.main'
-        }
-    }
-    const color = getColor()
-
-    return (
-        <Card sx={{ borderRadius: 4 }}>
-            <Stack p={2} gap={0.5}>
-                <Stack direction="row" gap={2}>
-                    <Stack
-                        sx={{
-                            height: 40,
-                            width: 40,
-                            bgcolor: color,
-                            borderRadius: '50%',
-                            justifyContent: 'center',
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+            }}
+        >
+            <p
+                style={{
+                    margin: 0,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    opacity: 0.5,
+                }}
+            >
+                Based on the above,
+            </p>
+            <p
+                style={{
+                    margin: 0,
+                    fontSize: 24,
+                    fontWeight: 800,
+                }}
+            >
+                Some{' '}
+                <span style={{ color: theme.palette.info.light }}>
+                    Good Habits
+                </span>{' '}
+                which could be brought in.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {data.map((item) => (
+                    <div
+                        key={item.title}
+                        style={{
+                            padding: 16,
+                            display: 'flex',
+                            flexDirection: 'row',
                             alignItems: 'center',
+                            gap: 16,
+                            borderRadius: '14px',
+                            backgroundColor: theme.palette.background.default,
                         }}
                     >
-                        {index}
-                    </Stack>
-
-                    <Stack gap={0.5} flex={1}>
-                        <Typography variant="h5">{title}</Typography>
-                        <Typography
-                            color="common.lightgrey"
-                            variant="caption"
-                            fontWeight={400}
+                        <img
+                            src={item.icon}
+                            alt={item.title}
+                            style={{ width: 24, height: 24 }}
+                        />
+                        <div
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 4,
+                            }}
                         >
-                            {subtitle}
-                        </Typography>
-                        <Stack direction="row" gap={2}>
-                            {!!current && (
-                                <Stack
-                                    gap={0.5}
-                                    direction="row"
-                                    alignItems="center"
+                            <p
+                                style={{
+                                    margin: 0,
+                                    fontSize: 16,
+                                    fontWeight: 700,
+                                }}
+                            >
+                                {item.title}
+                            </p>
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'row',
+                                    gap: 8,
+                                    alignItems: 'center',
+                                    opacity: 0.5,
+                                }}
+                            >
+                                <p
+                                    style={{
+                                        margin: 0,
+                                        fontSize: 14,
+                                        fontWeight: 400,
+                                    }}
                                 >
-                                    <Box
-                                        sx={{
-                                            height: 10,
-                                            width: 10,
-                                            bgcolor: color,
-                                            borderRadius: '50%',
-                                        }}
-                                    />
-                                    <Typography
-                                        variant="caption"
-                                        fontWeight={400}
-                                    >
-                                        {value >= 100
-                                            ? 'All covered'
-                                            : formatCurrency(current, {
-                                                  notation: 'compact',
-                                              })}
-                                    </Typography>
-                                </Stack>
-                            )}
-                            {value < 100 && (
-                                <Stack
-                                    gap={0.5}
-                                    direction="row"
-                                    alignItems="center"
+                                    Current: {item.current}
+                                </p>
+                                <div
+                                    style={{
+                                        height: '12px',
+                                        width: '1px',
+                                        borderLeft: '1px solid ',
+                                    }}
+                                />
+                                <p
+                                    style={{
+                                        margin: 0,
+                                        fontSize: 14,
+                                        fontWeight: 400,
+                                    }}
                                 >
-                                    <Box
-                                        sx={{
-                                            height: 10,
-                                            width: 10,
-                                            bgcolor: !current
-                                                ? color
-                                                : 'primary.dark',
-                                            borderRadius: '50%',
-                                        }}
-                                    />
-                                    <Typography
-                                        variant="caption"
-                                        fontWeight={400}
-                                    >
-                                        {formatCurrency(gap, {
-                                            notation: 'compact',
-                                        })}{' '}
-                                        Gap
-                                    </Typography>
-                                </Stack>
-                            )}
-                        </Stack>
-                    </Stack>
-
-                    <DoughnutProgress value={value} variant="secondary" />
-                </Stack>
-                <Divider>
-                    <Typography variant="caption" fontWeight={400}>
-                        {status}
-                    </Typography>
-                </Divider>
-            </Stack>
-        </Card>
+                                    Suggested: {item.suggested}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
     )
 }

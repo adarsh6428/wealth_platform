@@ -3,7 +3,7 @@ import { useTheme } from '@mui/material'
 import html2canvas from 'html2canvas'
 import JsPDF from 'jspdf'
 import { useCallback, useRef, useState } from 'react'
-import { Nullable } from 'src/utilities'
+import { Nullable, handleShareFile, makeBase64 } from 'src/utilities'
 
 export const useFnaReport = () => {
     const page1Ref = useRef<Nullable<HTMLDivElement>>(null)
@@ -13,6 +13,7 @@ export const useFnaReport = () => {
     const [isDownloading, setIsDownloading] = useState(false)
     const [file, setFile] = useState<Nullable<string>>(null)
 
+    const reportRef = useRef<Nullable<HTMLDivElement>>(null)
     const theme = useTheme()
     const printDocument = async () => {
         try {
@@ -55,11 +56,14 @@ export const useFnaReport = () => {
 
     const handleDownload = useCallback(async () => {
         setIsDownloading(true)
+        const pages = reportRef.current?.childNodes
         const parent = page1Ref.current?.parentElement
         parent?.style.setProperty('display', 'flex')
         parent?.style.setProperty('overflow-x', 'visible')
+
         try {
             const pdf = new JsPDF('p', 'mm', 'a4', true)
+            if (!pages) return
             if (
                 !page1Ref.current ||
                 !page2Ref.current ||
@@ -67,16 +71,19 @@ export const useFnaReport = () => {
                 !page4Ref.current
             )
                 return setIsDownloading(false)
-            const pages = [
-                page1Ref.current,
-                page2Ref.current,
-                page3Ref.current,
-                page4Ref.current,
-            ]
+
+            // const pages = [
+            //     page1Ref.current,
+            //     page2Ref.current,
+            //     page3Ref.current,
+            //     page4Ref.current,
+            // ]
 
             for (const [index, page] of pages.entries()) {
                 // eslint-disable-next-line no-await-in-loop
-                const canvas = await html2canvas(page, { scale: 3 })
+                const canvas = await html2canvas(page as HTMLElement, {
+                    scale: 3,
+                })
                 // debugger
                 const paddingTop = 0
                 const paddingRight = 0
@@ -112,6 +119,18 @@ export const useFnaReport = () => {
             }
             parent?.style.setProperty('display', 'none')
             parent?.style.setProperty('overflow-x', 'auto')
+
+            if (window.flutter_inappwebview) {
+                const pdfBlob = pdf.output('blob')
+                const fileToShare = new File([pdfBlob], 'fna-report.pdf', {
+                    type: 'application/pdf',
+                })
+                const pdfBase64 = await makeBase64(fileToShare)
+                handleShareFile(pdfBase64)
+                setIsDownloading(false)
+                return
+            }
+
             // Share PDF file if supported.
             if (navigator.share) {
                 const pdfArraybuffer = pdf.output('arraybuffer')
@@ -160,6 +179,7 @@ export const useFnaReport = () => {
             page2Ref,
             page3Ref,
             page4Ref,
+            reportRef,
         },
 
         isDownloading,

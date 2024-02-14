@@ -6,12 +6,19 @@ import {
     Typography,
 } from '@mui/material'
 import { Nullable } from 'src/utilities'
-import { FnaReportPage1, FnaReportPage2 } from '.'
-import { FnaReportPage3 } from './FnaReportPage3'
-import { FnaReportPage4 } from './FnaReportPage4'
+import {
+    FnaReportPage1,
+    FnaReportPage3,
+    FnaReportPage4,
+    FnaReportPage7,
+} from '.'
+import { FnaReportPage2 } from './FnaReportPage2'
+import { FnaReportPage5 } from './FnaReportPage5'
+import { FnaReportPage6 } from './FnaReportPage6'
 
 interface FnaReportProps {
     refs: {
+        reportRef: React.MutableRefObject<Nullable<HTMLDivElement>>
         page1Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
         page2Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
         page3Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
@@ -21,7 +28,7 @@ interface FnaReportProps {
 }
 
 export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
-    const { page1Ref, page2Ref, page3Ref, page4Ref } = refs
+    const { page1Ref, page2Ref, page3Ref, page4Ref, reportRef } = refs
     return (
         <>
             <Backdrop
@@ -60,12 +67,13 @@ export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
                 </Stack>
             </Backdrop>
             <Stack
+                ref={reportRef}
                 sx={{
                     overflowX: isDownloading ? 'visible' : 'auto',
                     zIndex: '-99999',
                     width: '100%',
                     display: 'none',
-                    mt: '-3620px', // 900 * 4 pages
+                    mt: '-6335px', // 905 * 7 pages
                 }}
             >
                 <Box ref={page1Ref}>
@@ -79,6 +87,15 @@ export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
                 </Box>
                 <Box ref={page4Ref}>
                     <FnaReportPage4 />
+                </Box>
+                <Box>
+                    <FnaReportPage5 />
+                </Box>
+                <Box>
+                    <FnaReportPage6 />
+                </Box>
+                <Box>
+                    <FnaReportPage7 />
                 </Box>
             </Stack>
         </>

@@ -21,3 +21,12 @@ export const handleLaunchEmail = ({
         })
         .catch((error: unknown) => console.log(error))
 }
+
+export const handleShareFile = (file: unknown) => {
+    window.flutter_inappwebview
+        ?.callHandler('shareFile', file)
+        .then(() => {
+            console.log('Successfully shared file')
+        })
+        .catch((error: unknown) => console.log(error))
+}

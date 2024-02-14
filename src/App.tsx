@@ -44,6 +44,7 @@ import {
     FnaInfo,
     FuturePlanning,
 } from './modules/fnaV2'
+import { FnaReportV2 } from './modules/fnaV2/components/FnaReportPdf/FnaReportV2'
 import {
     CustomiseHealthPlan,
     HealthCoverage,
@@ -333,6 +334,12 @@ function App() {
                                                             path="/:customerId/fna"
                                                             element={
                                                                 <FnaInfo />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/test"
+                                                            element={
+                                                                <FnaReportV2 />
                                                             }
                                                         />
                                                         <Route

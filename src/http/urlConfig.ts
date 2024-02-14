@@ -104,6 +104,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
     addAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
     deleteAgentDocs: `${AGENT_MANAGER_BASE_URL}/DeleteDocs/${apiArgs?.userdocid}`,
+    deleteAgentBank: `${AGENT_MANAGER_BASE_URL}/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
     sendOnboarding: `${AGENT_MANAGER_BASE_URL}/ShareMessage/${apiArgs?.userid}/${apiArgs?.statuscode}`,
     updateAgentDetail: `${AGENT_MANAGER_BASE_URL}/UpdateUser`,
     updateUserStatusinBulk: `${AGENT_MANAGER_BASE_URL}/UpdateUserStatusinBulk`,

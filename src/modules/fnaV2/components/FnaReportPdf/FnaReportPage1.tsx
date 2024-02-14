@@ -1,193 +1,275 @@
-import { Avatar, Box, Divider, Stack, Typography } from '@mui/material'
+import { useTheme } from '@mui/material'
 import { useCustomerContext, useFnaGoalContext } from 'src/providers'
-import { occupationCodeMasters } from 'src/utilities/masters'
-import { ReportFooter } from './ReportFooter'
-
-const Header = () => (
-    <Stack
-        sx={{
-            p: 2.5,
-            pb: 3,
-            flexDirection: 'row',
-            height: 140,
-            backgroundImage: 'url(/assets/images/header_bg.png)',
-            backgroundSize: 'contain',
-            backgroundRepeat: 'no-repeat',
-            bgcolor: '#0A5F75', // only used in pdf design
-            justifyContent: 'flex-end',
-        }}
-    >
-        <Box
-            component="img"
-            src="/assets/images/logo.png"
-            sx={{
-                objectFit: 'contain',
-            }}
-        />
-    </Stack>
-)
+import { ReportFooter } from '.'
 
 export const FnaReportPage1 = () => (
-    <Stack
-        minHeight={900}
-        height="100%"
-        width={640}
-        position="relative"
-        sx={{
+    <div
+        style={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 900,
+            height: '100%',
+            width: 640,
+            position: 'relative',
             aspectRatio: 1 / 1.414,
+            backgroundColor: '#000',
         }}
     >
-        <Header />
-        <Stack direction="row" flex={1}>
+        <FnaReportSummarySection />
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                padding: '0 20px 20px 20px',
+                gap: 32,
+                backgroundImage: 'url(/assets/images/report_bg.png)',
+                backgroundSize: '391px 65px',
+                backgroundPositionX: 'right',
+                backgroundPositionY: 'bottom',
+                backgroundRepeat: 'no-repeat',
+            }}
+        >
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 24,
+                }}
+            >
+                <hr style={{ width: '100%', opacity: 0.15 }} />
+
+                <p
+                    style={{
+                        margin: 0,
+                        fontSize: 16,
+                        opacity: 0.5,
+                        fontWeight: 400,
+                    }}
+                >
+                    Thank you for discussing your financial profile with our
+                    agent, Rohan. Here&apos;s our assessment and ideas for
+                    growing your wealth faster!
+                </p>
+                <FNAScore />
+            </div>
             <CustomerProfileSection />
-            <FnaReportSummarySection />
-        </Stack>
+        </div>
         <ReportFooter page={1} />
-    </Stack>
+    </div>
 )
 
 const CustomerProfileSection = () => {
     const { customerData, userAge, permanentAddress } = useCustomerContext()
     const customerDetails = [
         {
-            label: 'Age and Gender',
-            value: `${userAge}, ${customerData?.gender?.toUpperCase()}`,
+            label: 'Name',
+            value: customerData?.fullName,
+            iconSrc: '/assets/icons/badge.svg',
         },
         {
             label: 'Location',
+            iconSrc: '/assets/icons/location_on.svg',
             value: `${permanentAddress?.cityName}, ${permanentAddress?.stateName}`,
         },
         {
-            label: 'Occupation',
-            value:
-                occupationCodeMasters.find(
-                    ({ value }) => value === customerData?.occupation
-                )?.label ?? 'N/A',
+            label: 'Age and Gender',
+            iconSrc: '/assets/icons/account_circle.svg',
+            value: `${userAge}, ${customerData?.gender?.toUpperCase()}`,
         },
         {
-            label: 'Phone',
-            value: customerData?.mobileNo,
+            label: 'Marital Status',
+            iconSrc: '/assets/icons/nightlife.svg',
+            value: 'NA',
         },
         {
-            label: 'Email',
-            value: customerData?.emailId,
+            label: 'Risk Profile',
+            iconSrc: '/assets/icons/asterisk.svg',
+            value: 'NA',
         },
     ]
     return (
-        <Stack bgcolor="common.black" p={2.5} flex={1}>
-            <Avatar
-                sx={{
-                    transform: 'translate(0,-100%)',
-                    height: '60px',
-                    width: '60px',
-                }}
-            >
-                {customerData?.firstName?.charAt(0) ?? ''}
-                {customerData?.lastName?.charAt(0) ?? ''}
-            </Avatar>
-            <Stack mb={2} mt={-4}>
-                <Typography
-                    sx={{ opacity: 0.5 }}
-                    variant="caption"
-                    fontWeight={500}
+        <div
+            style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                rowGap: 8,
+                columnGap: 16,
+            }}
+        >
+            {customerDetails.map((detail, index) => (
+                <div
+                    key={detail.label}
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                    }}
                 >
-                    Full Name
-                </Typography>
-                <Typography variant="body2" fontWeight={700}>
-                    {customerData?.fullName}
-                </Typography>
-            </Stack>
-            <Stack gap={2}>
-                {customerDetails.map(({ label, value }) => (
-                    <Stack key={label}>
-                        <Typography
-                            sx={{ opacity: 0.5 }}
-                            variant="caption"
-                            fontWeight={400}
+                    <div
+                        key={detail.label}
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            gap: 8,
+                            alignItems: 'center',
+                        }}
+                    >
+                        <img
+                            alt="icon"
+                            style={{
+                                width: 24,
+                                height: 24,
+                                objectFit: 'contain',
+                            }}
+                            src={detail.iconSrc}
+                        />
+                        <p
+                            style={{
+                                margin: 0,
+                                fontSize: 16,
+                                fontWeight: 400,
+                            }}
                         >
-                            {label}
-                        </Typography>
-                        <Typography variant="caption" fontWeight={400}>
-                            {value}
-                        </Typography>
-                    </Stack>
-                ))}
-            </Stack>
-        </Stack>
+                            {detail.value}
+                        </p>
+                    </div>
+                    <hr
+                        style={{
+                            width: '100%',
+                            backgroundColor: '#FFFFF',
+                            opacity: 0.15,
+                        }}
+                    />
+                </div>
+            ))}
+        </div>
     )
 }
 
 const FNAScore = () => {
+    const theme = useTheme()
     const { clientFnaData } = useFnaGoalContext()
     const score = clientFnaData?.custFnaScore ?? 0
     const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'error.dark'
-        return 'error.main'
+        if (score > 7) return theme.palette.common.lightGreen
+        if (score > 4 && score < 7) return theme.palette.error.dark
+        return theme.palette.error.main
     }
     const color = getColor()
+    console.log({ color })
+
     return (
-        <Stack
-            justifyContent="space-between"
-            alignItems="center"
-            direction="row"
-            sx={{
-                borderRadius: 4,
-                border: 1,
-                borderColor: color,
-                px: 2,
-                py: 1.5,
-                bgcolor: 'background.default',
+        <div
+            style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexDirection: 'row',
+                borderRadius: 12,
+                border: `1px solid ${color}`,
+                padding: '16px 12px 16px 12px',
+                backgroundColor: theme.palette.background.default,
+                flexWrap: 'nowrap',
+                gap: 16,
             }}
         >
-            <Stack>
-                <Typography variant="caption" sx={{ opacity: 0.5 }}>
-                    FNA Score (by Wealth-Right)
-                </Typography>
-                <Typography variant="body1">
-                    Your performance across our financial wellness parameters.
-                </Typography>
-            </Stack>
-            <Typography variant="body2" whiteSpace="nowrap">
-                <Typography
-                    component="span"
-                    variant="h4"
-                    sx={{
+            <p
+                style={{
+                    display: 'inline',
+                    margin: 0,
+                    fontSize: 20,
+                    fontWeight: 800,
+                }}
+            >
+                Your performance across our financial wellness parameters.
+            </p>
+
+            <p
+                style={{
+                    display: 'inline',
+                    margin: 0,
+                    fontSize: 18,
+                    fontWeight: 800,
+                    whiteSpace: 'nowrap',
+                }}
+            >
+                <span
+                    style={{
                         color,
+                        fontSize: 48,
+                        fontWeight: 900,
                     }}
                 >
                     {score}
-                </Typography>{' '}
+                </span>{' '}
                 / 10
-            </Typography>
-        </Stack>
+            </p>
+        </div>
     )
 }
 
 const FnaReportSummarySection = () => {
     const { customerData } = useCustomerContext()
+    const theme = useTheme()
     return (
-        <Stack flex={4} p={2.5} gap={5} bgcolor="background.paper">
-            <Stack gap={2}>
-                <Typography variant="body1" sx={{ opacity: 0.5 }}>
-                    Hey, {customerData?.firstName}! 👋
-                </Typography>
-                <Typography variant="h2" fontWeight={900} fontSize={36}>
-                    Uplift your finances with WealthRight&apos;s assurance.
-                </Typography>
-                <Typography variant="body1">
-                    Let&apos;s take control together!
-                </Typography>
-            </Stack>
-            <Divider />
-            <Stack gap={2.5}>
-                <FNAScore />
-                <Typography variant="body2" sx={{ opacity: 0.5 }}>
-                    You are already well prepared for financial adversities and
-                    we are glad to know that you have good investments in place!
-                    <br /> <br /> Let&apos;s see where we can now improve.
-                </Typography>
-            </Stack>
-        </Stack>
+        <div
+            style={{
+                height: '360px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 24,
+                backgroundColor: '#0A5F75',
+                justifyContent: 'flex-end',
+                position: 'relative',
+                backgroundImage: 'url(/assets/images/fna-report-files.png)',
+                backgroundSize: '268px 312px',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 40px top 30px',
+            }}
+        >
+            <div
+                style={{
+                    zIndex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '0 20px 0 20px',
+                    background:
+                        'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, #000 100%)',
+                }}
+            >
+                <p
+                    style={{
+                        fontSize: 16,
+                        fontWeight: 400,
+                        opacity: 0.6,
+                        margin: 0,
+                    }}
+                >
+                    Hey, {customerData?.firstName}!
+                </p>
+                <p
+                    style={{
+                        fontWeight: 800,
+                        fontSize: 24,
+                        margin: 0,
+                        marginBlockStart: 16,
+                        marginBottom: 4,
+                    }}
+                >
+                    We&apos;re delighted to share across your
+                </p>
+                <p
+                    style={{
+                        margin: 0,
+                        fontSize: 44,
+                        fontWeight: 900,
+                        color: theme.palette.common.lightThemeBlue,
+                    }}
+                >
+                    Financial Health Report.
+                </p>
+            </div>
+        </div>
     )
 }

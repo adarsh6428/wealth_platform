@@ -257,7 +257,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         ? `/${customerData?.customerId}/mutual-funds${
               goalId ? `/${goalId}` : ''
           }/${fundId}/invest?bseId=${bseClientDetails?.bseRegistrationId}`
-        : `/${customerData?.customerId}/mutual-funds/cart?bseId=${bseClientDetails?.bseRegistrationId}`
+        : `/${customerData?.customerId}/mutual-funds/cart/${bseClientDetails?.bseRegistrationId}`
 
     return (
         <Dialog

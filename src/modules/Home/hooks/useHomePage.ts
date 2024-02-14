@@ -87,7 +87,7 @@ export const useHomePage = () => {
                 count: pendingApplications?.length ?? 0,
                 data: pendingApplications,
                 isFetching: customersWithPendingApplications.isFetching,
-                redirectTo: '/mutual-funds/cart',
+                redirectTo: '/mutual-funds/cart/:BSEStarClientCode', // Note: redirect is not used as of now also bseId is not available here
             },
             {
                 label: 'Pending FNA',

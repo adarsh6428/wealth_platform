@@ -312,7 +312,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 backgroundColor: theme.palette.background.paper,
                             }}
                             endAdornment={<Search />}
-                            placeholder="Search"
+                            placeholder="Client Name"
                         />
                         {selectedTab === 'customers' && (
                             <Stack

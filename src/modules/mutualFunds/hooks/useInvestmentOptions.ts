@@ -195,16 +195,16 @@ export const useInvestmentOptions = () => {
 
     const handleInvestNow = () => {
         addToMutualFundCart(() =>
-            navigate(`/${customerId}/mutual-funds/cart?bseId=${bseId}`)
+            navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
         )
     }
 
     const handleSipFormSubmit = sipForm.handleSubmit((values) => {
-        navigate(`/${customerId}/mutual-funds/cart`)
+        navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
     })
 
     const handleLumpsumFormSubmit = lumpsumForm.handleSubmit((values) => {
-        navigate(`/${customerId}/mutual-funds/cart`)
+        navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
     })
 
     const addToMutualFundCart = (successCallback?: () => void) => {

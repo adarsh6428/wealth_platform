@@ -271,7 +271,7 @@ function App() {
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/mutual-funds/cart"
+                                                            path="/:customerId/mutual-funds/cart/:BSEStarClientCode"
                                                             element={<Cart />}
                                                         />
 

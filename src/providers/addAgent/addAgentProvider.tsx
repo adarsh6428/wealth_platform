@@ -5,6 +5,7 @@ import { Outlet, useParams, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { IUploadedDocs, Nullable } from 'src/utilities'
+import { useAgentOnboardStore } from '..'
 import {
     AddAgentContext,
     EAddAgentSteps,
@@ -63,6 +64,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
         callback: () => {},
     })
     const { userId } = useParams()
+    const { agentLoggedInData } = useAgentOnboardStore()
 
     const getAgentDetails = useQuery(
         ['getAgentUserDetailContext'],
@@ -80,7 +82,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
             onError: (error) => {
                 console.error(error)
             },
-            enabled: !!userId && !AgentData,
+            enabled: !!userId && userId === agentLoggedInData?.userid,
         }
     )
     console.log(AgentData)

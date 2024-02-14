@@ -4,6 +4,7 @@ import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { ProfileShortName } from 'src/modules/addClient/constant'
 import { useCustomerContext } from 'src/providers'
 import {
     ICustomerAllDetails,
@@ -64,7 +65,7 @@ export const useClientDocsPreview = () => {
     }, [customerData?.docDetails])
 
     const id = customerData?.docDetails?.find(
-        (doc) => doc.shortname === 'CPHO'
+        (doc) => doc.shortname === ProfileShortName
     )?.custDocId
 
     const handlePostProfilePhoto = async (img: File) => {
@@ -90,7 +91,7 @@ export const useClientDocsPreview = () => {
                     imagefile:
                         base64File?.slice(base64File.indexOf(',') + 1) ?? '',
                     type: 'ID_PROOF',
-                    subtype: 'CPHO',
+                    subtype: ProfileShortName,
                     label: '',
                     isOcrchecked: true,
                     contentyype:

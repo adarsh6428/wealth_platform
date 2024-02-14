@@ -118,6 +118,9 @@ const SkipFNA = ({
                             reset()
                         }}
                         variant="contained"
+                        sx={{
+                            backgroundColor: theme.palette.common.redWarning,
+                        }}
                     >
                         {' '}
                         SKIP FNA
@@ -127,7 +130,7 @@ const SkipFNA = ({
                         variant="darkOutlined"
                         sx={{
                             backgroundColor: theme.palette.common.black,
-                            color: theme.palette.common.white,
+                            color: theme.palette.primary.main,
                         }}
                     >
                         CANCEL
@@ -149,7 +152,7 @@ export function UserCreated() {
     queryClient.refetchQueries('getCustomersWithPendingFna')
     queryClient.refetchQueries('getCustomersWithPendingApplications')
     return (
-        <Stack height="100%" bgcolor="#1A2A30">
+        <Stack height="100%" bgcolor="common.black">
             <UserCreatedStyled direction="column">
                 <Typography textAlign="center" variant="h4" fontWeight={800}>
                     Client ID Created!
@@ -187,8 +190,7 @@ export function UserCreated() {
                         reset()
                     }}
                     variant="text"
-                    color="secondary"
-                    sx={{ flex: 1 }}
+                    sx={{ flex: 1, color: 'common.redWarning' }}
                 >
                     {' '}
                     {!isAddingJointHolders ? 'Skip FNA' : 'Next'}
@@ -199,7 +201,7 @@ export function UserCreated() {
 }
 
 const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.primary.dark,
+    backgroundColor: theme.palette.common.black,
     padding: theme.spacing(2),
     borderRadius: 18,
     gap: theme.spacing(1),
@@ -210,7 +212,7 @@ const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
 }))
 
 const UserCreatedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.success.main,
+    backgroundColor: theme.palette.common.greenWarm,
     justifyContent: 'center',
     display: 'flex',
     flexDirection: 'column',

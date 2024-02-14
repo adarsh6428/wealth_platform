@@ -30,7 +30,7 @@ import {
     occupationCodeMasters,
 } from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
-import { KycSummaryDetails } from './kycSummaryDetails'
+import { PersonalDetails } from './personalDetails'
 
 export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
@@ -82,7 +82,7 @@ export function AddDetail() {
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    <KycSummaryDetails />
+                                    <PersonalDetails />
                                 </AccordionDetails>
                             </Accordion>
                         </Stack>

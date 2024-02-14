@@ -1,12 +1,12 @@
 import {
     Button,
+    ButtonProps,
     Dialog,
     Stack,
     Typography,
-    ButtonProps,
     TypographyProps,
 } from '@mui/material'
-import { FC } from 'react'
+import { FC, PropsWithChildren } from 'react'
 import { SlideUpTransition } from '../animations'
 
 export interface IConfirmationDialogProps {
@@ -15,6 +15,7 @@ export interface IConfirmationDialogProps {
     description?: string
     cancelText: string
     confirmText: string
+    icon?: React.ReactNode
     onConfirm: () => void
     onClose: () => void
     buttonProps?: {
@@ -28,7 +29,9 @@ export interface IConfirmationDialogProps {
     }
 }
 
-export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
+export const ConfirmationDialog: FC<
+    PropsWithChildren<IConfirmationDialogProps>
+> = ({
     open,
     description,
     cancelText = 'Cancel',
@@ -38,6 +41,8 @@ export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
     typographyProps,
     onClose,
     onConfirm,
+    icon,
+    children,
 }) => (
     <Dialog
         onClose={onClose}
@@ -50,10 +55,14 @@ export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
         }}
     >
         <Stack p={2} gap={2}>
+            <Stack justifyContent="center" alignItems="center">
+                {icon}
+            </Stack>
             <Typography {...typographyProps?.title}>{title}</Typography>
             <Typography {...typographyProps?.description}>
                 {description}
             </Typography>
+            {children}
             <Stack gap={2}>
                 <Button
                     onClick={() => {
@@ -69,7 +78,7 @@ export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
                     variant={buttonProps?.cancel?.variant}
                     color={buttonProps?.cancel?.color}
                     onClick={onClose}
-                    sx={{ color: 'common.white' }}
+                    sx={{ color: 'common.white', ...buttonProps?.cancel?.sx }}
                 >
                     {cancelText}
                 </Button>

@@ -168,17 +168,27 @@ export const getTheme = () => {
                 defaultProps: {
                     color: 'secondary',
                 },
+
                 styleOverrides: {
+                    switchBase: {
+                        '&.Mui-checked + .MuiSwitch-track': {
+                            backgroundColor: baseTheme.palette.info.light,
+                        },
+                    },
                     root: {
                         padding: 8,
                     },
                     thumb: {
-                        height: 16,
-                        width: 16,
+                        height: 15,
+                        width: 15,
                         margin: 2,
+                        backgroundColor: baseTheme.palette.info.light,
                     },
                     track: {
-                        borderRadius: 48,
+                        borderRadius: 55,
+                        border: `2px solid ${baseTheme.palette.info.light}`,
+                        backgroundColor: 'transparent',
+                        opacity: 1,
                     },
                 },
             },

@@ -3,6 +3,7 @@ import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { Outlet, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { ProfileShortName } from 'src/modules/addClient/constant'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { ICustomerAllDetails, Nullable } from 'src/utilities'
 import { countryMasters, stateMasters } from 'src/utilities/masters'
@@ -101,8 +102,9 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             .map(([_, value]) => value)
             .join(', ')
         const profilePhoto =
-            customerData?.docDetails?.find((doc) => doc.shortname === 'CPHO')
-                ?.docpath ?? '/assets/icons/addUserIcon.svg'
+            customerData?.docDetails?.find(
+                (doc) => doc.shortname === ProfileShortName
+            )?.docpath ?? '/assets/icons/addUserIcon.svg'
 
         return {
             fullAddress,

@@ -2,10 +2,14 @@ import {
     AddCommentOutlined,
     ArrowForward,
     AttachFile,
+    Delete,
+    DeleteOutlineOutlined,
     HelpOutlineOutlined,
     LocalPhoneOutlined,
+    MoreVert,
     OpenInFullOutlined,
     OutlinedFlagRounded,
+    SendOutlined,
 } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
@@ -16,13 +20,15 @@ import {
     Divider,
     Drawer,
     IconButton,
+    Menu,
+    MenuItem,
     Stack,
+    Switch,
     TextField,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
-import { differenceInDays, differenceInYears, format } from 'date-fns'
+import { differenceInDays, format } from 'date-fns'
 import { Fragment, SetStateAction, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
@@ -33,7 +39,16 @@ import {
     Nullable,
     TakeActionMasters,
 } from 'src/utilities'
-import { IDocFormat, useActivityDetails } from '..'
+import {
+    ActivityPostponementDialog,
+    ActivityRequestClosureDialog,
+    DeleteCommentAttachmentDialog,
+    DeleteCommentDialog,
+    IDocFormat,
+    RequestCompletionDateChangeDialog,
+    ViewDocBeforeUpload,
+    useActivityDetails,
+} from '..'
 
 interface ActivityDetailsProps {
     allActivities: Nullable<IActivityDetails[]>
@@ -53,35 +68,32 @@ const TakeActionCard = ({
     setOpen,
     name,
     takeActionMasters,
-}: TakeActionCardProps) => {
-    const theme = useTheme()
-    return (
-        <Drawer
-            open={open}
-            onClose={() => setOpen(false)}
-            anchor="bottom"
-            sx={{
-                zIndex: '1500',
-            }}
-            PaperProps={{
-                sx: {
-                    borderRadius: 4,
-                    m: 2,
-                },
-            }}
+}: TakeActionCardProps) => (
+    <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        anchor="bottom"
+        sx={{
+            zIndex: '1500',
+        }}
+        PaperProps={{
+            sx: {
+                borderRadius: 4,
+                m: 2,
+            },
+        }}
+    >
+        <Stack
+            bgcolor="background.paper"
+            textAlign="center"
+            gap={2}
+            p={2}
+            direction="column"
         >
-            <Stack
-                bgcolor={theme.palette.background.paper}
-                textAlign="center"
-                gap={2}
-                p={2}
-                direction="column"
-            >
-                <Typography variant="h5">Take Action</Typography>
-                <Stack direction="column" gap={1}>
-                    {takeActionMasters[
-                        name as keyof typeof takeActionMasters
-                    ]?.map((item, index) => (
+            <Typography variant="h5">Take Action</Typography>
+            <Stack direction="column" gap={1}>
+                {takeActionMasters[name as keyof typeof takeActionMasters]?.map(
+                    (item, index) => (
                         <Fragment key={item.label}>
                             {index !== 0 && <Divider />}
                             <Button
@@ -98,23 +110,38 @@ const TakeActionCard = ({
                                 {item.label}
                             </Button>
                         </Fragment>
-                    ))}
-                </Stack>
+                    )
+                )}
             </Stack>
-        </Drawer>
-    )
-}
+        </Stack>
+    </Drawer>
+)
 
 const Comments = ({
     activityComments,
     setIsAddCommentOpen,
+    setIsDeleteCommentAttachmentActive,
+    setIsDeleteCommentActive,
 }: {
     activityComments: Nullable<IComments[]>
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+    setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
+    setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const { openFilePreview } = useGlobalContext()
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
+    const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
+        useState<null | HTMLElement>(null)
+    const open = Boolean(commentMenuAnchorEl)
+    const handleCommentMenuOpen = (
+        event: React.MouseEvent<HTMLButtonElement>
+    ) => {
+        setCommentMenuAnchorEl(event.currentTarget)
+    }
+    const handleCommentMenuClose = () => {
+        setCommentMenuAnchorEl(null)
+    }
 
     return (
         <Stack direction="column" gap={2}>
@@ -166,11 +193,53 @@ const Comments = ({
                                         ? 'You'
                                         : comment.createdBy}
                                 </Typography>
-                                <Typography fontSize={11} variant="body2">
-                                    {date()} {time}
-                                </Typography>
+                                <Stack
+                                    gap={1}
+                                    direction="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography fontSize={11} variant="body2">
+                                        {date()} {time}
+                                    </Typography>
+                                    <IconButton
+                                        onClick={handleCommentMenuOpen}
+                                        sx={{ p: 0 }}
+                                    >
+                                        <MoreVert
+                                            sx={{
+                                                color: 'info.light',
+                                            }}
+                                        />
+                                    </IconButton>
+                                    <Menu
+                                        anchorEl={commentMenuAnchorEl}
+                                        open={open}
+                                        onClose={handleCommentMenuClose}
+                                        MenuListProps={{
+                                            'aria-labelledby': 'basic-button',
+                                        }}
+                                    >
+                                        <MenuItem
+                                            onClick={handleCommentMenuClose}
+                                        >
+                                            Edit
+                                        </MenuItem>
+                                        <Divider />
+                                        <MenuItem
+                                            onClick={() =>
+                                                setIsDeleteCommentActive(true)
+                                            }
+                                        >
+                                            Delete
+                                        </MenuItem>
+                                    </Menu>
+                                </Stack>
                             </Stack>
-                            <Typography variant="body2">
+                            <Typography
+                                variant="body2"
+                                sx={{ wordWrap: 'break-word' }}
+                            >
                                 {comment.comments}
                             </Typography>
                             {comment.lstdocument?.length ? (
@@ -182,8 +251,8 @@ const Comments = ({
                                         '::-webkit-scrollbar': {
                                             display: 'none',
                                         },
-                                        '-ms-overflow-style': 'none',
-                                        'scrollbar-width': 'none',
+                                        'msOverflow-style': 'none',
+                                        scrollbarWidth: 'none',
                                     }}
                                 >
                                     {comment.lstdocument.map((doc) => (
@@ -199,13 +268,6 @@ const Comments = ({
                                             flexWrap="nowrap"
                                             whiteSpace="nowrap"
                                         >
-                                            <Typography
-                                                variant="h2"
-                                                fontSize={11}
-                                            >
-                                                {doc.docname}
-                                            </Typography>
-
                                             <OpenInFullOutlined
                                                 onClick={() =>
                                                     openFilePreview({
@@ -216,6 +278,21 @@ const Comments = ({
                                                             },
                                                         ],
                                                     })
+                                                }
+                                                color="info"
+                                                fontSize="small"
+                                            />
+                                            <Typography
+                                                variant="h2"
+                                                fontSize={11}
+                                            >
+                                                {doc.docname}
+                                            </Typography>
+                                            <DeleteOutlineOutlined
+                                                onClick={() =>
+                                                    setIsDeleteCommentAttachmentActive(
+                                                        true
+                                                    )
                                                 }
                                                 color="info"
                                                 fontSize="small"
@@ -231,6 +308,7 @@ const Comments = ({
         </Stack>
     )
 }
+
 export const ActivityDetails = ({
     allActivities,
     color,
@@ -238,9 +316,21 @@ export const ActivityDetails = ({
 }: ActivityDetailsProps) => {
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
-    const theme = useTheme()
     const [searchParam, setSearchParam] = useSearchParams()
     const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
+    const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
+    const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
+    const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
+    const [isActivityPostponement, setIsActivityPostponement] =
+        useState<boolean>(false)
+    const [isCompletionDateChangeOpen, setIsCompletionDateChangeOpen] =
+        useState<boolean>(false)
+    const [isDeleteCommentActive, setIsDeleteCommentActive] =
+        useState<boolean>(false)
+    const [
+        isDeleteCommentAttachmentActive,
+        setIsDeleteCommentAttachmentActive,
+    ] = useState<boolean>(false)
 
     const handleClose = () => {
         const params = new URLSearchParams(searchParam)
@@ -249,6 +339,11 @@ export const ActivityDetails = ({
         setIsAddCommentOpen(false)
         setShowTakeActionOptions(false)
         setDocs(null)
+        setIsActivityClosure(false)
+        setIsActivityPostponement(false)
+        setIsCompletionDateChangeOpen(false)
+        setIsDeleteCommentActive(false)
+        setIsDeleteCommentAttachmentActive(false)
     }
     const activity = allActivities?.find(
         (item) => item.id === searchParam.get('activity')
@@ -266,17 +361,31 @@ export const ActivityDetails = ({
         getComments,
         handleDocs,
         postComment,
+        handleShowHideContent,
+        handleDeleteDoc,
+        cardActivityTitle,
+        cardActivityDesText,
+        handleStatusChange,
+        handleRequestforClosure,
+        handleRequestforPostponement,
     } = useActivityDetails({
         activity,
         handleClose,
         setIsAddCommentOpen,
         docs,
         setDocs,
+        setIsActivityClosure,
+        setIsActivityPostponement,
+        setShowTakeActionOptions,
+        setIsCompletionDateChangeOpen,
     })
-    const isBirthday = activity?.activityName === 'BIRTHDAY_GREETINGS'
+
+    const showHideActivityContent = handleShowHideContent(
+        activity?.activityName ?? ''
+    )
 
     const daysRemaining = () => {
-        if (!isBirthday && activity?.endDate) {
+        if (activity?.endDate) {
             const days = differenceInDays(
                 new Date(activity?.endDate),
                 new Date()
@@ -302,7 +411,7 @@ export const ActivityDetails = ({
             PaperProps={{
                 sx: {
                     width: '100%',
-                    backgroundColor: theme.palette.background.default,
+                    backgroundColor: 'background.default',
                 },
             }}
             open={!!searchParam.get('activity')}
@@ -312,7 +421,7 @@ export const ActivityDetails = ({
             <Header
                 options={{
                     text: {
-                        title: 'Activity Details',
+                        title: activity?.taskHeading ?? 'Activity Details',
                     },
                     iconAction: {
                         primary: () => handleClose(),
@@ -324,32 +433,44 @@ export const ActivityDetails = ({
             />
             <Stack>
                 <Stack p={2} direction="column" gap={2} minHeight="100dvh">
-                    <Stack direction="row" justifyContent="space-between">
-                        <Stack direction="row" alignItems="center">
-                            <Typography variant="h1" fontSize={11}>
-                                {format(
-                                    new Date(activity?.startDate ?? new Date()),
-                                    'dd MMM , yyyy'
-                                )}
+                    {showHideActivityContent.dateFromTo && (
+                        <Stack
+                            className="card-date-details"
+                            direction="row"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            sx={{
+                                backgroundColor: 'common.darkBlue',
+                                p: 1.5,
+                                borderRadius: 6,
+                            }}
+                        >
+                            <Stack direction="row" alignItems="center" gap={1}>
+                                <Typography variant="h1" fontSize={11}>
+                                    {format(
+                                        new Date(
+                                            activity?.startDate ?? new Date()
+                                        ),
+                                        'dd MMM , yyyy'
+                                    )}
+                                </Typography>
+                                <ArrowForward fontSize="small" />
+                                <Typography variant="h1" fontSize={11}>
+                                    {format(
+                                        new Date(
+                                            activity?.endDate ?? new Date()
+                                        ),
+                                        'dd MMM , yyyy'
+                                    )}
+                                </Typography>
+                            </Stack>
+                            <Typography variant="body2" fontSize={11}>
+                                {daysRemaining()}
                             </Typography>
-                            {activity?.endDate && !isBirthday && (
-                                <Stack direction="row" alignItems="center">
-                                    <ArrowForward fontSize="small" />
-                                    <Typography variant="h1" fontSize={11}>
-                                        {format(
-                                            new Date(activity.endDate),
-                                            'dd MMM , yyyy'
-                                        )}
-                                    </Typography>
-                                </Stack>
-                            )}
                         </Stack>
-                        <Typography variant="body2" fontSize={11}>
-                            {daysRemaining()}
-                        </Typography>
-                    </Stack>
+                    )}
 
-                    {isBirthday && getCustomer.isFetching ? (
+                    {getCustomer.isFetching ? (
                         <CircularProgress
                             size={40}
                             color="secondary"
@@ -367,16 +488,6 @@ export const ActivityDetails = ({
                                 direction="row"
                                 justifyContent="space-between"
                             >
-                                <Chip
-                                    label="OPEN"
-                                    color="info"
-                                    sx={{
-                                        fontWeight: 700,
-                                        borderRadius: 4,
-                                        backgroundColor: 'primary.dark',
-                                    }}
-                                />
-
                                 <Chip
                                     label={
                                         <Stack
@@ -398,48 +509,150 @@ export const ActivityDetails = ({
                                         bgcolor: color,
                                     }}
                                 />
+
+                                <Stack
+                                    bgcolor={
+                                        activity?.status === 'WIP'
+                                            ? '#185A27'
+                                            : 'primary.dark'
+                                    }
+                                    sx={{
+                                        px: 2,
+                                        borderRadius: 6,
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        gap: 1,
+                                    }}
+                                >
+                                    <Typography variant="body2">
+                                        Work In Progress
+                                    </Typography>
+                                    <Switch
+                                        checked={activity?.status === 'WIP'}
+                                        sx={{ p: 1 }}
+                                        onChange={() => handleStatusChange()}
+                                    />
+                                </Stack>
                             </Stack>
-                            <Typography variant="h5" fontWeight={700}>
-                                {activity?.taskHeading}
-                            </Typography>
-                            {!isBirthday && (
-                                <Typography variant="body1" fontSize={11}>
-                                    {activity?.taskDescription}
+
+                            {showHideActivityContent.activityTitle && (
+                                <Typography variant="h5" fontWeight={700}>
+                                    {cardActivityTitle(
+                                        activity?.activityName ?? '',
+                                        name ?? ''
+                                    )}
                                 </Typography>
                             )}
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                            >
-                                <Stack direction="column" gap={0.5}>
-                                    <Typography variant="h6">{name}</Typography>
-                                    <Typography variant="body2" fontSize={11}>
-                                        {phoneNumber}
-                                    </Typography>
-                                </Stack>
 
-                                <IconButton
-                                    href={`tel:${phoneNumber}`}
-                                    sx={{
-                                        alignItems: 'center',
-                                        backgroundColor: 'common.themeBgBlue',
-                                        width: '45px',
-                                        height: '45px',
-                                    }}
-                                    disableRipple
-                                    className="call"
+                            {showHideActivityContent.activityDesc && (
+                                <Typography variant="body1" fontSize={14}>
+                                    {cardActivityDesText(
+                                        activity?.activityName ?? '',
+                                        name ?? ''
+                                    )}
+                                </Typography>
+                            )}
+
+                            <Divider />
+
+                            {showHideActivityContent.customerAgentDetail && (
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
                                 >
-                                    <LocalPhoneOutlined />
-                                </IconButton>
-                            </Stack>
-                            {isBirthday && customerData && (
-                                <Typography variant="h6">
-                                    Turned{' '}
-                                    {differenceInYears(
-                                        new Date(),
-                                        new Date(customerData?.dob)
-                                    )}{' '}
-                                    Today
+                                    <Stack direction="column" gap={0.5}>
+                                        <Typography
+                                            variant="h6"
+                                            sx={{
+                                                color: 'info.light',
+                                                textDecoration: 'underline',
+                                            }}
+                                        >
+                                            {name}
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            {phoneNumber}
+                                        </Typography>
+                                    </Stack>
+                                    <IconButton
+                                        href={`tel:${phoneNumber}`}
+                                        sx={{
+                                            alignItems: 'center',
+                                            backgroundColor:
+                                                'common.themeBgBlue',
+                                            width: '45px',
+                                            height: '45px',
+                                        }}
+                                        disableRipple
+                                        className="call"
+                                    >
+                                        <LocalPhoneOutlined />
+                                    </IconButton>
+                                </Stack>
+                            )}
+
+                            {showHideActivityContent.planProductDetail && (
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column" gap={0.5}>
+                                        <Typography
+                                            variant="h6"
+                                            color="info.light"
+                                            sx={{
+                                                color: 'info.light',
+                                                textDecoration: 'underline',
+                                            }}
+                                        >
+                                            Plan / Product / Policy
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            Identification Number (if any)
+                                        </Typography>
+                                    </Stack>
+                                    <IconButton
+                                        href={`tel:${phoneNumber}`}
+                                        sx={{
+                                            alignItems: 'center',
+                                            backgroundColor:
+                                                'common.themeBgBlue',
+                                            width: '45px',
+                                            height: '45px',
+                                        }}
+                                        disableRipple
+                                        className="call"
+                                    >
+                                        <LocalPhoneOutlined />
+                                    </IconButton>
+                                </Stack>
+                            )}
+
+                            {showHideActivityContent.moreText1 && (
+                                <Typography variant="body1">
+                                    More Details 1
+                                </Typography>
+                            )}
+
+                            {showHideActivityContent.moreText2 && (
+                                <Typography variant="body1">
+                                    More Details 2
+                                </Typography>
+                            )}
+
+                            {showHideActivityContent.assignedBy && (
+                                <Typography
+                                    variant="h1"
+                                    fontSize={11}
+                                    color="warning.light"
+                                >
+                                    Assigned TO YOU by MANAGER NAME
                                 </Typography>
                             )}
                         </Stack>
@@ -455,6 +668,10 @@ export const ActivityDetails = ({
                         <Comments
                             activityComments={activityComments}
                             setIsAddCommentOpen={setIsAddCommentOpen}
+                            setIsDeleteCommentAttachmentActive={
+                                setIsDeleteCommentAttachmentActive
+                            }
+                            setIsDeleteCommentActive={setIsDeleteCommentActive}
                         />
                     )}
                     <TakeActionCard
@@ -471,7 +688,16 @@ export const ActivityDetails = ({
                         onClick={() => setShowTakeActionOptions(true)}
                         variant="contained"
                     >
-                        Take Action
+                        {`Take Action
+                        (${
+                            (takeActionMasters[
+                                activity?.activityName as keyof typeof takeActionMasters
+                            ] &&
+                                takeActionMasters[
+                                    activity?.activityName as keyof typeof takeActionMasters
+                                ].length) ??
+                            0
+                        })`}
                     </LoadingButton>
                 </ButtonContainer>
             </Stack>
@@ -482,16 +708,15 @@ export const ActivityDetails = ({
                 anchor="bottom"
                 sx={{
                     zIndex: '1500',
-                    backgroundColor: 'transparent !important',
+                    backgroundColor: 'transparent',
                     '.MuiDrawer-paper': {
-                        backgroundColor: 'transparent !important',
-                        borderRadius: '0px !important',
+                        backgroundColor: 'primary.dark',
                     },
                 }}
                 PaperProps={{
                     style: {
-                        borderRadius: '20px',
-                        margin: '16px',
+                        borderRadius: '0px',
+                        backgroundColor: 'primary.dark',
                     },
                 }}
             >
@@ -503,33 +728,16 @@ export const ActivityDetails = ({
                     />
                 ) : (
                     <Card sx={{ backgroundColor: 'transparent' }}>
-                        {docs ? (
-                            <Stack
-                                bgcolor="transparent"
-                                p={1}
-                                direction="row"
-                                gap={1}
-                                overflow="scroll"
-                            >
-                                {docs?.map((doc) => (
-                                    <Chip
-                                        color="info"
-                                        key={doc.name}
-                                        label={doc.name}
-                                    />
-                                ))}
-                            </Stack>
-                        ) : null}
                         <TextField
                             placeholder="Enter your comment here"
                             InputProps={{
-                                endAdornment: (
+                                startAdornment: (
                                     <Button
                                         variant="text"
                                         component="label"
                                         color="secondary"
+                                        sx={{ minWidth: 'auto' }}
                                     >
-                                        {' '}
                                         <AttachFile />
                                         <VisuallyHiddenInput
                                             type="file"
@@ -545,23 +753,126 @@ export const ActivityDetails = ({
                                         />
                                     </Button>
                                 ),
+                                endAdornment: (
+                                    <Button
+                                        variant="text"
+                                        component="label"
+                                        color="secondary"
+                                        sx={{ minWidth: 'auto' }}
+                                        onClick={() => postActivityComment()}
+                                    >
+                                        <SendOutlined />
+                                    </Button>
+                                ),
                                 sx: {
                                     position: 'sticky',
-                                    borderRadius: '20px',
+                                    border: 0,
+                                    backgroundColor: 'primary.dark',
                                 },
                             }}
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             fullWidth
+                            multiline
+                            maxRows={4}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                     postActivityComment()
                                 }
                             }}
+                            sx={{
+                                '& fieldset': {
+                                    border: 0,
+                                },
+                            }}
                         />
+                        {docs ? (
+                            <Stack
+                                bgcolor="transparent"
+                                px={2}
+                                py={1.5}
+                                direction="row"
+                                gap={1}
+                                flexWrap="wrap"
+                            >
+                                {docs?.map((doc) => (
+                                    <Chip
+                                        sx={{
+                                            backgroundColor:
+                                                'background.default',
+                                            height: '40px',
+                                            borderRadius: 6,
+                                            px: 2,
+                                        }}
+                                        key={doc.name}
+                                        label={doc.name}
+                                        icon={
+                                            <OpenInFullOutlined
+                                                onClick={() => {
+                                                    setIsViewDocOpen(true)
+                                                    setCurrentViewDoc({
+                                                        name: doc.name,
+                                                        file: doc.image,
+                                                    })
+                                                }}
+                                                sx={{
+                                                    color: 'common.redWarning',
+                                                }}
+                                            />
+                                        }
+                                        deleteIcon={<Delete />}
+                                        onDelete={() =>
+                                            handleDeleteDoc(doc.name)
+                                        }
+                                    />
+                                ))}
+                            </Stack>
+                        ) : null}
                     </Card>
                 )}
             </Drawer>
+
+            <ViewDocBeforeUpload
+                isViewDocOpen={isViewDocOpen}
+                setIsViewDocOpen={setIsViewDocOpen}
+                currentViewDoc={currentViewDoc}
+                handleDeleteDoc={handleDeleteDoc}
+            />
+
+            <ActivityRequestClosureDialog
+                isActivityClosure={isActivityClosure}
+                setIsActivityClosure={setIsActivityClosure}
+                activity={activity}
+                name={name}
+                handleRequestforClosure={handleRequestforClosure}
+            />
+
+            <ActivityPostponementDialog
+                isActivityPostponement={isActivityPostponement}
+                setIsActivityPostponement={setIsActivityPostponement}
+                activity={activity}
+                name={name}
+                handleRequestforPostponement={handleRequestforPostponement}
+            />
+
+            <RequestCompletionDateChangeDialog
+                isCompletionDateChangeOpen={isCompletionDateChangeOpen}
+                setIsCompletionDateChangeOpen={setIsCompletionDateChangeOpen}
+            />
+
+            <DeleteCommentDialog
+                isDeleteCommentActive={isDeleteCommentActive}
+                setIsDeleteCommentActive={setIsDeleteCommentActive}
+            />
+
+            <DeleteCommentAttachmentDialog
+                isDeleteCommentAttachmentActive={
+                    isDeleteCommentAttachmentActive
+                }
+                setIsDeleteCommentAttachmentActive={
+                    setIsDeleteCommentAttachmentActive
+                }
+            />
         </Drawer>
     )
 }

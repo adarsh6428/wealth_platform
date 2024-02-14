@@ -23,12 +23,20 @@ export const useActivityDetails = ({
     setIsAddCommentOpen,
     docs,
     setDocs,
+    setIsActivityClosure,
+    setIsActivityPostponement,
+    setShowTakeActionOptions,
+    setIsCompletionDateChangeOpen,
 }: {
     activity?: Nullable<IActivityDetails>
     handleClose: () => void
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
     docs: Nullable<IDocFormat[]>
     setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
+    setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
+    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    setShowTakeActionOptions: React.Dispatch<SetStateAction<boolean>>
+    setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
@@ -111,6 +119,18 @@ export const useActivityDetails = ({
         [setDocs]
     )
 
+    const handleDeleteDoc = (docName: string) => {
+        setDocs((prevState) => {
+            if (prevState) {
+                const filteredDocs = prevState.filter(
+                    (doc) => doc.name !== docName
+                )
+                return filteredDocs.length > 0 ? filteredDocs : null
+            }
+            return null
+        })
+    }
+
     const postActivityComment = () => {
         postComment.mutate({
             comments: commentText,
@@ -129,130 +149,206 @@ export const useActivityDetails = ({
     const queryClient = useQueryClient()
 
     const updateActivityStatus = useMutation({
-        mutationFn: (payload: { status: string }) =>
+        mutationFn: (payload: {
+            status?: string
+            date?: string
+            review?: string
+        }) =>
             authAxios.post(getApiUrl('updateActivityStatus'), {
                 activityScheduleId: activity?.id,
                 status: payload.status,
                 updatedBy: userId,
+                date: payload.date,
+                review: payload.review,
             }),
         onSuccess: () => {
             queryClient.refetchQueries('getAgentActivities')
-            handleClose()
+            // handleClose()
         },
     })
+
+    const handleStatusChange = () => {
+        if (activity?.status === 'WIP') {
+            updateActivityStatus.mutate({
+                status: 'OPEN',
+            })
+        } else {
+            updateActivityStatus.mutate({
+                status: 'WIP',
+            })
+        }
+    }
+
+    const handleRequestforClosure = (comment: string) => {
+        updateActivityStatus.mutate(
+            {
+                review: comment,
+                status: 'REQUEST_CLOSED',
+            },
+            {
+                onSuccess: () => {
+                    handleClose()
+                },
+            }
+        )
+    }
+
+    const handleRequestforPostponement = (commentPayload: {
+        comment: string
+        date: string
+    }) => {
+        updateActivityStatus.mutate(
+            {
+                review: commentPayload.comment,
+                date: commentPayload.date,
+                status: 'POSTPONEMENT',
+            },
+            {
+                onSuccess: () => {
+                    handleClose()
+                },
+            }
+        )
+    }
+
+    const handleOpenActivityClosure = () => {
+        setIsActivityClosure(true)
+        setIsActivityPostponement(false)
+        setShowTakeActionOptions(false)
+    }
+
+    const handleOpenActivityPostponement = () => {
+        setIsActivityClosure(false)
+        setIsActivityPostponement(true)
+        setShowTakeActionOptions(false)
+    }
 
     // MASTERS FOR TAKE ACTION BUTTON
     const { takeActionMasters } = useMemo(() => {
         const takeActionMasters: TakeActionMasters = {
             NEW_LEADS_ASSIGNED: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'START CLIENT CREATION FLOW',
                     action: () => navigate(`/${activity?.uniqueID}/profile`),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({ status: 'CLOSED' })
-                    },
+                    label: 'REQUEST CLOSURE',
+                    action: () => handleOpenActivityClosure(),
+                },
+                {
+                    label: 'REQUEST POSTPONEMENT',
+                    action: () => handleOpenActivityPostponement(),
                 },
             ],
             PITCH_PRODUCT: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send Suggestions Link',
                     action: () => {
                         navigate(`/${activity?.uniqueID}/mutual-funds`)
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'REQUEST POSTPONEMENT',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'REQUEST CLOSURE',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             RETAKE_FNA_GOAL: [
                 {
-                    label: 'Redirect to Link',
-                    action: () => navigate(`/${activity?.uniqueID}/fna`),
+                    label: 'Retake FNA now',
+                    action: () => console.log('clicked Retake FNA now'),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'REQUEST POSTPONEMENT',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'REQUEST CLOSURE',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             COLLECT_PAYMENT: [
                 {
-                    label: 'Redirect to Link',
-                    action: () => {
-                        navigate('/')
-                        handleClose()
-                    },
+                    label: 'Send Payment link to Customer',
+                    action: () => console.log('clicked send payment link'),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Copy Payment link to Clipboard',
+                    action: () => console.log('clicked send payment link'),
+                },
+                {
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             COLLECT_FAILED_PAYMENT: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send Payment link to Customer',
                     action: () => {
-                        navigate('/')
+                        console.log('clicked send payment link')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Copy Payment link to Clipboard',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        console.log('clicked send payment link')
+                        handleClose()
                     },
+                },
+                {
+                    label: 'Register Payment - Cash / Cheque',
+                    action: () => {
+                        console.log('clicked register cheque')
+                        handleClose()
+                    },
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             CLIENT_REGISTRATION_FAILED: [
                 {
-                    label: 'Redirect to Link',
-                    action: () =>
-                        navigate(
-                            `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${activity?.otherKeyID}`
-                        ),
+                    label: 'Retry Mutual Fund setup',
+                    action: () => {
+                        setIsCompletionDateChangeOpen(true)
+                        setShowTakeActionOptions(false)
+                        // handleClose()
+                    },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             REGISTER_MANDATE: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Resume Mandate Now',
                     action: () =>
                         navigate(
                             `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${activity?.otherKeyID}&activeStep=${EFundSetupSteps.mandateRegistration}`
                         ),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             MANDATE_REGISTRATION_FAILED: [
@@ -274,107 +370,118 @@ export const useActivityDetails = ({
             ],
             MUTUAL_FUND_TRANSACTION_FAILED: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Retry Mandate Flow',
                     action: () =>
                         navigate(
                             `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${activity?.otherKeyID}`
                         ),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             UPSELL_CROSS_SELL: [
                 {
-                    label: 'Redirect to Link',
-                    action: () => navigate(`/sell`),
+                    label: 'Send Product Link',
+                    action: () => {
+                        console.log('clicked product link')
+                        handleClose()
+                    },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             COMPLETE_APPLICATION: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Resume Application form',
                     action: () => {
-                        navigate('/')
+                        console.log('resume application form')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             RENEWAL_PAYMENT_COLLECTION: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send Payment Link to Consumer',
                     action: () => {
-                        navigate('/')
+                        console.log('send payment link')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Copy Payment Link to Clipboard',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        console.log('Copy Payment Link')
+                        handleClose()
                     },
+                },
+                {
+                    label: 'Register Payment - Cash / Cheque',
+                    action: () => {
+                        console.log('Register Payment')
+                        handleClose()
+                    },
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             RENEWAL_PAYMENT_NOTICE: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send Payment notice to Customer',
                     action: () => {
-                        navigate('/')
+                        console.log('send payment')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             BIRTHDAY_GREETINGS: [
                 {
                     label: 'Send Birthday Greetings',
-                    action: () => console.log('greeted'),
+                    action: () => {
+                        handleClose()
+                        console.log('greeted')
+                    },
                 },
                 {
                     label: 'Send Whatsapp message',
-                    action: () => console.log('greeted'),
+                    action: () => {
+                        handleClose()
+                        console.log('greeted')
+                    },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             ANNIVERSARY_WISHESH: [
                 {
-                    label: 'Send ANNIVERSARY Greetings',
+                    label: 'Send Anniversary Greetings',
                     action: () => console.log('greeted'),
                 },
                 {
@@ -382,17 +489,13 @@ export const useActivityDetails = ({
                     action: () => console.log('greeted'),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             MARRIAGE_WISHESH: [
                 {
-                    label: 'Send MARRIAGE Greetings',
+                    label: 'Send Congratulations Greetings',
                     action: () => console.log('greeted'),
                 },
                 {
@@ -400,183 +503,324 @@ export const useActivityDetails = ({
                     action: () => console.log('greeted'),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             GENERAL_CATCH_UP: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Start direct sale',
                     action: () => {
-                        navigate('/')
+                        console.log('direct sale')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Edit financial assesment data',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        console.log('direct sale')
+                        handleClose()
                     },
+                },
+                {
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             REGULATORY_TRAINING: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Start learning',
                     action: () => {
-                        navigate('/')
+                        console.log('start learning')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Request completion date change',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        setIsCompletionDateChangeOpen(true)
+                        handleClose()
+                        console.log('request completion')
                     },
                 },
             ],
             CERTIFICATION_RENEWAL: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'View my certificates',
                     action: () => {
-                        navigate('/')
+                        console.log('view my certificate')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             PRODUCT_TRAINING: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Start learning',
                     action: () => {
-                        navigate('/')
+                        console.log('start learning')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Request completion date change',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        handleClose()
+                        console.log('request completion')
                     },
                 },
             ],
             SKILL_DEVELOPMENT: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Start learning',
                     action: () => {
-                        navigate('/')
+                        console.log('start learning')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Update completion date',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        handleClose()
+                        console.log('request completion')
                     },
                 },
             ],
             ADDITIONAL_INVESTMENT: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send product link',
                     action: () => {
-                        navigate('/')
+                        console.log('send product link')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             NFO: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send product link',
                     action: () => {
-                        navigate('/')
+                        console.log('send product link')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             APPROVE_MF_TRADE: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send Approval Link to Customer',
                     action: () => {
-                        navigate('/')
+                        console.log('send approval')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Copy payment link to clipboard',
                     action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
+                        console.log('send approval')
+                        handleClose()
                     },
+                },
+                {
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             RENEWAL_OF_SIP: [
                 {
-                    label: 'Redirect to Link',
+                    label: 'Send renewal link to Customer',
                     action: () => {
-                        navigate('/')
+                        console.log('send renewal')
                         handleClose()
                     },
                 },
                 {
-                    label: 'Close Activity',
+                    label: 'Copy renewal link to clipboard',
                     action: () => {
-                        updateActivityStatus.mutate({ status: 'CLOSED' })
+                        handleClose()
+                        console.log('copy link')
                     },
+                },
+                {
+                    label: 'Request Closure/Customer not interested',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
             COMPLETE_FNA_GOAL: [
                 {
-                    label: 'Redirect to Link',
-                    action: () => navigate(`/${activity?.uniqueID}/fna`),
+                    label: 'Resume fna now',
+                    action: () => {
+                        console.log('clicked Resume FNA now')
+                        handleClose()
+                    },
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Requet Postponement',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
                 },
             ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activity?.uniqueID])
+
+    interface Details {
+        [key: string]: {
+            dateFromTo?: boolean
+            activityTitle?: boolean
+            activityDesc?: boolean
+            customerAgentDetail?: boolean
+            planProductDetail?: boolean
+            moreText1?: boolean
+            moreText2?: boolean
+            assignedBy?: boolean
+        }
+    }
+
+    const handleShowHideContent = (activityType: string) => {
+        const defaultDataShow = {
+            dateFromTo: true,
+            activityTitle: true,
+            activityDesc: true,
+            customerAgentDetail: true,
+            moreText1: true,
+        }
+
+        const details: Details = {}
+
+        return {
+            ...defaultDataShow,
+            ...details[activityType],
+        }
+    }
+
+    const cardActivityTitle = (activityType: string, name: string) => {
+        switch (activityType) {
+            case 'NEW_LEADS_ASSIGNED':
+                return `Contact this new lead - ${name}, assigned to you recently.`
+            case 'PITCH_PRODUCT':
+                return `Advise these life insurance products to your new customer.`
+            case 'COMPLETE_FNA_GOAL':
+                return `Complete ${name}'s Financial Profile Assessment & Goal Planning.`
+            case 'RETAKE_FNA_GOAL':
+                return `Renew ${name}'s Financial Profile Assessment.`
+            case 'COLLECT_PAYMENT':
+                return `Collect pending payment from ${name}!`
+            case 'COLLECT_FAILED_PAYMENT':
+                return `Collect failed payment from ${name}.`
+            case 'CLIENT_REGISTRATION_FAILED':
+                return `${name}'s registration at BSE has failed. Retry again.`
+            case 'REGISTER_MANDATE':
+                return `Close ${name}'s pending mutual fund mandate.`
+            case 'MUTUAL_FUND_TRANSACTION_FAILED':
+                return `${name}'s mandate registration has failed. Please retry.`
+            case 'UPSELL_CROSS_SELL':
+                return `New cross-sell opportunity to ${name}.`
+            case 'COMPLETE_APPLICATION':
+                return `Close ongoing application from ${name}.`
+            case 'ADDITIONAL_INVESTMENT':
+                return `Recommended more investments to ${name}.`
+            case 'APPROVE_MF_TRADE':
+                return `${name}'s approval on Mutual Fund transactions is pending.`
+            case 'RENEWAL_PAYMENT_COLLECTION':
+                return `Time to collect premium from ${name} for his renewal.`
+            case 'RENEWAL_PAYMENT_NOTICE':
+                return `Inform ${name} about their upcoming renewal, well in advance.`
+            case 'RENEWAL_OF_SIP':
+                return `${name}'s SIP renewal is pending.`
+            case 'BIRTHDAY_GREETINGS':
+                return `Don't miss out on wishing ${name} for their birthday!`
+            case 'WEDDING ANNIVERSARY':
+                return `It was ${name}'s wedding anniversary recently.`
+            case 'MARRIAGE_WISHESH':
+                return `Your client - ${name}, entered a new life stage recently.`
+            case 'GENERAL_CATCH_UP':
+                return `It's time for a quick catchup with your client - ${name}.`
+            default:
+                return `Unexpected Error`
+        }
+    }
+
+    const cardActivityDesText = (activityType: string, name: string) => {
+        switch (activityType) {
+            case 'NEW_LEADS_ASSIGNED':
+                return `Please contact the customer and try to take an online/offline assignment to discuss it further.`
+            case 'PITCH_PRODUCT':
+                return `You have recently completed all analysis for your new customer ${name}. Discuss a suitable product with him with to improve his FNA score.`
+            case 'COMPLETE_FNA_GOAL':
+                return `You have not yet completed the required analysis activities for your new customer. Please work with them to get a holistic picture of their finances.`
+            case 'RETAKE_FNA_GOAL':
+                return `${name}'s previous assessment was more than 365 days ago. It's time to re-assess his finances.`
+            case 'COLLECT_PAYMENT':
+                return `${name}'s previous assessment was more than 365 days ago. It's time to re-assess his finances.`
+            case 'COLLECT_FAILED_PAYMENT':
+                return `${name}'s payment for his life insurance application didn't go through. You can ask them to retry payment or collect a different record of payment made.`
+            case 'CLIENT_REGISTRATION_FAILED':
+                return `Reach out to the client and retry with fresh details.`
+            case 'REGISTER_MANDATE':
+                return `Mandate was not recorded even after 7 days of initial account onboarding.`
+            case 'MUTUAL_FUND_TRANSACTION_FAILED':
+                return `You can retry mandate registration with different details this time for better chances for success.`
+            case 'UPSELL_CROSS_SELL':
+                return `With the recent <product> that has been purchased by ${name} yesterday, we feel this <product> can be a perfect additional buy.`
+            case 'COMPLETE_APPLICATION':
+                return `Payment for Life Insurance application is collected 2 days ago. Submission of the final form is still pending.`
+            case 'ADDITIONAL_INVESTMENT':
+                return `Feasible market conditions call for additional investments by all types of investors.`
+            case 'APPROVE_MF_TRADE':
+                return `${name} has not approved the transaction yet on the link that was shared with them.`
+            case 'RENEWAL_PAYMENT_COLLECTION':
+                return `Advise client to pay their renewal fee to avoid their policy from getting lapsed.`
+            case 'RENEWAL_PAYMENT_NOTICE':
+                return `Inform client about their renewal in advance so that they can manage their expenses.`
+            case 'RENEWAL_OF_SIP':
+                return `${name} has not approved the transaction yet on the link that was shared with them.`
+            case 'BIRTHDAY_GREETINGS':
+                return `It's important to communicate with clients on special occasions.`
+            case 'WEDDING ANNIVERSARY':
+                return `It's important to communicate with clients on special occasions.`
+            case 'MARRIAGE_WISHESH':
+                return `It's important to communicate with clients on special occasions.`
+            case 'GENERAL_CATCH_UP':
+                return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
+            default:
+                return `Unexcepted Error`
+        }
+    }
+
     return {
         takeActionMasters,
         customerData,
@@ -589,5 +833,12 @@ export const useActivityDetails = ({
         handleDocs,
         postComment,
         updateActivityStatus,
+        handleShowHideContent,
+        handleDeleteDoc,
+        cardActivityTitle,
+        cardActivityDesText,
+        handleStatusChange,
+        handleRequestforClosure,
+        handleRequestforPostponement,
     }
 }

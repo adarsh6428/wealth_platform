@@ -18,6 +18,7 @@ const bankAccountSchema = yup.object().shape({
     bankRegId: yup.string().nullable(),
     isSaveDisabled: yup.boolean(),
     isVerified: yup.boolean(),
+    accType: yup.string().required('Required field'),
 })
 
 export const addBankSchema = yup.object().shape({

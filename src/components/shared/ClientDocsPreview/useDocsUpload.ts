@@ -157,9 +157,12 @@ export const useDocsUpload = ({
 
     const handleUploadedDocs = useCallback(async () => {
         const payload = await getPayload()
-        if (!payload) return
+        if (!payload?.artifacts?.length) {
+            onClose()
+            return
+        }
         sendDocs(payload)
-    }, [getPayload, sendDocs])
+    }, [getPayload, sendDocs, onClose])
 
     const handleUploadDialogOpen = () => {
         setIsOpen(true)

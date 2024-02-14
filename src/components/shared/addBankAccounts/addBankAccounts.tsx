@@ -11,7 +11,8 @@ import {
     Typography,
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
-import { ButtonContainer, TextInput } from 'src/components'
+import { ButtonContainer, DropDown, TextInput } from 'src/components'
+import { AccountTypeMasters } from 'src/utilities/masters'
 import { useBankAccounts } from './useBankAccount'
 
 interface IAddBankAccountProps {
@@ -225,6 +226,15 @@ export const AddAccounts = ({
                                                         placeholder="Enter IFSC Code"
                                                         uppercaseOnly
                                                         fullWidth
+                                                    />
+                                                    <DropDown
+                                                        placeholder="Select Account Type"
+                                                        variant="dark"
+                                                        label="Account Type*"
+                                                        options={
+                                                            AccountTypeMasters
+                                                        }
+                                                        name={`bankAccounts.${index}.accType`}
                                                     />
                                                 </Stack>
                                             )}

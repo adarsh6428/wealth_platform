@@ -3,6 +3,8 @@ import { maxDOB } from 'src/modules/addClient/constant'
 import {
     aadhaarRegex,
     addressLineRegex,
+    emailRegex,
+    indianPhoneNumberRegex,
     nameRegex,
     panRegex,
     pinCodeRegex,
@@ -37,18 +39,13 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         customerAddressId: yup.string(),
     })
 
-    const documentResolver = yup.object().shape({
-        id: yup.string().required('Required field'),
-        type: yup.string().required('Required field'),
-        subtype: yup.string(),
-    })
-
     const PersonalDetailFormSchema = yup.object().shape({
-        aadhaarNo: yup
+        smokingStatus: yup.string().required('Required field'),
+        aadhaar: yup
             .string()
             .required('Required field')
             .matches(aadhaarRegex, 'Invalid Aadhaar number'),
-        panNo: yup
+        pan: yup
             .string()
             .required('Required field')
             .matches(panRegex, 'Invalid PAN number'),
@@ -67,17 +64,26 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
         gender: yup.string().required('Required field'),
         isCommunicationAddSame: yup.boolean().required('Required field'),
         addresses: yup.array().of(addressResolver),
-        docs: yup.array().of(documentResolver),
-        title: yup.string().required('Required field'),
         fullName: yup
             .string()
             .required('Name is required')
             .min(3, 'Name must be at least 3 characters')
             .max(50, 'Name cannot exceed 50 characters')
             .matches(nameRegex, 'Enter valid name'),
+        occupation: yup.string().required('Required field'),
+        taxStatus: yup.string().required('Required field'),
+        phoneNoBelongsTo: yup.string().required('Required field'),
+        emailBelongsTo: yup.string().required('Required field'),
+        mobileNo: yup
+            .string()
+            .required('Required field')
+            .matches(indianPhoneNumberRegex, 'Invalid phone number'),
+        emailId: yup
+            .string()
+            .required('Required field')
+            .matches(emailRegex, 'Invalid email'),
     })
     return {
-        documentResolver,
         PersonalDetailFormSchema,
     }
 }

@@ -1,9 +1,31 @@
 import { createContext, useContext } from 'react'
 import { IFormStepperProps } from 'src/components'
-import { Nullable } from 'src/utilities'
+import { IArtifacts, Nullable } from 'src/utilities'
 import { addClientCallBack, forwardActionCallback } from '.'
 
+interface IPanDetails {
+    title: string
+    fullName: string
+    firstName: string
+    middleName: string
+    lastName: string
+    mobileNo: string
+    emailId: string
+    panNumber: string
+    aadharNumber: string
+    dob: string
+    gender: string
+    fatherName: null | string
+    status: string
+    issueDate: null | string
+    aadhaarMatch: boolean
+    aadhaarLinked: boolean
+    panDetails: null
+}
+
 export interface IClientInfo {
+    aadhaarLinked?: boolean
+    aadhaarMatch?: boolean
     customerId?: string
     fullName: string
     title: string
@@ -26,6 +48,8 @@ export interface IClientInfo {
     taxStatus?: string
     phoneNoBelongsTo?: string
     emailBelongsTo?: string
+    panDetails: IPanDetails
+    customerFamily?: string
     customerAddresses?: {
         addressType: string
         addressLine1: string
@@ -60,6 +84,7 @@ export interface IClientInfo {
         type: string
         subtypedisplay: string
         subtypevalue: string
+        ismandatory: boolean
         journeyapplicable: string
     }[]
     docs: {
@@ -89,7 +114,7 @@ export interface IErrors {
 
 export enum EAddClientSteps {
     kyc = 'kyc',
-    addDetail = 'addDetail',
+    personalDetails = 'Personal Details',
     addDoc = 'addDoc',
     addBankAccounts = 'addBankAccounts',
     userCreated = 'userCreated',
@@ -126,9 +151,11 @@ export interface IAddLeadContext {
     setAddClientSuccess: React.Dispatch<React.SetStateAction<addClientCallBack>>
     reset: () => void
     forwardAction: forwardActionCallback
+    requiredDocsFormat: IArtifacts[] | undefined
     setForwardAction: React.Dispatch<
         React.SetStateAction<forwardActionCallback>
     >
+    profilePhoto: string
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: 'client',
@@ -157,10 +184,12 @@ export const AddClientContext = createContext<IAddLeadContext>({
     isDeclarationsOpen: false,
     setIsDeclarationsOpen: () => {},
     setIsStepperNextDisable: () => {},
-    addClientSuccess: { callback: (data: IAddLeadContext['clientData']) => {} },
+    addClientSuccess: { callback: null },
     setAddClientSuccess: () => {},
     reset: () => {},
     forwardAction: { callback: () => {} },
     setForwardAction: () => {},
+    requiredDocsFormat: [],
+    profilePhoto: '',
 })
 export const useAddClientContext = () => useContext(AddClientContext)

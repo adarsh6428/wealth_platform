@@ -370,8 +370,11 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                                 customerId:
                                                     lead.customerId ?? '',
                                                 dob: lead.dob,
-                                                userDetails:
-                                                    userDetails.join(','),
+                                                userDetails: userDetails
+                                                    .filter((detail) =>
+                                                        Boolean(detail)
+                                                    )
+                                                    .join(', '),
                                                 lastInteraction:
                                                     lead.lastInteracted,
                                                 isEmailAvailable: !!lead.email,

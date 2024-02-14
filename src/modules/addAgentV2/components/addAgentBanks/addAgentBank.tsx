@@ -37,6 +37,7 @@ export const AddAccounts = ({
         handleSubmit,
         onSaveAndExit,
         handleVerifyAccount,
+        handleDeleteBankAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,
     } = useBankAccounts({
@@ -49,19 +50,6 @@ export const AddAccounts = ({
     const { watch, formState } = bankDetailsForm
     const { isMobile } = useViewPort()
     const isBankVerified = watch(`bankAccounts.${selectedBankIndex}.isVerified`)
-
-    const deleteBankAcc = (idToDelete: number | undefined) => {
-        const bankAccounts = bankDetailsForm.getValues('bankAccounts')
-
-        const indexToDelete =
-            bankAccounts?.findIndex((account) => account.id === idToDelete) ?? 0
-
-        if (indexToDelete !== -1) {
-            bankAccounts?.splice(indexToDelete, 1)
-
-            bankDetailsForm.setValue('bankAccounts', bankAccounts)
-        }
-    }
 
     return (
         <Stack flex={1}>
@@ -124,9 +112,31 @@ export const AddAccounts = ({
                                             <Box
                                                 component="img"
                                                 src="/assets/icons/deleteIcon.svg"
-                                                onClick={() =>
-                                                    deleteBankAcc(bank?.id)
-                                                }
+                                                onClick={() => {
+                                                    if (
+                                                        watch(
+                                                            `bankAccounts.${index}.bankRegId`
+                                                        )
+                                                    ) {
+                                                        handleDeleteBankAccount(
+                                                            watch(
+                                                                `bankAccounts.${index}.bankRegId`
+                                                            ) ?? ''
+                                                        )
+                                                        return
+                                                    }
+                                                    bankDetailsForm.setValue(
+                                                        'bankAccounts',
+                                                        bankDetailsForm
+                                                            .getValues(
+                                                                'bankAccounts'
+                                                            )
+                                                            ?.filter(
+                                                                (_, i) =>
+                                                                    i !== index
+                                                            )
+                                                    )
+                                                }}
                                                 sx={{ cursor: 'pointer' }}
                                             />
                                         </Stack>

@@ -13,6 +13,10 @@ import {
     makeBase64,
 } from 'src/utilities'
 
+type ICustomerDocDetail = Omit<
+    ICustomerAllDetails['docDetails'][number],
+    'type'
+> & { type: string[] }
 export const useClientDocsPreview = () => {
     const { customerId } = useParams()
     const { getCustomer, customerData } = useCustomerContext()
@@ -41,27 +45,43 @@ export const useClientDocsPreview = () => {
         }
     )
 
-    const handleDeleteDocs = (id: string) => {
-        deleteDocs.mutate(id)
+    const handleDeleteDocs = async (doc: ICustomerDocDetail) => {
+        customerData?.docDetails
+            ?.filter((d) => d.shortname === doc.shortname)
+            .forEach(({ custDocId }) =>
+                deleteDocs.mutateAsync(custDocId.toString())
+            )
     }
     const uniqueDocs = useMemo(() => {
         const documentMap = customerData?.docDetails?.reduce(
             (
-                acc: ICustomerAllDetails['docDetails'],
-                document: ICustomerAllDetails['docDetails'][0]
+                acc: ICustomerDocDetail[],
+                current: ICustomerAllDetails['docDetails'][number]
             ) => {
-                const existingDocument = acc.find(
-                    (d) => d.custDocId === document.custDocId
+                const foundSubtypeObj = acc.find(
+                    (obj) => obj.shortname === current.shortname
                 )
-                if (!existingDocument) {
-                    acc.push(document)
+                if (foundSubtypeObj) {
+                    const result = acc.map((obj) => {
+                        if (obj.shortname === current.shortname) {
+                            return {
+                                ...obj,
+                                type: [...obj.type, current.type],
+                            }
+                        }
+                        return obj
+                    })
+                    return result
                 }
-                return acc
+                return [...acc, { ...current, type: [current.type] }]
             },
             []
         )
 
-        return documentMap
+        return documentMap?.filter(
+            ({ shortname }: ICustomerDocDetail) =>
+                shortname !== ProfileShortName
+        )
     }, [customerData?.docDetails])
 
     const id = customerData?.docDetails?.find(

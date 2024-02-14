@@ -1,14 +1,19 @@
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Box, Stack, Tab } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import {
+    ClientDocs,
+    PersonalInfo,
+    useClientDocsPreview,
+} from 'src/components/shared'
 import { useCustomerContext } from 'src/providers'
-import { ClientDocs, ClientFamilyDetails } from '.'
-import { useClientDocsPreview, useClientFamily } from '..'
-import { PersonalInfo } from './PersonalInfo'
+import { ClientFamilyDetails } from '.'
+import { useClientFamily } from '..'
 
 export const ClientDetails = () => {
+    const { customerId } = useParams()
     const { customerData } = useCustomerContext()
     const [tabValue, setTabValue] = useState('PI')
     const navigate = useNavigate()
@@ -91,6 +96,7 @@ export const ClientDetails = () => {
                     <ClientDocs
                         handleDeleteDocs={handleDeleteDocs}
                         uniqueDocs={uniqueDocs ?? []}
+                        customerId={customerId}
                     />
                 </TabPanel>
                 <TabPanel value="family">

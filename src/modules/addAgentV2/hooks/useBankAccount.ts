@@ -26,6 +26,7 @@ interface IBankAccount {
         isbankverified?: Nullable<boolean>
         BankdetailsId?: Nullable<string>
         UserId?: string
+        isPrimary: boolean
     }[]
 }
 
@@ -110,6 +111,7 @@ export const useBankAccounts = ({
                         bankRegId: bank.BankdetailsId ?? undefined,
                         isVerified: bank.isbankverified ?? false,
                         isSaveDisabled: true,
+                        isPrimary: bank.isPrimary,
                     })
                 )
                 bankDetailsForm.reset({
@@ -123,9 +125,14 @@ export const useBankAccounts = ({
                                   ifscCode: '',
                                   isSaveDisabled: true,
                                   bankRegId: null,
+                                  isPrimary: false,
                               },
                           ],
                 })
+                const primaryBank = resData?.bankDetails?.findIndex(
+                    (bank) => bank.isPrimary
+                )
+                bankDetailsForm.setValue('primaryBankAccount', primaryBank)
             },
             enabled: !!userId,
         }
@@ -141,10 +148,10 @@ export const useBankAccounts = ({
     )
 
     const deleteBankAccount = useMutation(
-        ['deleteBank'],
+        ['deleteAgentBank'],
         (bankId: string) =>
             authAxios.delete(
-                getApiUrl('deleteBank', {
+                getApiUrl('deleteAgentBank', {
                     customerId: customerId ?? '',
                     bankId: bankId ?? '',
                 })
@@ -233,6 +240,7 @@ export const useBankAccounts = ({
                 BankName: 'NA',
                 UserId: userId ?? '',
                 PreferredCommunicationMode: 'NA',
+                isPrimary: bankDetailsForm.watch('primaryBankAccount') === id,
             })
         }
         addAgentBankAccounts.mutate({
@@ -255,6 +263,8 @@ export const useBankAccounts = ({
                     // isbankverified: bankDetailsForm.watch(
                     //     `bankAccounts.${id}.isVerified`
                     // ),
+                    isPrimary:
+                        bankDetailsForm.watch('primaryBankAccount') === id,
                 },
             ],
         })

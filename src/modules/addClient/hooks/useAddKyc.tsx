@@ -236,6 +236,7 @@ export const useAddKyc = () => {
                         })
                     ),
                 })
+                setActiveStep(EAddClientSteps.personalDetails)
             },
             onError: (error: AxiosError) => {
                 updateErrorMessage(error?.message)

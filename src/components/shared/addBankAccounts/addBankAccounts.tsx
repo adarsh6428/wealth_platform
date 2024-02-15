@@ -244,7 +244,7 @@ export const AddAccounts = ({
                                                 <Button
                                                     sx={{
                                                         mt: 2,
-                                                        fontSize: '14px',
+                                                        fontSize: '0.875rem',
                                                     }}
                                                     onClick={async () => {
                                                         const isValid =
@@ -336,7 +336,7 @@ export const AddAccounts = ({
                     variant="outlined"
                     color="secondary"
                     fullWidth
-                    sx={{ fontSize: '14px' }}
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     Save And Exit
                 </Button>
@@ -344,7 +344,7 @@ export const AddAccounts = ({
                     onClick={() => handleSubmit('next')}
                     variant="contained"
                     fullWidth
-                    sx={{ fontSize: '14px' }}
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     {isApiCalling ? (
                         <CircularProgress size={20} color="secondary" />

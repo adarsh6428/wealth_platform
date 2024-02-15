@@ -404,7 +404,7 @@ const StyledKYCFormStep = styled(Stack)(({ theme }) => ({
             width: 'auto',
         },
         '.button': {
-            fontSize: '14px',
+            fontSize: '0.875rem',
         },
     },
 }))

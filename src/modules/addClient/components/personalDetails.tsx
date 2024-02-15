@@ -605,7 +605,7 @@ export const PersonalDetails = () => {
                     loading={isApiLoading}
                     fullWidth
                     sx={{
-                        fontSize: '14px',
+                        fontSize: '0.875rem',
                     }}
                 >
                     Next Step

@@ -87,10 +87,16 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
         }
         const blob = new Blob([file], { type: file.type })
         const url = URL.createObjectURL(blob)
-        setDocDetail({ file, url, name: file.name, type: file.type })
+        setDocDetail((pre) => ({
+            id: pre?.id ?? 0,
+            file,
+            url,
+            name: file.name,
+            type: file.type,
+        }))
     }
     const handleDelete = () => {
-        setDocDetail(null)
+        setDocDetail((prev) => ({ id: prev?.id ?? 0 }))
     }
     return (
         <Card component={Stack} sx={{ p: 2, borderRadius: 2 }}>

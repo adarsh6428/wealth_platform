@@ -19,7 +19,6 @@ import {
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useCallback, useEffect } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -28,6 +27,7 @@ import {
     useGlobalContext,
 } from 'src/providers'
 import { maskString } from 'src/utilities'
+import { useCustomerStore } from '../hooks'
 import { useAddKyc } from '../hooks/useAddKyc'
 import { PersonalDetails } from './personalDetails'
 
@@ -104,12 +104,15 @@ const KYCForm = () => {
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setActiveStep } = useAddClientContext()
-    const [searchParam, setSearchParams] = useSearchParams()
+    const { isSkippingKyc, setActiveStep, setClientData } =
+        useAddClientContext()
+    const { setCustomerId } = useCustomerStore()
 
     const handleSkipKyc = useCallback(() => {
         confirmBeforeAction(
             () => {
+                setCustomerId(null)
+                setClientData(null)
                 setActiveStep(EAddClientSteps.personalDetails, {
                     isSkip: 'true',
                 })
@@ -119,7 +122,7 @@ const KYCForm = () => {
                 confirmText: 'Skip KYC',
             }
         )
-    }, [confirmBeforeAction, setActiveStep])
+    }, [confirmBeforeAction, setActiveStep, setClientData, setCustomerId])
     const theme = useTheme()
 
     return (

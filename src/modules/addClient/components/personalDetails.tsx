@@ -51,8 +51,6 @@ export const PersonalDetails = () => {
         resetField(`addresses.${index}.state`)
     }
 
-    console.log(clientData)
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>

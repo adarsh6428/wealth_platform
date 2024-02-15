@@ -8,10 +8,11 @@ import { ISendUploadedDocs, Nullable, makeBase64 } from 'src/utilities'
 import { useCustomerStore } from '.'
 
 export interface IDocDetail {
-    file: Nullable<File>
-    url: string
-    name: string
-    type: Nullable<string>
+    file?: Nullable<File>
+    url?: string
+    name?: string
+    type?: Nullable<string>
+    id?: number
 }
 
 export const useDocsUpload = () => {
@@ -33,8 +34,8 @@ export const useDocsUpload = () => {
 
     const isDisabled = useMemo(() => {
         if (documentType?.doclabel === 'both')
-            return !frontDocDetail || !backDocDetail
-        return !frontDocDetail
+            return !frontDocDetail?.url || !backDocDetail?.url
+        return !frontDocDetail?.url
     }, [backDocDetail, documentType, frontDocDetail])
 
     const sides = useMemo(
@@ -73,14 +74,14 @@ export const useDocsUpload = () => {
         try {
             const artifacts = await Promise.all(
                 sides?.flatMap(async (side) => {
-                    const { file } =
+                    const { file, id } =
                         side === 'front' ? frontDocDetail! : backDocDetail!
                     if (!file) {
                         return null
                     }
                     const base64File = await makeBase64(file)
                     return documentType.type?.map((type: string) => ({
-                        custDocID: 0,
+                        custDocID: id ?? 0,
                         imagefile: base64File.slice(
                             base64File.indexOf(',') + 1
                         ),
@@ -145,6 +146,7 @@ export const useDocsUpload = () => {
                 file: null,
                 name: doc.docName,
                 type: doc.extension,
+                id: doc.custDocId,
             }
             if (doc.label === 'front') {
                 setFrontDocDetail(detail)

@@ -82,6 +82,7 @@ export const useBankAccounts = ({
                         isVerified: bank.isbankverified ?? true,
                         isSaveDisabled: true,
                         isPrimary: bank.isPrimary,
+                        accType: bank.accType,
                     })
                 )
                 bankDetailsForm.reset({

@@ -569,7 +569,7 @@ export function FundDetails() {
             </Stack>
             <ButtonContainer noBackground={isDesktop} zIndex={100}>
                 <Link
-                    to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}&goalId=${goalId}&fundId=${fundId}`}
+                    to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}&fundId=${fundId}${goalId ? `goalId=${goalId}}` : ''}`}
                     // to={`/${customerId}/mutual-funds/${goalId}/${fundId}/invest`}
                     style={{ textDecoration: 'none', width: '100%' }}
                 >

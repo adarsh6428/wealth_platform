@@ -7,7 +7,7 @@ import {
     useState,
 } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
@@ -42,7 +42,8 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
     const [isStepperNextDisable, setIsStepperNextDisable] =
         useState<boolean>(false)
-
+    const location = useLocation()
+    const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
     const { customerId, setCustomerId, isSkippingKyc, setIsSkippingKyc } =
         useCustomerStore()
@@ -175,8 +176,22 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setIsSkippingKyc(false)
         setCustomerId(null)
         setIsAddClientOpen(false)
+        if (pathname.includes('/setupForm')) {
+            searchParams.delete('isSkip')
+            searchParams.delete('id')
+            searchParams.delete('addClientStep')
+            setSearchParams(searchParams, { replace: true })
+            return
+        }
         setSearchParams({}, { replace: true })
-    }, [setActiveStep, setCustomerId, setSearchParams, setIsSkippingKyc])
+    }, [
+        setActiveStep,
+        setIsSkippingKyc,
+        setCustomerId,
+        pathname,
+        setSearchParams,
+        searchParams,
+    ])
 
     useEffect(() => {
         if (

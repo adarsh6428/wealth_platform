@@ -125,6 +125,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
     pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
     updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
+    updateActivityComment: `${USER_MANAGEMENT_BASE_URL}/DeleteActivityCommentAndDoc`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

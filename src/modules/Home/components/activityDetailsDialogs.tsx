@@ -317,11 +317,15 @@ export const RequestCompletionDateChangeDialog = ({
 )
 
 export const DeleteCommentDialog = ({
+    activeComment,
     isDeleteCommentActive,
     setIsDeleteCommentActive,
+    handleDeleteComment,
 }: {
+    activeComment: string
     isDeleteCommentActive: boolean
     setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
+    handleDeleteComment: (commentId: string) => void
 }) => (
     <DialogActivityOptionsStyle
         open={isDeleteCommentActive}
@@ -348,7 +352,14 @@ export const DeleteCommentDialog = ({
             </Stack>
 
             <Box>
-                <Button fullWidth variant="contained">
+                <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() => {
+                        handleDeleteComment(activeComment)
+                        setIsDeleteCommentActive(false)
+                    }}
+                >
                     Delete Comment
                 </Button>
                 <Button
@@ -367,11 +378,15 @@ export const DeleteCommentDialog = ({
 )
 
 export const DeleteCommentAttachmentDialog = ({
+    activeComment,
     isDeleteCommentAttachmentActive,
     setIsDeleteCommentAttachmentActive,
+    handleDeleteCommentAttachment,
 }: {
+    activeComment: string
     isDeleteCommentAttachmentActive: boolean
     setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
+    handleDeleteCommentAttachment: (documentId: string) => void
 }) => (
     <DialogActivityOptionsStyle
         open={isDeleteCommentAttachmentActive}
@@ -400,8 +415,15 @@ export const DeleteCommentAttachmentDialog = ({
             </Stack>
 
             <Box>
-                <Button fullWidth variant="contained">
-                    Delete Comment
+                <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() => {
+                        handleDeleteCommentAttachment(activeComment)
+                        setIsDeleteCommentAttachmentActive(false)
+                    }}
+                >
+                    Delete Attachment
                 </Button>
                 <Button
                     onClick={() =>

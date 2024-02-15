@@ -121,12 +121,14 @@ interface ICommentDoc {
     docfile: string
     docname: string
     contentyype: Nullable<string>
+    id?: string
 }
 export interface IComments {
     comments: string
     activityScheduleId: string
     createdBy: string
     createdOn: string
+    id: string
     lstdocument?: ICommentDoc[]
 }
 

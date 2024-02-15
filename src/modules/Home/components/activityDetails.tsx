@@ -122,11 +122,13 @@ const Comments = ({
     setIsAddCommentOpen,
     setIsDeleteCommentAttachmentActive,
     setIsDeleteCommentActive,
+    setActiveComment,
 }: {
     activityComments: Nullable<IComments[]>
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
     setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
     setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
+    setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
     const { openFilePreview } = useGlobalContext()
     const { userLoggedInData } = useLoginStore()
@@ -216,9 +218,6 @@ const Comments = ({
                                         anchorEl={commentMenuAnchorEl}
                                         open={open}
                                         onClose={handleCommentMenuClose}
-                                        MenuListProps={{
-                                            'aria-labelledby': 'basic-button',
-                                        }}
                                     >
                                         <MenuItem
                                             onClick={handleCommentMenuClose}
@@ -227,9 +226,10 @@ const Comments = ({
                                         </MenuItem>
                                         <Divider />
                                         <MenuItem
-                                            onClick={() =>
+                                            onClick={() => {
+                                                setActiveComment(comment.id)
                                                 setIsDeleteCommentActive(true)
-                                            }
+                                            }}
                                         >
                                             Delete
                                         </MenuItem>
@@ -289,11 +289,14 @@ const Comments = ({
                                                 {doc.docname}
                                             </Typography>
                                             <DeleteOutlineOutlined
-                                                onClick={() =>
+                                                onClick={() => {
+                                                    setActiveComment(
+                                                        doc.id ?? ''
+                                                    )
                                                     setIsDeleteCommentAttachmentActive(
                                                         true
                                                     )
-                                                }
+                                                }}
                                                 color="info"
                                                 fontSize="small"
                                             />
@@ -320,6 +323,9 @@ export const ActivityDetails = ({
     const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
     const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
     const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
+    const [activeComment, setActiveComment] = useState<string>('')
+    console.log(activeComment)
+
     const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
     const [isActivityRescheduling, setIsActivityRescheduling] =
         useState<boolean>(false)
@@ -368,6 +374,8 @@ export const ActivityDetails = ({
         handleStatusChange,
         handleRequestforClosure,
         handleRequestforReschedule,
+        handleDeleteCommentAttachment,
+        handleDeleteComment,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -518,7 +526,7 @@ export const ActivityDetails = ({
                                             : 'primary.dark'
                                     }
                                     sx={{
-                                        px: 1,
+                                        px: 1.5,
                                         borderRadius: 6,
                                         flexDirection: 'row',
                                         alignItems: 'center',
@@ -673,6 +681,7 @@ export const ActivityDetails = ({
                                 setIsDeleteCommentAttachmentActive
                             }
                             setIsDeleteCommentActive={setIsDeleteCommentActive}
+                            setActiveComment={setActiveComment}
                         />
                     )}
                     <TakeActionCard
@@ -862,17 +871,21 @@ export const ActivityDetails = ({
             />
 
             <DeleteCommentDialog
+                activeComment={activeComment}
                 isDeleteCommentActive={isDeleteCommentActive}
                 setIsDeleteCommentActive={setIsDeleteCommentActive}
+                handleDeleteComment={handleDeleteComment}
             />
 
             <DeleteCommentAttachmentDialog
+                activeComment={activeComment}
                 isDeleteCommentAttachmentActive={
                     isDeleteCommentAttachmentActive
                 }
                 setIsDeleteCommentAttachmentActive={
                     setIsDeleteCommentAttachmentActive
                 }
+                handleDeleteCommentAttachment={handleDeleteCommentAttachment}
             />
         </Drawer>
     )

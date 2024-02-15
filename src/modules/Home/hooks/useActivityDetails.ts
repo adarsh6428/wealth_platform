@@ -216,6 +216,35 @@ export const useActivityDetails = ({
         )
     }
 
+    const deleteComment = useMutation(
+        ['updateActivityComment'],
+        ({ id, delType }: { id: string; delType: string }) =>
+            authAxios.post(getApiUrl('updateActivityComment'), {
+                id,
+                deleteType: delType,
+                updatedBy: userId,
+            }),
+        {
+            onSuccess: () => {
+                getComments.refetch()
+            },
+        }
+    )
+
+    const handleDeleteCommentAttachment = (documentId: string) => {
+        deleteComment.mutate({
+            delType: 'DOCUMENT',
+            id: documentId,
+        })
+    }
+
+    const handleDeleteComment = (commentId: string) => {
+        deleteComment.mutate({
+            delType: 'COMMENT',
+            id: commentId,
+        })
+    }
+
     const handleOpenActivityClosure = () => {
         setIsActivityClosure(true)
         setIsActivityRescheduling(false)
@@ -844,5 +873,7 @@ export const useActivityDetails = ({
         handleStatusChange,
         handleRequestforClosure,
         handleRequestforReschedule,
+        handleDeleteCommentAttachment,
+        handleDeleteComment,
     }
 }

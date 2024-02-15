@@ -178,7 +178,7 @@ export function FundDetails() {
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {fundDetails?.return1Yr}%
+                                {fundDetails?.return1Yr.toFixed(2)}%
                             </Typography>
                         </Stack>
                     </Stack>

@@ -144,7 +144,10 @@ export const useAddKyc = () => {
                 })
                 if (resData.customerId && resData.customerType) {
                     setCustomerId(resData.customerId)
-                    if (resData.customerType === 'PROSPECT') {
+                    if (
+                        resData?.customerType?.toUpperCase() === 'PROSPECT' ||
+                        resData?.customerType?.toUpperCase() === 'PROPSPECT' // note: expected typo in the response from BE
+                    ) {
                         setActiveStep(EAddClientSteps.personalDetails)
                     } else {
                         searchParam.set('existing', 'true')

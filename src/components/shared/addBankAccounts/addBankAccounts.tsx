@@ -242,7 +242,10 @@ export const AddAccounts = ({
                                                 `bankAccounts.${index}.bankRegId`
                                             ) && (
                                                 <Button
-                                                    sx={{ mt: 2 }}
+                                                    sx={{
+                                                        mt: 2,
+                                                        fontSize: '0.875rem',
+                                                    }}
                                                     onClick={async () => {
                                                         const isValid =
                                                             await bankDetailsForm.trigger(
@@ -306,7 +309,7 @@ export const AddAccounts = ({
                                         ifscCode: '',
                                         isSaveDisabled: true,
                                         bankRegId: null,
-                                        accType: '',
+                                        accType: 'NA',
                                     },
                                 ])
                             }}
@@ -333,6 +336,7 @@ export const AddAccounts = ({
                     variant="outlined"
                     color="secondary"
                     fullWidth
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     Save And Exit
                 </Button>
@@ -340,6 +344,7 @@ export const AddAccounts = ({
                     onClick={() => handleSubmit('next')}
                     variant="contained"
                     fullWidth
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     {isApiCalling ? (
                         <CircularProgress size={20} color="secondary" />

@@ -69,7 +69,7 @@ export const ConfirmationDialog: FC<
                         onClose()
                         onConfirm()
                     }}
-                    sx={{ color: 'common.white' }}
+                    sx={{ color: 'common.white', fontSize: '0.875rem' }}
                     {...buttonProps?.confirmation}
                 >
                     {confirmText}
@@ -78,7 +78,11 @@ export const ConfirmationDialog: FC<
                     variant={buttonProps?.cancel?.variant}
                     color={buttonProps?.cancel?.color}
                     onClick={onClose}
-                    sx={{ color: 'common.white', ...buttonProps?.cancel?.sx }}
+                    sx={{
+                        color: 'common.white',
+                        ...buttonProps?.cancel?.sx,
+                        fontSize: '0.875rem',
+                    }}
                 >
                     {cancelText}
                 </Button>

@@ -27,10 +27,16 @@ const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
             confirmation: {
                 variant: 'darkOutlined',
                 color: 'primary',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
             cancel: {
                 variant: 'contained',
                 color: 'info',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
         },
         typographyProps: {

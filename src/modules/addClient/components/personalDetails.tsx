@@ -22,7 +22,6 @@ import {
     AutoCompleteInput,
     ButtonContainer,
     DateInput,
-    DropDown,
     PhoneInput,
     RadioButtons,
     TextInput,
@@ -172,7 +171,7 @@ export const PersonalDetails = () => {
                             />
                             {kycSummaryForm.watch('addresses.0.countryName') ===
                             COUNTRY_INDIA ? (
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="light"
                                     options={stateMasters}
                                     fullWidth
@@ -337,7 +336,7 @@ export const PersonalDetails = () => {
                             />
                             {kycSummaryForm.watch('addresses.1.countryName') ===
                             COUNTRY_INDIA ? (
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="light"
                                     options={stateMasters}
                                     name="addresses.1.state"

@@ -25,7 +25,11 @@ export const FnaInfo = () => {
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
-    const { isDownloading, refs, handleDownload } = useFnaReport()
+    const {
+        isDownloading,
+        refs,
+        handleGeneratePDF: handleDownload,
+    } = useFnaReport()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -46,7 +50,7 @@ export const FnaInfo = () => {
     if (!fnaForm || !retirementForm) return
     return (
         <>
-            <FnaReport refs={refs} isDownloading={isDownloading} />
+            <FnaReport refs={refs} isGeneratingPdf={isDownloading} />
             <Stack ref={ref}>
                 <Header
                     options={{

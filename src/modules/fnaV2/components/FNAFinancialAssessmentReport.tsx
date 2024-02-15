@@ -7,7 +7,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useCustomerContext } from 'src/providers'
@@ -22,7 +22,8 @@ export const FNAFinancialAssessmentReport = () => {
     const { customerData } = useCustomerContext()
     const { allFna, retirementData, getClientFna } = useFnaGoalContext()
     const navigate = useNavigate()
-    const { handleDownload, isDownloading, refs } = useFnaReport()
+    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
+    const [isDownloadSelected, setIsDownloadSelected] = useState(false)
 
     const input = allFna?.input
     const output = allFna?.output
@@ -49,12 +50,12 @@ export const FNAFinancialAssessmentReport = () => {
         actualRetirementGap < 0 ? 0 : actualRetirementGap
     return (
         <>
-            <FnaReport refs={refs} isDownloading={isDownloading} />
+            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack minHeight="100dvh">
                 <Header
                     options={{
                         text: {
-                            title: 'Financial Profile Assesment',
+                            title: 'Financial Profile Assessment',
                             subtitle: customerData?.fullName,
                         },
                         iconAction: {
@@ -144,10 +145,25 @@ export const FNAFinancialAssessmentReport = () => {
                 <ButtonContainer sx={{ zIndex: 10 }}>
                     <LoadingButton
                         disabled={getClientFna?.isLoading}
-                        loading={isDownloading}
+                        loading={isDownloadSelected && isGeneratingPdf}
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => {
+                            setIsDownloadSelected(true)
+                            handleGeneratePDF(true)
+                        }}
+                    >
+                        Download
+                    </LoadingButton>
+                    <LoadingButton
+                        disabled={getClientFna?.isLoading}
+                        loading={!isDownloadSelected && isGeneratingPdf}
                         variant="contained"
                         fullWidth
-                        onClick={handleDownload}
+                        onClick={() => {
+                            setIsDownloadSelected(false)
+                            handleGeneratePDF(false)
+                        }}
                     >
                         Share
                     </LoadingButton>

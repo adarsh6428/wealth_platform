@@ -26,7 +26,7 @@ export const FnaInfo = () => {
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
     const {
-        isDownloading,
+        isGeneratingPdf,
         refs,
         handleGeneratePDF: handleDownload,
     } = useFnaReport()
@@ -50,7 +50,7 @@ export const FnaInfo = () => {
     if (!fnaForm || !retirementForm) return
     return (
         <>
-            <FnaReport refs={refs} isGeneratingPdf={isDownloading} />
+            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack ref={ref}>
                 <Header
                     options={{
@@ -71,7 +71,7 @@ export const FnaInfo = () => {
                 />
                 <FormProvider {...fnaForm}>
                     <FnaScore
-                        open={showScore && !isDownloading}
+                        open={showScore && !isGeneratingPdf}
                         setOpen={setShowScore}
                         onShareClick={handleDownload}
                     />

@@ -179,9 +179,9 @@ export const getTheme = () => {
                         padding: 8,
                     },
                     thumb: {
-                        height: 15,
-                        width: 15,
-                        margin: 2,
+                        height: 14,
+                        width: 14,
+                        margin: 3,
                         backgroundColor: baseTheme.palette.info.light,
                     },
                     track: {

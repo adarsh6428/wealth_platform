@@ -148,18 +148,18 @@ export const ActivityRequestClosureDialog = ({
     )
 }
 
-export const ActivityPostponementDialog = ({
-    isActivityPostponement,
-    setIsActivityPostponement,
+export const ActivityRescheduleDialog = ({
+    isActivityRescheduling,
+    setIsActivityRescheduling,
     activity,
     name,
-    handleRequestforPostponement,
+    handleRequestforReschedule,
 }: {
-    isActivityPostponement: boolean
-    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    isActivityRescheduling: boolean
+    setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforPostponement: (reqPayload: {
+    handleRequestforReschedule: (reqPayload: {
         comment: string
         date: string
     }) => void
@@ -168,8 +168,8 @@ export const ActivityPostponementDialog = ({
     const [date, setDate] = useState<string>('')
     return (
         <DialogActivityOptionsStyle
-            open={isActivityPostponement}
-            onClose={() => setIsActivityPostponement(!isActivityPostponement)}
+            open={isActivityRescheduling}
+            onClose={() => setIsActivityRescheduling(!isActivityRescheduling)}
             fullWidth
             PaperProps={{
                 style: {
@@ -183,7 +183,7 @@ export const ActivityPostponementDialog = ({
                         <CalendarMonthOutlined />
                     </IconButton>
                     <Typography variant="h1" className="dialog-title">
-                        Activity Postponement
+                        Activity Rescheduling
                     </Typography>
                     <Typography variant="body2" sx={{ mt: 1 }}>
                         {`${activity?.taskHeading} - ${name}`}
@@ -204,12 +204,12 @@ export const ActivityPostponementDialog = ({
                         className="text-req"
                         sx={{ mt: 1.5 }}
                     >
-                        Reason For Postponement
+                        Reason For Rescheduling
                     </Typography>
                     <TextField
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
-                        placeholder="Enter Reason For Postponement"
+                        placeholder="Enter Reason For Rescheduling"
                         fullWidth
                         multiline
                         rows={4}
@@ -224,7 +224,7 @@ export const ActivityPostponementDialog = ({
                         fullWidth
                         variant="contained"
                         onClick={() => {
-                            handleRequestforPostponement({
+                            handleRequestforReschedule({
                                 comment,
                                 date,
                             })
@@ -234,7 +234,7 @@ export const ActivityPostponementDialog = ({
                     </Button>
                     <Button
                         onClick={() =>
-                            setIsActivityPostponement(!isActivityPostponement)
+                            setIsActivityRescheduling(!isActivityRescheduling)
                         }
                         fullWidth
                         variant="text"

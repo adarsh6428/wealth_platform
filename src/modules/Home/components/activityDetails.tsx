@@ -40,8 +40,8 @@ import {
     TakeActionMasters,
 } from 'src/utilities'
 import {
-    ActivityPostponementDialog,
     ActivityRequestClosureDialog,
+    ActivityRescheduleDialog,
     DeleteCommentAttachmentDialog,
     DeleteCommentDialog,
     IDocFormat,
@@ -321,7 +321,7 @@ export const ActivityDetails = ({
     const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
     const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
     const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
-    const [isActivityPostponement, setIsActivityPostponement] =
+    const [isActivityRescheduling, setIsActivityRescheduling] =
         useState<boolean>(false)
     const [isCompletionDateChangeOpen, setIsCompletionDateChangeOpen] =
         useState<boolean>(false)
@@ -340,7 +340,7 @@ export const ActivityDetails = ({
         setShowTakeActionOptions(false)
         setDocs(null)
         setIsActivityClosure(false)
-        setIsActivityPostponement(false)
+        setIsActivityRescheduling(false)
         setIsCompletionDateChangeOpen(false)
         setIsDeleteCommentActive(false)
         setIsDeleteCommentAttachmentActive(false)
@@ -367,7 +367,7 @@ export const ActivityDetails = ({
         cardActivityDesText,
         handleStatusChange,
         handleRequestforClosure,
-        handleRequestforPostponement,
+        handleRequestforReschedule,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -375,7 +375,7 @@ export const ActivityDetails = ({
         docs,
         setDocs,
         setIsActivityClosure,
-        setIsActivityPostponement,
+        setIsActivityRescheduling,
         setShowTakeActionOptions,
         setIsCompletionDateChangeOpen,
     })
@@ -848,12 +848,12 @@ export const ActivityDetails = ({
                 handleRequestforClosure={handleRequestforClosure}
             />
 
-            <ActivityPostponementDialog
-                isActivityPostponement={isActivityPostponement}
-                setIsActivityPostponement={setIsActivityPostponement}
+            <ActivityRescheduleDialog
+                isActivityRescheduling={isActivityRescheduling}
+                setIsActivityRescheduling={setIsActivityRescheduling}
                 activity={activity}
                 name={name}
-                handleRequestforPostponement={handleRequestforPostponement}
+                handleRequestforReschedule={handleRequestforReschedule}
             />
 
             <RequestCompletionDateChangeDialog

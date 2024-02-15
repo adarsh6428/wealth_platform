@@ -2,7 +2,11 @@ import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { EFundSetupSteps, useLoginStore } from 'src/providers'
+import {
+    EFundSetupSteps,
+    useAddClientContext,
+    useLoginStore,
+} from 'src/providers'
 import {
     IActivityDetails,
     IComments,
@@ -24,7 +28,7 @@ export const useActivityDetails = ({
     docs,
     setDocs,
     setIsActivityClosure,
-    setIsActivityPostponement,
+    setIsActivityRescheduling,
     setShowTakeActionOptions,
     setIsCompletionDateChangeOpen,
 }: {
@@ -34,7 +38,7 @@ export const useActivityDetails = ({
     docs: Nullable<IDocFormat[]>
     setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
     setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
-    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     setShowTakeActionOptions: React.Dispatch<SetStateAction<boolean>>
     setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
 }) => {
@@ -46,6 +50,7 @@ export const useActivityDetails = ({
         useState<Nullable<IComments[]>>(null)
     const [commentText, setCommentText] = useState('')
     const navigate = useNavigate()
+    const { setIsAddClientOpen } = useAddClientContext()
 
     const getCustomer = useQuery(
         ['getCustomerAllDetails', activity?.uniqueID],
@@ -183,7 +188,7 @@ export const useActivityDetails = ({
         updateActivityStatus.mutate(
             {
                 review: comment,
-                status: 'REQUEST_CLOSED',
+                status: 'Request_CLOSED',
             },
             {
                 onSuccess: () => {
@@ -193,7 +198,7 @@ export const useActivityDetails = ({
         )
     }
 
-    const handleRequestforPostponement = (commentPayload: {
+    const handleRequestforReschedule = (commentPayload: {
         comment: string
         date: string
     }) => {
@@ -201,7 +206,7 @@ export const useActivityDetails = ({
             {
                 review: commentPayload.comment,
                 date: commentPayload.date,
-                status: 'POSTPONEMENT',
+                status: 'Rescheduling',
             },
             {
                 onSuccess: () => {
@@ -213,13 +218,13 @@ export const useActivityDetails = ({
 
     const handleOpenActivityClosure = () => {
         setIsActivityClosure(true)
-        setIsActivityPostponement(false)
+        setIsActivityRescheduling(false)
         setShowTakeActionOptions(false)
     }
 
     const handleOpenActivityPostponement = () => {
         setIsActivityClosure(false)
-        setIsActivityPostponement(true)
+        setIsActivityRescheduling(true)
         setShowTakeActionOptions(false)
     }
 
@@ -228,15 +233,17 @@ export const useActivityDetails = ({
         const takeActionMasters: TakeActionMasters = {
             NEW_LEADS_ASSIGNED: [
                 {
-                    label: 'START CLIENT CREATION FLOW',
-                    action: () => navigate(`/${activity?.uniqueID}/profile`),
+                    label: 'Start client creation flow',
+                    action: () => {
+                        navigate(`/${activity?.uniqueID}/profile`)
+                    },
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
             ],
@@ -249,11 +256,11 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
             ],
@@ -263,11 +270,11 @@ export const useActivityDetails = ({
                     action: () => console.log('clicked Retake FNA now'),
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
             ],
@@ -281,7 +288,7 @@ export const useActivityDetails = ({
                     action: () => console.log('clicked send payment link'),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -320,13 +327,11 @@ export const useActivityDetails = ({
                 {
                     label: 'Retry Mutual Fund setup',
                     action: () => {
-                        setIsCompletionDateChangeOpen(true)
-                        setShowTakeActionOptions(false)
-                        // handleClose()
+                        navigate(`/${activity?.uniqueID}/mutual-funds/`)
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -343,7 +348,7 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Requet Scheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -377,7 +382,7 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -394,7 +399,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -411,7 +416,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -523,7 +528,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -557,7 +562,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -606,7 +611,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -623,7 +628,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -647,7 +652,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -679,12 +684,11 @@ export const useActivityDetails = ({
                 {
                     label: 'Resume fna now',
                     action: () => {
-                        console.log('clicked Resume FNA now')
-                        handleClose()
+                        navigate(`/${activity?.uniqueID}/fna`)
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -839,6 +843,6 @@ export const useActivityDetails = ({
         cardActivityDesText,
         handleStatusChange,
         handleRequestforClosure,
-        handleRequestforPostponement,
+        handleRequestforReschedule,
     }
 }

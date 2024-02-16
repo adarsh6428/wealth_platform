@@ -42,6 +42,7 @@ import {
 import {
     ActivityRequestClosureDialog,
     ActivityRescheduleDialog,
+    ClosureReschedulingComment,
     DeleteCommentAttachmentDialog,
     DeleteCommentDialog,
     IDocFormat,
@@ -324,7 +325,10 @@ export const ActivityDetails = ({
     const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
     const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
     const [activeComment, setActiveComment] = useState<string>('')
-    console.log(activeComment)
+    const [isClosureCommentRequestOpen, setIsClosureCommentRequestOpen] =
+        useState<boolean>(false)
+    const [isReschedulingRequestOpen, setIsReschedulingRequestOpen] =
+        useState<boolean>(false)
 
     const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
     const [isActivityRescheduling, setIsActivityRescheduling] =
@@ -666,6 +670,19 @@ export const ActivityDetails = ({
                             )}
                         </Stack>
                     )}
+
+                    <ClosureReschedulingComment
+                        isClosureCommentRequestOpen={
+                            isClosureCommentRequestOpen
+                        }
+                        setIsClosureCommentRequestOpen={
+                            setIsClosureCommentRequestOpen
+                        }
+                        isReschedulingRequestOpen={isReschedulingRequestOpen}
+                        setIsReschedulingRequestOpen={
+                            setIsReschedulingRequestOpen
+                        }
+                    />
 
                     {getComments.isFetching ? (
                         <CircularProgress

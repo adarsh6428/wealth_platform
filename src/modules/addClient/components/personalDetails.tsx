@@ -191,7 +191,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.0.state"
                                     label="State"
-                                    textOnly
+                                    alphabetsOnly
                                     variant="light"
                                     placeholder="Enter State"
                                 />
@@ -202,7 +202,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.0.city"
                                 label="City"
-                                textOnly
+                                alphabetsOnly
                                 placeholder="Enter City"
                             />
                             <TextInput
@@ -373,7 +373,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.1.state"
                                     label="State"
-                                    textOnly
+                                    alphabetsOnly
                                     placeholder="Enter State "
                                 />
                             )}
@@ -383,7 +383,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.1.city"
                                 label="City"
-                                textOnly
+                                alphabetsOnly
                                 placeholder="Enter City "
                             />
                             <TextInput

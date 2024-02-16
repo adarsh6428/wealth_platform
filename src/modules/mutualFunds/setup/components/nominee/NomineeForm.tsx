@@ -11,13 +11,10 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { DateInput, DropDown, TextInput } from 'src/components'
+import { DateInput, TextInput } from 'src/components'
 import { maxDOB } from 'src/modules/addClient/constant'
 import { TNomineeSchema } from 'src/utilities'
-import {
-    RelationshipMaster,
-    emailPhoneBelongsToMasters,
-} from 'src/utilities/masters'
+import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 import { useNomineeForm } from '../..'
 
 interface INomineeForm {
@@ -107,13 +104,13 @@ export const NomineeForm = ({
                             name="name"
                             label="Nominee Name"
                         />
-                        <DropDown
+                        <TextInput
                             fullWidth
                             name="relation"
-                            options={RelationshipMaster}
                             label="Relationship With User"
                             variant="dark"
-                            placeholder="Select Relationship with user"
+                            placeholder="Enter Relationship"
+                            alphabetsOnly
                         />
                         <DateInput
                             placeholder="Enter Date of birth"

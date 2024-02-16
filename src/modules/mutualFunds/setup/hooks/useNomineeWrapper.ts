@@ -1,6 +1,6 @@
 import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -88,6 +88,11 @@ export const useNomineeWrapper = () => {
         }
     )
 
+    const activeNominees = useMemo(
+        () => savedForm.filter((nominee) => nominee.isActive),
+        [savedForm]
+    )
+
     const handleNext = () => {
         if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
@@ -125,6 +130,19 @@ export const useNomineeWrapper = () => {
         if (values?.nomineeId) {
             setNomineesAuthenticated(false)
         }
+        // to set share 100% if only 1 nominees is left active
+        // if (activeNominees?.length === 2) {
+        //     setSavedForm((p) => [
+        //         ...p
+        //             .filter((nominees) => nominees?.id !== values?.id)
+        //             .map((nominee) => {
+        //                 if (!nominee.isActive) return nominee
+        //                 return { ...nominee, share: 100 }
+        //             }),
+        //         values,
+        //     ])
+        //     return
+        // }
         setSavedForm((p) => [
             ...p.filter((nominees) => nominees?.id !== values?.id),
             values,
@@ -140,7 +158,7 @@ export const useNomineeWrapper = () => {
                 relation: '',
                 dob: new Date(),
                 pan: '',
-                share: 1,
+                share: 100,
                 id: prev.length,
                 nomineeId: null,
                 isActive: true,
@@ -165,6 +183,7 @@ export const useNomineeWrapper = () => {
         getCustomerNominees,
         nominees,
         savedForm,
+        activeNominees,
         setSavedForm,
         handleAddNominee,
         handleShareSubmit,

@@ -32,10 +32,11 @@ export const NomineeWrapper = () => {
         handleOnSave,
         isAuthPrimaryClientOpen,
         setIsAuthPrimaryClientOpen,
+        activeNominees,
     } = useNomineeWrapper()
 
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
-    const activeNominees = savedForm.filter((nominee) => nominee.isActive)
+
     const totalShare = activeNominees.reduce(
         (prev, { share }) => prev + (share ?? 0),
         0

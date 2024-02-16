@@ -79,6 +79,9 @@ export default function Login() {
                                         <>
                                             <InputWrapper label="OTP">
                                                 <MuiOtpInput
+                                                    TextFieldsProps={{
+                                                        type: 'number',
+                                                    }}
                                                     length={6}
                                                     value={otp}
                                                     onChange={setOtp}

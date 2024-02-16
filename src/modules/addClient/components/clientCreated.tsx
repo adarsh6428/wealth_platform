@@ -9,11 +9,12 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQueryClient } from 'react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useAddClientContext, useCustomerContext } from 'src/providers'
+import { ProfileShortName } from '../constant'
 import { useCustomerStore } from '../hooks'
 
 const fnaBenefits = [
@@ -149,6 +150,14 @@ export function UserCreated() {
     const { profilePhoto } = useCustomerContext()
     const { customerId } = useCustomerStore()
     const queryClient = useQueryClient()
+
+    const customerProfilePhoto = useMemo(
+        () =>
+            clientData?.docs?.find((doc) => doc.shortname === ProfileShortName)
+                ?.docpath || profilePhoto,
+        [clientData?.docs, profilePhoto]
+    )
+
     queryClient.refetchQueries('getCustomersWithPendingFna')
     queryClient.refetchQueries('getCustomersWithPendingApplications')
     return (
@@ -161,7 +170,7 @@ export function UserCreated() {
                     <Box
                         className="user-image"
                         component="img"
-                        src={profilePhoto}
+                        src={customerProfilePhoto}
                     />
                     <Typography
                         textTransform="uppercase"

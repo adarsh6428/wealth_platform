@@ -187,7 +187,10 @@ export const useDocs = () => {
 
     const handleUploadDocument = useCallback(
         (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
-            if (!docs?.artifacts) return
+            if (!docs?.artifacts) {
+                setActiveStep(EAddClientSteps.addBankAccounts)
+                return
+            }
 
             const docsToUpload = docs?.artifacts?.flatMap((doc) => {
                 if (doc.type.length === 1) {

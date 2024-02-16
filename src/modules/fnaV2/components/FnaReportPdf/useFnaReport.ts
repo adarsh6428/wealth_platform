@@ -3,7 +3,12 @@ import { useTheme } from '@mui/material'
 import html2canvas from 'html2canvas'
 import JsPDF from 'jspdf'
 import { useCallback, useRef, useState } from 'react'
-import { Nullable, handleShareFile, makeBase64 } from 'src/utilities'
+import {
+    Nullable,
+    handleDownloadOnFlutter,
+    handleShareFile,
+    makeBase64,
+} from 'src/utilities'
 
 export const useFnaReport = () => {
     const page1Ref = useRef<Nullable<HTMLDivElement>>(null)
@@ -83,25 +88,27 @@ export const useFnaReport = () => {
                 parent?.style.setProperty('display', 'none')
                 parent?.style.setProperty('overflow-x', 'auto')
 
-                if (isDownload) {
-                    pdf.save('fna-report.pdf')
-                    setIsGeneratingPdf(false)
-                    return
-                }
-
+                // Share and download PDF file in flutter
                 if (window.flutter_inappwebview) {
                     const pdfBlob = pdf.output('blob')
                     const fileToShare = new File([pdfBlob], 'fna-report.pdf', {
                         type: 'application/pdf',
                     })
                     const pdfBase64 = await makeBase64(fileToShare)
-                    handleShareFile(pdfBase64)
+                    if (isDownload) {
+                        handleDownloadOnFlutter(
+                            pdfBase64,
+                            `fna-report-${Date.now()}`
+                        )
+                    } else {
+                        handleShareFile(pdfBase64)
+                    }
                     setIsGeneratingPdf(false)
                     return
                 }
 
                 // Share PDF file if supported.
-                if (navigator.share) {
+                if (!isDownload && navigator.share) {
                     const pdfArraybuffer = pdf.output('arraybuffer')
                     const file = new File([pdfArraybuffer], 'fna-report.pdf', {
                         type: 'application/pdf',

@@ -30,3 +30,12 @@ export const handleShareFile = (file: unknown) => {
         })
         .catch((error: unknown) => console.log(error))
 }
+
+export const handleDownloadOnFlutter = (file: unknown, fileName: string) => {
+    window.flutter_inappwebview
+        ?.callHandler('DownloadFile', file, fileName)
+        .then(() => {
+            console.log('Successfully downloaded file')
+        })
+        .catch((error: unknown) => console.log(error))
+}

@@ -171,8 +171,12 @@ export const useAddKyc = () => {
                 }, 1000)
             },
 
-            onError: (error: AxiosError) => {
-                if (error?.response?.status === 400) {
+            onError: (error: AxiosError<Record<string, string>>) => {
+                if (
+                    error?.response?.status === 400 &&
+                    error?.response?.data.errorMsg ===
+                        'Invalid ID number or combination of inputs'
+                ) {
                     confirmBeforeAction(
                         () => {
                             setActiveStep(EAddClientSteps.personalDetails, {

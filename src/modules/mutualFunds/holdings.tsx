@@ -439,7 +439,7 @@ export function Holdings() {
                                                         {holding.xirr > 0
                                                             ? '+'
                                                             : '-'}
-                                                        {holding.xirr.toFixed(
+                                                        {holding.xirr?.toFixed(
                                                             2
                                                         )}
                                                     </Typography>

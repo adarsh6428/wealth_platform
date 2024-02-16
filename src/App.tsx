@@ -140,9 +140,7 @@ function App() {
                                     <Route element={<AgentProvider />}>
                                         <Route element={<CustomerProvider />}>
                                             <Route
-                                                element={
-                                                    <AddClientProvider userType="client" />
-                                                }
+                                                element={<AddClientProvider />}
                                             >
                                                 <Route
                                                     path="/"

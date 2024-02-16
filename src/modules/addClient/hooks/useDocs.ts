@@ -21,7 +21,7 @@ import { useCustomerStore } from '.'
 import { IDocs } from '../components'
 
 export const useDocs = () => {
-    const { customerId } = useCustomerStore()
+    const { customerId, setAddClientStepStore } = useCustomerStore()
     const [searchParam, setSearchParam] = useSearchParams()
     const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
         customerId,
@@ -187,10 +187,7 @@ export const useDocs = () => {
 
     const handleUploadDocument = useCallback(
         (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
-            if (!docs?.artifacts) {
-                setActiveStep(EAddClientSteps.addBankAccounts)
-                return
-            }
+            if (!docs?.artifacts) return
 
             const docsToUpload = docs?.artifacts?.flatMap((doc) => {
                 if (doc.type.length === 1) {
@@ -214,11 +211,12 @@ export const useDocs = () => {
     )
 
     const onSaveAndExit = () => {
+        setAddClientStepStore(EAddClientSteps.addDoc)
         if (uploadedDocs?.artifacts) {
             handleUploadDocument(uploadedDocs, true)
-        } else {
-            setIsAddClientOpen(false)
+            return
         }
+        setIsAddClientOpen(false)
     }
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(

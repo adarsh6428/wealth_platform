@@ -4,7 +4,12 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext, useGlobalContext } from 'src/providers'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
+import {
+    EAddClientSteps,
+    useAddClientContext,
+    useGlobalContext,
+} from 'src/providers'
 import {
     TBankDetailsSchema,
     addBankSchema,
@@ -59,6 +64,7 @@ export const useBankAccounts = ({
             bankAccounts: [],
         },
     })
+    const { setAddClientStepStore: setAddClientStep } = useCustomerStore()
 
     const getBanks = useQuery(
         ['getBanks'],
@@ -310,6 +316,7 @@ export const useBankAccounts = ({
             return confirmBeforeAction(
                 () => {
                     setIsAddClientOpen(false)
+                    setAddClientStep(EAddClientSteps.addBankAccounts)
                 },
                 {
                     title: 'Save and Exit?',

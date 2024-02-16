@@ -1,11 +1,4 @@
-import {
-    FC,
-    PropsWithChildren,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
@@ -27,11 +20,17 @@ export type forwardActionCallback = {
     callback: () => void
 }
 
-interface AddClientProviderProps extends PropsWithChildren {
-    userType: 'agent' | 'client'
-}
+const formStepsArray = [
+    { value: EAddClientSteps.kyc, label: 'KYC' },
+    { value: EAddClientSteps.personalDetails, label: 'Personal Details' },
+    { value: EAddClientSteps.addDoc, label: 'Documents' },
+    { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
+    { value: EAddClientSteps.userCreated, label: 'User Created' },
+]
 
-export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
+export const AddClientProvider = () => {
+    const userType = 'client' as const
+    const [isAddClientOpen, setIsAddClientOpen] = useState(false)
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
     const [apiError, setApiError] = useState<IErrors>({
@@ -45,25 +44,16 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
     const location = useLocation()
     const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
-    const { customerId, setCustomerId, isSkippingKyc, setIsSkippingKyc } =
-        useCustomerStore()
-    const formStepsArray = [
-        { value: EAddClientSteps.kyc, label: 'KYC' },
-        { value: EAddClientSteps.personalDetails, label: 'Personal Details' },
-        { value: EAddClientSteps.addDoc, label: 'Documents' },
-        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
-        { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ]
-    const agentFormStepsArray = [
-        { value: EAddClientSteps.kyc, label: 'KYC' },
-        // { value: EAddClientSteps.addDetail, label: 'Additional Details' },
-        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
-        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
-        { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ]
-    const [formSteps, setFormSteps] = useState<
-        IFormStepperProps<EAddClientSteps>['steps']
-    >(userType === 'client' ? formStepsArray : agentFormStepsArray)
+    const {
+        customerId,
+        setCustomerId,
+        isSkippingKyc,
+        setIsSkippingKyc,
+        addClientStepStore,
+        setAddClientStepStore,
+    } = useCustomerStore()
+    const [formSteps, setFormSteps] =
+        useState<IFormStepperProps<EAddClientSteps>['steps']>(formStepsArray)
 
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
         { callback: null }
@@ -125,8 +115,9 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         })
     }, [])
 
-    const [isAddClientOpen, setIsAddClientOpen] = useState(false)
-    const activeStep = (searchParams.get('addClientStep') ??
+    const activeStepParam = searchParams.get('addClientStep')
+
+    const activeStep = (activeStepParam ??
         EAddClientSteps.kyc) as EAddClientSteps
     const setActiveStep = useCallback(
         (step: EAddClientSteps, additionalParams?: Record<string, string>) => {
@@ -176,6 +167,7 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setIsSkippingKyc(false)
         setCustomerId(null)
         setIsAddClientOpen(false)
+        setAddClientStepStore(null)
         if (pathname.includes('/setupForm')) {
             searchParams.delete('isSkip')
             searchParams.delete('id')
@@ -188,10 +180,19 @@ export const AddClientProvider: FC<AddClientProviderProps> = ({ userType }) => {
         setActiveStep,
         setIsSkippingKyc,
         setCustomerId,
+        setAddClientStepStore,
         pathname,
         setSearchParams,
         searchParams,
     ])
+
+    useEffect(() => {
+        if (isAddClientOpen && !activeStepParam && addClientStepStore) {
+            setActiveStep(addClientStepStore)
+            setAddClientStepStore(null)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAddClientOpen])
 
     useEffect(() => {
         if (

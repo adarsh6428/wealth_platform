@@ -453,7 +453,7 @@ export function MFDetails() {
                                 disabled={selectedFolio === ''}
                                 onClick={() => {
                                     navigate(
-                                        `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${folioNumber}`
+                                        `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
                                     )
                                 }}
                             >

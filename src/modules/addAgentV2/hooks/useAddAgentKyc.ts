@@ -138,6 +138,7 @@ export const useAddAgentKyc = () => {
                             addressType: item.addressType ?? 'Permanent',
                             addressline1: item.addressLine1,
                             addressline2: item.addressLine2,
+                            addressline3: item.addressLine3,
                             cityname: item.cityName,
                             statename: item.stateName,
                             pincode: item.pinCode,

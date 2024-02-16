@@ -86,6 +86,7 @@ export const useKycSummaryDetails = () => {
                 {
                     line1: clientPermanentAddress?.addressLine1,
                     line2: clientPermanentAddress?.addressLine2,
+                    line3: clientPermanentAddress?.addressLine3,
                     state: clientPermanentAddress?.stateName ?? '',
                     city: clientPermanentAddress?.cityName,
                     pinCode: clientPermanentAddress?.pinCode,
@@ -96,6 +97,7 @@ export const useKycSummaryDetails = () => {
                 {
                     line1: clientCommunicationAddress?.addressLine1,
                     line2: clientCommunicationAddress?.addressLine2,
+                    line3: clientCommunicationAddress?.addressLine3,
                     state: clientCommunicationAddress?.stateName ?? '',
                     city: clientCommunicationAddress?.cityName,
                     pinCode: clientCommunicationAddress?.pinCode,
@@ -145,7 +147,7 @@ export const useKycSummaryDetails = () => {
                                     ]?.customerAddressId?.toString() ?? '',
                                 addressLine1: address.line1,
                                 addressLine2: address.line2,
-                                addressLine3: '',
+                                addressLine3: address.line3 ?? '',
                                 addressLine4: '',
                                 addressLine5: '',
                                 cityName: address.city,
@@ -209,7 +211,8 @@ export const useKycSummaryDetails = () => {
                                                         address.line1 ?? '',
                                                     addressLine2:
                                                         address.line2 ?? '',
-                                                    addressLine3: '',
+                                                    addressLine3:
+                                                        address.line3 ?? '',
                                                     addressLine4: '',
                                                     addressLine5: '',
                                                     cityName:

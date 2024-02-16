@@ -155,6 +155,13 @@ export const PersonalDetails = () => {
                                 label="Line 2"
                                 placeholder="Enter Line 2"
                             />
+                            <TextInput
+                                variant="light"
+                                fullWidth
+                                name="addresses.0.line3"
+                                label="Line 3"
+                                placeholder="Enter Line 3"
+                            />
                             <AutoCompleteInput
                                 variant="light"
                                 options={countryMasters}
@@ -237,6 +244,12 @@ export const PersonalDetails = () => {
                                                         )
                                                     )
                                                     kycSummaryForm.setValue(
+                                                        'addresses.1.line3',
+                                                        kycSummaryForm.watch(
+                                                            'addresses.0.line3'
+                                                        )
+                                                    )
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.state',
                                                         kycSummaryForm.watch(
                                                             'addresses.0.state'
@@ -267,6 +280,10 @@ export const PersonalDetails = () => {
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line2',
+                                                        ''
+                                                    )
+                                                    kycSummaryForm.setValue(
+                                                        'addresses.1.line3',
                                                         ''
                                                     )
                                                     kycSummaryForm.setValue(
@@ -319,6 +336,13 @@ export const PersonalDetails = () => {
                                 name="addresses.1.line2"
                                 label="Line 2"
                                 placeholder="Enter Line 2 "
+                            />
+                            <TextInput
+                                variant="light"
+                                fullWidth
+                                name="addresses.1.line3"
+                                label="Line 3"
+                                placeholder="Enter Line 3 "
                             />
                             <AutoCompleteInput
                                 variant="light"

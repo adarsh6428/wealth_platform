@@ -25,6 +25,16 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .min(3, 'Enter Valid line2')
             .max(100, 'Enter Valid line2')
             .matches(addressLineRegex, 'Enter Valid line2'),
+        line3: yup.string().test('min-max', 'Enter Valid line3', (value) => {
+            if (!value?.length) {
+                return true
+            }
+            return !(
+                value?.length < 3 ||
+                value?.length > 100 ||
+                !addressLineRegex.test(value)
+            )
+        }),
         state: yup.string().required('Required field'),
         city: yup
             .string()

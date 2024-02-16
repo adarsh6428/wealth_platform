@@ -210,6 +210,20 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                 />
                                             </Grid>
+
+                                            <Grid item md={12}>
+                                                <TextInput
+                                                    fullWidth
+                                                    name="addresses.0.line3"
+                                                    label="Line 3"
+                                                    disabled={
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.addressline3
+                                                    }
+                                                    autoComplete="off"
+                                                />
+                                            </Grid>
                                             <Grid item md={12}>
                                                 <AutoCompleteInput
                                                     variant="dark"
@@ -315,6 +329,12 @@ export const AgentKycSummaryDetails = () => {
                                                                     )
                                                                 )
                                                                 kycSummaryForm.setValue(
+                                                                    'addresses.1.line3',
+                                                                    kycSummaryForm.watch(
+                                                                        'addresses.0.line3'
+                                                                    )
+                                                                )
+                                                                kycSummaryForm.setValue(
                                                                     'addresses.1.state',
                                                                     kycSummaryForm.watch(
                                                                         'addresses.0.state'
@@ -345,6 +365,10 @@ export const AgentKycSummaryDetails = () => {
                                                                 )
                                                                 kycSummaryForm.setValue(
                                                                     'addresses.1.line2',
+                                                                    ''
+                                                                )
+                                                                kycSummaryForm.setValue(
+                                                                    'addresses.1.line3',
                                                                     ''
                                                                 )
                                                                 kycSummaryForm.setValue(
@@ -409,6 +433,17 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Line 2"
+                                                    autoComplete="off"
+                                                />
+
+                                                <TextInput
+                                                    fullWidth
+                                                    name="addresses.1.line3"
+                                                    // disabled={
+                                                    //     activeStep ===
+                                                    //     EAddAgentSteps.addDetail
+                                                    // }
+                                                    label="Line 3"
                                                     autoComplete="off"
                                                 />
 

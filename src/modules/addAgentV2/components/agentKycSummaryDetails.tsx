@@ -47,6 +47,7 @@ export const AgentKycSummaryDetails = () => {
     } = useAgentKycSummaryDetails()
 
     const theme = useTheme()
+
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -521,27 +522,45 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </>
                                             <>
-                                                <Divider />
-                                                <Typography variant="h4">
-                                                    Licensing Details
-                                                </Typography>
-                                                <TextInput
-                                                    name="euin"
-                                                    placeholder="Enter EUIN"
-                                                    label="EUIN"
-                                                    maxLength={7}
-                                                    uppercaseOnly
-                                                    alphaNumericOnly
-                                                    autoComplete="off"
-                                                />
-                                                <TextInput
-                                                    name="arn"
-                                                    placeholder="Enter ARN"
-                                                    label="ARN"
-                                                    maxLength={6}
-                                                    type="number"
-                                                    autoComplete="off"
-                                                />
+                                                {AgentData?.userRole ===
+                                                    'EUIN' ||
+                                                    (AgentData?.userRole ===
+                                                        'SUBR' && (
+                                                        <>
+                                                            <Divider />
+                                                            <Typography variant="h4">
+                                                                Licensing
+                                                                Details
+                                                            </Typography>
+                                                        </>
+                                                    ))}
+
+                                                {AgentData?.userRole ===
+                                                    'EUIN' ||
+                                                    (AgentData?.userRole ===
+                                                        'SUBR' && (
+                                                        <TextInput
+                                                            name="euin"
+                                                            placeholder="Enter EUIN"
+                                                            label="EUIN"
+                                                            maxLength={7}
+                                                            uppercaseOnly
+                                                            alphaNumericOnly
+                                                            autoComplete="off"
+                                                        />
+                                                    ))}
+
+                                                {AgentData?.userRole ===
+                                                    'SUBR' && (
+                                                    <TextInput
+                                                        name="arn"
+                                                        placeholder="Enter ARN"
+                                                        label="ARN"
+                                                        maxLength={6}
+                                                        type="number"
+                                                        autoComplete="off"
+                                                    />
+                                                )}
                                             </>
                                         </Stack>
                                         <Stack direction="column" gap={2}>

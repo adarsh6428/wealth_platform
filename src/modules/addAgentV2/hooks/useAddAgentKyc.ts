@@ -133,6 +133,7 @@ export const useAddAgentKyc = () => {
                     aadharNo: response.data.response.aadharNumber,
                     userRole: p?.userRole,
                     roleName: p?.roleName,
+                    education: p?.education,
                     userAddresses: response.data.response.userAddresses?.map(
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',
@@ -174,6 +175,7 @@ export const useAddAgentKyc = () => {
     }
 
     const requestOtpForKyc = handleSubmit((value) => {
+        setOtp('')
         const { consentForKyc, panNotAvailable, ...filteredValue } = value
         const postBody = {
             ...filteredValue,

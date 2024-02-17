@@ -101,11 +101,11 @@ export function AddClientDialog() {
 
                 <IconButton
                     onClick={() => {
-                        if (activeStep === EAddClientSteps.userCreated) {
-                            reset()
-                        }
+                        // if (activeStep === EAddClientSteps.userCreated) {
+                        reset()
+                        // }
 
-                        setIsAddClientOpen(false)
+                        // setIsAddClientOpen(false)
                     }}
                 >
                     <Close />

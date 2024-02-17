@@ -61,7 +61,9 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
         )
         if (permanentAddress) {
             fullAddress = Object.entries(permanentAddress)
-                .filter(([key]) => addressFields?.includes(key))
+                .filter(
+                    ([key, value]) => addressFields?.includes(key) && !!value
+                )
                 ?.map(([key, value]) =>
                     key === 'stateName'
                         ? stateMasters.find((item) => item.value === value)

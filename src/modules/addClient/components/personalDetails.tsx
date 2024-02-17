@@ -22,7 +22,6 @@ import {
     AutoCompleteInput,
     ButtonContainer,
     DateInput,
-    DropDown,
     PhoneInput,
     RadioButtons,
     TextInput,
@@ -50,8 +49,6 @@ export const PersonalDetails = () => {
         setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
-
-    console.log(clientData)
 
     return (
         <Stack>
@@ -158,6 +155,13 @@ export const PersonalDetails = () => {
                                 label="Line 2"
                                 placeholder="Enter Line 2"
                             />
+                            <TextInput
+                                variant="light"
+                                fullWidth
+                                name="addresses.0.line3"
+                                label="Line 3"
+                                placeholder="Enter Line 3"
+                            />
                             <AutoCompleteInput
                                 variant="light"
                                 options={countryMasters}
@@ -174,7 +178,7 @@ export const PersonalDetails = () => {
                             />
                             {kycSummaryForm.watch('addresses.0.countryName') ===
                             COUNTRY_INDIA ? (
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="light"
                                     options={stateMasters}
                                     fullWidth
@@ -187,7 +191,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.0.state"
                                     label="State"
-                                    textOnly
+                                    alphabetsOnly
                                     variant="light"
                                     placeholder="Enter State"
                                 />
@@ -198,7 +202,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.0.city"
                                 label="City"
-                                textOnly
+                                alphabetsOnly
                                 placeholder="Enter City"
                             />
                             <TextInput
@@ -240,6 +244,12 @@ export const PersonalDetails = () => {
                                                         )
                                                     )
                                                     kycSummaryForm.setValue(
+                                                        'addresses.1.line3',
+                                                        kycSummaryForm.watch(
+                                                            'addresses.0.line3'
+                                                        )
+                                                    )
+                                                    kycSummaryForm.setValue(
                                                         'addresses.1.state',
                                                         kycSummaryForm.watch(
                                                             'addresses.0.state'
@@ -270,6 +280,10 @@ export const PersonalDetails = () => {
                                                     )
                                                     kycSummaryForm.setValue(
                                                         'addresses.1.line2',
+                                                        ''
+                                                    )
+                                                    kycSummaryForm.setValue(
+                                                        'addresses.1.line3',
                                                         ''
                                                     )
                                                     kycSummaryForm.setValue(
@@ -323,6 +337,13 @@ export const PersonalDetails = () => {
                                 label="Line 2"
                                 placeholder="Enter Line 2 "
                             />
+                            <TextInput
+                                variant="light"
+                                fullWidth
+                                name="addresses.1.line3"
+                                label="Line 3"
+                                placeholder="Enter Line 3 "
+                            />
                             <AutoCompleteInput
                                 variant="light"
                                 options={countryMasters}
@@ -339,7 +360,7 @@ export const PersonalDetails = () => {
                             />
                             {kycSummaryForm.watch('addresses.1.countryName') ===
                             COUNTRY_INDIA ? (
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="light"
                                     options={stateMasters}
                                     name="addresses.1.state"
@@ -352,7 +373,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.1.state"
                                     label="State"
-                                    textOnly
+                                    alphabetsOnly
                                     placeholder="Enter State "
                                 />
                             )}
@@ -362,7 +383,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.1.city"
                                 label="City"
-                                textOnly
+                                alphabetsOnly
                                 placeholder="Enter City "
                             />
                             <TextInput

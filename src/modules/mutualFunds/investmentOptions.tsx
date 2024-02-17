@@ -62,7 +62,9 @@ const InvestmentForm = ({
     const { maximumInstallmentNo, minimumInstallmentNo } =
         useSIPInstallmentRange()
     const { confirmBeforeAction } = useGlobalContext()
-    const { goalId } = useParams()
+    const { goalId: urlGoalId } = useParams()
+    const goalId =
+        urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
     const { fundDetails } = useMutualFundsContext()
     const amount = useWatch({ name: 'amount' })
 
@@ -190,16 +192,17 @@ const InvestmentForm = ({
                             ]}
                             onChange={(e) => {
                                 formData.register('folio').onChange(e)
+                                const selectedFolio = e.target.value
                                 if (goalId) return
+                                const goalForSelectedFolio = folios?.find(
+                                    (folio) =>
+                                        folio.folionumber === selectedFolio
+                                )?.goal
                                 formData.setValue(
                                     'goal',
                                     dropdownOptions?.goalOptions?.find(
                                         (goal) =>
-                                            folios?.find(
-                                                (folio) =>
-                                                    folio.folionumber ===
-                                                    formData?.watch('folio')
-                                            )?.goal === goal.value
+                                            goalForSelectedFolio === goal.value
                                     )?.value
                                 )
                             }}
@@ -361,7 +364,14 @@ export function InvestmentOptions() {
         [lumpsumForm, selectedTab, sipForm]
     )
     return (
-        <Container disableGutters>
+        <Container
+            disableGutters
+            sx={{
+                minHeight: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
             <Header
                 options={{
                     text: {

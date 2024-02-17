@@ -24,15 +24,15 @@ interface FnaReportProps {
         page3Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
         page4Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
     }
-    isDownloading: boolean
+    isGeneratingPdf: boolean
 }
 
-export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
+export const FnaReport = ({ refs, isGeneratingPdf }: FnaReportProps) => {
     const { page1Ref, page2Ref, page3Ref, page4Ref, reportRef } = refs
     return (
         <>
             <Backdrop
-                open={isDownloading}
+                open={isGeneratingPdf}
                 sx={{
                     zIndex: 1000,
                     justifyContent: 'flex-start',
@@ -69,7 +69,7 @@ export const FnaReport = ({ refs, isDownloading }: FnaReportProps) => {
             <Stack
                 ref={reportRef}
                 sx={{
-                    overflowX: isDownloading ? 'visible' : 'auto',
+                    overflowX: isGeneratingPdf ? 'visible' : 'auto',
                     zIndex: '-99999',
                     width: '100%',
                     display: 'none',

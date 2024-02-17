@@ -234,7 +234,7 @@ export const KycSummaryDetails = () => {
                                                 'addresses.0.countryName'
                                             )
                                         }
-                                        textOnly
+                                        alphabetsOnly
                                     />
                                 )}
 
@@ -242,7 +242,7 @@ export const KycSummaryDetails = () => {
                                     fullWidth
                                     name="addresses.0.city"
                                     label="City *"
-                                    textOnly
+                                    alphabetsOnly
                                     disabled={
                                         activeStep ===
                                         EAddClientSteps.personalDetails
@@ -428,7 +428,7 @@ export const KycSummaryDetails = () => {
                                                     )
                                                 }
                                                 label="State *"
-                                                textOnly
+                                                alphabetsOnly
                                             />
                                         )}
 
@@ -440,7 +440,7 @@ export const KycSummaryDetails = () => {
                                                 EAddClientSteps.personalDetails
                                             }
                                             label="City *"
-                                            textOnly
+                                            alphabetsOnly
                                         />
                                         <TextInput
                                             fullWidth

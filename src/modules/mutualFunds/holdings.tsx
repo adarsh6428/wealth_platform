@@ -361,7 +361,7 @@ export function Holdings() {
                                 <Stack direction="column" gap={2}>
                                     {userHoldings?.map((holding) => (
                                         <Link
-                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${holding.folioNumber}`}
+                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
                                             key={
                                                 holding.schemeCode +
                                                 holding.folioNumber
@@ -439,7 +439,7 @@ export function Holdings() {
                                                         {holding.xirr > 0
                                                             ? '+'
                                                             : '-'}
-                                                        {holding.xirr.toFixed(
+                                                        {holding.xirr?.toFixed(
                                                             2
                                                         )}
                                                     </Typography>

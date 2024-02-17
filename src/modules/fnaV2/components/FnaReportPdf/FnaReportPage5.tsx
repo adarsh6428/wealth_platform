@@ -311,6 +311,7 @@ const ImproveFinancialHealth = () => {
                             fontSize: 9,
                             fontWeight: 700,
                             backgroundColor: '#185A27',
+                            textTransform: 'uppercase',
                         }}
                     >
                         {item.chipText}

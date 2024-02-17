@@ -158,11 +158,11 @@ export const PersonalInfo = ({
     const docInfo = [
         {
             label: 'Aadhaar',
-            value: `XXXX XXXX ${customerData?.aadharNumber.slice(-4)}`,
+            value: `XXXX XXXX ${customerData?.aadharNumber?.slice(-4)}`,
         },
         {
             label: 'PAN',
-            value: ` XXXXXX ${customerData?.panNumber.slice(-4)}`,
+            value: ` XXXXXX ${customerData?.panNumber?.slice(-4)}`,
         },
     ]
 
@@ -173,7 +173,7 @@ export const PersonalInfo = ({
         },
         {
             label: 'Bank Account Number',
-            value: `XXXX XXXX XXXX ${primaryBank?.bankAccountNo.slice(-4)}`,
+            value: `XXXX XXXX XXXX ${primaryBank?.bankAccountNo?.slice(-4)}`,
         },
         {
             label: 'Bank Name',

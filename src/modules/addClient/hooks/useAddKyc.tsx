@@ -144,7 +144,10 @@ export const useAddKyc = () => {
                 })
                 if (resData.customerId && resData.customerType) {
                     setCustomerId(resData.customerId)
-                    if (resData.customerType === 'PROSPECT') {
+                    if (
+                        resData?.customerType?.toUpperCase() === 'PROSPECT' ||
+                        resData?.customerType?.toUpperCase() === 'PROPSPECT' // note: expected typo in the response from BE
+                    ) {
                         setActiveStep(EAddClientSteps.personalDetails)
                     } else {
                         searchParam.set('existing', 'true')
@@ -168,8 +171,12 @@ export const useAddKyc = () => {
                 }, 1000)
             },
 
-            onError: (error: AxiosError) => {
-                if (error?.response?.status === 400) {
+            onError: (error: AxiosError<Record<string, string>>) => {
+                if (
+                    error?.response?.status === 400 &&
+                    error?.response?.data.errorMsg ===
+                        'Invalid ID number or combination of inputs'
+                ) {
                     confirmBeforeAction(
                         () => {
                             setActiveStep(EAddClientSteps.personalDetails, {
@@ -236,6 +243,7 @@ export const useAddKyc = () => {
                         })
                     ),
                 })
+                setActiveStep(EAddClientSteps.personalDetails)
             },
             onError: (error: AxiosError) => {
                 updateErrorMessage(error?.message)

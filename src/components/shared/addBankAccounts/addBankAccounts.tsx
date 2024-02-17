@@ -309,7 +309,7 @@ export const AddAccounts = ({
                                         ifscCode: '',
                                         isSaveDisabled: true,
                                         bankRegId: null,
-                                        accType: 'NA',
+                                        accType: AccountTypeMasters[0].value,
                                     },
                                 ])
                             }}

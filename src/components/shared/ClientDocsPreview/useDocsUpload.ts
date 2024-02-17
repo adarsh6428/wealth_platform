@@ -13,10 +13,11 @@ import {
 import { useRequiredDocs } from '.'
 
 export interface IDocDetail {
-    file: Nullable<File>
-    url: string
-    name: string
-    type: Nullable<string>
+    file?: Nullable<File>
+    url?: string
+    name?: string
+    type?: Nullable<string>
+    id?: number
 }
 
 export const useDocsUpload = ({
@@ -64,8 +65,8 @@ export const useDocsUpload = ({
 
     const isDisabled = useMemo(() => {
         if (documentType?.doclabel === 'both')
-            return !frontDocDetail || !backDocDetail
-        return !frontDocDetail
+            return !frontDocDetail?.url || !backDocDetail?.url
+        return !frontDocDetail?.url
     }, [backDocDetail, documentType, frontDocDetail])
 
     const sides = useMemo(

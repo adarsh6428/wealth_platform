@@ -1,6 +1,7 @@
 import { useTheme } from '@mui/material'
 import { useCustomerContext, useFnaGoalContext } from 'src/providers'
 import { ReportFooter } from '.'
+import { ERiskProfileCode, RiskProfileObj } from '../../constants'
 
 export const FnaReportPage1 = () => (
     <div
@@ -61,6 +62,11 @@ export const FnaReportPage1 = () => (
 
 const CustomerProfileSection = () => {
     const { customerData, userAge, permanentAddress } = useCustomerContext()
+    const { allFna } = useFnaGoalContext()
+    const riskProfile = allFna?.output?.riskProfile
+    const riskToDisplay = RiskProfileObj[riskProfile as ERiskProfileCode]
+        ? `${RiskProfileObj[riskProfile as ERiskProfileCode]} Risk Tolerance`
+        : 'NA'
     const customerDetails = [
         {
             label: 'Name',
@@ -85,7 +91,7 @@ const CustomerProfileSection = () => {
         {
             label: 'Risk Profile',
             iconSrc: '/assets/icons/asterisk.svg',
-            value: 'NA',
+            value: riskToDisplay,
         },
     ]
     return (
@@ -157,7 +163,6 @@ const FNAScore = () => {
         return theme.palette.error.main
     }
     const color = getColor()
-    console.log({ color })
 
     return (
         <div
@@ -219,13 +224,14 @@ const FnaReportSummarySection = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 24,
+                width: '100%',
                 backgroundColor: '#0A5F75',
                 justifyContent: 'flex-end',
                 position: 'relative',
                 backgroundImage: 'url(/assets/images/fna-report-files.png)',
                 backgroundSize: '268px 312px',
                 backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 40px top 30px',
+                backgroundPosition: 'right 320px top 30px',
             }}
         >
             <div
@@ -233,7 +239,7 @@ const FnaReportSummarySection = () => {
                     zIndex: 1,
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '0 20px 0 20px',
+                    padding: '0 20px',
                     background:
                         'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, #000 100%)',
                 }}

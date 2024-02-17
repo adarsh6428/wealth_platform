@@ -1,16 +1,14 @@
+import { format, formatDistance } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import {
-    EFundSetupSteps,
-    useAddClientContext,
-    useLoginStore,
-} from 'src/providers'
+import { EFundSetupSteps, useLoginStore } from 'src/providers'
 import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IMessageLogs,
     IPostComment,
     Nullable,
     TakeActionMasters,
@@ -48,9 +46,11 @@ export const useActivityDetails = ({
         useState<Nullable<ICustomerAllDetails>>(null)
     const [activityComments, setActivityComments] =
         useState<Nullable<IComments[]>>(null)
+    const [activityClosureSchedule, setActivityClosureSchedule] = useState<
+        IMessageLogs[]
+    >([])
     const [commentText, setCommentText] = useState('')
     const navigate = useNavigate()
-    const { setIsAddClientOpen } = useAddClientContext()
 
     const getCustomer = useQuery(
         ['getCustomerAllDetails', activity?.uniqueID],
@@ -64,11 +64,12 @@ export const useActivityDetails = ({
             onSuccess: (res) => {
                 const resData = res?.data?.response
                 setCustomerData(resData)
+                console.log(resData)
             },
             onError: (err) => console.log(err),
             enabled:
                 !!activity?.uniqueID &&
-                activity?.activityName === 'BIRTHDAY_GREETINGS',
+                activity?.activityName === 'NEW_LEADS_ASSIGNED',
         }
     )
 
@@ -180,29 +181,53 @@ export const useActivityDetails = ({
     }
 
     // Request for Closure Form - Start
+    const getClosureScheduleActivity = useQuery(
+        ['getActivityScheduleLog', activity],
+        () =>
+            authAxios.get(
+                getApiUrl('getActivityScheduleLog', {
+                    activityId: activity?.id ?? '',
+                })
+            ),
+        {
+            enabled: !!activity?.id,
+            onSuccess: (res) => {
+                setActivityClosureSchedule(res.data.response)
+            },
+        }
+    )
 
     const postClosureForm = useMutation({
-        mutationFn: (payload: { remark: string; stages: string }) =>
-            authAxios.post(getApiUrl('activityScheduleLog'), {
+        mutationFn: (payload: {
+            remark: string
+            stages: string
+            nextActivityDate?: string
+            status?: string
+        }) =>
+            authAxios.post(getApiUrl('postActivityScheduleLog'), {
                 activityScheduleId: activity?.id,
                 remark: payload.remark,
-                updatedBy: userId,
+                createdBy: userId,
                 stages: payload.stages,
-                status: '',
+                status: payload.status ?? '',
+                nextActivityDate: payload.nextActivityDate ?? null,
             }),
         onSuccess: () => {
             queryClient.refetchQueries('getAgentActivities')
+            getClosureScheduleActivity.refetch()
             // handleClose()
         },
     })
 
-    const handleRequestforClosure = (payload: {
+    const handleRequestforClosureSchedule = (payload: {
         remark: string
         stages: string
+        date?: string
     }) => {
         postClosureForm.mutate({
             remark: payload.remark,
             stages: payload.stages,
+            nextActivityDate: payload.date,
         })
     }
 
@@ -367,7 +392,7 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Requet Scheduling',
+                    label: 'Request Scheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -739,10 +764,13 @@ export const useActivityDetails = ({
             activityTitle: true,
             activityDesc: true,
             customerAgentDetail: true,
-            moreText1: true,
         }
 
-        const details: Details = {}
+        const details: Details = {
+            NEW_LEADS_ASSIGNED: {
+                moreText1: true,
+            },
+        }
 
         return {
             ...defaultDataShow,
@@ -844,6 +872,15 @@ export const useActivityDetails = ({
         }
     }
 
+    const cardActivitymoreText1 = (activityType: string) => {
+        switch (activityType) {
+            case 'NEW_LEADS_ASSIGNED':
+                return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
+            default:
+                return `Unexcepted Error`
+        }
+    }
+
     return {
         takeActionMasters,
         customerData,
@@ -861,10 +898,11 @@ export const useActivityDetails = ({
         cardActivityTitle,
         cardActivityDesText,
         handleStatusChange,
-        handleRequestforClosure,
-        // formRequestForClosure,
-        // handleRequestforReschedule,
+        handleRequestforClosureSchedule,
         handleDeleteCommentAttachment,
         handleDeleteComment,
+        activityClosureSchedule,
+        getClosureScheduleActivity,
+        cardActivitymoreText1,
     }
 }

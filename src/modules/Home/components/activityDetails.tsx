@@ -376,11 +376,12 @@ export const ActivityDetails = ({
         cardActivityTitle,
         cardActivityDesText,
         handleStatusChange,
-        // formRequestForClosure,
-        handleRequestforClosure,
-        // handleRequestforReschedule,
+        handleRequestforClosureSchedule,
         handleDeleteCommentAttachment,
         handleDeleteComment,
+        getClosureScheduleActivity,
+        activityClosureSchedule,
+        cardActivitymoreText1,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -650,7 +651,9 @@ export const ActivityDetails = ({
 
                             {showHideActivityContent.moreText1 && (
                                 <Typography variant="body1">
-                                    More Details 1
+                                    {cardActivitymoreText1(
+                                        activity?.activityName ?? ''
+                                    )}
                                 </Typography>
                             )}
 
@@ -672,18 +675,33 @@ export const ActivityDetails = ({
                         </Stack>
                     )}
 
-                    <ClosureReschedulingComment
-                        isClosureCommentRequestOpen={
-                            isClosureCommentRequestOpen
-                        }
-                        setIsClosureCommentRequestOpen={
-                            setIsClosureCommentRequestOpen
-                        }
-                        isReschedulingRequestOpen={isReschedulingRequestOpen}
-                        setIsReschedulingRequestOpen={
-                            setIsReschedulingRequestOpen
-                        }
-                    />
+                    {getClosureScheduleActivity.isFetching ? (
+                        <CircularProgress
+                            size={40}
+                            sx={{ alignSelf: 'center' }}
+                            color="secondary"
+                        />
+                    ) : (
+                        activityClosureSchedule.length > 0 && (
+                            <ClosureReschedulingComment
+                                isClosureCommentRequestOpen={
+                                    isClosureCommentRequestOpen
+                                }
+                                setIsClosureCommentRequestOpen={
+                                    setIsClosureCommentRequestOpen
+                                }
+                                isReschedulingRequestOpen={
+                                    isReschedulingRequestOpen
+                                }
+                                setIsReschedulingRequestOpen={
+                                    setIsReschedulingRequestOpen
+                                }
+                                activityClosureSchedule={
+                                    activityClosureSchedule
+                                }
+                            />
+                        )
+                    )}
 
                     {getComments.isFetching ? (
                         <CircularProgress
@@ -788,6 +806,7 @@ export const ActivityDetails = ({
                                         color="secondary"
                                         sx={{ minWidth: 'auto' }}
                                         onClick={() => postActivityComment()}
+                                        disabled={commentText.length === 0}
                                     >
                                         <SendOutlined />
                                     </Button>
@@ -804,7 +823,10 @@ export const ActivityDetails = ({
                             multiline
                             maxRows={4}
                             onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
+                                if (
+                                    e.key === 'Enter' &&
+                                    commentText.length > 0
+                                ) {
                                     postActivityComment()
                                 }
                             }}
@@ -872,7 +894,9 @@ export const ActivityDetails = ({
                 setIsActivityClosure={setIsActivityClosure}
                 activity={activity}
                 name={name}
-                handleRequestforClosure={handleRequestforClosure}
+                handleRequestforClosureSchedule={
+                    handleRequestforClosureSchedule
+                }
             />
 
             <ActivityRescheduleDialog
@@ -880,6 +904,9 @@ export const ActivityDetails = ({
                 setIsActivityRescheduling={setIsActivityRescheduling}
                 activity={activity}
                 name={name}
+                handleRequestforClosureSchedule={
+                    handleRequestforClosureSchedule
+                }
                 // handleRequestforReschedule={handleRequestforReschedule}
             />
 

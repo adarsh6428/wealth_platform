@@ -21,54 +21,78 @@ import {
 import { format, isToday, isYesterday } from 'date-fns'
 import { SetStateAction } from 'react'
 import { useLoginStore } from 'src/providers'
-import { IMessageLogs } from 'src/utilities'
-import { activityLog } from '.'
+import { IMessageLogs, Nullable } from 'src/utilities'
 
 export const ClosureReschedulingComment = ({
     isClosureCommentRequestOpen,
     setIsClosureCommentRequestOpen,
     isReschedulingRequestOpen,
     setIsReschedulingRequestOpen,
+    activityClosureSchedule,
 }: {
     isClosureCommentRequestOpen: boolean
     setIsClosureCommentRequestOpen: React.Dispatch<SetStateAction<boolean>>
     isReschedulingRequestOpen: boolean
     setIsReschedulingRequestOpen: React.Dispatch<SetStateAction<boolean>>
-}) => (
-    <>
-        <Stack flexDirection="row" gap={0.5}>
-            <Box
-                justifyContent="center"
-                component="img"
-                src="/assets/icons/closure_request.svg"
-            />
-            <Typography variant="h5">Closure Request</Typography>
-        </Stack>
-        <SecondaryComment
-            isOpen={isClosureCommentRequestOpen}
-            handleOpenClose={setIsClosureCommentRequestOpen}
-            messageLogs={activityLog.filter(
-                (activity) => activity.stages === 'REQUEST_CLOSED'
-            )}
-        />
+    activityClosureSchedule: Nullable<IMessageLogs[]>
+}) => {
+    const activityClosureLog =
+        activityClosureSchedule?.filter(
+            (activity) => activity.stages === 'REQUEST_CLOSED'
+        ) ?? []
 
-        <Stack flexDirection="row" gap={0.5}>
-            <Box
-                justifyContent="center"
-                component="img"
-                src="/assets/icons/closure_request.svg"
-            />
-            <Typography variant="h5">Rescheduling Request</Typography>
-        </Stack>
-        <SecondaryComment
-            isOpen={isReschedulingRequestOpen}
-            handleOpenClose={setIsReschedulingRequestOpen}
-            messageLogs={activityLog.filter(
-                (activity) => activity.stages === 'REQUEST_RESCHEDULE'
+    const activityPostponementLog =
+        activityClosureSchedule?.filter(
+            (activity) => activity.stages === 'REQUEST_RESCHEDULE'
+        ) ?? []
+
+    return (
+        <>
+            {activityClosureLog.length > 0 && (
+                <>
+                    <Stack flexDirection="row" gap={0.5}>
+                        <Box
+                            justifyContent="center"
+                            component="img"
+                            src="/assets/icons/closure_request.svg"
+                        />
+                        <Typography variant="h5">Closure Request</Typography>
+                    </Stack>
+                    <SecondaryComment
+                        isOpen={isClosureCommentRequestOpen}
+                        handleOpenClose={setIsClosureCommentRequestOpen}
+                        messageLogs={activityClosureLog}
+                    />
+                </>
             )}
-        />
-    </>
-)
+
+            {activityPostponementLog.length > 0 && (
+                <>
+                    <Stack flexDirection="row" gap={0.5}>
+                        <Box
+                            justifyContent="center"
+                            component="img"
+                            src="/assets/icons/closure_request.svg"
+                        />
+                        <Typography variant="h5">
+                            Rescheduling Request
+                        </Typography>
+                    </Stack>
+                    <SecondaryComment
+                        isOpen={isReschedulingRequestOpen}
+                        handleOpenClose={setIsReschedulingRequestOpen}
+                        messageLogs={
+                            activityClosureSchedule?.filter(
+                                (activity) =>
+                                    activity.stages === 'REQUEST_RESCHEDULE'
+                            ) ?? []
+                        }
+                    />
+                </>
+            )}
+        </>
+    )
+}
 
 function formatDate(d: string) {
     if (isToday(new Date(d))) {
@@ -107,13 +131,19 @@ const SecondaryComment = ({
                     <TimelineSeparator>
                         <TimelineDot
                             sx={{
-                                backgroundColor: '#5ecc76',
+                                backgroundColor:
+                                    messageLogs[0].createdBy ===
+                                    userLoggedInData?.userid
+                                        ? '#0E86A6'
+                                        : '',
                                 padding: '6px',
                             }}
                         />
-                        <TimelineConnector
-                            sx={{ backgroundColor: 'info.light' }}
-                        />
+                        {messageLogs.length > 1 && (
+                            <TimelineConnector
+                                sx={{ backgroundColor: 'info.light' }}
+                            />
+                        )}
                     </TimelineSeparator>
                     <TimelineContent>
                         <Stack gap={1}>
@@ -133,17 +163,21 @@ const SecondaryComment = ({
                                 </Typography>
                             </Stack>
 
-                            <Box>
-                                <Chip
-                                    label={messageLogs[0].status}
-                                    sx={{
-                                        backgroundColor:
-                                            messageLogs[0].status === 'DENIED'
-                                                ? 'common.redWarning'
-                                                : 'success.light',
-                                    }}
-                                />
-                            </Box>
+                            {messageLogs[0].status !== '' &&
+                                messageLogs[0].status && (
+                                    <Box>
+                                        <Chip
+                                            label={messageLogs[0].status}
+                                            sx={{
+                                                backgroundColor:
+                                                    messageLogs[0].status ===
+                                                    'DENIED'
+                                                        ? 'common.redWarning'
+                                                        : 'success.light',
+                                            }}
+                                        />
+                                    </Box>
+                                )}
 
                             <Typography variant="body2" sx={{ opacity: '0.7' }}>
                                 {messageLogs[0].remark}
@@ -192,20 +226,21 @@ const SecondaryComment = ({
                                         </Typography>
                                     </Stack>
 
-                                    {message.status !== '' && (
-                                        <Box>
-                                            <Chip
-                                                label={message.status}
-                                                sx={{
-                                                    backgroundColor:
-                                                        message.status ===
-                                                        'DENIED'
-                                                            ? 'common.redWarning'
-                                                            : 'success.light',
-                                                }}
-                                            />
-                                        </Box>
-                                    )}
+                                    {message.status !== '' &&
+                                        message.status !== null && (
+                                            <Box>
+                                                <Chip
+                                                    label={message.status}
+                                                    sx={{
+                                                        backgroundColor:
+                                                            message.status ===
+                                                            'DENIED'
+                                                                ? 'common.redWarning'
+                                                                : 'success.light',
+                                                    }}
+                                                />
+                                            </Box>
+                                        )}
 
                                     <Typography
                                         variant="body2"
@@ -213,6 +248,17 @@ const SecondaryComment = ({
                                     >
                                         {message.remark}
                                     </Typography>
+
+                                    {message.stages ===
+                                        'REQUEST_RESCHEDULE' && (
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ fontWeight: 700 }}
+                                        >
+                                            {`Postpone date:
+                                            ${format(new Date(message.nextActivityDate ?? 0), 'dd-MMM-yy')}`}
+                                        </Typography>
+                                    )}
                                 </Stack>
                             </TimelineContent>
                         </TimelineItem>

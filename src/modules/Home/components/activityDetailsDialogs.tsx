@@ -16,10 +16,17 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
+import { format } from 'date-fns'
+import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { TextInput } from 'src/components'
-import { IActivityDetails, Nullable, yup } from 'src/utilities'
+import { DateInput, TextInput } from 'src/components'
+import { tomorrow } from 'src/modules/addClient/constant'
+import {
+    IActivityDetails,
+    Nullable,
+    formRequestClosure,
+    formSchedulingReqest,
+} from 'src/utilities'
 
 export const ViewDocBeforeUpload = ({
     isViewDocOpen,
@@ -78,35 +85,26 @@ export const ActivityRequestClosureDialog = ({
     setIsActivityClosure,
     activity,
     name,
-    handleRequestforClosure,
+    handleRequestforClosureSchedule,
 }: {
     isActivityClosure: boolean
     setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforClosure: (payload: {
+    handleRequestforClosureSchedule: (payload: {
         remark: string
         stages: string
     }) => void
 }) => {
-    const [reasonClosure, setReasonClosure] = useState<string>('')
     const formRequestForClosure = useForm({
         defaultValues: {
             remark: '',
         },
-        resolver: yupResolver(
-            yup.object().shape({
-                remark: yup
-                    .string()
-                    .required('Message is required')
-                    .min(3)
-                    .max(200),
-            })
-        ),
+        resolver: yupResolver(formRequestClosure),
     })
 
     const handleSubmit = formRequestForClosure.handleSubmit((values) => {
-        handleRequestforClosure({
+        handleRequestforClosureSchedule({
             remark: values.remark,
             stages: 'REQUEST_CLOSED',
         })
@@ -139,17 +137,13 @@ export const ActivityRequestClosureDialog = ({
                         </Typography>
                     </Stack>
                     <Box>
-                        <Typography variant="h6" className="text-req">
-                            Reason For Closure
-                        </Typography>
                         <TextInput
+                            label="Reason For Closure"
                             placeholder="Enter Reason For Closure"
                             fullWidth
                             name="remark"
-                            multiline
-                            value={reasonClosure}
-                            onChange={(e) => setReasonClosure(e.target.value)}
-                            rows={4}
+                            // rows={4}
+                            // multiline
                             // InputProps={{
                             //     className: 'reason-multiline',
                             // }}
@@ -162,7 +156,6 @@ export const ActivityRequestClosureDialog = ({
                             variant="contained"
                             type="submit"
                             onClick={() => {
-                                console.log('test')
                                 handleSubmit()
                             }}
                         >
@@ -190,19 +183,36 @@ export const ActivityRescheduleDialog = ({
     setIsActivityRescheduling,
     activity,
     name,
-    // handleRequestforReschedule,
+    handleRequestforClosureSchedule,
 }: {
     isActivityRescheduling: boolean
     setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    // handleRequestforReschedule: (reqPayload: {
-    //     comment: string
-    //     date: string
-    // }) => void
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => void
 }) => {
-    const [comment, setComment] = useState<string>('')
-    const [date, setDate] = useState<string>('')
+    const formRequestForScheduling = useForm({
+        defaultValues: {
+            remark: '',
+            date: '',
+        },
+        resolver: yupResolver(formSchedulingReqest),
+    })
+
+    const handleSubmit = formRequestForScheduling.handleSubmit((values) => {
+        handleRequestforClosureSchedule({
+            remark: values.remark,
+            stages: 'REQUEST_RESCHEDULE',
+            date: format(new Date(values.date ?? ''), 'dd-MM-yyyy'),
+        })
+        formRequestForScheduling.reset()
+        setIsActivityRescheduling(false)
+    })
+
     return (
         <DialogActivityOptionsStyle
             open={isActivityRescheduling}
@@ -214,73 +224,59 @@ export const ActivityRescheduleDialog = ({
                 },
             }}
         >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon">
-                        <CalendarMonthOutlined />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Rescheduling
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Suggested Date of Closure
-                    </Typography>
-                    <TextField
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                        placeholder="Select Date"
-                        fullWidth
-                    />
-                    <Typography
-                        variant="h6"
-                        className="text-req"
-                        sx={{ mt: 1.5 }}
-                    >
-                        Reason For Rescheduling
-                    </Typography>
-                    <TextField
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        placeholder="Enter Reason For Rescheduling"
-                        fullWidth
-                        multiline
-                        rows={4}
-                        InputProps={{
-                            className: 'reason-multiline',
-                        }}
-                    />
-                </Box>
+            <FormProvider {...formRequestForScheduling}>
+                <Stack className="main-container">
+                    <Stack className="align-center">
+                        <IconButton className="main-dialog-icon">
+                            <CalendarMonthOutlined />
+                        </IconButton>
+                        <Typography variant="h1" className="dialog-title">
+                            Activity Rescheduling
+                        </Typography>
+                        <Typography variant="body2" sx={{ mt: 1 }}>
+                            {`${activity?.taskHeading} - ${name}`}
+                        </Typography>
+                    </Stack>
+                    <Box>
+                        <DateInput
+                            name="date"
+                            fullWidth
+                            disablePast
+                            minDate={tomorrow}
+                            label="Suggested Date of Closure"
+                        />
+                        <TextInput
+                            label="Reason For Rescheduling"
+                            placeholder="Enter Reason For Closure"
+                            fullWidth
+                            name="remark"
+                            // rows={4}
+                        />
+                    </Box>
 
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            // handleRequestforReschedule({
-                            //     comment,
-                            //     date,
-                            // })
-                        }}
-                    >
-                        REQUEST POSTPONEMENT
-                    </Button>
-                    <Button
-                        onClick={() =>
-                            setIsActivityRescheduling(!isActivityRescheduling)
-                        }
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
+                    <Box>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            onClick={handleSubmit}
+                        >
+                            Request Rescheduling
+                        </Button>
+                        <Button
+                            onClick={() =>
+                                setIsActivityRescheduling(
+                                    !isActivityRescheduling
+                                )
+                            }
+                            fullWidth
+                            variant="text"
+                            sx={{ mt: 2 }}
+                        >
+                            Cancel
+                        </Button>
+                    </Box>
+                </Stack>
+            </FormProvider>
         </DialogActivityOptionsStyle>
     )
 }

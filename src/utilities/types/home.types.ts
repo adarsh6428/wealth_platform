@@ -138,3 +138,15 @@ export interface IPostComment {
     createdBy: string
     lstdocument?: ICommentDoc[]
 }
+
+export interface IMessageLogs {
+    id: string
+    activityScheduleId: string
+    nextActivityDate: string | null
+    remark: string
+    stages: string
+    status: string
+    createdBy: string
+    createdon: string
+    isdeleted: boolean
+}

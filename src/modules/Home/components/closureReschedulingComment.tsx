@@ -18,7 +18,11 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { format, isToday, isYesterday } from 'date-fns'
 import { SetStateAction } from 'react'
+import { useLoginStore } from 'src/providers'
+import { IMessageLogs } from 'src/utilities'
+import { activityLog } from '.'
 
 export const ClosureReschedulingComment = ({
     isClosureCommentRequestOpen,
@@ -43,6 +47,9 @@ export const ClosureReschedulingComment = ({
         <SecondaryComment
             isOpen={isClosureCommentRequestOpen}
             handleOpenClose={setIsClosureCommentRequestOpen}
+            messageLogs={activityLog.filter(
+                (activity) => activity.stages === 'REQUEST_CLOSED'
+            )}
         />
 
         <Stack flexDirection="row" gap={0.5}>
@@ -51,119 +58,61 @@ export const ClosureReschedulingComment = ({
                 component="img"
                 src="/assets/icons/closure_request.svg"
             />
-            <Typography variant="h5">Closure Request</Typography>
+            <Typography variant="h5">Rescheduling Request</Typography>
         </Stack>
         <SecondaryComment
             isOpen={isReschedulingRequestOpen}
             handleOpenClose={setIsReschedulingRequestOpen}
+            messageLogs={activityLog.filter(
+                (activity) => activity.stages === 'REQUEST_RESCHEDULE'
+            )}
         />
     </>
 )
 
+function formatDate(d: string) {
+    if (isToday(new Date(d))) {
+        return `Today, ${format(new Date(d), 'KK:mm a')}`
+    }
+
+    if (isYesterday(new Date(d))) {
+        return `Yesterday, ${format(new Date(d), 'KK:mm a')}`
+    }
+
+    return format(new Date(d), 'dd-MMM-yy, KK:mm a')
+}
+
 const SecondaryComment = ({
     isOpen,
     handleOpenClose,
+    messageLogs,
 }: {
     isOpen: boolean
     handleOpenClose: React.Dispatch<SetStateAction<boolean>>
-}) => (
-    <Card>
-        <Timeline
-            sx={{
-                [`& .${timelineItemClasses.root}:before`]: {
-                    flex: 0,
-                    p: 0,
-                    paddingLeft: 1,
-                },
-            }}
-        >
-            <TimelineItem>
-                <TimelineSeparator>
-                    <TimelineDot
-                        sx={{
-                            backgroundColor: '#5ecc76',
-                            padding: '6px',
-                        }}
-                    />
-                    <TimelineConnector sx={{ backgroundColor: 'info.light' }} />
-                </TimelineSeparator>
-                <TimelineContent>
-                    <Stack gap={1}>
-                        <Stack
-                            flexDirection="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                        >
-                            <Typography variant="h6">Rajesh Kumar</Typography>
-                            <Typography variant="body2" fontSize="11px">
-                                Today, 12:56 PM
-                            </Typography>
-                        </Stack>
-
-                        <Box>
-                            <Chip
-                                label="APPROVED"
-                                sx={{
-                                    backgroundColor: 'success.light',
-                                }}
-                            />
-                        </Box>
-
-                        <Typography variant="body2" sx={{ opacity: '0.7' }}>
-                            Approving this now, thanks!
-                        </Typography>
-                    </Stack>
-                </TimelineContent>
-            </TimelineItem>
-            <Collapse in={isOpen}>
+    messageLogs: IMessageLogs[]
+}) => {
+    const { userLoggedInData } = useLoginStore()
+    return (
+        <Card>
+            <Timeline
+                sx={{
+                    [`& .${timelineItemClasses.root}:before`]: {
+                        flex: 0,
+                        p: 0,
+                        paddingLeft: 1,
+                    },
+                }}
+            >
                 <TimelineItem>
                     <TimelineSeparator>
                         <TimelineDot
                             sx={{
-                                backgroundColor: '#0E86A6',
+                                backgroundColor: '#5ecc76',
                                 padding: '6px',
                             }}
                         />
                         <TimelineConnector
-                            sx={{
-                                backgroundColor: 'info.light',
-                            }}
-                        />
-                    </TimelineSeparator>
-                    <TimelineContent>
-                        <Stack gap={1}>
-                            <Stack
-                                flexDirection="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                            >
-                                <Typography variant="h6">You</Typography>
-                                <Typography variant="body2" fontSize="11px">
-                                    25-Jan-23, 12:56 PM
-                                </Typography>
-                            </Stack>
-
-                            <Typography variant="body2" sx={{ opacity: '0.7' }}>
-                                Arjun picked up the call and we have closed our
-                                discussion. He has agreed to arrange the payment
-                                and make the payment through the link this
-                                weekend.
-                            </Typography>
-                        </Stack>
-                    </TimelineContent>
-                </TimelineItem>
-                <TimelineItem>
-                    <TimelineSeparator>
-                        <TimelineDot
-                            sx={{
-                                backgroundColor: 'common.redWarning',
-                                padding: '6px',
-                            }}
-                        />
-                        <TimelineConnector
-                            sx={{
-                                backgroundColor: 'info.light',
-                            }}
+                            sx={{ backgroundColor: 'info.light' }}
                         />
                     </TimelineSeparator>
                     <TimelineContent>
@@ -174,77 +123,125 @@ const SecondaryComment = ({
                                 justifyContent="space-between"
                             >
                                 <Typography variant="h6">
-                                    Rajesh Kumar
+                                    {messageLogs[0].createdBy ===
+                                    userLoggedInData?.userid
+                                        ? 'You'
+                                        : messageLogs[0].createdBy}
                                 </Typography>
                                 <Typography variant="body2" fontSize="11px">
-                                    24-Jan-23, 12:56 PM
+                                    {formatDate(messageLogs[0].createdon)}
                                 </Typography>
                             </Stack>
 
                             <Box>
                                 <Chip
-                                    label="DENIED"
+                                    label={messageLogs[0].status}
                                     sx={{
-                                        backgroundColor: 'common.redWarning',
+                                        backgroundColor:
+                                            messageLogs[0].status === 'DENIED'
+                                                ? 'common.redWarning'
+                                                : 'success.light',
                                     }}
                                 />
                             </Box>
 
                             <Typography variant="body2" sx={{ opacity: '0.7' }}>
-                                Please mention the conclusion here about what
-                                was discussed in the meeting too.
+                                {messageLogs[0].remark}
                             </Typography>
                         </Stack>
                     </TimelineContent>
                 </TimelineItem>
-                <TimelineItem>
-                    <TimelineSeparator>
-                        <TimelineDot
-                            sx={{
-                                backgroundColor: '#0E86A6',
-                                padding: '6px',
-                            }}
-                        />
-                    </TimelineSeparator>
-                    <TimelineContent>
-                        <Stack gap={1}>
-                            <Stack
-                                flexDirection="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                            >
-                                <Typography variant="h6">You</Typography>
-                                <Typography variant="body2" fontSize="11px">
-                                    23-Jan-23, 12:56 PM
-                                </Typography>
-                            </Stack>
+                <Collapse in={isOpen}>
+                    {messageLogs.slice(1).map((message, index) => (
+                        <TimelineItem key={message.id}>
+                            <TimelineSeparator>
+                                <TimelineDot
+                                    sx={{
+                                        backgroundColor: '#0E86A6',
+                                        padding: '6px',
+                                    }}
+                                />
 
-                            <Typography variant="body2" sx={{ opacity: '0.7' }}>
-                                Arjun picked up the call and we have closed our
-                                discussion.
-                            </Typography>
-                        </Stack>
-                    </TimelineContent>
-                </TimelineItem>
-            </Collapse>
-        </Timeline>
-        <Divider />
-        <Stack alignItems="center">
-            {isOpen ? (
-                <IconButton
-                    onClick={() => handleOpenClose((p) => !p)}
-                    sx={{ p: 2 }}
-                >
-                    <ExpandLess />
-                </IconButton>
-            ) : (
-                <IconButton
-                    onClick={() => handleOpenClose((p) => !p)}
-                    sx={{ p: 2 }}
-                >
-                    <ExpandMore />
-                </IconButton>
+                                {index !== messageLogs.length - 2 && (
+                                    <TimelineConnector
+                                        sx={{
+                                            backgroundColor: 'info.light',
+                                        }}
+                                    />
+                                )}
+                            </TimelineSeparator>
+                            <TimelineContent>
+                                <Stack gap={1}>
+                                    <Stack
+                                        flexDirection="row"
+                                        alignItems="center"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography variant="h6">
+                                            {message.createdBy ===
+                                            userLoggedInData?.userid
+                                                ? 'You'
+                                                : message.createdBy}
+                                        </Typography>
+
+                                        <Typography
+                                            variant="body2"
+                                            fontSize="11px"
+                                        >
+                                            {formatDate(message.createdon)}
+                                        </Typography>
+                                    </Stack>
+
+                                    {message.status !== '' && (
+                                        <Box>
+                                            <Chip
+                                                label={message.status}
+                                                sx={{
+                                                    backgroundColor:
+                                                        message.status ===
+                                                        'DENIED'
+                                                            ? 'common.redWarning'
+                                                            : 'success.light',
+                                                }}
+                                            />
+                                        </Box>
+                                    )}
+
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ opacity: '0.7' }}
+                                    >
+                                        {message.remark}
+                                    </Typography>
+                                </Stack>
+                            </TimelineContent>
+                        </TimelineItem>
+                    ))}
+                </Collapse>
+            </Timeline>
+
+            {messageLogs.length > 1 && (
+                <>
+                    <Divider />
+                    <Stack alignItems="center">
+                        {isOpen ? (
+                            <IconButton
+                                onClick={() => handleOpenClose((p) => !p)}
+                                sx={{ p: 2 }}
+                            >
+                                <ExpandLess />
+                            </IconButton>
+                        ) : (
+                            <IconButton
+                                onClick={() => handleOpenClose((p) => !p)}
+                                sx={{ p: 2 }}
+                            >
+                                <ExpandMore />
+                            </IconButton>
+                        )}
+                    </Stack>
+                </>
             )}
-        </Stack>
-    </Card>
-)
+        </Card>
+    )
+}

@@ -376,8 +376,9 @@ export const ActivityDetails = ({
         cardActivityTitle,
         cardActivityDesText,
         handleStatusChange,
+        // formRequestForClosure,
         handleRequestforClosure,
-        handleRequestforReschedule,
+        // handleRequestforReschedule,
         handleDeleteCommentAttachment,
         handleDeleteComment,
     } = useActivityDetails({
@@ -879,7 +880,7 @@ export const ActivityDetails = ({
                 setIsActivityRescheduling={setIsActivityRescheduling}
                 activity={activity}
                 name={name}
-                handleRequestforReschedule={handleRequestforReschedule}
+                // handleRequestforReschedule={handleRequestforReschedule}
             />
 
             <RequestCompletionDateChangeDialog

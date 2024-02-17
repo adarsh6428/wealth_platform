@@ -154,17 +154,12 @@ export const useActivityDetails = ({
     const queryClient = useQueryClient()
 
     const updateActivityStatus = useMutation({
-        mutationFn: (payload: {
-            status?: string
-            date?: string
-            review?: string
-        }) =>
+        mutationFn: (payload: { status?: string; date?: string }) =>
             authAxios.post(getApiUrl('updateActivityStatus'), {
                 activityScheduleId: activity?.id,
                 status: payload.status,
                 updatedBy: userId,
                 date: payload.date,
-                review: payload.review,
             }),
         onSuccess: () => {
             queryClient.refetchQueries('getAgentActivities')
@@ -184,36 +179,31 @@ export const useActivityDetails = ({
         }
     }
 
-    const handleRequestforClosure = (comment: string) => {
-        updateActivityStatus.mutate(
-            {
-                review: comment,
-                status: 'Request_CLOSED',
-            },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
-    }
+    // Request for Closure Form - Start
 
-    const handleRequestforReschedule = (commentPayload: {
-        comment: string
-        date: string
+    const postClosureForm = useMutation({
+        mutationFn: (payload: { remark: string; stages: string }) =>
+            authAxios.post(getApiUrl('activityScheduleLog'), {
+                activityScheduleId: activity?.id,
+                remark: payload.remark,
+                updatedBy: userId,
+                stages: payload.stages,
+                status: '',
+            }),
+        onSuccess: () => {
+            queryClient.refetchQueries('getAgentActivities')
+            // handleClose()
+        },
+    })
+
+    const handleRequestforClosure = (payload: {
+        remark: string
+        stages: string
     }) => {
-        updateActivityStatus.mutate(
-            {
-                review: commentPayload.comment,
-                date: commentPayload.date,
-                status: 'Rescheduling',
-            },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
+        postClosureForm.mutate({
+            remark: payload.remark,
+            stages: payload.stages,
+        })
     }
 
     const deleteComment = useMutation(
@@ -872,7 +862,8 @@ export const useActivityDetails = ({
         cardActivityDesText,
         handleStatusChange,
         handleRequestforClosure,
-        handleRequestforReschedule,
+        // formRequestForClosure,
+        // handleRequestforReschedule,
         handleDeleteCommentAttachment,
         handleDeleteComment,
     }

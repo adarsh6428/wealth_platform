@@ -1,3 +1,4 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import {
     CalendarMonthOutlined,
     Close,
@@ -16,7 +17,9 @@ import {
     styled,
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
-import { IActivityDetails, Nullable } from 'src/utilities'
+import { FormProvider, useForm } from 'react-hook-form'
+import { TextInput } from 'src/components'
+import { IActivityDetails, Nullable, yup } from 'src/utilities'
 
 export const ViewDocBeforeUpload = ({
     isViewDocOpen,
@@ -81,9 +84,36 @@ export const ActivityRequestClosureDialog = ({
     setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforClosure: (str: string) => void
+    handleRequestforClosure: (payload: {
+        remark: string
+        stages: string
+    }) => void
 }) => {
     const [reasonClosure, setReasonClosure] = useState<string>('')
+    const formRequestForClosure = useForm({
+        defaultValues: {
+            remark: '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                remark: yup
+                    .string()
+                    .required('Message is required')
+                    .min(3)
+                    .max(200),
+            })
+        ),
+    })
+
+    const handleSubmit = formRequestForClosure.handleSubmit((values) => {
+        handleRequestforClosure({
+            remark: values.remark,
+            stages: 'REQUEST_CLOSED',
+        })
+        formRequestForClosure.reset()
+        setIsActivityClosure(false)
+    })
+
     return (
         <DialogActivityOptionsStyle
             open={isActivityClosure}
@@ -95,55 +125,62 @@ export const ActivityRequestClosureDialog = ({
                 },
             }}
         >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon" disableRipple>
-                        <Close />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Closure
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Reason For Closure
-                    </Typography>
-                    <TextField
-                        placeholder="Enter Reason For Closure"
-                        fullWidth
-                        multiline
-                        value={reasonClosure}
-                        onChange={(e) => setReasonClosure(e.target.value)}
-                        rows={4}
-                        InputProps={{
-                            className: 'reason-multiline',
-                        }}
-                    />
-                </Box>
+            <FormProvider {...formRequestForClosure}>
+                <Stack className="main-container">
+                    <Stack className="align-center">
+                        <IconButton className="main-dialog-icon" disableRipple>
+                            <Close />
+                        </IconButton>
+                        <Typography variant="h1" className="dialog-title">
+                            Activity Clossdaure
+                        </Typography>
+                        <Typography variant="body2" sx={{ mt: 1 }}>
+                            {`${activity?.taskHeading} - ${name}`}
+                        </Typography>
+                    </Stack>
+                    <Box>
+                        <Typography variant="h6" className="text-req">
+                            Reason For Closure
+                        </Typography>
+                        <TextInput
+                            placeholder="Enter Reason For Closure"
+                            fullWidth
+                            name="remark"
+                            multiline
+                            value={reasonClosure}
+                            onChange={(e) => setReasonClosure(e.target.value)}
+                            rows={4}
+                            // InputProps={{
+                            //     className: 'reason-multiline',
+                            // }}
+                        />
+                    </Box>
 
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            handleRequestforClosure(reasonClosure)
-                        }}
-                    >
-                        Request Closure
-                    </Button>
-                    <Button
-                        onClick={() => setIsActivityClosure(!isActivityClosure)}
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
+                    <Box>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            type="submit"
+                            onClick={() => {
+                                console.log('test')
+                                handleSubmit()
+                            }}
+                        >
+                            Request Closure
+                        </Button>
+                        <Button
+                            onClick={() =>
+                                setIsActivityClosure(!isActivityClosure)
+                            }
+                            fullWidth
+                            variant="text"
+                            sx={{ mt: 2 }}
+                        >
+                            Cancel
+                        </Button>
+                    </Box>
+                </Stack>
+            </FormProvider>
         </DialogActivityOptionsStyle>
     )
 }
@@ -153,16 +190,16 @@ export const ActivityRescheduleDialog = ({
     setIsActivityRescheduling,
     activity,
     name,
-    handleRequestforReschedule,
+    // handleRequestforReschedule,
 }: {
     isActivityRescheduling: boolean
     setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforReschedule: (reqPayload: {
-        comment: string
-        date: string
-    }) => void
+    // handleRequestforReschedule: (reqPayload: {
+    //     comment: string
+    //     date: string
+    // }) => void
 }) => {
     const [comment, setComment] = useState<string>('')
     const [date, setDate] = useState<string>('')
@@ -224,10 +261,10 @@ export const ActivityRescheduleDialog = ({
                         fullWidth
                         variant="contained"
                         onClick={() => {
-                            handleRequestforReschedule({
-                                comment,
-                                date,
-                            })
+                            // handleRequestforReschedule({
+                            //     comment,
+                            //     date,
+                            // })
                         }}
                     >
                         REQUEST POSTPONEMENT

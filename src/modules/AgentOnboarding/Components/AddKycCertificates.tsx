@@ -45,8 +45,7 @@ export const AddKycCertiticates = () => {
 
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
-    const [isTrainingComplete] = useState<boolean>(false)
-    const [deletionStatus, setDeletionStatus] = useState(false)
+    const [isTrainingComplete, setIsTrainginComplete] = useState<boolean>(false)
     const maxCertificatesLength = 10
 
     const { updateAgentDetail } = useUpdateAgent()
@@ -56,7 +55,7 @@ export const AddKycCertiticates = () => {
         updateAgentDetail.mutate({
             userId: AgentData?.userId ?? '',
             loggedUserID: AgentData?.userId ?? '',
-            stagecode: 'STCO',
+            stagecode: 'ACTV',
         })
     }
 
@@ -264,16 +263,19 @@ export const AddKycCertiticates = () => {
 
     useEffect(() => {
         if (AgentData?.stagecode === 'STCO') return
+        if (AgentData?.stagecode === 'ACTV') setIsTrainginComplete(true)
         if (
             AgentData?.stagecode === 'APPD' ||
             AgentData?.stagecode === 'TRCE' ||
-            AgentData?.stagecode === 'TRCO'
+            AgentData?.stagecode === 'TRCO' ||
+            AgentData?.stagecode === 'ACTV'
         ) {
-            if (isValid) {
+            if (isValid && isTrainingComplete) {
+                console.log('test')
                 updateAgentDetail.mutate({
                     userId: AgentData?.userId ?? '',
                     loggedUserID: AgentData?.userId ?? '',
-                    stagecode: 'TRCO',
+                    stagecode: 'ACTV',
                 })
             } else {
                 updateAgentDetail.mutate({
@@ -775,7 +777,10 @@ export const AddKycCertiticates = () => {
                             </ListItem>
                         </List>
                         <Link
-                            onClick={onLearnClick}
+                            onClick={() => {
+                                setIsTrainginComplete(true)
+                                onLearnClick()
+                            }}
                             to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -786,7 +791,7 @@ export const AddKycCertiticates = () => {
                     </Stack>
                 </Container>
 
-                {isValid && <SuccessOrientation />}
+                {isValid && isTrainingComplete && <SuccessOrientation />}
             </AddKycCertiticatesStyles>
         </>
     )

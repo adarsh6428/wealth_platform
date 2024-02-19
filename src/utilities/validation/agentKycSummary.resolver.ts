@@ -40,10 +40,7 @@ export const AddAgentKycResolver = () => {
             .nullable()
             .transform((value) => value || null)
             .when({
-                is: () =>
-                    AgentData?.channelid === 2 &&
-                    (AgentData?.userRole === 'EUIN' ||
-                        AgentData?.userRole === 'SUBR'),
+                is: () => AgentData?.userRole === 'SUBR',
                 then: (schema) => schema.required('EUIN is Required field'),
             }),
         arn: yup
@@ -52,9 +49,7 @@ export const AddAgentKycResolver = () => {
             .nullable()
             .transform((value) => value || null)
             .when({
-                is: () =>
-                    AgentData?.channelid === 2 &&
-                    AgentData?.userRole === 'SUBR',
+                is: () => AgentData?.userRole === 'SUBR',
                 then: (schema) =>
                     schema.required('ARN number is Required field'),
             }),

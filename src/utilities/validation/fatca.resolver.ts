@@ -1,4 +1,4 @@
-import { yup } from '..'
+import { aadhaarRegex, panRegex, yup } from '..'
 
 const taxCountrySchema = yup.object().shape({
     country: yup.string().required('Select at least one country'),
@@ -7,7 +7,23 @@ const taxCountrySchema = yup.object().shape({
         .required('Identification Document is required'),
     identificationNumber: yup
         .string()
-        .required('Identification Document Number is required'),
+        .required('Identification Document Number is required')
+        .test((value, { parent, createError, path }) => {
+            const idDoc = parent.identificationDocument
+            if (idDoc === 'C' && !panRegex.test(value)) {
+                return createError({
+                    path,
+                    message: 'Invalid PAN number',
+                })
+            }
+            if (idDoc === 'G' && !aadhaarRegex.test(value)) {
+                return createError({
+                    path,
+                    message: 'Invalid Aadhaar number',
+                })
+            }
+            return true
+        }),
 })
 export const fatcaRegistrationSchema = yup.object().shape({
     customerId: yup.string().required('Required field'),

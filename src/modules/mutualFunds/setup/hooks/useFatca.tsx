@@ -42,6 +42,7 @@ export const useFatcaRegistration = ({
 
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
         resolver: yupResolver(fatcaRegistrationSchema),
+        mode: 'all',
         defaultValues: {
             addressType: '',
             birthPlace: '',

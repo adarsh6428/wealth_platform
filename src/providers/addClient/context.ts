@@ -50,6 +50,8 @@ export interface IClientInfo {
     emailBelongsTo?: string
     panDetails: IPanDetails
     customerFamily?: string
+    addedOn?: string
+    addedByName?: string
     customerAddresses?: {
         addressType: string
         addressLine1: string
@@ -156,6 +158,7 @@ export interface IAddLeadContext {
         React.SetStateAction<forwardActionCallback>
     >
     profilePhoto: string
+    resetToKyc: () => void
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: 'client',
@@ -191,5 +194,6 @@ export const AddClientContext = createContext<IAddLeadContext>({
     setForwardAction: () => {},
     requiredDocsFormat: [],
     profilePhoto: '',
+    resetToKyc: () => {},
 })
 export const useAddClientContext = () => useContext(AddClientContext)

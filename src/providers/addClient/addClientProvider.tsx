@@ -4,6 +4,7 @@ import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
+import { ProfileShortName } from 'src/modules/addClient/constant'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { IArtifacts } from 'src/utilities'
 import {
@@ -186,6 +187,24 @@ export const AddClientProvider = () => {
         searchParams,
     ])
 
+    const resetToKyc = useCallback(() => {
+        setClientData(null)
+        setActiveStep(EAddClientSteps.kyc)
+        setIsSkippingKyc(false)
+        setCustomerId(null)
+        setAddClientStepStore(EAddClientSteps.kyc)
+        const param = new URLSearchParams(searchParams)
+        param.delete('otpSent')
+        setSearchParams(param)
+    }, [
+        searchParams,
+        setActiveStep,
+        setAddClientStepStore,
+        setCustomerId,
+        setIsSkippingKyc,
+        setSearchParams,
+    ])
+
     useEffect(() => {
         if (isAddClientOpen && !activeStepParam && addClientStepStore) {
             setActiveStep(addClientStepStore)
@@ -214,7 +233,7 @@ export const AddClientProvider = () => {
 
     const profilePhoto = useMemo(
         () =>
-            clientData?.docs?.find((doc) => doc.shortname === 'CPHO')
+            clientData?.docs?.find((doc) => doc.shortname === ProfileShortName)
                 ?.docpath ?? '/assets/icons/addUserIcon.svg',
         [clientData]
     )
@@ -259,6 +278,7 @@ export const AddClientProvider = () => {
             setIsStepperNextDisable,
             requiredDocsFormat,
             profilePhoto,
+            resetToKyc,
         }),
         [
             userType,
@@ -282,6 +302,7 @@ export const AddClientProvider = () => {
             forwardAction,
             requiredDocsFormat,
             profilePhoto,
+            resetToKyc,
         ]
     )
 

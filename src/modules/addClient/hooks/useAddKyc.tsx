@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { Stack } from '@mui/material'
+import { Stack, Typography, alpha, useTheme } from '@mui/material'
 import { AxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -62,7 +62,8 @@ const confirmationDialogConfig: Pick<
 }
 
 export const useAddKyc = () => {
-    const { setClientData, setActiveStep } = useAddClientContext()
+    const theme = useTheme()
+    const { setClientData, setActiveStep, resetToKyc } = useAddClientContext()
     const { confirmBeforeAction } = useGlobalContext()
     const { setCustomerId } = useCustomerStore()
     const [timeRemaining, setTimeRemaining] = useState(30)
@@ -194,6 +195,16 @@ export const useAddKyc = () => {
         }
     )
 
+    const handleAadhaarPanDifferent = () => {
+        form.reset({
+            aadhaarNumber: '',
+            panCardNumber: '',
+            consentForKyc: false,
+            panNotAvailable: false,
+        })
+        setSendOtpResponse(undefined)
+        resetToKyc()
+    }
     const verifyOtp = useMutation(
         ['otpVerification'],
         (values: { otp: string; refId: string }) =>
@@ -202,6 +213,76 @@ export const useAddKyc = () => {
             onSuccess: (response) => {
                 const resData = response.data.response
                 const { panDetails } = resData
+
+                if (
+                    !!panDetails &&
+                    panDetails.fullName?.toLowerCase() ===
+                        resData.fullName?.toLowerCase()
+                ) {
+                    confirmBeforeAction(
+                        () => {
+                            handleAadhaarPanDifferent()
+                        },
+                        {
+                            title: 'Cannot proceed further as PAN & Aadhaar Card details are not matching!',
+                            confirmText: 'RESTART AGAIN',
+                            icon: confirmationDialogConfig.icon,
+                            typographyProps: {
+                                title: {
+                                    textAlign: 'center',
+                                    variant: 'h5',
+                                },
+                            },
+
+                            children: (
+                                <Stack direction="column" gap={2}>
+                                    <Stack>
+                                        <Typography
+                                            variant="body1"
+                                            color={alpha(
+                                                theme.palette.common.white,
+                                                0.5
+                                            )}
+                                        >
+                                            Name on PAN
+                                        </Typography>
+                                        <Typography variant="h6">
+                                            {panDetails?.fullName?.toUpperCase()}
+                                        </Typography>
+                                    </Stack>
+                                    <Stack>
+                                        <Typography
+                                            variant="body1"
+                                            color={alpha(
+                                                theme.palette.common.white,
+                                                0.5
+                                            )}
+                                        >
+                                            Name on Aadhaar
+                                        </Typography>
+                                        <Typography variant="h6">
+                                            {resData?.fullName?.toUpperCase()}
+                                        </Typography>
+                                    </Stack>
+                                </Stack>
+                            ),
+
+                            buttonProps: {
+                                cancel: {
+                                    sx: {
+                                        display: 'none',
+                                    },
+                                },
+                                confirmation: {
+                                    sx: {
+                                        bgcolor: 'common.redWarning',
+                                    },
+                                },
+                            },
+                        }
+                    )
+                    return
+                }
 
                 setClientData({
                     ...(resData ?? panDetails),

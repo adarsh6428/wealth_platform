@@ -161,7 +161,7 @@ export function UserCreated() {
     queryClient.refetchQueries('getCustomersWithPendingFna')
     queryClient.refetchQueries('getCustomersWithPendingApplications')
     return (
-        <Stack height="100%" bgcolor="common.black" pb={6}>
+        <Stack height="100%" bgcolor="background.default" pb={6}>
             <UserCreatedStyled direction="column">
                 <Typography textAlign="center" variant="h4" fontWeight={800}>
                     Client ID Created!
@@ -191,7 +191,7 @@ export function UserCreated() {
                     />
                 )}
             </UserCreatedStyled>
-            <ButtonContainer>
+            <ButtonContainer noBackground>
                 <Button
                     onClick={() => {
                         if (!isAddingJointHolders) return setIsSkippingFna(true)
@@ -210,7 +210,7 @@ export function UserCreated() {
 }
 
 const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.common.black,
+    backgroundColor: theme.palette.background.default,
     padding: theme.spacing(2),
     borderRadius: 18,
     gap: theme.spacing(1),

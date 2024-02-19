@@ -68,7 +68,6 @@ export const useActivityDetails = ({
             onSuccess: (res) => {
                 const resData = res?.data?.response
                 setCustomerData(resData)
-                console.log(resData)
             },
             onError: (err) => console.log(err),
             enabled:
@@ -143,10 +142,10 @@ export const useActivityDetails = ({
 
     const postActivityComment = () => {
         postComment.mutate({
+            ...(activeComment && { id: activeComment }), // Edit Comment
             comments: commentText,
             activityScheduleId: activity?.id ?? '',
             createdBy: userId ?? '',
-            id: activeComment ?? '',
             lstdocument: docs?.map((doc) => ({
                 docfile: doc.image.slice(doc.image.indexOf(',') + 1),
                 docname: doc.name,

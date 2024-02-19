@@ -298,13 +298,6 @@ export const useActivityDetails = ({
             ],
             PITCH_PRODUCT: [
                 {
-                    label: 'Send Suggestions Link',
-                    action: () => {
-                        navigate(`/${activity?.uniqueID}/mutual-funds`)
-                        handleClose()
-                    },
-                },
-                {
                     label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },

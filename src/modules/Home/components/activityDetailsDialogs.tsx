@@ -1,13 +1,19 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import {
+    AttachFile,
     CalendarMonthOutlined,
     Close,
     Delete,
     DeleteOutline,
+    OpenInFullOutlined,
+    SendOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Button,
+    Card,
+    Chip,
+    CircularProgress,
     Dialog,
     Drawer,
     IconButton,
@@ -16,17 +22,21 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { UseMutationResult } from 'react-query'
 import { DateInput, TextInput } from 'src/components'
 import { tomorrow } from 'src/modules/addClient/constant'
 import {
     IActivityDetails,
+    IPostComment,
     Nullable,
     formRequestClosure,
     formSchedulingReqest,
 } from 'src/utilities'
+import { IDocFormat } from '..'
 
 export const ViewDocBeforeUpload = ({
     isViewDocOpen,
@@ -475,6 +485,167 @@ export const DeleteCommentAttachmentDialog = ({
     </DialogActivityOptionsStyle>
 )
 
+export const ActivityCommentRoll = ({
+    isAddCommentOpen,
+    setIsAddCommentOpen,
+    postComment,
+    handleDocs,
+    postActivityComment,
+    commentText,
+    setCommentText,
+    docs,
+    setIsViewDocOpen,
+    setCurrentViewDoc,
+    handleDeleteDoc,
+}: {
+    isAddCommentOpen: boolean
+    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+    postComment: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IPostComment,
+        unknown
+    >
+    handleDocs: ({ imgList }: { imgList: FileList }) => void
+    postActivityComment: () => void
+    commentText: string
+    setCommentText: React.Dispatch<SetStateAction<string>>
+    docs: Nullable<IDocFormat[]>
+    setIsViewDocOpen: React.Dispatch<SetStateAction<boolean>>
+    setCurrentViewDoc: React.Dispatch<
+        SetStateAction<{ name: string; file: string }>
+    >
+    handleDeleteDoc: (docName: string) => void
+}) => (
+    <Drawer
+        open={isAddCommentOpen}
+        onClose={() => setIsAddCommentOpen(false)}
+        anchor="bottom"
+        sx={{
+            zIndex: '1500',
+            backgroundColor: 'transparent',
+            '.MuiDrawer-paper': {
+                backgroundColor: 'primary.dark',
+            },
+        }}
+        PaperProps={{
+            style: {
+                borderRadius: '0px',
+                backgroundColor: 'primary.dark',
+            },
+        }}
+    >
+        {postComment.isLoading ? (
+            <CircularProgress
+                size={40}
+                color="secondary"
+                sx={{ alignSelf: 'center' }}
+            />
+        ) : (
+            <Card sx={{ backgroundColor: 'transparent' }}>
+                <TextField
+                    placeholder="Enter your comment here"
+                    InputProps={{
+                        startAdornment: (
+                            <Button
+                                variant="text"
+                                component="label"
+                                color="secondary"
+                                sx={{ minWidth: 'auto' }}
+                            >
+                                <AttachFile />
+                                <VisuallyHiddenInput
+                                    type="file"
+                                    id="file"
+                                    multiple
+                                    onChange={(e) => {
+                                        handleDocs({
+                                            imgList:
+                                                e.target.files ??
+                                                ({} as FileList),
+                                        })
+                                    }}
+                                />
+                            </Button>
+                        ),
+                        endAdornment: (
+                            <Button
+                                variant="text"
+                                component="label"
+                                color="secondary"
+                                sx={{ minWidth: 'auto' }}
+                                onClick={() => postActivityComment()}
+                                disabled={commentText.length === 0}
+                            >
+                                <SendOutlined />
+                            </Button>
+                        ),
+                        sx: {
+                            position: 'sticky',
+                            border: 0,
+                            backgroundColor: 'primary.dark',
+                        },
+                    }}
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    fullWidth
+                    multiline
+                    maxRows={4}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && commentText.length > 0) {
+                            postActivityComment()
+                        }
+                    }}
+                    sx={{
+                        '& fieldset': {
+                            border: 0,
+                        },
+                    }}
+                />
+                {docs ? (
+                    <Stack
+                        bgcolor="transparent"
+                        px={2}
+                        py={1.5}
+                        direction="row"
+                        gap={1}
+                        flexWrap="wrap"
+                    >
+                        {docs?.map((doc) => (
+                            <Chip
+                                sx={{
+                                    backgroundColor: 'background.default',
+                                    height: '40px',
+                                    borderRadius: 6,
+                                    px: 2,
+                                }}
+                                key={doc.name}
+                                label={doc.name}
+                                icon={
+                                    <OpenInFullOutlined
+                                        onClick={() => {
+                                            setIsViewDocOpen(true)
+                                            setCurrentViewDoc({
+                                                name: doc.name,
+                                                file: doc.image,
+                                            })
+                                        }}
+                                        sx={{
+                                            color: 'common.redWarning',
+                                        }}
+                                    />
+                                }
+                                deleteIcon={<Delete />}
+                                onDelete={() => handleDeleteDoc(doc.name)}
+                            />
+                        ))}
+                    </Stack>
+                ) : null}
+            </Card>
+        )}
+    </Drawer>
+)
+
 const DialogActivityOptionsStyle = styled(Dialog)(({ theme }) => ({
     '.main-container': {
         gap: theme.spacing(4),
@@ -521,3 +692,15 @@ const DrawerOptionsStyle = styled(Drawer)(() => ({
         marginTop: 3,
     },
 }))
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

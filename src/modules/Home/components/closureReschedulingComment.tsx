@@ -18,10 +18,10 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format, isToday, isYesterday } from 'date-fns'
+import { format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { useLoginStore } from 'src/providers'
-import { IMessageLogs, Nullable } from 'src/utilities'
+import { IMessageLogs, Nullable, formatDateRelative } from 'src/utilities'
 
 export const ClosureReschedulingComment = ({
     isClosureCommentRequestOpen,
@@ -94,18 +94,6 @@ export const ClosureReschedulingComment = ({
     )
 }
 
-function formatDate(d: string) {
-    if (isToday(new Date(d))) {
-        return `Today, ${format(new Date(d), 'KK:mm a')}`
-    }
-
-    if (isYesterday(new Date(d))) {
-        return `Yesterday, ${format(new Date(d), 'KK:mm a')}`
-    }
-
-    return format(new Date(d), 'dd-MMM-yy, KK:mm a')
-}
-
 const SecondaryComment = ({
     isOpen,
     handleOpenClose,
@@ -159,7 +147,9 @@ const SecondaryComment = ({
                                         : messageLogs[0].createdBy}
                                 </Typography>
                                 <Typography variant="body2" fontSize="11px">
-                                    {formatDate(messageLogs[0].createdon)}
+                                    {formatDateRelative(
+                                        messageLogs[0].createdon
+                                    )}
                                 </Typography>
                             </Stack>
 
@@ -182,6 +172,16 @@ const SecondaryComment = ({
                             <Typography variant="body2" sx={{ opacity: '0.7' }}>
                                 {messageLogs[0].remark}
                             </Typography>
+
+                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' && (
+                                <Typography
+                                    variant="body2"
+                                    sx={{ fontWeight: 700 }}
+                                >
+                                    {`Postpone date:
+                                            ${format(new Date(messageLogs[0].nextActivityDate ?? 0), 'dd-MMM-yy')}`}
+                                </Typography>
+                            )}
                         </Stack>
                     </TimelineContent>
                 </TimelineItem>
@@ -222,7 +222,9 @@ const SecondaryComment = ({
                                             variant="body2"
                                             fontSize="11px"
                                         >
-                                            {formatDate(message.createdon)}
+                                            {formatDateRelative(
+                                                message.createdon
+                                            )}
                                         </Typography>
                                     </Stack>
 

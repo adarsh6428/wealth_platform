@@ -116,6 +116,7 @@ export const getTheme = () => {
                 greenWarm: '#268653',
                 lightGreen2: '#5ECC76',
                 darkBlue: '#003A4A',
+                darkGreen: '#185A27',
                 brightYellow: '#FFB800',
                 themeBgBlue: '#00BF4D',
             },

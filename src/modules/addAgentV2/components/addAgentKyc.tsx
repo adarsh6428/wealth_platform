@@ -210,7 +210,7 @@ const KYCForm = () => {
                                                         control={
                                                             <Checkbox className="icon-color" />
                                                         }
-                                                        label="I CONSENT <SUMMIT-ADVISORS> TO FETCH MY C-KYC AND OTHER RELEVANT DATA FROM ABOVE DETAILS."
+                                                        label="I CONSENT WEALTH-RIGHT TO FETCH MY C-KYC AND OTHER RELEVANT DATA FROM ABOVE DETAILS."
                                                     />
                                                 </Grid>
                                             </Grid>

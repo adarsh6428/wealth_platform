@@ -72,16 +72,16 @@ const PanNotAvailableForm = () => (
         bgcolor="primary.dark"
     >
         <Stack direction="column" gap={1}>
-            <Typography variant="h6">Form 60 to be uploaded.</Typography>
-            <Typography variant="body2" fontSize={11}>
+            <Typography variant="h6">Form 60 to be uploaded later.</Typography>
+            {/* <Typography variant="body2" fontSize={11}>
                 Can be done now or later too.
-            </Typography>
+            </Typography> */}
         </Stack>
-        <Box
+        {/* <Box
             sx={{ rotate: '180deg' }}
             component="img"
             src="assets/icons/download.svg"
-        />
+        /> */}
     </Stack>
 )
 

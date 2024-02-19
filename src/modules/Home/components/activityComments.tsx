@@ -37,14 +37,19 @@ export const Comments = ({
     const userId = userLoggedInData?.userid
     const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
         useState<null | HTMLElement>(null)
-    const open = Boolean(commentMenuAnchorEl)
+    const [openMenu, setOpenMenu] = useState<string>('')
     const handleCommentMenuOpen = (
-        event: React.MouseEvent<HTMLButtonElement>
+        event: React.MouseEvent<HTMLButtonElement>,
+        menuId: string
     ) => {
         setCommentMenuAnchorEl(event.currentTarget)
+        setOpenMenu(menuId)
     }
     const handleCommentMenuClose = () => {
         setCommentMenuAnchorEl(null)
+        setOpenMenu('')
+        setCommentText('')
+        setActiveComment('')
     }
 
     return (
@@ -107,7 +112,9 @@ export const Comments = ({
                                         {date()} {time}
                                     </Typography>
                                     <IconButton
-                                        onClick={handleCommentMenuOpen}
+                                        onClick={(e) =>
+                                            handleCommentMenuOpen(e, comment.id)
+                                        }
                                         sx={{ p: 0 }}
                                     >
                                         <MoreVert
@@ -118,11 +125,13 @@ export const Comments = ({
                                     </IconButton>
                                     <Menu
                                         anchorEl={commentMenuAnchorEl}
-                                        open={open}
+                                        open={openMenu === comment.id}
                                         onClose={handleCommentMenuClose}
+                                        id={comment.id}
                                     >
                                         <MenuItem
                                             onClick={() => {
+                                                console.log(comment.id)
                                                 setActiveComment(comment.id)
                                                 setIsAddCommentOpen(true)
                                                 setCommentText(comment.comments)

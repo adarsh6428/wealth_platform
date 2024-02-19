@@ -133,6 +133,7 @@ export interface IComments {
 }
 
 export interface IPostComment {
+    id?: string
     comments: string
     activityScheduleId: string
     createdBy: string

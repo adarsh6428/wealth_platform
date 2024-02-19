@@ -132,6 +132,8 @@ export const ActivityDetails = ({
         setIsActivityRescheduling,
         setShowTakeActionOptions,
         setIsCompletionDateChangeOpen,
+        activeComment,
+        setActiveComment,
     })
 
     const showHideActivityContent = handleShowHideContent(
@@ -172,7 +174,6 @@ export const ActivityDetails = ({
             onClose={() => handleClose()}
             anchor="right"
         >
-            setCommentText
             <Header
                 options={{
                     text: {

@@ -29,6 +29,8 @@ export const useActivityDetails = ({
     setIsActivityRescheduling,
     setShowTakeActionOptions,
     setIsCompletionDateChangeOpen,
+    activeComment,
+    setActiveComment,
 }: {
     activity?: Nullable<IActivityDetails>
     handleClose: () => void
@@ -39,6 +41,8 @@ export const useActivityDetails = ({
     setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     setShowTakeActionOptions: React.Dispatch<SetStateAction<boolean>>
     setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
+    activeComment: string
+    setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
@@ -142,6 +146,7 @@ export const useActivityDetails = ({
             comments: commentText,
             activityScheduleId: activity?.id ?? '',
             createdBy: userId ?? '',
+            id: activeComment ?? '',
             lstdocument: docs?.map((doc) => ({
                 docfile: doc.image.slice(doc.image.indexOf(',') + 1),
                 docname: doc.name,
@@ -242,6 +247,7 @@ export const useActivityDetails = ({
         {
             onSuccess: () => {
                 getComments.refetch()
+                setActiveComment('')
             },
         }
     )

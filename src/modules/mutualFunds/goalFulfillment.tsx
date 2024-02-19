@@ -18,7 +18,7 @@ import {
 } from '@mui/material'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
-import { useViewPort } from 'src/hooks'
+import { useKYCStatus, useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { Goal, Nullable } from 'src/utilities'
 
@@ -47,6 +47,7 @@ export function GoalFulfillment({
     const { isDesktop } = useViewPort()
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
+    const { handleVerifyKYCStatus } = useKYCStatus()
     return (
         <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
             <Header
@@ -149,6 +150,7 @@ export function GoalFulfillment({
                         <Link
                             style={{ textDecoration: 'none' }}
                             to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`}
+                            onClick={handleVerifyKYCStatus}
                         >
                             <Card className="goalInfo-card">
                                 <Stack

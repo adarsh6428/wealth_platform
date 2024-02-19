@@ -17,6 +17,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGoalsForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     postDataForKyc: `${CUSTOMER_BASE_URL}/customers/SendOTP`,
     otpVerification: `${CUSTOMER_BASE_URL}/customers/VerifyOTP`,
+    getKYCStatus: `${CUSTOMER_BASE_URL}/GetKYCStatus/${apiArgs?.customerId}`,
     addCustomer: `${CUSTOMER_BASE_URL}/addcustomers`,
     postAddress: `${CUSTOMER_BASE_URL}/customers/address`,
     postGoals: `${CUSTOMER_BASE_URL}/Insertgoalsdetails`,

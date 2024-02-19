@@ -27,6 +27,7 @@ import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useKYCStatus } from 'src/hooks'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IFnaInput } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
@@ -356,6 +357,8 @@ export const ClientProfile = () => {
         new Date(fnaInput?.updatedAt ?? new Date())
     )
 
+    const { handleVerifyKYCStatus } = useKYCStatus()
+
     return (
         <Stack>
             <Header
@@ -615,6 +618,7 @@ export const ClientProfile = () => {
                             sx={{ p: 0 }}
                             variant="text"
                             href={`/${customerData?.customerId}/mutual-funds`}
+                            onClick={handleVerifyKYCStatus}
                         >
                             START DIRECT SALE
                         </Button>

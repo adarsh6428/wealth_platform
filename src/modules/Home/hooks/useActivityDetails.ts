@@ -1,3 +1,4 @@
+import { format, formatDistance } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
@@ -7,6 +8,7 @@ import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IMessageLogs,
     IPostComment,
     Nullable,
     TakeActionMasters,
@@ -24,9 +26,11 @@ export const useActivityDetails = ({
     docs,
     setDocs,
     setIsActivityClosure,
-    setIsActivityPostponement,
+    setIsActivityRescheduling,
     setShowTakeActionOptions,
     setIsCompletionDateChangeOpen,
+    activeComment,
+    setActiveComment,
 }: {
     activity?: Nullable<IActivityDetails>
     handleClose: () => void
@@ -34,9 +38,11 @@ export const useActivityDetails = ({
     docs: Nullable<IDocFormat[]>
     setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
     setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
-    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     setShowTakeActionOptions: React.Dispatch<SetStateAction<boolean>>
     setIsCompletionDateChangeOpen: React.Dispatch<SetStateAction<boolean>>
+    activeComment: string
+    setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
     const { userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
@@ -44,6 +50,9 @@ export const useActivityDetails = ({
         useState<Nullable<ICustomerAllDetails>>(null)
     const [activityComments, setActivityComments] =
         useState<Nullable<IComments[]>>(null)
+    const [activityClosureSchedule, setActivityClosureSchedule] = useState<
+        IMessageLogs[]
+    >([])
     const [commentText, setCommentText] = useState('')
     const navigate = useNavigate()
 
@@ -59,11 +68,12 @@ export const useActivityDetails = ({
             onSuccess: (res) => {
                 const resData = res?.data?.response
                 setCustomerData(resData)
+                console.log(resData)
             },
             onError: (err) => console.log(err),
             enabled:
                 !!activity?.uniqueID &&
-                activity?.activityName === 'BIRTHDAY_GREETINGS',
+                activity?.activityName === 'NEW_LEADS_ASSIGNED',
         }
     )
 
@@ -136,6 +146,7 @@ export const useActivityDetails = ({
             comments: commentText,
             activityScheduleId: activity?.id ?? '',
             createdBy: userId ?? '',
+            id: activeComment ?? '',
             lstdocument: docs?.map((doc) => ({
                 docfile: doc.image.slice(doc.image.indexOf(',') + 1),
                 docname: doc.name,
@@ -149,17 +160,12 @@ export const useActivityDetails = ({
     const queryClient = useQueryClient()
 
     const updateActivityStatus = useMutation({
-        mutationFn: (payload: {
-            status?: string
-            date?: string
-            review?: string
-        }) =>
+        mutationFn: (payload: { status?: string; date?: string }) =>
             authAxios.post(getApiUrl('updateActivityStatus'), {
                 activityScheduleId: activity?.id,
                 status: payload.status,
                 updatedBy: userId,
                 date: payload.date,
-                review: payload.review,
             }),
         onSuccess: () => {
             queryClient.refetchQueries('getAgentActivities')
@@ -179,47 +185,96 @@ export const useActivityDetails = ({
         }
     }
 
-    const handleRequestforClosure = (comment: string) => {
-        updateActivityStatus.mutate(
-            {
-                review: comment,
-                status: 'REQUEST_CLOSED',
+    // Request for Closure Form - Start
+    const getClosureScheduleActivity = useQuery(
+        ['getActivityScheduleLog', activity],
+        () =>
+            authAxios.get(
+                getApiUrl('getActivityScheduleLog', {
+                    activityId: activity?.id ?? '',
+                })
+            ),
+        {
+            enabled: !!activity?.id,
+            onSuccess: (res) => {
+                setActivityClosureSchedule(res.data.response)
             },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
+        }
+    )
+
+    const postClosureForm = useMutation({
+        mutationFn: (payload: {
+            remark: string
+            stages: string
+            nextActivityDate?: string
+            status?: string
+        }) =>
+            authAxios.post(getApiUrl('postActivityScheduleLog'), {
+                activityScheduleId: activity?.id,
+                remark: payload.remark,
+                createdBy: userId,
+                stages: payload.stages,
+                status: payload.status ?? '',
+                nextActivityDate: payload.nextActivityDate ?? null,
+            }),
+        onSuccess: () => {
+            queryClient.refetchQueries('getAgentActivities')
+            getClosureScheduleActivity.refetch()
+            // handleClose()
+        },
+    })
+
+    const handleRequestforClosureSchedule = (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => {
+        postClosureForm.mutate({
+            remark: payload.remark,
+            stages: payload.stages,
+            nextActivityDate: payload.date,
+        })
     }
 
-    const handleRequestforPostponement = (commentPayload: {
-        comment: string
-        date: string
-    }) => {
-        updateActivityStatus.mutate(
-            {
-                review: commentPayload.comment,
-                date: commentPayload.date,
-                status: 'POSTPONEMENT',
+    const deleteComment = useMutation(
+        ['updateActivityComment'],
+        ({ id, delType }: { id: string; delType: string }) =>
+            authAxios.post(getApiUrl('updateActivityComment'), {
+                id,
+                deleteType: delType,
+                updatedBy: userId,
+            }),
+        {
+            onSuccess: () => {
+                getComments.refetch()
+                setActiveComment('')
             },
-            {
-                onSuccess: () => {
-                    handleClose()
-                },
-            }
-        )
+        }
+    )
+
+    const handleDeleteCommentAttachment = (documentId: string) => {
+        deleteComment.mutate({
+            delType: 'DOCUMENT',
+            id: documentId,
+        })
+    }
+
+    const handleDeleteComment = (commentId: string) => {
+        deleteComment.mutate({
+            delType: 'COMMENT',
+            id: commentId,
+        })
     }
 
     const handleOpenActivityClosure = () => {
         setIsActivityClosure(true)
-        setIsActivityPostponement(false)
+        setIsActivityRescheduling(false)
         setShowTakeActionOptions(false)
     }
 
     const handleOpenActivityPostponement = () => {
         setIsActivityClosure(false)
-        setIsActivityPostponement(true)
+        setIsActivityRescheduling(true)
         setShowTakeActionOptions(false)
     }
 
@@ -228,15 +283,17 @@ export const useActivityDetails = ({
         const takeActionMasters: TakeActionMasters = {
             NEW_LEADS_ASSIGNED: [
                 {
-                    label: 'START CLIENT CREATION FLOW',
-                    action: () => navigate(`/${activity?.uniqueID}/profile`),
+                    label: 'Start client creation flow',
+                    action: () => {
+                        navigate(`/${activity?.uniqueID}/profile`)
+                    },
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
             ],
@@ -249,11 +306,11 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
             ],
@@ -263,11 +320,11 @@ export const useActivityDetails = ({
                     action: () => console.log('clicked Retake FNA now'),
                 },
                 {
-                    label: 'REQUEST POSTPONEMENT',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
-                    label: 'REQUEST CLOSURE',
+                    label: 'Request Closure',
                     action: () => handleOpenActivityClosure(),
                 },
             ],
@@ -281,7 +338,7 @@ export const useActivityDetails = ({
                     action: () => console.log('clicked send payment link'),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -320,13 +377,11 @@ export const useActivityDetails = ({
                 {
                     label: 'Retry Mutual Fund setup',
                     action: () => {
-                        setIsCompletionDateChangeOpen(true)
-                        setShowTakeActionOptions(false)
-                        // handleClose()
+                        navigate(`/${activity?.uniqueID}/mutual-funds/`)
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -343,7 +398,7 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Scheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -377,7 +432,7 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -394,7 +449,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -411,7 +466,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -523,7 +578,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -557,7 +612,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -606,7 +661,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -623,7 +678,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -647,7 +702,7 @@ export const useActivityDetails = ({
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -679,12 +734,11 @@ export const useActivityDetails = ({
                 {
                     label: 'Resume fna now',
                     action: () => {
-                        console.log('clicked Resume FNA now')
-                        handleClose()
+                        navigate(`/${activity?.uniqueID}/fna`)
                     },
                 },
                 {
-                    label: 'Requet Postponement',
+                    label: 'Request Rescheduling',
                     action: () => handleOpenActivityPostponement(),
                 },
                 {
@@ -697,125 +751,10 @@ export const useActivityDetails = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activity?.uniqueID])
 
-    interface Details {
-        [key: string]: {
-            dateFromTo?: boolean
-            activityTitle?: boolean
-            activityDesc?: boolean
-            customerAgentDetail?: boolean
-            planProductDetail?: boolean
-            moreText1?: boolean
-            moreText2?: boolean
-            assignedBy?: boolean
-        }
-    }
-
-    const handleShowHideContent = (activityType: string) => {
-        const defaultDataShow = {
-            dateFromTo: true,
-            activityTitle: true,
-            activityDesc: true,
-            customerAgentDetail: true,
-            moreText1: true,
-        }
-
-        const details: Details = {}
-
-        return {
-            ...defaultDataShow,
-            ...details[activityType],
-        }
-    }
-
-    const cardActivityTitle = (activityType: string, name: string) => {
+    const cardActivitymoreText1 = (activityType: string) => {
         switch (activityType) {
             case 'NEW_LEADS_ASSIGNED':
-                return `Contact this new lead - ${name}, assigned to you recently.`
-            case 'PITCH_PRODUCT':
-                return `Advise these life insurance products to your new customer.`
-            case 'COMPLETE_FNA_GOAL':
-                return `Complete ${name}'s Financial Profile Assessment & Goal Planning.`
-            case 'RETAKE_FNA_GOAL':
-                return `Renew ${name}'s Financial Profile Assessment.`
-            case 'COLLECT_PAYMENT':
-                return `Collect pending payment from ${name}!`
-            case 'COLLECT_FAILED_PAYMENT':
-                return `Collect failed payment from ${name}.`
-            case 'CLIENT_REGISTRATION_FAILED':
-                return `${name}'s registration at BSE has failed. Retry again.`
-            case 'REGISTER_MANDATE':
-                return `Close ${name}'s pending mutual fund mandate.`
-            case 'MUTUAL_FUND_TRANSACTION_FAILED':
-                return `${name}'s mandate registration has failed. Please retry.`
-            case 'UPSELL_CROSS_SELL':
-                return `New cross-sell opportunity to ${name}.`
-            case 'COMPLETE_APPLICATION':
-                return `Close ongoing application from ${name}.`
-            case 'ADDITIONAL_INVESTMENT':
-                return `Recommended more investments to ${name}.`
-            case 'APPROVE_MF_TRADE':
-                return `${name}'s approval on Mutual Fund transactions is pending.`
-            case 'RENEWAL_PAYMENT_COLLECTION':
-                return `Time to collect premium from ${name} for his renewal.`
-            case 'RENEWAL_PAYMENT_NOTICE':
-                return `Inform ${name} about their upcoming renewal, well in advance.`
-            case 'RENEWAL_OF_SIP':
-                return `${name}'s SIP renewal is pending.`
-            case 'BIRTHDAY_GREETINGS':
-                return `Don't miss out on wishing ${name} for their birthday!`
-            case 'WEDDING ANNIVERSARY':
-                return `It was ${name}'s wedding anniversary recently.`
-            case 'MARRIAGE_WISHESH':
-                return `Your client - ${name}, entered a new life stage recently.`
-            case 'GENERAL_CATCH_UP':
-                return `It's time for a quick catchup with your client - ${name}.`
-            default:
-                return `Unexpected Error`
-        }
-    }
-
-    const cardActivityDesText = (activityType: string, name: string) => {
-        switch (activityType) {
-            case 'NEW_LEADS_ASSIGNED':
-                return `Please contact the customer and try to take an online/offline assignment to discuss it further.`
-            case 'PITCH_PRODUCT':
-                return `You have recently completed all analysis for your new customer ${name}. Discuss a suitable product with him with to improve his FNA score.`
-            case 'COMPLETE_FNA_GOAL':
-                return `You have not yet completed the required analysis activities for your new customer. Please work with them to get a holistic picture of their finances.`
-            case 'RETAKE_FNA_GOAL':
-                return `${name}'s previous assessment was more than 365 days ago. It's time to re-assess his finances.`
-            case 'COLLECT_PAYMENT':
-                return `${name}'s previous assessment was more than 365 days ago. It's time to re-assess his finances.`
-            case 'COLLECT_FAILED_PAYMENT':
-                return `${name}'s payment for his life insurance application didn't go through. You can ask them to retry payment or collect a different record of payment made.`
-            case 'CLIENT_REGISTRATION_FAILED':
-                return `Reach out to the client and retry with fresh details.`
-            case 'REGISTER_MANDATE':
-                return `Mandate was not recorded even after 7 days of initial account onboarding.`
-            case 'MUTUAL_FUND_TRANSACTION_FAILED':
-                return `You can retry mandate registration with different details this time for better chances for success.`
-            case 'UPSELL_CROSS_SELL':
-                return `With the recent <product> that has been purchased by ${name} yesterday, we feel this <product> can be a perfect additional buy.`
-            case 'COMPLETE_APPLICATION':
-                return `Payment for Life Insurance application is collected 2 days ago. Submission of the final form is still pending.`
-            case 'ADDITIONAL_INVESTMENT':
-                return `Feasible market conditions call for additional investments by all types of investors.`
-            case 'APPROVE_MF_TRADE':
-                return `${name} has not approved the transaction yet on the link that was shared with them.`
-            case 'RENEWAL_PAYMENT_COLLECTION':
-                return `Advise client to pay their renewal fee to avoid their policy from getting lapsed.`
-            case 'RENEWAL_PAYMENT_NOTICE':
-                return `Inform client about their renewal in advance so that they can manage their expenses.`
-            case 'RENEWAL_OF_SIP':
-                return `${name} has not approved the transaction yet on the link that was shared with them.`
-            case 'BIRTHDAY_GREETINGS':
-                return `It's important to communicate with clients on special occasions.`
-            case 'WEDDING ANNIVERSARY':
-                return `It's important to communicate with clients on special occasions.`
-            case 'MARRIAGE_WISHESH':
-                return `It's important to communicate with clients on special occasions.`
-            case 'GENERAL_CATCH_UP':
-                return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
+                return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
             default:
                 return `Unexcepted Error`
         }
@@ -833,12 +772,13 @@ export const useActivityDetails = ({
         handleDocs,
         postComment,
         updateActivityStatus,
-        handleShowHideContent,
         handleDeleteDoc,
-        cardActivityTitle,
-        cardActivityDesText,
         handleStatusChange,
-        handleRequestforClosure,
-        handleRequestforPostponement,
+        handleRequestforClosureSchedule,
+        handleDeleteCommentAttachment,
+        handleDeleteComment,
+        activityClosureSchedule,
+        getClosureScheduleActivity,
+        cardActivitymoreText1,
     }
 }

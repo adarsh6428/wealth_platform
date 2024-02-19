@@ -1,12 +1,19 @@
+import { yupResolver } from '@hookform/resolvers/yup'
 import {
+    AttachFile,
     CalendarMonthOutlined,
     Close,
     Delete,
     DeleteOutline,
+    OpenInFullOutlined,
+    SendOutlined,
 } from '@mui/icons-material'
 import {
     Box,
     Button,
+    Card,
+    Chip,
+    CircularProgress,
     Dialog,
     Drawer,
     IconButton,
@@ -15,8 +22,21 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
-import { IActivityDetails, Nullable } from 'src/utilities'
+import { AxiosResponse } from 'axios'
+import { format } from 'date-fns'
+import { SetStateAction } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { UseMutationResult } from 'react-query'
+import { DateInput, TextInput } from 'src/components'
+import { tomorrow } from 'src/modules/addClient/constant'
+import {
+    IActivityDetails,
+    IPostComment,
+    Nullable,
+    formRequestClosure,
+    formSchedulingReqest,
+} from 'src/utilities'
+import { IDocFormat } from '..'
 
 export const ViewDocBeforeUpload = ({
     isViewDocOpen,
@@ -75,15 +95,33 @@ export const ActivityRequestClosureDialog = ({
     setIsActivityClosure,
     activity,
     name,
-    handleRequestforClosure,
+    handleRequestforClosureSchedule,
 }: {
     isActivityClosure: boolean
     setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforClosure: (str: string) => void
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+    }) => void
 }) => {
-    const [reasonClosure, setReasonClosure] = useState<string>('')
+    const formRequestForClosure = useForm({
+        defaultValues: {
+            remark: '',
+        },
+        resolver: yupResolver(formRequestClosure),
+    })
+
+    const handleSubmit = formRequestForClosure.handleSubmit((values) => {
+        handleRequestforClosureSchedule({
+            remark: values.remark,
+            stages: 'REQUEST_CLOSED',
+        })
+        formRequestForClosure.reset()
+        setIsActivityClosure(false)
+    })
+
     return (
         <DialogActivityOptionsStyle
             open={isActivityClosure}
@@ -95,81 +133,100 @@ export const ActivityRequestClosureDialog = ({
                 },
             }}
         >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon" disableRipple>
-                        <Close />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Closure
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Reason For Closure
-                    </Typography>
-                    <TextField
-                        placeholder="Enter Reason For Closure"
-                        fullWidth
-                        multiline
-                        value={reasonClosure}
-                        onChange={(e) => setReasonClosure(e.target.value)}
-                        rows={4}
-                        InputProps={{
-                            className: 'reason-multiline',
-                        }}
-                    />
-                </Box>
+            <FormProvider {...formRequestForClosure}>
+                <Stack className="main-container">
+                    <Stack className="align-center">
+                        <IconButton className="main-dialog-icon" disableRipple>
+                            <Close />
+                        </IconButton>
+                        <Typography variant="h1" className="dialog-title">
+                            Activity Clossdaure
+                        </Typography>
+                        <Typography variant="body2" sx={{ mt: 1 }}>
+                            {`${activity?.taskHeading} - ${name}`}
+                        </Typography>
+                    </Stack>
+                    <Box>
+                        <TextInput
+                            label="Reason For Closure"
+                            placeholder="Enter Reason For Closure"
+                            fullWidth
+                            name="remark"
+                            // rows={4}
+                            // multiline
+                            // InputProps={{
+                            //     className: 'reason-multiline',
+                            // }}
+                        />
+                    </Box>
 
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            handleRequestforClosure(reasonClosure)
-                        }}
-                    >
-                        Request Closure
-                    </Button>
-                    <Button
-                        onClick={() => setIsActivityClosure(!isActivityClosure)}
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
+                    <Box>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            type="submit"
+                            onClick={() => {
+                                handleSubmit()
+                            }}
+                        >
+                            Request Closure
+                        </Button>
+                        <Button
+                            onClick={() =>
+                                setIsActivityClosure(!isActivityClosure)
+                            }
+                            fullWidth
+                            variant="text"
+                            sx={{ mt: 2 }}
+                        >
+                            Cancel
+                        </Button>
+                    </Box>
+                </Stack>
+            </FormProvider>
         </DialogActivityOptionsStyle>
     )
 }
 
-export const ActivityPostponementDialog = ({
-    isActivityPostponement,
-    setIsActivityPostponement,
+export const ActivityRescheduleDialog = ({
+    isActivityRescheduling,
+    setIsActivityRescheduling,
     activity,
     name,
-    handleRequestforPostponement,
+    handleRequestforClosureSchedule,
 }: {
-    isActivityPostponement: boolean
-    setIsActivityPostponement: React.Dispatch<SetStateAction<boolean>>
+    isActivityRescheduling: boolean
+    setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
     activity?: Nullable<IActivityDetails>
     name?: Nullable<string>
-    handleRequestforPostponement: (reqPayload: {
-        comment: string
-        date: string
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+        date?: string
     }) => void
 }) => {
-    const [comment, setComment] = useState<string>('')
-    const [date, setDate] = useState<string>('')
+    const formRequestForScheduling = useForm({
+        defaultValues: {
+            remark: '',
+            date: '',
+        },
+        resolver: yupResolver(formSchedulingReqest),
+    })
+
+    const handleSubmit = formRequestForScheduling.handleSubmit((values) => {
+        handleRequestforClosureSchedule({
+            remark: values.remark,
+            stages: 'REQUEST_RESCHEDULE',
+            date: format(new Date(values.date ?? ''), 'dd-MM-yyyy'),
+        })
+        formRequestForScheduling.reset()
+        setIsActivityRescheduling(false)
+    })
+
     return (
         <DialogActivityOptionsStyle
-            open={isActivityPostponement}
-            onClose={() => setIsActivityPostponement(!isActivityPostponement)}
+            open={isActivityRescheduling}
+            onClose={() => setIsActivityRescheduling(!isActivityRescheduling)}
             fullWidth
             PaperProps={{
                 style: {
@@ -177,73 +234,59 @@ export const ActivityPostponementDialog = ({
                 },
             }}
         >
-            <Stack className="main-container">
-                <Stack className="align-center">
-                    <IconButton className="main-dialog-icon">
-                        <CalendarMonthOutlined />
-                    </IconButton>
-                    <Typography variant="h1" className="dialog-title">
-                        Activity Postponement
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 1 }}>
-                        {`${activity?.taskHeading} - ${name}`}
-                    </Typography>
-                </Stack>
-                <Box>
-                    <Typography variant="h6" className="text-req">
-                        Suggested Date of Closure
-                    </Typography>
-                    <TextField
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                        placeholder="Select Date"
-                        fullWidth
-                    />
-                    <Typography
-                        variant="h6"
-                        className="text-req"
-                        sx={{ mt: 1.5 }}
-                    >
-                        Reason For Postponement
-                    </Typography>
-                    <TextField
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        placeholder="Enter Reason For Postponement"
-                        fullWidth
-                        multiline
-                        rows={4}
-                        InputProps={{
-                            className: 'reason-multiline',
-                        }}
-                    />
-                </Box>
+            <FormProvider {...formRequestForScheduling}>
+                <Stack className="main-container">
+                    <Stack className="align-center">
+                        <IconButton className="main-dialog-icon">
+                            <CalendarMonthOutlined />
+                        </IconButton>
+                        <Typography variant="h1" className="dialog-title">
+                            Activity Rescheduling
+                        </Typography>
+                        <Typography variant="body2" sx={{ mt: 1 }}>
+                            {`${activity?.taskHeading} - ${name}`}
+                        </Typography>
+                    </Stack>
+                    <Box>
+                        <DateInput
+                            name="date"
+                            fullWidth
+                            disablePast
+                            minDate={tomorrow}
+                            label="Suggested Date of Closure"
+                        />
+                        <TextInput
+                            label="Reason For Rescheduling"
+                            placeholder="Enter Reason For Closure"
+                            fullWidth
+                            name="remark"
+                            // rows={4}
+                        />
+                    </Box>
 
-                <Box>
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        onClick={() => {
-                            handleRequestforPostponement({
-                                comment,
-                                date,
-                            })
-                        }}
-                    >
-                        REQUEST POSTPONEMENT
-                    </Button>
-                    <Button
-                        onClick={() =>
-                            setIsActivityPostponement(!isActivityPostponement)
-                        }
-                        fullWidth
-                        variant="text"
-                        sx={{ mt: 2 }}
-                    >
-                        Cancel
-                    </Button>
-                </Box>
-            </Stack>
+                    <Box>
+                        <Button
+                            fullWidth
+                            variant="contained"
+                            onClick={handleSubmit}
+                        >
+                            Request Rescheduling
+                        </Button>
+                        <Button
+                            onClick={() =>
+                                setIsActivityRescheduling(
+                                    !isActivityRescheduling
+                                )
+                            }
+                            fullWidth
+                            variant="text"
+                            sx={{ mt: 2 }}
+                        >
+                            Cancel
+                        </Button>
+                    </Box>
+                </Stack>
+            </FormProvider>
         </DialogActivityOptionsStyle>
     )
 }
@@ -317,11 +360,15 @@ export const RequestCompletionDateChangeDialog = ({
 )
 
 export const DeleteCommentDialog = ({
+    activeComment,
     isDeleteCommentActive,
     setIsDeleteCommentActive,
+    handleDeleteComment,
 }: {
+    activeComment: string
     isDeleteCommentActive: boolean
     setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
+    handleDeleteComment: (commentId: string) => void
 }) => (
     <DialogActivityOptionsStyle
         open={isDeleteCommentActive}
@@ -348,7 +395,14 @@ export const DeleteCommentDialog = ({
             </Stack>
 
             <Box>
-                <Button fullWidth variant="contained">
+                <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() => {
+                        handleDeleteComment(activeComment)
+                        setIsDeleteCommentActive(false)
+                    }}
+                >
                     Delete Comment
                 </Button>
                 <Button
@@ -367,11 +421,15 @@ export const DeleteCommentDialog = ({
 )
 
 export const DeleteCommentAttachmentDialog = ({
+    activeComment,
     isDeleteCommentAttachmentActive,
     setIsDeleteCommentAttachmentActive,
+    handleDeleteCommentAttachment,
 }: {
+    activeComment: string
     isDeleteCommentAttachmentActive: boolean
     setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
+    handleDeleteCommentAttachment: (documentId: string) => void
 }) => (
     <DialogActivityOptionsStyle
         open={isDeleteCommentAttachmentActive}
@@ -400,8 +458,15 @@ export const DeleteCommentAttachmentDialog = ({
             </Stack>
 
             <Box>
-                <Button fullWidth variant="contained">
-                    Delete Comment
+                <Button
+                    fullWidth
+                    variant="contained"
+                    onClick={() => {
+                        handleDeleteCommentAttachment(activeComment)
+                        setIsDeleteCommentAttachmentActive(false)
+                    }}
+                >
+                    Delete Attachment
                 </Button>
                 <Button
                     onClick={() =>
@@ -418,6 +483,167 @@ export const DeleteCommentAttachmentDialog = ({
             </Box>
         </Stack>
     </DialogActivityOptionsStyle>
+)
+
+export const ActivityCommentRoll = ({
+    isAddCommentOpen,
+    setIsAddCommentOpen,
+    postComment,
+    handleDocs,
+    postActivityComment,
+    commentText,
+    setCommentText,
+    docs,
+    setIsViewDocOpen,
+    setCurrentViewDoc,
+    handleDeleteDoc,
+}: {
+    isAddCommentOpen: boolean
+    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+    postComment: UseMutationResult<
+        AxiosResponse,
+        unknown,
+        IPostComment,
+        unknown
+    >
+    handleDocs: ({ imgList }: { imgList: FileList }) => void
+    postActivityComment: () => void
+    commentText: string
+    setCommentText: React.Dispatch<SetStateAction<string>>
+    docs: Nullable<IDocFormat[]>
+    setIsViewDocOpen: React.Dispatch<SetStateAction<boolean>>
+    setCurrentViewDoc: React.Dispatch<
+        SetStateAction<{ name: string; file: string }>
+    >
+    handleDeleteDoc: (docName: string) => void
+}) => (
+    <Drawer
+        open={isAddCommentOpen}
+        onClose={() => setIsAddCommentOpen(false)}
+        anchor="bottom"
+        sx={{
+            zIndex: '1500',
+            backgroundColor: 'transparent',
+            '.MuiDrawer-paper': {
+                backgroundColor: 'primary.dark',
+            },
+        }}
+        PaperProps={{
+            style: {
+                borderRadius: '0px',
+                backgroundColor: 'primary.dark',
+            },
+        }}
+    >
+        {postComment.isLoading ? (
+            <CircularProgress
+                size={40}
+                color="secondary"
+                sx={{ alignSelf: 'center' }}
+            />
+        ) : (
+            <Card sx={{ backgroundColor: 'transparent' }}>
+                <TextField
+                    placeholder="Enter your comment here"
+                    InputProps={{
+                        startAdornment: (
+                            <Button
+                                variant="text"
+                                component="label"
+                                color="secondary"
+                                sx={{ minWidth: 'auto' }}
+                            >
+                                <AttachFile />
+                                <VisuallyHiddenInput
+                                    type="file"
+                                    id="file"
+                                    multiple
+                                    onChange={(e) => {
+                                        handleDocs({
+                                            imgList:
+                                                e.target.files ??
+                                                ({} as FileList),
+                                        })
+                                    }}
+                                />
+                            </Button>
+                        ),
+                        endAdornment: (
+                            <Button
+                                variant="text"
+                                component="label"
+                                color="secondary"
+                                sx={{ minWidth: 'auto' }}
+                                onClick={() => postActivityComment()}
+                                disabled={commentText.length === 0}
+                            >
+                                <SendOutlined />
+                            </Button>
+                        ),
+                        sx: {
+                            position: 'sticky',
+                            border: 0,
+                            backgroundColor: 'primary.dark',
+                        },
+                    }}
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    fullWidth
+                    multiline
+                    maxRows={4}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' && commentText.length > 0) {
+                            postActivityComment()
+                        }
+                    }}
+                    sx={{
+                        '& fieldset': {
+                            border: 0,
+                        },
+                    }}
+                />
+                {docs ? (
+                    <Stack
+                        bgcolor="transparent"
+                        px={2}
+                        py={1.5}
+                        direction="row"
+                        gap={1}
+                        flexWrap="wrap"
+                    >
+                        {docs?.map((doc) => (
+                            <Chip
+                                sx={{
+                                    backgroundColor: 'background.default',
+                                    height: '40px',
+                                    borderRadius: 6,
+                                    px: 2,
+                                }}
+                                key={doc.name}
+                                label={doc.name}
+                                icon={
+                                    <OpenInFullOutlined
+                                        onClick={() => {
+                                            setIsViewDocOpen(true)
+                                            setCurrentViewDoc({
+                                                name: doc.name,
+                                                file: doc.image,
+                                            })
+                                        }}
+                                        sx={{
+                                            color: 'common.redWarning',
+                                        }}
+                                    />
+                                }
+                                deleteIcon={<Delete />}
+                                onDelete={() => handleDeleteDoc(doc.name)}
+                            />
+                        ))}
+                    </Stack>
+                ) : null}
+            </Card>
+        )}
+    </Drawer>
 )
 
 const DialogActivityOptionsStyle = styled(Dialog)(({ theme }) => ({
@@ -466,3 +692,15 @@ const DrawerOptionsStyle = styled(Drawer)(() => ({
         marginTop: 3,
     },
 }))
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

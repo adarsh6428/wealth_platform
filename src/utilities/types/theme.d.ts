@@ -19,6 +19,7 @@ declare module '@mui/material/styles' {
         redWarning?: string
         greenWarm?: string
         lightGreen2?: string
+        darkGreen?: string
         darkBlue?: string
         brightYellow?: string
         themeBgBlue?: string

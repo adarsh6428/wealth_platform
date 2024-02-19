@@ -116,6 +116,7 @@ export const getTheme = () => {
                 greenWarm: '#268653',
                 lightGreen2: '#5ECC76',
                 darkBlue: '#003A4A',
+                darkGreen: '#185A27',
                 brightYellow: '#FFB800',
                 themeBgBlue: '#00BF4D',
             },
@@ -179,9 +180,9 @@ export const getTheme = () => {
                         padding: 8,
                     },
                     thumb: {
-                        height: 15,
-                        width: 15,
-                        margin: 2,
+                        height: 14,
+                        width: 14,
+                        margin: 3,
                         backgroundColor: baseTheme.palette.info.light,
                     },
                     track: {

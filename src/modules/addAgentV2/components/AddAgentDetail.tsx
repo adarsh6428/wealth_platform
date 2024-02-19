@@ -126,7 +126,7 @@ export function AddAgentDetail() {
                                 </Typography>
 
                                 <PhoneInput
-                                    label="Phone*"
+                                    label="Phone *"
                                     name="mobileNo"
                                     placeholder="Enter phone number"
                                     type="number"
@@ -136,11 +136,11 @@ export function AddAgentDetail() {
                                     placeholder="Select Phone Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Phone No. belongs to"
+                                    label="Phone No. belongs to *"
                                     name="phoneNoBelongsTo"
                                 />
                                 <TextInput
-                                    label="Email Address"
+                                    label="Email Address *"
                                     fullWidth
                                     name="emailId"
                                     placeholder="Enter email address"
@@ -150,7 +150,7 @@ export function AddAgentDetail() {
                                     placeholder="Select Email's Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Email belongs to"
+                                    label="Email belongs to *"
                                     name="emailBelongsTo"
                                 />
                             </Stack>

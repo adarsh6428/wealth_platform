@@ -10,10 +10,14 @@ import {
 import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useAddClientContext, useAgentContext } from 'src/providers'
+import {
+    useAddClientContext,
+    useAgentContext,
+    useCustomerContext,
+} from 'src/providers'
 
 export const ExistingRecord = () => {
-    const { clientData, profilePhoto } = useAddClientContext()
+    const { clientData } = useAddClientContext()
     const { agentDetails } = useAgentContext()
     const [searchParam, setSearchParam] = useSearchParams()
     const isOpen = useMemo(
@@ -29,6 +33,7 @@ export const ExistingRecord = () => {
         searchParam.set('existingDetail', 'true')
         setSearchParam(searchParam)
     }
+    const { profilePhoto } = useCustomerContext()
 
     return (
         <Dialog open={isOpen} onClose={handleClose} fullScreen>
@@ -52,7 +57,12 @@ export const ExistingRecord = () => {
                         For the provided PAN ({clientData?.panNumber}) and
                         Aadhaar ({clientData?.aadharNumber})
                     </Typography>
-                    <Stack direction="row" gap={2} my={2.5}>
+                    <Stack
+                        direction="row"
+                        gap={2}
+                        my={2.5}
+                        alignItems=" center"
+                    >
                         <Box>
                             <Box
                                 component="img"
@@ -79,7 +89,12 @@ export const ExistingRecord = () => {
                     <Stack gap={1} mb={2}>
                         <Typography variant="body1">Added On</Typography>
                         <Typography variant="h6">
-                            {format(new Date(), 'dd-MMM-yyyy')}
+                            {clientData?.addedOn
+                                ? format(
+                                      new Date(clientData.addedOn),
+                                      'dd-MMM-yyyy'
+                                  )
+                                : 'Not Found'}
                         </Typography>
                     </Stack>
                     <Stack
@@ -91,8 +106,7 @@ export const ExistingRecord = () => {
                         <Stack gap={1} mb={2}>
                             <Typography variant="body1">Added By</Typography>
                             <Typography variant="h6">
-                                {agentDetails?.firstName}{' '}
-                                {agentDetails?.lastName}
+                                {clientData?.addedByName || 'Not Found'}
                             </Typography>
                         </Stack>
                         <IconButton

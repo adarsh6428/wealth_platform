@@ -27,6 +27,7 @@ export interface IConfirmationDialogProps {
         title?: TypographyProps
         description?: TypographyProps
     }
+    children?: React.ReactNode
 }
 
 export const ConfirmationDialog: FC<

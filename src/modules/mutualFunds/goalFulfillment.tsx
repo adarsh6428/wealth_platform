@@ -16,12 +16,11 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import React from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
-import { useViewPort } from 'src/hooks'
+import { useKYCStatus, useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import { Goal } from 'src/utilities'
+import { Goal, Nullable } from 'src/utilities'
 
 const mutualFundOptions = [
     { label: 'More Flexible', value: true },
@@ -36,33 +35,31 @@ const unitLinkPlanOptions = [
     { label: 'Higher Charges', value: false },
 ]
 interface IGoalFulfillmentProps {
-    showGoalFulfillmentOptions: boolean
-    setShowGoalFulfillmentOptions: React.Dispatch<React.SetStateAction<boolean>>
-    selectedGoal?: Goal
+    onClose: () => void
+    selectedGoal: Nullable<Goal>
 }
 export function GoalFulfillment({
-    showGoalFulfillmentOptions,
-    setShowGoalFulfillmentOptions,
+    onClose,
     selectedGoal,
 }: IGoalFulfillmentProps) {
     const theme = useTheme()
-    const { isDesktop } = useViewPort()
     const navigate = useNavigate()
+    const { isDesktop } = useViewPort()
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
+    const { handleVerifyKYCStatus } = useKYCStatus()
     return (
-        <Dialog
-            PaperComponent={DarkPaper}
-            open={showGoalFulfillmentOptions}
-            fullScreen
-        >
+        <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
             <Header
                 options={{
                     icon: {
                         secondary: <InfoOutlined />,
                     },
                     iconAction: {
-                        primary: () => setShowGoalFulfillmentOptions(false),
+                        primary: () => {
+                            navigate(-1)
+                            onClose()
+                        },
                     },
                     text: {
                         title: 'Goal Fulfillment Options',
@@ -153,6 +150,7 @@ export function GoalFulfillment({
                         <Link
                             style={{ textDecoration: 'none' }}
                             to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`}
+                            onClick={handleVerifyKYCStatus}
                         >
                             <Card className="goalInfo-card">
                                 <Stack

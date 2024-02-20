@@ -1,6 +1,7 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { Box, IconButton, Stack, Typography, styled } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
+import { useCustomerContext } from 'src/providers'
 
 interface MFHeaderProps {
     showShareIcon?: boolean
@@ -15,6 +16,7 @@ export function MutualFundsHeader({
     ...props
 }: MFHeaderProps) {
     const navigate = useNavigate()
+    const { customerData } = useCustomerContext()
     return (
         <MFHeaderStyled>
             <IconButton onClick={() => navigate(-1)}>
@@ -29,7 +31,7 @@ export function MutualFundsHeader({
                 ) : (
                     <>
                         <Typography variant="h6" className="text-content">
-                            Rohan Vikram Sharma
+                            {customerData?.fullName ?? 'Customer'}
                         </Typography>
                         <Typography variant="caption" className="sub-heading">
                             Mutual Fund Portfolio

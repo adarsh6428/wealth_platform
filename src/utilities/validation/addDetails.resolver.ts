@@ -4,17 +4,15 @@ export const addDetailSchema = yup.object().shape({
     occupation: yup.string().required('Required field'),
     taxStatus: yup.string().required('Required field'),
     phoneNoBelongsTo: yup.string().required('Required field'),
-    emailBelongsTo: yup.string(),
+    emailBelongsTo: yup.string().required('Required field'),
     mobileNo: yup
         .string()
         .required('Required field')
         .matches(indianPhoneNumberRegex, 'Invalid phone number'),
-    emailId: yup.string().test('email', 'Invalid email', (value) => {
-        if (!value) {
-            return true
-        }
-        return emailRegex.test(value)
-    }),
+    emailId: yup
+        .string()
+        .required('Required field')
+        .matches(emailRegex, 'Invalid email'),
     smokingStatus: yup.string().required('Required field'),
     // primaryBankAccount: yup.string(),
 })

@@ -1,4 +1,4 @@
-export const taxStatusMasters = [
+export const AllTaxStatusMasters = [
     { label: 'Individual', value: '01', key: 'P' },
     { label: 'On behalf of minor', value: '02', key: 'P' },
     { label: 'HUF', value: '03', key: 'H' },
@@ -60,14 +60,17 @@ export const taxStatusMasters = [
     { label: 'Local Authority', value: '79', key: 'L' },
 ]
 
+export const TaxStatusMastersToUse = [
+    { label: 'Individual', value: '01', key: 'P' },
+    { label: 'On behalf of minor', value: '02', key: 'P' },
+]
+
 export const minorTaxStatusMasters = [
     { label: 'On behalf of minor', value: '02', key: 'P' },
-    { label: 'NRI Child', value: '26', key: 'P' },
-    { label: 'NRI - Minor (NRO)', value: '28', key: 'P' },
 ]
 
 export const filterTaxStatusMasters = (ch: string) => {
-    const filteredTaxStatusMasters = taxStatusMasters.filter(
+    const filteredTaxStatusMasters = TaxStatusMastersToUse.filter(
         (item) => item.key === ch || item.key === 'Any' || item.key.includes(ch)
     )
     const filteredTaxStatusMastersWithoutKey = filteredTaxStatusMasters.map(

@@ -4,11 +4,47 @@ import { pdfjs } from 'react-pdf'
 import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-import { AppLayout } from './components'
+import {
+    ActivityList,
+    AdminLogin,
+    AgentProfile,
+    HiringAgent,
+    MyAgents,
+} from './AgentManagerModules'
+import { AgentManagerLayout, AppLayout } from './components'
+import { Test } from './components/test'
+import {
+    AddKycCertiticates,
+    AgentOnboardingLogin,
+    OnboardingStepperForm,
+} from './modules/AgentOnboarding'
 import { HomePage } from './modules/Home'
+import { Sell } from './modules/Sell'
+import { Service } from './modules/Service'
+import {
+    AgentEarning,
+    AgentGenerateNewReport,
+    AgentGoalDetails,
+    AgentGoalList,
+    AgentInfo,
+    AgentMainProfile,
+    AgentProfileDetails,
+    AgentProfileEditDetails,
+    AgentProspectFunnel,
+    AgentRatings,
+    AgentReports,
+    AgentSales,
+} from './modules/agentProfile'
+import { ClientDetails, ClientProfile } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
-import { Fna, StepController } from './modules/fna'
+import {
+    FNAFinancialAssessmentReport,
+    FinancialAnalysis,
+    FnaInfo,
+    FuturePlanning,
+} from './modules/fnaV2'
+import { FnaReportV2 } from './modules/fnaV2/components/FnaReportPdf/FnaReportV2'
 import {
     CustomiseHealthPlan,
     HealthCoverage,
@@ -19,32 +55,45 @@ import {
     PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
-import { Policies } from './modules/lifeInsurance'
-import { LifeInsuranceWrapper } from './modules/lifeInsurance/components/LifeInsurance'
-import { CustomizePlanDialog } from './modules/lifeInsurance/components/quotationForm'
-import { PaymentFailed } from './modules/lifeInsuranceV2'
-import { AdditionalDocument } from './modules/lifeInsuranceV2/components/AdditionalDocument'
-import { LifeInsuranceV2Stepper } from './modules/lifeInsuranceV2/components/LifeInsuranceV2Stepper'
-import { PaymentSuccess } from './modules/lifeInsuranceV2/components/PaymentSuccess'
-import { ReviewProposal } from './modules/lifeInsuranceV2/components/ReviewProposal'
+import {
+    CustomizePlanDialog,
+    LifeInsuranceWrapper,
+    Policies,
+} from './modules/lifeInsurance'
+import {
+    AdditionalDocument,
+    LifeInsuranceV2Stepper,
+    PaymentFailed,
+    PaymentSuccess,
+    ReviewProposal,
+} from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
-import { Cart, InvestmentOptions, Recommendations } from './modules/mutualFunds'
-import { FundDetails } from './modules/mutualFunds/fundDetails'
+import {
+    Cart,
+    FundDetails,
+    InvestmentOptions,
+    MFSetupFormWrapper,
+    Recommendations,
+    SuggestedMutualFunds,
+} from './modules/mutualFunds'
 import { Holdings } from './modules/mutualFunds/holdings'
 import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
 import { Redemption } from './modules/mutualFunds/redemption'
-import { FundSetupForm } from './modules/mutualFunds/setup/mutualFundsSetup'
-import { SuggestedMutualFunds } from './modules/mutualFunds/suggestedFunds'
 import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
 import { Proposal } from './modules/proposalForm'
+import { AuthStatus } from './modules/static'
 import Goals from './pages/goals'
-import Home from './pages/home'
 import {
     AddClientProvider,
+    AgentManagerAuthProvider,
+    AgentManagerProvider,
+    AgentOnboardAuthProvider,
+    AgentOnboardingProvider,
+    AgentProvider,
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
-    FNAProvider,
+    FnaGoalProvider,
     GlobalProvider,
     GoalsProvider,
     HealthMemberProvider,
@@ -52,9 +101,10 @@ import {
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
-    MFSetupFormProvider,
     MutualFundsProvider,
+    UserLoginAuthProvider,
 } from './providers'
+import { AddAgentProvider } from './providers/addAgent'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -78,228 +128,443 @@ function App() {
                         />
                         <CountryProvider>
                             <Routes>
-                                <Route path="/" element={<AppLayout />}>
-                                    <Route element={<AddClientProvider />}>
+                                <Route path="/test" element={<Test />} />
+                                <Route
+                                    path="/auth-status"
+                                    element={<AuthStatus />}
+                                />
+
+                                <Route
+                                    path="/"
+                                    element={<UserLoginAuthProvider />}
+                                >
+                                    <Route element={<AgentProvider />}>
                                         <Route element={<CustomerProvider />}>
                                             <Route
-                                                path="/"
-                                                element={<Home />}
-                                            />
-                                            <Route
-                                                path="/"
-                                                element={<HomePage />}
-                                            />
-                                            <Route
-                                                path="/:customerId/proposal-form"
-                                                element={<Proposal />}
-                                            />
-                                            <Route
-                                                element={
-                                                    <MutualFundsProvider />
-                                                }
+                                                element={<AddClientProvider />}
                                             >
                                                 <Route
-                                                    path="/:customerId/recommendations"
-                                                    element={
-                                                        <Recommendations />
-                                                    }
-                                                />
+                                                    path="/"
+                                                    element={<AppLayout />}
+                                                >
+                                                    <Route
+                                                        path="/:agentId/agent-profile"
+                                                        element={
+                                                            <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/details"
+                                                        element={
+                                                            <AgentProfileDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/edit"
+                                                        element={
+                                                            <AgentProfileEditDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/goals"
+                                                        element={
+                                                            <AgentGoalList />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/goals/:goalId"
+                                                        element={
+                                                            <AgentGoalDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/ratings"
+                                                        element={
+                                                            <AgentRatings />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/reports"
+                                                        element={
+                                                            <AgentReports />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/sales"
+                                                        element={<AgentSales />}
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/earning"
+                                                        element={
+                                                            <AgentEarning />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/info"
+                                                        element={<AgentInfo />}
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/reports/new"
+                                                        element={
+                                                            <AgentGenerateNewReport />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/prospect-funnel"
+                                                        element={
+                                                            <AgentProspectFunnel />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/profile"
+                                                        element={
+                                                            <ClientProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/profile/details"
+                                                        element={
+                                                            <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/"
+                                                        element={<HomePage />}
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/proposal-form"
+                                                        element={<Proposal />}
+                                                    />
+
+                                                    <Route
+                                                        path="/sell"
+                                                        element={<Sell />}
+                                                    />
+                                                    <Route
+                                                        path="/services"
+                                                        element={<Service />}
+                                                    />
+                                                    <Route
+                                                        element={
+                                                            <MutualFundsProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/recommendations"
+                                                            element={
+                                                                <Recommendations />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId?"
+                                                            element={
+                                                                <SuggestedMutualFunds />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId?/:fundId/details"
+                                                            element={
+                                                                <FundDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/:goalId?/:fundId/invest"
+                                                            element={
+                                                                <InvestmentOptions />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/cart/:BSEStarClientCode"
+                                                            element={<Cart />}
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/mutual-funds/setupForm"
+                                                            element={
+                                                                <MFSetupFormWrapper />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <CustomerAuthorisation />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <TransactionSuccess />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/holdings/:customerId/"
+                                                            element={
+                                                                <Holdings />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
+                                                            element={
+                                                                <TransactionsPage />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/redemption/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                            element={
+                                                                <Redemption />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/mutual-funds/details/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                            element={
+                                                                <MFDetails />
+                                                            }
+                                                        />
+                                                    </Route>
+
+                                                    <Route
+                                                        path="/login"
+                                                        element={<Login />}
+                                                    />
+                                                    <Route
+                                                        element={
+                                                            <FnaGoalProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/fna"
+                                                            element={
+                                                                <FnaInfo />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/test"
+                                                            element={
+                                                                <FnaReportV2 />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/assessment-report"
+                                                            element={
+                                                                <FNAFinancialAssessmentReport />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fna/financial-analysis"
+                                                            element={
+                                                                <FinancialAnalysis />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/goals"
+                                                            element={
+                                                                <FuturePlanning />
+                                                            }
+                                                        />
+                                                    </Route>
+                                                    <Route
+                                                        element={
+                                                            <LifeInsurancePolicyProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/life-insurance"
+                                                            element={
+                                                                <LifeInsuranceWrapper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/life-insurance/policies"
+                                                            element={
+                                                                <Policies />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            element={
+                                                                <LifeInsuranceQuotationProvider />
+                                                            }
+                                                        >
+                                                            <Route
+                                                                path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                                element={
+                                                                    <CustomizePlanDialog />
+                                                                }
+                                                            />
+                                                        </Route>
+                                                    </Route>
+                                                    <Route
+                                                        element={
+                                                            <LifeInsuranceProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/life-insurance/life-insurance"
+                                                            element={
+                                                                <LifeInsuranceV2Stepper />
+                                                            }
+                                                        />
+                                                    </Route>
+                                                    <Route
+                                                        path="/life-insurance/review-proposal"
+                                                        element={
+                                                            <ReviewProposal />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/life-insurance/additional-documents"
+                                                        element={
+                                                            <AdditionalDocument />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/life-insurance/payment-success"
+                                                        element={
+                                                            <PaymentSuccess />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/life-insurance/payment-fail"
+                                                        element={
+                                                            <PaymentFailed />
+                                                        }
+                                                    />
+                                                </Route>
+                                                <Route
+                                                    element={<GoalsProvider />}
+                                                >
+                                                    <Route
+                                                        path="/:customerId/goals"
+                                                        element={<Goals />}
+                                                    />
+                                                </Route>
 
                                                 <Route
-                                                    path="/:customerId/mutual-funds/:goalId?"
-                                                    element={
-                                                        <SuggestedMutualFunds />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/:customerId/mutual-funds/:goalId/:fundId/details"
-                                                    element={<FundDetails />}
-                                                />
-                                                <Route
-                                                    path="/:customerId/mutual-funds/:goalId?/:fundId/invest"
-                                                    element={
-                                                        <InvestmentOptions />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/:customerId/mutual-funds/cart"
-                                                    element={<Cart />}
-                                                />
-                                                <Route
-                                                    element={
-                                                        <MFSetupFormProvider />
-                                                    }
+                                                    element={<HealthProvider />}
                                                 >
                                                     <Route
-                                                        path="/:customerId/mutual-funds/setupForm"
+                                                        path="/:customerId/health-insurance"
                                                         element={
-                                                            <FundSetupForm />
+                                                            <InsuranceDisplay />
                                                         }
                                                     />
-                                                </Route>
-                                                <Route
-                                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
-                                                    element={
-                                                        <CustomerAuthorisation />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
-                                                    element={
-                                                        <TransactionSuccess />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/mutual-funds/holdings/:customerId/:BSEStarClientCode"
-                                                    element={<Holdings />}
-                                                />
-                                                <Route
-                                                    path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
-                                                    element={
-                                                        <TransactionsPage />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/mutual-funds/redemption/:customerId/:BSEStarClientCode"
-                                                    element={<Redemption />}
-                                                />
-                                                <Route
-                                                    path="/mutual-funds/details/:customerId/:BSEStarClientCode"
-                                                    element={<MFDetails />}
-                                                />
-                                            </Route>
-                                            <Route
-                                                path="/login"
-                                                element={<Login />}
-                                            />
-                                            <Route element={<FNAProvider />}>
-                                                <Route
-                                                    path="/:customerId/fna"
-                                                    element={<Fna />}
-                                                >
                                                     <Route
-                                                        path=":stepName"
+                                                        path="/:customerId/health-insurance/plans"
                                                         element={
-                                                            <StepController />
+                                                            <HealthInsuranceOffers />
                                                         }
                                                     />
-                                                </Route>
-                                            </Route>
-                                            <Route element={<GoalsProvider />}>
-                                                <Route
-                                                    path="/goals"
-                                                    element={<Goals />}
-                                                />
-                                            </Route>
-                                            <Route
-                                                element={
-                                                    <LifeInsurancePolicyProvider />
-                                                }
-                                            >
-                                                <Route
-                                                    path="/:customerId/life-insurance"
-                                                    element={
-                                                        <LifeInsuranceWrapper />
-                                                    }
-                                                />
-                                                <Route
-                                                    path="/:customerId/life-insurance/policies"
-                                                    element={<Policies />}
-                                                />
-                                                <Route
-                                                    element={
-                                                        <LifeInsuranceQuotationProvider />
-                                                    }
-                                                >
                                                     <Route
-                                                        path="/:customerId/life-insurance/policies/:policyId/quotation-form"
+                                                        path="/:customerId/health-insurance/health-plan-details"
                                                         element={
-                                                            <CustomizePlanDialog />
+                                                            <HealthPlanDetails />
                                                         }
                                                     />
+                                                    <Route
+                                                        path="/:customerId/health-insurance/customise-health-plan"
+                                                        element={
+                                                            <CustomiseHealthPlan />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/health-insurance/premium-breakup"
+                                                        element={
+                                                            <PremiumBreakup />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/health-insurance/coverage"
+                                                        element={
+                                                            <HealthCoverage />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/health-proposal-form"
+                                                        element={
+                                                            <ProposalForm />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        element={
+                                                            <HealthMemberProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/health-insurance/coverage-steps"
+                                                            element={
+                                                                <HealthMemberStepper />
+                                                            }
+                                                        />
+                                                    </Route>
                                                 </Route>
                                             </Route>
-                                            <Route
-                                                element={
-                                                    <LifeInsuranceProvider />
-                                                }
-                                            >
-                                                <Route
-                                                    path="/life-insurance/life-insurance"
-                                                    element={
-                                                        <LifeInsuranceV2Stepper />
-                                                    }
-                                                />
-                                            </Route>
-                                            <Route
-                                                path="/life-insurance/review-proposal"
-                                                element={<ReviewProposal />}
-                                            />
-                                            <Route
-                                                path="/life-insurance/additional-documents"
-                                                element={<AdditionalDocument />}
-                                            />
-                                            <Route
-                                                path="/life-insurance/payment-success"
-                                                element={<PaymentSuccess />}
-                                            />
-                                            <Route
-                                                path="/life-insurance/payment-fail"
-                                                element={<PaymentFailed />}
-                                            />
                                         </Route>
-                                        <Route element={<GoalsProvider />}>
-                                            <Route
-                                                path="/:customerId/goals"
-                                                element={<Goals />}
-                                            />
-                                        </Route>
+                                    </Route>
+                                </Route>
 
-                                        <Route element={<HealthProvider />}>
+                                <Route element={<AgentOnboardingProvider />}>
+                                    <Route
+                                        element={<AgentManagerAuthProvider />}
+                                    >
+                                        <Route
+                                            element={<AgentManagerProvider />}
+                                        >
                                             <Route
-                                                path="/:customerId/health-insurance"
-                                                element={<InsuranceDisplay />}
-                                            />
-                                            <Route
-                                                path="/:customerId/health-insurance/plans"
-                                                element={
-                                                    <HealthInsuranceOffers />
-                                                }
-                                            />
-                                            <Route
-                                                path="/:customerId/health-insurance/health-plan-details"
-                                                element={<HealthPlanDetails />}
-                                            />
-                                            <Route
-                                                path="/:customerId/health-insurance/customise-health-plan"
-                                                element={
-                                                    <CustomiseHealthPlan />
-                                                }
-                                            />
-                                            <Route
-                                                path="/:customerId/health-insurance/premium-breakup"
-                                                element={<PremiumBreakup />}
-                                            />
-                                            <Route
-                                                path="/:customerId/health-insurance/coverage"
-                                                element={<HealthCoverage />}
-                                            />
-                                            <Route
-                                                path="/health-proposal-form"
-                                                element={<ProposalForm />}
-                                            />
-                                            <Route
-                                                element={
-                                                    <HealthMemberProvider />
-                                                }
+                                                path="/agent-manager"
+                                                element={<AgentManagerLayout />}
                                             >
                                                 <Route
-                                                    path="/:customerId/health-insurance/coverage-steps"
-                                                    element={
-                                                        <HealthMemberStepper />
-                                                    }
+                                                    path="/agent-manager/hiring"
+                                                    element={<HiringAgent />}
                                                 />
+                                                <Route
+                                                    path="/agent-manager/my-agents"
+                                                    element={<MyAgents />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/my-agents/agent-profile"
+                                                    element={<AgentProfile />}
+                                                />
+                                                <Route
+                                                    path="/agent-manager/activities"
+                                                    element={<ActivityList />}
+                                                />
+                                                <Route path="/agent-manager/logout" />
                                             </Route>
+
+                                            <Route
+                                                path="/agent-manager/login"
+                                                element={<AdminLogin />}
+                                            />
+                                        </Route>
+                                    </Route>
+
+                                    <Route
+                                        element={<AgentOnboardAuthProvider />}
+                                    >
+                                        <Route
+                                            element={
+                                                <AddAgentProvider userType="agent" />
+                                            }
+                                        >
+                                            <Route
+                                                path="/agent-onboarding/login"
+                                                element={
+                                                    <AgentOnboardingLogin />
+                                                }
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/kyc/:userId"
+                                                element={
+                                                    <OnboardingStepperForm />
+                                                }
+                                            />
+                                            <Route
+                                                path="/agent-onboarding/certificate/:userId"
+                                                element={<AddKycCertiticates />}
+                                            />
+                                            <Route path="/agent-onboarding/logout" />
                                         </Route>
                                     </Route>
                                 </Route>

@@ -13,6 +13,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Divider,
     Drawer,
     IconButton,
     List,
@@ -20,20 +21,29 @@ import {
     ListItemButton,
     ListItemIcon,
     ListItemText,
+    Menu,
+    MenuItem,
     Paper,
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useAddClientContext } from 'src/providers'
+import { useLearn } from 'src/modules/learning'
+import {
+    useAddClientContext,
+    useAgentContext,
+    useLoginStore,
+} from 'src/providers'
 
 interface IProps {
     selectedTab: number
     setSelectedTab: React.Dispatch<React.SetStateAction<number>>
     sidebarContents: {
+        isDisabled: boolean
         value: string
         icon: JSX.Element
         onClick: () => void
@@ -42,8 +52,28 @@ interface IProps {
 
 const HomeHeader = () => {
     const { isDesktop } = useViewPort()
+    const theme = useTheme()
     const location = useLocation()
+    const navigate = useNavigate()
     const { pathname } = location
+    const { userLoggedInData, expireLogin, reset } = useLoginStore()
+
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+    const open = Boolean(anchorEl)
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget)
+    }
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
+
+    const handleLogoutUser = () => {
+        if (window.flutter_inappwebview) {
+            expireLogin()
+            return
+        }
+        reset()
+    }
 
     return (
         <HomeHeaderStyle direction="row">
@@ -66,9 +96,47 @@ const HomeHeader = () => {
                         <NotificationsNoneOutlined />
                     </IconButton>
                 </Badge>
-                <IconButton>
+                <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={handleClose}
+                    PaperProps={{
+                        style: {
+                            background: theme.palette.primary.dark,
+                        },
+                    }}
+                >
+                    <MenuItem
+                        sx={{ py: 0.5 }}
+                        onClick={() => {
+                            navigate(
+                                `/${userLoggedInData?.userid}/agent-profile/info`
+                            )
+                            handleClose()
+                        }}
+                    >
+                        My Profile
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Settings
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Support
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
+                        Documentation
+                    </MenuItem>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <MenuItem sx={{ py: 0.5 }} onClick={handleLogoutUser}>
+                        Log out
+                    </MenuItem>
+                </Menu>
             </Box>
         </HomeHeaderStyle>
     )
@@ -94,16 +162,17 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 {sidebarContents.map((item, index) => (
                     <ListItem disablePadding key={item.value}>
                         <ListItemButton
+                            disabled={item.isDisabled}
                             onClick={() => {
+                                item.onClick?.()
+                                if (item.value === 'Learn') return
                                 setSelectedTab(index)
-                                if (item.onClick) {
-                                    item.onClick()
-                                }
                             }}
                             sx={{
                                 display: 'grid',
                                 justifyContent: 'center',
                                 alignItems: 'center',
+                                opacity: item.isDisabled ? 0.5 : 1,
                             }}
                         >
                             <ListItemIcon
@@ -143,15 +212,17 @@ const BottomBar = ({
     <BottomNavigation
         sx={{
             backgroundColor: 'common.black',
-            position: 'fixed',
+            position: 'sticky',
             bottom: 0,
             left: 0,
             right: 0,
+            overflow: 'hidden',
         }}
         component={Paper}
         showLabels
         value={selectedTab}
         onChange={(event, newValue) => {
+            if (newValue === sidebarContents.length - 1) return
             setSelectedTab(newValue)
         }}
     >
@@ -161,6 +232,10 @@ const BottomBar = ({
             }
             return (
                 <BottomNavigationAction
+                    sx={{
+                        opacity: item.isDisabled ? 0.5 : 1,
+                    }}
+                    disabled={item.isDisabled}
                     key={item.value}
                     onClick={item.onClick}
                     LinkComponent={Link}
@@ -180,17 +255,38 @@ const modulesWithNoAppBarInMobile = [
     '/CustomerAuthorisation',
     '/life-insurance',
     '/proposal-form',
+    '/profile',
+    '/agent-profile',
+    '/login',
 ]
+const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
     const { pathname } = useLocation()
-
-    const { isDesktop } = useViewPort()
+    const { isUserLearning } = useAgentContext()
+    const { isDesktop, isMobile } = useViewPort()
     const [selectedTab, setSelectedTab] = useState(0)
     const { setIsAddClientOpen } = useAddClientContext()
+    const navigate = useNavigate()
+    useEffect(() => {
+        if (pathname.includes('/sell')) {
+            setSelectedTab(2)
+            return
+        }
+        if (pathname.includes('/services')) {
+            setSelectedTab(4)
+            return
+        }
+        if (pathname === '/') {
+            setSelectedTab(1)
+        }
+    }, [pathname])
+
+    const { onLearnClick, getUserLearningLink } = useLearn()
 
     const sidebarContents = [
         {
             value: '',
+            isDisabled: isUserLearning,
             icon: (
                 <Box
                     height={45}
@@ -205,67 +301,78 @@ export function AppLayout() {
             },
         },
         {
+            isDisabled: false,
             value: 'Home',
             icon: <DashboardOutlined />,
             onClick: () => {
-                console.log('home clicked')
+                navigate('/')
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Sell',
             icon: <Storefront />,
             onClick: () => {
-                console.log('sell clicked')
+                navigate('/sell')
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Add Client',
             icon: <AddCircleOutline />,
             onClick: () => {
                 setIsAddClientOpen(true)
-                console.log('add client clicked')
             },
         },
         {
+            isDisabled: isUserLearning,
             value: 'Service',
             icon: <Handyman />,
             onClick: () => {
-                console.log('service clicked')
+                navigate('/services')
             },
         },
         {
+            isDisabled: false,
             value: 'Learn',
             icon: <School />,
-            onClick: () => {
-                console.log('learn clicked')
-            },
+            onClick: onLearnClick,
         },
     ]
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
-                (item) => pathname?.includes(item)
-            ) && !isDesktop ? null : (
+            {(modulesWithNoAppBarInMobile?.some((item) =>
+                pathname?.includes(item)
+            ) &&
+                isMobile) ||
+            (modulesWithNoAppBarInDesktop.some((item) =>
+                pathname?.includes(item)
+            ) &&
+                isDesktop) ? null : (
                 <HomeHeader />
             )}
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100vh"
+                minHeight="100dvh"
                 // justifyContent="center"
                 // display="flex"
             >
                 <Outlet />
             </Box>
             {isDesktop ? (
-                <SideBar
-                    selectedTab={selectedTab}
-                    setSelectedTab={setSelectedTab}
-                    sidebarContents={sidebarContents}
-                />
-            ) : modulesWithNoAppBarInMobile?.some(
-                  (item) => pathname?.includes(item)
+                modulesWithNoAppBarInDesktop.some((item) =>
+                    pathname?.includes(item)
+                ) ? null : (
+                    <SideBar
+                        selectedTab={selectedTab}
+                        setSelectedTab={setSelectedTab}
+                        sidebarContents={sidebarContents}
+                    />
+                )
+            ) : modulesWithNoAppBarInMobile?.some((item) =>
+                  pathname?.includes(item)
               ) ? null : (
                 <BottomBar
                     selectedTab={selectedTab}

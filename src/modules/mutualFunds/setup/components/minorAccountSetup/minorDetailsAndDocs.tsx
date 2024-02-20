@@ -18,9 +18,9 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { CustomAddressCountryMasters } from 'src/modules/addClient/constant'
 import { makeBase64 } from 'src/utilities'
 import {
+    countryMasters,
     emailPhoneBelongsToMasters,
     minorTaxStatusMasters,
     occupationCodeMasters,
@@ -168,7 +168,7 @@ export const MinorDetailsAndDocs = ({
                     <DropDown
                         label="Country of Residence"
                         name="country"
-                        options={CustomAddressCountryMasters}
+                        options={countryMasters}
                         placeholder="Select Country of Residence"
                     />
                     <DropDown
@@ -259,7 +259,7 @@ export const MinorDetailsAndDocs = ({
                     variant="outlined"
                     fullWidth
                 >
-                    Save and Exit
+                    Continue Later
                 </Button>
                 <Button
                     onClick={handleMinorDetailsSubmit}

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { GoalsSchema } from 'src/modules/goalsV2/goals.constants'
-import { IClientGoals, Nullable } from 'src/utilities'
+import { IClientGoalsOld, Nullable } from 'src/utilities'
 
 export enum EGoalSteps {
     lifeStage = 'Life Stage',
@@ -9,8 +9,8 @@ export enum EGoalSteps {
     riskProfile = 'Risk Profile',
 }
 export interface IGoalsContext {
-    clientGoalsData: IClientGoals
-    setClientGoalsData: React.Dispatch<React.SetStateAction<IClientGoals>>
+    clientGoalsData: IClientGoalsOld
+    setClientGoalsData: React.Dispatch<React.SetStateAction<IClientGoalsOld>>
     activeStep: EGoalSteps
     setActiveStep: (step: EGoalSteps) => void
     selectedLifeStage: Nullable<string>

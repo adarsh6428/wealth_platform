@@ -1,5 +1,6 @@
 import { Close } from '@mui/icons-material'
 import { Dialog, IconButton, Stack, Typography, useTheme } from '@mui/material'
+import { useCallback } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { RadioButtons } from 'src/components'
@@ -18,12 +19,16 @@ export const SortBy = ({
         },
     })
 
-    const applySortByOptions = form.handleSubmit((data) => {
-        const params = new URLSearchParams(searchParam)
-        params.set('sortBy', data.sortBy)
-        setSearchParam(params, { replace: true })
-        setShowSortOptions(false)
-    })
+    const applySortByOptions = useCallback(
+        (event: React.ChangeEvent<HTMLInputElement>, value: string) => {
+            const params = new URLSearchParams(searchParam)
+            params.set('sortBy', value)
+            setSearchParam(params, { replace: true })
+            setShowSortOptions(false)
+            form.setValue('sortBy', value)
+        },
+        [searchParam, setSearchParam, form, setShowSortOptions]
+    )
 
     return (
         <Dialog

@@ -1,3 +1,6 @@
+import { Stack, Typography } from '@mui/material'
+import { differenceInYears, format } from 'date-fns'
+import { useFormContext } from 'react-hook-form'
 import { DateInput, DropDown, RadioButtons, TextInput } from 'src/components'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
 import { IGenericInsuranceField } from 'src/providers/lifeInsuranceQuotation'
@@ -11,18 +14,20 @@ export const GenericPlanFields = ({
     disabled,
     hidden,
 }: IGenericInsuranceField) => {
+    const { register, watch, setValue } = useFormContext()
+
     if (hidden) return
     return (
         <>
             {fieldType === 'dropdown' && (
                 <DropDown
-                    // placeholder="Select an option"
                     disabled={disabled}
                     label={label}
                     name={name}
                     options={options}
-                    onChange={onChange}
+                    onChange={onChange ?? register(name).onChange}
                     variant="dark"
+                    placeholder="--Select--"
                 />
             )}
             {fieldType === 'checkbox' && (
@@ -37,6 +42,31 @@ export const GenericPlanFields = ({
                     label={label}
                     name={name}
                     disableFuture
+                    format="dd MMM yyyy"
+                    onChange={(date) =>
+                        setValue(
+                            name,
+                            format(date ?? new Date(), 'dd MMM yyyy')
+                        )
+                    }
+                    slotProps={{
+                        textField: {
+                            InputProps: {
+                                endAdornment: watch(`${name}`) ? (
+                                    <Stack p={1}>
+                                        <Typography fontWeight={600}>
+                                            {differenceInYears(
+                                                new Date(),
+                                                new Date(watch(`${name}`))
+                                            ).toString()}
+                                        </Typography>
+                                    </Stack>
+                                ) : (
+                                    ''
+                                ),
+                            },
+                        },
+                    }}
                 />
             )}
             {fieldType === 'date' && (

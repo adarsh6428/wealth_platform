@@ -12,11 +12,17 @@ import { DarkPaper, FormStepper } from 'src/components'
 import { useEffect, useMemo, useRef } from 'react'
 import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { AddBankAccounts, AddKyc } from './components'
-import { AddDetail } from './components/addDetails'
+import {
+    AddBankAccounts,
+    AddKyc,
+    ExistingRecord,
+    ExistingRecordDetail,
+    PersonalDetails,
+} from './components'
 import { AddDocuments } from './components/addDocs'
 import { UserCreated } from './components/clientCreated'
 import { Declaration } from './components/declarations'
+import { UploadDocument } from './components/uploadDocument'
 
 export function AddClientDialog() {
     const { isMobile } = useViewPort()
@@ -26,8 +32,9 @@ export function AddClientDialog() {
         setIsAddClientOpen,
         isAddClientOpen,
         setActiveStep,
-
         reset,
+        forwardAction,
+        isStepperNextDisable,
     } = useAddClientContext()
     const ref = useRef<HTMLDivElement | null>(null)
 
@@ -37,9 +44,9 @@ export function AddClientDialog() {
 
     const disabledPrev = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            [EAddClientSteps.addDetail]: false,
-            [EAddClientSteps.addDoc]: true,
+            [EAddClientSteps.kyc]: false,
+            [EAddClientSteps.personalDetails]: false,
+            [EAddClientSteps.addDoc]: false,
             [EAddClientSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
@@ -47,10 +54,10 @@ export function AddClientDialog() {
 
     const disabledNext = useMemo(() => {
         const stepMap = {
-            [EAddClientSteps.kyc]: true,
-            [EAddClientSteps.addDetail]: true,
+            [EAddClientSteps.kyc]: false,
+            [EAddClientSteps.personalDetails]: false,
             [EAddClientSteps.addDoc]: false,
-            [EAddClientSteps.addBankAccounts]: true,
+            [EAddClientSteps.addBankAccounts]: false,
         }
         return stepMap[activeStep as keyof typeof stepMap] ?? false
     }, [activeStep])
@@ -78,7 +85,7 @@ export function AddClientDialog() {
                     p: 1,
                     backgroundColor:
                         activeStep === EAddClientSteps.userCreated
-                            ? 'success.main'
+                            ? 'common.greenWarm'
                             : 'common.black',
                 }}
                 border={0}
@@ -94,11 +101,11 @@ export function AddClientDialog() {
 
                 <IconButton
                     onClick={() => {
-                        if (activeStep === EAddClientSteps.userCreated) {
-                            reset()
-                        }
+                        // if (activeStep === EAddClientSteps.userCreated) {
+                        reset()
+                        // }
 
-                        setIsAddClientOpen(false)
+                        // setIsAddClientOpen(false)
                     }}
                 >
                     <Close />
@@ -106,25 +113,34 @@ export function AddClientDialog() {
             </DialogTitle>
             {activeStep !== EAddClientSteps.userCreated && (
                 <FormStepper
-                    onChange={(step) => setActiveStep(step)}
+                    onChange={(value, direction) => {
+                        if (direction === 'next')
+                            return forwardAction.callback()
+                        setActiveStep(value)
+                    }}
                     steps={formSteps.filter(
                         ({ value }) => value !== EAddClientSteps.userCreated
                     )}
                     showControls
                     activeStep={activeStep}
-                    disableNext={disabledNext}
+                    disableNext={disabledNext || isStepperNextDisable}
                     disablePrev={disabledPrev}
                 />
             )}
 
             {activeStep === EAddClientSteps.kyc && <AddKyc />}
-            {activeStep === EAddClientSteps.addDetail && <AddDetail />}
+            {activeStep === EAddClientSteps.personalDetails && (
+                <PersonalDetails />
+            )}
             {activeStep === EAddClientSteps.addDoc && <AddDocuments />}
             {activeStep === EAddClientSteps.addBankAccounts && (
                 <AddBankAccounts />
             )}
             {activeStep === EAddClientSteps.userCreated && <UserCreated />}
             <Declaration />
+            <UploadDocument />
+            <ExistingRecord />
+            <ExistingRecordDetail />
         </Dialog>
     )
 }

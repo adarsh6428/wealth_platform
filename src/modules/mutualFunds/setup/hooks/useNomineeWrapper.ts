@@ -1,36 +1,37 @@
 import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
-import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { EFundSetupSteps, useMutualFundsContext } from 'src/providers'
+import { useMFSetupFormContext } from 'src/providers'
 import {
+    INomineeAuthenticationDetails,
     INomineeDetailsResponse,
     NomineeDetails,
-    Nullable,
     TNomineeSchema,
 } from 'src/utilities'
 
-interface INomineeResponse {
+export interface INomineeResponse {
     bseclientRegId: string
     nominees: INomineeDetailsResponse[]
-    nomineeAuthenticationDetails: {
-        isAuthenticated: boolean
-        returnUrl: Nullable<string>
-    }
+    authenticationDetails: INomineeAuthenticationDetails[]
 }
 export const useNomineeWrapper = () => {
     const [nominees, setNominees] = useState<INomineeResponse>()
     const [savedForm, setSavedForm] = useState<TNomineeSchema[]>([])
+    const [nomineesAuthenticated, setNomineesAuthenticated] = useState(false)
     const [searchParam] = useSearchParams()
     const bseClientCode = searchParam.get('bseId')
-    const { setActiveFundSetupStep } = useMutualFundsContext()
-    const { handleExternalSiteRedirect } = useFlutterLoopBack(() => {
-        getCustomerNominees.refetch()
-    })
+    const [isAuthPrimaryClientOpen, setIsAuthPrimaryClientOpen] =
+        useState(false)
+    const {
+        bseClientDetails,
+        getBseClientDetails,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
+    } = useMFSetupFormContext()
 
     const getCustomerNominees = useQuery(
         ['getCustomerNominees'],
@@ -55,8 +56,17 @@ export const useNomineeWrapper = () => {
                     guardianName: nominee.guardianName,
                     guardianPan: nominee.guardianPan,
                 }))
+
                 setSavedForm(formValues)
                 setNominees(resData)
+                const isNomineesAuthenticated =
+                    resData?.authenticationDetails?.every(
+                        (item) => !!item.isAuthenticated
+                    ) ?? false
+                setNomineesAuthenticated(isNomineesAuthenticated)
+
+                // update bseClientDetails nominee authentication status
+                getBseClientDetails?.refetch()
             },
         }
     )
@@ -68,40 +78,71 @@ export const useNomineeWrapper = () => {
         {
             onSuccess: () => {
                 getCustomerNominees.refetch()
-                setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+                // setActiveFundSetupStep(EFundSetupSteps.mandateRegistration)
+                if (!bseClientDetails?.isCustomerAuthenticated) {
+                    setIsAuthPrimaryClientOpen(true)
+                } else {
+                    setOpenNomineeAuthentication(true)
+                }
             },
         }
+    )
+
+    const activeNominees = useMemo(
+        () => savedForm.filter((nominee) => nominee.isActive),
+        [savedForm]
     )
 
     const handleNext = () => {
         if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
             bseclientRegId: bseClientCode ?? '',
-            nominees: savedForm.map((nominee) => ({
-                authenticationmode: 'AU',
-                dob: format(nominee.dob, 'yyyy-MM-dd'),
-                isactive: nominee.isActive ?? true,
-                leinumber: null,
-                leivalidity: null,
-                nomineeId: nominee.nomineeId || null,
-                nomineeName: nominee.name,
-                pan: nominee.pan,
-                relationshipwithcustomer: nominee.relation,
-                sharevalue: nominee.share,
-                guardianName:
-                    nominee.dob > maxDOB ? nominee.guardianName : null,
-                guardianPan:
-                    nominee.dob > maxDOB ? nominee.guardianPan || null : null,
-            })),
+            nominees: savedForm
+                .filter(({ nomineeId, isActive }) => nomineeId || isActive)
+                .map((nominee) => ({
+                    authenticationmode: 'AU',
+                    dob: format(nominee.dob, 'yyyy-MM-dd'),
+                    isactive: nominee.isActive ?? true,
+                    leinumber: null,
+                    leivalidity: null,
+                    nomineeId: nominee.nomineeId || null,
+                    nomineeName: nominee.name,
+                    pan: nominee.pan,
+                    relationshipwithcustomer: nominee.relation,
+                    sharevalue: nominee.share,
+                    guardianName:
+                        nominee.dob > maxDOB ? nominee.guardianName : null,
+                    guardianPan:
+                        nominee.dob > maxDOB
+                            ? nominee.guardianPan || null
+                            : null,
+                })),
         })
     }
 
     const handleOnSave = (values: TNomineeSchema) => {
+        setNomineesAuthenticated(false)
         setSavedForm((p) =>
             p.map((nominee) => (nominee?.id !== values?.id ? nominee : values))
         )
     }
     const handleOnDelete = (values: TNomineeSchema) => {
+        if (values?.nomineeId) {
+            setNomineesAuthenticated(false)
+        }
+        // to set share 100% if only 1 nominees is left active
+        // if (activeNominees?.length === 2) {
+        //     setSavedForm((p) => [
+        //         ...p
+        //             .filter((nominees) => nominees?.id !== values?.id)
+        //             .map((nominee) => {
+        //                 if (!nominee.isActive) return nominee
+        //                 return { ...nominee, share: 100 }
+        //             }),
+        //         values,
+        //     ])
+        //     return
+        // }
         setSavedForm((p) => [
             ...p.filter((nominees) => nominees?.id !== values?.id),
             values,
@@ -109,6 +150,7 @@ export const useNomineeWrapper = () => {
     }
 
     const handleAddNominee = () => {
+        // setNomineesAuthenticated(false)
         setSavedForm((prev) => [
             ...prev,
             {
@@ -116,7 +158,7 @@ export const useNomineeWrapper = () => {
                 relation: '',
                 dob: new Date(),
                 pan: '',
-                share: 1,
+                share: 100,
                 id: prev.length,
                 nomineeId: null,
                 isActive: true,
@@ -126,18 +168,8 @@ export const useNomineeWrapper = () => {
         ])
     }
 
-    const handleAuthenticateNominee = () => {
-        if (!nominees?.nomineeAuthenticationDetails?.returnUrl) return
-        if (window.flutter_inappwebview) {
-            handleExternalSiteRedirect(
-                nominees?.nomineeAuthenticationDetails?.returnUrl
-            )
-            return
-        }
-        window.open(nominees?.nomineeAuthenticationDetails?.returnUrl, '_blank')
-    }
-
     const handleShareSubmit = (values: Record<string, number>) => {
+        setNomineesAuthenticated(false)
         setSavedForm((prev) =>
             prev.map((nominee) => ({
                 ...nominee,
@@ -151,11 +183,16 @@ export const useNomineeWrapper = () => {
         getCustomerNominees,
         nominees,
         savedForm,
+        activeNominees,
         setSavedForm,
         handleAddNominee,
-        handleAuthenticateNominee,
         handleShareSubmit,
         handleOnSave,
         handleOnDelete,
+        openNomineeAuthentication,
+        setOpenNomineeAuthentication,
+        nomineesAuthenticated,
+        isAuthPrimaryClientOpen,
+        setIsAuthPrimaryClientOpen,
     }
 }

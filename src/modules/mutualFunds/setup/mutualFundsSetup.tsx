@@ -1,19 +1,14 @@
-import { InfoOutlined } from '@mui/icons-material'
 import { Stack } from '@mui/material'
 import { useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { FormStepper, Header } from 'src/components'
 import {
     EFundSetupSteps,
-    useMutualFundsContext,
+    useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
 import { MutualFundsSetupStatus } from '.'
-import {
-    FatcaRegistration,
-    MandateRegistration,
-    MutualFundsAccountSetup,
-} from './components'
-import { NomineeWrapper } from './components/NomineeWrapper'
+import { InvestingAccountWrapper } from './InvestingAccountWrapper'
+import { FatcaRegistration, MandateRegistration } from './components'
+import { NomineeWrapper } from './components/nominee'
 
 export const fundSetupSteps = [
     'Investing Account Details',
@@ -22,15 +17,12 @@ export const fundSetupSteps = [
     'FATCA',
 ] as EFundSetupSteps[]
 export const FundSetupForm = () => {
-    const {
-        activeFundSetupStep,
-        setActiveFundSetupStep,
-        isMutualFundSetupComplete,
-    } = useMutualFundsContext()
+    const { activeFundSetupStep, setActiveFundSetupStep } =
+        useMFSetupFormContext()
     const navigate = useNavigate()
     const [searchParam] = useSearchParams()
     const userType = searchParam.get('investingFor')
-    const BseId = searchParam.get('bseId')
+
     const filteredFundSetupSteps = useMemo(() => {
         const userTypeSteps = {
             self: fundSetupSteps,
@@ -48,45 +40,19 @@ export const FundSetupForm = () => {
 
     return (
         <Stack height="100dvh">
-            <MutualFundsSetupStatus isPending={!isMutualFundSetupComplete} />
-            <Header
-                options={{
-                    icon: {
-                        secondary: <InfoOutlined />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Mutual Fund Setup',
-                        subtitle: 'Rohan Vikram Sharma',
-                    },
-                }}
-            />
-            <FormStepper
-                showControls
-                variant="secondary"
-                onChange={(step: EFundSetupSteps) =>
-                    setActiveFundSetupStep(step)
-                }
-                activeStep={activeFundSetupStep}
-                steps={filteredFundSetupSteps.map((step) => ({
-                    label: step,
-                    value: step,
-                }))}
-                disableNext={!BseId}
-            />
+            <MutualFundsSetupStatus />
+
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
-                <MutualFundsAccountSetup />
+                <InvestingAccountWrapper />
             )}
             {activeFundSetupStep === EFundSetupSteps.nomineeDetails && (
                 <NomineeWrapper />
             )}
-            {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
-                <MandateRegistration />
-            )}
             {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
                 <FatcaRegistration />
+            )}
+            {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
+                <MandateRegistration />
             )}
         </Stack>
     )

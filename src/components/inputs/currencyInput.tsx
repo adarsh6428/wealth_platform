@@ -2,6 +2,7 @@ import {
     FormControlProps,
     OutlinedInput,
     OutlinedInputProps,
+    Typography,
 } from '@mui/material'
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
@@ -13,14 +14,19 @@ export const CurrencyInput: FC<
     OutlinedInputProps & {
         variant?: 'light' | 'dark'
         tooltip?: string
+        inWords?: boolean
         formControlProps?: Omit<FormControlProps, 'children'>
+        onChangeAction?: (value: string | number) => void
     }
 > = ({
     label,
     name = '',
     variant = 'dark',
     tooltip,
+    inWords,
     formControlProps,
+    inputProps,
+    onChangeAction,
     ...props
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -28,7 +34,8 @@ export const CurrencyInput: FC<
         field,
         fieldState: { error },
     } = useController({ name, control })
-    const { Icon } = useCountryContext()
+    const { Icon, currencyToWords } = useCountryContext()
+    const currencyInWords = currencyToWords.convert(Number(field.value || 0))
 
     return (
         <InputWrapper
@@ -48,23 +55,33 @@ export const CurrencyInput: FC<
                 {...register(name)}
                 inputProps={{
                     inputMode: 'numeric',
+                    maxLength: 15,
+                    ...inputProps,
                 }}
                 onChange={(e) => {
                     if (!e.target.value) {
                         setValue(name, e.target.value)
+                        onChangeAction?.(e.target.value)
                         return
                     }
                     if (numberRegex.test(e.target.value)) {
                         setValue(name, Math.abs(Number(e.target.value)))
+                        onChangeAction?.(Math.abs(Number(e.target.value)))
                         return
                     }
                     setValue(name, field.value)
+                    onChangeAction?.(field.value)
                 }}
                 value={field.value}
                 startAdornment={Icon || null}
                 {...props}
                 type="text"
             />
+            {inWords && !!field.value && (
+                <Typography mt={0.5} variant="caption">
+                    {currencyInWords}
+                </Typography>
+            )}
         </InputWrapper>
     )
 }

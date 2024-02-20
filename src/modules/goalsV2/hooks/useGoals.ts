@@ -3,33 +3,11 @@ import { useFormContext } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useLoginStore } from 'src/providers'
 import { useGoalsContext } from 'src/providers/goalsV2'
-import { Nullable } from 'src/utilities'
+import { IPostGoals, IPostGoalsOld } from 'src/utilities/types'
 import { GoalsSchema } from '../goals.constants'
 
-interface IGoalValues {
-    customerId?: string
-    lifeStageID: Nullable<string>
-    riskProfile?: string
-    addedBy?: string
-    goals: {
-        goalID: string
-        goalName: string
-        isSkipped: boolean
-        input: string
-        output: string
-        totalRequirement: number
-        existingFund: number
-        currentGoalValue: number
-        futureGoalValue: number
-        newInvestmentValue: number
-        pendingGap: number
-        percentCompletion: number
-        timeToAccomplish: number
-        originalGap: number
-    }[]
-}
 export const useGoals = () => {
     const { updateErrorMessage, clientData } = useAddClientContext()
     const { customerId } = useParams()
@@ -50,7 +28,7 @@ export const useGoals = () => {
             const goalCalculatedResult = goalsCalculatedResult?.[goalId]
             const output = JSON.stringify(goalCalculatedResult ?? null)
             return {
-                goalID: goalId,
+                goalId,
                 goalName: GoalsSchema[goalId].title,
                 isSkipped: skippedGoals.includes(goalId),
                 input,
@@ -75,28 +53,29 @@ export const useGoals = () => {
 
     const postUserGoals = useMutation(
         ['postGoals'],
-        (values: IGoalValues) => authAxios.post(getApiUrl('postGoals'), values),
+        (values: IPostGoalsOld) =>
+            authAxios.post(getApiUrl('postGoals'), values),
         {
             onSuccess: () => setIsReadyToInitiate(true),
             onError: (error: AxiosError) => updateErrorMessage(error.message),
         }
     )
 
-    const nameArray = [
-        clientData?.firstName,
-        clientData?.middleName,
-        clientData?.lastName,
-    ]
-    const concatName = nameArray.filter((name) => !!name)
-    const fullName = concatName.join(' ')
-
+    // const nameArray = [
+    //     clientData?.firstName,
+    //     clientData?.middleName,
+    //     clientData?.lastName,
+    // ]
+    // const concatName = nameArray.filter((name) => !!name)
+    // const fullName = concatName.join(' ')
+    const { userLoggedInData } = useLoginStore()
     const onGoalsSubmit = (selectedRiskOption: string) => {
         // if (clientData) {
         postUserGoals.mutate({
             customerId: customerId ?? '',
-            lifeStageID: selectedLifeStage,
+            lifeStageID: selectedLifeStage ?? '',
             riskProfile: selectedRiskOption,
-            addedBy: fullName,
+            addedBy: `${userLoggedInData?.userid}`,
             goals: getRequiredData(),
         })
         // }

@@ -18,27 +18,27 @@ export const useLoadSequencingFields = ({
                 case 'OPTION':
                     return {
                         ...field,
-                        id: 'ddlOpt'.concat(`${Number(field.FieldId) - 1}`),
+                        id: '@PR_OPTION_'.concat(`${Number(field.FieldId)}`),
                     }
                 case 'INPUTKEYWORD':
                     return {
                         ...field,
-                        id: 'dyn'.concat(field.FieldId?.replace('@', '') ?? ''),
+                        id: field.FieldId ?? '',
                     }
                 case 'PT':
                     return {
                         ...field,
-                        id: 'ddlPT',
+                        id: '@PR_PT',
                     }
                 case 'PPT':
                     return {
                         ...field,
-                        id: 'ddlPPT',
+                        id: '@PR_PPT',
                     }
                 case 'MODE':
                     return {
                         ...field,
-                        id: 'dynInput_Mode',
+                        id: '@INPUT_MODE',
                     }
 
                 default:

@@ -1,24 +1,29 @@
 import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import { UseMutationResult } from 'react-query'
+import { UseMutationResult, UseQueryResult } from 'react-query'
 import { IAddMandate } from 'src/modules/mutualFunds'
-import { IClientInfo } from 'src/providers'
+import { EFundSetupSteps, IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
     IMinorClientDetails,
     Nullable,
+    TMandateFormSchema,
 } from 'src/utilities'
 
 interface IMFSetupForm {
+    mandateDetails: TMandateFormSchema
+    setMandateDetails: React.Dispatch<React.SetStateAction<TMandateFormSchema>>
+    showMandateResult: boolean
+    setShowMandateResult: React.Dispatch<boolean>
     bseClientDetails: IBseClientDetails | undefined
     minorDetails: Nullable<IMinorClientDetails>
     setMinorDetails: React.Dispatch<
         React.SetStateAction<Nullable<IMinorClientDetails>>
     >
-    jointAccountHolderDetails: Nullable<IClientInfo>[] | undefined
+    jointAccountHolderDetails: Nullable<IClientInfo[]>
     setJointAccountHolderDetails: React.Dispatch<
-        React.SetStateAction<Nullable<IClientInfo>[] | undefined>
+        React.SetStateAction<Nullable<IClientInfo[]>>
     >
     addMandate: UseMutationResult<AxiosResponse, unknown, IAddMandate, unknown>
     uploadPhysicalMandate: UseMutationResult<
@@ -27,13 +32,35 @@ interface IMFSetupForm {
         IAddMandateSignedForm,
         unknown
     >
+    getMinorCustomer?: UseQueryResult<AxiosResponse>
+    activeFundSetupStep: EFundSetupSteps
+    setActiveFundSetupStep: (
+        step: EFundSetupSteps,
+        additionalParams?: Record<string, string>
+    ) => void
+    toggleIsSetupStatusOpen: (
+        toggle?: boolean,
+        additionalParams?: Record<string, string>
+    ) => void
+    toggleEditInvestingAccount: (toggle?: boolean) => void
+    isEditInvestingAccount: boolean
+    getBseClientDetails?: UseQueryResult<AxiosResponse>
+    setBseClientDetails: React.Dispatch<
+        React.SetStateAction<IBseClientDetails | undefined>
+    >
+    openNomineeAuthentication: boolean
+    setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
+    mandateDetails: {} as TMandateFormSchema,
+    setMandateDetails: () => {},
+    showMandateResult: false,
+    setShowMandateResult: () => {},
     bseClientDetails: undefined,
     minorDetails: null,
     setMinorDetails: () => {},
-    jointAccountHolderDetails: undefined,
+    jointAccountHolderDetails: null,
     setJointAccountHolderDetails: () => {},
     addMandate: {} as UseMutationResult<
         AxiosResponse,
@@ -47,5 +74,13 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
         IAddMandateSignedForm,
         unknown
     >,
+    activeFundSetupStep: EFundSetupSteps.accountSetup,
+    setActiveFundSetupStep: () => {},
+    toggleIsSetupStatusOpen: () => {},
+    toggleEditInvestingAccount: () => {},
+    isEditInvestingAccount: false,
+    setBseClientDetails: () => {},
+    openNomineeAuthentication: false,
+    setOpenNomineeAuthentication: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

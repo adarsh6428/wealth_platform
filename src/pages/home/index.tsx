@@ -22,6 +22,13 @@ export default function Home() {
                 Add Client
             </Button>
             <Button
+                href="/CUST00000803/profile"
+                variant="contained"
+                color="info"
+            >
+                Client Profile
+            </Button>
+            <Button
                 href={`/${CUSTOMER_ID}/fna`}
                 variant="contained"
                 color="info"
@@ -36,7 +43,7 @@ export default function Home() {
                 Goals
             </Button>
             <Button
-                href={`/${CUSTOMER_ID}/recommendations`}
+                href={`/${CUSTOMER_ID}/mutual-funds`}
                 variant="contained"
                 color="info"
             >

@@ -134,10 +134,7 @@ export function FundDetails() {
             <Stack p={2} gap={2}>
                 <Stack gap={2}>
                     <Typography variant="h4" fontWeight={800}>
-                        {
-                            funds?.find((fund) => fund.mStarID === fundId)
-                                ?.fundName
-                        }
+                        {fundDetails?.fundName}
                     </Typography>
                     <Stack
                         display="flex"
@@ -181,7 +178,7 @@ export function FundDetails() {
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {fundDetails?.return1Yr}%
+                                {fundDetails?.return1Yr.toFixed(2)}%
                             </Typography>
                         </Stack>
                     </Stack>
@@ -530,7 +527,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Exit Load
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetails?.deferloadvalue ?? '-'}
@@ -545,7 +542,7 @@ export function FundDetails() {
                                 <Typography variant="body2">
                                     Expense Ratio
                                 </Typography>
-                                <InfoOutlined />
+                                {/* <InfoOutlined /> */}
                             </Stack>
                             <Typography variant="h6">
                                 {fundDetailsToDisplay?.expenseRatio ?? '-'}
@@ -572,7 +569,7 @@ export function FundDetails() {
             </Stack>
             <ButtonContainer noBackground={isDesktop} zIndex={100}>
                 <Link
-                    to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}&goalId=${goalId}&fundId=${fundId}`}
+                    to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}&fundId=${fundId}${goalId ? `goalId=${goalId}}` : ''}`}
                     // to={`/${customerId}/mutual-funds/${goalId}/${fundId}/invest`}
                     style={{ textDecoration: 'none', width: '100%' }}
                 >

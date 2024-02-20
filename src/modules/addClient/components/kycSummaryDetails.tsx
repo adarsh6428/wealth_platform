@@ -3,7 +3,9 @@ import {
     Button,
     Card,
     Checkbox,
+    CircularProgress,
     FormControlLabel,
+    Grid,
     Stack,
     Typography,
     alpha,
@@ -12,6 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DarkPaper,
     DateInput,
@@ -19,414 +22,491 @@ import {
     TextInput,
 } from 'src/components'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
-import { stateMasters } from 'src/utilities/masters'
-import { CustomAddressCountryMasters, maxDOB } from '../constant'
+import { countryMasters, stateMasters } from 'src/utilities/masters'
+import { COUNTRY_INDIA, maxDOB } from '../constant'
 import { useKycSummaryDetails } from '../hooks/useKycSummaryDetails'
 
 export const KycSummaryDetails = () => {
     const { clientData, activeStep, isSkippingKyc, setIsAddClientOpen } =
         useAddClientContext()
-    const { kycSummaryForm, onSummaryDetailsSubmit } = useKycSummaryDetails()
+    const { kycSummaryForm, onSummaryDetailsSubmit, isApiLoading } =
+        useKycSummaryDetails()
 
     function handleSaveAndExit() {
         setIsAddClientOpen(false)
+    }
+
+    const onCountryChange = (value: string, index: number) => {
+        const { resetField, setValue } = kycSummaryForm
+        setValue(`addresses.${index}.countryName`, value)
+        resetField(`addresses.${index}.state`)
     }
     const theme = useTheme()
 
     return (
         <Stack>
             <KycSummaryDetailsStyled>
-                <FormProvider {...kycSummaryForm}>
-                    {activeStep !== EAddClientSteps.addDetail &&
-                        !isSkippingKyc && (
-                            <Stack className="success-header">
-                                <Box
-                                    component="img"
-                                    src="/assets/images/success.png"
-                                />
-                                <Typography variant="h4">
-                                    Data fetched successfully!
-                                </Typography>
-                            </Stack>
-                        )}
-                    {activeStep !== EAddClientSteps.addDetail && (
-                        <Card className="kyc-detail-card">
-                            <TextInput
-                                disabled={
-                                    !isSkippingKyc || !!clientData?.aadharNumber
-                                }
-                                name="aadhaarNo"
-                                fullWidth
-                                label="Client's Aadhaar"
-                                type="number"
-                                maxLength={12}
-                            />
-                            <TextInput
-                                disabled={
-                                    !isSkippingKyc || !!clientData?.panNumber
-                                }
-                                name="panNo"
-                                fullWidth
-                                label="Client's pan"
-                                maxLength={10}
-                                uppercaseOnly
-                            />
-                        </Card>
-                    )}
-
-                    <Card className="personal-info-card">
-                        <Stack direction="row" gap={2} width="100%">
-                            <DropDown
-                                name="title"
-                                label="Title"
-                                disabled={
-                                    activeStep === EAddClientSteps.addDetail
-                                }
-                                sx={{ height: 50, width: 90 }}
-                                options={[
-                                    {
-                                        label: 'Mr',
-                                        value: 'mr',
-                                    },
-                                    {
-                                        label: 'Mrs',
-                                        value: 'mrs',
-                                    },
-                                    {
-                                        label: 'Miss',
-                                        value: 'miss',
-                                    },
-                                ]}
-                            />
-                            <Stack flex={1}>
-                                <TextInput
-                                    name="fullName"
-                                    fullWidth
-                                    label="Full Name"
-                                    disabled={
-                                        activeStep === EAddClientSteps.addDetail
-                                    }
-                                />
-                            </Stack>
-                        </Stack>
-                        <DateInput
-                            name="dateOfBirth"
-                            fullWidth
-                            label="Date Of Birth"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                            disableHighlightToday
-                            maxDate={maxDOB}
-                        />
-                        <DropDown
-                            name="gender"
-                            label="Gender"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                            variant="dark"
-                            options={[
-                                {
-                                    label: 'Male',
-                                    value: 'm',
-                                },
-                                {
-                                    label: 'Female',
-                                    value: 'f',
-                                },
-                                {
-                                    label: 'Transgender',
-                                    value: 't',
-                                },
-                            ]}
-                        />
-                        <Typography variant="overline">Address</Typography>
-                        <Typography variant="overline" fontSize={11}>
-                            Permanent Address
-                        </Typography>
-
-                        <TextInput
-                            fullWidth
-                            name="addresses.0.line1"
-                            label="Line 1"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-                        <TextInput
-                            fullWidth
-                            name="addresses.0.line2"
-                            label="Line 2"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-                        <DropDown
-                            variant="dark"
-                            options={CustomAddressCountryMasters}
-                            fullWidth
-                            name="addresses.0.countryName"
-                            label="Country"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-                        <DropDown
-                            variant="dark"
-                            options={stateMasters}
-                            fullWidth
-                            name="addresses.0.state"
-                            label="State"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-                        <TextInput
-                            fullWidth
-                            name="addresses.0.city"
-                            label="City"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-                        <TextInput
-                            type="number"
-                            fullWidth
-                            name="addresses.0.pinCode"
-                            label="Pin Code"
-                            disabled={activeStep === EAddClientSteps.addDetail}
-                        />
-
-                        {activeStep !== EAddClientSteps.addDetail && (
-                            <Box component={DarkPaper} padding={2}>
-                                <FormControlLabel
-                                    {...kycSummaryForm.register(
-                                        'permanentCommonAddressSame',
-                                        {
-                                            onChange(event) {
-                                                const value =
-                                                    event.target.checked
-                                                kycSummaryForm.setValue(
-                                                    'permanentCommonAddressSame',
-                                                    value
-                                                )
-                                                if (value) {
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.line1',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.line1'
-                                                        )
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.line2',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.line2'
-                                                        )
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.state',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.state'
-                                                        )
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.city',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.city'
-                                                        )
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.pinCode',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.pinCode'
-                                                        )
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.countryName',
-                                                        kycSummaryForm.watch(
-                                                            'addresses.0.countryName'
-                                                        )
-                                                    )
-                                                } else {
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.line1',
-                                                        ''
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.line2',
-                                                        ''
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.state',
-                                                        ''
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.city',
-                                                        ''
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.pinCode',
-                                                        ''
-                                                    )
-                                                    kycSummaryForm.setValue(
-                                                        'addresses.1.countryName',
-                                                        ''
-                                                    )
-                                                }
-                                            },
+                <Grid container spacing={2} display="flex">
+                    <FormProvider {...kycSummaryForm}>
+                        <Grid item md={6}>
+                            {activeStep !== EAddClientSteps.personalDetails &&
+                                !isSkippingKyc && (
+                                    <Stack className="success-header" mb={2}>
+                                        <Box
+                                            component="img"
+                                            src="/assets/images/success.png"
+                                            height="54px"
+                                        />
+                                        <Typography variant="h4">
+                                            Data fetched successfully!
+                                        </Typography>
+                                    </Stack>
+                                )}
+                            {activeStep !== EAddClientSteps.personalDetails && (
+                                <Card className="kyc-detail-card">
+                                    <TextInput
+                                        disabled={
+                                            !isSkippingKyc ||
+                                            !!clientData?.aadharNumber
                                         }
-                                    )}
-                                    control={
-                                        <Checkbox
-                                            checked={
-                                                kycSummaryForm.watch(
-                                                    'permanentCommonAddressSame'
-                                                ) || false
+                                        name="aadhaarNo"
+                                        fullWidth
+                                        label="Client's Aadhaar *"
+                                        type="number"
+                                        maxLength={12}
+                                    />
+                                    <TextInput
+                                        disabled={
+                                            !isSkippingKyc ||
+                                            !!clientData?.panNumber
+                                        }
+                                        name="panNo"
+                                        fullWidth
+                                        label="Client's PAN *"
+                                        maxLength={10}
+                                        uppercaseOnly
+                                    />
+                                </Card>
+                            )}
+
+                            <Card className="personal-info-card">
+                                <Grid container spacing={1}>
+                                    <Grid item md={4} xs={4}>
+                                        <DropDown
+                                            name="title"
+                                            label="Title *"
+                                            fullWidth
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            variant="dark"
+                                            options={[
+                                                {
+                                                    label: 'Mr',
+                                                    value: 'Mr',
+                                                },
+                                                {
+                                                    label: 'Mrs',
+                                                    value: 'Mrs',
+                                                },
+                                                {
+                                                    label: 'Miss',
+                                                    value: 'Miss',
+                                                },
+                                            ]}
+                                        />
+                                    </Grid>
+                                    <Grid item md={8} xs={8}>
+                                        <TextInput
+                                            name="fullName"
+                                            fullWidth
+                                            label="Full Name *"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
                                             }
                                         />
+                                    </Grid>
+                                </Grid>
+                                <DateInput
+                                    name="dateOfBirth"
+                                    fullWidth
+                                    label="Date Of Birth *"
+                                    disabled={
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="Is this address same as current / communication address?"
+                                    disableHighlightToday
+                                    maxDate={maxDOB}
                                 />
-                            </Box>
-                        )}
-                        {((activeStep === EAddClientSteps.addDetail &&
-                            clientData?.permanentCommonAddressSame === false) ||
-                            activeStep === EAddClientSteps.kyc) && (
-                            <>
+                                <DropDown
+                                    name="gender"
+                                    label="Gender"
+                                    disabled={
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
+                                    }
+                                    variant="dark"
+                                    options={[
+                                        {
+                                            label: 'Male',
+                                            value: 'm',
+                                        },
+                                        {
+                                            label: 'Female',
+                                            value: 'f',
+                                        },
+                                        {
+                                            label: 'Others',
+                                            value: 'o',
+                                        },
+                                    ]}
+                                />
+                                <Typography variant="overline">
+                                    Address
+                                </Typography>
                                 <Typography variant="overline" fontSize={11}>
-                                    Communication Address
+                                    Permanent Address
                                 </Typography>
 
                                 <TextInput
                                     fullWidth
-                                    name="addresses.1.line1"
+                                    name="addresses.0.line1"
+                                    label="Line 1 *"
                                     disabled={
-                                        activeStep === EAddClientSteps.addDetail
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="Line 1"
                                 />
                                 <TextInput
                                     fullWidth
-                                    name="addresses.1.line2"
+                                    name="addresses.0.line2"
+                                    label="Line 2 *"
                                     disabled={
-                                        activeStep === EAddClientSteps.addDetail
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="Line 2"
                                 />
-
-                                <DropDown
+                                <AutoCompleteInput
                                     variant="dark"
-                                    options={CustomAddressCountryMasters}
-                                    name="addresses.1.countryName"
+                                    options={countryMasters}
+                                    fullWidth
+                                    name="addresses.0.countryName"
+                                    label="Country *"
                                     disabled={
-                                        activeStep === EAddClientSteps.addDetail
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="Country"
+                                    onChange={(e, value) => {
+                                        onCountryChange(
+                                            (value ?? '')?.toString(),
+                                            0
+                                        )
+                                    }}
                                 />
-                                <DropDown
-                                    variant="dark"
-                                    options={stateMasters}
-                                    name="addresses.1.state"
-                                    disabled={
-                                        activeStep === EAddClientSteps.addDetail
-                                    }
-                                    label="State"
-                                />
+                                {kycSummaryForm.watch(
+                                    'addresses.0.countryName'
+                                ) === COUNTRY_INDIA ? (
+                                    <AutoCompleteInput
+                                        variant="dark"
+                                        options={stateMasters}
+                                        fullWidth
+                                        name="addresses.0.state"
+                                        label="State *"
+                                        disabled={
+                                            activeStep ===
+                                                EAddClientSteps.personalDetails ||
+                                            !kycSummaryForm.watch(
+                                                'addresses.0.countryName'
+                                            )
+                                        }
+                                    />
+                                ) : (
+                                    <TextInput
+                                        fullWidth
+                                        name="addresses.0.state"
+                                        label="State *"
+                                        disabled={
+                                            activeStep ===
+                                                EAddClientSteps.personalDetails ||
+                                            !kycSummaryForm.watch(
+                                                'addresses.0.countryName'
+                                            )
+                                        }
+                                        alphabetsOnly
+                                    />
+                                )}
 
                                 <TextInput
                                     fullWidth
-                                    name="addresses.1.city"
+                                    name="addresses.0.city"
+                                    label="City *"
+                                    alphabetsOnly
                                     disabled={
-                                        activeStep === EAddClientSteps.addDetail
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="City"
                                 />
                                 <TextInput
-                                    fullWidth
                                     type="number"
-                                    name="addresses.1.pinCode"
+                                    fullWidth
+                                    name="addresses.0.pinCode"
+                                    label="Pin Code *"
                                     disabled={
-                                        activeStep === EAddClientSteps.addDetail
+                                        activeStep ===
+                                        EAddClientSteps.personalDetails
                                     }
-                                    label="Pin Code"
                                 />
-                            </>
-                        )}
-                        {!isSkippingKyc && (
-                            <Stack>
-                                <Stack>
-                                    <Typography
-                                        color={alpha(
-                                            theme.palette.common.white,
-                                            0.6
-                                        )}
-                                        fontWeight={400}
-                                        variant="h6"
-                                    >
-                                        KYC Type
-                                    </Typography>
-                                    <Typography variant="h6">
-                                        {clientData?.kycType ?? 'C-KYC'}
-                                    </Typography>
-                                </Stack>
-                                <Stack>
-                                    <Typography
-                                        color={alpha(
-                                            theme.palette.common.white,
-                                            0.6
-                                        )}
-                                        fontWeight={800}
-                                        variant="h6"
-                                    >
-                                        C-KYC Number
-                                    </Typography>
-                                    <Typography variant="h6">
-                                        {clientData?.cKycNumber ?? '1232112341'}
-                                    </Typography>
-                                </Stack>
-                            </Stack>
-                        )}
-                    </Card>
-                    {/* {activeStep !== EAddClientSteps.addDetail && clientData && (
-                        <Card sx={{ padding: 1 }}>
-                            {clientData?.docs.map((card, cardIndex) => (
-                                <Card
-                                    key={card.type}
-                                    id={card.type}
-                                    className="card"
-                                >
-                                    <Box
-                                        display="flex"
-                                        justifyContent="space-between"
-                                        padding={2}
-                                    >
-                                        <Typography
-                                            textTransform="uppercase"
-                                            variant="h6"
-                                        >
-                                            {card.type}
-                                        </Typography>
-                                        <IconButton
-                                            onClick={() =>
-                                                openFilePreview({
-                                                    files:
-                                                        card?.artifacts ?? [],
-                                                })
+
+                                {activeStep !==
+                                    EAddClientSteps.personalDetails && (
+                                    <Box component={DarkPaper} padding={2}>
+                                        <FormControlLabel
+                                            {...kycSummaryForm.register(
+                                                'isCommunicationAddSame',
+                                                {
+                                                    onChange(event) {
+                                                        const value =
+                                                            event.target.checked
+                                                        kycSummaryForm.setValue(
+                                                            'isCommunicationAddSame',
+                                                            value
+                                                        )
+                                                        if (value) {
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.line1',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.line1'
+                                                                )
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.line2',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.line2'
+                                                                )
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.state',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.state'
+                                                                )
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.city',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.city'
+                                                                )
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.pinCode',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.pinCode'
+                                                                )
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.countryName',
+                                                                kycSummaryForm.watch(
+                                                                    'addresses.0.countryName'
+                                                                )
+                                                            )
+                                                        } else {
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.line1',
+                                                                ''
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.line2',
+                                                                ''
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.state',
+                                                                ''
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.city',
+                                                                ''
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.pinCode',
+                                                                ''
+                                                            )
+                                                            kycSummaryForm.setValue(
+                                                                'addresses.1.countryName',
+                                                                ''
+                                                            )
+                                                        }
+                                                    },
+                                                }
+                                            )}
+                                            control={
+                                                <Checkbox
+                                                    checked={
+                                                        kycSummaryForm.watch(
+                                                            'isCommunicationAddSame'
+                                                        ) || false
+                                                    }
+                                                />
                                             }
-                                        >
-                                            <OpenInFullOutlined />
-                                        </IconButton>
+                                            label="Is this address same as current / communication address?"
+                                        />
                                     </Box>
-                                </Card>
-                            ))}
-                        </Card>
-                    )} */}
-                </FormProvider>
+                                )}
+                                {((activeStep ===
+                                    EAddClientSteps.personalDetails &&
+                                    clientData?.isCommunicationAddSame ===
+                                        false) ||
+                                    activeStep === EAddClientSteps.kyc) && (
+                                    <>
+                                        <Typography
+                                            variant="overline"
+                                            fontSize={11}
+                                        >
+                                            Communication Address
+                                        </Typography>
+
+                                        <TextInput
+                                            fullWidth
+                                            name="addresses.1.line1"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            label="Line 1 *"
+                                        />
+                                        <TextInput
+                                            fullWidth
+                                            name="addresses.1.line2"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            label="Line 2 *"
+                                        />
+                                        <AutoCompleteInput
+                                            variant="dark"
+                                            options={countryMasters}
+                                            fullWidth
+                                            name="addresses.1.countryName"
+                                            label="Country *"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            onChange={(e, value) => {
+                                                onCountryChange(
+                                                    (value ?? '')?.toString(),
+                                                    1
+                                                )
+                                            }}
+                                        />
+                                        {kycSummaryForm.watch(
+                                            'addresses.1.countryName'
+                                        ) === COUNTRY_INDIA ? (
+                                            <AutoCompleteInput
+                                                variant="dark"
+                                                options={stateMasters}
+                                                name="addresses.1.state"
+                                                disabled={
+                                                    activeStep ===
+                                                        EAddClientSteps.personalDetails ||
+                                                    !kycSummaryForm.watch(
+                                                        'addresses.1.countryName'
+                                                    )
+                                                }
+                                                label="State *"
+                                            />
+                                        ) : (
+                                            <TextInput
+                                                fullWidth
+                                                name="addresses.1.state"
+                                                disabled={
+                                                    activeStep ===
+                                                        EAddClientSteps.personalDetails ||
+                                                    !kycSummaryForm.watch(
+                                                        'addresses.1.countryName'
+                                                    )
+                                                }
+                                                label="State *"
+                                                alphabetsOnly
+                                            />
+                                        )}
+
+                                        <TextInput
+                                            fullWidth
+                                            name="addresses.1.city"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            label="City *"
+                                            alphabetsOnly
+                                        />
+                                        <TextInput
+                                            fullWidth
+                                            type="number"
+                                            name="addresses.1.pinCode"
+                                            disabled={
+                                                activeStep ===
+                                                EAddClientSteps.personalDetails
+                                            }
+                                            label="Pin Code *"
+                                        />
+                                    </>
+                                )}
+                                {!isSkippingKyc && (
+                                    <Stack>
+                                        <Stack>
+                                            <Typography
+                                                color={alpha(
+                                                    theme.palette.common.white,
+                                                    0.6
+                                                )}
+                                                fontWeight={400}
+                                                variant="h6"
+                                            >
+                                                KYC Type
+                                            </Typography>
+                                            <Typography variant="h6">
+                                                {clientData?.kycType ?? 'C-KYC'}
+                                            </Typography>
+                                        </Stack>
+                                        <Stack>
+                                            <Typography
+                                                color={alpha(
+                                                    theme.palette.common.white,
+                                                    0.6
+                                                )}
+                                                fontWeight={800}
+                                                variant="h6"
+                                            >
+                                                C-KYC Number
+                                            </Typography>
+                                            <Typography variant="h6">
+                                                {clientData?.cKycNumber ??
+                                                    '1232112341'}
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                )}
+                            </Card>
+                        </Grid>
+                    </FormProvider>
+                </Grid>
             </KycSummaryDetailsStyled>
             {activeStep === EAddClientSteps.kyc && (
                 <ButtonContainer>
-                    <Button
-                        onClick={() => handleSaveAndExit()}
-                        sx={{ flex: { xs: 1, md: 'none' } }}
-                        variant="outlined"
-                        color="secondary"
-                    >
-                        Save and Exit
-                    </Button>
                     <Button
                         onClick={onSummaryDetailsSubmit}
                         // onClick={() => handleSummarySubmit()}
                         sx={{ flex: { xs: 1, md: 'none' } }}
                         variant="contained"
                     >
-                        Next Step
+                        {isApiLoading ? (
+                            <CircularProgress color="secondary" size={20} />
+                        ) : (
+                            'Next Step'
+                        )}
                     </Button>
                 </ButtonContainer>
             )}
@@ -440,11 +520,11 @@ const KycSummaryDetailsStyled = styled(Stack)(({ theme }) => ({
     '.success-header': {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'start',
         gap: theme.spacing(2),
-        h4: {
-            width: 'min-content',
-        },
+        // h4: {
+        //     width: 'min-content',
+        // },
     },
     '.kyc-detail-card': {
         padding: theme.spacing(2),

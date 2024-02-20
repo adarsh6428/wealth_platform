@@ -88,9 +88,10 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
 
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
+
+    postDataForAgentKyc: `${USER_MANAGEMENT_BASE_URL}/SendKYCOTP`,
+    agentOtpVerification: `${USER_MANAGEMENT_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
     // AGENT MANAGER
-    postDataForAgentKyc: `${AGENT_MANAGER_BASE_URL}/SendKYCOTP`,
-    agentOtpVerification: `${AGENT_MANAGER_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
     bankAccountVerification: `${AGENT_MANAGER_BASE_URL}/BankAccountVerification`,
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

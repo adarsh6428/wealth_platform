@@ -91,8 +91,8 @@ const routes = (apiArgs?: ApiArgs) => ({
 
     postDataForAgentKyc: `${USER_MANAGEMENT_BASE_URL}/SendKYCOTP`,
     agentOtpVerification: `${USER_MANAGEMENT_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
+    bankAccountVerification: `${USER_MANAGEMENT_BASE_URL}/BankAccountVerification`,
     // AGENT MANAGER
-    bankAccountVerification: `${AGENT_MANAGER_BASE_URL}/BankAccountVerification`,
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,
     submitAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,

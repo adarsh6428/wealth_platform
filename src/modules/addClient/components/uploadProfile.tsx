@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { FC, SetStateAction } from 'react'
 import { toast } from 'react-toastify'
-import { Nullable } from 'src/utilities'
+import { Nullable, compressImage } from 'src/utilities'
 import { AllowedTypes } from '../constant'
 import { IDocDetail } from '../hooks'
 
@@ -29,7 +29,9 @@ export const UploadProfile: FC<IProfileUpload> = ({
     setDocDetail,
     handleUploadedDocs,
 }) => {
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImageChange = async (
+        e: React.ChangeEvent<HTMLInputElement>
+    ) => {
         const file = e.target.files?.[0]
         if (!file) {
             return
@@ -39,9 +41,18 @@ export const UploadProfile: FC<IProfileUpload> = ({
         if (!AllowedTypes.includes(selectedFileType)) {
             return toast.error('Invalid File Type')
         }
-        const blob = new Blob([file], { type: file.type })
+
+        const compressedFile = await compressImage(file)
+        if (!compressedFile) return
+
+        const blob = new Blob([compressedFile], { type: compressedFile.type })
         const url = URL.createObjectURL(blob)
-        setDocDetail({ file, url, name: file.name, type: file.type })
+        setDocDetail({
+            file: compressedFile,
+            url,
+            name: compressedFile.name,
+            type: compressedFile.type,
+        })
     }
 
     const resetImageUrl = () => {

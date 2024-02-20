@@ -1,4 +1,5 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
+export * from './compression.helpers'
 export * from './dateStdToReqFormat'
 export * from './fake.helper'
 export * from './flutter.helpers'

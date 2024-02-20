@@ -6,7 +6,7 @@ import { toast } from 'react-toastify'
 import { ButtonContainer } from 'src/components'
 import { AllowedTypes } from 'src/modules/addClient/constant'
 import { IDocDetail } from 'src/modules/addClient/hooks'
-import { IArtifacts } from 'src/utilities'
+import { IArtifacts, compressImage } from 'src/utilities'
 
 interface IDocumentUploadCard {
     documentType?: IArtifacts
@@ -75,7 +75,9 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
     docDetail,
     setDocDetail,
 }) => {
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImageChange = async (
+        e: React.ChangeEvent<HTMLInputElement>
+    ) => {
         const file = e.target.files?.[0]
         if (!file) {
             return
@@ -85,14 +87,18 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
         if (!AllowedTypes.includes(selectedFileType)) {
             return toast.error('Invalid File Type')
         }
-        const blob = new Blob([file], { type: file.type })
+
+        const compressedFile = await compressImage(file)
+        if (!compressedFile) return
+
+        const blob = new Blob([compressedFile], { type: compressedFile.type })
         const url = URL.createObjectURL(blob)
         setDocDetail((pre) => ({
             id: pre?.id ?? 0,
-            file,
+            file: compressedFile,
             url,
-            name: file.name,
-            type: file.type,
+            name: compressedFile.name,
+            type: compressedFile.type,
         }))
     }
     const handleDelete = () => {

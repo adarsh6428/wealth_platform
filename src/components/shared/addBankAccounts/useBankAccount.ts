@@ -355,5 +355,6 @@ export const useBankAccounts = ({
         isApiCalling: addBankAccounts.isLoading,
         handleSaveBank,
         handleRadioChange,
+        isFetchingBanks: getBanks.isFetching,
     }
 }

@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { addDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
     useCountryContext,
     useCustomerContext,
@@ -105,11 +105,7 @@ export function MandateRegistration() {
                     <Stack>
                         <Stack>
                             {getMandatesFromBse.isLoading ? (
-                                <CircularProgress
-                                    color="secondary"
-                                    size={40}
-                                    sx={{ alignSelf: 'center' }}
-                                />
+                                <LoadingAnimation />
                             ) : (
                                 <Stack>
                                     {mandates?.map((mandate) => (

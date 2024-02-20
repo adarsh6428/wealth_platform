@@ -1,13 +1,13 @@
 import { Stars } from '@mui/icons-material'
 import {
     Box,
-    CircularProgress,
     Container,
     Stack,
     styled,
     Typography,
     useTheme,
 } from '@mui/material'
+import { LoadingAnimation } from 'src/components'
 import { PerformanceProgress } from 'src/components/common/PerformanceProgress'
 import { Activities, Calender, QuickLinks } from '.'
 import { useHomePage } from '..'
@@ -113,12 +113,9 @@ export function HomePage() {
                         setSelectedDate={setSelectedDate}
                         totalActivities={activityDetails?.length ?? 0}
                     />
+
                     {getAgentActivities.isLoading ? (
-                        <CircularProgress
-                            size={40}
-                            color="secondary"
-                            sx={{ alignSelf: 'center' }}
-                        />
+                        <LoadingAnimation />
                     ) : (
                         <Activities
                             pendingActivities={pendingActivities ?? []}

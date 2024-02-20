@@ -105,6 +105,9 @@ export const AddAccounts = ({
                                                                 'primaryBankAccount',
                                                                 index
                                                             )
+                                                            setSelectedBankIndex(
+                                                                bank.id ?? 0
+                                                            )
                                                         }}
                                                     />
                                                 }

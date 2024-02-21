@@ -199,12 +199,13 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                 </List>
                                 {!isDesktop && (
-                                    <button
+                                    <LoadingButton
+                                        loading={useSaveAgentUserData.isLoading}
                                         className="submit-agent-boarding-btn"
                                         type="submit"
                                     >
                                         SEND ONBOARDING LINK
-                                    </button>
+                                    </LoadingButton>
                                 )}
                             </Box>
                         </DialogStyles>

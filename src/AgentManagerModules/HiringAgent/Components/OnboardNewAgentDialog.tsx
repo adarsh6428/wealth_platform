@@ -1,4 +1,5 @@
 import { Close, Done } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Chip,
@@ -41,6 +42,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
         handleFormSubmit,
         submitSuccess,
         setSubmitSuccess,
+        useSaveAgentUserData,
     } = useSaveUserData()
 
     const { roleMasterData, getRoleMasterData } = useRoleMasterData()
@@ -126,12 +128,15 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         above contact details.
                                     </Typography>
                                     {isDesktop && (
-                                        <button
+                                        <LoadingButton
+                                            loading={
+                                                useSaveAgentUserData.isLoading
+                                            }
                                             className="submit-agent-boarding-btn"
                                             type="submit"
                                         >
                                             SEND ONBOARDING LINK
-                                        </button>
+                                        </LoadingButton>
                                     )}
                                 </Box>
                             </Box>
@@ -194,12 +199,13 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                 </List>
                                 {!isDesktop && (
-                                    <button
+                                    <LoadingButton
+                                        loading={useSaveAgentUserData.isLoading}
                                         className="submit-agent-boarding-btn"
                                         type="submit"
                                     >
                                         SEND ONBOARDING LINK
-                                    </button>
+                                    </LoadingButton>
                                 )}
                             </Box>
                         </DialogStyles>

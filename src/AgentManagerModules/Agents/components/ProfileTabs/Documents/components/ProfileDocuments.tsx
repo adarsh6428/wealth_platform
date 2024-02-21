@@ -28,7 +28,16 @@ export const ProfileDocuments = () => {
                                 active: activeDocNumber === index,
                             })}
                         >
-                            <Typography variant="h6">{item.docName}</Typography>
+                            <Typography
+                                variant="h6"
+                                sx={{
+                                    width: '100%',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                }}
+                            >
+                                {item.docName}
+                            </Typography>
                             <Divider flexItem />
                             <Button
                                 variant="text"
@@ -50,7 +59,15 @@ export const ProfileDocuments = () => {
                                 key={item.userDocId}
                                 className="image-container"
                             >
-                                <Typography variant="h6" className="title">
+                                <Typography
+                                    variant="h6"
+                                    className="title"
+                                    sx={{
+                                        width: '100%',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                    }}
+                                >
                                     {item.docName}
                                 </Typography>
                                 <Box className="image-section">

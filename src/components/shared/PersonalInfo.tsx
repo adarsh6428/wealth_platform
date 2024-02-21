@@ -154,6 +154,14 @@ export const PersonalInfo = ({
             label: 'Address',
             value: fullAddress,
         },
+        {
+            label: 'Email',
+            value: customerData?.emailId,
+        },
+        {
+            label: 'Mobile',
+            value: customerData?.mobileNo,
+        },
     ]
     const docInfo = [
         {
@@ -162,7 +170,7 @@ export const PersonalInfo = ({
         },
         {
             label: 'PAN',
-            value: ` XXXXXX ${customerData?.panNumber?.slice(-4)}`,
+            value: customerData?.panNumber,
         },
     ]
 

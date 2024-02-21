@@ -37,6 +37,10 @@ export const FundGraph = ({
         selectedGraphTab,
         categoryId,
     })
+    const formattedDates = dates?.map((dateString) => {
+        const [year, month, day] = dateString.split('-').map(Number)
+        return new Date(year, month - 1, day).toLocaleDateString('en-GB') // 'dd/mm/yyyy'
+    })
     const data = [
         {
             label: 'NAV',
@@ -76,7 +80,7 @@ export const FundGraph = ({
                 },
             }}
             data={{
-                labels: dates,
+                labels: formattedDates,
                 datasets: showCategoryAverage ? data : [data[0]],
             }}
         />

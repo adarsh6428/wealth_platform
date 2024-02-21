@@ -176,6 +176,7 @@ export const useAddAgentKyc = () => {
 
     const requestOtpForKyc = handleSubmit((value) => {
         setOtp('')
+        setOtpError('')
         const { consentForKyc, panNotAvailable, ...filteredValue } = value
         const postBody = {
             ...filteredValue,

@@ -1,6 +1,6 @@
 import Lottie, { LottieRefCurrentProps } from 'lottie-react'
 import { useRef } from 'react'
-import animation from '../../../public/assets/lottie-animations/loading-icon.json'
+import animation from '../../assets/lottie-animations/loading-icon.json'
 
 export const LottieAnimation = () => {
     const ref = useRef<LottieRefCurrentProps>(null)

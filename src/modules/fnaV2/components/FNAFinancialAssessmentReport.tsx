@@ -41,7 +41,7 @@ export const FNAFinancialAssessmentReport = () => {
         Number(input?.formValues?.monthlyExpenses ?? 0)
     const spendPercent =
         (monthlySpend / (input?.formValues?.monthlyIncome ?? 1)) * 100
-    const incomeBreakdown = spendPercent > 100 ? 100 : spendPercent
+    const incomeBreakdown = Math.trunc(spendPercent > 100 ? 100 : spendPercent)
 
     const actualRetirementGap =
         (retirementData?.formValues?.corpus ?? 0) -
@@ -184,7 +184,7 @@ const IncomeBreakdown = ({ value }: IIncomeBreakdownProps) => (
                 Income Breakdown
             </Typography>
             <LinearProgress
-                sx={{ height: 10 }}
+                sx={{ height: 10, bgcolor: 'primary.dark' }}
                 color="info"
                 variant="determinate"
                 value={value}
@@ -209,7 +209,7 @@ const IncomeBreakdown = ({ value }: IIncomeBreakdownProps) => (
                         sx={{
                             height: 10,
                             width: 10,
-                            bgcolor: 'primary.main',
+                            bgcolor: 'primary.dark',
                             borderRadius: '50%',
                         }}
                     />

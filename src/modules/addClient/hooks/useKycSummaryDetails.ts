@@ -3,6 +3,7 @@ import { format } from 'date-fns'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -35,6 +36,7 @@ export const useKycSummaryDetails = () => {
     const { clientData, isSkippingKyc, setActiveStep, setForwardAction } =
         useAddClientContext()
     const { dialCode } = useCountryContext()
+    const [searchParam, setSearchParam] = useSearchParams()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
     const { userLoggedInData } = useLoginStore()
@@ -197,6 +199,13 @@ export const useKycSummaryDetails = () => {
                         onSuccess: (res) => {
                             const resData = res.data.response
                             const { customerId } = resData
+
+                            if (resData?.isAlreadyExits) {
+                                setCustomerId(customerId)
+                                searchParam.set('existing', 'true')
+                                setSearchParam(searchParam)
+                                return
+                            }
 
                             if (!custId) {
                                 addAddresses.mutate(

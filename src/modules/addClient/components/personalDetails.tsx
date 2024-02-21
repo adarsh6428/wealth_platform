@@ -84,10 +84,10 @@ export const PersonalDetails = () => {
                                         label: 'Transgender',
                                         value: 't',
                                     },
-                                    {
-                                        label: 'Others',
-                                        value: 'o',
-                                    },
+                                    // {
+                                    //     label: 'Others',
+                                    //     value: 'o',
+                                    // },
                                 ]}
                                 sx={{
                                     gap: 0,

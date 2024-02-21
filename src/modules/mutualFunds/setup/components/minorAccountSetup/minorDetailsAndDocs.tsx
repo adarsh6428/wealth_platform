@@ -58,10 +58,10 @@ const genderOptions = [
         label: 'Transgender',
         value: 't',
     },
-    {
-        label: 'Other',
-        value: 'o',
-    },
+    // {
+    //     label: 'Other',
+    //     value: 'o',
+    // },
 ]
 
 const documentTypeOptions = [

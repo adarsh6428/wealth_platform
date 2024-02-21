@@ -5,7 +5,7 @@ import { authAxios, getApiUrl } from 'src/http'
 
 export const useKYCStatus = () => {
     const { customerId } = useParams()
-    const { data } = useQuery({
+    const { data, isFetching } = useQuery({
         queryKey: ['getKYCStatus', customerId],
         queryFn: () =>
             authAxios.get(
@@ -24,5 +24,5 @@ export const useKYCStatus = () => {
             e.preventDefault()
         }
     }
-    return { handleVerifyKYCStatus }
+    return { handleVerifyKYCStatus, isApiFetching: isFetching }
 }

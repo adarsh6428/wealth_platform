@@ -290,5 +290,6 @@ export const useDocs = () => {
         areRequiredDocsUploaded,
         isApiCalling: sendDocs.isLoading,
         handleUploadDialog,
+        isFetchingDocs: getFetchedDocuments.isFetching,
     }
 }

@@ -1,7 +1,7 @@
 import { LoadingButton } from '@mui/lab'
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
     EFundSetupSteps,
     useCustomerContext,
@@ -106,11 +106,7 @@ export const NomineeWrapper = () => {
                     onSave={handleShareSubmit}
                 />
                 {getCustomerNominees.isLoading ? (
-                    <CircularProgress
-                        sx={{ alignSelf: 'center' }}
-                        color="secondary"
-                        size={40}
-                    />
+                    <LoadingAnimation />
                 ) : (
                     activeNominees.map((nominee, index) => (
                         <NomineeForm

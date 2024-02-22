@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosError, AxiosResponse } from 'axios'
+import { AxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
@@ -26,6 +26,7 @@ interface IBankAccount {
         isbankverified?: Nullable<boolean>
         BankdetailsId?: Nullable<string>
         UserId?: string
+        isPrimary: boolean
     }[]
 }
 
@@ -45,12 +46,12 @@ export const useBankAccounts = ({
     onSuccessAction,
     customerId,
     saveAndExitAction,
-    selectedBankIndex,
+    setSelectedBankIndex,
 }: {
     onSuccessAction: () => void
     customerId?: string
     saveAndExitAction?: () => void
-    selectedBankIndex: number
+    setSelectedBankIndex: React.Dispatch<React.SetStateAction<number>>
 }) => {
     const { setIsAddAgentOpen } = useAddAgentContext()
     const { confirmBeforeAction } = useGlobalContext()
@@ -62,6 +63,7 @@ export const useBankAccounts = ({
         mode: 'all',
         resolver: yupResolver(
             yup.object().shape({
+                primaryBankAccount: yup.number(),
                 bankAccounts: yup.array().of(
                     yup.object().shape({
                         bankAccountNumber: yup
@@ -76,6 +78,11 @@ export const useBankAccounts = ({
                         bankRegId: yup.string().nullable(),
                         id: yup.number(),
                         isSaveDisabled: yup.boolean(),
+                        isPrimary: yup
+                            .boolean()
+                            .transform(
+                                (originalValue) => originalValue || false
+                            ),
                     })
                 ),
             })
@@ -104,6 +111,7 @@ export const useBankAccounts = ({
                         bankRegId: bank.BankdetailsId ?? undefined,
                         isVerified: bank.isbankverified ?? false,
                         isSaveDisabled: true,
+                        isPrimary: bank.isPrimary,
                     })
                 )
                 bankDetailsForm.reset({
@@ -116,29 +124,34 @@ export const useBankAccounts = ({
                                   bankAccountNumber: '',
                                   ifscCode: '',
                                   isSaveDisabled: true,
+                                  bankRegId: null,
+                                  isPrimary: false,
                               },
                           ],
                 })
+                const primaryBank = resData?.bankDetails?.findIndex(
+                    (bank) => bank.isPrimary
+                )
+                bankDetailsForm.setValue('primaryBankAccount', primaryBank)
             },
             enabled: !!userId,
         }
     )
 
-    const preExistingBanks = bankDetailsForm
-        .watch('bankAccounts')
-        ?.filter((item) => item.bankRegId)
-
     const updateBankAccount = useMutation(
         ['updateAgentBank'],
         (values: IBankAccount['bankDetails'][0]) =>
-            authAxios.put(getApiUrl('updateAgentBank'), values)
+            authAxios.put(getApiUrl('updateAgentBank'), values),
+        {
+            onSuccess: () => getBanks.refetch(),
+        }
     )
 
     const deleteBankAccount = useMutation(
-        ['deleteBank'],
+        ['deleteAgentBank'],
         (bankId: string) =>
             authAxios.delete(
-                getApiUrl('deleteBank', {
+                getApiUrl('deleteAgentBank', {
                     customerId: customerId ?? '',
                     bankId: bankId ?? '',
                 })
@@ -152,32 +165,32 @@ export const useBankAccounts = ({
         deleteBankAccount.mutate(id)
     }
 
-    const makeBankAccount = () => {
-        const bankAccountsDetails =
-            bankDetailsForm.getValues('bankAccounts')?.reduce(
-                (acc, account) => {
-                    if (!account.bankRegId) {
-                        return [
-                            ...acc,
-                            {
-                                accHoldername: account.bankAccountHolder,
-                                AccType: 'NA',
-                                BankName: 'NA',
-                                PreferredCommunicationMode: 'NA',
-                                customerBankdetailsId: account.bankRegId ?? '',
-                                bankAccountNo: account.bankAccountNumber,
-                                ifscCode: account.ifscCode,
-                                BankdetailsId: account?.bankRegId,
-                            },
-                        ]
-                    }
-                    return acc
-                },
-                [] as IBankAccount['bankDetails']
-            ) ?? []
+    // const makeBankAccount = () => {
+    //     const bankAccountsDetails =
+    //         bankDetailsForm.getValues('bankAccounts')?.reduce(
+    //             (acc, account) => {
+    //                 if (!account.bankRegId) {
+    //                     return [
+    //                         ...acc,
+    //                         {
+    //                             accHoldername: account.bankAccountHolder,
+    //                             AccType: 'NA',
+    //                             BankName: 'NA',
+    //                             PreferredCommunicationMode: 'NA',
+    //                             customerBankdetailsId: account.bankRegId ?? '',
+    //                             bankAccountNo: account.bankAccountNumber,
+    //                             ifscCode: account.ifscCode,
+    //                             BankdetailsId: account?.bankRegId,
+    //                         },
+    //                     ]
+    //                 }
+    //                 return acc
+    //             },
+    //             [] as IBankAccount['bankDetails']
+    //         ) ?? []
 
-        return bankAccountsDetails
-    }
+    //     return bankAccountsDetails
+    // }
     const agentBankAccountVerification = useMutation(
         ['bankAccountVerification'],
         (values: IAgentVerifyBank) =>
@@ -188,16 +201,7 @@ export const useBankAccounts = ({
             },
         }
     )
-    const addBankAccounts = useMutation(
-        ['postBankAccounts'],
-        (values: IBankAccount) =>
-            authAxios.post(getApiUrl('postBankAccounts'), values),
-        {
-            onError: (error: AxiosError) => {
-                console.log(error)
-            },
-        }
-    )
+
     const addAgentBankAccounts = useMutation(
         ['postAgentBankAccounts'],
         (values: IBankAccount) =>
@@ -218,7 +222,27 @@ export const useBankAccounts = ({
         }
     )
 
-    const handleAddAgentBankAccounts = (id: number) => {
+    const handleAddAgentBankAccounts = (
+        id: number,
+        bankRegId?: Nullable<string>
+    ) => {
+        if (bankRegId) {
+            return updateBankAccount?.mutate({
+                accHoldername: bankDetailsForm.watch(
+                    `bankAccounts.${id}.bankAccountHolder`
+                ),
+                bankAccountNo: bankDetailsForm.watch(
+                    `bankAccounts.${id}.bankAccountNumber`
+                ),
+                ifscCode: bankDetailsForm.watch(`bankAccounts.${id}.ifscCode`),
+                BankdetailsId: bankRegId,
+                AccType: 'NA',
+                BankName: 'NA',
+                UserId: userId ?? '',
+                PreferredCommunicationMode: 'NA',
+                isPrimary: bankDetailsForm.watch('primaryBankAccount') === id,
+            })
+        }
         addAgentBankAccounts.mutate({
             userId: userId ?? '',
             bankDetails: [
@@ -239,6 +263,8 @@ export const useBankAccounts = ({
                     // isbankverified: bankDetailsForm.watch(
                     //     `bankAccounts.${id}.isVerified`
                     // ),
+                    isPrimary:
+                        bankDetailsForm.watch('primaryBankAccount') === id,
                 },
             ],
         })
@@ -294,61 +320,55 @@ export const useBankAccounts = ({
     }
 
     const handleSubmit = (action: 'exit' | 'next') => {
-        const submit = bankDetailsForm.handleSubmit(async (values) => {
-            if (makeBankAccount().length > 0)
-                addAgentBankAccounts.mutate({
-                    userId: userId ?? '',
-                    bankDetails: makeBankAccount(),
+        const submit = bankDetailsForm.handleSubmit(
+            () => {
+                const newBanks = bankDetailsForm
+                    .watch('bankAccounts')
+                    ?.some((bank) => bank.bankRegId === null)
+                if (action === 'next' && newBanks) {
+                    confirmBeforeAction(
+                        () => {
+                            onSuccessAction()
+                        },
+                        {
+                            title: 'Unsaved Changes',
+                            description:
+                                'You have unsaved changes. Save them before proceeding',
+                            confirmText: 'Proceed without saving',
+                            cancelText: 'Cancel',
+                        }
+                    )
+                    return
+                }
+                if (action === 'exit' && newBanks) {
+                    confirmBeforeAction(
+                        () => {
+                            saveAndExitAction?.()
+                        },
+                        {
+                            title: 'Unsaved Changes',
+                            description:
+                                'You have unsaved changes. Save them before proceeding',
+                            confirmText: 'Proceed without saving',
+                            cancelText: 'Cancel',
+                        }
+                    )
+                }
+                if (action === 'next' && !newBanks) {
+                    onSuccessAction()
+                }
+                if (action === 'exit' && !newBanks) {
+                    saveAndExitAction?.()
+                }
+            },
+            (err) => {
+                err?.bankAccounts?.forEach?.((error, index) => {
+                    if (error) {
+                        setSelectedBankIndex(index)
+                    }
                 })
-            // const newBankAccounts = values?.bankAccounts?.filter(
-            //     (item) => !item.bankRegId
-            // )
-            // const addbank = newBankAccounts?.length
-            //     ? addBankAccounts.mutateAsync(
-            //           {
-            //               customerId: customerId ?? '',
-            //               bankDetails: makeBankAccount(),
-            //           },
-            //           {
-            //               onSuccess: () => {
-            //                   if (action === 'next') {
-            //                       onSuccessAction()
-            //                   } else if (action === 'exit') {
-            //                       saveAndExitAction?.()
-            //                   }
-            //               },
-            //           }
-            //       )
-            //     : null
-            let apiCalls: Promise<AxiosResponse>[] = []
-            if (preExistingBanks?.length) {
-                apiCalls = (
-                    bankDetailsForm.getValues('bankAccounts') ?? []
-                )?.reduce((acc, bank) => {
-                    if (!bank.bankRegId) return acc
-                    return [
-                        ...acc,
-                        updateBankAccount?.mutateAsync({
-                            accHoldername: bank.bankAccountHolder ?? '',
-                            bankAccountNo: bank.bankAccountNumber,
-                            ifscCode: bank.ifscCode,
-                            BankdetailsId: bank.bankRegId ?? '',
-                            AccType: 'NA',
-                            BankName: 'NA',
-                            UserId: userId ?? '',
-                            PreferredCommunicationMode: 'NA',
-                        }),
-                    ]
-                }, [] as Promise<AxiosResponse>[])
             }
-            await Promise.all([...apiCalls])
-            getBanks.refetch()
-            if (action === 'next') {
-                onSuccessAction()
-            } else if (action === 'exit') {
-                saveAndExitAction?.()
-            }
-        })
+        )
         submit()
     }
 

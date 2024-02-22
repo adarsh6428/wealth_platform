@@ -15,6 +15,7 @@ import {
 import { differenceInYears, format } from 'date-fns'
 import { useInView } from 'react-intersection-observer'
 import { Link } from 'react-router-dom'
+import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
 
 interface ICustomerCardProps {
@@ -65,6 +66,7 @@ export const CustomerDetailsCard = ({
         dob,
     } = customerDetails
     const theme = useTheme()
+    const { userLoggedInData } = useLoginStore()
     const age = differenceInYears(new Date(), new Date(dob ?? new Date()))
     const { ref, inView, entry } = useInView({
         threshold: 0,
@@ -81,23 +83,20 @@ export const CustomerDetailsCard = ({
         >
             <Stack p={2} borderRadius={5} bgcolor="background.paper">
                 <Stack direction="row" justifyContent="space-between">
-                    <Stack direction="column" gap={1}>
+                    <Stack direction="column" gap={0.7}>
                         <Typography variant="h6">{name}</Typography>
 
-                        <Typography variant="body2" fontSize={11}>
+                        <Typography variant="body2" fontSize={12}>
                             {age}
                             {userDetails}
                         </Typography>
 
                         <Typography variant="body2">{customerId}</Typography>
 
-                        <Typography variant="body2" fontSize={11}>
-                            Last Interacted :
+                        <Typography variant="body2" fontSize={12}>
+                            Last Interacted:{' '}
                             {lastInteraction
-                                ? format(
-                                      new Date(lastInteraction),
-                                      'dd,MMMM,yy'
-                                  )
+                                ? format(new Date(lastInteraction), 'do MMM')
                                 : 'Never'}
                         </Typography>
                     </Stack>
@@ -111,14 +110,15 @@ export const CustomerDetailsCard = ({
                                 sx={{
                                     backgroundColor: 'info.main',
                                     p: 0.6,
-                                    height: 35,
-                                    width: 35,
+                                    height: 36,
+                                    width: 36,
                                 }}
                                 disableRipple
                             >
                                 <CallOutlined
                                     sx={{
-                                        alignSelf: 'end',
+                                        fontSize: '20px',
+                                        alignSelf: 'center',
                                     }}
                                 />
                             </IconButton>
@@ -132,14 +132,15 @@ export const CustomerDetailsCard = ({
                                 sx={{
                                     backgroundColor: 'info.main',
                                     p: 0.6,
-                                    height: 35,
-                                    width: 35,
+                                    height: 36,
+                                    width: 36,
                                 }}
                                 disableRipple
                             >
                                 <EmailOutlined
                                     sx={{
-                                        alignSelf: 'end',
+                                        fontSize: '20px',
+                                        alignSelf: 'center',
                                     }}
                                 />
                             </IconButton>
@@ -148,8 +149,8 @@ export const CustomerDetailsCard = ({
                 </Stack>
                 {inView && (
                     <Collapse in={showDetailedView}>
-                        <Stack direction="column" gap={1}>
-                            <Divider sx={{ mt: 2 }} />
+                        <Stack direction="column" gap={1.2} sx={{ mt: 2 }}>
+                            <Divider />
                             <Stack direction="row" gap={2}>
                                 <Stack
                                     direction="row"
@@ -186,9 +187,12 @@ export const CustomerDetailsCard = ({
                                 Date Added:{' '}
                                 {format(
                                     new Date(createdOn ?? new Date()),
-                                    'dd MMM, yy'
-                                )}{' '}
-                                , {addedBy ? `From ${addedBy}` : 'By Self'}
+                                    'do MMM'
+                                )}
+                                ,{' '}
+                                {addedBy === userLoggedInData?.userid
+                                    ? 'By Self'
+                                    : `From ${addedBy}`}
                             </Typography>
                         </Stack>
                     </Collapse>

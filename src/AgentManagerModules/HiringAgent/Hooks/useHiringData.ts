@@ -142,6 +142,7 @@ export const useSaveUserData = () => {
         handleFormSubmit,
         submitSuccess,
         setSubmitSuccess,
+        useSaveAgentUserData,
     }
 }
 
@@ -160,20 +161,26 @@ interface Answer {
     addeddate: null | Date
 }
 
-export const useUserQuestionAnswers = () => {
-    const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
+interface IQuestionAnswerData {
+    userId: string
+    isRandom: string
+}
 
-    const getUserQuestionAnswers = useMutation(
-        ['getUserQuestionWithAnswer'],
-        (userId: string): Promise<AxiosResponse> =>
+export const useUserQuestionAnswers = (userId: string, isRandom: string) => {
+    const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
+    const getUserQuestionAnswers = useQuery(
+        ['getUserQuestionWithAnswer', userId, isRandom],
+        (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getUserQuestionWithAnswer', {
                     userId,
+                    isRandom,
                 })
             ),
         {
             onSuccess: (res) => setQuestionAnswerData(res.data.response),
             onError: (err) => console.log(err),
+            enabled: userId.length > 1,
         }
     )
 

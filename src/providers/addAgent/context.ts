@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { IFormStepperProps } from 'src/components'
-import { IUploadedDocs, Nullable } from 'src/utilities'
+import { IUploadedDocs, Nullable, UserDoc } from 'src/utilities'
 import { addAgentCallBack, forwardActionCallback } from '.'
 
 export interface IAgentInfo {
@@ -32,6 +32,10 @@ export interface IAgentInfo {
     iskyc: boolean
     channelid: 1 | 2
     userRole: string
+    roleName?: string
+    userId?: string
+    stagecode?: string
+    userDocs: UserDoc[]
     userAddresses?: {
         addressType: string
         addressline1: string

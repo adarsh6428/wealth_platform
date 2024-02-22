@@ -25,6 +25,7 @@ export interface ICartDetails {
     fundName?: string
     fundId?: string
     investmentType: 'SIP' | 'Lumpsum'
+    bseregistrationid: string
     formValues: {
         amount: number
         date?: Nullable<string>
@@ -512,6 +513,7 @@ export interface JointHolderDetails {
 }
 
 export interface IAddToCartRequest {
+    bseregistrationid: string
     agentId: string
     customerid?: string
     mstarid?: string

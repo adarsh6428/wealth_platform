@@ -158,7 +158,7 @@ export const AuthenticateClient = () => {
                         toggleEditInvestingAccount(true)
                     }}
                 >
-                    Edit investing account details
+                    {/* Edit investing account details */}
                 </Button>
             </ButtonContainer>
         </Stack>

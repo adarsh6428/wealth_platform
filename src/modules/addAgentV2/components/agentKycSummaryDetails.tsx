@@ -100,6 +100,7 @@ export const AgentKycSummaryDetails = () => {
                                                 label="PAN"
                                                 maxLength={10}
                                                 uppercaseOnly
+                                                autoComplete="off"
                                             />
                                         </Grid>
                                         <Grid item md={6}>
@@ -110,6 +111,7 @@ export const AgentKycSummaryDetails = () => {
                                                 label="Aadhaar"
                                                 type="number"
                                                 maxLength={12}
+                                                autoComplete="off"
                                             />
                                         </Grid>
                                     </Grid>
@@ -136,6 +138,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         !!AgentData?.firstName
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -192,6 +195,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline1
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -204,6 +208,21 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline2
                                                     }
+                                                    autoComplete="off"
+                                                />
+                                            </Grid>
+
+                                            <Grid item md={12}>
+                                                <TextInput
+                                                    fullWidth
+                                                    name="addresses.0.line3"
+                                                    label="Line 3"
+                                                    disabled={
+                                                        !!AgentData
+                                                            ?.userAddresses?.[0]
+                                                            ?.addressline3
+                                                    }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -250,6 +269,7 @@ export const AgentKycSummaryDetails = () => {
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
                                                         }
+                                                        autoComplete="off"
                                                     />
                                                 )}
                                             </Grid>
@@ -263,6 +283,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.cityname
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                             <Grid item md={12}>
@@ -276,6 +297,7 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.pincode
                                                     }
+                                                    autoComplete="off"
                                                 />
                                             </Grid>
                                         </Grid>
@@ -305,6 +327,12 @@ export const AgentKycSummaryDetails = () => {
                                                                     'addresses.1.line2',
                                                                     kycSummaryForm.watch(
                                                                         'addresses.0.line2'
+                                                                    )
+                                                                )
+                                                                kycSummaryForm.setValue(
+                                                                    'addresses.1.line3',
+                                                                    kycSummaryForm.watch(
+                                                                        'addresses.0.line3'
                                                                     )
                                                                 )
                                                                 kycSummaryForm.setValue(
@@ -338,6 +366,10 @@ export const AgentKycSummaryDetails = () => {
                                                                 )
                                                                 kycSummaryForm.setValue(
                                                                     'addresses.1.line2',
+                                                                    ''
+                                                                )
+                                                                kycSummaryForm.setValue(
+                                                                    'addresses.1.line3',
                                                                     ''
                                                                 )
                                                                 kycSummaryForm.setValue(
@@ -392,6 +424,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Line 1"
+                                                    autoComplete="off"
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -401,6 +434,18 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Line 2"
+                                                    autoComplete="off"
+                                                />
+
+                                                <TextInput
+                                                    fullWidth
+                                                    name="addresses.1.line3"
+                                                    // disabled={
+                                                    //     activeStep ===
+                                                    //     EAddAgentSteps.addDetail
+                                                    // }
+                                                    label="Line 3"
+                                                    autoComplete="off"
                                                 />
 
                                                 <AutoCompleteInput
@@ -433,6 +478,7 @@ export const AgentKycSummaryDetails = () => {
                                                         variant="dark"
                                                         name="addresses.1.state"
                                                         label="State"
+                                                        autoComplete="off"
                                                     />
                                                 )}
 
@@ -444,6 +490,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="City"
+                                                    autoComplete="off"
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -454,6 +501,7 @@ export const AgentKycSummaryDetails = () => {
                                                     //     EAddAgentSteps.addDetail
                                                     // }
                                                     label="Pin Code"
+                                                    autoComplete="off"
                                                 />
                                             </>
                                         )}
@@ -474,23 +522,45 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </>
                                             <>
-                                                <Divider />
-                                                <Typography variant="h4">
-                                                    Licensing Details
-                                                </Typography>
-                                                <TextInput
-                                                    name="euin"
-                                                    placeholder="Enter EUIN"
-                                                    label="EUIN"
-                                                    maxLength={7}
-                                                />
-                                                <TextInput
-                                                    name="arn"
-                                                    placeholder="Enter ARN"
-                                                    label="ARN"
-                                                    maxLength={6}
-                                                    type="number"
-                                                />
+                                                {AgentData?.userRole ===
+                                                    'EUIN' ||
+                                                    (AgentData?.userRole ===
+                                                        'SUBR' && (
+                                                        <>
+                                                            <Divider />
+                                                            <Typography variant="h4">
+                                                                Licensing
+                                                                Details
+                                                            </Typography>
+                                                        </>
+                                                    ))}
+
+                                                {AgentData?.userRole ===
+                                                    'EUIN' ||
+                                                    (AgentData?.userRole ===
+                                                        'SUBR' && (
+                                                        <TextInput
+                                                            name="euin"
+                                                            placeholder="Enter EUIN"
+                                                            label="EUIN"
+                                                            maxLength={7}
+                                                            uppercaseOnly
+                                                            alphaNumericOnly
+                                                            autoComplete="off"
+                                                        />
+                                                    ))}
+
+                                                {AgentData?.userRole ===
+                                                    'SUBR' && (
+                                                    <TextInput
+                                                        name="arn"
+                                                        placeholder="Enter ARN"
+                                                        label="ARN"
+                                                        maxLength={6}
+                                                        type="number"
+                                                        autoComplete="off"
+                                                    />
+                                                )}
                                             </>
                                         </Stack>
                                         <Stack direction="column" gap={2}>

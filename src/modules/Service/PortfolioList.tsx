@@ -24,7 +24,7 @@ export function PortfolioList({
     }
     return (
         <PortfolioStyled>
-            <Box sx={{ width: '100%' }}>
+            <Box sx={{ width: '100%', pb: 6 }}>
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                     <Tabs
                         value={value}
@@ -105,7 +105,6 @@ export function PortfolioList({
                                     >
                                         <Typography>{ele.name}</Typography>
                                     </Box>
-
                                     <Box sx={{ color: '#94A3B8' }}>
                                         <Typography sx={{ fontSize: '12px' }}>
                                             Sold On {ele.date}
@@ -166,13 +165,11 @@ export function PortfolioList({
                                     >
                                         <Typography>{ele.name}</Typography>
                                     </Box>
-
                                     <Box sx={{ color: '#94A3B8' }}>
                                         <Typography sx={{ fontSize: '12px' }}>
                                             Sold On {ele.date}
                                         </Typography>
                                     </Box>
-
                                     <Box pt={1.5}>
                                         <Stack
                                             flexDirection="row"

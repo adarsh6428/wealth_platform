@@ -18,15 +18,11 @@ import {
 import { ChangeEvent, Fragment, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Document, Page } from 'react-pdf'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import {
-    useAdminDocs,
-    useAgentDetails,
-    useUpdateAgent,
-} from 'src/AgentManagerModules'
+import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { Header, TextInput } from 'src/components'
-import { useAgentBoardingContext } from 'src/providers'
+import { useAgentContext } from 'src/providers'
 import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 
@@ -42,9 +38,8 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentId } = useParams()
-    const { agentDetailAPI } = useAgentBoardingContext()
-    const { setSearchText } = useAgentDetails()
+    const { agentDetails } = useAgentContext()
+
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
     const { updateAgentDetail } = useUpdateAgent()
     const convertFileToBase64 = (file: File): Promise<string> =>
@@ -77,14 +72,14 @@ export function AgentInfo() {
                 deleteAdminDocs.mutate(
                     {
                         docId:
-                            agentDetailAPI?.userDocs.find(
+                            agentDetails?.userDocs.find(
                                 (doc) => doc.shortname === 'APP'
                             )?.userDocId ?? 0,
                     },
                     {
                         onSuccess: () => {
                             saveAdminDocs.mutate({
-                                userid: agentDetailAPI?.userId ?? '',
+                                userid: agentDetails?.userId ?? '',
                                 artifacts: [
                                     {
                                         imagefile: base64String.slice(
@@ -109,10 +104,6 @@ export function AgentInfo() {
         }
     }
 
-    useEffect(() => {
-        setSearchText(agentId ?? '')
-    }, [agentId, setSearchText])
-
     const handleCurrentActiveDoc = (docId: number) => {
         setCurrentActiveDoc(docId)
         handleShowAgentDoc()
@@ -128,8 +119,8 @@ export function AgentInfo() {
 
     const AgentInfoForm = useForm({
         defaultValues: {
-            phone: agentDetailAPI?.mobileNumber ?? '',
-            email: agentDetailAPI?.emailId ?? '',
+            phone: agentDetails?.mobileNumber ?? '',
+            email: agentDetails?.emailId ?? '',
         },
 
         resolver: yupResolver(
@@ -148,17 +139,17 @@ export function AgentInfo() {
 
     const saveChanges = AgentInfoForm.handleSubmit((data) => {
         updateAgentDetail.mutate({
-            userId: agentDetailAPI?.userId ?? '',
-            loggedUserID: agentDetailAPI?.userId ?? '',
+            userId: agentDetails?.userId ?? '',
+            loggedUserID: agentDetails?.userId ?? '',
             mobileNumber: AgentInfoForm.getValues('phone'),
             emailId: AgentInfoForm.getValues('email'),
         })
     })
 
     useEffect(() => {
-        AgentInfoForm.setValue('phone', agentDetailAPI?.mobileNumber || '')
-        AgentInfoForm.setValue('email', agentDetailAPI?.emailId || '')
-    }, [AgentInfoForm, agentDetailAPI])
+        AgentInfoForm.setValue('phone', agentDetails?.mobileNumber || '')
+        AgentInfoForm.setValue('email', agentDetails?.emailId || '')
+    }, [AgentInfoForm, agentDetails])
 
     let fullAddress = ''
     const addressFields = [
@@ -173,7 +164,7 @@ export function AgentInfo() {
     ]
 
     const permanentAddress =
-        agentDetailAPI?.userAddresses?.find(
+        agentDetails?.userAddresses?.find(
             (address) => address.addressType === 'Permanent'
         ) ?? {}
     if (permanentAddress) {
@@ -192,7 +183,7 @@ export function AgentInfo() {
             <Header
                 options={{
                     text: {
-                        title: `${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`,
+                        title: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -222,7 +213,7 @@ export function AgentInfo() {
                         <Box
                             component="img"
                             src={
-                                agentDetailAPI?.userDocs.find(
+                                agentDetails?.userDocs.find(
                                     (doc) => doc.shortname === 'APP'
                                 )?.docpath ?? ''
                             }
@@ -251,7 +242,7 @@ export function AgentInfo() {
                                 Agent ID
                             </Typography>
                             <Typography variant="h6">
-                                {agentDetailAPI?.userId}
+                                {agentDetails?.userId}
                             </Typography>
                         </Stack>
 
@@ -264,7 +255,7 @@ export function AgentInfo() {
                             </Typography>
                             <Typography variant="h6">
                                 {convertTimestamp(
-                                    agentDetailAPI?.createdon ??
+                                    agentDetails?.createdon ??
                                         new Date().toString()
                                 )}
                             </Typography>
@@ -285,7 +276,7 @@ export function AgentInfo() {
                             >
                                 Name
                             </Typography>
-                            <Typography variant="h6">{`${agentDetailAPI?.firstName} ${agentDetailAPI?.lastName}`}</Typography>
+                            <Typography variant="h6">{`${agentDetails?.firstName} ${agentDetails?.lastName}`}</Typography>
                         </Stack>
                         <Stack direction="column">
                             <Typography
@@ -295,7 +286,7 @@ export function AgentInfo() {
                                 Gender
                             </Typography>
                             <Typography variant="h6">
-                                {agentDetailAPI?.gender}
+                                {agentDetails?.gender}
                             </Typography>
                         </Stack>
                         <Stack direction="column">
@@ -307,7 +298,7 @@ export function AgentInfo() {
                             </Typography>
                             <Typography variant="h6">
                                 {convertTimestamp(
-                                    agentDetailAPI?.dob ?? new Date().toString()
+                                    agentDetails?.dob ?? new Date().toString()
                                 )}
                             </Typography>
                         </Stack>
@@ -354,7 +345,7 @@ export function AgentInfo() {
                                     PAN
                                 </Typography>
                                 <Typography variant="h6">
-                                    {agentDetailAPI?.panNumber ?? '-'}
+                                    {agentDetails?.panNumber ?? '-'}
                                 </Typography>
                             </Stack>
 
@@ -366,7 +357,7 @@ export function AgentInfo() {
                                     Aadhar Number
                                 </Typography>
                                 <Typography variant="h6">
-                                    {agentDetailAPI?.aadharNo ?? '-'}
+                                    {agentDetails?.aadharNo ?? '-'}
                                 </Typography>
                             </Stack>
 
@@ -424,7 +415,7 @@ export function AgentInfo() {
                 </CustomTabPanel>
 
                 <CustomTabPanel value={value} index={1}>
-                    {agentDetailAPI?.userDocs.map((docs) => (
+                    {agentDetails?.userDocs.map((docs) => (
                         <Box key={docs.userDocId} sx={{ mt: 2 }}>
                             <Typography variant="button">
                                 {docs.shortname}
@@ -477,7 +468,7 @@ export function AgentInfo() {
                             },
                         }}
                     >
-                        {agentDetailAPI?.userDocs.map(
+                        {agentDetails?.userDocs.map(
                             (doc) =>
                                 doc.userDocId === currentActiveDoc && (
                                     <Fragment key={doc.userDocId}>

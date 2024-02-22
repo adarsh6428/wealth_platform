@@ -110,7 +110,7 @@ export const FNAReportCard = ({
                 <Divider />
                 <Stack direction="row" gap={2} alignItems="center">
                     <IconButton>
-                        {current < ideal ? (
+                        {current <= 0 || current < ideal ? (
                             <Box
                                 component="img"
                                 src="/assets/icons/reviews.svg"
@@ -119,10 +119,10 @@ export const FNAReportCard = ({
                             <ThumbUp sx={{ color: 'common.lightGreen' }} />
                         )}
                     </IconButton>
-                    {current < ideal ? (
+                    {current <= 0 || current < ideal ? (
                         <Typography variant="body1">
-                            {customerData?.firstName} needs to increase their
-                            retirement fund by{' '}
+                            {customerData?.firstName} needs to increase their{' '}
+                            {title} by{' '}
                             <b>
                                 {formatCurrency(gap, {
                                     notation: 'compact',
@@ -133,7 +133,7 @@ export const FNAReportCard = ({
                         </Typography>
                     ) : (
                         <Typography variant="body1">
-                            Your health cover is <b>adequate!</b>
+                            Your {title} cover is <b>adequate!</b>
                         </Typography>
                     )}
                 </Stack>

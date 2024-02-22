@@ -48,6 +48,7 @@ interface IProps {
         value: string
         icon: JSX.Element
         onClick: () => void
+        disabled: boolean
     }[]
 }
 
@@ -240,6 +241,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                             }}
+                            disabled={item.disabled}
                         >
                             <ListItemIcon
                                 sx={{
@@ -339,6 +341,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('image clicked')
             },
+            disabled: false,
         },
         {
             value: 'Dashboard',
@@ -346,6 +349,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('home clicked')
             },
+            disabled: true,
         },
         {
             value: 'Approvals',
@@ -359,6 +363,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('Approvals clicked')
             },
+            disabled: true,
         },
         {
             value: 'Hiring',
@@ -372,6 +377,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/hiring')
             },
+            disabled: false,
         },
         {
             value: 'My Agents',
@@ -385,6 +391,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/my-agents')
             },
+            disabled: false,
         },
         {
             value: 'Portfolio',
@@ -392,6 +399,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('service clicked')
             },
+            disabled: true,
         },
         {
             value: 'Activities',
@@ -405,13 +413,14 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/activities')
             },
+            disabled: false,
         },
     ]
 
     return (
         <Stack direction="column" minHeight="100dvh">
-            {modulesWithNoAppBarInMobile?.some(
-                (item) => pathname?.includes(item)
+            {modulesWithNoAppBarInMobile?.some((item) =>
+                pathname?.includes(item)
             ) && !isDesktop ? null : (
                 <AgentManagerHeader />
             )}
@@ -430,8 +439,8 @@ export function AgentManagerLayout() {
                     setSelectedTab={setSelectedTab}
                     sidebarContents={sidebarContents}
                 />
-            ) : modulesWithNoAppBarInMobile?.some(
-                  (item) => pathname?.includes(item)
+            ) : modulesWithNoAppBarInMobile?.some((item) =>
+                  pathname?.includes(item)
               ) ? null : (
                 <BottomBar
                     selectedTab={selectedTab}

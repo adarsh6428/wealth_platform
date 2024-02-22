@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
+import { addDays } from 'date-fns'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
@@ -114,6 +115,7 @@ export const useAgentKycSummaryDetails = () => {
                 {
                     line1: clientPermanentAddress?.addressline1,
                     line2: clientPermanentAddress?.addressline2,
+                    line3: clientPermanentAddress?.addressline3,
                     state: clientPermanentAddress?.statename ?? '',
                     city: clientPermanentAddress?.cityname,
                     pinCode: clientPermanentAddress?.pincode,
@@ -124,6 +126,7 @@ export const useAgentKycSummaryDetails = () => {
                 {
                     line1: clientCommunicationAddress?.addressline1,
                     line2: clientCommunicationAddress?.addressline2,
+                    line3: clientCommunicationAddress?.addressline3,
                     state: clientCommunicationAddress?.statename ?? '',
                     city: clientCommunicationAddress?.cityname,
                     pinCode: clientCommunicationAddress?.pincode,
@@ -203,6 +206,7 @@ export const useAgentKycSummaryDetails = () => {
                         addressType: 'Permanent',
                         addressline1: values?.addresses[0]?.line1 ?? '',
                         addressline2: values?.addresses[0]?.line2 ?? '',
+                        addressline3: values?.addresses[0]?.line3 ?? '',
                         cityname: values?.addresses[0]?.city ?? '',
                         statename: values?.addresses[0]?.state ?? '',
                         pincode: values?.addresses[0]?.pinCode,
@@ -213,6 +217,7 @@ export const useAgentKycSummaryDetails = () => {
                         addressType: 'Communication',
                         addressline1: values?.addresses[1]?.line1 ?? '',
                         addressline2: values?.addresses[1]?.line2 ?? '',
+                        addressline3: values?.addresses[1]?.line3 ?? '',
                         cityname: values?.addresses[1]?.city ?? '',
                         statename: values?.addresses[1]?.state ?? '',
                         pincode: values?.addresses[1]?.pinCode,
@@ -230,7 +235,7 @@ export const useAgentKycSummaryDetails = () => {
             fullName,
             panNumber: values?.panNo ?? '',
             AadharNo: values?.aadhaarNo ?? '',
-            dob: values?.dateOfBirth ?? '',
+            dob: addDays(values?.dateOfBirth, 1),
             gender: values?.gender ?? '',
             arn: values?.arn ?? '',
             euin: values?.euin ?? '',
@@ -243,7 +248,7 @@ export const useAgentKycSummaryDetails = () => {
                 addressType: 'Permanent',
                 addressLine1: values?.addresses?.[0]?.line1 ?? '',
                 addressLine2: values?.addresses?.[0]?.line2 ?? '',
-                addressLine3: '',
+                addressLine3: values?.addresses?.[0]?.line3 ?? '',
                 addressLine4: '',
                 addressLine5: '',
                 cityName: values?.addresses?.[0]?.city ?? '',
@@ -256,7 +261,7 @@ export const useAgentKycSummaryDetails = () => {
                 addressType: 'Communication',
                 addressLine1: values?.addresses?.[1]?.line1 ?? '',
                 addressLine2: values?.addresses?.[1]?.line2 ?? '',
-                addressLine3: '',
+                addressLine3: values?.addresses?.[1]?.line3 ?? '',
                 addressLine4: '',
                 addressLine5: '',
                 cityName: values?.addresses?.[1]?.city ?? '',

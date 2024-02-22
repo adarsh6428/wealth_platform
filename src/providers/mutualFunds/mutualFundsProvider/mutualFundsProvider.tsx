@@ -89,17 +89,22 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const bseId = searchParam.get('bseId')
 
     const getMFCart = useQuery(
-        ['getMFCart'],
+        ['getMFCartByBseId', customerId, BSEStarClientCode ?? bseId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getMFCart', { customerId: customerId ?? '' })
+                getApiUrl('getMFCartByBseId', {
+                    BSEStarClientCode: BSEStarClientCode ?? bseId ?? '',
+                })
             ),
         {
             onSuccess: (res) => {
                 setMutualFundsCart(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: pathname.includes('cart') && !!customerId,
+            enabled:
+                pathname.includes('cart') &&
+                !!customerId &&
+                (!!BSEStarClientCode || !!bseId),
         }
     )
 
@@ -322,6 +327,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     agentId,
                     customerid: customerId,
                     mstarid: fundId,
+                    bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
                     sipdate: Number(values?.formValues?.date) || null,

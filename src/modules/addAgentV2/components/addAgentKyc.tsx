@@ -1,4 +1,4 @@
-import { BorderColorOutlined, InfoOutlined } from '@mui/icons-material'
+import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
@@ -9,7 +9,6 @@ import {
     FormControlLabel,
     FormHelperText,
     Grid,
-    IconButton,
     Stack,
     Switch,
     Typography,
@@ -211,7 +210,7 @@ const KYCForm = () => {
                                                         control={
                                                             <Checkbox className="icon-color" />
                                                         }
-                                                        label="I CONSENT <SUMMIT-ADVISORS> TO FETCH MY C-KYC AND OTHER RELEVANT DATA FROM ABOVE DETAILS."
+                                                        label="I CONSENT WEALTH-RIGHT TO FETCH MY C-KYC AND OTHER RELEVANT DATA FROM ABOVE DETAILS."
                                                     />
                                                 </Grid>
                                             </Grid>
@@ -258,13 +257,6 @@ const KYCForm = () => {
                                                             </Typography>
                                                         </Typography>
                                                     </Stack>
-                                                    <IconButton href="/..">
-                                                        <BorderColorOutlined
-                                                            sx={{
-                                                                color: 'white',
-                                                            }}
-                                                        />
-                                                    </IconButton>
                                                 </Stack>
                                                 <Grid md={6} sm={12}>
                                                     <InputWrapper

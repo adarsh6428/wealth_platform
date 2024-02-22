@@ -14,6 +14,8 @@ import { FnaPreview, FnaScore } from '.'
 import { FnaV2Constants } from '../constants/fnaV2.constants'
 import { useFnaInfo } from '../hooks/useFnaInfo'
 import { FnaGroup } from './FnaGroup'
+import { FnaReport } from './FnaReportPdf'
+import { useFnaReport } from './FnaReportPdf/useFnaReport'
 import { RetirementFNA } from './RetirementFNA'
 
 export const FnaInfo = () => {
@@ -23,6 +25,11 @@ export const FnaInfo = () => {
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
+    const {
+        isGeneratingPdf,
+        refs,
+        handleGeneratePDF: handleDownload,
+    } = useFnaReport()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -42,70 +49,79 @@ export const FnaInfo = () => {
     }, [showFnaPreview])
     if (!fnaForm || !retirementForm) return
     return (
-        <Stack ref={ref}>
-            <Header
-                options={{
-                    text: {
-                        title: 'Financial Profile Assesment',
-                        subtitle: customerData?.fullName,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                        secondary: () => setShowFnaPreview((p) => !p),
-                    },
-                    icon: {
-                        secondary: showFnaPreview ? (
-                            <BorderColorOutlined />
-                        ) : null,
-                    },
-                }}
-            />
-            <FormProvider {...fnaForm}>
-                <FnaScore open={showScore} setOpen={setShowScore} />
-                <Stack p={2} spacing={2}>
-                    {showFnaPreview ? (
-                        <FnaPreview retirementData={retirementData} />
-                    ) : (
-                        <Stack gap={1}>
-                            {FNAQuestions.map(([key, fna], index) => (
-                                <Fragment key={fna.value}>
-                                    <FnaGroup fna={fna} index={index} />
-                                    {key === 'financialSafeguards' && (
-                                        <FormProvider {...retirementForm}>
-                                            <RetirementFNA
-                                                onRetirementSubmit={
-                                                    onRetirementSubmit
-                                                }
-                                            />
-                                        </FormProvider>
-                                    )}
-                                </Fragment>
-                            ))}
-                        </Stack>
+        <>
+            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
+            <Stack ref={ref}>
+                <Header
+                    options={{
+                        text: {
+                            title: 'Financial Profile Assesment',
+                            subtitle: customerData?.fullName,
+                        },
+                        iconAction: {
+                            primary: () => navigate(-1),
+                            secondary: () => setShowFnaPreview((p) => !p),
+                        },
+                        icon: {
+                            secondary: showFnaPreview ? (
+                                <BorderColorOutlined />
+                            ) : null,
+                        },
+                    }}
+                />
+                <FormProvider {...fnaForm}>
+                    <FnaScore
+                        open={showScore && !isGeneratingPdf}
+                        setOpen={setShowScore}
+                        onShareClick={handleDownload}
+                    />
+                    <Stack p={2} spacing={2}>
+                        {showFnaPreview ? (
+                            <FnaPreview retirementData={retirementData} />
+                        ) : (
+                            <Stack gap={1}>
+                                {FNAQuestions.map(([key, fna], index) => (
+                                    <Fragment key={fna.value}>
+                                        <FnaGroup fna={fna} index={index} />
+                                        {key === 'financialSafeguards' && (
+                                            <FormProvider {...retirementForm}>
+                                                <RetirementFNA
+                                                    onRetirementSubmit={
+                                                        onRetirementSubmit
+                                                    }
+                                                />
+                                            </FormProvider>
+                                        )}
+                                    </Fragment>
+                                ))}
+                            </Stack>
+                        )}
+                    </Stack>
+                </FormProvider>
+                <Stack
+                    direction="column"
+                    gap={2}
+                    p={2}
+                    bgcolor={
+                        showFnaPreview
+                            ? 'background.paper'
+                            : 'background.default'
+                    }
+                >
+                    <Button onClick={handleNext} fullWidth variant="contained">
+                        Calculate Score
+                    </Button>
+                    {!showFnaPreview && (
+                        <Button
+                            onClick={handlePreview}
+                            fullWidth
+                            variant="outlined"
+                        >
+                            See Preview
+                        </Button>
                     )}
                 </Stack>
-            </FormProvider>
-            <Stack
-                direction="column"
-                gap={2}
-                p={2}
-                bgcolor={
-                    showFnaPreview ? 'background.paper' : 'background.default'
-                }
-            >
-                <Button onClick={handleNext} fullWidth variant="contained">
-                    Calculate Score
-                </Button>
-                {!showFnaPreview && (
-                    <Button
-                        onClick={handlePreview}
-                        fullWidth
-                        variant="outlined"
-                    >
-                        See Preview
-                    </Button>
-                )}
             </Stack>
-        </Stack>
+        </>
     )
 }

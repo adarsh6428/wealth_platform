@@ -1,9 +1,6 @@
-import { ExpandMore, OpenInFullOutlined } from '@mui/icons-material'
+import { ChevronRight } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
     Box,
     Button,
     Card,
@@ -16,11 +13,10 @@ import {
     styled,
     useMediaQuery,
 } from '@mui/material'
-import { useState } from 'react'
-import { toast } from 'react-toastify'
-import { ButtonContainer } from 'src/components'
-import { useGlobalContext } from 'src/providers'
+import { ButtonContainer, LoadingAnimation } from 'src/components'
+import { useAddClientContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
+import { ProfileShortName } from '../constant'
 import { useDocs } from '../hooks'
 
 export interface IDocs {
@@ -41,11 +37,9 @@ export interface IDocs {
     customer?: Nullable<string>
 }
 export function AddDocuments() {
-    const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
     const isDesktop = useMediaQuery((theme: Theme) =>
         theme.breakpoints.up('md')
     )
-    const { openFilePreview } = useGlobalContext()
     const {
         uploadedDocs,
         handleUploadDocument,
@@ -53,262 +47,240 @@ export function AddDocuments() {
         onSaveAndExit,
         isApiCalling,
         areRequiredDocsUploaded,
-        requiredDocsFormat,
+        documentFields,
         fetchedDocsFormat,
+        handleUploadDialog,
+        isFetchingDocs,
     } = useDocs()
+
+    const { clientData } = useAddClientContext()
 
     return (
         <Stack height="100%">
-            <AddDocumentsStyled>
-                <Grid container spacing={2}>
-                    <Grid item xs={12}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'column', md: 'column' },
-                            }}
-                            gap={2}
-                        >
-                            <Accordion
-                                className="accordian"
-                                elevation={0}
-                                onClick={
-                                    isDesktop
-                                        ? undefined
-                                        : () =>
-                                              setIsAccordionExpanded((e) => !e)
-                                }
-                                expanded={isDesktop || isAccordionExpanded}
+            {isFetchingDocs ? (
+                <LoadingAnimation />
+            ) : (
+                <AddDocumentsStyled>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: {
+                                        xs: 'column',
+                                        md: 'column',
+                                    },
+                                }}
+                                gap={2}
                             >
-                                <AccordionSummary
-                                    expandIcon={
-                                        !isDesktop ? (
-                                            <ExpandMore color="secondary" />
-                                        ) : null
-                                    }
-                                    sx={{
-                                        padding: 0,
-                                        bgcolor: 'background.default',
-                                        margin: { xs: 0 },
-                                        border: 'transparent',
-                                    }}
-                                >
+                                <Stack className="additional-docs">
                                     <Typography variant="h5" fontWeight={800}>
-                                        Fetched Documents
+                                        Mandatory Documents
                                     </Typography>
-                                </AccordionSummary>
-
-                                <AccordionDetails
-                                    sx={{
-                                        padding: 0,
-                                        backgroundColor: 'background.default',
-                                    }}
-                                >
-                                    <Stack direction="column" gap={2}>
-                                        <Grid container spacing={2}>
-                                            {fetchedDocsFormat?.map(
-                                                (card, index) => (
-                                                    <Grid
-                                                        item
-                                                        md={4}
-                                                        xs={12}
-                                                        key="fetched-docs"
+                                    <Box className="card-container">
+                                        {documentFields?.mandatory?.map(
+                                            (card) =>
+                                                card.subtypevalue ===
+                                                ProfileShortName ? (
+                                                    <Card
+                                                        className="card"
+                                                        key={card.id}
+                                                        sx={{ order: -1 }}
                                                     >
-                                                        <Card
-                                                            key={
-                                                                card?.shortname
-                                                            }
-                                                            className="card"
-                                                            sx={{
-                                                                display: 'flex',
-                                                                padding: 1,
-                                                                paddingLeft: 2,
-                                                                justifyContent:
-                                                                    'space-between',
-                                                                alignItems:
-                                                                    'center',
-                                                                gap: 2,
-                                                            }}
+                                                        <Stack
+                                                            direction="row"
+                                                            alignItems="center"
+                                                            gap={2}
                                                         >
-                                                            <Box>
-                                                                <Typography
-                                                                    textTransform="capitalize"
-                                                                    variant="h6"
-                                                                >
-                                                                    {
-                                                                        card.subTypeDisplay
-                                                                    }
-                                                                </Typography>
+                                                            {clientData?.docs?.some(
+                                                                (doc) =>
+                                                                    doc.shortname ===
+                                                                    card.subtypevalue
+                                                            ) && (
                                                                 <Box
-                                                                    display="flex"
-                                                                    gap={1}
-                                                                >
-                                                                    {card?.type?.map(
-                                                                        (
-                                                                            type
-                                                                        ) => (
-                                                                            <Chip
-                                                                                key={
-                                                                                    type
-                                                                                }
-                                                                                disabled
-                                                                                sx={{
-                                                                                    marginTop: 1,
-                                                                                    color: 'common.black',
-                                                                                }}
-                                                                                variant="filled"
-                                                                                label={
-                                                                                    type ===
-                                                                                    'ID_PROOF'
-                                                                                        ? 'POI'
-                                                                                        : 'POA'
-                                                                                }
-                                                                                color="info"
-                                                                            />
-                                                                        )
-                                                                    )}
-                                                                </Box>
+                                                                    component="img"
+                                                                    src="/assets/icons/new_releases.svg"
+                                                                />
+                                                            )}
+
+                                                            <Box flex={1}>
+                                                                <Typography variant="h6">
+                                                                    Profile
+                                                                    Photo
+                                                                </Typography>
                                                             </Box>
                                                             <IconButton
                                                                 onClick={() =>
-                                                                    openFilePreview(
-                                                                        {
-                                                                            files: [
-                                                                                {
-                                                                                    id: 'userDocId',
-                                                                                    path: card.docpath,
-                                                                                },
-                                                                            ],
-                                                                        }
+                                                                    handleUploadDialog(
+                                                                        card.subtypevalue
                                                                     )
                                                                 }
                                                             >
-                                                                <OpenInFullOutlined />
+                                                                <ChevronRight />
                                                             </IconButton>
-                                                        </Card>
-                                                    </Grid>
-                                                )
-                                            )}
-                                        </Grid>
-                                    </Stack>
-                                </AccordionDetails>
-                            </Accordion>
-                            <Stack className="additional-docs">
-                                <Typography variant="h5" fontWeight={800}>
-                                    Additional Documents
-                                </Typography>
-                                <Box className="card-container">
-                                    {requiredDocsFormat?.map((card) => (
-                                        <Card key={card.id} className="card">
-                                            <Box>
-                                                <Typography variant="h6">
-                                                    {card.subtypedisplay}
-                                                </Typography>
-                                                <Box display="flex" gap={1}>
-                                                    {card.type?.map((type) => (
-                                                        <Chip
-                                                            disabled
-                                                            key={card.id}
-                                                            sx={{
-                                                                marginTop: 1,
-                                                                color: 'common.black',
-                                                            }}
-                                                            variant="filled"
-                                                            label={
-                                                                type ===
-                                                                'ID_PROOF'
-                                                                    ? 'POI'
-                                                                    : 'POA'
-                                                            }
-                                                            color="info"
-                                                        />
-                                                    ))}
-                                                </Box>
-                                            </Box>
-                                            <Button
-                                                component="label"
-                                                variant="text"
-                                                color="secondary"
-                                                disabled={uploadedDocs?.artifacts?.some(
-                                                    (doc) =>
-                                                        doc.subtype ===
-                                                        card.subtypevalue
-                                                )}
-                                            >
-                                                {uploadedDocs?.artifacts?.some(
-                                                    (doc) =>
-                                                        doc.subtype ===
-                                                        card.subtypevalue
-                                                )
-                                                    ? 'UPLOADED'
-                                                    : 'UPLOAD'}
+                                                        </Stack>
+                                                    </Card>
+                                                ) : (
+                                                    <Card
+                                                        key={card.id}
+                                                        className="card"
+                                                    >
+                                                        <Stack
+                                                            direction="row"
+                                                            alignItems="center"
+                                                            gap={2}
+                                                        >
+                                                            {clientData?.docs?.some(
+                                                                (doc) =>
+                                                                    doc.shortname ===
+                                                                    card.subtypevalue
+                                                            ) && (
+                                                                <Box
+                                                                    component="img"
+                                                                    src="/assets/icons/new_releases.svg"
+                                                                />
+                                                            )}
 
-                                                <VisuallyHiddenInput
-                                                    type="file"
-                                                    accept="image/* , application/pdf"
-                                                    onChange={(e) => {
-                                                        if (
-                                                            e.target.files &&
-                                                            e.target.files[0]
-                                                        ) {
-                                                            const allowedTypes =
-                                                                [
-                                                                    'image/jpeg',
-                                                                    'image/jpg',
-                                                                    'image/png',
-                                                                    'application/pdf',
-                                                                ]
-                                                            const selectedFileType =
-                                                                e.target
-                                                                    .files[0]
-                                                                    .type
-
-                                                            if (
-                                                                !allowedTypes.includes(
-                                                                    selectedFileType
-                                                                )
-                                                            ) {
-                                                                return toast.error(
-                                                                    'Invalid File Type'
-                                                                )
-                                                            }
-                                                            if (
-                                                                e.target
-                                                                    .files[0]
-                                                                    .size >
-                                                                5000000
-                                                            ) {
-                                                                return toast.error(
-                                                                    'Maximum Image size is 5MB'
-                                                                )
-                                                            }
-
-                                                            handleSetUploadedDocs(
-                                                                {
-                                                                    img: e
-                                                                        .target
-                                                                        .files[0],
-                                                                    value: card,
+                                                            <Box flex={1}>
+                                                                <Typography variant="h6">
+                                                                    {
+                                                                        card.subtypedisplay
+                                                                    }
+                                                                </Typography>
+                                                            </Box>
+                                                            <IconButton
+                                                                onClick={() =>
+                                                                    handleUploadDialog(
+                                                                        card.subtypevalue
+                                                                    )
                                                                 }
+                                                            >
+                                                                <ChevronRight />
+                                                            </IconButton>
+                                                        </Stack>
+                                                        <Box
+                                                            display="flex"
+                                                            gap={1}
+                                                        >
+                                                            {card.type?.map(
+                                                                (type) => (
+                                                                    <Chip
+                                                                        key={
+                                                                            card.id
+                                                                        }
+                                                                        sx={{
+                                                                            marginTop: 1,
+                                                                            color: 'common.white',
+                                                                            fontSize:
+                                                                                '12px',
+                                                                            fontWeight: 400,
+                                                                            backgroundColor:
+                                                                                'primary.dark',
+                                                                        }}
+                                                                        variant="filled"
+                                                                        label={
+                                                                            type ===
+                                                                            'ID_PROOF'
+                                                                                ? 'Proof of identity'
+                                                                                : 'Proof of address'
+                                                                        }
+                                                                        color="info"
+                                                                    />
+                                                                )
+                                                            )}
+                                                        </Box>
+                                                    </Card>
+                                                )
+                                        )}
+                                    </Box>
+                                    <Typography variant="h5" fontWeight={800}>
+                                        Optional Documents
+                                    </Typography>
+                                    <Box className="card-container">
+                                        {documentFields?.notMandatory?.map(
+                                            (card) => (
+                                                <Card
+                                                    key={card.id}
+                                                    className="card"
+                                                >
+                                                    <Stack
+                                                        direction="row"
+                                                        alignItems="center"
+                                                        gap={2}
+                                                    >
+                                                        {clientData?.docs?.some(
+                                                            (doc) =>
+                                                                doc.shortname ===
+                                                                card.subtypevalue
+                                                        ) && (
+                                                            <Box
+                                                                component="img"
+                                                                src="/assets/icons/new_releases.svg"
+                                                            />
+                                                        )}
+
+                                                        <Box flex={1}>
+                                                            <Typography variant="h6">
+                                                                {
+                                                                    card.subtypedisplay
+                                                                }
+                                                            </Typography>
+                                                        </Box>
+                                                        <IconButton
+                                                            onClick={() =>
+                                                                handleUploadDialog(
+                                                                    card.subtypevalue
+                                                                )
+                                                            }
+                                                        >
+                                                            <ChevronRight />
+                                                        </IconButton>
+                                                    </Stack>
+                                                    <Box display="flex" gap={1}>
+                                                        {card.type?.map(
+                                                            (type) => (
+                                                                <Chip
+                                                                    key={
+                                                                        card.id
+                                                                    }
+                                                                    sx={{
+                                                                        marginTop: 1,
+                                                                        color: 'common.white',
+                                                                        fontSize:
+                                                                            '12px',
+                                                                        fontWeight: 400,
+                                                                        backgroundColor:
+                                                                            'primary.dark',
+                                                                    }}
+                                                                    variant="filled"
+                                                                    label={
+                                                                        type ===
+                                                                        'ID_PROOF'
+                                                                            ? 'Proof of identity'
+                                                                            : 'Proof of address'
+                                                                    }
+                                                                    color="info"
+                                                                />
                                                             )
-                                                        }
-                                                    }}
-                                                />
-                                            </Button>
-                                        </Card>
-                                    ))}
-                                </Box>
-                            </Stack>
-                        </Box>
+                                                        )}
+                                                    </Box>
+                                                </Card>
+                                            )
+                                        )}
+                                    </Box>
+                                </Stack>
+                            </Box>
+                        </Grid>
                     </Grid>
-                </Grid>
-            </AddDocumentsStyled>
+                </AddDocumentsStyled>
+            )}
             <ButtonContainer>
                 <Button
                     fullWidth={!isDesktop}
                     color="secondary"
                     variant="outlined"
                     onClick={onSaveAndExit}
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     SAVE AND EXIT
                 </Button>
@@ -318,6 +290,7 @@ export function AddDocuments() {
                     fullWidth={!isDesktop}
                     onClick={() => handleUploadDocument(uploadedDocs, false)}
                     variant="contained"
+                    sx={{ fontSize: '0.875rem' }}
                 >
                     NEXT STEP
                 </LoadingButton>
@@ -373,7 +346,7 @@ const AddDocumentsStyled = styled(Stack)(({ theme }) => ({
                 padding: theme.spacing(1),
                 paddingLeft: theme.spacing(2),
                 justifyContent: 'space-between',
-                alignItems: 'center',
+                flexDirection: 'column',
             },
         },
     },

@@ -1,7 +1,12 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
-import { alphaNumericRegex, maskString, numberRegex } from 'src/utilities'
+import {
+    alphaNumericRegex,
+    alphabetsRegex,
+    maskString,
+    numberRegex,
+} from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
@@ -11,7 +16,7 @@ type ITextInputProps = OutlinedInputProps & {
     variant?: 'light' | 'dark'
     tooltip?: InputWrapperProps['tooltip']
     maxLength?: number
-    textOnly?: boolean
+    alphabetsOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
@@ -28,7 +33,7 @@ export const TextInput: FC<ITextInputProps> = ({
     fullWidth,
     type,
     onChangeAction,
-    textOnly = false,
+    alphabetsOnly = false,
     alphaNumericOnly = false,
     ...props
 }) => {
@@ -91,8 +96,8 @@ export const TextInput: FC<ITextInputProps> = ({
                     if (uppercaseOnly) {
                         value = value.toUpperCase()
                     }
-                    if (textOnly) {
-                        value = value.replace(/[^a-zA-Z ]/g, '')
+                    if (alphabetsOnly) {
+                        value = value.replace(alphabetsRegex, '')
                     }
                     if (alphaNumericOnly) {
                         value = value.replace(alphaNumericRegex, '')

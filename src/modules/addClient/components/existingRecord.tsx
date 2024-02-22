@@ -1,0 +1,136 @@
+import { Close, LocalPhoneOutlined } from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Dialog,
+    IconButton,
+    Stack,
+    Typography,
+} from '@mui/material'
+import { format } from 'date-fns'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import {
+    useAddClientContext,
+    useAgentContext,
+    useCustomerContext,
+} from 'src/providers'
+
+export const ExistingRecord = () => {
+    const { clientData } = useAddClientContext()
+    const { agentDetails } = useAgentContext()
+    const [searchParam, setSearchParam] = useSearchParams()
+    const isOpen = useMemo(
+        () => searchParam.get('existing') === 'true',
+        [searchParam]
+    )
+    const handleClose = () => {
+        searchParam.delete('existing')
+        setSearchParam(searchParam, { replace: true })
+    }
+    const handleViewMore = () => {
+        searchParam.delete('existing')
+        searchParam.set('existingDetail', 'true')
+        setSearchParam(searchParam)
+    }
+    const { profilePhoto } = useCustomerContext()
+
+    return (
+        <Dialog open={isOpen} onClose={handleClose} fullScreen>
+            <Stack height="100%">
+                <Stack
+                    direction="column"
+                    flex="1"
+                    p={2}
+                    bgcolor="background.default"
+                >
+                    <IconButton
+                        sx={{ alignSelf: 'flex-start' }}
+                        onClick={handleClose}
+                    >
+                        <Close />
+                    </IconButton>
+                    <Typography variant="h4" sx={{ fontWeight: 800 }} mt={2.5}>
+                        Existing Record Found!
+                    </Typography>
+                    <Typography variant="body1" my={2}>
+                        For the provided PAN ({clientData?.panNumber}) and
+                        Aadhaar ({clientData?.aadharNumber})
+                    </Typography>
+                    <Stack
+                        direction="row"
+                        gap={2}
+                        my={2.5}
+                        alignItems=" center"
+                    >
+                        <Box>
+                            <Box
+                                component="img"
+                                borderRadius="50%"
+                                src={profilePhoto}
+                                height={60}
+                                width={60}
+                                sx={{ objectFit: 'cover' }}
+                            />
+                        </Box>
+                        <Typography variant="h4" sx={{ fontWeight: 800 }}>
+                            {clientData?.fullName}
+                        </Typography>
+                    </Stack>
+                    <Stack gap={1} mb={2}>
+                        {clientData?.customerFamily ? (
+                            <>
+                                <Typography variant="body1">
+                                    Family Member To
+                                </Typography>
+                                <Typography variant="h6">
+                                    {clientData?.customerFamily}
+                                </Typography>
+                            </>
+                        ) : null}
+                    </Stack>
+                    <Stack gap={1} mb={2}>
+                        <Typography variant="body1">Added On</Typography>
+                        <Typography variant="h6">
+                            {clientData?.addedOn
+                                ? format(
+                                      new Date(clientData.addedOn),
+                                      'dd-MMM-yyyy'
+                                  )
+                                : 'Not Found'}
+                        </Typography>
+                    </Stack>
+                    <Stack
+                        direction="row"
+                        gap={2}
+                        justifyContent="space-between"
+                        alignItems="center"
+                    >
+                        <Stack gap={1} mb={2}>
+                            <Typography variant="body1">Added By</Typography>
+                            <Typography variant="h6">
+                                {clientData?.addedByName || 'Not Found'}
+                            </Typography>
+                        </Stack>
+                        <IconButton
+                            sx={{
+                                bgcolor: 'common.themeBgBlue',
+                                width: '44px',
+                                height: '44px',
+                            }}
+                            href={`tel:${agentDetails?.mobileNumber}`}
+                            disableRipple
+                        >
+                            <LocalPhoneOutlined />
+                        </IconButton>
+                    </Stack>
+                </Stack>
+                <Box p={2} bgcolor="common.black">
+                    <Button color="primary" onClick={handleViewMore} fullWidth>
+                        View More Detail
+                    </Button>
+                </Box>
+            </Stack>
+        </Dialog>
+    )
+}

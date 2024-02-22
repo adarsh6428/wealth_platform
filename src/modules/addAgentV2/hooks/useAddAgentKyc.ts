@@ -87,7 +87,10 @@ export const useAddAgentKyc = () => {
     const sendValuesForAgentKyc = useMutation(
         ['postDataForAgentKyc'],
         (values: Omit<IKYCForm, 'panNotAvailable' | 'consentForKyc'>) =>
-            authAxios.post(getApiUrl('postDataForAgentKyc'), values),
+            authAxios.post(getApiUrl('postDataForAgentKyc'), {
+                ...values,
+                callingSource: 'USER',
+            }),
         {
             onSuccess: (res) => {
                 const outputData = res.data.response
@@ -129,11 +132,14 @@ export const useAddAgentKyc = () => {
                     channelid: p?.channelid,
                     aadharNo: response.data.response.aadharNumber,
                     userRole: p?.userRole,
+                    roleName: p?.roleName,
+                    education: p?.education,
                     userAddresses: response.data.response.userAddresses?.map(
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',
                             addressline1: item.addressLine1,
                             addressline2: item.addressLine2,
+                            addressline3: item.addressLine3,
                             cityname: item.cityName,
                             statename: item.stateName,
                             pincode: item.pinCode,
@@ -169,6 +175,8 @@ export const useAddAgentKyc = () => {
     }
 
     const requestOtpForKyc = handleSubmit((value) => {
+        setOtp('')
+        setOtpError('')
         const { consentForKyc, panNotAvailable, ...filteredValue } = value
         const postBody = {
             ...filteredValue,

@@ -52,8 +52,9 @@ export const useMutualFundDetails = ({
         new Date(fundDetails?.inceptionDate as string)
     )}y ${months}m`
 
-    const riskProfile = funds?.find((fund) => fund.mStarID === fundId)
-        ?.indianRiskLevel
+    const riskProfile = funds?.find(
+        (fund) => fund.mStarID === fundId
+    )?.indianRiskLevel
     const riskometerAngle = useMemo(() => {
         switch (riskProfile?.toLowerCase()) {
             case 'very low risk':

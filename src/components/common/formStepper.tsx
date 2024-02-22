@@ -39,7 +39,7 @@ export const FormStepper = <T,>({
     const activeStepIndex = steps.findIndex(({ value }) => value === activeStep)
     return (
         <StyledStepper alternativeLabel connector={null}>
-            {showControls && (
+            {showControls ? (
                 <IconButton
                     disabled={!!disablePrev || activeStep === steps[0].value}
                     sx={{ p: 0 }}
@@ -55,7 +55,7 @@ export const FormStepper = <T,>({
                 >
                     <ArrowCircleLeftOutlined />
                 </IconButton>
-            )}
+            ) : null}
             <Stack flex={1}>
                 <Stack direction="row">
                     {steps.map(({ label, value, state }, index) => {
@@ -83,7 +83,7 @@ export const FormStepper = <T,>({
                                         inProgress: state === 'in-progress',
                                     })}
                                 />
-                                {variant === 'primary' && (
+                                {variant === 'primary' ? (
                                     <Typography
                                         paddingTop={1.5}
                                         fontSize={11}
@@ -93,19 +93,19 @@ export const FormStepper = <T,>({
                                     >
                                         {label}
                                     </Typography>
-                                )}
+                                ) : null}
                             </Step>
                         )
                     })}
                 </Stack>
-                {variant === 'secondary' && (
+                {variant === 'secondary' ? (
                     <Typography ml={1} pt={1} fontSize={11} fontWeight={700}>
                         Step : {activeStepIndex + 1}/{steps.length} :{' '}
                         {activeLabel}
                     </Typography>
-                )}
+                ) : null}
             </Stack>
-            {showControls && (
+            {showControls ? (
                 <IconButton
                     disabled={
                         !!disableNext ||
@@ -125,7 +125,7 @@ export const FormStepper = <T,>({
                 >
                     <ArrowCircleRightOutlined />
                 </IconButton>
-            )}
+            ) : null}
         </StyledStepper>
     )
 }

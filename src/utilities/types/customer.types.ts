@@ -75,6 +75,7 @@ export interface ICustomerAllDetails {
     docDetails: IDocDetail[]
     customerFna: ICustomerFna
     customerFamily: Nullable<string>
+    addedOn: string
     title: string
     firstName: string
     lastName: string

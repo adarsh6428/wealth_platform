@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { addDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
     useCountryContext,
     useCustomerContext,
@@ -105,11 +105,7 @@ export function MandateRegistration() {
                     <Stack>
                         <Stack>
                             {getMandatesFromBse.isLoading ? (
-                                <CircularProgress
-                                    color="secondary"
-                                    size={40}
-                                    sx={{ alignSelf: 'center' }}
-                                />
+                                <LoadingAnimation />
                             ) : (
                                 <Stack>
                                     {mandates?.map((mandate) => (
@@ -300,27 +296,29 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                         }
                     </Typography>
                 </Stack>
-                {mandate.mandatetype.toLowerCase() === 'x' && (
-                    <Stack
-                        direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
+                {/* {mandate.mandatetype.toLowerCase() === 'x' && ( */}
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                >
+                    <Typography variant="overline" textTransform="inherit">
+                        Status
+                    </Typography>
+                    <Typography
+                        // color={
+                        //     mandate.mandateSignedFormUrl
+                        //         ? 'common.lightGreen'
+                        //         : 'error'
+                        // }
+                        fontWeight={700}
+                        variant="body2"
                     >
-                        <Typography variant="overline" textTransform="inherit">
-                            Status
-                        </Typography>
-                        <Typography
-                            color={
-                                mandate.mandateSignedFormUrl
-                                    ? 'common.lightGreen'
-                                    : 'error'
-                            }
-                            variant="body2"
-                        >
-                            {mandate.mandateSignedFormUrl ? 'Done' : 'Pending'}
-                        </Typography>
-                    </Stack>
-                )}
+                        {/* {mandate.mandateSignedFormUrl ? 'Done' : 'Pending'} */}
+                        {mandate.status}
+                    </Typography>
+                </Stack>
+                {/* )} */}
             </Stack>
         </Card>
     )

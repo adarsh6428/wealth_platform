@@ -243,6 +243,15 @@ export const AddFatcaFormDialog = ({
                                             label="Identification Document Type"
                                             name={`taxResidenceCountry.${index}.identificationDocument`}
                                             placeholder="Select Identification Document"
+                                            onChange={(e) => {
+                                                fatcaRegistrationForm.setValue(
+                                                    `taxResidenceCountry.${index}.identificationDocument`,
+                                                    e.target.value as string
+                                                )
+                                                fatcaRegistrationForm.trigger(
+                                                    `taxResidenceCountry.${index}.identificationNumber`
+                                                )
+                                            }}
                                         />
                                         <TextInput
                                             variant="light"

@@ -30,7 +30,7 @@ import {
     occupationCodeMasters,
 } from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
-import { KycSummaryDetails } from './kycSummaryDetails'
+import { PersonalDetails } from './personalDetails'
 
 export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
@@ -82,7 +82,7 @@ export function AddDetail() {
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    <KycSummaryDetails />
+                                    <PersonalDetails />
                                 </AccordionDetails>
                             </Accordion>
                         </Stack>
@@ -100,7 +100,7 @@ export function AddDetail() {
                                     Additional Details
                                 </Typography>
                                 <RadioButtons
-                                    label="Smoking Status*"
+                                    label="Smoking Status *"
                                     name="smokingStatus"
                                     row
                                     options={SmokingStatusOption}
@@ -112,7 +112,7 @@ export function AddDetail() {
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="dark"
-                                label="Occupation"
+                                label="Occupation *"
                                 name="occupation"
                             />
                             <AutoCompleteInput
@@ -130,7 +130,7 @@ export function AddDetail() {
                                 </Typography>
 
                                 <PhoneInput
-                                    label="Phone*"
+                                    label="Phone *"
                                     name="mobileNo"
                                     placeholder="Enter phone number"
                                     type="number"
@@ -140,11 +140,11 @@ export function AddDetail() {
                                     placeholder="Select Phone Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Phone No. belongs to"
+                                    label="Phone No. belongs to *"
                                     name="phoneNoBelongsTo"
                                 />
                                 <TextInput
-                                    label="Email Address"
+                                    label="Email Address *"
                                     fullWidth
                                     name="emailId"
                                     placeholder="Enter email address"
@@ -154,7 +154,7 @@ export function AddDetail() {
                                     placeholder="Select Email's Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Email belongs to"
+                                    label="Email belongs to *"
                                     name="emailBelongsTo"
                                 />
                             </Stack>

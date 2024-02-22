@@ -185,10 +185,12 @@ export const useAgentDocs = () => {
     )
 
     const aadharPanRequired = useMemo(() => {
-        const aadhar = AgentData?.docs?.find((doc) => doc.shortname === 'ACS')
-            ?.docpath
-        const pan = AgentData?.docs?.find((doc) => doc.shortname === 'PAN')
-            ?.docpath
+        const aadhar = AgentData?.docs?.find(
+            (doc) => doc.shortname === 'ACS'
+        )?.docpath
+        const pan = AgentData?.docs?.find(
+            (doc) => doc.shortname === 'PAN'
+        )?.docpath
         const uploadedAadhar = uploadedDocs?.artifacts?.find(
             (doc) => doc.subtype === 'ACS'
         )?.imagefile

@@ -1,7 +1,7 @@
 import { LoadingButton } from '@mui/lab'
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
     EFundSetupSteps,
     useCustomerContext,
@@ -32,10 +32,11 @@ export const NomineeWrapper = () => {
         handleOnSave,
         isAuthPrimaryClientOpen,
         setIsAuthPrimaryClientOpen,
+        activeNominees,
     } = useNomineeWrapper()
 
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
-    const activeNominees = savedForm.filter((nominee) => nominee.isActive)
+
     const totalShare = activeNominees.reduce(
         (prev, { share }) => prev + (share ?? 0),
         0
@@ -105,11 +106,7 @@ export const NomineeWrapper = () => {
                     onSave={handleShareSubmit}
                 />
                 {getCustomerNominees.isLoading ? (
-                    <CircularProgress
-                        sx={{ alignSelf: 'center' }}
-                        color="secondary"
-                        size={40}
-                    />
+                    <LoadingAnimation />
                 ) : (
                     activeNominees.map((nominee, index) => (
                         <NomineeForm

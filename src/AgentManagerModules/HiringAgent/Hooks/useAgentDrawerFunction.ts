@@ -20,7 +20,7 @@ export const useAgentDrawerFunction = ({
     const [openDocUserId, setOpenDocUserId] = useState<number>(0)
 
     const { questionAnswerData, getUserQuestionAnswers } =
-        useUserQuestionAnswers()
+        useUserQuestionAnswers(agentDetailsId, '0')
     const { agentManagerDetailAPI } = useAgentManagerContext()
     const { agentDetailAPI } = useAgentBoardingContext()
     const { sendOnboardingMutation } = useSendOnboarding()
@@ -38,7 +38,6 @@ export const useAgentDrawerFunction = ({
     }, [agentDetailsId, setSearchText])
 
     const handleClickOpen = () => {
-        getUserQuestionAnswers.mutate(agentDetailsId)
         setOpen(true)
     }
     const handleClose = () => {

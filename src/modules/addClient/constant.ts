@@ -1,5 +1,4 @@
 import { addDays, subDays } from 'date-fns'
-import { countryMasters } from 'src/utilities/masters'
 
 export const today = new Date()
 export const tomorrow = addDays(today, 1)
@@ -15,14 +14,18 @@ export const GenderMap = {
 }
 
 export const ReverseGenderMap = {
-    female: 'f',
-    male: 'm',
+    Female: 'f',
+    Male: 'm',
     Others: 'o',
 }
 
-export const CustomAddressCountryMasters = countryMasters.map((country) => ({
-    label: country.label,
-    value: country.label,
-}))
-
 export const COUNTRY_INDIA = 'India'
+
+export const AllowedTypes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'application/pdf',
+]
+
+export const ProfileShortName = 'CPHO'

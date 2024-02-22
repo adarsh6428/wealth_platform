@@ -4,17 +4,46 @@ import React from 'react'
 import {
     Link as RouterLink,
     LinkProps as RouterLinkProps,
+    To,
 } from 'react-router-dom'
 import { RadioCheckedIcon } from 'src/components'
+import { handleLaunchEmail, handleLaunchPhone } from 'src/utilities'
 import { typography } from './typography'
+
+const handleFlutterLink =
+    (href: To, isNotLink: boolean) =>
+    (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+        if (!window.flutter_inappwebview || !isNotLink) return
+        e.preventDefault()
+        if (href.toString().startsWith('tel:')) {
+            handleLaunchPhone(href.toString().replace('tel:', ''))
+            return
+        }
+        if (href.toString().startsWith('mailto:')) {
+            handleLaunchEmail({
+                emailId: href.toString().replace('mailto:', ''),
+            })
+        }
+    }
 
 const LinkBehavior = React.forwardRef<
     HTMLAnchorElement,
     Omit<RouterLinkProps, 'to'> & { href: RouterLinkProps['to'] }
 >((props, ref) => {
-    const { href, ...other } = props
+    const { href, onClick, ...other } = props
+    const isNotLink =
+        href?.toString().startsWith('tel:') ||
+        href?.toString().startsWith('mailto:')
     // Map href (Material UI) -> to (react-router)
-    return <RouterLink ref={ref} to={href} {...other} role="link" />
+    return (
+        <RouterLink
+            ref={ref}
+            to={href}
+            onClick={onClick ?? handleFlutterLink(href, isNotLink)}
+            {...other}
+            role="link"
+        />
+    )
 })
 
 const colorScheme = {
@@ -87,6 +116,7 @@ export const getTheme = () => {
                 greenWarm: '#268653',
                 lightGreen2: '#5ECC76',
                 darkBlue: '#003A4A',
+                darkGreen: '#185A27',
                 brightYellow: '#FFB800',
                 themeBgBlue: '#00BF4D',
             },
@@ -139,17 +169,27 @@ export const getTheme = () => {
                 defaultProps: {
                     color: 'secondary',
                 },
+
                 styleOverrides: {
+                    switchBase: {
+                        '&.Mui-checked + .MuiSwitch-track': {
+                            backgroundColor: baseTheme.palette.info.light,
+                        },
+                    },
                     root: {
                         padding: 8,
                     },
                     thumb: {
-                        height: 16,
-                        width: 16,
-                        margin: 2,
+                        height: 14,
+                        width: 14,
+                        margin: 3,
+                        backgroundColor: baseTheme.palette.info.light,
                     },
                     track: {
-                        borderRadius: 48,
+                        borderRadius: 55,
+                        border: `2px solid ${baseTheme.palette.info.light}`,
+                        backgroundColor: 'transparent',
+                        opacity: 1,
                     },
                 },
             },
@@ -197,6 +237,11 @@ export const getTheme = () => {
                             color: baseTheme.palette.grey[700],
                             '-webkit-text-fill-color':
                                 baseTheme.palette.grey[700],
+                        },
+                        '&:-internal-autofill-selected': {
+                            '-webkit-box-shadow': `0 0 0 100px ${baseTheme.palette.background.default} inset !important`,
+                            '-webkit-text-fill-color':
+                                baseTheme.palette.common.white,
                         },
                     },
                 },

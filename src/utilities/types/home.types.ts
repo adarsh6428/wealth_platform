@@ -121,18 +121,33 @@ interface ICommentDoc {
     docfile: string
     docname: string
     contentyype: Nullable<string>
+    id?: string
 }
 export interface IComments {
     comments: string
     activityScheduleId: string
     createdBy: string
     createdOn: string
+    id: string
     lstdocument?: ICommentDoc[]
 }
 
 export interface IPostComment {
+    id?: string
     comments: string
     activityScheduleId: string
     createdBy: string
     lstdocument?: ICommentDoc[]
+}
+
+export interface IMessageLogs {
+    id: string
+    activityScheduleId: string
+    nextActivityDate: string | null
+    remark: string
+    stages: string
+    status: string
+    createdBy: string
+    createdon: string
+    isdeleted: boolean
 }

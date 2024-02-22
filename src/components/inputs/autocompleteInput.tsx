@@ -16,6 +16,7 @@ export function AutoCompleteInput<
         name: string
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
+        placeholder?: string
     }
 ) {
     const {

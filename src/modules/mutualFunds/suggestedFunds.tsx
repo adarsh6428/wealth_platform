@@ -17,7 +17,12 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ButtonContainer, DarkPaper, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DarkPaper,
+    Header,
+    LoadingAnimation,
+} from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
@@ -358,10 +363,7 @@ export function SuggestedMutualFunds() {
                         </Typography>
                         {getRecommendedMutualFunds.isLoading ||
                         applyMFFilters.isLoading ? (
-                            <CircularProgress
-                                color="secondary"
-                                sx={{ justifySelf: 'center' }}
-                            />
+                            <LoadingAnimation />
                         ) : (
                             <>
                                 {paginatedFunds.map((fund) => (

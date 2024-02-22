@@ -5,8 +5,7 @@ import { Input, OptionLevel, OptionMaster, PtPptMaster } from 'src/utilities'
 import { IDynamicDropdown } from '../types'
 
 interface IUseLoadOptions {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturn<any, any, undefined>
+    form: UseFormReturn
     fields: Record<string, boolean>
     mainProduct?: Input
     pptSeq: number
@@ -114,8 +113,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) => n.OptionParent?.includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.includes(element)
                             ).length > 0
                     )
 
@@ -183,9 +182,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             ).length > 0
                     )
 
@@ -224,11 +222,8 @@ export const useLoadOptions = ({
                         const v = filt.filter(
                             (n, i) =>
                                 n.OptionParent === null ||
-                                parIds.filter(
-                                    (element) =>
-                                        n.OptionParent?.split(',').includes(
-                                            element
-                                        )
+                                parIds.filter((element) =>
+                                    n.OptionParent?.split(',').includes(element)
                                 ).length > 0
                         )
 
@@ -244,9 +239,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             ).length > 0
                     )
 
@@ -258,9 +252,8 @@ export const useLoadOptions = ({
                 const v = filt.filter(
                     (n, i) =>
                         n.OptionParent === null ||
-                        parIds.filter(
-                            (element) =>
-                                n.OptionParent?.split(',').includes(element)
+                        parIds.filter((element) =>
+                            n.OptionParent?.split(',').includes(element)
                         ).length > 0
                 )
                 const result = v.map((a) => [a.OptionId, a.OptionName])
@@ -298,9 +291,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n) =>
                             n.OptionParent === null ||
-                            parIds.some(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.some((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             )
                     )
                     const result = v.map((a) => [a.OptionId, a.OptionName])
@@ -315,9 +307,8 @@ export const useLoadOptions = ({
                 const v = filt.filter(
                     (n) =>
                         n.OptionParent === null ||
-                        parIds.some(
-                            (element) =>
-                                n.OptionParent?.split(',').includes(element)
+                        parIds.some((element) =>
+                            n.OptionParent?.split(',').includes(element)
                         )
                 )
 
@@ -422,36 +413,31 @@ export const useLoadOptions = ({
             if (options == null) return
 
             if (opList == null || opList.InputFieldType == null) {
-                setDynamicDropdowns(
-                    (prev) =>
-                        prev?.map((dropdown) => {
-                            if (
-                                dropdown.id ===
-                                `@PR_OPTION_${(lvl + 1).toString()}`
-                            ) {
-                                return { ...dropdown, options }
-                            }
-                            return dropdown
-                        })
+                setDynamicDropdowns((prev) =>
+                    prev?.map((dropdown) => {
+                        if (
+                            dropdown.id === `@PR_OPTION_${(lvl + 1).toString()}`
+                        ) {
+                            return { ...dropdown, options }
+                        }
+                        return dropdown
+                    })
                 )
                 return
             }
 
             const createInputField = (lvl: number, fieldType: string) => {
-                setDynamicDropdowns(
-                    (prev) =>
-                        prev?.map((dropdown) => {
-                            if (
-                                dropdown.id === `@PR_OPTION_${lvl.toString()}`
-                            ) {
-                                const { onChange, options, ...rest } = dropdown
-                                return {
-                                    ...rest,
-                                    fieldType,
-                                }
+                setDynamicDropdowns((prev) =>
+                    prev?.map((dropdown) => {
+                        if (dropdown.id === `@PR_OPTION_${lvl.toString()}`) {
+                            const { onChange, options, ...rest } = dropdown
+                            return {
+                                ...rest,
+                                fieldType,
                             }
-                            return dropdown
-                        })
+                        }
+                        return dropdown
+                    })
                 )
             }
 

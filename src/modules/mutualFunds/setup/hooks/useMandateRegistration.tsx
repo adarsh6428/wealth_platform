@@ -79,9 +79,7 @@ export const useMandateRegistration = () => {
     const { userLoggedInData } = useLoginStore()
 
     const { setShowMandateResult } = useMFSetupFormContext()
-    const { mandateRegistrationSchema } = mandateRegistrationResolver(
-        isAddingNewBankAccount
-    )
+    const { mandateRegistrationSchema } = mandateRegistrationResolver()
     const { handleExternalSiteRedirect } = useFlutterLoopBack(() => {
         getMandatesFromBse.refetch()
         setIsDetailEditable(false)
@@ -104,6 +102,7 @@ export const useMandateRegistration = () => {
 
     type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
     const mandateRegistrationForm = useForm<TMandateFormSchema>({
+        mode: 'all',
         resolver: yupResolver(mandateRegistrationSchema),
         defaultValues: {
             mandatename: '',

@@ -25,12 +25,12 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { convertTimestamp } from 'src/utilities'
 import { stateMasters } from 'src/utilities/masters'
 import {
     ProfileBankDetails,

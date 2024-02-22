@@ -28,7 +28,9 @@ export const ProfileDocuments = () => {
                                 active: activeDocNumber === index,
                             })}
                         >
-                            <Typography variant="h6">{item.docName}</Typography>
+                            <Typography variant="h6" className="title">
+                                {item.docName}
+                            </Typography>
                             <Divider flexItem />
                             <Button
                                 variant="text"
@@ -90,6 +92,11 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
             flexDirection: 'column',
             gap: theme.spacing(2),
         },
+        '& .title': {
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+        },
         '& .document-list-item': {
             background: theme.palette.background.default,
             borderRadius: theme.spacing(2),
@@ -97,13 +104,6 @@ export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
             gap: theme.spacing(1),
             '&.active': {
                 background: theme.palette.background.paper,
-            },
-            '& .title': {
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: '1',
-                WebkitBoxOrient: 'vertical',
             },
             '& .document-list-btn': {
                 justifyContent: 'flex-start',

@@ -312,7 +312,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 backgroundColor: theme.palette.background.paper,
                             }}
                             endAdornment={<Search />}
-                            placeholder="Search"
+                            placeholder="Client Name"
                         />
                         {selectedTab === 'customers' && (
                             <Stack
@@ -370,8 +370,11 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                                 customerId:
                                                     lead.customerId ?? '',
                                                 dob: lead.dob,
-                                                userDetails:
-                                                    userDetails.join(','),
+                                                userDetails: userDetails
+                                                    .filter((detail) =>
+                                                        Boolean(detail)
+                                                    )
+                                                    .join(', '),
                                                 lastInteraction:
                                                     lead.lastInteracted,
                                                 isEmailAvailable: !!lead.email,

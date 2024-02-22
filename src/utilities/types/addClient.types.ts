@@ -44,6 +44,8 @@ export interface IArtifacts {
     subtypedisplay: string
     subtypevalue: string
     journeyapplicable: string
+    ismandatory: boolean
+    doclabel?: 'both'
     docpath?: string
     userDocId?: number
 }

@@ -44,13 +44,12 @@ export const FNAProvider: FC<PropsWithChildren> = () => {
             const fnaId = FnaSteps?.find((item) => item.key === stepName)?.id
 
             if (!fnaId) return
-            setFnaScoreDetail(
-                (prev) =>
-                    prev?.map((item) => {
-                        if (item.fnaId === fnaId) return { ...item, score }
+            setFnaScoreDetail((prev) =>
+                prev?.map((item) => {
+                    if (item.fnaId === fnaId) return { ...item, score }
 
-                        return item
-                    })
+                    return item
+                })
             )
         },
         []

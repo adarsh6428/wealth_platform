@@ -98,6 +98,8 @@ export function Cart() {
     const { customerId, BSEStarClientCode } = useParams()
     const [searchParam] = useSearchParams()
 
+    const bseId = BSEStarClientCode ?? searchParam.get('bseId')
+
     const checkboxHandler = (cartId: number) => {
         const selectedArray = selectedCarts
         if (!selectedArray.includes(cartId)) {
@@ -214,7 +216,7 @@ export function Cart() {
             </Stack>
 
             <ButtonContainer>
-                {searchParam.get('bseId') ? (
+                {bseId ? (
                     <Button
                         key="sendAuthLink"
                         onClick={sendAuthLink}

@@ -61,10 +61,12 @@ export function AddAgentDocuments({
     )
 
     const aadharPanRequired = useMemo(() => {
-        const aadhar = fetchedDocsFormat?.find((doc) => doc.shortname === 'ACS')
-            ?.docpath
-        const pan = fetchedDocsFormat?.find((doc) => doc.shortname === 'PAN')
-            ?.docpath
+        const aadhar = fetchedDocsFormat?.find(
+            (doc) => doc.shortname === 'ACS'
+        )?.docpath
+        const pan = fetchedDocsFormat?.find(
+            (doc) => doc.shortname === 'PAN'
+        )?.docpath
         const uploadedAadhar = uploadedDocs?.artifacts?.find(
             (doc) => doc.subtype === 'ACS'
         )?.imagefile

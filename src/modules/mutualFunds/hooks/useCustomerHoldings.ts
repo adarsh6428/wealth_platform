@@ -164,22 +164,24 @@ export const useCustomerHoldings = () => {
                     { totalValue: 0, investedValue: 0, amountChange: 0 }
                 )
             holdingSummaryValues = {
-                totalValue:
-                    Number(tabHoldingValues?.totalValue?.toFixed(2)) || 0,
-                investedValue:
-                    Number(tabHoldingValues?.investedValue.toFixed(2)) || 0,
-                amountChange:
-                    Number(tabHoldingValues?.amountChange.toFixed(2)) || 0,
+                totalValue: Number(
+                    tabHoldingValues?.totalValue?.toFixed(2) || 0
+                ),
+                investedValue: Number(
+                    tabHoldingValues?.investedValue?.toFixed(2) || 0
+                ),
+                amountChange: Number(
+                    tabHoldingValues?.amountChange?.toFixed(2) || 0
+                ),
                 bseId: selectedTabHoldings?.value?.clientCode ?? '',
-                xirr:
-                    Number(
-                        selectedTabHoldings?.value?.customerHoldings?.xirrOverAll?.toFixed(
-                            2
-                        )
-                    ) || 0,
+                xirr: Number(
+                    selectedTabHoldings?.value?.customerHoldings?.xirrOverAll?.toFixed(
+                        2
+                    ) || 0
+                ),
             }
             userHoldings =
-                selectedTabHoldings?.value?.customerHoldings.holdings ?? []
+                selectedTabHoldings?.value?.customerHoldings?.holdings ?? []
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
         }
         // if (tabValue === 'joint') {

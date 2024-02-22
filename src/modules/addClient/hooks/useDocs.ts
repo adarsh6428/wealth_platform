@@ -1,6 +1,7 @@
 import { AxiosResponse } from 'axios'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -20,7 +21,8 @@ import { useCustomerStore } from '.'
 import { IDocs } from '../components'
 
 export const useDocs = () => {
-    const { customerId } = useCustomerStore()
+    const { customerId, setAddClientStepStore } = useCustomerStore()
+    const [searchParam, setSearchParam] = useSearchParams()
     const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
         customerId,
     })
@@ -34,9 +36,38 @@ export const useDocs = () => {
         setForwardAction,
         updateErrorMessage,
         setIsStepperNextDisable,
+        requiredDocsFormat,
     } = useAddClientContext()
 
     const { getCustomer } = useCustomerContext()
+
+    const documentFields = useMemo(
+        () =>
+            requiredDocsFormat?.reduce(
+                (
+                    acc: {
+                        mandatory: IArtifacts[]
+                        notMandatory: IArtifacts[]
+                    },
+                    curr: IArtifacts
+                ) => {
+                    if (curr.ismandatory) {
+                        return { ...acc, mandatory: [...acc.mandatory, curr] }
+                    }
+                    return { ...acc, notMandatory: [...acc.notMandatory, curr] }
+                },
+                { mandatory: [], notMandatory: [] }
+            ),
+        [requiredDocsFormat]
+    )
+
+    const handleUploadDialog = useCallback(
+        (type: string) => {
+            searchParam.set('upload', type)
+            setSearchParam(searchParam)
+        },
+        [searchParam, setSearchParam]
+    )
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -112,13 +143,13 @@ export const useDocs = () => {
 
         {
             onSuccess: (res) => {
-                setClientData((prev) => {
-                    if (!prev) return null
-                    return {
+                setClientData((prev) =>
+                    // if (!prev) return null
+                    ({
                         ...(prev as IClientInfo),
                         docs: res?.data?.response,
-                    }
-                })
+                    })
+                )
                 handleGetRequiredDocument()
             },
             onError: (err) => console.log(err),
@@ -183,11 +214,12 @@ export const useDocs = () => {
     )
 
     const onSaveAndExit = () => {
+        setAddClientStepStore(EAddClientSteps.addDoc)
         if (uploadedDocs?.artifacts) {
             handleUploadDocument(uploadedDocs, true)
-        } else {
-            setIsAddClientOpen(false)
+            return
         }
+        setIsAddClientOpen(false)
     }
 
     const fetchedDocsFormat: IDocs[] | undefined = useMemo(
@@ -217,50 +249,16 @@ export const useDocs = () => {
         [clientData]
     )
 
-    const requiredDocsFormat = useMemo(
+    const areRequiredDocsUploaded = useMemo(
         () =>
-            clientData?.requiredDocs
-                ?.filter(
-                    (requiredDoc) =>
-                        !clientData?.docs?.some(
-                            (doc) => doc.shortname === requiredDoc?.subtypevalue
-                        )
+            documentFields?.mandatory.every((doc) =>
+                fetchedDocsFormat?.some(
+                    (fetchedDoc) => fetchedDoc.shortname === doc.subtypevalue
                 )
-                .reduce((acc: IArtifacts[], current) => {
-                    const foundSubtypeObj = acc.find(
-                        (obj) => obj.subtypevalue === current.subtypevalue
-                    )
-                    if (foundSubtypeObj) {
-                        const result = acc.map((obj) => {
-                            if (obj.subtypevalue === current.subtypevalue) {
-                                return {
-                                    ...obj,
-                                    type: [...obj.type, current.type],
-                                }
-                            }
-                            return obj
-                        })
-                        return result
-                    }
-                    return [...acc, { ...current, type: [current.type] }]
-                }, []),
-        [clientData]
+            ),
+
+        [fetchedDocsFormat, documentFields]
     )
-
-    const areRequiredDocsUploaded = useMemo(() => {
-        if (!isSkippingKyc) return true
-        const isIdProofUploaded = [
-            ...(fetchedDocsFormat ?? []),
-            ...(uploadedDocs?.artifacts ?? []),
-        ]?.some((doc) => doc?.type?.includes('ID_PROOF'))
-
-        const isAddressProofUploaded = [
-            ...(fetchedDocsFormat ?? []),
-            ...(uploadedDocs?.artifacts ?? []),
-        ]?.some((doc) => doc?.type?.includes('ADDRESS_PROOF'))
-
-        return isIdProofUploaded && isAddressProofUploaded
-    }, [fetchedDocsFormat, isSkippingKyc, uploadedDocs?.artifacts])
 
     useEffect(() => {
         setForwardAction({
@@ -288,8 +286,10 @@ export const useDocs = () => {
         handleSetUploadedDocs,
         onSaveAndExit,
         fetchedDocsFormat,
-        requiredDocsFormat,
+        documentFields,
         areRequiredDocsUploaded,
         isApiCalling: sendDocs.isLoading,
+        handleUploadDialog,
+        isFetchingDocs: getFetchedDocuments.isFetching,
     }
 }

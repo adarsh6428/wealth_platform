@@ -20,6 +20,7 @@ import {
     Divider,
     Grid,
     IconButton,
+    Skeleton,
     Stack,
     Typography,
 } from '@mui/material'
@@ -27,6 +28,7 @@ import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useKYCStatus } from 'src/hooks'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IFnaInput } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
@@ -356,6 +358,8 @@ export const ClientProfile = () => {
         new Date(fnaInput?.updatedAt ?? new Date())
     )
 
+    const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
+
     return (
         <Stack>
             <Header
@@ -612,11 +616,17 @@ export const ClientProfile = () => {
                             Know exactly what you want to sell?
                         </Typography>
                         <Button
-                            sx={{ p: 0 }}
+                            sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
                             href={`/${customerData?.customerId}/mutual-funds`}
+                            onClick={handleVerifyKYCStatus}
+                            disabled={isApiFetching}
                         >
-                            START DIRECT SALE
+                            {isApiFetching ? (
+                                <Skeleton height={40} width="100%" />
+                            ) : (
+                                'START DIRECT SALE'
+                            )}
                         </Button>
                     </Stack>
                 </Stack>

@@ -108,7 +108,7 @@ export const Declaration = () => {
                         onClick={() => {
                             setActiveStep(EAddClientSteps.userCreated)
                             setIsDeclarationsOpen(false)
-                            addClientSuccess?.callback(clientData)
+                            addClientSuccess?.callback?.(clientData)
                         }}
                         variant="contained"
                         color="info"

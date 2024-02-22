@@ -18,9 +18,9 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { CustomAddressCountryMasters } from 'src/modules/addClient/constant'
 import { makeBase64 } from 'src/utilities'
 import {
+    countryMasters,
     emailPhoneBelongsToMasters,
     minorTaxStatusMasters,
     occupationCodeMasters,
@@ -58,10 +58,10 @@ const genderOptions = [
         label: 'Transgender',
         value: 't',
     },
-    {
-        label: 'Other',
-        value: 'o',
-    },
+    // {
+    //     label: 'Other',
+    //     value: 'o',
+    // },
 ]
 
 const documentTypeOptions = [
@@ -168,7 +168,7 @@ export const MinorDetailsAndDocs = ({
                     <DropDown
                         label="Country of Residence"
                         name="country"
-                        options={CustomAddressCountryMasters}
+                        options={countryMasters}
                         placeholder="Select Country of Residence"
                     />
                     <DropDown

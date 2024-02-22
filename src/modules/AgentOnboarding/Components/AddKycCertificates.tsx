@@ -24,6 +24,7 @@ import { Document, Page } from 'react-pdf'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
+import { useViewPort } from 'src/hooks'
 import { IAgentInfo, useAddAgentContext } from 'src/providers/addAgent'
 import { UserDoc } from 'src/utilities'
 import { SuccessOrientation } from '.'
@@ -50,7 +51,7 @@ export const AddKycCertiticates = () => {
 
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
-
+    const { isDesktop } = useViewPort()
     const onLearnClick = () => {
         updateAgentDetail.mutate({
             userId: AgentData?.userId ?? '',
@@ -429,7 +430,10 @@ export const AddKycCertiticates = () => {
                 <Box className="header-container">
                     <Container>
                         <Stack className="header">
-                            <Typography variant="h5">
+                            <Typography
+                                variant="h5"
+                                sx={{ px: isDesktop ? '' : '10px' }}
+                            >
                                 Hey {AgentData?.firstName}, let&apos;s complete
                                 some essentials...
                             </Typography>
@@ -803,9 +807,11 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         padding: theme.spacing(2.5),
     },
     '.header': {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        [theme.breakpoints.up('md')]: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
         '& .header-title': {
             fontSize: theme.spacing(2.5),
             fontWeight: 700,
@@ -822,8 +828,10 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         flexDirection: 'row',
     },
     '.main-page-container': {
-        display: 'grid',
-        gridTemplateColumns: '1fr 300px',
+        [theme.breakpoints.up('md')]: {
+            display: 'grid',
+            gridTemplateColumns: '1fr 300px',
+        },
         gap: theme.spacing(4),
         marginTop: theme.spacing(4),
         '& .step': {
@@ -868,7 +876,9 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         },
         '& .certificates-container': {
             display: 'grid',
-            gridTemplateColumns: '300px 1fr',
+            [theme.breakpoints.up('md')]: {
+                gridTemplateColumns: '300px 1fr',
+            },
             gap: theme.spacing(2.5),
             marginTop: theme.spacing(2),
             marginBottom: theme.spacing(2),

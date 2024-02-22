@@ -213,7 +213,10 @@ export const AddAccounts = ({
                                 <Typography variant="h5">
                                     Account Details{' '}
                                 </Typography>
-                                <Stack direction="row" gap={1}>
+                                <Stack
+                                    direction={isMobile ? 'column' : 'row'}
+                                    gap={1}
+                                >
                                     <TextInput
                                         key={`${selectedBankIndex} number`}
                                         label="Bank Account Number"

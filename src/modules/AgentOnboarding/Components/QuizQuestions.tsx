@@ -392,11 +392,15 @@ const QuizQuestionStyles = styled(Box)(({ theme }) => ({
         fontWeight: 700,
     },
     '.quiz-container': {
-        marginTop: '80px',
+        marginTop: '16px',
+        padding: `${theme.spacing(4)}`,
+        [theme.breakpoints.up('md')]: {
+            padding: `${theme.spacing(6)} ${theme.spacing(4)}`,
+            marginTop: '80px',
+        },
         flexDirection: 'column',
         gap: theme.spacing(2),
         background: theme.palette.background.default,
-        padding: `${theme.spacing(6)} ${theme.spacing(4)}`,
         borderRadius: theme.spacing(4),
         [theme.breakpoints.up('md')]: {
             flexDirection: 'row',

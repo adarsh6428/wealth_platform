@@ -141,8 +141,13 @@ export const AgentProfile = () => {
                         <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
                                 <Avatar
-                                    alt="Travis Howard"
-                                    src="/assets/images/userProfile.svg"
+                                    src={
+                                        agentDetailAPI?.userDocs?.find(
+                                            (doc) => doc.shortname === 'APP'
+                                        )?.docpath ??
+                                        '/assets/images/addLead.png'
+                                    }
+                                    alt={agentDetailAPI?.firstName}
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">

@@ -2,7 +2,6 @@ import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Checkbox,
     Divider,
@@ -49,6 +48,7 @@ export function AddAgentKyc() {
 }
 
 const KYCForm = () => {
+    const [timeRemaining, setTimeRemaining] = useState(30)
     const {
         register,
         watch,
@@ -63,11 +63,12 @@ const KYCForm = () => {
         requestClientData,
         sendValuesForAgentKyc,
         verifyAgentOtp,
-    } = useAddAgentKyc()
+    } = useAddAgentKyc({
+        setTimeRemaining,
+    })
 
     const { isDesktop } = useViewPort()
     const { AgentData } = useAddAgentContext()
-    const [timeRemaining, setTimeRemaining] = useState(30)
     const { isMobile } = useViewPort()
 
     useEffect(() => {
@@ -307,19 +308,19 @@ const KYCForm = () => {
                                                     )}
                                                 {isOtpSent &&
                                                     timeRemaining === 0 && (
-                                                        <Button
+                                                        <LoadingButton
+                                                            loading={
+                                                                sendValuesForAgentKyc.isLoading
+                                                            }
                                                             variant="contained"
                                                             color="info"
                                                             className="button"
-                                                            onClick={() => {
-                                                                requestOtpForKyc()
-                                                                setTimeRemaining(
-                                                                    30
-                                                                )
-                                                            }}
+                                                            onClick={
+                                                                requestOtpForKyc
+                                                            }
                                                         >
-                                                            Resend Otp
-                                                        </Button>
+                                                            Resend Otpad
+                                                        </LoadingButton>
                                                     )}
                                             </Stack>
                                         ) : null}

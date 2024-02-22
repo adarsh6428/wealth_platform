@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -21,7 +21,11 @@ interface IUserAddress {
     pinCode: string
     countryName: string
 }
-export const useAddAgentKyc = () => {
+export const useAddAgentKyc = ({
+    setTimeRemaining,
+}: {
+    setTimeRemaining: React.Dispatch<React.SetStateAction<number>>
+}) => {
     const { setAgentData, userType, AgentData } = useAddAgentContext()
 
     const [searchParam, setSearchParam] = useSearchParams()
@@ -102,6 +106,7 @@ export const useAddAgentKyc = () => {
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
+                setTimeRemaining(30)
             },
 
             onError: (error: AxiosError) => {

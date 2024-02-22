@@ -311,9 +311,12 @@ const KYCForm = () => {
                                                             variant="contained"
                                                             color="info"
                                                             className="button"
-                                                            onClick={
-                                                                requestOtpForKyc
-                                                            }
+                                                            onClick={() => {
+                                                                requestOtpForKyc()
+                                                                setTimeRemaining(
+                                                                    30
+                                                                )
+                                                            }}
                                                         >
                                                             Resend Otp
                                                         </Button>

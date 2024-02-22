@@ -5,12 +5,12 @@ import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
 import { useSendOnboarding, useUserQuestionAnswers } from '.'
 
 interface IUseAgentDrawerFunction {
-    fetchGetAgentMasterData: () => void
+    // fetchGetAgentMasterData: () => void
     agentDetailsId: string
 }
 
 export const useAgentDrawerFunction = ({
-    fetchGetAgentMasterData,
+    // fetchGetAgentMasterData,
     agentDetailsId,
 }: IUseAgentDrawerFunction) => {
     const theme = useTheme()
@@ -35,7 +35,8 @@ export const useAgentDrawerFunction = ({
 
     useEffect(() => {
         setSearchText(agentDetailsId)
-    }, [agentDetailsId, setSearchText])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [agentDetailsId])
 
     const handleClickOpen = () => {
         setOpen(true)
@@ -60,7 +61,7 @@ export const useAgentDrawerFunction = ({
                         },
                         {
                             onSuccess: () => {
-                                fetchGetAgentMasterData()
+                                // fetchGetAgentMasterData()
                                 getAgentDetails.refetch()
                             },
                         }
@@ -79,7 +80,7 @@ export const useAgentDrawerFunction = ({
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
+                    // fetchGetAgentMasterData()
                     getAgentDetails.refetch()
                 },
             }
@@ -95,7 +96,7 @@ export const useAgentDrawerFunction = ({
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
+                    // fetchGetAgentMasterData()
                     getAgentDetails.refetch()
                 },
             }

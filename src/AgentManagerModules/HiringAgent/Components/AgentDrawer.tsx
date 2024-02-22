@@ -36,7 +36,6 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
     hiringUserDrawerOpen,
     handleHiringUserDrawer,
     agentDetailsId,
-    fetchGetAgentMasterData,
     isKycDetailsOpen,
     handleisKycDetailsOpen,
     isBankDetailsOpen,
@@ -61,7 +60,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
         circularProgressColors,
         fullAddress,
     } = useAgentDrawerFunction({
-        fetchGetAgentMasterData,
+        // fetchGetAgentMasterData,
         agentDetailsId,
     })
 

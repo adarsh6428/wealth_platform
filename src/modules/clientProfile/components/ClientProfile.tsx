@@ -20,6 +20,7 @@ import {
     Divider,
     Grid,
     IconButton,
+    Skeleton,
     Stack,
     Typography,
 } from '@mui/material'
@@ -357,7 +358,7 @@ export const ClientProfile = () => {
         new Date(fnaInput?.updatedAt ?? new Date())
     )
 
-    const { handleVerifyKYCStatus } = useKYCStatus()
+    const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
 
     return (
         <Stack>
@@ -615,12 +616,17 @@ export const ClientProfile = () => {
                             Know exactly what you want to sell?
                         </Typography>
                         <Button
-                            sx={{ p: 0 }}
+                            sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
                             href={`/${customerData?.customerId}/mutual-funds`}
                             onClick={handleVerifyKYCStatus}
+                            disabled={isApiFetching}
                         >
-                            START DIRECT SALE
+                            {isApiFetching ? (
+                                <Skeleton height={40} width="100%" />
+                            ) : (
+                                'START DIRECT SALE'
+                            )}
                         </Button>
                     </Stack>
                 </Stack>

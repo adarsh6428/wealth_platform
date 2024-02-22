@@ -8,12 +8,13 @@ interface ILoadingAnimationProps {
 }
 export const LoadingAnimation = ({
     containerProps,
+    sx,
     ...props
 }: ILoadingAnimationProps & Omit<BackdropProps, 'open'>) => {
     const ref = useRef<LottieRefCurrentProps>(null)
     ref.current?.setSpeed(3)
     return (
-        <Backdrop sx={{ zIndex: -1 }} {...props} open>
+        <Backdrop sx={{ zIndex: -1, ...sx }} {...props} open>
             <Stack height={160} width={160} {...containerProps}>
                 <LottieAnimation />
             </Stack>

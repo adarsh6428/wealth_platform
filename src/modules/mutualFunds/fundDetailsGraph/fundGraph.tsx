@@ -1,4 +1,4 @@
-import { useTheme } from '@mui/material'
+import { CircularProgress, Stack, useTheme } from '@mui/material'
 import {
     CategoryScale,
     Chart as ChartJS,
@@ -33,10 +33,11 @@ export const FundGraph = ({
     categoryId: string
 }) => {
     const theme = useTheme()
-    const { dates, dataPoints, categoryAverageDataPoints } = useFundGraph({
-        selectedGraphTab,
-        categoryId,
-    })
+    const { dates, dataPoints, categoryAverageDataPoints, getNavGraphValues } =
+        useFundGraph({
+            selectedGraphTab,
+            categoryId,
+        })
     const formattedDates = dates?.map((dateString) => {
         const [year, month, day] = dateString.split('-').map(Number)
         return new Date(year, month - 1, day).toLocaleDateString('en-GB') // 'dd/mm/yyyy'
@@ -62,7 +63,11 @@ export const FundGraph = ({
         },
     ]
 
-    return (
+    return getNavGraphValues.isLoading ? (
+        <Stack alignItems="center" py={4}>
+            <CircularProgress color="secondary" />
+        </Stack>
+    ) : (
         <Line
             options={{
                 scales: {

@@ -76,7 +76,8 @@ export const AgentOnboardAuthProvider = () => {
         if (agentLoggedInData?.refId) {
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
-                agentDetailAPI?.stagecode === 'ONBD'
+                agentDetailAPI?.stagecode === 'ONBD' ||
+                agentDetailAPI?.stagecode === 'AREJ'
             ) {
                 navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`)
             } else if (agentDetailAPI?.stagecode === 'KYCD') {

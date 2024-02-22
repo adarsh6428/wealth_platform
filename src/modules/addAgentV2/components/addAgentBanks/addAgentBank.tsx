@@ -344,6 +344,10 @@ export const AddAccounts = ({
                 <Button
                     onClick={() => handleSubmit('next')}
                     variant="contained"
+                    disabled={
+                        (bankDetailsForm?.getValues('bankAccounts')?.length ??
+                            0) === 0
+                    }
                 >
                     Next Step
                 </Button>

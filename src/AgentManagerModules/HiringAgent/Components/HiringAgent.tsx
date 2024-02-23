@@ -35,6 +35,7 @@ const CustomFooter = ({
 }) => {
     const [searchParams, setSearchParams] = useSearchParams()
     const category = searchParams.get('category')
+    const page = searchParams.get('page')
     const updateURLParams = (key: string, value: string) => {
         searchParams.set(key, value)
         setSearchParams(searchParams)
@@ -50,14 +51,14 @@ const CustomFooter = ({
             }}
         >
             <Box>
-                {parseInt(category ?? '0', 10) !== 0 && (
+                {parseInt(page ?? '0', 10) !== 0 && (
                     <Button
                         variant="text"
                         color="primary"
                         onClick={() => {
                             updateURLParams(
                                 'page',
-                                (parseInt(category ?? '0', 10) - 1).toString()
+                                (parseInt(page ?? '0', 10) - 1).toString()
                             )
                         }}
                     >
@@ -66,7 +67,7 @@ const CustomFooter = ({
                 )}
             </Box>
 
-            {(parseInt(category ?? '0', 10) + 1) * parseInt(pageSize, 10) <
+            {(parseInt(page ?? '0', 10) + 1) * parseInt(pageSize, 10) <
                 (category === 'ALL' || category === null
                     ? agentRowsCount
                           ?.filter((entry) => entry.labelCode !== 'AREJ')
@@ -83,7 +84,7 @@ const CustomFooter = ({
                     onClick={() => {
                         updateURLParams(
                             'page',
-                            (parseInt(category ?? '0', 10) + 1).toString()
+                            (parseInt(page ?? '0', 10) + 1).toString()
                         )
                     }}
                 >

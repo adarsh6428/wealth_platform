@@ -1,5 +1,5 @@
 import { Stack, Typography } from '@mui/material'
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useProposalContext } from 'src/providers/proposal'
 import { FormCard } from './FormCard'
@@ -13,22 +13,77 @@ export const RenderForm = () => {
         pages,
         groupAndRepeaterByPage,
         stepGroups,
+        fieldsByParentId,
     } = useProposalContext()
 
+    const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
     const currentStepGroupPages = useMemo(
         () => pages?.filter(({ StepGroupID }) => StepGroupID === activeStep),
         [pages, activeStep]
     )
     const form = useFormContext()
-    const handleNext = () => {
+
+    const currentStepFormFields: string[] = useMemo(
+        () =>
+            (currentStepGroupPages ?? [])
+                ?.filter(({ VisibleCondition }) => VisibleCondition)
+                ?.flatMap((page) =>
+                    (groupAndRepeaterByPage?.[page?.ControlId] ?? [])
+                        ?.filter(({ VisibleCondition }) => VisibleCondition)
+                        ?.flatMap((group) =>
+                            (fieldsByParentId?.[group?.ControlId] ?? [])?.map(
+                                (field) => field?.ControlId ?? ''
+                            )
+                        )
+                ),
+        [currentStepGroupPages, fieldsByParentId, groupAndRepeaterByPage]
+    )
+
+    const triggerExpand = useCallback(
+        () =>
+            currentStepGroupPages?.forEach((page) =>
+                groupAndRepeaterByPage?.[page?.ControlId]?.forEach((group) =>
+                    (fieldsByParentId?.[group?.ControlId] ?? [])?.some(
+                        (field) => {
+                            if (
+                                form.formState?.errors?.[field?.ControlId ?? '']
+                            ) {
+                                setIsExpanded((p) => ({
+                                    ...p,
+                                    [group?.ControlId ?? '']: true,
+                                }))
+                                return true
+                            }
+                            return false
+                        }
+                    )
+                )
+            ),
+        [
+            currentStepGroupPages,
+            fieldsByParentId,
+            form.formState?.errors,
+            groupAndRepeaterByPage,
+        ]
+    )
+
+    const handleNext = async () => {
+        const isCurrentStepValid = await form?.trigger(currentStepFormFields)
         form.handleSubmit(
             (data) => console.log({ formSubmitData: data }),
             (err) => console.log({ formSubmitError: err })
         )()
+        if (!isCurrentStepValid) {
+            triggerExpand()
+            return
+        }
+
         if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
     }
 
-    console.log({ currentStepGroupPages })
+    const handleToggleExpand = (controlId: string, toggle?: boolean) => {
+        setIsExpanded((p) => ({ ...p, [controlId]: toggle ?? !p[controlId] }))
+    }
 
     return (
         <>
@@ -56,7 +111,7 @@ export const RenderForm = () => {
                                         }}
                                         variant="caption"
                                     >
-                                        whkwuehuwe{page.MainDescription}
+                                        {page.MainDescription}
                                     </Typography>
                                 </>
                             )}
@@ -67,11 +122,31 @@ export const RenderForm = () => {
                                             <RepeaterCard
                                                 key={group.ControlId}
                                                 repeater={group}
+                                                isExpanded={
+                                                    isExpanded[group.ControlId]
+                                                }
+                                                onToggleExpand={(toggle) =>
+                                                    handleToggleExpand(
+                                                        group.ControlId,
+                                                        toggle
+                                                    )
+                                                }
                                             />
                                         )
                                     }
                                     return (
                                         <FormCard
+                                            isExpanded={
+                                                isExpanded[group.ControlId]
+                                            }
+                                            onToggleExpand={(
+                                                toggle?: boolean
+                                            ) =>
+                                                handleToggleExpand(
+                                                    group.ControlId,
+                                                    toggle
+                                                )
+                                            }
                                             key={group.ControlId}
                                             group={group}
                                         />

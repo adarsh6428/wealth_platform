@@ -1,6 +1,7 @@
 /* eslint-disable no-eval */
 import { useCallback, useMemo } from 'react'
 import { UseFormReturn } from 'react-hook-form'
+import { TProposalFormSchema } from 'src/utilities'
 import { FieldsWithRepeater } from '../constants'
 import { createPFormObjForQuery } from '../helpers'
 import {
@@ -12,7 +13,7 @@ import {
 } from '../types'
 
 interface IUseControlChange {
-    form: UseFormReturn<Record<string, string | number | undefined>>
+    form: UseFormReturn<TProposalFormSchema>
     pForm: IPForm[] | undefined
     pFormDefaultValues: Record<string, string | number> | undefined
     pQueryConditionMasterObj:

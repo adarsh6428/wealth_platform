@@ -2,9 +2,13 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { LabelWithValue, getProposalFormSchema } from 'src/utilities'
+import {
+    LabelWithValue,
+    TProposalFormSchema,
+    getProposalFormSchema,
+} from 'src/utilities'
 import { ProposalContext } from '.'
-import { FieldTypeArray } from './constants'
+import { FieldsWithRepeater } from './constants'
 import {
     createDefaultPValue,
     createPQueryConditionMasterByControlId,
@@ -15,6 +19,7 @@ import { useControlChange } from './hooks'
 import { newPQueryConditionMaster } from './masters'
 import { mockData } from './mockData'
 import {
+    ControlTypeEnum,
     IInitialProposalData,
     ILocalPForm,
     ILocalPValue,
@@ -33,22 +38,50 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [pValueByControlId, setPValueByControlId] =
         useState<Record<string, ILocalPValue[]>>()
 
-    const form = useForm<Record<string, string | number | undefined>>({
-        resolver: yupResolver(getProposalFormSchema(pForm)),
+    const hiddenGroups: string[] = useMemo(
+        () =>
+            (pForm ?? [])
+                ?.filter(
+                    ({ ControlType, VisibleCondition }) =>
+                        (ControlType === ControlTypeEnum.Group &&
+                            !VisibleCondition) ||
+                        ControlType === ControlTypeEnum.Repeater ||
+                        ControlType === ControlTypeEnum.RepeaterInGroup
+                )
+                ?.map(({ ControlId }) => ControlId),
+        [pForm]
+    )
+
+    const form = useForm<TProposalFormSchema>({
+        resolver: yupResolver(getProposalFormSchema(pForm, hiddenGroups)),
+        mode: 'all',
     })
 
     const handleResetFormWithDefaultValues = (
-        initialData: IInitialProposalData
+        initialData: IInitialProposalData,
+        pForm: IPForm[]
     ) => {
         if (!initialData?.PValue) return
-
+        const repeaterFieldIds = pForm
+            ?.filter(
+                ({ ControlType }) =>
+                    ControlType === ControlTypeEnum.Repeater ||
+                    ControlType === ControlTypeEnum.RepeaterInGroup
+            )
+            .map(({ ControlId }) => ControlId)
         const pValue: IPValue[] = JSON.parse(initialData?.PValue)
         const pValueByControlId = createPValueByControlId(pValue)
-        const defaultValues = createDefaultPValue(pValueByControlId)
+        const defaultValues = createDefaultPValue(
+            pValueByControlId,
+            repeaterFieldIds
+        )
 
         setPFormDefaultValues(defaultValues)
         const savedInfo = JSON.parse(initialData?.SavedInfo)
-        const savedValues = createSavedInfoByControlId(savedInfo)
+        const savedValues = createSavedInfoByControlId(
+            savedInfo,
+            repeaterFieldIds
+        )
         form.reset({ ...defaultValues, ...savedValues })
     }
 
@@ -59,7 +92,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             onSuccess: () => {
                 const response = mockData as IInitialProposalData
                 setInitialData(response)
-                const pForm = JSON.parse(response.PForm)
+                const pForm: IPForm[] = JSON.parse(response.PForm)
                 const pValue: IPValue[] = JSON.parse(response.PValue)
                 const ProdPremDetals = JSON.parse(response.ProdPremDetals)
                 const SavedInfo = JSON.parse(response.SavedInfo)
@@ -81,7 +114,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const pValueByControlId = createPValueByControlId(pValue)
                 const defaultValues = createDefaultPValue(pValueByControlId)
                 setPValueByControlId(pValueByControlId)
-                handleResetFormWithDefaultValues(response)
+                handleResetFormWithDefaultValues(response, pForm)
                 handleBulkChangeAction({
                     pFormParam: pForm,
                     pQueryConditionMasterParam:
@@ -177,7 +210,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             (acc, current) => {
                 if (
                     current.ControlType &&
-                    FieldTypeArray.includes(current.ControlType)
+                    FieldsWithRepeater.includes(current.ControlType)
                 ) {
                     acc[current.ParentId] = [
                         ...(acc[current.ParentId] ?? []),

@@ -1,9 +1,10 @@
+import { ControlTypeEnum } from './types'
+
 export const FieldTypeArray = [
     'CheckBox',
     'Date',
     'DOB',
     'Dropdown',
-    'Group',
     'Label',
     'Mobile',
     'MultiSelDropdown',
@@ -12,4 +13,8 @@ export const FieldTypeArray = [
     'Time',
 ]
 
-export const FieldsWithRepeater = [...FieldTypeArray, 'Repeater']
+export const FieldsWithRepeater = [
+    ...FieldTypeArray,
+    ControlTypeEnum.Repeater,
+    ControlTypeEnum.RepeaterInGroup,
+]

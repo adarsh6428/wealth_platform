@@ -1,4 +1,4 @@
-import { Nullable } from 'src/utilities'
+import { Nullable, TProposalFormSchema } from 'src/utilities'
 
 export interface IInitialProposalData {
     UniqueId: string
@@ -27,7 +27,7 @@ export interface IPForm {
     SectionId: null
     Sequence: number
     ParentId: string
-    ControlType: ControlType | null
+    ControlType: ControlTypeEnum | null
     ControlId: string
     Caption: Nullable<string>
     ShowCaption: boolean | null
@@ -81,7 +81,7 @@ export enum BrowseButton {
     Filter3X = 'filter@3x',
 }
 
-export enum ControlType {
+export enum ControlTypeEnum {
     CheckBox = 'CheckBox',
     Date = 'Date',
     Dob = 'DOB',
@@ -135,7 +135,7 @@ export interface IPFormObj {
     show: Record<string, boolean>
     enable: Record<string, boolean>
     required: Record<string, boolean>
-    val: Record<string, string | number | undefined>
+    val: TProposalFormSchema
     options: Record<string, Record<string, boolean>>
 }
 
@@ -150,6 +150,6 @@ export interface BulkChangeActionProps {
 export interface IPartialSaveForm {
     PIId: number
     PControlId: string
-    PValue: string | number | undefined
+    PValue: TProposalFormSchema[keyof TProposalFormSchema]
     PCaption: Nullable<string>
 }

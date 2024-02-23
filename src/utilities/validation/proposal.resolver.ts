@@ -1,109 +1,123 @@
-import { FieldTypeArray } from 'src/providers/proposal/constants'
-import { IPForm } from 'src/providers/proposal/types'
+import { format } from 'date-fns'
+import { FieldsWithRepeater } from 'src/providers/proposal/constants'
+import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
 import { yup } from '..'
 
-export const getProposalFormSchema = (pForm: IPForm[] | undefined) => {
+export const getProposalFormSchema = (
+    pForm: IPForm[] | undefined,
+    hiddenGroups: string[],
+    fieldsWithRepeater: string[] = FieldsWithRepeater
+) => {
     const form = pForm?.reduce(
         (acc, field) => {
             if (
                 !field.ControlType ||
-                !FieldTypeArray.includes(field.ControlType) ||
-                !field.VisibleCondition
+                !fieldsWithRepeater.includes(field.ControlType) ||
+                !field.VisibleCondition ||
+                (![
+                    ControlTypeEnum.Repeater,
+                    ControlTypeEnum.RepeaterInGroup,
+                ].includes(field.ControlType) &&
+                    hiddenGroups.includes(field.ParentId))
             )
                 return acc
 
             const stringSchema = yup
                 .string()
-                .typeError('')
+                .transform((value) => {
+                    if (!value || value?.toString() === '-1') {
+                        return null
+                    }
+                    if (Array.isArray(value)) {
+                        return value?.join(',')
+                    }
+                    return value &&
+                        (field.ControlType?.toUpperCase() === 'DOB' ||
+                            field.ControlType?.toUpperCase() === 'DATE')
+                        ? format(new Date(value), 'dd-MM-yyyy')
+                        : value
+                })
+                .trim()
                 .when({
-                    is: () => field.RequiredFieldCondition === 1,
+                    is: () => field.RequiredFieldCondition,
                     then: (schema) => schema.required('Required field'),
                     otherwise: (schema) => schema.nullable(),
                 })
-                .when({
-                    is: () => field.MinLength == null,
-                    then: (schema) =>
-                        schema.min(
-                            field.MinLength ?? 0,
-                            field.MinValueMessage ?? ''
-                        ),
-                })
-                .when({
-                    is: () => field.MaxLength == null,
-                    then: (schema) =>
-                        schema.max(
-                            field.MaxLength ?? 0,
-                            field.MaxValueMessage ?? ''
-                        ),
-                })
-                .when({
-                    is: () => field.RegEx == null,
-                    then: (schema) =>
-                        schema.matches(
-                            new RegExp(field.RegEx ?? '.*'),
-                            field.RegexFailedMessage ?? 'Invalid value'
-                        ),
+                .test((value, { createError, path }) => {
+                    if (
+                        !value?.length ||
+                        field.ControlType === ControlTypeEnum.Radio
+                    )
+                        return true
+                    if (field.MinLength && field.MinLength > value.length) {
+                        return createError({
+                            path,
+                            message: field.MinValueMessage ?? '',
+                        })
+                    }
+                    if (field.MaxLength && field.MaxLength < value.length) {
+                        return createError({
+                            path,
+                            message: field.MinValueMessage ?? '',
+                        })
+                    }
+
+                    if (field.RegEx && !new RegExp(field.RegEx).test(value)) {
+                        return createError({
+                            path,
+                            message: field.RegexFailedMessage ?? '',
+                        })
+                    }
+
+                    return true
                 })
 
             const numberSchema = yup
                 .number()
+                .transform((value) => (Number.isNaN(value) ? undefined : value))
                 .typeError('')
                 .when({
-                    is: () => field.RequiredFieldCondition === 1,
+                    is: () => field.RequiredFieldCondition,
                     then: (schema) => schema.required('Required field'),
                     otherwise: (schema) => schema.nullable(),
                 })
-                .when({
-                    is: () => field.MinLength == null,
-                    then: (schema) =>
-                        schema.min(
-                            field.MinLength ?? 0,
-                            field.MinValueMessage ?? ''
-                        ),
-                })
-                .when({
-                    is: () => field.MaxLength == null,
-                    then: (schema) =>
-                        schema.max(
-                            field.MaxLength ?? 0,
-                            field.MaxValueMessage ?? ''
-                        ),
-                })
-                .test((value, { createError }) => {
+                .test((value, { createError, path }) => {
                     if (value == null) return true
                     if (
-                        field.MinLength != null &&
+                        field.MinLength &&
                         field.MinLength > value.toString().length
                     ) {
                         return createError({
-                            path: field.ControlId,
+                            path,
                             message: `Minimum length can be ${field.MinLength}`,
                         })
                     }
                     if (
-                        field.MaxLength != null &&
+                        field.MaxLength &&
                         field.MaxLength < value.toString().length
                     ) {
                         return createError({
-                            path: field.ControlId,
+                            path,
                             message: `Maximum length can be ${field.MaxLength}`,
                         })
                     }
                     return true
                 })
                 .when({
-                    is: () => field.MinValue == null,
+                    is: () =>
+                        !Number.isNaN(field.MinValue) && Number(field.MinValue),
                     then: (schema) =>
                         schema.min(
-                            Number(field.MinValue ?? 0),
+                            Number(Number(field.MinValue) ?? 0),
                             field.MinValueMessage ?? ''
                         ),
                 })
                 .when({
-                    is: () => field.MaxValue == null,
+                    is: () =>
+                        !Number.isNaN(field.MaxValue) && Number(field.MaxValue),
                     then: (schema) =>
                         schema.max(
-                            Number(field.MaxValue ?? Infinity),
+                            Number(Number(field.MaxValue) ?? Infinity),
                             field.MaxValueMessage ?? ''
                         ),
                 })
@@ -120,6 +134,20 @@ export const getProposalFormSchema = (pForm: IPForm[] | undefined) => {
                         ),
                 })
 
+            const objectSchema = yup.object()
+
+            const arraySchema = yup.array().of(objectSchema)
+
+            if (
+                field.ControlType === ControlTypeEnum.Repeater ||
+                field.ControlType === ControlTypeEnum.RepeaterInGroup
+            ) {
+                return {
+                    ...acc,
+                    [field.ControlId]: arraySchema,
+                }
+            }
+
             return {
                 ...acc,
                 [field.ControlId]:
@@ -130,10 +158,20 @@ export const getProposalFormSchema = (pForm: IPForm[] | undefined) => {
             string,
             | yup.StringSchema<string | undefined>
             | yup.NumberSchema<number | undefined>
+            | yup.ArraySchema<
+                  yup.AnyObject[] | undefined,
+                  yup.AnyObject,
+                  '',
+                  ''
+              >
         >
     )
     return yup.object().shape(form ?? {})
 }
+
+export type TProposalFormSchema = yup.InferType<
+    ReturnType<typeof getProposalFormSchema>
+>
 // export const getProposalFormSchema = (pForm: IPForm[] | undefined) =>
 //     yup.lazy((value: Record<string, string | number>) => {
 //         if (value && pForm) {

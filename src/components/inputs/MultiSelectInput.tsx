@@ -31,7 +31,9 @@ export function MultiSelectInputV2({
         field,
         fieldState: { error },
     } = useController({ name, control })
-    const fieldValue = field.value.split(',')
+    const fieldValue = Array.isArray(field.value)
+        ? field.value
+        : field.value.split(',')
     const value =
         fieldValue || (placeholder ? 'supersecretdefaultvalue' : fieldValue)
     const theme = useTheme()

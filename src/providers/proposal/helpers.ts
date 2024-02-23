@@ -1,3 +1,4 @@
+import { TProposalFormSchema } from 'src/utilities'
 import {
     ILocalPValue,
     IPForm,
@@ -7,10 +8,29 @@ import {
     ISavedInfo,
 } from './types'
 
-export const createSavedInfoByControlId = (savedInfo: ISavedInfo[]) =>
+const parseRepeater = (value: unknown) => {
+    if (Array.isArray(value)) return value
+    if (typeof value === 'string') {
+        try {
+            return JSON.parse(value)
+        } catch (error) {
+            return []
+        }
+    }
+    return []
+}
+
+export const createSavedInfoByControlId = (
+    savedInfo: ISavedInfo[],
+    repeaterFieldIds: string[] = []
+) =>
     savedInfo?.reduce(
         (acc, curr) => {
-            acc[curr.PControlId] = curr.PValue
+            let value = curr.PValue
+            if (repeaterFieldIds?.includes(curr.PControlId)) {
+                value = parseRepeater(value)
+            }
+            acc[curr.PControlId] = value
             return acc
         },
         {} as Record<string, string>
@@ -36,13 +56,18 @@ export const createPValueByControlId = (pValue: IPValue[]) => {
 }
 
 export const createDefaultPValue = (
-    pValueByControlId: Record<string, ILocalPValue[]>
+    pValueByControlId: Record<string, ILocalPValue[]>,
+    repeaterFieldIds: string[] = []
 ) => {
     const defaultValues = Object.entries(pValueByControlId).reduce(
         (acc, [key, value]) => {
             const defaultSelected = value.find((item) => item.DefaultSelected)
             if (!defaultSelected) return acc
-            acc[key] = defaultSelected.Value
+            let defaultValue = defaultSelected.Value
+            if (repeaterFieldIds?.includes(key)) {
+                defaultValue = parseRepeater(defaultSelected.Value)
+            }
+            acc[key] = defaultValue
             return acc
         },
         {} as Record<string, string | number>
@@ -72,7 +97,7 @@ export const createPFormObjForQuery = ({
     pValueByControlId,
 }: {
     pForm: IPForm[] | undefined
-    values: Record<string, string | number | undefined>
+    values: TProposalFormSchema
     pValueByControlId: Record<string, ILocalPValue[]> | undefined
 }) => {
     const localPFormObj = (pForm ?? []).reduce(
@@ -98,7 +123,7 @@ export const createPFormObjForQuery = ({
             show: {} as Record<string, boolean>,
             enable: {} as Record<string, boolean>,
             required: {} as Record<string, boolean>,
-            val: {} as Record<string, string | number | undefined>,
+            val: {} as TProposalFormSchema,
         }
     )
     const options = Object.entries(pValueByControlId ?? {}).reduce(

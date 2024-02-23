@@ -1,19 +1,19 @@
 import { ExpandMore } from '@mui/icons-material'
 import { Card, Collapse, IconButton, Stack, Typography } from '@mui/material'
-import { useState } from 'react'
 import { IPForm } from 'src/providers/proposal/types'
 import { Repeater } from '.'
 
 interface IFormCardProps {
     repeater: IPForm
+    isExpanded: boolean
+    onToggleExpand?: (toggle?: boolean) => void
 }
 
-export const RepeaterCard = ({ repeater }: IFormCardProps) => {
-    const [isExpanded, setIsExpanded] = useState(false)
-    const onCollapse = () => {
-        setIsExpanded((p) => !p)
-    }
-
+export const RepeaterCard = ({
+    repeater,
+    isExpanded,
+    onToggleExpand,
+}: IFormCardProps) => {
     if (repeater.VisibleCondition === 0) return
 
     return (
@@ -26,22 +26,24 @@ export const RepeaterCard = ({ repeater }: IFormCardProps) => {
             key={repeater.ControlId}
         >
             <Stack
-                onClick={onCollapse}
+                onClick={() => onToggleExpand?.()}
                 direction="row"
                 justifyContent="space-between"
             >
                 <Typography my={1} fontSize={18} variant="h6">
                     {repeater.Caption}
                 </Typography>
-                <IconButton>
-                    <ExpandMore
-                        sx={{
-                            color: 'info.light',
-                            transform: isExpanded ? 'rotateX(180deg)' : '',
-                            transition: '0.1s ease',
-                        }}
-                    />
-                </IconButton>
+                {onToggleExpand ? (
+                    <IconButton>
+                        <ExpandMore
+                            sx={{
+                                color: 'info.light',
+                                transform: isExpanded ? 'rotateX(180deg)' : '',
+                                transition: '0.1s ease',
+                            }}
+                        />
+                    </IconButton>
+                ) : null}
             </Stack>
             <Collapse in={isExpanded}>
                 <Stack>

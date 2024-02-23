@@ -1,21 +1,32 @@
 import { ExpandMore } from '@mui/icons-material'
 import { Card, Collapse, IconButton, Stack, Typography } from '@mui/material'
-import { useState } from 'react'
 import { useProposalContext } from 'src/providers/proposal'
-import { IPForm } from 'src/providers/proposal/types'
+import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
 import { GenericProposalField } from './GenericProposalField'
+import { RepeaterCard } from './RepeaterCard'
 
 interface IFormCardProps {
     group: IPForm
+    isExpanded: boolean
+    onToggleExpand: (toggle?: boolean) => void
 }
 
-export const FormCard = ({ group }: IFormCardProps) => {
-    const [isExpanded, setIsExpanded] = useState(false)
-    const onCollapse = () => {
-        setIsExpanded((p) => !p)
-    }
+export const FormCard = ({
+    group,
+    isExpanded,
+    onToggleExpand,
+}: IFormCardProps) => {
     const { fieldsByParentId } = useProposalContext()
+    // const form = useFormContext()
+    // const isValid = useMemo(() => {
+    //     const isValid = (fieldsByParentId?.[group.ControlId] ?? [])
+    //         ?.filter(({ RequiredFieldCondition }) => RequiredFieldCondition)
+    //         .some(
+    //             ({ ControlId }) => form.formState?.errors?.[ControlId]?.message
+    //         )
 
+    //     return isValid
+    // }, [fieldsByParentId, form, group.ControlId])
     if (!group.VisibleCondition) return
 
     return (
@@ -28,7 +39,7 @@ export const FormCard = ({ group }: IFormCardProps) => {
             key={group.ControlId}
         >
             <Stack
-                onClick={onCollapse}
+                onClick={() => onToggleExpand()}
                 direction="row"
                 justifyContent="space-between"
             >
@@ -50,12 +61,21 @@ export const FormCard = ({ group }: IFormCardProps) => {
                     <Typography variant="body2">
                         {group.MainDescription}
                     </Typography>
-                    {fieldsByParentId?.[group.ControlId]?.map((field) => (
-                        <GenericProposalField
-                            key={field.ControlId}
-                            {...field}
-                        />
-                    ))}
+                    {fieldsByParentId?.[group.ControlId]?.map((field) =>
+                        field.ControlType ===
+                        ControlTypeEnum.RepeaterInGroup ? (
+                            <RepeaterCard
+                                key={field.ControlId}
+                                repeater={field}
+                                isExpanded
+                            />
+                        ) : (
+                            <GenericProposalField
+                                key={field.ControlId}
+                                {...field}
+                            />
+                        )
+                    )}
                 </Stack>
             </Collapse>
         </Card>

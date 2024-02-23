@@ -42,7 +42,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
 
     const getLabel = () => {
         if (!ShowCaption) return ''
-        if (RequiredFieldCondition === 1) {
+        if (RequiredFieldCondition) {
             return `${Caption} *`
         }
         return Caption ?? ''
@@ -107,7 +107,6 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     label={label}
                     name={name}
                     options={options}
-                    placeholder={placeholder}
                     onChange={handleChange}
                 />
             )}

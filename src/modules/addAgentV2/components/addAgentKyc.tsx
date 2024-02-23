@@ -1,17 +1,21 @@
-import { InfoOutlined } from '@mui/icons-material'
+import { InfoOutlined, PriorityHighOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
+    Button,
     Card,
     Checkbox,
+    Dialog,
     Divider,
     FormControlLabel,
     FormHelperText,
     Grid,
+    IconButton,
     Stack,
     Switch,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
@@ -271,6 +275,7 @@ const KYCForm = () => {
                                                                 type: 'number',
                                                                 error: !!otpError,
                                                             }}
+                                                            autoFocus
                                                             length={6}
                                                             value={otp}
                                                             onChange={setOtp}
@@ -319,7 +324,7 @@ const KYCForm = () => {
                                                                 requestOtpForKyc
                                                             }
                                                         >
-                                                            Resend Otpad
+                                                            Resend Otp
                                                         </LoadingButton>
                                                     )}
                                             </Stack>
@@ -354,7 +359,47 @@ const KYCForm = () => {
                     </>
                 </FormProvider>
             )}
+
+            {AgentData?.stagecode === 'AREJ' && <RejectedAgentDialog />}
         </Stack>
+    )
+}
+
+const RejectedAgentDialog = () => {
+    const theme = useTheme()
+    return (
+        <Dialog
+            open
+            PaperProps={{
+                style: {
+                    padding: theme.spacing(4),
+                },
+            }}
+        >
+            <Stack alignItems="center" gap={2}>
+                <IconButton
+                    sx={{
+                        width: '64px',
+                        height: '64px',
+                        background: theme.palette.primary.dark,
+                    }}
+                    disableRipple
+                >
+                    <PriorityHighOutlined fontSize="large" />
+                </IconButton>
+
+                <Typography variant="h6">
+                    You were rejected by your Agent Manager.
+                </Typography>
+
+                <Button
+                    href="/agent-onboarding/logout"
+                    sx={{ fontSize: '14px' }}
+                >
+                    Logout
+                </Button>
+            </Stack>
+        </Dialog>
     )
 }
 

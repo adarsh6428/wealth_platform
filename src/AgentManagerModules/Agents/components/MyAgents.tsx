@@ -38,10 +38,11 @@ const CustomFooter = ({
     agentRowsCount: IAgentLabels[] | undefined
 }) => {
     const [searchParams] = useSearchParams()
+    const category = searchParams.get('category')
     return (
-        <div
-            style={{
-                display: 'flex',
+        <Stack
+            sx={{
+                flexDirection: 'row',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 padding: '16px 0',
@@ -66,9 +67,7 @@ const CustomFooter = ({
 
             {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
                 (agentRowsCount?.find(
-                    (rows) =>
-                        rows.labelCode === searchParams.get('category') ??
-                        'ACTV'
+                    (rows) => rows.labelCode === category ?? 'ACTV'
                 )?.labelCount ?? 0) && (
                 <Button
                     variant="text"
@@ -83,7 +82,7 @@ const CustomFooter = ({
                     Next Page
                 </Button>
             )}
-        </div>
+        </Stack>
     )
 }
 
@@ -113,7 +112,8 @@ export const MyAgents = () => {
         pageSize,
     } = useMyAgentsFunction()
 
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams] = useSearchParams()
+    const category = searchParams.get('category')
     const [agentSearchValue, setAgentSearchValue] = useState<string>('')
 
     const handleAgentSearchValue = (event: {
@@ -145,8 +145,7 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    searchParams.get('category') === 'ACTV' ||
-                                    searchParams.get('category') === null
+                                    category === 'ACTV' || category === null
                                         ? 'active'
                                         : ''
                                 }`}
@@ -159,9 +158,7 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    searchParams.get('category') === 'ARCH'
-                                        ? 'active'
-                                        : ''
+                                    category === 'ARCH' ? 'active' : ''
                                 }`}
                                 onClick={() => handleCurrentActiveTab('ARCH')}
                             />
@@ -261,15 +258,11 @@ export const MyAgents = () => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
                             checkboxSelection={
-                                searchParams.get('category') === 'ACTV' ||
-                                searchParams.get('category') === null
+                                category === 'ACTV' || category === null
                             }
-                            disableRowSelectionOnClick={
-                                searchParams.get('category') === 'ARCH'
-                            }
+                            disableRowSelectionOnClick={category === 'ARCH'}
                             onRowClick={
-                                searchParams.get('category') === 'ACTV' ||
-                                searchParams.get('category') === null
+                                category === 'ACTV' || category === null
                                     ? handleRowClick
                                     : undefined
                             }

@@ -68,6 +68,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
         agentDetailsId,
     })
 
+    const showKYCContent =
+        agentDetailAPI?.stagecode === 'APPD' ||
+        agentDetailAPI?.stagecode === 'APED' ||
+        agentDetailAPI?.stagecode === 'TRCE' ||
+        agentDetailAPI?.stagecode === 'STCO'
+
     return (
         <Drawer
             open={hiringUserDrawerOpen}
@@ -171,13 +177,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                             (doc) =>
                                                 doc.userDocId ===
                                                     openDocUserId && (
-                                                    <Fragment
+                                                    <Typography
+                                                        variant="body2"
                                                         key={doc.userDocId}
                                                     >
-                                                        <Typography variant="body2">
-                                                            {doc.docName}
-                                                        </Typography>
-                                                    </Fragment>
+                                                        {doc.docName}
+                                                    </Typography>
                                                 )
                                         )}
                                         <IconButton
@@ -395,10 +400,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                 </Grid>
                             </Box>
 
-                            {(agentDetailAPI?.stagecode === 'APPD' ||
-                                agentDetailAPI?.stagecode === 'APED' ||
-                                agentDetailAPI?.stagecode === 'TRCE' ||
-                                agentDetailAPI?.stagecode === 'STCO') && (
+                            {showKYCContent && (
                                 <Box>
                                     <Box className="drayer-border">
                                         <Typography variant="h5" sx={{ mt: 2 }}>

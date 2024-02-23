@@ -34,35 +34,30 @@ const CustomFooter = ({
     agentRowsCount: IAgentLabels[] | undefined
 }) => {
     const [searchParams, setSearchParams] = useSearchParams()
-
+    const category = searchParams.get('category')
     const updateURLParams = (key: string, value: string) => {
         searchParams.set(key, value)
         setSearchParams(searchParams)
     }
 
     return (
-        <Box
+        <Stack
             sx={{
-                display: 'flex',
+                flexDirection: 'row',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 padding: '16px 0',
             }}
         >
             <Box>
-                {parseInt(searchParams.get('page') ?? '0', 10) !== 0 && (
+                {parseInt(category ?? '0', 10) !== 0 && (
                     <Button
                         variant="text"
                         color="primary"
                         onClick={() => {
                             updateURLParams(
                                 'page',
-                                (
-                                    parseInt(
-                                        searchParams.get('page') ?? '0',
-                                        10
-                                    ) - 1
-                                ).toString()
+                                (parseInt(category ?? '0', 10) - 1).toString()
                             )
                         }}
                     >
@@ -71,10 +66,8 @@ const CustomFooter = ({
                 )}
             </Box>
 
-            {(parseInt(searchParams.get('page') ?? '0', 10) + 1) *
-                parseInt(pageSize, 10) <
-                (searchParams.get('category') === 'ALL' ||
-                searchParams.get('category') === null
+            {(parseInt(category ?? '0', 10) + 1) * parseInt(pageSize, 10) <
+                (category === 'ALL' || category === null
                     ? agentRowsCount
                           ?.filter((entry) => entry.labelCode !== 'AREJ')
                           .reduce(
@@ -82,8 +75,7 @@ const CustomFooter = ({
                               0
                           ) ?? 0
                     : agentRowsCount?.find(
-                          (rows) =>
-                              rows.labelCode === searchParams.get('category')
+                          (rows) => rows.labelCode === category
                       )?.labelCount ?? 0) && (
                 <Button
                     variant="text"
@@ -91,23 +83,21 @@ const CustomFooter = ({
                     onClick={() => {
                         updateURLParams(
                             'page',
-                            (
-                                parseInt(searchParams.get('page') ?? '0', 10) +
-                                1
-                            ).toString()
+                            (parseInt(category ?? '0', 10) + 1).toString()
                         )
                     }}
                 >
                     Next Page
                 </Button>
             )}
-        </Box>
+        </Stack>
     )
 }
 
 export const HiringAgent = () => {
     const theme = useTheme()
     const [searchParams] = useSearchParams()
+    const category = searchParams.get('category')
 
     const {
         tabValue,
@@ -188,10 +178,8 @@ export const HiringAgent = () => {
                                     })`}
                                     sx={{
                                         background:
-                                            searchParams.get('category') ===
-                                                'ALL' ||
-                                            searchParams.get('category') ===
-                                                null
+                                            category === 'ALL' ||
+                                            category === null
                                                 ? theme.palette.info.main
                                                 : theme.palette.background
                                                       .paper,
@@ -213,8 +201,7 @@ export const HiringAgent = () => {
                                         }) `}
                                         sx={{
                                             background:
-                                                searchParams.get('category') ===
-                                                tabItem.id
+                                                category === tabItem.id
                                                     ? theme.palette.info.main
                                                     : theme.palette.background
                                                           .paper,

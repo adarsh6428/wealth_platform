@@ -6,30 +6,20 @@ import { AxiosError, AxiosResponse } from 'axios'
 import { SetStateAction, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useUpdateAgent } from 'src/AgentManagerModules'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentManagerStore } from 'src/providers/authAgentManager'
 import {
     HiringAgentData,
+    IAgentLabels,
+    IAgentStatusColors,
+    IQuestion,
     RoleMasterData,
     onBoardAgentSchema,
 } from 'src/utilities'
 import { useSendOnboarding } from '.'
-import { StatusColors, chipStatusColors } from '..'
-
-interface Label {
-    labelCode: string
-    labelCount: number
-}
-
-interface IAgentMasterValues {
-    pageName: string
-    stageCode: string
-    pageIndex: string
-    pageSize: string
-    loggedUserID: string
-}
+import { chipStatusColors } from '..'
 
 export const useMasterAgentData = () => {
     const theme = useTheme()
@@ -39,12 +29,13 @@ export const useMasterAgentData = () => {
     )
     const [tabValue, setTabValue] = useState<string>('1')
     const [searchValue, setSearchValue] = useState<string>('')
+    const location = useLocation()
 
     const [hiringUserDrawerOpen, setHiringUserDrawerOpen] =
         useState<boolean>(false)
     const [currentSelectedAgent, setCurrentSelectedAgent] =
         useState<string>('1')
-    // const [pageIndex, setPageIndex] = useState('0')
+    const [agentRowsCount, setAgentRowsCount] = useState<IAgentLabels[]>()
     const [isKycDetailsOpen, setIsKycDetailsOpen] = useState<boolean>(false)
     const [isBankDetailsOpen, setIsBankDetailsOpen] = useState<boolean>(false)
 
@@ -144,7 +135,7 @@ export const useMasterAgentData = () => {
                     sx={{
                         background:
                             chipStatusColors[
-                                params.value as keyof StatusColors
+                                params.value as keyof IAgentStatusColors
                             ] || null,
                     }}
                 />
@@ -244,18 +235,7 @@ export const useMasterAgentData = () => {
         setSearchParams(searchParams)
     }
 
-    // useEffect(() => {
-    //     if (searchParams.get('tab') === 'active') {
-    //         setTabValue('1')
-    //     } else if (searchParams.get('tab') === 'disqualified') {
-    //         setTabValue('2')
-    //     }
-    // }, [searchParams])
-
     // API Call
-
-    const [agentRowsCount, setAgentRowsCount] = useState<Label[]>()
-
     const getAgentMasterData = useQuery(
         [
             'getAllUserMaster',
@@ -264,8 +244,14 @@ export const useMasterAgentData = () => {
         ],
         (): Promise<AxiosResponse> =>
             authAxios.post(getApiUrl('getAllUserMaster'), {
-                pageName: 'HIRING',
-                stageCode: searchParams.get('category') ?? 'ALL',
+                pageName:
+                    location.pathname === '/agent-manager/hiring'
+                        ? 'HIRING'
+                        : 'MYAGENT',
+                stageCode:
+                    location.pathname === '/agent-manager/hiring'
+                        ? searchParams.get('category') ?? 'ALL'
+                        : searchParams.get('category') ?? 'ACTV',
                 pageIndex: searchParams.get('page') ?? '0',
                 pageSize,
                 loggedUserID: agentLoggedInData?.userid ?? '',
@@ -282,6 +268,9 @@ export const useMasterAgentData = () => {
                 )
                 setAgentRowsCount(res.data.response.rowsCount)
             },
+            enabled: ['/agent-manager/hiring', '/agent-manager/my-agents'].some(
+                (path) => location.pathname.includes(path)
+            ),
         }
     )
 
@@ -403,28 +392,10 @@ export const useSaveUserData = () => {
     }
 }
 
-interface Question {
-    questionID: number
-    questionDesc: string
-    randomNumber: string
-    answers: Answer[]
-}
-
-interface Answer {
-    questansid: number
-    answer: string
-    questionid: number
-    istrue: number
-    addeddate: null | Date
-}
-
-interface IQuestionAnswerData {
-    userId: string
-    isRandom: string
-}
-
 export const useUserQuestionAnswers = (userId: string, isRandom: string) => {
-    const [questionAnswerData, setQuestionAnswerData] = useState<Question[]>([])
+    const [questionAnswerData, setQuestionAnswerData] = useState<IQuestion[]>(
+        []
+    )
     const getUserQuestionAnswers = useQuery(
         ['getUserQuestionWithAnswer', userId, isRandom],
         (): Promise<AxiosResponse> =>

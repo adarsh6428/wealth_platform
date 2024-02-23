@@ -15,22 +15,11 @@ import {
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import { useSearchParams } from 'react-router-dom'
+import { IAgentLabels, IAgentStatusColors } from 'src/utilities'
 import { AgentDrawer } from '.'
 import { useMasterAgentData } from '..'
 
-interface Label {
-    labelCode: string
-    labelCount: number
-}
-
-export type StatusColors = {
-    'New User': string
-    'Approval Pending': string
-    'Onboarding Started': string
-    'Documentation Pending': string
-}
-
-export const chipStatusColors: StatusColors = {
+export const chipStatusColors: IAgentStatusColors = {
     'New User': '#355323',
     'Approval Pending': '#671A1A',
     'Onboarding Started': '#45716B',
@@ -40,11 +29,9 @@ export const chipStatusColors: StatusColors = {
 const CustomFooter = ({
     pageSize,
     agentRowsCount,
-    // currentTab,
 }: {
     pageSize: string
-    agentRowsCount: Label[] | undefined
-    // currentTab: string
+    agentRowsCount: IAgentLabels[] | undefined
 }) => {
     const [searchParams, setSearchParams] = useSearchParams()
 
@@ -63,7 +50,7 @@ const CustomFooter = ({
             }}
         >
             <Box>
-                {searchParams.get('page') !== '0' && (
+                {parseInt(searchParams.get('page') ?? '0', 10) !== 0 && (
                     <Button
                         variant="text"
                         color="primary"
@@ -86,7 +73,8 @@ const CustomFooter = ({
 
             {(parseInt(searchParams.get('page') ?? '0', 10) + 1) *
                 parseInt(pageSize, 10) <
-                (searchParams.get('category') === 'ALL'
+                (searchParams.get('category') === 'ALL' ||
+                searchParams.get('category') === null
                     ? agentRowsCount
                           ?.filter((entry) => entry.labelCode !== 'AREJ')
                           .reduce(
@@ -108,15 +96,9 @@ const CustomFooter = ({
                                 1
                             ).toString()
                         )
-                        console.log(
-                            (
-                                parseInt(searchParams.get('page') ?? '0', 10) +
-                                1
-                            ).toString()
-                        )
                     }}
                 >
-                    Next Pagesad
+                    Next Page
                 </Button>
             )}
         </Box>
@@ -125,14 +107,13 @@ const CustomFooter = ({
 
 export const HiringAgent = () => {
     const theme = useTheme()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [searchParams] = useSearchParams()
 
     const {
         tabValue,
         handleChange,
         agentRowsCount,
         handleCurrentHiringActiveChip,
-        // currentTab,
         TabsData,
         searchValue,
         handleSearchValue,
@@ -208,7 +189,9 @@ export const HiringAgent = () => {
                                     sx={{
                                         background:
                                             searchParams.get('category') ===
-                                            'ALL'
+                                                'ALL' ||
+                                            searchParams.get('category') ===
+                                                null
                                                 ? theme.palette.info.main
                                                 : theme.palette.background
                                                       .paper,
@@ -261,7 +244,7 @@ export const HiringAgent = () => {
                             </Stack>
                         </Stack>
 
-                        {getAgentMasterData.isLoading ? (
+                        {getAgentMasterData.isFetching ? (
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -300,7 +283,7 @@ export const HiringAgent = () => {
                     </TabPanel>
 
                     <TabPanel className="tab" value="2">
-                        {getAgentMasterData.isLoading ? (
+                        {getAgentMasterData.isFetching ? (
                             <Box
                                 sx={{
                                     display: 'flex',

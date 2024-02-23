@@ -22,70 +22,70 @@ import {
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import { Fragment, SetStateAction, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { IAgentLabels } from 'src/utilities'
 import { useMyAgentsFunction } from '../hooks'
-
-interface Label {
-    labelCode: string
-    labelCount: number
-}
 
 const CustomFooter = ({
     pageIndex,
     setPageIndex,
     pageSize,
     agentRowsCount,
-    currentHiringActiveChip,
 }: {
     pageIndex: string
     setPageIndex: React.Dispatch<SetStateAction<string>>
     pageSize: string
-    agentRowsCount: Label[] | undefined
-    currentHiringActiveChip: string
-}) => (
-    <div
-        style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '16px 0',
-        }}
-    >
-        <Box>
-            {pageIndex !== '0' && (
+    agentRowsCount: IAgentLabels[] | undefined
+}) => {
+    const [searchParams] = useSearchParams()
+    return (
+        <div
+            style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 0',
+            }}
+        >
+            <Box>
+                {pageIndex !== '0' && (
+                    <Button
+                        variant="text"
+                        color="primary"
+                        onClick={() =>
+                            setPageIndex((prevIndex) => {
+                                const pgId = parseInt(prevIndex, 10) - 1
+                                return pgId.toString()
+                            })
+                        }
+                    >
+                        Previous Page
+                    </Button>
+                )}
+            </Box>
+
+            {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
+                (agentRowsCount?.find(
+                    (rows) =>
+                        rows.labelCode === searchParams.get('category') ??
+                        'ACTV'
+                )?.labelCount ?? 0) && (
                 <Button
                     variant="text"
                     color="primary"
                     onClick={() =>
                         setPageIndex((prevIndex) => {
-                            const pgId = parseInt(prevIndex, 10) - 1
+                            const pgId = parseInt(prevIndex, 10) + 1
                             return pgId.toString()
                         })
                     }
                 >
-                    Previous Page
+                    Next Page
                 </Button>
             )}
-        </Box>
-
-        {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
-            (agentRowsCount?.find(
-                (rows) => rows.labelCode === currentHiringActiveChip
-            )?.labelCount ?? 0) && (
-            <Button
-                variant="text"
-                color="primary"
-                onClick={() =>
-                    setPageIndex((prevIndex) => {
-                        const pgId = parseInt(prevIndex, 10) + 1
-                        return pgId.toString()
-                    })
-                }
-            >
-                Next Page
-            </Button>
-        )}
-    </div>
-)
+        </div>
+    )
+}
 
 export const MyAgents = () => {
     const theme = useTheme()
@@ -94,7 +94,7 @@ export const MyAgents = () => {
         getAgentMasterData,
         agentTableColumns,
         setRowSelectionModel,
-        currentHiringActiveChip,
+        // currentHiringActiveChip,
         handleRowClick,
         isAssignToDialogOpen,
         setIsAssignToDialogOpen,
@@ -113,6 +113,7 @@ export const MyAgents = () => {
         pageSize,
     } = useMyAgentsFunction()
 
+    const [searchParams, setSearchParams] = useSearchParams()
     const [agentSearchValue, setAgentSearchValue] = useState<string>('')
 
     const handleAgentSearchValue = (event: {
@@ -144,7 +145,8 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'ACTV'
+                                    searchParams.get('category') === 'ACTV' ||
+                                    searchParams.get('category') === null
                                         ? 'active'
                                         : ''
                                 }`}
@@ -157,7 +159,7 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'ARCH'
+                                    searchParams.get('category') === 'ARCH'
                                         ? 'active'
                                         : ''
                                 }`}
@@ -234,7 +236,7 @@ export const MyAgents = () => {
                 )}
 
                 <Box className="hiring-agent-table-data">
-                    {getAgentMasterData.isLoading ? (
+                    {getAgentMasterData.isFetching ? (
                         <Box
                             sx={{
                                 display: 'flex',
@@ -259,13 +261,15 @@ export const MyAgents = () => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
                             checkboxSelection={
-                                currentHiringActiveChip === 'ACTV'
+                                searchParams.get('category') === 'ACTV' ||
+                                searchParams.get('category') === null
                             }
                             disableRowSelectionOnClick={
-                                currentHiringActiveChip === 'ARCH'
+                                searchParams.get('category') === 'ARCH'
                             }
                             onRowClick={
-                                currentHiringActiveChip === 'ACTV'
+                                searchParams.get('category') === 'ACTV' ||
+                                searchParams.get('category') === null
                                     ? handleRowClick
                                     : undefined
                             }
@@ -276,9 +280,9 @@ export const MyAgents = () => {
                                         setPageIndex={setPageIndex}
                                         pageSize={pageSize}
                                         agentRowsCount={agentRowsCount}
-                                        currentHiringActiveChip={
-                                            currentHiringActiveChip
-                                        }
+                                        // currentHiringActiveChip={
+                                        //     currentHiringActiveChip
+                                        // }
                                     />
                                 ),
                             }}

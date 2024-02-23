@@ -35,6 +35,7 @@ export interface IAgentInfo {
     roleName?: string
     userId?: string
     stagecode?: string
+    statuscode?: string
     userDocs: UserDoc[]
     userAddresses?: {
         addressType: string

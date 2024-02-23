@@ -275,6 +275,7 @@ const KYCForm = () => {
                                                                 type: 'number',
                                                                 error: !!otpError,
                                                             }}
+                                                            autoFocus
                                                             length={6}
                                                             value={otp}
                                                             onChange={setOtp}

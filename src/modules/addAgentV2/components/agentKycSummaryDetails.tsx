@@ -90,7 +90,7 @@ export const AgentKycSummaryDetails = () => {
                                                 KYC Credentials
                                             </Typography>
                                         </Grid>
-                                        <Grid item md={6}>
+                                        <Grid item xs={12} md={6}>
                                             <TextInput
                                                 disabled={
                                                     !!AgentData?.panNumber
@@ -103,7 +103,7 @@ export const AgentKycSummaryDetails = () => {
                                                 autoComplete="off"
                                             />
                                         </Grid>
-                                        <Grid item md={6}>
+                                        <Grid item xs={12} md={6}>
                                             <TextInput
                                                 disabled={!!AgentData?.aadharNo}
                                                 name="aadhaarNo"
@@ -130,7 +130,7 @@ export const AgentKycSummaryDetails = () => {
                                     </Typography>
                                     <Card className="personal-details-card">
                                         <Grid container spacing={1}>
-                                            <Grid item md={12} xs={9}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     name="fullName"
                                                     fullWidth
@@ -141,7 +141,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <DateInput
                                                     name="dateOfBirth"
                                                     fullWidth
@@ -151,7 +151,7 @@ export const AgentKycSummaryDetails = () => {
                                                     maxDate={maxDOB}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <DropDown
                                                     name="gender"
                                                     label="Gender"
@@ -175,7 +175,7 @@ export const AgentKycSummaryDetails = () => {
                                                     ]}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <Typography variant="overline">
                                                     Address
                                                 </Typography>
@@ -185,7 +185,7 @@ export const AgentKycSummaryDetails = () => {
                                                     Permanent Address
                                                 </Typography>
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line1"
@@ -198,7 +198,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
@@ -212,7 +212,7 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </Grid>
 
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line3"
@@ -225,7 +225,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <AutoCompleteInput
                                                     variant="dark"
                                                     options={
@@ -241,7 +241,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 {' '}
                                                 {kycSummaryForm.watch(
                                                     'addresses.0.countryName'
@@ -273,7 +273,7 @@ export const AgentKycSummaryDetails = () => {
                                                     />
                                                 )}
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.city"
@@ -286,7 +286,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     type="number"
                                                     fullWidth

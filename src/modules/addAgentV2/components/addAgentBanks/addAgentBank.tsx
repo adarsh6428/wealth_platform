@@ -6,6 +6,7 @@ import {
     Divider,
     FormControlLabel,
     Grid,
+    IconButton,
     Radio,
     Stack,
     Typography,
@@ -112,36 +113,39 @@ export const AddAccounts = ({
                                                     />
                                                 }
                                             />
-                                            <Box
-                                                component="img"
-                                                src="/assets/icons/deleteIcon.svg"
-                                                onClick={() => {
-                                                    if (
-                                                        watch(
-                                                            `bankAccounts.${index}.bankRegId`
-                                                        )
-                                                    ) {
-                                                        handleDeleteBankAccount(
+                                            <IconButton disabled={index === 0}>
+                                                <Box
+                                                    component="img"
+                                                    src="/assets/icons/deleteIcon.svg"
+                                                    onClick={() => {
+                                                        if (
                                                             watch(
                                                                 `bankAccounts.${index}.bankRegId`
-                                                            ) ?? ''
+                                                            )
+                                                        ) {
+                                                            handleDeleteBankAccount(
+                                                                watch(
+                                                                    `bankAccounts.${index}.bankRegId`
+                                                                ) ?? ''
+                                                            )
+                                                            return
+                                                        }
+                                                        bankDetailsForm.setValue(
+                                                            'bankAccounts',
+                                                            bankDetailsForm
+                                                                .getValues(
+                                                                    'bankAccounts'
+                                                                )
+                                                                ?.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        index
+                                                                )
                                                         )
-                                                        return
-                                                    }
-                                                    bankDetailsForm.setValue(
-                                                        'bankAccounts',
-                                                        bankDetailsForm
-                                                            .getValues(
-                                                                'bankAccounts'
-                                                            )
-                                                            ?.filter(
-                                                                (_, i) =>
-                                                                    i !== index
-                                                            )
-                                                    )
-                                                }}
-                                                sx={{ cursor: 'pointer' }}
-                                            />
+                                                        setSelectedBankIndex(0)
+                                                    }}
+                                                />
+                                            </IconButton>
                                         </Stack>
                                         <Typography
                                             fontSize={16}
@@ -213,7 +217,10 @@ export const AddAccounts = ({
                                 <Typography variant="h5">
                                     Account Details{' '}
                                 </Typography>
-                                <Stack direction="row" gap={1}>
+                                <Stack
+                                    direction={isMobile ? 'column' : 'row'}
+                                    gap={1}
+                                >
                                     <TextInput
                                         key={`${selectedBankIndex} number`}
                                         label="Bank Account Number"
@@ -337,6 +344,10 @@ export const AddAccounts = ({
                 <Button
                     onClick={() => handleSubmit('next')}
                     variant="contained"
+                    disabled={
+                        (bankDetailsForm?.getValues('bankAccounts')?.length ??
+                            0) === 0
+                    }
                 >
                     Next Step
                 </Button>

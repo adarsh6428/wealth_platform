@@ -218,7 +218,7 @@ export function GoalFulfillment({
                                     </Stack>
                                 </Card>
                             </Link>
-                            <Card
+                            {/* <Card
                                 sx={{
                                     p: 2,
                                     display: 'grid',
@@ -275,7 +275,7 @@ export function GoalFulfillment({
                                         </Stack>
                                     ))}
                                 </Stack>
-                            </Card>
+                            </Card> */}
                         </Stack>
                     </Stack>
                 </DialogContentStyled>
@@ -298,7 +298,7 @@ const DialogContentStyled = styled(Stack)(({ theme }) => ({
         flexDirection: 'column',
         gap: theme.spacing(2),
         padding: theme.spacing(2),
-        flex: 0.5,
+        // flex: 0.5,
         border: `1px solid ${theme.palette.info.main}`,
         '.goalInfo-header': {
             display: 'flex',

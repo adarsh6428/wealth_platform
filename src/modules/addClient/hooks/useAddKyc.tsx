@@ -216,7 +216,7 @@ export const useAddKyc = () => {
 
                 if (
                     !!panDetails &&
-                    panDetails.fullName?.toLowerCase() ===
+                    panDetails.fullName?.toLowerCase() !==
                         resData.fullName?.toLowerCase()
                 ) {
                     confirmBeforeAction(

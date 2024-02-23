@@ -81,6 +81,7 @@ export const AgentOnboardingLogin = () => {
                                     variant="contained"
                                     className="submit-btn"
                                     onClick={handleVerifyOtp}
+                                    disabled={otp.length !== 6}
                                 >
                                     Login
                                 </LoadingButton>
@@ -192,6 +193,9 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
                 fontWeight: 700,
                 fontFamily: 'Inter',
                 borderRadius: '32px',
+                '&:disabled': {
+                    backgroundColor: theme.palette.common.darkBlue,
+                },
             },
         },
     },

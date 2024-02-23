@@ -1,7 +1,4 @@
-import {
-    NotificationsActiveOutlined,
-    SearchOutlined,
-} from '@mui/icons-material'
+import { SearchOutlined } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -16,27 +13,13 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
-import { SetStateAction, useEffect, useState } from 'react'
+import { DataGrid } from '@mui/x-data-grid'
 import { useSearchParams } from 'react-router-dom'
-import { useUpdateAgent } from 'src/AgentManagerModules'
-import { useAgentManagerStore } from 'src/providers'
+import { IAgentLabels, IAgentStatusColors } from 'src/utilities'
 import { AgentDrawer } from '.'
-import { useMasterAgentData, useSendOnboarding } from '..'
+import { useMasterAgentData } from '..'
 
-interface Label {
-    labelCode: string
-    labelCount: number
-}
-
-export type StatusColors = {
-    'New User': string
-    'Approval Pending': string
-    'Onboarding Started': string
-    'Documentation Pending': string
-}
-
-export const chipStatusColors: StatusColors = {
+export const chipStatusColors: IAgentStatusColors = {
     'New User': '#355323',
     'Approval Pending': '#671A1A',
     'Onboarding Started': '#45716B',
@@ -44,310 +27,100 @@ export const chipStatusColors: StatusColors = {
 }
 
 const CustomFooter = ({
-    pageIndex,
-    setPageIndex,
     pageSize,
     agentRowsCount,
-    currentTab,
 }: {
-    pageIndex: string
-    setPageIndex: React.Dispatch<SetStateAction<string>>
     pageSize: string
-    agentRowsCount: Label[] | undefined
-    currentTab: string
-}) => (
-    <Box
-        sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '16px 0',
-        }}
-    >
-        <Box>
-            {pageIndex !== '0' && (
-                <Button
-                    variant="text"
-                    color="primary"
-                    onClick={() =>
-                        setPageIndex((prevIndex) => {
-                            const pgId = parseInt(prevIndex, 10) - 1
-                            return pgId.toString()
-                        })
-                    }
-                >
-                    Previous Page
-                </Button>
-            )}
-        </Box>
-
-        {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
-            (currentTab === 'ALL'
-                ? agentRowsCount
-                      ?.filter((entry) => entry.labelCode !== 'AREJ')
-                      .reduce(
-                          (total, entry) => total + (entry.labelCount ?? 0),
-                          0
-                      ) ?? 0
-                : agentRowsCount?.find((rows) => rows.labelCode === currentTab)
-                      ?.labelCount ?? 0) && (
-            <Button
-                variant="text"
-                color="primary"
-                onClick={() =>
-                    setPageIndex((prevIndex) => {
-                        const pgId = parseInt(prevIndex, 10) + 1
-                        return pgId.toString()
-                    })
-                }
-            >
-                Next Page
-            </Button>
-        )}
-    </Box>
-)
-
-export const HiringAgent = () => {
-    const theme = useTheme()
+    agentRowsCount: IAgentLabels[] | undefined
+}) => {
     const [searchParams, setSearchParams] = useSearchParams()
-    const [tabValue, setTabValue] = useState<string>('1')
-    const [searchValue, setSearchValue] = useState<string>('')
-
-    const [hiringUserDrawerOpen, setHiringUserDrawerOpen] =
-        useState<boolean>(false)
-    const [currentSelectedAgent, setCurrentSelectedAgent] =
-        useState<string>('1')
-    const [currentTab, setCurrentTab] = useState<string>(
-        searchParams.get('category') || 'ALL'
-    )
-    const [pageIndex, setPageIndex] = useState('0')
-    const [isKycDetailsOpen, setIsKycDetailsOpen] = useState<boolean>(false)
-    const [isBankDetailsOpen, setIsBankDetailsOpen] = useState<boolean>(false)
-
-    const { triggerSendOnboarding } = useSendOnboarding()
-    const { updateAgentDetail } = useUpdateAgent()
-    const { agentLoggedInData } = useAgentManagerStore()
-
-    const { masterAgentData, getAgentMasterData, agentRowsCount } =
-        useMasterAgentData()
-
-    const pageSize = '20'
-
-    const fetchGetAgentMasterData = () => {
-        getAgentMasterData.mutate({
-            pageName: 'HIRING',
-            stageCode: currentTab,
-            pageIndex,
-            pageSize,
-            loggedUserID: agentLoggedInData?.userid ?? '',
-        })
-    }
-
-    useEffect(
-        () => {
-            fetchGetAgentMasterData()
-        },
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [currentTab, agentLoggedInData?.userid, pageIndex]
-    )
-
-    const handleSearchValue = (event: {
-        target: { value: SetStateAction<string> }
-    }) => {
-        setSearchValue(event.target.value)
-    }
-
-    const getChipBackground = (score: number) => {
-        let bg = ''
-
-        if (score <= 30) {
-            bg = theme.palette.error.main
-        } else if (score > 30 && score <= 60) {
-            bg = '#846C17'
-        } else if (score > 60) {
-            bg = theme.palette.common.greenWarm ?? ''
-        }
-
-        return bg
-    }
-
-    const handleCurrentHiringActiveChip = (chipValue: string) => {
-        setPageIndex('0')
-        setCurrentTab(chipValue)
-        updateURLParams('category', chipValue)
-    }
-
-    const handleHiringUserDrawer = () => {
-        setHiringUserDrawerOpen(!hiringUserDrawerOpen)
-        setIsKycDetailsOpen(false)
-        setIsBankDetailsOpen(false)
-    }
-
-    const handleisKycDetailsOpen = () => {
-        setIsKycDetailsOpen(!isKycDetailsOpen)
-    }
-
-    const handleIsBankDetailsOpen = () => {
-        setIsBankDetailsOpen(!isBankDetailsOpen)
-    }
-
-    const handleChange = (event: React.SyntheticEvent, newValue: string) => {
-        updateURLParams('tab', newValue === '1' ? 'active' : 'disqualified')
-        setTabValue(newValue)
-    }
-
-    const TabsData = [
-        {
-            name: 'New Lead',
-            id: 'NEW',
-        },
-        {
-            name: 'Onboarding Started',
-            id: 'ONBD',
-        },
-        {
-            name: 'Documentation Pending',
-            id: 'DP',
-        },
-        {
-            name: 'Approval Pending',
-            id: 'APED',
-        },
-    ]
-
-    const agentTableColumns: GridColDef[] = [
-        {
-            field: 'name',
-            headerName: 'Name',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 4,
-            headerClassName: 'hiring-table-header',
-            minWidth: 180,
-            valueGetter: (params) =>
-                `${params.row.firstName} ${params.row.lastName}`,
-        },
-        {
-            field: 'stageName',
-            headerName: 'Status',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 3,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    sx={{
-                        background:
-                            chipStatusColors[
-                                params.value as keyof StatusColors
-                            ] || null,
-                    }}
-                />
-            ),
-        },
-        {
-            field: 'roleName',
-            headerName: 'Role',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 3,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-        },
-        {
-            field: 'confidenceScore',
-            headerName: 'Confidence Score',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 2,
-            minWidth: 120,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) =>
-                params?.value?.length === 0 ? (
-                    '-'
-                ) : (
-                    <Chip
-                        label={params.value}
-                        sx={{
-                            background: getChipBackground(params.value),
-                        }}
-                    />
-                ),
-        },
-        {
-            field: 'isMailSent',
-            headerName: '',
-            sortable: false,
-            disableColumnMenu: true,
-            flex: 2,
-            minWidth: 120,
-            headerClassName: 'hiring-table-header',
-            align: 'right',
-            renderCell: (params) =>
-                params.row.stageName === 'New User' ? (
-                    <Button
-                        variant="text"
-                        className="blue-text"
-                        onClick={(event: { stopPropagation: () => void }) => {
-                            event.stopPropagation()
-                            triggerSendOnboarding(
-                                'ONBD',
-                                params.row.userId ?? ''
-                            )
-                            updateAgentDetail.mutate(
-                                {
-                                    userId: params.row.userId ?? '',
-                                    loggedUserID: params.row.userId ?? '',
-                                    stagecode: 'ONBD',
-                                },
-                                {
-                                    onSuccess: () => {
-                                        fetchGetAgentMasterData()
-                                    },
-                                }
-                            )
-                        }}
-                    >
-                        Send Form
-                    </Button>
-                ) : (
-                    <NotificationsActiveOutlined
-                        onClick={(event: { stopPropagation: () => void }) => {
-                            event.stopPropagation()
-                        }}
-                        className="blue-text"
-                    />
-                ),
-        },
-    ]
-
-    const sortedHiringAgentData = masterAgentData.filter(
-        (employee) =>
-            employee.firstName
-                .toLowerCase()
-                .includes(searchValue.toLowerCase()) ||
-            employee.lastName.toLowerCase().includes(searchValue.toLowerCase())
-    )
-
-    const handleRowClick = (agentData: GridRowParams) => {
-        setCurrentSelectedAgent(agentData.id.toString())
-        handleHiringUserDrawer()
-    }
-
+    const category = searchParams.get('category')
+    const page = searchParams.get('page')
     const updateURLParams = (key: string, value: string) => {
         searchParams.set(key, value)
         setSearchParams(searchParams)
     }
 
-    useEffect(() => {
-        if (searchParams.get('tab') === 'active') {
-            setTabValue('1')
-        } else if (searchParams.get('tab') === 'disqualified') {
-            setTabValue('2')
-        }
-    }, [searchParams])
+    return (
+        <Stack
+            sx={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 0',
+            }}
+        >
+            <Box>
+                {parseInt(page ?? '0', 10) !== 0 && (
+                    <Button
+                        variant="text"
+                        color="primary"
+                        onClick={() => {
+                            updateURLParams(
+                                'page',
+                                (parseInt(page ?? '0', 10) - 1).toString()
+                            )
+                        }}
+                    >
+                        Previous Page
+                    </Button>
+                )}
+            </Box>
+
+            {(parseInt(page ?? '0', 10) + 1) * parseInt(pageSize, 10) <
+                (category === 'ALL' || category === null
+                    ? agentRowsCount
+                          ?.filter((entry) => entry.labelCode !== 'AREJ')
+                          .reduce(
+                              (total, entry) => total + (entry.labelCount ?? 0),
+                              0
+                          ) ?? 0
+                    : agentRowsCount?.find(
+                          (rows) => rows.labelCode === category
+                      )?.labelCount ?? 0) && (
+                <Button
+                    variant="text"
+                    color="primary"
+                    onClick={() => {
+                        updateURLParams(
+                            'page',
+                            (parseInt(page ?? '0', 10) + 1).toString()
+                        )
+                    }}
+                >
+                    Next Page
+                </Button>
+            )}
+        </Stack>
+    )
+}
+
+export const HiringAgent = () => {
+    const theme = useTheme()
+    const [searchParams] = useSearchParams()
+    const category = searchParams.get('category')
+
+    const {
+        tabValue,
+        handleChange,
+        agentRowsCount,
+        handleCurrentHiringActiveChip,
+        TabsData,
+        searchValue,
+        handleSearchValue,
+        getAgentMasterData,
+        sortedHiringAgentData,
+        agentTableColumns,
+        handleRowClick,
+        pageSize,
+        hiringUserDrawerOpen,
+        handleHiringUserDrawer,
+        currentSelectedAgent,
+        handleisKycDetailsOpen,
+        isKycDetailsOpen,
+        isBankDetailsOpen,
+        handleIsBankDetailsOpen,
+    } = useMasterAgentData()
 
     return (
         <HiringAgentStyle>
@@ -406,7 +179,8 @@ export const HiringAgent = () => {
                                     })`}
                                     sx={{
                                         background:
-                                            currentTab === 'ALL'
+                                            category === 'ALL' ||
+                                            category === null
                                                 ? theme.palette.info.main
                                                 : theme.palette.background
                                                       .paper,
@@ -428,7 +202,7 @@ export const HiringAgent = () => {
                                         }) `}
                                         sx={{
                                             background:
-                                                currentTab === tabItem.id
+                                                category === tabItem.id
                                                     ? theme.palette.info.main
                                                     : theme.palette.background
                                                           .paper,
@@ -458,7 +232,7 @@ export const HiringAgent = () => {
                             </Stack>
                         </Stack>
 
-                        {getAgentMasterData.isLoading ? (
+                        {getAgentMasterData.isFetching ? (
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -485,11 +259,9 @@ export const HiringAgent = () => {
                                     slots={{
                                         footer: () => (
                                             <CustomFooter
-                                                pageIndex={pageIndex}
-                                                setPageIndex={setPageIndex}
                                                 pageSize={pageSize}
                                                 agentRowsCount={agentRowsCount}
-                                                currentTab={currentTab}
+                                                // currentTab={currentTab}
                                             />
                                         ),
                                     }}
@@ -499,7 +271,7 @@ export const HiringAgent = () => {
                     </TabPanel>
 
                     <TabPanel className="tab" value="2">
-                        {getAgentMasterData.isLoading ? (
+                        {getAgentMasterData.isFetching ? (
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -526,11 +298,9 @@ export const HiringAgent = () => {
                                     slots={{
                                         footer: () => (
                                             <CustomFooter
-                                                pageIndex={pageIndex}
-                                                setPageIndex={setPageIndex}
                                                 pageSize={pageSize}
                                                 agentRowsCount={agentRowsCount}
-                                                currentTab={currentTab}
+                                                // currentTab={currentTab}
                                             />
                                         ),
                                     }}
@@ -539,18 +309,15 @@ export const HiringAgent = () => {
                         )}
                     </TabPanel>
                 </TabContext>
-                {hiringUserDrawerOpen && (
-                    <AgentDrawer
-                        hiringUserDrawerOpen={hiringUserDrawerOpen}
-                        handleHiringUserDrawer={handleHiringUserDrawer}
-                        agentDetailsId={currentSelectedAgent}
-                        fetchGetAgentMasterData={fetchGetAgentMasterData}
-                        handleisKycDetailsOpen={handleisKycDetailsOpen}
-                        isKycDetailsOpen={isKycDetailsOpen}
-                        isBankDetailsOpen={isBankDetailsOpen}
-                        handleIsBankDetailsOpen={handleIsBankDetailsOpen}
-                    />
-                )}
+                <AgentDrawer
+                    hiringUserDrawerOpen={hiringUserDrawerOpen}
+                    handleHiringUserDrawer={handleHiringUserDrawer}
+                    agentDetailsId={currentSelectedAgent}
+                    handleisKycDetailsOpen={handleisKycDetailsOpen}
+                    isKycDetailsOpen={isKycDetailsOpen}
+                    isBankDetailsOpen={isBankDetailsOpen}
+                    handleIsBankDetailsOpen={handleIsBankDetailsOpen}
+                />
             </Container>
         </HiringAgentStyle>
     )

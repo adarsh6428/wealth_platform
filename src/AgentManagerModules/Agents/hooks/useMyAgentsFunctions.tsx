@@ -5,7 +5,7 @@ import {
     GridRowParams,
     GridRowSelectionModel,
 } from '@mui/x-data-grid'
-import { SetStateAction, useEffect, useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMasterAgentData } from 'src/AgentManagerModules'
 import { useAgentManagerStore } from 'src/providers'
@@ -17,8 +17,7 @@ export const useMyAgentsFunction = () => {
     const pageSize = '20'
 
     const [searchValue, setSearchValue] = useState<string>('')
-    const [currentHiringActiveChip, setCurrentHiringActiveChip] =
-        useState<string>('ACTV')
+
     const [pageIndex, setPageIndex] = useState('0')
     const [rowSelectionModel, setRowSelectionModel] =
         useState<GridRowSelectionModel>([])
@@ -32,24 +31,13 @@ export const useMyAgentsFunction = () => {
     })
 
     const { agentLoggedInData } = useAgentManagerStore()
-    const { masterAgentData, getAgentMasterData, agentRowsCount } =
-        useMasterAgentData()
+    const {
+        masterAgentData,
+        getAgentMasterData,
+        agentRowsCount,
+        updateURLParams,
+    } = useMasterAgentData()
     const { allAgentsList, saveAdminBulkStatus } = useUpdateBulkStatus()
-
-    const fetchGetAgentMasterData = () => {
-        getAgentMasterData.mutate({
-            pageName: 'MYAGENT',
-            stageCode: currentHiringActiveChip,
-            pageIndex,
-            pageSize,
-            loggedUserID: agentLoggedInData?.userid ?? '',
-        })
-    }
-
-    useEffect(() => {
-        fetchGetAgentMasterData()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentHiringActiveChip, pageIndex])
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -81,7 +69,7 @@ export const useMyAgentsFunction = () => {
     }
 
     const handleCurrentActiveTab = (value: string) => {
-        setCurrentHiringActiveChip(value)
+        updateURLParams('category', value)
     }
 
     const moveAgentToArchive = (agentIds: string[]) => {
@@ -94,7 +82,7 @@ export const useMyAgentsFunction = () => {
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
+                    getAgentMasterData.refetch()
                 },
             }
         )
@@ -110,7 +98,7 @@ export const useMyAgentsFunction = () => {
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
+                    getAgentMasterData.refetch()
                 },
             }
         )
@@ -250,7 +238,6 @@ export const useMyAgentsFunction = () => {
         masterAgentData,
         agentTableColumns,
         setRowSelectionModel,
-        currentHiringActiveChip,
         handleRowClick,
         isAssignToDialogOpen,
         setIsAssignToDialogOpen,

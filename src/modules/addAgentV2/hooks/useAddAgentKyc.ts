@@ -106,7 +106,7 @@ export const useAddAgentKyc = ({
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
-                setTimeRemaining(60)
+                setTimeRemaining(outputData.expiryTimer)
             },
 
             onError: (error: AxiosError) => {
@@ -139,6 +139,10 @@ export const useAddAgentKyc = ({
                     userRole: p?.userRole,
                     roleName: p?.roleName,
                     education: p?.education,
+                    aadharlinked: response.data.response.aadharlinked,
+                    aadharmatch: response.data.response.aadharmatch,
+                    panstatus: response.data.response.panstatus,
+                    issuedate: response.data.response.issuedate,
                     userAddresses: response.data.response.userAddresses?.map(
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',

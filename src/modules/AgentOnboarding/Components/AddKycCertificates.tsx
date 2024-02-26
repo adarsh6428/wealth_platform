@@ -272,7 +272,6 @@ export const AddKycCertiticates = () => {
             AgentData?.stagecode === 'ACTV'
         ) {
             if (isValid && isTrainingComplete) {
-                console.log('test')
                 updateAgentDetail.mutate({
                     userId: AgentData?.userId ?? '',
                     loggedUserID: AgentData?.userId ?? '',

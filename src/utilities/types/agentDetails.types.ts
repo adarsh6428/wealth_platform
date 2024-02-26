@@ -40,6 +40,10 @@ export interface IagentDetails {
     roleName: string
     arn: null | string
     euin: null | string
+    panstatus: string
+    issuedate: null | string
+    aadharlinked: boolean
+    aadharmatch: boolean
     userAddresses: UserAddress[]
     userBankdetails: UserBankDetail[]
     userDocs: UserDoc[]

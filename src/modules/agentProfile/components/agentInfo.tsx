@@ -15,6 +15,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Document, Page } from 'react-pdf'
@@ -136,6 +137,26 @@ export function AgentInfo() {
             })
         ),
     })
+
+    const panAadharDetails = [
+        { name: 'PAN', value: agentDetails?.panNumber },
+        { name: 'Aadhar Number', value: agentDetails?.aadharNo },
+        { name: 'PAN Status', value: agentDetails?.panstatus },
+        {
+            name: 'PAN Issue Date',
+            value: agentDetails?.issuedate
+                ? format(new Date(agentDetails?.issuedate), 'do MMM, yyyy')
+                : '-',
+        },
+        {
+            name: 'Aadhar Link Status',
+            value: agentDetails?.aadharlinked ? 'Linked' : '-',
+        },
+        {
+            name: 'Aadhar Match Status',
+            value: agentDetails?.aadharmatch ? 'Matched' : '-',
+        },
+    ]
 
     const saveChanges = AgentInfoForm.handleSubmit((data) => {
         updateAgentDetail.mutate({
@@ -337,69 +358,19 @@ export function AgentInfo() {
                         </Box>
 
                         <Stack gap={1.5}>
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    PAN
-                                </Typography>
-                                <Typography variant="h6">
-                                    {agentDetails?.panNumber ?? '-'}
-                                </Typography>
-                            </Stack>
-
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    Aadhar Number
-                                </Typography>
-                                <Typography variant="h6">
-                                    {agentDetails?.aadharNo ?? '-'}
-                                </Typography>
-                            </Stack>
-
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    PAN Status
-                                </Typography>
-                                <Typography variant="h6">-</Typography>
-                            </Stack>
-
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    PAN Issue Date
-                                </Typography>
-                                <Typography variant="h6">-</Typography>
-                            </Stack>
-
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    Aadhar Link Status
-                                </Typography>
-                                <Typography variant="h6">-</Typography>
-                            </Stack>
-
-                            <Stack direction="column">
-                                <Typography
-                                    variant="body2"
-                                    color="common.lightgrey"
-                                >
-                                    Aadhar Match Status
-                                </Typography>
-                                <Typography variant="h6">-</Typography>
-                            </Stack>
+                            {panAadharDetails.map((detail) => (
+                                <Stack key={detail.name} direction="column">
+                                    <Typography
+                                        variant="body2"
+                                        color="common.lightgrey"
+                                    >
+                                        {detail.name}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {detail.value ?? '-'}
+                                    </Typography>
+                                </Stack>
+                            ))}
                         </Stack>
 
                         <Box sx={{ mt: 2 }}>

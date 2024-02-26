@@ -1,8 +1,8 @@
 import {
     Done,
+    ErrorOutlineOutlined,
     HelpOutlineOutlined,
     OpenInNewOutlined,
-    PriorityHighOutlined,
 } from '@mui/icons-material'
 import {
     Box,
@@ -204,28 +204,31 @@ const RejectedAgentDialog = () => {
             PaperProps={{
                 style: {
                     padding: theme.spacing(4),
+                    // background: theme.palette.common.redWarning,
                 },
             }}
         >
             <Stack alignItems="center" gap={2}>
-                <IconButton
-                    sx={{
-                        width: '64px',
-                        height: '64px',
-                        background: theme.palette.primary.dark,
-                    }}
-                    disableRipple
-                >
-                    <PriorityHighOutlined fontSize="large" />
+                <IconButton disableRipple>
+                    <ErrorOutlineOutlined
+                        sx={{
+                            fontSize: '60px',
+                            color: theme.palette.common.redWarning,
+                        }}
+                    />
                 </IconButton>
 
                 <Typography variant="h6">
-                    You were rejected by your Agent Manager.
+                    Your application is rejected by Agent Manager
                 </Typography>
 
                 <Button
                     href="/agent-onboarding/logout"
-                    sx={{ fontSize: '14px' }}
+                    variant="text"
+                    sx={{
+                        fontSize: '14px',
+                        color: theme.palette.common.redWarning,
+                    }}
                 >
                     Logout
                 </Button>

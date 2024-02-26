@@ -12,12 +12,14 @@ interface IPhoneInputProps extends OutlinedInputProps {
     name: string
     tooltip?: string
     variant?: 'light' | 'dark'
+    numericOnly?: boolean
 }
 export function PhoneInput({
     label,
     name,
     tooltip,
     variant = 'light',
+    numericOnly,
     ...props
 }: IPhoneInputProps) {
     const { control, register } = useFormContext()
@@ -50,6 +52,11 @@ export function PhoneInput({
                     fontSize: 16,
                     fontWeight: 400,
                     height: 50,
+                }}
+                onKeyDown={(e) => {
+                    if (numericOnly && e.key === '.') {
+                        e.preventDefault() // Prevent typing the dot
+                    }
                 }}
                 {...props}
             />

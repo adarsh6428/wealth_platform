@@ -511,6 +511,7 @@ export const PersonalDetails = () => {
                                 placeholder="Enter phone number"
                                 type="number"
                                 variant="light"
+                                numericOnly
                             />
                             <AutoCompleteInput
                                 placeholder="Select Phone Holder"

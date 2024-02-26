@@ -18,5 +18,5 @@ export const numberRegex = /^[0-9]+$/
 export const addressLineRegex = /^[a-zA-Z0-9 /,'._-]*$/
 export const alphaNumericRegex = /[^a-zA-Z0-9]/
 export const euinRegex = /^(?!000000)[E][0-9]{6}$/
-export const arnRegex = /^(?!000000)$/
+export const arnRegex = /^(?!000000)[0-9]{6}$/
 export const alphabetsRegex = /[^a-zA-Z ]/g

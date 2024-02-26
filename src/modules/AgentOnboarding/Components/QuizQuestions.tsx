@@ -14,15 +14,16 @@ import {
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useUpdateAgent, useUserQuestionAnswers } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
-import { useAgentBoardingContext } from 'src/providers'
+import { useAddAgentContext } from 'src/providers/addAgent'
 import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 
 export const QuizQuestion = () => {
     const theme = useTheme()
     const { postUserQuestionAnswer } = useQuizOnboarding()
-    const { agentDetailAPI } = useAgentBoardingContext()
+    // const { agentDetailAPI } = useAgentBoardingContext()
+    const { AgentData } = useAddAgentContext()
     const { questionAnswerData, getUserQuestionAnswers } =
-        useUserQuestionAnswers(agentDetailAPI?.userId ?? '', '1')
+        useUserQuestionAnswers(AgentData?.userId ?? '', '1')
     const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
@@ -44,7 +45,7 @@ export const QuizQuestion = () => {
                     answers.forEach((answer) => {
                         acc.push({
                             answerid: answer.questansid,
-                            userid: agentDetailAPI?.userId ?? '',
+                            userid: AgentData?.userId ?? '',
                             questionid: curr.questionID,
                         })
                     })
@@ -53,7 +54,7 @@ export const QuizQuestion = () => {
                 return acc
             }, [] as IQuizSelectedAnswers[])
         })
-    }, [agentDetailAPI?.userId, questionAnswerData])
+    }, [AgentData?.userId, questionAnswerData])
 
     useMemo(() => {
         if (selectedAnswers.length === questionAnswerData.length) {
@@ -83,13 +84,13 @@ export const QuizQuestion = () => {
             if (answerObjIndex > -1) {
                 newSelectedAnswers[answerObjIndex] = {
                     answerid,
-                    userid: agentDetailAPI?.userId ?? '',
+                    userid: AgentData?.userId ?? '',
                     questionid,
                 }
             } else {
                 newSelectedAnswers.push({
                     answerid,
-                    userid: agentDetailAPI?.userId ?? '',
+                    userid: AgentData?.userId ?? '',
                     questionid,
                 })
             }
@@ -100,7 +101,7 @@ export const QuizQuestion = () => {
             [
                 {
                     answerid,
-                    userid: agentDetailAPI?.userId ?? '',
+                    userid: AgentData?.userId ?? '',
                     questionid,
                 },
             ],
@@ -115,8 +116,8 @@ export const QuizQuestion = () => {
             onSuccess: () => {
                 updateAgentDetail.mutate(
                     {
-                        userId: agentDetailAPI?.userId ?? '',
-                        loggedUserID: agentDetailAPI?.userId ?? '',
+                        userId: AgentData?.userId ?? '',
+                        loggedUserID: AgentData?.userId ?? '',
                         stagecode: 'APED',
                     },
                     {
@@ -286,7 +287,7 @@ export const QuizQuestion = () => {
 
 export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
     const theme = useTheme()
-    const { agentDetailAPI } = useAgentBoardingContext()
+    const { AgentData } = useAddAgentContext()
 
     return (
         <Dialog
@@ -309,7 +310,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                 />
 
                 <Typography variant="h3" className="dialog-title">
-                    {`Thank you for your interest & submitting the form, ${agentDetailAPI?.firstName}!`}
+                    {`Thank you for your interest & submitting the form, ${AgentData?.firstName}!`}
                 </Typography>
 
                 <Typography variant="body2" className="dialog-bold-txt">

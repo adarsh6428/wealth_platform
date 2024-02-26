@@ -10,6 +10,7 @@ import {
     Radio,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
@@ -51,6 +52,7 @@ export const AddAccounts = ({
     const { watch, formState } = bankDetailsForm
     const { isMobile } = useViewPort()
     const isBankVerified = watch(`bankAccounts.${selectedBankIndex}.isVerified`)
+    const theme = useTheme()
 
     return (
         <Stack flex={1}>
@@ -78,6 +80,12 @@ export const AddAccounts = ({
                                         borderRadius={4}
                                         p={2}
                                         maxHeight={200}
+                                        sx={{
+                                            border:
+                                                index === selectedBankIndex
+                                                    ? `1px solid ${theme.palette.info.main}`
+                                                    : '',
+                                        }}
                                     >
                                         <Stack
                                             flexDirection="row"

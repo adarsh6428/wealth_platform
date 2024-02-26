@@ -144,10 +144,9 @@ export function AgentInfo() {
         { name: 'PAN Status', value: agentDetails?.panStatus },
         {
             name: 'PAN Issue Date',
-            value: format(
-                new Date(agentDetails?.issueDate ?? ''),
-                'do MMM, yyyy'
-            ),
+            value: agentDetails?.issuedate
+                ? format(new Date(agentDetails?.issuedate), 'do MMM, yyyy')
+                : '-',
         },
         {
             name: 'Aadhar Link Status',

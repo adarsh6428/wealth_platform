@@ -41,7 +41,7 @@ export interface IagentDetails {
     arn: null | string
     euin: null | string
     panStatus: string
-    issueDate: string
+    issuedate: null | string
     aadharlinked: boolean
     aadharmatch: boolean
     userAddresses: UserAddress[]

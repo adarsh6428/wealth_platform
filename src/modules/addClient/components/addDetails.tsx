@@ -5,6 +5,7 @@ import {
     AccordionSummary,
     Box,
     Button,
+    CircularProgress,
     Divider,
     Paper,
     Stack,
@@ -15,8 +16,8 @@ import {
 import { useMemo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
-    DropDown,
     PhoneInput,
     RadioButtons,
     TextInput,
@@ -29,7 +30,7 @@ import {
     occupationCodeMasters,
 } from 'src/utilities/masters'
 import { SmokingStatusOption, useDetails } from '../hooks'
-import { KycSummaryDetails } from './kycSummaryDetails'
+import { PersonalDetails } from './personalDetails'
 
 export function AddDetail() {
     const [isDetailsExpanded, setsDetailsExpanded] = useState(false)
@@ -37,8 +38,12 @@ export function AddDetail() {
         theme.breakpoints.up('md')
     )
     const { clientData, isSkippingKyc } = useAddClientContext()
-    const { clientDetailsForm, onUserDetailsSubmit, onSaveAndExit } =
-        useDetails()
+    const {
+        clientDetailsForm,
+        onUserDetailsSubmit,
+        onSaveAndExit,
+        isApiLoading,
+    } = useDetails()
 
     const PANOptions = useMemo(() => {
         const panChar = clientData?.panNumber?.charAt(3) ?? ''
@@ -77,7 +82,7 @@ export function AddDetail() {
                                     </Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    <KycSummaryDetails />
+                                    <PersonalDetails />
                                 </AccordionDetails>
                             </Accordion>
                         </Stack>
@@ -95,7 +100,7 @@ export function AddDetail() {
                                     Additional Details
                                 </Typography>
                                 <RadioButtons
-                                    label="Smoking Status*"
+                                    label="Smoking Status *"
                                     name="smokingStatus"
                                     row
                                     options={SmokingStatusOption}
@@ -103,15 +108,14 @@ export function AddDetail() {
                                 />
                             </Stack>
                             <Divider variant="fullWidth" />
-
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="dark"
-                                label="Occupation"
+                                label="Occupation *"
                                 name="occupation"
                             />
-                            <DropDown
+                            <AutoCompleteInput
                                 placeholder="Select Tax Status"
                                 options={PANOptions ?? []}
                                 variant="dark"
@@ -126,31 +130,31 @@ export function AddDetail() {
                                 </Typography>
 
                                 <PhoneInput
-                                    label="Phone*"
+                                    label="Phone *"
                                     name="mobileNo"
                                     placeholder="Enter phone number"
                                     type="number"
                                     variant="dark"
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Phone Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Phone No. belongs to"
+                                    label="Phone No. belongs to *"
                                     name="phoneNoBelongsTo"
                                 />
                                 <TextInput
-                                    label="Email Address"
+                                    label="Email Address *"
                                     fullWidth
                                     name="emailId"
                                     placeholder="Enter email address"
                                     maxLength={50}
                                 />
-                                <DropDown
+                                <AutoCompleteInput
                                     placeholder="Select Email's Holder"
                                     variant="dark"
                                     options={emailPhoneBelongsToMasters}
-                                    label="Email belongs to"
+                                    label="Email belongs to *"
                                     name="emailBelongsTo"
                                 />
                             </Stack>
@@ -168,12 +172,16 @@ export function AddDetail() {
                     Save and Exit
                 </Button>
                 <Button
-                    onClick={onUserDetailsSubmit}
+                    onClick={() => onUserDetailsSubmit('next')}
                     sx={{ flex: { xs: 1, md: 'none' } }}
                     variant="contained"
                     color="info"
                 >
-                    Next Step
+                    {isApiLoading ? (
+                        <CircularProgress size={20} color="secondary" />
+                    ) : (
+                        'Next Step'
+                    )}
                 </Button>
             </ButtonContainer>
         </Stack>

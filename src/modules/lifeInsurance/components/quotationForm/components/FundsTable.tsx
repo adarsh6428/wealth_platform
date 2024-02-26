@@ -52,7 +52,7 @@ export const FundsTable = ({ fundsTableData, totalFund }: IFundsTableProps) => (
                                         type="number"
                                     />
                                 </TableCell>
-                                <TableCell>{fundUIN}</TableCell>
+                                {/* <TableCell>{fundUIN}</TableCell> */}
                             </TableRow>
                         )
                     )}

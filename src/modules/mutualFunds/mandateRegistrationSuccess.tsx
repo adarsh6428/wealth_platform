@@ -22,7 +22,7 @@ import {
 import { useState } from 'react'
 import { ButtonContainer, DarkPaper } from 'src/components'
 import { useCustomerContext } from 'src/providers'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
+import { useMFSetupFormContext } from 'src/providers/mutualFunds'
 
 const appBenefits = [
     {
@@ -90,7 +90,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
     isPending = true,
 }: IProps) => {
     const { mandateDetails, showMandateResult, setShowMandateResult } =
-        useMutualFundsContext()
+        useMFSetupFormContext()
 
     const { customerData } = useCustomerContext()
     const bank = customerData?.bankDetails?.find(
@@ -142,7 +142,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails?.name}
+                                {mandateDetails?.mandatename}
                             </Typography>
                         </Box>
                         <Divider />
@@ -155,7 +155,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails?.maxLimit}
+                                {mandateDetails?.amount}
                             </Typography>
                         </Box>
                         <Divider />
@@ -177,7 +177,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails?.startDate?.toLocaleDateString()}
+                                {mandateDetails?.startdate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                         <Divider />
@@ -188,7 +188,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails?.endDate?.toLocaleDateString()}
+                                {mandateDetails?.enddate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                         <Divider />
@@ -212,7 +212,7 @@ export const MandateRegistrationSuccess: React.FC<IProps> = ({
                                 variant="overline"
                                 textTransform="inherit"
                             >
-                                {mandateDetails?.startDate?.toLocaleDateString()}
+                                {mandateDetails?.startdate?.toLocaleDateString()}
                             </Typography>
                         </Box>
                     </Card>

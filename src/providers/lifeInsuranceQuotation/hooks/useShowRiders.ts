@@ -52,19 +52,19 @@ export const useShowRiders = ({ riderDetails }: IUseShowRidersProps) => {
                 InputOutputFields.SA !== 0 && InputOutputFields.SA !== 2
             const SumAssuredField = {
                 fieldType: 'number',
-                id: `rSA${ProductId}`,
+                id: `RD_SA_${ProductId}`,
                 label: 'Sum Assured',
                 hidden: !isSumAssuredShown,
             }
             const PT = {
                 fieldType: 'dropdown',
-                id: `RDPT_${ProductId}`,
+                id: `RD_PT_${ProductId}`,
                 label: 'Policy Term',
                 hidden: true,
             }
             const PPT = {
                 fieldType: 'dropdown',
-                id: `RDPPT_${ProductId}`,
+                id: `RD_PPT_${ProductId}`,
                 label: 'Premium Paying Term',
                 hidden: true,
             }

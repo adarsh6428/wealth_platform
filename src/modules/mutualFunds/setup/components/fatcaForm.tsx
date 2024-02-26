@@ -1,18 +1,11 @@
 import { ArrowForwardIos } from '@mui/icons-material'
-import {
-    Button,
-    Card,
-    CircularProgress,
-    Divider,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { Box, Button, Card, Divider, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { ButtonContainer } from 'src/components'
+import { FormProvider } from 'react-hook-form'
+import { ButtonContainer, Header } from 'src/components'
 import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
-import { IGetFatcaDetails } from 'src/utilities'
-import { AddFatcaForm } from '.'
-import { useFatcaRegistration } from '..'
+import { AddFatcaFormDialog, useFatcaRegistration } from '..'
 
 export const countryOptions = [
     { label: 'India', value: 'india' },
@@ -22,28 +15,32 @@ export const countryOptions = [
 export const FatcaRegistration = () => {
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
+    const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const {
         fatcaRegistrationForm,
-        handleNext,
+        handlePostFatca,
         addFatca,
         fatcaDetails,
-        jointUserInfo,
+        fatcaEligibleUsers,
+        usersDefaultIncomeSlab,
     } = useFatcaRegistration({
         setIsEditingFatca,
         isEditingFatca,
     })
 
     const { reset } = fatcaRegistrationForm
-    const { minorDetails, bseClientDetails } = useMFSetupFormContext()
+
     const handleOnAddFatca = (id: string) => {
-        const resData: IGetFatcaDetails[] | undefined = fatcaDetails
-        const userData = resData?.find((item) => item.customerId === id)
+        const userData = fatcaDetails?.find((item) => item.customerId === id)
+
         setIsEditingFatca(true)
         reset({
+            customerId: id,
             addressType: userData?.addressType ?? '',
             birthCountry: userData?.birthCountry ?? '',
             birthPlace: userData?.birthPlace ?? '',
-            incomeSlab: userData?.incomeSlab ?? '',
+            incomeSlab:
+                userData?.incomeSlab ?? usersDefaultIncomeSlab[id] ?? '',
             incomeSource: userData?.sourceOfWealth ?? '',
             politicalExposure: userData?.politicalExposure ?? '',
             dividendPayout: userData?.dividendPayPreference ?? '',
@@ -59,138 +56,131 @@ export const FatcaRegistration = () => {
     }
 
     return (
-        <Stack height="100vh">
+        <Stack height="100dvh">
+            <Header
+                options={{
+                    icon: {
+                        secondary: (
+                            <Box
+                                component="img"
+                                src="/assets/icons/encrypted_icon.svg"
+                            />
+                        ),
+                    },
+                    iconAction: {
+                        primary: () => {
+                            toggleIsSetupStatusOpen(true)
+                        },
+                    },
+                    text: {
+                        title: 'FATCA Declaration',
+                        subtitle: customerData?.fullName,
+                    },
+                }}
+            />
+
+            <FormProvider {...fatcaRegistrationForm}>
+                <AddFatcaFormDialog
+                    customerName={
+                        fatcaEligibleUsers.find(
+                            (user) =>
+                                user?.customerId ===
+                                fatcaRegistrationForm.watch('customerId')
+                        )?.firstName ?? ''
+                    }
+                    isLoading={addFatca.isLoading}
+                    handlePostFatca={handlePostFatca}
+                    onClose={() => setIsEditingFatca(false)}
+                    open={isEditingFatca}
+                />
+            </FormProvider>
+
             <Stack p={2}>
-                {!isEditingFatca ? (
-                    <Stack direction="column" gap={2}>
-                        <Typography variant="h5" fontWeight={800}>
-                            FATCA Declaration
-                        </Typography>
-                        <Card
-                            sx={{
-                                p: 2,
-                                display: 'grid',
-                                gap: 2,
-                                borderRadius: 6,
-                            }}
-                        >
-                            <Typography variant="h6">
-                                {customerData?.fullName}
-                            </Typography>
-                            <Typography variant="body2">
-                                First Holder
-                            </Typography>
-                            <Divider />
-                            <Stack direction="row" gap={2} alignItems="center">
-                                <Button
-                                    onClick={() =>
-                                        customerData?.customerId &&
-                                        handleOnAddFatca(
-                                            customerData.customerId
-                                        )
-                                    }
-                                    sx={{ p: 0 }}
-                                    variant="text"
-                                >
-                                    Add Fatca
-                                </Button>
-                                <ArrowForwardIos fontSize="small" />
-                            </Stack>
-                        </Card>
-                        {bseClientDetails?.minorCustomerId ? (
-                            <Card
-                                sx={{
-                                    p: 2,
-                                    display: 'grid',
-                                    gap: 2,
-                                    borderRadius: 6,
-                                }}
-                            >
-                                <Typography variant="h6">
-                                    {minorDetails?.fullName}
-                                </Typography>
-
-                                <Divider />
-                                <Stack
-                                    direction="row"
-                                    gap={2}
-                                    alignItems="center"
-                                >
-                                    <Button
-                                        onClick={() =>
-                                            handleOnAddFatca(
-                                                minorDetails?.customerId ?? ''
-                                            )
-                                        }
-                                        sx={{ p: 0 }}
-                                        variant="text"
-                                    >
-                                        Add Fatca
-                                    </Button>
-                                    <ArrowForwardIos fontSize="small" />
-                                </Stack>
-                            </Card>
-                        ) : jointUserInfo?.length ? (
-                            jointUserInfo.map((item) => (
-                                <Card
-                                    key={item.customerId}
-                                    sx={{
-                                        p: 2,
-                                        display: 'grid',
-                                        gap: 2,
-                                        borderRadius: 6,
-                                    }}
-                                >
-                                    <Typography variant="h6">
-                                        {item?.fullName}
-                                    </Typography>
-
-                                    <Divider />
-                                    <Stack
-                                        direction="row"
-                                        gap={2}
-                                        alignItems="center"
-                                    >
-                                        <Button
-                                            onClick={() =>
-                                                handleOnAddFatca(
-                                                    item?.customerId ?? ''
-                                                )
-                                            }
-                                            sx={{ p: 0 }}
-                                            variant="text"
-                                        >
-                                            Add Fatca
-                                        </Button>
-                                        <ArrowForwardIos fontSize="small" />
-                                    </Stack>
-                                </Card>
-                            ))
-                        ) : null}
-                    </Stack>
-                ) : (
-                    <AddFatcaForm
-                        fatcaRegistrationForm={fatcaRegistrationForm}
-                    />
-                )}
+                <Stack direction="column" gap={2}>
+                    <Typography variant="h5" fontWeight={800}>
+                        FATCA Declaration
+                    </Typography>
+                    {fatcaEligibleUsers.map((user) => (
+                        <FatcaCard
+                            isCompleted={
+                                !!fatcaDetails?.find(
+                                    ({ customerId }) =>
+                                        customerId === user?.customerId
+                                )?.isFatcaSuccess
+                            }
+                            key={user?.customerId}
+                            fullName={user?.fullName ?? ''}
+                            customerId={user?.customerId ?? ''}
+                            onClick={() =>
+                                user?.customerId &&
+                                handleOnAddFatca(user.customerId)
+                            }
+                        />
+                    ))}
+                </Stack>
             </Stack>
             <ButtonContainer>
-                <Button
+                <LoadingButton
                     fullWidth
-                    variant="outlined"
-                    color="secondary"
-                    onClick={() => setIsEditingFatca(false)}
+                    variant="contained"
+                    onClick={() => {
+                        toggleIsSetupStatusOpen(true)
+                    }}
+                    loading={addFatca.isLoading}
                 >
-                    Save and Exit
-                </Button>
-                <Button fullWidth variant="contained" onClick={handleNext}>
-                    {addFatca.isLoading ? (
-                        <CircularProgress color="secondary" size={20} />
-                    ) : (
-                        'Next Step'
-                    )}
-                </Button>
+                    Save Progress
+                </LoadingButton>
             </ButtonContainer>
         </Stack>
+    )
+}
+
+interface FatcaCardProps {
+    isCompleted: boolean
+    fullName: string
+    customerId: string
+    onClick?: () => void
+}
+const FatcaCard = ({
+    fullName,
+    customerId,
+    onClick,
+    isCompleted,
+}: FatcaCardProps) => {
+    const { customerData } = useCustomerContext()
+    return (
+        <Card
+            sx={{
+                p: 2,
+                display: 'grid',
+                gap: 1.5,
+                borderRadius: 6,
+            }}
+        >
+            <Typography variant="h6">{fullName}</Typography>
+            {customerData?.customerId === customerId && (
+                <Typography variant="body2">First Holder</Typography>
+            )}
+            <Divider />
+            <Stack direction="row" gap={2} alignItems="center">
+                <Button
+                    onClick={onClick}
+                    sx={{ p: 0, color: isCompleted ? 'common.lightGreen' : '' }}
+                    variant="text"
+                    endIcon={
+                        <ArrowForwardIos
+                            sx={{
+                                color: isCompleted
+                                    ? 'common.lightGreen'
+                                    : 'info.light',
+                            }}
+                            fontSize="small"
+                        />
+                    }
+                >
+                    {isCompleted ? 'View / Edit Fatca' : 'Complete Fatca'}
+                </Button>
+            </Stack>
+        </Card>
     )
 }

@@ -1,15 +1,10 @@
-import {
-    Button,
-    Card,
-    CircularProgress,
-    Container,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { Box, Card, Container, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { ButtonContainer, RadioButtons } from 'src/components'
+import { ButtonContainer, Header, RadioButtons } from 'src/components'
+import { useCustomerContext } from 'src/providers'
 import { useMFSetupFormContext } from 'src/providers/mutualFunds'
 import { AccountDetailsCard, MinorAccountSetup } from '.'
 import { useMFAccountSetup } from '../hooks/MFAccountSetup/useMFAccountSetup'
@@ -38,12 +33,35 @@ export const MutualFundsAccountSetup = () => {
         postInvestingAccountDetails,
     } = useMFAccountSetup()
 
-    const { minorDetails, jointAccountHolderDetails } = useMFSetupFormContext()
+    const { customerData } = useCustomerContext()
+    const { minorDetails, jointAccountHolderDetails, toggleIsSetupStatusOpen } =
+        useMFSetupFormContext()
     const [isAddingForMinor, setIsAddingForMinor] = useState(false)
     const [searchParams, setSearchParams] = useSearchParams()
 
     return (
-        <Container disableGutters sx={{ height: '100vh' }}>
+        <Container disableGutters sx={{ height: '100dvh' }}>
+            <Header
+                options={{
+                    icon: {
+                        secondary: (
+                            <Box
+                                component="img"
+                                src="/assets/icons/encrypted_icon.svg"
+                            />
+                        ),
+                    },
+                    iconAction: {
+                        primary: () => {
+                            toggleIsSetupStatusOpen(true)
+                        },
+                    },
+                    text: {
+                        title: 'Investing Account Details',
+                        subtitle: customerData?.fullName,
+                    },
+                }}
+            />
             <MinorAccountSetup
                 activeStep={activeStep}
                 setActiveStep={setActiveStep}
@@ -76,6 +94,10 @@ export const MutualFundsAccountSetup = () => {
                             padding: 2,
                         }}
                         onChange={(e) => {
+                            investingAccountForm?.setValue(
+                                'investingFor',
+                                e.target.value
+                            )
                             const params = new URLSearchParams(searchParams)
                             params.set('investingFor', e.target.value)
                             setSearchParams(params)
@@ -85,10 +107,8 @@ export const MutualFundsAccountSetup = () => {
                 <AccountDetailsCard setIsAddingForMinor={setIsAddingForMinor} />
             </Stack>
             <ButtonContainer>
-                <Button fullWidth variant="outlined">
-                    Save and Exit
-                </Button>
-                <Button
+                <LoadingButton
+                    loading={postInvestingAccountDetails.isLoading}
                     disabled={
                         (investingAccountForm?.watch('investingFor') ===
                             'minor' &&
@@ -101,12 +121,8 @@ export const MutualFundsAccountSetup = () => {
                     variant="contained"
                     onClick={handleAccountSetupSubmit}
                 >
-                    {postInvestingAccountDetails.isLoading ? (
-                        <CircularProgress color="secondary" size={20} />
-                    ) : (
-                        'Next Step'
-                    )}
-                </Button>
+                    Save Progress
+                </LoadingButton>
             </ButtonContainer>
         </Container>
     )

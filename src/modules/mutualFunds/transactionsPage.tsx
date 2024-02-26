@@ -16,7 +16,7 @@ export function TransactionsPage() {
     const theme = useTheme()
     const [showShareTransacDialog, setShowShareTransacDialog] = useState(false)
     // const { formData } = useMutualFundsContext()
-    const { transacInProgressResp, transactionInProgress } = useTransaction()
+    const { allTransactionAPIResp } = useTransaction()
     const { fundId } = useParams()
     const showShareTransac = () => {
         setShowShareTransacDialog(true)
@@ -52,14 +52,8 @@ export function TransactionsPage() {
             // shareTransactionsCallback={() => showShareTransac()}
             />
             <TransactionStyled>
-                {transacInProgressResp?.map((transaction, index) => (
-                    <Box
-                        component="div"
-                        onClick={() => {
-                            window.location.href = `/mutual-funds/${fundId}/details`
-                        }}
-                        key="transactions"
-                    >
+                {allTransactionAPIResp?.map((transaction, index) => (
+                    <Box component="div" key="transactions">
                         <Stack px={2}>
                             <Stack
                                 justifyContent="space-between"
@@ -109,7 +103,7 @@ export function TransactionsPage() {
                                     </Typography>
                                 </Stack>
                             </Stack>
-                            {index < transacInProgressResp.length - 1 ? (
+                            {index < allTransactionAPIResp.length - 1 ? (
                                 <Divider sx={{ my: theme.spacing(1) }} />
                             ) : null}
                         </Stack>

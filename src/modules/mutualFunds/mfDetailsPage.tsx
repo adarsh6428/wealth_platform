@@ -1,10 +1,10 @@
-import { yupResolver } from '@hookform/resolvers/yup'
-import { Close } from '@mui/icons-material'
+import { Close, ContentCopyOutlined, InfoOutlined } from '@mui/icons-material'
 import CardMembershipIcon from '@mui/icons-material/CardMembership'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import {
     Button,
     Card,
+    Chip,
     Dialog,
     Divider,
     IconButton,
@@ -14,459 +14,322 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { ChangeEvent, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
-import { DropDown } from 'src/components'
+import { FormProvider } from 'react-hook-form'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { DropDown, Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
-import { yup } from 'src/utilities'
-import { MutualFundsHeader } from './mutualFundsHeader'
+import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
+import { goalItems } from '../goalsV2/goals.constants'
+import { useHoldingsDetails } from './hooks/useHoldingsDetails'
+
+interface ICircularMenuButtonProps {
+    text: string
+    icon: JSX.Element
+    onClickAction: () => void
+}
+const CircularMenuButton = ({
+    icon,
+    onClickAction,
+    text,
+}: ICircularMenuButtonProps) => (
+    <Stack direction="column" gap={0.5} alignItems="center" flex={1}>
+        <Stack
+            borderRadius="100%"
+            justifyContent="center"
+            alignItems="center"
+            bgcolor="info.dark"
+            onClick={onClickAction}
+            height={72}
+            width={72}
+        >
+            {icon}
+        </Stack>
+        <Typography variant="overline">{text}</Typography>
+    </Stack>
+)
 
 export function MFDetails() {
     const theme = useTheme()
     const [showMoreOptionDialog, setShowMoreOptionDialog] = useState(false)
     const [showRedeemDialog, setShowRedeemDialog] = useState(false)
     const [selectedFolio, setSelectedFolio] = useState('')
-    const { formatCurrency } = useCountryContext()
-    const { customerId, BSEStarClientCode } = useParams()
+    const { formatCurrency, symbol } = useCountryContext()
+    const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
+        useParams()
+    const { holdingDetails, transactions, form } = useHoldingsDetails()
     const navigate = useNavigate()
-    const form = useForm({
-        defaultValues: {
-            goalFinancialSecurityLink: 0,
-        },
-        resolver: yupResolver(
-            yup.object({
-                goalFinancialSecurityLink: yup
-                    .number()
-                    .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
-            })
-        ),
-    })
-    const redeemForm = useForm({
-        defaultValues: {
-            goalFinancialSecurityLink: 0,
-        },
-        resolver: yupResolver(
-            yup.object({
-                goalFinancialSecurityLink: yup
-                    .number()
-                    .transform((value) => (Number.isNaN(value) ? 0 : value))
-                    .min(0, 'Required Field'),
-            })
-        ),
-    })
-    const dummyData = [
-        { id: 1, folioNumber: '4289240000000', amount: 15300, type: 'SIP' },
-        { id: 2, folioNumber: '4289240001111', amount: 20360, type: 'SIP' },
-    ]
+
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
         setSelectedFolio(event.target.value)
     }
 
+    const circularMenuOptions = [
+        {
+            text: 'Invest',
+            icon: <CardMembershipIcon />,
+            onClickAction: () =>
+                navigate(
+                    holdingDetails?.goal
+                        ? `/${customerId}/mutual-funds/${holdingDetails.goal}/${holdingDetails.mstarId}/invest`
+                        : `/${customerId}/mutual-funds/${schemeCode}/invest`
+                ),
+        },
+        {
+            text: 'Redeem',
+            icon: <ContentCopyOutlined />,
+            onClickAction: () => setShowRedeemDialog(true),
+        },
+        {
+            text: 'Switch',
+            icon: <CardMembershipIcon />,
+            onClickAction: () => console.log('switch'),
+        },
+        {
+            text: 'More',
+            icon: <MoreHorizIcon />,
+            onClickAction: () => setShowMoreOptionDialog(true),
+        },
+    ]
+
+    const goalOptions = [
+        ...goalItems.map((item) => ({
+            label: item.title,
+            value: item.value,
+        })),
+        { label: 'None (Independent Purchase)', value: 'none' },
+    ]
+
     return (
         <>
-            <MutualFundsHeader pageName="mfDetails" />
+            <Header
+                options={{
+                    text: {
+                        title: 'Mutual Fund Details',
+                    },
+                    icon: {
+                        secondary: <InfoOutlined />,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+
             <MFDetailsStyled>
-                <Stack height="100%" p={2}>
-                    <Typography variant="h6" sx={{ mb: theme.spacing(2) }}>
-                        Tata Digital India Fund Direct Growth
+                <Stack height="100%" p={2} direction="column" gap={2}>
+                    <Typography fontSize={18} fontWeight={800}>
+                        {holdingDetails?.schemeName}
                     </Typography>
                     <Stack direction="row" justifyContent="space-between">
-                        <Stack direction="column" alignItems="center">
-                            <Button
-                                variant="contained"
-                                sx={{
-                                    p: theme.spacing(3),
-                                    height: '72px',
-                                    width: '72px',
-                                }}
-                            >
-                                <CardMembershipIcon sx={{ height: '20px' }} />
-                            </Button>
-                            <Typography
-                                variant="overline"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                INVEST
-                            </Typography>
-                        </Stack>
-                        <Stack direction="column" alignItems="center">
-                            <Button
-                                variant="contained"
-                                sx={{
-                                    p: theme.spacing(3),
-                                    height: '72px',
-                                    width: '72px',
-                                }}
-                                onClick={() => {
-                                    setShowRedeemDialog(true)
-                                }}
-                            >
-                                <CardMembershipIcon sx={{ height: '20px' }} />
-                            </Button>
-                            <Typography
-                                variant="overline"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                REDEEM
-                            </Typography>
-                        </Stack>
-                        <Stack direction="column" alignItems="center">
-                            <Button
-                                variant="contained"
-                                sx={{
-                                    p: theme.spacing(3),
-                                    height: '72px',
-                                    width: '72px',
-                                }}
-                            >
-                                <CardMembershipIcon sx={{ height: '20px' }} />
-                            </Button>
-                            <Typography
-                                variant="overline"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                SWITCH
-                            </Typography>
-                        </Stack>
-                        <Stack direction="column" alignItems="center">
-                            <Button
-                                variant="contained"
-                                sx={{
-                                    p: theme.spacing(3),
-                                    height: '72px',
-                                    width: '72px',
-                                }}
-                                onClick={() => {
-                                    setShowMoreOptionDialog(true)
-                                }}
-                            >
-                                <MoreHorizIcon sx={{ height: '20px' }} />
-                            </Button>
-                            <Typography
-                                variant="overline"
-                                sx={{ mb: theme.spacing(2) }}
-                            >
-                                MORE
-                            </Typography>
-                        </Stack>
+                        {circularMenuOptions.map((item) => {
+                            if (
+                                item.text === 'Redeem' &&
+                                holdingDetails?.redemptionAllowed === 'N'
+                            )
+                                return null
+                            return (
+                                <CircularMenuButton
+                                    text={item.text}
+                                    icon={item.icon}
+                                    onClickAction={item.onClickAction}
+                                    key={item.text}
+                                />
+                            )
+                        })}
                     </Stack>
-                    <Stack direction="row">
-                        <Card
-                            className="mf-card"
-                            key="mf-detail"
-                            sx={{
-                                p: 2,
-                                // mx: 2,
-                                mb: 1,
-                                borderRadius: theme.spacing(2),
-                                background: theme.palette.primary.main,
-                                color: theme.palette.secondary.main,
-                                width: '100%',
-                            }}
-                        >
-                            <Stack
-                                justifyContent="space-between"
-                                direction="column"
+                    <Card
+                        sx={{
+                            p: 2,
+                            borderRadius: theme.spacing(3),
+                            display: 'grid',
+                            gap: theme.spacing(1),
+                        }}
+                    >
+                        <Typography variant="h5" fontSize={11}>
+                            FOLIO {holdingDetails?.folioNo}
+                        </Typography>
+                        <Stack justifyContent="space-between" direction="row">
+                            <Typography variant="body2">
+                                Total Value(as of{' '}
+                                {convertTimestamp(new Date().toString())})
+                            </Typography>
+                            {/* <Stack
+                                bgcolor="success.light"
+                                borderRadius={2}
+                                p={0.5}
+                                px={1}
                             >
-                                <Typography component="h3" variant="caption">
-                                    FOLIO 4289240240240
+                                <Typography fontWeight={700} variant="caption">
+                                    ELSS 3Y
                                 </Typography>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        Total Vaue (as of 23 Jul, 23)
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        ELSS 3Y
-                                    </Typography>
-                                </Stack>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            ₹13,53,300
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            sx={{
-                                                lineHeight: theme.spacing(3),
-                                                color: theme.palette.common
-                                                    .lightGreen,
-                                            }}
-                                        >
-                                            +₹64,213.5 | 1D
-                                        </Typography>
-                                    </Stack>
-                                    <Typography variant="caption">
-                                        SIP
-                                    </Typography>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Invested
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            ₹11,25,200
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Returns
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            +₹2,24,100
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            XIRR
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            sx={{
-                                                color: theme.palette.common
-                                                    .lightGreen,
-                                                lineHeight: theme.spacing(3),
-                                            }}
-                                        >
-                                            14.4%
-                                        </Typography>
-                                    </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        NAV: 334.4
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        Units: 120.23
-                                    </Typography>
-                                </Stack>
-                            </Stack>
-                        </Card>
-                    </Stack>
-                    <Stack direction="row">
-                        <Card
-                            className="mf-card"
-                            key="mf-detail"
-                            sx={{
-                                p: 2,
-                                // mx: 2,
-                                mb: 1,
-                                borderRadius: theme.spacing(2),
-                                background: theme.palette.primary.main,
-                                color: theme.palette.secondary.main,
-                                width: '100%',
-                            }}
-                        >
-                            <Stack
-                                justifyContent="space-between"
-                                direction="column"
-                            >
-                                <Typography component="h3" variant="caption">
-                                    FOLIO 4289240240240
+                            </Stack> */}
+                        </Stack>
+                        <Stack justifyContent="space-between" direction="row">
+                            <Stack>
+                                <Typography variant="h5">
+                                    {formatCurrency(
+                                        holdingDetails?.currentValue ?? 0
+                                    )}
                                 </Typography>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        lineHeight: theme.spacing(3),
+                                        color: theme.palette.common.lightGreen,
+                                    }}
                                 >
-                                    <Typography variant="caption">
-                                        Total Vaue (as of 23 Jul, 23)
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        ELSS 3Y
-                                    </Typography>
-                                </Stack>
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            ₹13,53,300
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            sx={{
-                                                lineHeight: theme.spacing(3),
-                                                color: theme.palette.common
-                                                    .lightGreen,
-                                            }}
-                                        >
-                                            +₹64,213.5 | 1D
-                                        </Typography>
-                                    </Stack>
-                                    <Typography variant="caption">
-                                        SIP
-                                    </Typography>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Invested
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            ₹1,94,200
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Returns
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            +₹24,100
-                                        </Typography>
-                                    </Stack>
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            XIRR
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            sx={{
-                                                color: theme.palette.common
-                                                    .lightGreen,
-                                                lineHeight: theme.spacing(3),
-                                            }}
-                                        >
-                                            9.4%
-                                        </Typography>
-                                    </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Typography variant="caption">
-                                        NAV: 334.4
-                                    </Typography>
-                                    <Typography variant="caption">
-                                        Units: 120.23
-                                    </Typography>
-                                </Stack>
+                                    {symbol}{' '}
+                                    {holdingDetails?.oneDayAmountChange} | 1D
+                                </Typography>
                             </Stack>
-                        </Card>
-                    </Stack>
+                            <Stack
+                                bgcolor="success.light"
+                                borderRadius={2}
+                                p={0.5}
+                                px={1}
+                                height={25}
+                                alignItems="center"
+                            >
+                                <Typography fontWeight={700} variant="caption">
+                                    {holdingDetails?.orderType?.join(', ')}
+                                </Typography>
+                            </Stack>
+                        </Stack>
+                        <Divider sx={{ my: theme.spacing(1) }} />
+                        <Stack justifyContent="space-between" direction="row">
+                            <Stack>
+                                <Typography variant="body2">
+                                    Invested
+                                </Typography>
+                                <Typography variant="overline">
+                                    {formatCurrency(
+                                        holdingDetails?.amountInvested ?? 0
+                                    )}
+                                </Typography>
+                            </Stack>
+                            <Stack>
+                                <Typography variant="body2">Returns</Typography>
+                                <Typography variant="overline">
+                                    {formatCurrency(
+                                        holdingDetails?.returns ?? 0
+                                    )}
+                                </Typography>
+                            </Stack>
+                            <Stack>
+                                <Typography variant="body2">XIRR</Typography>
+                                <Typography
+                                    variant="overline"
+                                    sx={{
+                                        color: theme.palette.common.lightGreen,
+                                        // lineHeight: theme.spacing(3),
+                                    }}
+                                >
+                                    {holdingDetails?.xirr?.toFixed(2)}%
+                                </Typography>
+                            </Stack>
+                        </Stack>
+                        <Divider sx={{ my: theme.spacing(1) }} />
+                        <Stack justifyContent="space-between" direction="row">
+                            <Typography variant="caption">
+                                NAV: {holdingDetails?.nav.toFixed(2)}
+                            </Typography>
+                            <Typography variant="caption">
+                                Units: {holdingDetails?.units}
+                            </Typography>
+                        </Stack>
+                    </Card>
+
                     <FormProvider {...form}>
                         <DropDown
+                            disabled
+                            placeholder="None (Independent Purchase)"
                             label="Goal / Financial Security Link"
                             name="goalFinancialSecurityLink"
-                            sx={{ backgroundColor: 'background.paper' }}
-                            options={[
-                                {
-                                    label: 'None (Independent Purchase)',
-                                    value: 'None',
-                                },
-                                {
-                                    label: 'opt1',
-                                    value: 'opt1',
-                                },
-                            ]}
+                            variant="light"
+                            options={goalOptions}
                         />
                     </FormProvider>
-                    <Typography variant="h6" sx={{ my: theme.spacing(2) }}>
-                        Transactions
-                    </Typography>
-                    <Stack direction="row">
-                        <Card
-                            className="mf-card"
-                            key="mf-detail"
-                            sx={{
-                                p: 2,
-                                // mx: 2,
-                                mb: 1,
-                                borderRadius: theme.spacing(2),
-                                background: theme.palette.primary.main,
-                                color: theme.palette.secondary.main,
-                                width: '100%',
-                            }}
-                        >
-                            <Stack
-                                justifyContent="space-between"
-                                direction="column"
+                    <>
+                        <Typography variant="h5">Transactions</Typography>
+                        <Stack direction="row">
+                            <Card
+                                className="mf-card"
+                                key="mf-detail"
+                                sx={{
+                                    p: 2,
+                                    // mx: 2,
+                                    mb: 1,
+                                    borderRadius: theme.spacing(3),
+                                    color: theme.palette.secondary.main,
+                                    width: '100%',
+                                }}
                             >
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
+                                {transactions?.map(
+                                    (
+                                        {
+                                            allotmentAmount,
+                                            orderDate,
+                                            orderType,
+                                        },
+                                        index
+                                    ) => (
+                                        <>
+                                            <Stack
+                                                justifyContent="space-between"
+                                                direction="row"
+                                                key={
+                                                    allotmentAmount +
+                                                    orderDate +
+                                                    orderType
+                                                }
+                                            >
+                                                <Stack>
+                                                    <Typography variant="overline">
+                                                        {orderType}
+                                                    </Typography>
+                                                    <Typography fontSize={11}>
+                                                        FOLIO {folioNumber}
+                                                    </Typography>
+                                                </Stack>
+                                                <Stack textAlign="right">
+                                                    <Typography variant="caption">
+                                                        {format(
+                                                            new Date(orderDate),
+                                                            'dd MMM, yy'
+                                                        )}
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {symbol}
+                                                        {allotmentAmount}
+                                                    </Typography>
+                                                </Stack>
+                                            </Stack>
+                                            {index !== transactions.length && (
+                                                <Divider
+                                                    sx={{
+                                                        my: theme.spacing(1),
+                                                    }}
+                                                />
+                                            )}
+                                        </>
+                                    )
+                                )}
+                                <Link
+                                    to={`/mutual-funds/allTransactions/${customerId}/${BSEStarClientCode}`}
                                 >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            SIP
-                                        </Typography>
-                                    </Stack>
-                                    <Stack textAlign="right">
-                                        <Typography variant="caption">
-                                            23rd Jul, 23
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            + ₹49,000
-                                        </Typography>
-                                    </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Lumpsum (Switch)
-                                        </Typography>
-                                    </Stack>
-                                    <Stack textAlign="right">
-                                        <Typography variant="caption">
-                                            23rd Jul, 23
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            + ₹54,000
-                                        </Typography>
-                                    </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Stack
-                                    justifyContent="space-between"
-                                    direction="row"
-                                >
-                                    <Stack>
-                                        <Typography variant="caption">
-                                            Redemption
-                                        </Typography>
-                                    </Stack>
-                                    <Stack textAlign="right">
-                                        <Typography variant="caption">
-                                            23rd Jul, 23
-                                        </Typography>
-                                        <Typography variant="caption">
-                                            - ₹17,000
-                                        </Typography>
-                                    </Stack>
-                                </Stack>
-                                <Divider sx={{ my: theme.spacing(1) }} />
-                                <Button variant="text" color="secondary">
-                                    VIEW ALL TRANSACTIONS
-                                </Button>
-                            </Stack>
-                        </Card>
-                    </Stack>
+                                    <Button
+                                        sx={{ textDecoration: 'underline' }}
+                                        variant="text"
+                                        color="secondary"
+                                    >
+                                        VIEW ALL TRANSACTIONS
+                                    </Button>
+                                </Link>
+                            </Card>
+                        </Stack>
+                    </>
                 </Stack>
             </MFDetailsStyled>
             <MoreActionDialog
@@ -532,29 +395,52 @@ export function MFDetails() {
                         </IconButton>
                     </Stack>
                     <Stack direction="column">
-                        {dummyData.map((item) => (
+                        {transactions?.map((item) => (
                             <>
-                                <Stack direction="row" gap={1}>
+                                <Stack
+                                    component="label"
+                                    direction="row"
+                                    gap={1}
+                                >
                                     <Radio
                                         sx={{ p: 0 }}
-                                        onChange={radioHandler}
-                                        value={item.folioNumber}
+                                        onChange={(e) => radioHandler(e)}
+                                        value={
+                                            item.orderDate +
+                                            item.orderType +
+                                            item.allotmentAmount
+                                        }
                                         checked={
-                                            selectedFolio === item.folioNumber
+                                            selectedFolio ===
+                                            item.orderDate +
+                                                item.orderType +
+                                                item.allotmentAmount
                                         }
                                     />
                                     <Stack width="100%">
-                                        <Typography>
-                                            FOLIO {item.folioNumber}
+                                        <Typography
+                                            variant="caption"
+                                            fontWeight={700}
+                                        >
+                                            FOLIO {folioNumber}
                                         </Typography>
                                         <Stack
                                             direction="row"
                                             justifyContent="space-between"
                                         >
-                                            <Typography>
-                                                {formatCurrency(item.amount)}
+                                            <Typography variant="h6">
+                                                {formatCurrency(
+                                                    item.allotmentAmount
+                                                )}
                                             </Typography>
-                                            <Typography>{item.type}</Typography>
+                                            <Chip
+                                                size="small"
+                                                sx={{
+                                                    bgcolor: 'success.light',
+                                                    fontWeight: 700,
+                                                }}
+                                                label={item.orderType}
+                                            />
                                         </Stack>
                                     </Stack>
                                 </Stack>
@@ -567,7 +453,7 @@ export function MFDetails() {
                                 disabled={selectedFolio === ''}
                                 onClick={() => {
                                     navigate(
-                                        `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}`
+                                        `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
                                     )
                                 }}
                             >

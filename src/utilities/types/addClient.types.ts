@@ -44,6 +44,10 @@ export interface IArtifacts {
     subtypedisplay: string
     subtypevalue: string
     journeyapplicable: string
+    ismandatory: boolean
+    doclabel?: 'both'
+    docpath?: string
+    userDocId?: number
 }
 export interface IUploadedDocs {
     customerId: Nullable<string>
@@ -54,11 +58,14 @@ export interface IUploadedDocs {
         label: string
         isOcrchecked: boolean
         contentyype: string
+        custDocID?: number
     }[]
 }
 export interface ISendUploadedDocs {
-    customerId: Nullable<string>
+    customerId?: Nullable<string>
+    userId?: Nullable<string>
     artifacts?: {
+        custDocID?: number
         imagefile: string
         type: string
         subtype: string

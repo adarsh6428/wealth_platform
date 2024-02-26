@@ -1,16 +1,12 @@
-import {
-    FC,
-    PropsWithChildren,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { IFormStepperProps } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import { AddClientDialog } from 'src/modules/addClient'
+import { ProfileShortName } from 'src/modules/addClient/constant'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
+import { IArtifacts } from 'src/utilities'
 import {
     AddClientContext,
     EAddClientSteps,
@@ -19,35 +15,54 @@ import {
 } from './context'
 
 export type addClientCallBack = {
-    callback: (data: IAddLeadContext['clientData']) => void
+    callback: null | ((data: IAddLeadContext['clientData']) => void)
+}
+export type forwardActionCallback = {
+    callback: () => void
 }
 
-export const AddClientProvider: FC<PropsWithChildren> = () => {
+const formStepsArray = [
+    { value: EAddClientSteps.kyc, label: 'KYC' },
+    { value: EAddClientSteps.personalDetails, label: 'Personal Details' },
+    { value: EAddClientSteps.addDoc, label: 'Documents' },
+    { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
+    { value: EAddClientSteps.userCreated, label: 'User Created' },
+]
+
+export const AddClientProvider = () => {
+    const userType = 'client' as const
+    const [isAddClientOpen, setIsAddClientOpen] = useState(false)
     const [clientData, setClientData] =
         useState<IAddLeadContext['clientData']>(null)
-    const [isSkippingKyc, setIsSkippingKyc] = useState(false)
     const [apiError, setApiError] = useState<IErrors>({
         isError: false,
         errorMessage: '',
         errors: [],
     })
     const [isDeclarationsOpen, setIsDeclarationsOpen] = useState(false)
-
+    const [isStepperNextDisable, setIsStepperNextDisable] =
+        useState<boolean>(false)
+    const location = useLocation()
+    const { pathname } = location
     const [searchParams, setSearchParams] = useSearchParams()
-    const customerId = searchParams.get('id')
-    const [formSteps, setFormSteps] = useState<
-        IFormStepperProps<EAddClientSteps>['steps']
-    >([
-        { value: EAddClientSteps.kyc, label: 'KYC' },
-        { value: EAddClientSteps.addDetail, label: 'Additional Details' },
-        { value: EAddClientSteps.addDoc, label: 'Additional Documents' },
-        { value: EAddClientSteps.addBankAccounts, label: 'Bank Details' },
-        { value: EAddClientSteps.userCreated, label: 'User Created' },
-    ])
+    const {
+        customerId,
+        setCustomerId,
+        isSkippingKyc,
+        setIsSkippingKyc,
+        addClientStepStore,
+        setAddClientStepStore,
+    } = useCustomerStore()
+    const [formSteps, setFormSteps] =
+        useState<IFormStepperProps<EAddClientSteps>['steps']>(formStepsArray)
 
     const [addClientSuccess, setAddClientSuccess] = useState<addClientCallBack>(
-        { callback: (data: IAddLeadContext['clientData']) => {} }
+        { callback: null }
     )
+
+    const [forwardAction, setForwardAction] = useState<forwardActionCallback>({
+        callback: () => {},
+    })
 
     const getCustomer = useQuery(
         ['getCustomerDetails', customerId],
@@ -101,8 +116,9 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         })
     }, [])
 
-    const [isAddClientOpen, setIsAddClientOpen] = useState(false)
-    const activeStep = (searchParams.get('addClientStep') ??
+    const activeStepParam = searchParams.get('addClientStep')
+
+    const activeStep = (activeStepParam ??
         EAddClientSteps.kyc) as EAddClientSteps
     const setActiveStep = useCallback(
         (step: EAddClientSteps, additionalParams?: Record<string, string>) => {
@@ -123,28 +139,120 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
         setDocumentUrl((prev) => [...prev, { label, imageUrl: doc }])
     }, [])
 
+    const requiredDocsFormat = useMemo(
+        () =>
+            clientData?.requiredDocs?.reduce((acc: IArtifacts[], current) => {
+                const foundSubtypeObj = acc.find(
+                    (obj) => obj.subtypevalue === current.subtypevalue
+                )
+                if (foundSubtypeObj) {
+                    const result = acc.map((obj) => {
+                        if (obj.subtypevalue === current.subtypevalue) {
+                            return {
+                                ...obj,
+                                type: [...obj.type, current.type],
+                            }
+                        }
+                        return obj
+                    })
+                    return result
+                }
+                return [...acc, { ...current, type: [current.type] }]
+            }, []),
+        [clientData]
+    )
+
     const reset = useCallback(() => {
         setClientData(null)
         setActiveStep(EAddClientSteps.kyc)
         setIsSkippingKyc(false)
-        const urlParams = new URLSearchParams(searchParams)
-        urlParams.delete('addClientStep')
+        setCustomerId(null)
         setIsAddClientOpen(false)
-        setSearchParams(urlParams)
-    }, [searchParams, setActiveStep, setSearchParams])
+        setAddClientStepStore(null)
+        if (pathname.includes('/setupForm')) {
+            searchParams.delete('isSkip')
+            searchParams.delete('id')
+            searchParams.delete('addClientStep')
+            setSearchParams(searchParams, { replace: true })
+            return
+        }
+        setSearchParams({}, { replace: true })
+    }, [
+        setActiveStep,
+        setIsSkippingKyc,
+        setCustomerId,
+        setAddClientStepStore,
+        pathname,
+        setSearchParams,
+        searchParams,
+    ])
+
+    const resetToKyc = useCallback(() => {
+        setClientData(null)
+        setActiveStep(EAddClientSteps.kyc)
+        setIsSkippingKyc(false)
+        setCustomerId(null)
+        setAddClientStepStore(EAddClientSteps.kyc)
+        const param = new URLSearchParams(searchParams)
+        param.delete('otpSent')
+        setSearchParams(param)
+    }, [
+        searchParams,
+        setActiveStep,
+        setAddClientStepStore,
+        setCustomerId,
+        setIsSkippingKyc,
+        setSearchParams,
+    ])
+
+    useEffect(() => {
+        if (isAddClientOpen && !activeStepParam && addClientStepStore) {
+            setActiveStep(addClientStepStore)
+            setAddClientStepStore(null)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAddClientOpen])
+
     useEffect(() => {
         if (
-            activeStep === EAddClientSteps.addDetail &&
-            !clientData &&
+            activeStep !== EAddClientSteps.kyc &&
+            activeStep !== EAddClientSteps.personalDetails &&
             !customerId
         ) {
-            setActiveStep(EAddClientSteps.kyc)
+            return
         }
-    }, [activeStep, clientData, customerId, setActiveStep])
+        const isSkip = searchParams.get('isSkip')
+        if (isSkip === 'true') {
+            setIsSkippingKyc(true)
+            // setClientData({} as IClientInfo)
+        } else {
+            setIsSkippingKyc(false)
+            // setClientData(null)
+        }
+    }, [searchParams, activeStep, setIsSkippingKyc, customerId])
+
+    const profilePhoto = useMemo(
+        () =>
+            clientData?.docs?.find((doc) => doc.shortname === ProfileShortName)
+                ?.docpath ?? '/assets/icons/addUserIcon.svg',
+        [clientData]
+    )
+
+    // useEffect(() => {
+    //     if (
+    //         activeStep === EAddClientSteps.personalDetails &&
+    //         !clientData &&
+    //         !customerId
+    //     ) {
+    //         setActiveStep(EAddClientSteps.kyc)
+    //     }
+    // }, [activeStep, clientData, customerId, setActiveStep])
 
     const value = useMemo(
         () => ({
+            userType,
             isAddClientOpen,
+            isStepperNextDisable,
             setIsAddClientOpen,
             activeStep,
             setActiveStep,
@@ -165,9 +273,17 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             addClientSuccess,
             setAddClientSuccess,
             reset,
+            forwardAction,
+            setForwardAction,
+            setIsStepperNextDisable,
+            requiredDocsFormat,
+            profilePhoto,
+            resetToKyc,
         }),
         [
+            userType,
             isAddClientOpen,
+            isStepperNextDisable,
             activeStep,
             setActiveStep,
             formSteps,
@@ -176,12 +292,17 @@ export const AddClientProvider: FC<PropsWithChildren> = () => {
             setUploadedDocuments,
             documentUrl,
             isSkippingKyc,
+            setIsSkippingKyc,
             apiError,
             updateErrorMessage,
             updateErrors,
             isDeclarationsOpen,
             addClientSuccess,
             reset,
+            forwardAction,
+            requiredDocsFormat,
+            profilePhoto,
+            resetToKyc,
         ]
     )
 

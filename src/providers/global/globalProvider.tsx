@@ -27,10 +27,16 @@ const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
             confirmation: {
                 variant: 'darkOutlined',
                 color: 'primary',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
             cancel: {
                 variant: 'contained',
                 color: 'info',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
         },
         typographyProps: {
@@ -51,7 +57,7 @@ declare global {
     interface Window {
         goBack: () => void
 
-        onBackToApp?: () => void
+        onBackToApp?: (res: string) => void
         flutter_inappwebview?: {
             postMessage: (message: string) => void
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

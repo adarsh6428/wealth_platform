@@ -42,11 +42,14 @@ export const InputWrapper: FC<PropsWithChildren<InputWrapperProps>> = ({
                 alignItems="center"
             >
                 <Typography
+                    flex={1}
                     color={error ? 'error.main' : color}
                     className="label"
                     textTransform="initial"
                     variant="overline"
+                    lineHeight={1.5}
                     style={{ fontSize: '1rem' }}
+                    py={label ? 1 : 0}
                     component="label"
                 >
                     {label}

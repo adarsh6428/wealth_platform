@@ -31,7 +31,14 @@ export const useFilterFunds = ({
         (): Promise<AxiosResponse> =>
             authAxios.get(getApiUrl('getMFMasterFilters')),
         {
-            onSuccess: (res) => setFilterMasters(res.data.response),
+            onSuccess: (res) => {
+                const resData: IMasterFilters = res.data.response
+                setFilterMasters({
+                    ...resData,
+                    ratings: resData.ratings?.filter((rating) => !!rating),
+                    risks: resData.risks?.filter((risk) => !!risk),
+                })
+            },
             onError: (err) => console.log(err),
             enabled: filterMasters === null,
         }
@@ -86,11 +93,10 @@ export const useFilterFunds = ({
         const subCategoryOptions = Array.from(
             new Set(
                 filterMasters?.mfCategories
-                    .filter(
-                        (fund) =>
-                            filterOptions?.Category?.includes(
-                                fund.broadcategorygroup
-                            )
+                    .filter((fund) =>
+                        filterOptions?.Category?.includes(
+                            fund.broadcategorygroup
+                        )
                     )
                     ?.map((fund) => ({
                         label: fund.fundlevelcategoryname,

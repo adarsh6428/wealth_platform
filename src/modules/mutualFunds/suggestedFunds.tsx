@@ -17,7 +17,12 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ButtonContainer, DarkPaper, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DarkPaper,
+    Header,
+    LoadingAnimation,
+} from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
@@ -100,7 +105,9 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
     const { customerId, goalId } = useParams()
     return (
         <Link
-            to={`/${customerId}/mutual-funds/${goalId}/${fund?.mStarID}/details`}
+            to={`/${customerId}/mutual-funds${
+                goalId ? `/${goalId}` : ''
+            }/${fund?.mStarID}/details`}
             key={fund?.mStarID}
             style={{ textDecoration: 'none' }}
         >
@@ -243,7 +250,7 @@ export function SuggestedMutualFunds() {
 
                     text: {
                         title: 'Suggested Mutual Funds',
-                        subtitle: `Goal: ${goalName}`,
+                        subtitle: goalName ? `Goal: ${goalName}` : '',
                     },
                 }}
             />
@@ -356,10 +363,7 @@ export function SuggestedMutualFunds() {
                         </Typography>
                         {getRecommendedMutualFunds.isLoading ||
                         applyMFFilters.isLoading ? (
-                            <CircularProgress
-                                color="secondary"
-                                sx={{ justifySelf: 'center' }}
-                            />
+                            <LoadingAnimation />
                         ) : (
                             <>
                                 {paginatedFunds.map((fund) => (

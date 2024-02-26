@@ -18,10 +18,9 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { FnaSteps, useCountryContext } from 'src/providers'
+import { useCountryContext } from 'src/providers'
 import { Goal } from 'src/utilities'
 import { GoalFulfillment } from '.'
 import { useRecommendations } from './hooks'
@@ -36,17 +35,17 @@ export interface IGoalProps {
 
 export function Recommendations() {
     const navigate = useNavigate()
+    const { customerId } = useParams()
     const [searchParam, setSearchParam] = useSearchParams()
-    const [showGoalFulfillmentOptions, setShowGoalFulfillmentOptions] =
-        useState(false)
-    const [selectedGoal, setSelectedGoal] = useState<Goal>()
+
+    const { goals, fna, getClientFna, selectedGoal, setSelectedGoal } =
+        useRecommendations()
+
     const handleCardClick = (goal: Goal) => {
         setSelectedGoal(goal)
         const urlParams = new URLSearchParams(searchParam)
         urlParams.set('goalId', goal.goalId)
         setSearchParam(urlParams)
-
-        setShowGoalFulfillmentOptions(true)
     }
     const theme = useTheme()
     const pillarCardData = [
@@ -70,25 +69,6 @@ export function Recommendations() {
         },
     ]
 
-    const goalsToBePlanned = [
-        {
-            label: 'Travel Abroad',
-            price: '~ ₹5 to ₹8K / M',
-            currentGap: '₹15,20,000',
-            suggestedInvestment: '₹22,200 / M',
-            value: 20,
-        },
-        {
-            label: 'Children Education',
-            price: '~ ₹2 to ₹3K / M',
-            currentGap: '₹19,10,000',
-            suggestedInvestment: '₹15,20,000 / M',
-            value: 60,
-        },
-    ]
-
-    const { goals, fna, getClientFna, getClientGoals } = useRecommendations()
-
     const allGoals = goals?.goalsDetails?.filter((goal) => goal.pendingGap > 0)
 
     const partiallyClosedGoals = allGoals?.filter(
@@ -110,8 +90,10 @@ export function Recommendations() {
     return (
         <Stack height="100dvh">
             <GoalFulfillment
-                showGoalFulfillmentOptions={showGoalFulfillmentOptions}
-                setShowGoalFulfillmentOptions={setShowGoalFulfillmentOptions}
+                onClose={() => {
+                    searchParam.delete('goalId')
+                    setSelectedGoal(null)
+                }}
                 selectedGoal={selectedGoal}
             />
             <Header
@@ -136,7 +118,7 @@ export function Recommendations() {
             ) : (
                 <Stack height="100%">
                     <RecommendationsStyled direction="column">
-                        <Typography variant="h5" fontWeight={800}>
+                        {/* <Typography variant="h5" fontWeight={800}>
                             Pillars Of Financial Security.
                         </Typography>
                         <Box className="pillarCard-container">
@@ -229,7 +211,7 @@ export function Recommendations() {
                                 Only {securedFna?.length} out of {fna?.length}{' '}
                                 is secured!
                             </Typography>
-                        </Stack>
+                        </Stack> */}
 
                         <Stack>
                             <Stack
@@ -240,7 +222,7 @@ export function Recommendations() {
                                 <Typography variant="h5" fontWeight={800}>
                                     Goals To Be Planned For.
                                 </Typography>
-                                <IconButton>
+                                <IconButton href={`/${customerId}/goals`}>
                                     <BorderColorOutlined />
                                 </IconButton>
                             </Stack>
@@ -327,76 +309,80 @@ export function Recommendations() {
                             </Stack>
                         </Stack>
 
-                        <Stack gap={2}>
-                            <Typography variant="h6">
-                                Partially Closed Goals
-                            </Typography>
-                            <Stack direction="column">
-                                {partiallyClosedGoals?.map((item) => (
-                                    <Card
-                                        onClick={() => handleCardClick(item)}
-                                        className="goals-card"
-                                        key={item.goalName}
-                                    >
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                            // pb={1}
+                        {!!partiallyClosedGoals?.length && (
+                            <Stack gap={2}>
+                                <Typography variant="h6">
+                                    Partially Closed Goals
+                                </Typography>
+                                <Stack direction="column">
+                                    {partiallyClosedGoals?.map((item) => (
+                                        <Card
+                                            onClick={() =>
+                                                handleCardClick(item)
+                                            }
+                                            className="goals-card"
+                                            key={item.goalName}
                                         >
-                                            <Box display="flex" gap={2}>
-                                                <CardMedia
-                                                    sx={{
-                                                        width: 50,
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    <CircularProgress
-                                                        thickness={6}
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
+                                                // pb={1}
+                                            >
+                                                <Box display="flex" gap={2}>
+                                                    <CardMedia
                                                         sx={{
-                                                            color: 'primary',
+                                                            width: 50,
                                                             position:
-                                                                'absolute',
-                                                            left: 0,
+                                                                'relative',
                                                         }}
-                                                        variant="determinate"
-                                                        value={100}
-                                                    />
-                                                    <CircularProgress
-                                                        thickness={6}
-                                                        sx={{
-                                                            color:
-                                                                item?.percentCompletion >
-                                                                50
-                                                                    ? theme
-                                                                          .palette
-                                                                          .common
-                                                                          .incomeLeft
-                                                                    : theme
-                                                                          .palette
-                                                                          .common
-                                                                          .spend,
-                                                        }}
-                                                        variant="determinate"
-                                                        value={
-                                                            item.percentCompletion
-                                                        }
-                                                    />
-                                                </CardMedia>
-                                                <Stack
-                                                    textAlign="center"
-                                                    alignSelf="center"
-                                                >
-                                                    <Typography variant="h6">
-                                                        {item.goalName}
-                                                    </Typography>
-                                                </Stack>
-                                            </Box>
-                                            <IconButton>
-                                                <ArrowCircleRight />
-                                            </IconButton>
-                                        </Stack>
-                                        {/* <Divider />
+                                                    >
+                                                        <CircularProgress
+                                                            thickness={6}
+                                                            sx={{
+                                                                color: 'primary',
+                                                                position:
+                                                                    'absolute',
+                                                                left: 0,
+                                                            }}
+                                                            variant="determinate"
+                                                            value={100}
+                                                        />
+                                                        <CircularProgress
+                                                            thickness={6}
+                                                            sx={{
+                                                                color:
+                                                                    item?.percentCompletion >
+                                                                    50
+                                                                        ? theme
+                                                                              .palette
+                                                                              .common
+                                                                              .incomeLeft
+                                                                        : theme
+                                                                              .palette
+                                                                              .common
+                                                                              .spend,
+                                                            }}
+                                                            variant="determinate"
+                                                            value={
+                                                                item.percentCompletion
+                                                            }
+                                                        />
+                                                    </CardMedia>
+                                                    <Stack
+                                                        textAlign="center"
+                                                        alignSelf="center"
+                                                    >
+                                                        <Typography variant="h6">
+                                                            {item.goalName}
+                                                        </Typography>
+                                                    </Stack>
+                                                </Box>
+                                                <IconButton>
+                                                    <ArrowCircleRight />
+                                                </IconButton>
+                                            </Stack>
+                                            {/* <Divider />
                                 <Typography
                                     pt={2}
                                     variant="body2"
@@ -406,10 +392,11 @@ export function Recommendations() {
                                     {symbol}
                                     {item.pendingGap}
                                 </Typography> */}
-                                    </Card>
-                                ))}
+                                        </Card>
+                                    ))}
+                                </Stack>
                             </Stack>
-                        </Stack>
+                        )}
                     </RecommendationsStyled>
                     <BottomBarStyled>
                         <Typography variant="body2">

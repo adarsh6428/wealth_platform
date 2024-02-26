@@ -93,5 +93,11 @@ export const useFundGraph = ({
         return { dates, dataPoints, categoryAverageDataPoints }
     }, [navAverageGraphPoints, navGraphPoints, rangeValue, todayDateIndex])
 
-    return { navGraphPoints, dates, dataPoints, categoryAverageDataPoints }
+    return {
+        navGraphPoints,
+        dates,
+        dataPoints,
+        categoryAverageDataPoints,
+        getNavGraphValues,
+    }
 }

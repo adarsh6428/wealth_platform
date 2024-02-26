@@ -1,4 +1,5 @@
 import { LabelWithValue, Nullable } from '.'
+import { TDividendReinvestmentCode } from '../masters'
 
 export interface IFilterOptions {
     Category?: string[]
@@ -24,6 +25,7 @@ export interface ICartDetails {
     fundName?: string
     fundId?: string
     investmentType: 'SIP' | 'Lumpsum'
+    bseregistrationid: string
     formValues: {
         amount: number
         date?: Nullable<string>
@@ -87,6 +89,7 @@ export interface ISendOTP {
     status?: string
     emailId?: string
     phoneNo?: string
+    ipAddress?: string
 }
 
 export interface IVerifyOTP {
@@ -186,6 +189,8 @@ export interface IFundInfo {
     stddev5yr: number
     minimumSipInvestment: number
     minimumLumpsumInvestment: number
+    dividendReInvestmentOptions: TDividendReinvestmentCode
+    fundName: string
 }
 
 export interface ISipDetails {
@@ -359,14 +364,19 @@ export interface INomineeDetailsResponse {
     guardianPan: Nullable<string>
 }
 
+export interface INomineeAuthenticationDetails {
+    customerId: string
+    isAuthenticated: boolean
+}
+
 export interface IBseClientDetails {
     id: number
     bseRegistrationId: string
     parentCustomerId: string
     selfCustomerId: string
-    minorCustomerId: string
-    jointLife1CustomerId: string
-    jointLife2CustomerId: string
+    minorCustomerId: Nullable<string>
+    jointLife1CustomerId: Nullable<string>
+    jointLife2CustomerId: Nullable<string>
     requestString: string
     responseString: string
     failedMessage: string
@@ -376,9 +386,27 @@ export interface IBseClientDetails {
     lastApiStatus: string
     isNomineeAuthenticated: boolean
     investingFor: string
-    nominees: Nominee[]
+    primaryCustomerId: string
+    nomineeAuthenticationReturnUrl: Nullable<string>
+    createdBy: Nullable<string>
+    updatedBy: Nullable<string>
+    isClientAuthenticated: boolean
+    clientAuthenticationReturnUrl: Nullable<string>
+    nominees: BseNominee[]
     mandataregistrations: MandateRegistration[]
     fatcaDeclarations: FatcaDeclaration[]
+    isCustomerAuthenticated: boolean
+    isNomineesAuthenticated: boolean
+    isMandateRegistrationDone: boolean
+    isFatcDeclarationDone: boolean
+    eligibleFatcaDeclarationCustomerIds: string[]
+    pendingFatcaDeclarationCustomerIds: string[]
+}
+
+export interface BseNominee extends INomineeDetailsResponse {
+    bseclientRegId: string
+    isSyncedWithBseStar: boolean
+    isNomineeAuthenticated: boolean
 }
 
 interface FatcaDeclaration {
@@ -432,4 +460,74 @@ export interface IAddMandateSignedForm {
     fileBytes: string
     imageType: string
     mandateId: number
+}
+
+export interface IHoldings {
+    parentCustomerId: string
+    parentCustomerName: string
+    overAllXirr: number
+    relatedCustomerTransactionsAndHoldings: RelatedCustomerTransactionsAndHolding[]
+}
+
+export interface RelatedCustomerTransactionsAndHolding {
+    clientCode: string
+    self: Nullable<JointHolderDetails>
+    minor: Nullable<JointHolderDetails>
+    jointLifeHolder1: Nullable<JointHolderDetails>
+    jointLifeHolder2: Nullable<JointHolderDetails>
+    customerHoldings: CustomerHoldings
+    allTransactions: AllTransaction[]
+}
+
+export interface AllTransaction {
+    fundName: string
+    amount: string
+    date: string
+    type: string
+    sipdate: string
+    freqencyType: string
+}
+
+export interface CustomerHoldings {
+    xirrOverAll: Nullable<number>
+    holdings: Holding[]
+}
+
+export interface Holding {
+    schemeCode: string
+    folioNumber: string
+    schemeName: string
+    oneDayAmountChange: number
+    navDate: string
+    amountInvested: number
+    currentValue: number
+    differenceInValue: number
+    distinctOrderType: string[]
+    goal: string
+    xirr: number
+}
+
+export interface JointHolderDetails {
+    customerId: string
+    customerName: string
+}
+
+export interface IAddToCartRequest {
+    bseregistrationid: string
+    agentId: string
+    customerid?: string
+    mstarid?: string
+    type: 'SIP' | 'Lumpsum'
+    amount: number
+    sipdate?: Nullable<number>
+    sipfreq?: string
+    noOfInstallments?: number
+    folioId?: Nullable<string>
+    mandateid?: number
+    goalorfinancialsecuritylink?: string
+    dividendreinestmentflag?: string
+    orderType: string
+    allRedeem: boolean
+    bankId?: number
+    schemeCode?: string
 }

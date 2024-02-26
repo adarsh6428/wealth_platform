@@ -33,7 +33,11 @@ import { IGenericInsuranceField } from './types'
 export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const { policyId: productId } = useParams()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const form = useForm<any>()
+    const form = useForm<any>({
+        defaultValues: {
+            '@INPUT_MODE': '',
+        },
+    })
     const [activeStep, setActiveStep] = useState(EInsuranceSteps.planDetails)
     const [openPremiumBreakDialog, setOpenPremiumBreakDialog] = useState(false)
     const [policyTermOptions, setPolicyTermOptions] = useState<
@@ -61,7 +65,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const mainProduct: Input | undefined = useMemo(() => {
         if (!planInitialValues) return
         return {
-            Key: planInitialValues?.ProductMaster.ProductId ?? 0,
+            Key: planInitialValues?.ProductMaster?.ProductId ?? 0,
             Value: planInitialValues,
         }
     }, [planInitialValues])
@@ -342,7 +346,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const GetRDInputPT = useCallback(async () => {
         const PT = fields.txtPT
             ? form.getValues('txtPT')
-            : form.getValues('ddlPT') ?? 0
+            : form.getValues('@PR_PT') ?? 0
         if (
             PT === '' ||
             PT === '0' ||
@@ -391,12 +395,12 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         const PT = !fields.txtPT
             ? !fields.ddlPT
                 ? 0
-                : form.getValues('ddlPT')
+                : form.getValues('@PR_PT')
             : form.getValues('txtPT')
         const PPT = !fields.txtPPT
             ? !fields.ddlPPT
                 ? 0
-                : form.getValues('ddlPPT')
+                : form.getValues('@PR_PPT')
             : form.getValues('txtPPT')
 
         const json = masters[0].Modes
@@ -460,7 +464,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     .filter(({ value }) => value !== undefined) ?? []
 
             const optList = optionsBeforePPT.map(({ value }) => value)
-            const ptValue = form.getValues('ddlPT')
+            const ptValue = form.getValues('@PR_PT')
             const PTselected =
                 ptValue === undefined || ptValue === '-1' ? 0 : ptValue
 
@@ -506,10 +510,10 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                     }) ?? []
             // Filtering PTList for WealthUltima
             if (productId === '40009') {
-                const option1 = form.getValues('ddlOpt0')
-                const option2 = form.getValues('ddlOpt1')
+                const option1 = form.getValues('@PR_OPTION_0')
+                const option2 = form.getValues('@PR_OPTION_1')
                 const Age = form.getValues('#txtAge')
-                const PT = form.getValues('ddlPT')
+                const PT = form.getValues('@PR_PT')
                 if (option1 === 2 && option2 === 3) {
                     json = json.filter((el) => Number(el[0]) <= 30 - Age)
                 } else if (option1 === 2 && option2 === 4) {
@@ -532,7 +536,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
                 }
             }
             if (json[0][1]) {
-                form.setValue('ddlPPT', json[0][1])
+                form.setValue('@PR_PPT', json[0][1])
             }
             setPremiumPaymentTermOptions(
                 json.map(([label, value]) => ({ label, value }))
@@ -628,10 +632,10 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
     const fieldsToSort = useMemo(() => {
         const policyTermField: IGenericInsuranceField = {
             options: policyTermOptions,
-            id: 'ddlPT',
+            id: '@PR_PT',
             label: 'Policy Term',
             onChange: (e) => {
-                form.register('ddlPT').onChange(e)
+                form.register('@PR_PT').onChange(e)
                 GetPPTList(e.target.value)
             },
             fieldType: fields.txtPT ? 'text' : 'dropdown',
@@ -640,10 +644,10 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
         const premiumPaymentTermField: IGenericInsuranceField = {
             options: premiumPaymentTermOptions,
-            id: 'ddlPPT',
+            id: '@PR_PPT',
             label: 'Premium Payment Term',
             onChange: (e) => {
-                form.register('ddlPPT').onChange(e)
+                form.register('@PR_PPT').onChange(e)
                 GetModeOnPPT()
             },
             fieldType: fields.txtPPT ? 'text' : 'dropdown',
@@ -653,7 +657,7 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         const modeListField: IGenericInsuranceField = {
             options: modeListOptions,
             fieldType: 'radio',
-            id: 'dynInput_Mode',
+            id: '@INPUT_MODE',
             label: 'Payment Mode',
         }
 
@@ -784,6 +788,9 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             productMaster: mainProduct?.Value?.ProductMaster,
             showSummary,
             setShowSummary,
+            GetModeOnPPT,
+            GetPPTList,
+            inputFieldsMaster: mainProduct?.Value?.InputOutputFields,
         }),
         [
             postGenerateBI,
@@ -802,7 +809,10 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
             generateBIError,
             generatedBI,
             mainProduct?.Value?.ProductMaster,
+            mainProduct?.Value?.InputOutputFields,
             showSummary,
+            GetModeOnPPT,
+            GetPPTList,
         ]
     )
     return (
@@ -817,27 +827,27 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
 
 const ANNUAL_PREMIUM: IGenericInsuranceField = {
     fieldType: 'number',
-    id: 'txtAP',
+    id: '@PR_ANNPREM',
     label: 'Annual Premium',
 }
 const MODAL_PREMIUM: IGenericInsuranceField = {
     fieldType: 'number',
-    id: 'txtMP',
+    id: '@PR_MODALPREM',
     label: 'Modal Premium',
 }
 const MONTHLY_INCOME: IGenericInsuranceField = {
     fieldType: 'number',
-    id: 'txtMI',
+    id: '@PR_MI',
     label: 'Monthly Income',
 }
 const SUM_ASSURED: IGenericInsuranceField = {
     fieldType: 'number',
-    id: 'txtSA',
+    id: '@PR_SA',
     label: 'Sum Assured',
 }
 const SAMF: IGenericInsuranceField = {
     fieldType: 'number',
-    id: 'txtSAMF',
+    id: '@PR_SAMF',
     label: 'SAMF',
 }
 // PT, PPT, Mode is also?

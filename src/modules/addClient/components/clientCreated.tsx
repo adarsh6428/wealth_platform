@@ -9,10 +9,13 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useQueryClient } from 'react-query'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
-import { useAddClientContext } from 'src/providers'
+import { useAddClientContext, useCustomerContext } from 'src/providers'
+import { ProfileShortName } from '../constant'
+import { useCustomerStore } from '../hooks'
 
 const fnaBenefits = [
     { label: 'Suggesting appropriate products.', icon: <CategoryOutlined /> },
@@ -28,9 +31,10 @@ const fnaBenefits = [
 ]
 const FnaRecommendedDialog = () => {
     const { reset } = useAddClientContext()
-    const [searchParams, setSearchParams] = useSearchParams()
+    const [_, setSearchParams] = useSearchParams()
     const { pathname } = useLocation()
     const isAddingJointHolders = pathname.includes('mutual-funds')
+    const { customerId } = useCustomerStore()
 
     return (
         <FnaRecommendedStyled>
@@ -61,7 +65,7 @@ const FnaRecommendedDialog = () => {
             </Typography>
             {!isAddingJointHolders && (
                 <Button
-                    href={`${searchParams.get('id')}/fna`}
+                    href={`${customerId}/fna`}
                     onClick={() => {
                         setSearchParams()
                         reset()
@@ -115,6 +119,9 @@ const SkipFNA = ({
                             reset()
                         }}
                         variant="contained"
+                        sx={{
+                            backgroundColor: theme.palette.common.redWarning,
+                        }}
                     >
                         {' '}
                         SKIP FNA
@@ -124,7 +131,7 @@ const SkipFNA = ({
                         variant="darkOutlined"
                         sx={{
                             backgroundColor: theme.palette.common.black,
-                            color: theme.palette.common.white,
+                            color: theme.palette.primary.main,
                         }}
                     >
                         CANCEL
@@ -140,9 +147,21 @@ export function UserCreated() {
     const [searchParams] = useSearchParams()
     const { pathname } = useLocation()
     const isAddingJointHolders = pathname.includes('mutual-funds')
+    const { profilePhoto } = useCustomerContext()
+    const { customerId } = useCustomerStore()
+    const queryClient = useQueryClient()
 
+    const customerProfilePhoto = useMemo(
+        () =>
+            clientData?.docs?.find((doc) => doc.shortname === ProfileShortName)
+                ?.docpath || profilePhoto,
+        [clientData?.docs, profilePhoto]
+    )
+
+    queryClient.refetchQueries('getCustomersWithPendingFna')
+    queryClient.refetchQueries('getCustomersWithPendingApplications')
     return (
-        <Stack height="100%" bgcolor="#1A2A30">
+        <Stack height="100%" bgcolor="background.default" pb={6}>
             <UserCreatedStyled direction="column">
                 <Typography textAlign="center" variant="h4" fontWeight={800}>
                     Client ID Created!
@@ -151,11 +170,7 @@ export function UserCreated() {
                     <Box
                         className="user-image"
                         component="img"
-                        // src={
-                        //     clientData?.docs?.find(
-                        //         (item) => item?.type === 'Client Profile Photo'
-                        //     )?.artifacts[0]?.path
-                        // }
+                        src={customerProfilePhoto}
                     />
                     <Typography
                         textTransform="uppercase"
@@ -164,9 +179,7 @@ export function UserCreated() {
                     >
                         {clientData?.fullName}
                     </Typography>
-                    <Typography variant="h6">
-                        #{searchParams?.get('id')}
-                    </Typography>
+                    <Typography variant="h6">#{customerId}</Typography>
                 </Stack>
 
                 {!isSkippingFna ? (
@@ -186,8 +199,7 @@ export function UserCreated() {
                         reset()
                     }}
                     variant="text"
-                    color="secondary"
-                    sx={{ flex: 1 }}
+                    sx={{ flex: 1, color: 'common.redWarning' }}
                 >
                     {' '}
                     {!isAddingJointHolders ? 'Skip FNA' : 'Next'}
@@ -198,7 +210,7 @@ export function UserCreated() {
 }
 
 const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.primary.dark,
+    backgroundColor: theme.palette.background.default,
     padding: theme.spacing(2),
     borderRadius: 18,
     gap: theme.spacing(1),
@@ -209,7 +221,7 @@ const FnaRecommendedStyled = styled(Stack)(({ theme }) => ({
 }))
 
 const UserCreatedStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: theme.palette.success.main,
+    backgroundColor: theme.palette.common.greenWarm,
     justifyContent: 'center',
     display: 'flex',
     flexDirection: 'column',

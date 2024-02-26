@@ -62,11 +62,11 @@ const InvestmentForm = ({
     const { maximumInstallmentNo, minimumInstallmentNo } =
         useSIPInstallmentRange()
     const { confirmBeforeAction } = useGlobalContext()
-    const { fundId, goalId } = useParams()
-    const { funds } = useMutualFundsContext()
+    const { goalId: urlGoalId } = useParams()
+    const goalId =
+        urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
+    const { fundDetails } = useMutualFundsContext()
     const amount = useWatch({ name: 'amount' })
-
-    const fund = funds?.find((fund) => fund.mStarID === fundId)
 
     const minimumAmount =
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
@@ -169,25 +169,12 @@ const InvestmentForm = ({
                         </Typography>
                     </>
                 )}
-                <DropDown
+                {/* <DropDown
                     label="Dividend"
                     placeholder="Select dividend option"
-                    options={[
-                        {
-                            label: 'Growth',
-                            value: 'Z',
-                        },
-                        {
-                            label: 'Dividend Reinvestment',
-                            value: 'Y',
-                        },
-                        {
-                            label: 'Dividend Payout',
-                            value: 'N',
-                        },
-                    ]}
+                    options={dividendReinvestmentOptions}
                     name="dividendreinestmentflag"
-                />
+                /> */}
 
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
@@ -205,16 +192,17 @@ const InvestmentForm = ({
                             ]}
                             onChange={(e) => {
                                 formData.register('folio').onChange(e)
+                                const selectedFolio = e.target.value
                                 if (goalId) return
+                                const goalForSelectedFolio = folios?.find(
+                                    (folio) =>
+                                        folio.folionumber === selectedFolio
+                                )?.goal
                                 formData.setValue(
                                     'goal',
                                     dropdownOptions?.goalOptions?.find(
                                         (goal) =>
-                                            folios?.find(
-                                                (folio) =>
-                                                    folio.folionumber ===
-                                                    formData?.watch('folio')
-                                            )?.goal === goal.value
+                                            goalForSelectedFolio === goal.value
                                     )?.value
                                 )
                             }}
@@ -232,7 +220,7 @@ const InvestmentForm = ({
                                     () => formData?.setValue('folio', '0'),
                                     {
                                         title: 'Are you sure you want to register this purchase in a new folio?',
-                                        description: `${fund?.fundName} SIP of ${formData?.watch(
+                                        description: `${fundDetails?.fundName} SIP of ${formData?.watch(
                                             'amount'
                                         )} / month`,
                                         confirmText: 'Create New Folio',
@@ -296,7 +284,7 @@ const InvestmentForm = ({
                                     () => formData?.setValue('mandate', 0),
                                     {
                                         title: 'Are you sure you want to register this purchase in a new mandate?',
-                                        description: `${fund?.fundName} SIP of ${formData?.watch(
+                                        description: `${fundDetails?.fundName} SIP of ${formData?.watch(
                                             'amount'
                                         )} / month`,
                                         confirmText: 'Create New Mandate',
@@ -352,11 +340,9 @@ const InvestmentForm = ({
 }
 
 export function InvestmentOptions() {
-    const { fundId } = useParams()
     const theme = useTheme()
-    const { funds, investmentOptionsDetails } = useMutualFundsContext()
+    const { fundDetails, investmentOptionsDetails } = useMutualFundsContext()
 
-    const fund = funds?.find((fund) => fund.mStarID === fundId)
     const {
         sipForm,
         lumpsumForm,
@@ -378,7 +364,14 @@ export function InvestmentOptions() {
         [lumpsumForm, selectedTab, sipForm]
     )
     return (
-        <Container disableGutters>
+        <Container
+            disableGutters
+            sx={{
+                minHeight: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
             <Header
                 options={{
                     text: {
@@ -399,9 +392,10 @@ export function InvestmentOptions() {
                         bgcolor={theme.palette.background.paper}
                     >
                         <Typography p={2} variant="h6">
-                            {fund?.fundName}
+                            {fundDetails?.fundName}
                         </Typography>
                         <TabList
+                            variant="fullWidth"
                             textColor="secondary"
                             indicatorColor="secondary"
                             onChange={(_, newValue: 'SIP' | 'Lumpsum') =>
@@ -422,7 +416,7 @@ export function InvestmentOptions() {
                             }}
                         >
                             {!!investmentOptionsDetails?.sips.length && (
-                                <Tab value="SIP" label="Start SIP " />
+                                <Tab value="SIP" label="Start SIP" />
                             )}
                             {!!investmentOptionsDetails?.lumpsums.length && (
                                 <Tab

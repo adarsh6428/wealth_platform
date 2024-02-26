@@ -113,7 +113,13 @@ export const AddAccounts = ({
                                                     />
                                                 }
                                             />
-                                            <IconButton disabled={index === 0}>
+
+                                            <IconButton
+                                                disabled={
+                                                    watch('bankAccounts')
+                                                        ?.length === 1
+                                                }
+                                            >
                                                 <Box
                                                     component="img"
                                                     src="/assets/icons/deleteIcon.svg"

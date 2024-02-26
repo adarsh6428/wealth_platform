@@ -212,7 +212,7 @@ const RejectedAgentDialog = () => {
                 <IconButton disableRipple>
                     <ErrorOutlineOutlined
                         sx={{
-                            fontSize: '60px',
+                            fontSize: theme.spacing(7.5),
                             color: theme.palette.common.redWarning,
                         }}
                     />
@@ -226,7 +226,7 @@ const RejectedAgentDialog = () => {
                     href="/agent-onboarding/logout"
                     variant="text"
                     sx={{
-                        fontSize: '14px',
+                        fontSize: theme.spacing(1.75),
                         color: theme.palette.common.redWarning,
                     }}
                 >

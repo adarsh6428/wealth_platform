@@ -1,35 +1,29 @@
-import { InfoOutlined, PriorityHighOutlined } from '@mui/icons-material'
+import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Checkbox,
-    Dialog,
     Divider,
     FormControlLabel,
     FormHelperText,
     Grid,
-    IconButton,
     Stack,
     Switch,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useAgentBoardingContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { useAddAgentKyc } from '../hooks/useAddAgentKyc'
 import { AgentKycSummaryDetails } from './agentKycSummaryDetails'
 
 export function AddAgentKyc() {
     const { AgentData } = useAddAgentContext()
-    const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
         <StyledKYCFormStep>
@@ -359,47 +353,7 @@ const KYCForm = () => {
                     </>
                 </FormProvider>
             )}
-
-            {AgentData?.stagecode === 'AREJ' && <RejectedAgentDialog />}
         </Stack>
-    )
-}
-
-const RejectedAgentDialog = () => {
-    const theme = useTheme()
-    return (
-        <Dialog
-            open
-            PaperProps={{
-                style: {
-                    padding: theme.spacing(4),
-                },
-            }}
-        >
-            <Stack alignItems="center" gap={2}>
-                <IconButton
-                    sx={{
-                        width: '64px',
-                        height: '64px',
-                        background: theme.palette.primary.dark,
-                    }}
-                    disableRipple
-                >
-                    <PriorityHighOutlined fontSize="large" />
-                </IconButton>
-
-                <Typography variant="h6">
-                    You were rejected by your Agent Manager.
-                </Typography>
-
-                <Button
-                    href="/agent-onboarding/logout"
-                    sx={{ fontSize: '14px' }}
-                >
-                    Logout
-                </Button>
-            </Stack>
-        </Dialog>
     )
 }
 

@@ -2,11 +2,15 @@ import {
     Done,
     HelpOutlineOutlined,
     OpenInNewOutlined,
+    PriorityHighOutlined,
 } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Chip,
+    Dialog,
     Divider,
+    IconButton,
     List,
     ListItem,
     ListItemIcon,
@@ -14,6 +18,7 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
@@ -185,7 +190,47 @@ export const OnboardingStepperForm = () => {
                 )}
                 {activeStep === EAddAgentSteps.aboutYou && <QuizQuestion />}
             </Stack>
+
+            {AgentData?.stagecode === 'AREJ' && <RejectedAgentDialog />}
         </OnboardingStepperFormStyles>
+    )
+}
+
+const RejectedAgentDialog = () => {
+    const theme = useTheme()
+    return (
+        <Dialog
+            open
+            PaperProps={{
+                style: {
+                    padding: theme.spacing(4),
+                },
+            }}
+        >
+            <Stack alignItems="center" gap={2}>
+                <IconButton
+                    sx={{
+                        width: '64px',
+                        height: '64px',
+                        background: theme.palette.primary.dark,
+                    }}
+                    disableRipple
+                >
+                    <PriorityHighOutlined fontSize="large" />
+                </IconButton>
+
+                <Typography variant="h6">
+                    You were rejected by your Agent Manager.
+                </Typography>
+
+                <Button
+                    href="/agent-onboarding/logout"
+                    sx={{ fontSize: '14px' }}
+                >
+                    Logout
+                </Button>
+            </Stack>
+        </Dialog>
     )
 }
 

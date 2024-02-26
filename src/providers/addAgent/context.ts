@@ -36,6 +36,10 @@ export interface IAgentInfo {
     userId?: string
     stagecode?: string
     statuscode?: string
+    panstatus?: string
+    issuedate?: string
+    aadharlinked?: boolean
+    aadharmatch?: boolean
     userDocs: UserDoc[]
     userAddresses?: {
         addressType: string

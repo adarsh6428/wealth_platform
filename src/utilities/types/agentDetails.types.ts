@@ -40,7 +40,7 @@ export interface IagentDetails {
     roleName: string
     arn: null | string
     euin: null | string
-    panStatus: string
+    panstatus: string
     issuedate: null | string
     aadharlinked: boolean
     aadharmatch: boolean

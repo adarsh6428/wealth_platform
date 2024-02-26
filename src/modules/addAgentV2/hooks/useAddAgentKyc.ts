@@ -139,6 +139,10 @@ export const useAddAgentKyc = ({
                     userRole: p?.userRole,
                     roleName: p?.roleName,
                     education: p?.education,
+                    aadharlinked: response.data.response.aadharlinked,
+                    aadharmatch: response.data.response.aadharmatch,
+                    panstatus: response.data.response.panstatus,
+                    issuedate: response.data.response.issuedate,
                     userAddresses: response.data.response.userAddresses?.map(
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',

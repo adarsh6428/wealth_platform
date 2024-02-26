@@ -141,7 +141,7 @@ export function AgentInfo() {
     const panAadharDetails = [
         { name: 'PAN', value: agentDetails?.panNumber },
         { name: 'Aadhar Number', value: agentDetails?.aadharNo },
-        { name: 'PAN Status', value: agentDetails?.panStatus },
+        { name: 'PAN Status', value: agentDetails?.panstatus },
         {
             name: 'PAN Issue Date',
             value: agentDetails?.issuedate

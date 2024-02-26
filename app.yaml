@@ -1,0 +1,24 @@
+runtime: nodejs
+env: flex
+
+automatic_scaling:
+    min_num_instances: 1
+    max_num_instances: 2
+
+network:
+  name: projects/prj-uat-host/global/networks/vpc-uat-shared-host-01
+  subnetwork_name: sb-uat-as1-web-01
+
+resources:
+    cpu: 1
+    memory_gb: 0.5
+    disk_size_gb: 10
+
+handlers:
+    - url: /.*
+      static_files: dist/index.html
+      upload: dist/index.html
+
+    - url: /(.*\.(json|ico|js|css))
+      static_files: dist/\1
+      upload: dist/.*\.(json|ico|js|css)

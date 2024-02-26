@@ -106,7 +106,7 @@ export const useAddAgentKyc = ({
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
-                setTimeRemaining(60)
+                setTimeRemaining(outputData.expiryTimer)
             },
 
             onError: (error: AxiosError) => {

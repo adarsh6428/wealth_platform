@@ -68,7 +68,7 @@ export const useLogin = () => {
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {
             setIsOtpSent(true)
-            setTimeRemaining(30)
+            setTimeRemaining(res.data.response.expiryTimer)
             const remainingTimeTimer = setInterval(() => {
                 setTimeRemaining((prevTime) => {
                     if (prevTime - 1 === 0) {

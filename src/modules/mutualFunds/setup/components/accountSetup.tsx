@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header, RadioButtons } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { useMFSetupFormContext } from 'src/providers/mutualFunds'
 import { AccountDetailsCard, MinorAccountSetup } from '.'
@@ -32,6 +33,7 @@ export const MutualFundsAccountSetup = () => {
         handleAccountSetupSubmit,
         postInvestingAccountDetails,
     } = useMFAccountSetup()
+    const { isDesktop } = useViewPort()
 
     const { customerData } = useCustomerContext()
     const { minorDetails, jointAccountHolderDetails, toggleIsSetupStatusOpen } =
@@ -106,7 +108,7 @@ export const MutualFundsAccountSetup = () => {
                 </FormProvider>
                 <AccountDetailsCard setIsAddingForMinor={setIsAddingForMinor} />
             </Stack>
-            <ButtonContainer>
+            <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     loading={postInvestingAccountDetails.isLoading}
                     disabled={

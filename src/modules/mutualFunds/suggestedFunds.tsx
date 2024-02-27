@@ -3,7 +3,6 @@ import {
     Box,
     Button,
     Card,
-    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -326,8 +325,11 @@ export function SuggestedMutualFunds() {
                                     sx={{
                                         display: isDesktop ? 'flex' : 'none',
                                         flex: 1,
+                                        backgroundColor:
+                                            theme.palette.background.paper,
+                                        borderRadius: 4,
                                     }}
-                                    label="Sort By"
+                                    // label="Sort By"
                                     value={searchParam.get('sortBy') ?? ''}
                                     onChange={(e) => {
                                         const np = new URLSearchParams(

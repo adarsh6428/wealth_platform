@@ -1,7 +1,8 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import {
     EFundSetupSteps,
     useCustomerContext,
@@ -34,6 +35,7 @@ export const NomineeWrapper = () => {
         setIsAuthPrimaryClientOpen,
         activeNominees,
     } = useNomineeWrapper()
+    const { isDesktop } = useViewPort()
 
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
 
@@ -57,7 +59,7 @@ export const NomineeWrapper = () => {
     }
 
     return (
-        <Stack flex={1}>
+        <Stack flex={1} minHeight="100dvh">
             <Header
                 options={{
                     icon: {
@@ -149,7 +151,7 @@ export const NomineeWrapper = () => {
                     </Typography>
                 )}
             </Stack>
-            <ButtonContainer>
+            <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     loading={addUpdateNominee.isLoading}
                     onClick={handleValidateAndNext}

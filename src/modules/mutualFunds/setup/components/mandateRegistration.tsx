@@ -1,16 +1,9 @@
 import { LoadingButton } from '@mui/lab'
-import {
-    Box,
-    Button,
-    Card,
-    CircularProgress,
-    Stack,
-    Typography,
-    styled,
-} from '@mui/material'
+import { Box, Button, Card, Stack, Typography, styled } from '@mui/material'
 import { addDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import {
     useCountryContext,
     useCustomerContext,
@@ -30,6 +23,7 @@ export const frequencyOptions = [
 ]
 
 export function MandateRegistration() {
+    const { isDesktop } = useViewPort()
     const {
         mandateRegistrationForm,
         onMandateFormSubmit,
@@ -182,7 +176,7 @@ export function MandateRegistration() {
                     </Button>
                 </Stack>
             </FormProvider>
-            <ButtonContainer>
+            <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     fullWidth
                     variant="contained"

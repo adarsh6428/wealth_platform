@@ -11,6 +11,7 @@
         "preview": "vite preview",
         "lint:fix": "eslint ./src --ext .ts,.tsx --fix",
         "prettier": "prettier --write .",
+        "deploy:gae": "npm i && npm run build && gcloud app deploy app.yaml -q",
         "deploy": "npm i && npm run build && firebase deploy"
     },
     "engines": {

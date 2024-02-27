@@ -9,6 +9,12 @@ Deploying a React app to Google Cloud Platform (GCP) can be done through various
 -   Install the Google Cloud SDK.
 -   Have a React app ready for deployment.
 
+### One Step Google App Engine Deploy
+
+```
+npm run deploy:gae
+```
+
 ### Step 1: Prepare Your React App
 
 1. **Build Your React App:**

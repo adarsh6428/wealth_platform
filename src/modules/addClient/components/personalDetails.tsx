@@ -509,7 +509,6 @@ export const PersonalDetails = () => {
                                 label="Phone*"
                                 name="mobileNo"
                                 placeholder="Enter phone number"
-                                type="number"
                                 variant="light"
                                 numericOnly
                             />

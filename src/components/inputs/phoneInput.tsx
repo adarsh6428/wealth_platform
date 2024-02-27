@@ -5,6 +5,7 @@ import {
 } from '@mui/material'
 import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
+import { numericRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 interface IPhoneInputProps extends OutlinedInputProps {
@@ -38,7 +39,9 @@ export function PhoneInput({
             helperText={error?.message}
         >
             <OutlinedInput
-                type="number"
+                inputProps={{
+                    inputMode: 'numeric',
+                }}
                 {...register(name)}
                 value={field?.value}
                 startAdornment={
@@ -53,10 +56,13 @@ export function PhoneInput({
                     fontWeight: 400,
                     height: 50,
                 }}
-                onKeyDown={(e) => {
-                    if (numericOnly && e.key === '.') {
-                        e.preventDefault() // Prevent typing the dot
+                onChange={(e) => {
+                    const inputElement = e.target as HTMLInputElement
+                    let { value } = inputElement
+                    if (numericOnly) {
+                        value = value.replace(numericRegex, '')
                     }
+                    field.onChange(value)
                 }}
                 {...props}
             />

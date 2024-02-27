@@ -285,7 +285,6 @@ export const useDocs = () => {
         handleUploadDocument,
         handleSetUploadedDocs,
         onSaveAndExit,
-        fetchedDocsFormat,
         documentFields,
         areRequiredDocsUploaded,
         isApiCalling: sendDocs.isLoading,

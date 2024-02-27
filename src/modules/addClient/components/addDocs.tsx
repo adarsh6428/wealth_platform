@@ -48,7 +48,6 @@ export function AddDocuments() {
         isApiCalling,
         areRequiredDocsUploaded,
         documentFields,
-        fetchedDocsFormat,
         handleUploadDialog,
         isFetchingDocs,
     } = useDocs()

@@ -1,4 +1,5 @@
 const mode = import.meta.env.VITE_APP_ENV
+const PROD_API_GATEWAY = 'https://34.93.246.38/api'
 
 const dev = {
     mutualFunds: 'https://dev.nvest.in:45690/api',
@@ -18,11 +19,11 @@ const stage = {
 }
 
 const prod = {
-    mutualFunds: 'https://34.100.129.186/api',
-    lifeInsurance: 'https://34.93.54.47/api',
-    userManagement: 'https://34.93.56.175/api',
-    customer: 'https://34.100.224.123/api',
-    common: 'https://34.100.168.94/api',
+    mutualFunds: PROD_API_GATEWAY,
+    lifeInsurance: PROD_API_GATEWAY,
+    userManagement: PROD_API_GATEWAY,
+    customer: PROD_API_GATEWAY,
+    common: PROD_API_GATEWAY,
 }
 const APIBaseUrlByEnv = {
     dev,

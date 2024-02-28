@@ -92,6 +92,7 @@ export function HomePage() {
         pendingActivities,
         todoActivities,
         quickLinks,
+        isApiLoading,
     } = useHomePage()
 
     return (
@@ -114,7 +115,7 @@ export function HomePage() {
                         totalActivities={activityDetails?.length ?? 0}
                     />
 
-                    {getAgentActivities.isLoading ? (
+                    {isApiLoading ? (
                         <LoadingAnimation />
                     ) : (
                         <Activities

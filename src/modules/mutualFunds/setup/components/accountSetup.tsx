@@ -70,44 +70,64 @@ export const MutualFundsAccountSetup = () => {
                 isAddingForMinor={isAddingForMinor}
                 setIsAddingForMinor={setIsAddingForMinor}
             />
-
-            <Stack p={2} height="100%" direction="column" gap={2}>
-                <Card
-                    sx={{
-                        p: 2,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        borderRadius: 4,
-                    }}
-                >
-                    <Typography variant="body2">Main Account Type</Typography>
-                    <Typography variant="h6">Individual</Typography>
-                </Card>
-                <FormProvider {...investingAccountForm}>
-                    <RadioButtons
-                        label="Investing For?"
-                        options={investingForOptions}
-                        variant="light"
-                        name="investingFor"
-                        divider
+            <FormProvider {...investingAccountForm}>
+                <Stack p={2} height="100%" direction="column" gap={2}>
+                    <Card
                         sx={{
-                            gap: 1,
-                            padding: 2,
+                            p: 2,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            borderRadius: 4,
                         }}
-                        onChange={(e) => {
-                            investingAccountForm?.setValue(
-                                'investingFor',
-                                e.target.value
-                            )
-                            const params = new URLSearchParams(searchParams)
-                            params.set('investingFor', e.target.value)
-                            setSearchParams(params)
-                        }}
-                    />
-                </FormProvider>
-                <AccountDetailsCard setIsAddingForMinor={setIsAddingForMinor} />
-            </Stack>
+                    >
+                        <Typography variant="body2">
+                            Main Account Type
+                        </Typography>
+                        <Typography variant="h6">Individual</Typography>
+                    </Card>
+
+                    <Stack direction={isDesktop ? 'row' : 'column'} gap={2}>
+                        <Box
+                            flex={1}
+                            sx={{
+                                '.MuiFormControl-root': {
+                                    width: '100%',
+                                },
+                            }}
+                        >
+                            <RadioButtons
+                                label="Investing For?"
+                                options={investingForOptions}
+                                variant="light"
+                                name="investingFor"
+                                divider
+                                sx={{
+                                    gap: 1,
+                                    padding: 2,
+                                    width: '100%',
+                                }}
+                                onChange={(e) => {
+                                    investingAccountForm?.setValue(
+                                        'investingFor',
+                                        e.target.value
+                                    )
+                                    const params = new URLSearchParams(
+                                        searchParams
+                                    )
+                                    params.set('investingFor', e.target.value)
+                                    setSearchParams(params)
+                                }}
+                            />
+                        </Box>
+                        <Box flex={1}>
+                            <AccountDetailsCard
+                                setIsAddingForMinor={setIsAddingForMinor}
+                            />
+                        </Box>
+                    </Stack>
+                </Stack>
+            </FormProvider>
             <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     loading={postInvestingAccountDetails.isLoading}

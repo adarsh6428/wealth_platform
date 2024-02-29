@@ -135,7 +135,7 @@ export const NomineeAuthentication = ({
                     },
                 }}
             />
-            {!getCustomerNominees.isFetching && (
+            {getCustomerNominees.isFetching && (
                 <Stack
                     zIndex={10}
                     bgcolor="rgba(0, 0, 0, 0.5)"

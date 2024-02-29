@@ -1,5 +1,6 @@
 import { LoadingButton } from '@mui/lab'
 import { Box, Button, Card, Chip, Stack, Typography } from '@mui/material'
+import { useState } from 'react'
 import { ButtonContainer, Header } from 'src/components'
 import {
     EFundSetupSteps,
@@ -9,8 +10,10 @@ import {
 import { isWebUrl } from 'src/utilities'
 import { AccountDetailsCard } from '.'
 import { useAuthClient } from '..'
+import { UploadChequeDialog } from './UploadChequeDialog'
 
 export const AuthenticateClient = () => {
+    const [openChequeDialog, setOpenChequeDialog] = useState(false)
     const { customerData, userAge, permanentAddress } = useCustomerContext()
     const {
         toggleIsSetupStatusOpen,
@@ -50,6 +53,10 @@ export const AuthenticateClient = () => {
 
     return (
         <Stack sx={{ height: '100dvh' }}>
+            <UploadChequeDialog
+                open={openChequeDialog}
+                onClose={() => setOpenChequeDialog(false)}
+            />
             <Header
                 options={{
                     icon: {
@@ -119,6 +126,30 @@ export const AuthenticateClient = () => {
                             <Stack gap={1}>
                                 <LoadingButton
                                     loading={clientAuthMutation.isLoading}
+                                    onClick={() => setOpenChequeDialog(true)}
+                                    variant="contained"
+                                    disabled={
+                                        bseClientDetails?.investingFor.toLowerCase() !==
+                                            'minor' &&
+                                        !bseClientDetails?.nominees.length
+                                    }
+                                >
+                                    Upload Cheque
+                                </LoadingButton>
+                                {bseClientDetails?.investingFor?.toLowerCase() !==
+                                    'minor' &&
+                                    !bseClientDetails?.nominees.length && (
+                                        <Typography variant="body1">
+                                            *Available after nominee setup
+                                        </Typography>
+                                    )}
+                            </Stack>
+                        )}
+                        {/* NOTE: uncomment this section when BSE auth starts working */}
+                        {/* {!bseClientDetails?.isCustomerAuthenticated && (
+                            <Stack gap={1}>
+                                <LoadingButton
+                                    loading={clientAuthMutation.isLoading}
                                     onClick={onAuthenticateClick}
                                     variant="contained"
                                     disabled={
@@ -137,7 +168,7 @@ export const AuthenticateClient = () => {
                                         </Typography>
                                     )}
                             </Stack>
-                        )}
+                        )} */}
                     </Stack>
                 </Card>
                 {bseClientDetails?.investingFor.toLowerCase() !== 'self' && (

@@ -1,4 +1,4 @@
-import { CircularProgress, Container, Stack, Typography } from '@mui/material'
+import { Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { DropDown } from 'src/components'
@@ -94,17 +94,8 @@ export const ProductInformation = () => {
                 </Typography>
             </Stack>
             <QuotationFooter
-                btnContent={
-                    postGenerateBI?.isLoading ? (
-                        <CircularProgress
-                            color="secondary"
-                            size={20}
-                            sx={{ mx: 2.5 }}
-                        />
-                    ) : (
-                        'Next'
-                    )
-                }
+                loading={postGenerateBI?.isLoading}
+                btnContent="Next"
                 amount={selectedPolicy?.modalPremWithTax}
                 onClick={!postGenerateBI?.isLoading ? handleNext : undefined}
             />

@@ -1,6 +1,6 @@
 import { BorderColor } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
-    Button,
     CircularProgress,
     Container,
     IconButton,
@@ -24,6 +24,19 @@ export const CheckPlanOptions = () => {
     const selectedPolicy = planTypeDetails?.find(
         (plan) => plan.id === selectedPolicyType
     )
+
+    if (postGenerateMultipleQuote.isLoading) {
+        return (
+            <CircularProgress
+                sx={{ alignSelf: 'center', mt: 3, mb: 2 }}
+                color="secondary"
+                size={28}
+            />
+        )
+    }
+
+    if (!planTypeDetails?.length) return null
+
     return (
         <Container sx={{ mt: 2 }}>
             <PlanTypesDialog
@@ -57,17 +70,14 @@ export const CheckPlanOptions = () => {
                         <BorderColor />
                     </IconButton>
                 ) : (
-                    <Button
+                    <LoadingButton
+                        loading={postGenerateMultipleQuote.isLoading}
                         onClick={handleGetPlanTypeDetails}
                         variant="contained"
                         sx={{ width: '50%' }}
                     >
-                        {postGenerateMultipleQuote.isLoading ? (
-                            <CircularProgress color="secondary" size={25} />
-                        ) : (
-                            'Check Plans'
-                        )}
-                    </Button>
+                        Check Plans
+                    </LoadingButton>
                 )}
             </Stack>
         </Container>

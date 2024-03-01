@@ -2,6 +2,7 @@ import { Close } from '@mui/icons-material'
 import {
     Button,
     Card,
+    CardActionArea,
     Dialog,
     FormControlLabel,
     Radio,
@@ -74,61 +75,74 @@ export const PlanTypesDialog = ({
                     onChange={(e) => setSelectedPolicyType(e.target.value)}
                 >
                     {planTypeOptions?.map((plan) => (
-                        <Card
-                            key={plan.id}
-                            sx={{
-                                p: 2,
-                                borderRadius: 4,
-                                display: 'grid',
-                                gap: 2,
-                            }}
-                        >
-                            <FormControlLabel
-                                label={
-                                    <Typography variant="h6">
-                                        {plan.sachetName}
-                                    </Typography>
-                                }
-                                value={plan.id}
-                                control={<Radio />}
-                            />
+                        <Card key={plan.id} sx={{ borderRadius: 4 }}>
+                            <CardActionArea
+                                component="label"
+                                sx={{
+                                    p: 2,
+                                    display: 'grid',
+                                    justifyContent: 'unset',
+                                    gap: 2,
+                                }}
+                            >
+                                <FormControlLabel
+                                    label={
+                                        <Typography variant="h6">
+                                            {plan.sachetName}
+                                        </Typography>
+                                    }
+                                    value={plan.id}
+                                    control={<Radio />}
+                                />
 
-                            <Typography variant="body2">
-                                {plan.sachetDescription}
-                            </Typography>
-                            <Stack direction="row" gap={2}>
-                                <Stack flex={1} direction="column" gap={1}>
-                                    <Typography
-                                        color="common.lightgrey"
-                                        variant="body1"
+                                <Typography variant="body2">
+                                    {plan.sachetDescription}
+                                </Typography>
+                                <Stack direction="row" gap={2}>
+                                    <Stack
+                                        flex={1}
+                                        direction="column"
+                                        gap={0.5}
                                     >
-                                        Benefits
-                                    </Typography>
-                                    <Typography variant="h6">
-                                        {symbol}
-                                        {plan.SumAssured}
-                                    </Typography>
-                                </Stack>
-                                <Stack flex={1} direction="column" gap={1}>
-                                    <Typography
-                                        color="common.lightgrey"
-                                        variant="body1"
+                                        <Typography
+                                            color="common.lightgrey"
+                                            variant="body1"
+                                        >
+                                            Benefits
+                                        </Typography>
+                                        <Typography variant="h6">
+                                            {symbol}
+                                            {plan.SumAssured}
+                                        </Typography>
+                                    </Stack>
+                                    <Stack
+                                        flex={1}
+                                        direction="column"
+                                        gap={0.5}
                                     >
-                                        Premium
-                                    </Typography>
-                                    <Typography variant="h6">
-                                        {symbol}
-                                        {plan.ModalPremium}
-                                    </Typography>
+                                        <Typography
+                                            color="common.lightgrey"
+                                            variant="body1"
+                                        >
+                                            Premium
+                                        </Typography>
+                                        <Typography variant="h6">
+                                            {symbol}
+                                            {plan.ModalPremium}
+                                        </Typography>
+                                    </Stack>
                                 </Stack>
-                            </Stack>
+                            </CardActionArea>
                         </Card>
                     ))}
                 </RadioGroup>
             </Stack>
-            <ButtonContainer>
+            <ButtonContainer sx={{ alignItems: 'center' }}>
                 <Button
-                    sx={{ display: selectedPolicyType ? 'block' : 'none' }}
+                    sx={{
+                        display: selectedPolicyType ? 'block' : 'none',
+                        fontSize: 14,
+                    }}
                     variant="text"
                     fullWidth
                     onClick={() => {
@@ -139,9 +153,10 @@ export const PlanTypesDialog = ({
                         })
                     }}
                 >
-                    Clear selection
+                    Clear Selection
                 </Button>
                 <Button
+                    sx={{ fontSize: 14 }}
                     variant="contained"
                     fullWidth
                     onClick={handleOnPlanTypeChange}

@@ -113,5 +113,9 @@ export const useHomePage = () => {
         pendingActivities,
         todoActivities,
         quickLinks,
+        isApiLoading:
+            getAgentActivities.isLoading ||
+            customersWithPendingFna.isLoading ||
+            customersWithPendingApplications.isLoading,
     }
 }

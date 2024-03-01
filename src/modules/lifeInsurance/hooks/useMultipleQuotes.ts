@@ -1,14 +1,14 @@
 import { differenceInYears } from 'date-fns'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { useMutation } from 'react-query'
+import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
-import { IMultipleQuoteResponse, IPostForMultipleQuote } from '..'
+import { IMultipleQuoteResponse } from '..'
 
 export interface IPlanTypeDetails {
     sachetName: string
@@ -51,16 +51,32 @@ export const useMultipleQuotes = () => {
             inputFieldsMaster?.ModalPremium === 2,
     }
 
-    const postGenerateMultipleQuote = useMutation(
-        ['postGenerateMultipleQuote'],
-        (data: IPostForMultipleQuote) =>
-            authAxios.post(getApiUrl('postGenerateMultipleQuote'), data),
-        {
-            onSuccess: (res) => {
-                setShowPlanTypes(true)
-                const resData: IMultipleQuoteResponse[] = res.data.response
+    const payload = {
+        ProductId: policyId ?? '',
+        Inputs: [
+            {
+                key: '@LI_ENTRY_AGE',
+                value: differenceInYears(
+                    new Date(),
+                    new Date(customerData?.dob ?? new Date())
+                ).toString(),
+            },
+            {
+                key: '@LI_GENDER',
+                value: customerData?.gender.toUpperCase() ?? '',
+            },
+        ],
+    }
 
-                const data = resData.map((policyType) => {
+    const postGenerateMultipleQuote = useQuery(
+        ['postGenerateMultipleQuote', policyId],
+        () => authAxios.post(getApiUrl('postGenerateMultipleQuote'), payload),
+        {
+            select: (data) => data?.data?.response as IMultipleQuoteResponse[],
+            enabled: !!customerData,
+            onSuccess: (res) => {
+                if (!res) return
+                const data = res?.map((policyType) => {
                     const planDetail = {
                         sachetName: policyType.sachetName,
                         sachetDescription: policyType.sachetDescription,
@@ -83,29 +99,14 @@ export const useMultipleQuotes = () => {
     )
 
     const handleGetPlanTypeDetails = () => {
-        if (selectedPolicyType) return setShowPlanTypes(true)
-        if (getCustomer.isFetched)
-            postGenerateMultipleQuote.mutate({
-                ProductId: policyId ?? '',
-                Inputs: [
-                    {
-                        key: '@LI_ENTRY_AGE',
-                        value: differenceInYears(
-                            new Date(),
-                            new Date(customerData?.dob ?? new Date())
-                        ).toString(),
-                    },
-                    {
-                        key: '@LI_GENDER',
-                        value: customerData?.gender.toUpperCase() ?? '',
-                    },
-                ],
-            })
+        setShowPlanTypes(true)
+        // if (selectedPolicyType) return setShowPlanTypes(true)
+        // if (getCustomer.isFetched) postGenerateMultipleQuote.mutate()
     }
 
     const handleOnPlanTypeChange = () => {
-        const resData: IMultipleQuoteResponse[] =
-            postGenerateMultipleQuote?.data?.data.response
+        const resData = postGenerateMultipleQuote?.data
+        if (!resData) return
         const parsedInputFieldValues: {
             key: string
             value: string | number

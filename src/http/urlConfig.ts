@@ -128,6 +128,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postDataForAgentKyc: `${COMMON_BASE_URL}/SendKYCOTP`,
     agentOtpVerification: `${COMMON_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
+    sendMessage: `${COMMON_BASE_URL}/SendMessage`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

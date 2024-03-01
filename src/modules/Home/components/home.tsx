@@ -1,4 +1,4 @@
-import { Box, Container, Stack, styled } from '@mui/material'
+import { Box, Container, Stack } from '@mui/material'
 import { LoadingAnimation } from 'src/components'
 import { Activities, Calender, QuickLinks } from '.'
 import { useHomePage } from '..'
@@ -23,6 +23,10 @@ export function HomePage() {
                     flexDirection: { xs: 'column', md: 'row-reverse' },
                     gap: 2,
                     overflowX: 'scroll',
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {
+                        display: 'none',
+                    },
                 }}
             >
                 <Box flex={1}>
@@ -49,25 +53,3 @@ export function HomePage() {
         </Stack>
     )
 }
-
-const SubHeaderStyled = styled(Stack)(({ theme }) => ({
-    backgroundColor: '#1A2A30',
-    height: 65,
-    position: 'sticky',
-    zIndex: 10,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: theme.spacing(2),
-    '.sm-text-gray': {
-        fontSize: '11px',
-        fontWeight: '400',
-        color: theme.palette.common.lightgrey,
-    },
-    '.md-text': {
-        fontSize: '16px',
-        fontWeight: '700',
-    },
-    '.star-color': {
-        color: '#00BF2A',
-    },
-}))

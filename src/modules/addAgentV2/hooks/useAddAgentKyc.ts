@@ -175,9 +175,9 @@ export const useAddAgentKyc = ({
                 }
 
                 isMobileMatched = await hashMobileNumberMatch(
-                    `${AgentData?.mobileNumber}${response.data.response.shareCode}`, // For hashing mobile Number
-                    response.data.response.mobileNo,
-                    response.data.response.aadharNumber.slice(-1)
+                    `${AgentData?.mobileNumber}${response?.data?.response?.shareCode}`, // For hashing mobile Number
+                    response?.data?.response?.mobileNo,
+                    response?.data?.response?.aadharNumber.slice(-1)
                 )
                 setAgentData((p) => ({
                     ...response.data.response,

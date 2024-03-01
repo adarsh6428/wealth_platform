@@ -84,7 +84,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                     background: theme.palette.common.black,
                     padding: '20px',
                     width: '100%',
-                    maxWidth: '600px',
+                    maxWidth: '36rem',
                 },
             }}
             sx={{

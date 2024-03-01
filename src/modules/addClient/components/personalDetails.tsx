@@ -516,7 +516,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Phone Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Phone No. belongs toaasds"
+                                label="Phone No. belongs to"
                                 name="phoneNoBelongsTo"
                             />
                             <TextInput

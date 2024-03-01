@@ -218,7 +218,7 @@ export const useKycSummaryDetails = () => {
                         onSuccess: (res) => {
                             const resData = res.data.response
                             const { customerId } = resData
-                            console.log('test56')
+
                             if (resData?.isAlreadyExits) {
                                 setCustomerId(customerId)
                                 searchParam.set('existing', 'true')
@@ -273,9 +273,7 @@ export const useKycSummaryDetails = () => {
                                     }
                                 )
                             } else {
-                                console.log('test')
                                 queryClient.refetchQueries('getCustomerDetails')
-                                console.log('test3')
                             }
                         },
                     }

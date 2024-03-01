@@ -125,7 +125,10 @@ export const AddAccounts = ({
                                             <IconButton
                                                 disabled={
                                                     watch('bankAccounts')
-                                                        ?.length === 1
+                                                        ?.length === 1 ||
+                                                    bankDetailsForm.watch(
+                                                        'primaryBankAccount'
+                                                    ) === index
                                                 }
                                             >
                                                 <Box

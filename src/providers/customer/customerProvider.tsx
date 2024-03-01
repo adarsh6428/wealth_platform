@@ -95,7 +95,7 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
                 countryMasters.find(
                     (country) =>
                         country.value === primaryBankAccount?.branchCountry
-                )?.label ?? 'India',
+                )?.label ?? primaryBankAccount?.branchCountry,
             branchCode: primaryBankAccount?.branchCode,
         }
 

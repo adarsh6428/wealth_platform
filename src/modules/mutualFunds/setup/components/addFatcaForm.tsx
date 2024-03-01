@@ -7,16 +7,15 @@ import {
     IconButton,
     ListItemText,
     MenuItem,
-    Select,
     Stack,
     Typography,
 } from '@mui/material'
-import { FormProvider, useController, useFormContext } from 'react-hook-form'
+import { FormProvider, useFormContext } from 'react-hook-form'
 import {
+    AutoCompleteInput,
     ButtonContainer,
     DropDown,
     Header,
-    InputWrapper,
     RadioButtons,
     TextInput,
 } from 'src/components'
@@ -25,6 +24,7 @@ import { TFatcaRegistrationSchema } from 'src/utilities'
 import {
     AddressMastersFATCA,
     communicationModeMasters,
+    fatcaCountryById,
     fatcaCountryMasters,
     fatcaDividendPreferenceMasters,
     fatcaIdentificationDocType,
@@ -59,12 +59,7 @@ export const AddFatcaFormDialog = ({
 }: IFatcaFormProps) => {
     const { customerData } = useCustomerContext()
     const fatcaRegistrationForm = useFormContext<TFatcaRegistrationSchema>()
-    const {
-        fieldState: { error },
-    } = useController({
-        name: 'taxResidenceCountry',
-        control: fatcaRegistrationForm.control,
-    })
+
     return (
         <Dialog
             fullScreen
@@ -107,14 +102,73 @@ export const AddFatcaFormDialog = ({
                         placeholder="Enter Place of Birth"
                         name="birthPlace"
                     />
-                    <DropDown
+                    <AutoCompleteInput
                         options={fatcaCountryMasters}
                         variant="light"
                         label="Country of Birth"
                         placeholder="Enter Country of Birth"
                         name="birthCountry"
                     />
-                    <InputWrapper
+                    <AutoCompleteInput
+                        multiple
+                        limitTags={2}
+                        name="taxResidenceCountry"
+                        label="Tax Residence Country"
+                        options={fatcaCountryMasters}
+                        placeholder="Tax Residence Country"
+                        variant="light"
+                        getOptionDisabled={(option) =>
+                            fatcaRegistrationForm?.watch('taxResidenceCountry')
+                                ?.length > 4 &&
+                            !fatcaRegistrationForm
+                                .watch('taxResidenceCountry')
+                                ?.map((country) => country.country)
+                                .includes(option)
+                        }
+                        value={fatcaRegistrationForm
+                            .watch('taxResidenceCountry')
+                            ?.map((country) => country.country)}
+                        onChange={(e, value) => {
+                            if (Array.isArray(value)) {
+                                fatcaRegistrationForm.setValue(
+                                    'taxResidenceCountry',
+                                    value?.map((country) => ({
+                                        country,
+                                        identificationDocument:
+                                            fatcaRegistrationForm
+                                                ?.getValues(
+                                                    'taxResidenceCountry'
+                                                )
+                                                ?.find(
+                                                    (taxResidence) =>
+                                                        taxResidence.country ===
+                                                        country
+                                                )?.identificationDocument ?? '',
+                                        identificationNumber:
+                                            fatcaRegistrationForm
+                                                ?.getValues(
+                                                    'taxResidenceCountry'
+                                                )
+                                                ?.find(
+                                                    (taxResidence) =>
+                                                        taxResidence.country ===
+                                                        country
+                                                )?.identificationNumber ?? '',
+                                    }))
+                                )
+                            }
+                        }}
+                        renderOption={(props, option, { selected }) => (
+                            <MenuItem {...props} value={option}>
+                                <Checkbox checked={selected} />
+                                <ListItemText
+                                    primary={fatcaCountryById[option]}
+                                />
+                            </MenuItem>
+                        )}
+                    />
+
+                    {/* <InputWrapper
                         label="Tax Residence Country"
                         error={!!error}
                         helperText={error?.message}
@@ -174,7 +228,7 @@ export const AddFatcaFormDialog = ({
                                 </MenuItem>
                             ))}
                         </Select>
-                    </InputWrapper>
+                    </InputWrapper> */}
                     <Stack
                         borderLeft="2px solid"
                         borderColor="common.lightgrey"
@@ -187,8 +241,8 @@ export const AddFatcaFormDialog = ({
                     >
                         {fatcaRegistrationForm
                             ?.watch('taxResidenceCountry')
-                            ?.map((country, index) => (
-                                <Stack key={country.country}>
+                            ?.map((taxResidence, index) => (
+                                <Stack key={taxResidence.country}>
                                     <Stack
                                         direction="row"
                                         justifyContent="space-between"
@@ -201,7 +255,7 @@ export const AddFatcaFormDialog = ({
                                                 fatcaCountryMasters.find(
                                                     (masterCountry) =>
                                                         masterCountry.value ===
-                                                        country.country
+                                                        taxResidence.country
                                                 )?.label
                                             }
                                         </Typography>
@@ -217,7 +271,7 @@ export const AddFatcaFormDialog = ({
                                                             (
                                                                 registeredCountry
                                                             ) =>
-                                                                country.country !==
+                                                                taxResidence.country !==
                                                                 registeredCountry.country
                                                         )
                                                 )
@@ -234,19 +288,16 @@ export const AddFatcaFormDialog = ({
                                         borderLeft="2px solid"
                                         borderColor="common.lightgrey"
                                     >
-                                        <DropDown
-                                            sx={{
-                                                backgroundColor:
-                                                    'background.paper',
-                                            }}
+                                        <AutoCompleteInput
+                                            variant="light"
                                             options={fatcaIdentificationDocType}
                                             label="Identification Document Type"
                                             name={`taxResidenceCountry.${index}.identificationDocument`}
                                             placeholder="Select Identification Document"
-                                            onChange={(e) => {
+                                            onChange={(e, value) => {
                                                 fatcaRegistrationForm.setValue(
                                                     `taxResidenceCountry.${index}.identificationDocument`,
-                                                    e.target.value as string
+                                                    value as string
                                                 )
                                                 fatcaRegistrationForm.trigger(
                                                     `taxResidenceCountry.${index}.identificationNumber`

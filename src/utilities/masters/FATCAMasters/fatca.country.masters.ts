@@ -1008,3 +1008,8 @@ export const fatcaCountryMasters = [
         label: 'Zimbabwe',
     },
 ]
+
+export const fatcaCountryById = fatcaCountryMasters.reduce(
+    (acc, curr) => ({ ...acc, [curr.value]: curr.label }),
+    {} as Record<string, string>
+)

@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import { useEffect, useState } from 'react'
 import { useMutation } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMFSetupFormContext } from 'src/providers'
 
@@ -12,6 +13,9 @@ export const useNomineeAuthentication = (customerId: string) => {
     const [otpRefId, setOtpRefId] = useState<string>()
     const [isPending, setIsPending] = useState(true)
     const { bseClientDetails } = useMFSetupFormContext()
+    const [searchParams] = useSearchParams()
+    const bseClientCode =
+        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
 
     const sendOtpForNomineeAuth = useMutation(
         ['sendOtpForNomineeAuth'],
@@ -37,7 +41,7 @@ export const useNomineeAuthentication = (customerId: string) => {
                 sendOtpForNomineeAuth.mutate({
                     customerId: customerId ?? '',
                     ipAddress: res.data.ip,
-                    bseClientCode: bseClientDetails?.bseRegistrationId ?? '',
+                    bseClientCode,
                 })
             },
         }

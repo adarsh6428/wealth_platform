@@ -49,7 +49,11 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
 
     const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
     const toggleIsSetupStatusOpen = useCallback(
-        (toggle?: boolean, additionalParams?: Record<string, string>) => {
+        (
+            toggle?: boolean,
+            additionalParams?: Record<string, string>,
+            options?: { replace?: boolean }
+        ) => {
             const param = new URLSearchParams(searchParam)
             param.set(
                 'stat',
@@ -62,7 +66,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     param.set(key, value)
                 })
             }
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
         [isFundSetupStatusOpen, searchParam, setSearchParam]
     )
@@ -80,7 +84,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const isEditInvestingAccount = getEditStatus()
 
     const toggleEditInvestingAccount = useCallback(
-        (toggle?: boolean) => {
+        (toggle?: boolean, options?: { replace?: boolean }) => {
             const param = new URLSearchParams(searchParam)
             param.set(
                 'editAcc',
@@ -89,23 +93,38 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     : toggle
                 ).toString()
             )
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
         [isEditInvestingAccount, searchParam, setSearchParam]
     )
 
     const setActiveFundSetupStep = useCallback(
-        (step: EFundSetupSteps, additionalParams?: Record<string, string>) => {
+        (
+            step: EFundSetupSteps,
+            additionalParams?: Record<string, string>,
+            options?: { replace?: boolean }
+        ) => {
             const param = new URLSearchParams(searchParam)
+            if (
+                !searchParams.get('bseId') &&
+                bseClientDetails?.bseRegistrationId
+            ) {
+                param.set('bseId', bseClientDetails?.bseRegistrationId)
+            }
             param.set('activeStep', step)
             if (additionalParams) {
                 Object.entries(additionalParams).forEach(([key, value]) => {
                     param.set(key, value)
                 })
             }
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
-        [searchParam, setSearchParam]
+        [
+            bseClientDetails?.bseRegistrationId,
+            searchParam,
+            searchParams,
+            setSearchParam,
+        ]
     )
 
     const handleResetToLastStep = useCallback(

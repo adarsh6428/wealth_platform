@@ -27,6 +27,7 @@ import {
     fatcaCountryById,
     fatcaCountryMasters,
     fatcaDividendPreferenceMasters,
+    fatcaIdentificationById,
     fatcaIdentificationDocType,
     incomeSlabMasters,
     sourceOfIncome,
@@ -309,6 +310,12 @@ export const AddFatcaFormDialog = ({
                                             label="Identification Number"
                                             placeholder="Enter Identification Number"
                                             name={`taxResidenceCountry.${index}.identificationNumber`}
+                                            uppercaseOnly={
+                                                fatcaRegistrationForm.watch(
+                                                    `taxResidenceCountry.${index}.identificationDocument`
+                                                ) ===
+                                                fatcaIdentificationById.C?.value
+                                            }
                                         />
                                     </Stack>
                                 </Stack>

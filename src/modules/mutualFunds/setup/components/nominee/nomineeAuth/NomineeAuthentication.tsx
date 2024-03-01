@@ -130,7 +130,9 @@ export const NomineeAuthentication = ({
                     iconAction: {
                         secondary: () => {
                             setOpenNomineeAuthentication(false)
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                 }}

@@ -74,8 +74,10 @@ export const useMandateRegistration = () => {
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
     const [mandates, setMandates] = useState<IMandateDetail[]>([])
     const { customerId } = useParams()
-    const [searchParam] = useSearchParams()
-    const bseClientRegistrationId = searchParam.get('bseId') ?? ''
+    const [searchParams] = useSearchParams()
+    const bseClientRegistrationId =
+        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
+
     const { userLoggedInData } = useLoginStore()
 
     const { setShowMandateResult } = useMFSetupFormContext()

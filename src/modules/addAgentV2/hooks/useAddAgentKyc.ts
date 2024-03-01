@@ -213,7 +213,6 @@ export const useAddAgentKyc = ({
             },
             onError: (error: AxiosError) => {
                 updateErrorMessage(error?.message)
-                console.log('test')
                 setOtpError('Invalid otp')
             },
         }

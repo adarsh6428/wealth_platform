@@ -1,87 +1,7 @@
-import { Stars } from '@mui/icons-material'
-import {
-    Box,
-    Container,
-    Stack,
-    styled,
-    Typography,
-    useTheme,
-} from '@mui/material'
+import { Box, Container, Stack, styled } from '@mui/material'
 import { LoadingAnimation } from 'src/components'
-import { PerformanceProgress } from 'src/components/common/PerformanceProgress'
 import { Activities, Calender, QuickLinks } from '.'
 import { useHomePage } from '..'
-
-const SubHeader = () => {
-    const theme = useTheme()
-
-    return (
-        <SubHeaderStyled direction="row">
-            <Box>
-                <Stack flexDirection="row" justifyContent="center">
-                    <PerformanceProgress
-                        progressValue={3}
-                        maxValue={6}
-                        hideContent
-                        isBlock
-                        size={20}
-                        thickness={22}
-                        background={theme.palette.primary.dark}
-                    />
-                    <Typography
-                        display="flex"
-                        flexDirection="row"
-                        paddingLeft="5px"
-                    >
-                        <Typography className="md-text">03</Typography>/06
-                    </Typography>
-                </Stack>
-                <Typography className="sm-text-gray">
-                    Activities Closed
-                </Typography>
-            </Box>
-            <Box>
-                <Stack flexDirection="row" justifyContent="center">
-                    <PerformanceProgress
-                        progressValue={12}
-                        maxValue={36}
-                        hideContent
-                        isBlock
-                        size={20}
-                        thickness={22}
-                        background={theme.palette.primary.dark}
-                    />
-                    <Typography
-                        display="flex"
-                        flexDirection="row"
-                        paddingLeft="5px"
-                        paddingBottom="2px"
-                    >
-                        <Typography className="md-text">12</Typography>/36
-                    </Typography>
-                </Stack>
-                <Typography className="sm-text-gray">
-                    Sales This Month
-                </Typography>
-            </Box>
-            <Box>
-                <Stack flexDirection="row" justifyContent="center">
-                    <Stars className="star-color" />
-                    <Typography
-                        display="flex"
-                        flexDirection="row"
-                        paddingLeft="5px"
-                    >
-                        <Typography className="md-text">#02</Typography>/27
-                    </Typography>
-                </Stack>
-                <Typography className="sm-text-gray">
-                    Productivity Rank
-                </Typography>
-            </Box>
-        </SubHeaderStyled>
-    )
-}
 
 export function HomePage() {
     const {
@@ -96,7 +16,6 @@ export function HomePage() {
 
     return (
         <Stack direction="column">
-            {/* <SubHeader /> */}
             <Container
                 sx={{
                     display: 'flex',
@@ -106,8 +25,10 @@ export function HomePage() {
                     overflowX: 'scroll',
                 }}
             >
-                <QuickLinks quickLinks={quickLinks} />
-                <Stack direction="column">
+                <Box flex={1}>
+                    <QuickLinks quickLinks={quickLinks} />
+                </Box>
+                <Stack direction="column" flex={1}>
                     <Calender
                         selectedDate={selectedDate}
                         setSelectedDate={setSelectedDate}

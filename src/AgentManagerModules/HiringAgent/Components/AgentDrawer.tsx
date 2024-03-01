@@ -84,7 +84,7 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                     background: theme.palette.common.black,
                     padding: '20px',
                     width: '100%',
-                    maxWidth: '450px',
+                    maxWidth: '600px',
                 },
             }}
             sx={{
@@ -406,6 +406,36 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                         <Typography variant="h5" sx={{ mt: 2 }}>
                                             KYC Verified Data
                                         </Typography>
+                                        <Stack gap={1} mt={2}>
+                                            <Stack
+                                                flexDirection="row"
+                                                alignItems="center"
+                                                gap={0.5}
+                                            >
+                                                {agentDetailAPI.isnamematchwithkyc ? (
+                                                    <Check className="check-color" />
+                                                ) : (
+                                                    <Close className="red-icon" />
+                                                )}
+                                                <Typography variant="body2">
+                                                    Name Matched with KYC
+                                                </Typography>
+                                            </Stack>
+                                            <Stack
+                                                flexDirection="row"
+                                                alignItems="center"
+                                                gap={0.5}
+                                            >
+                                                {agentDetailAPI.ismobilematchwithkyc ? (
+                                                    <Check className="check-color" />
+                                                ) : (
+                                                    <Close className="red-icon" />
+                                                )}
+                                                <Typography variant="body2">
+                                                    Mobile Matched with KYC
+                                                </Typography>
+                                            </Stack>
+                                        </Stack>
 
                                         <Grid
                                             container
@@ -866,6 +896,9 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     },
     '.check-color': {
         color: theme.palette.common.lightGreen,
+    },
+    '.red-icon': {
+        color: theme.palette.common.redWarning,
     },
     '.border-padding': {
         paddingTop: theme.spacing(1.5),

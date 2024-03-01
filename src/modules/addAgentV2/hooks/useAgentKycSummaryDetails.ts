@@ -19,6 +19,8 @@ export interface IAddAgentV2 {
     lastName: string
     middleName: string
     fullName: string
+    isnamematchwithkyc: boolean
+    ismobilematchwithkyc: boolean
     panNumber: string
     AadharNo: string
     dob: Date
@@ -188,7 +190,7 @@ export const useAgentKycSummaryDetails = () => {
         if (!!AgentData && values.addresses) {
             setAgentData({
                 ...AgentData,
-                fullName: values.fullName ?? '',
+                fullname: values.fullName ?? '',
                 iscommunicationaddsame: values?.isCommunicationAddSame ?? '',
                 dob: values?.dateOfBirth,
                 gender: values?.gender,
@@ -233,6 +235,8 @@ export const useAgentKycSummaryDetails = () => {
             middleName,
             lastName,
             fullName,
+            isnamematchwithkyc: AgentData?.isnamematchwithkyc ?? false,
+            ismobilematchwithkyc: AgentData?.ismobilematchwithkyc ?? false,
             panNumber: values?.panNo ?? '',
             AadharNo: values?.aadhaarNo ?? '',
             dob: addDays(values?.dateOfBirth, 1),

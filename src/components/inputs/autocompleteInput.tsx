@@ -71,7 +71,8 @@ export function AutoCompleteInput<
                 )}
                 componentsProps={{
                     paper: {
-                        elevation: 8,
+                        elevation: 10,
+                        sx: { backgroundColor: 'primary.dark' },
                     },
                 }}
                 {...rest}

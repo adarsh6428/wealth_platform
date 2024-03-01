@@ -82,7 +82,7 @@ export const PersonalDetails = () => {
                                     },
                                     {
                                         label: 'Transgender',
-                                        value: 't',
+                                        value: 'o',
                                     },
                                     // {
                                     //     label: 'Others',
@@ -516,7 +516,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Phone Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Phone No. belongs to"
+                                label="Phone No. belongs toaasds"
                                 name="phoneNoBelongsTo"
                             />
                             <TextInput

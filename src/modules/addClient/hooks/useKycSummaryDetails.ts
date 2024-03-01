@@ -33,8 +33,13 @@ interface IUpdateCustomerAddressData {
 }
 
 export const useKycSummaryDetails = () => {
-    const { clientData, isSkippingKyc, setActiveStep, setForwardAction } =
-        useAddClientContext()
+    const {
+        clientData,
+        setClientData,
+        isSkippingKyc,
+        setActiveStep,
+        setForwardAction,
+    } = useAddClientContext()
     const { dialCode } = useCountryContext()
     const [searchParam, setSearchParam] = useSearchParams()
 
@@ -73,10 +78,12 @@ export const useKycSummaryDetails = () => {
             aadhaar: clientData?.aadharNumber ?? '',
             dateOfBirth: clientData?.dob,
             fullName: friendlyNameArray.join(' ') ?? '',
-            gender:
-                ReverseGenderMap[
-                    (clientData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
-                ] ?? 'm',
+            gender: customerId
+                ? clientData?.gender
+                : ReverseGenderMap[
+                      (clientData?.gender as keyof typeof ReverseGenderMap) ??
+                          'm'
+                  ] ?? 'm',
             mobileNo: clientData?.mobileNo?.toString() ?? '',
             phoneNoBelongsTo: clientData?.phoneNoBelongsTo ?? '',
             emailId: clientData?.emailId ?? '',
@@ -124,8 +131,19 @@ export const useKycSummaryDetails = () => {
             authAxios.post(getApiUrl('postAddress'), values)
     )
 
-    const addCustomer = useMutation(['addCustomer'], (values: IAddClient) =>
-        authAxios.post(getApiUrl('addCustomer'), values)
+    const addCustomer = useMutation(
+        ['addCustomer'],
+        (values: IAddClient) =>
+            authAxios.post(getApiUrl('addCustomer'), values),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setClientData((prev) => ({
+                    ...(prev ?? {}),
+                    ...resData,
+                }))
+            },
+        }
     )
 
     const onSummaryDetailsSubmit = useCallback(
@@ -162,6 +180,7 @@ export const useKycSummaryDetails = () => {
                             })
                     )
                     await Promise.all([updateAddressApi])
+
                     setActiveStep(EAddClientSteps.addDoc)
                 }
                 // if (!!clientData && values.addresses) {
@@ -199,7 +218,7 @@ export const useKycSummaryDetails = () => {
                         onSuccess: (res) => {
                             const resData = res.data.response
                             const { customerId } = resData
-
+                            console.log('test56')
                             if (resData?.isAlreadyExits) {
                                 setCustomerId(customerId)
                                 searchParam.set('existing', 'true')
@@ -254,7 +273,9 @@ export const useKycSummaryDetails = () => {
                                     }
                                 )
                             } else {
+                                console.log('test')
                                 queryClient.refetchQueries('getCustomerDetails')
+                                console.log('test3')
                             }
                         },
                     }

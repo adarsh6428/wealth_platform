@@ -294,6 +294,7 @@ const KYCForm = () => {
                                                     className="button"
                                                     variant="contained"
                                                     color="info"
+                                                    disabled={otp.length !== 6}
                                                 >
                                                     FETCH DATA
                                                 </LoadingButton>

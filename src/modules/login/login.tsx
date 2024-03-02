@@ -96,6 +96,7 @@ export default function Login() {
                                                 color="info"
                                                 variant="contained"
                                                 type="submit"
+                                                disabled={otp.length !== 6}
                                             >
                                                 Login
                                             </LoadingButton>

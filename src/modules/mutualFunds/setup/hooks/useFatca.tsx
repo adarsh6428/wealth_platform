@@ -31,7 +31,6 @@ export const useFatcaRegistration = ({
         Record<string, string>
     >({})
     const [searchParam] = useSearchParams()
-    const bseClientRegId = searchParam.get('bseId') ?? ''
     const { customerData } = useCustomerContext()
     const {
         bseClientDetails,
@@ -39,6 +38,9 @@ export const useFatcaRegistration = ({
         jointAccountHolderDetails,
         minorDetails,
     } = useMFSetupFormContext()
+
+    const bseClientRegId =
+        bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
 
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
         resolver: yupResolver(fatcaRegistrationSchema),

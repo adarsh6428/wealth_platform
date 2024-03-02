@@ -53,7 +53,9 @@ export const MutualFundsAccountSetup = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {
@@ -100,7 +102,7 @@ export const MutualFundsAccountSetup = () => {
                             )
                             const params = new URLSearchParams(searchParams)
                             params.set('investingFor', e.target.value)
-                            setSearchParams(params)
+                            setSearchParams(params, { replace: true })
                         }}
                     />
                 </FormProvider>

@@ -16,7 +16,11 @@ import { Fragment } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext, useCustomerContext } from 'src/providers'
+import {
+    useCountryContext,
+    useCustomerContext,
+    useGlobalContext,
+} from 'src/providers'
 import {
     EFundSetupSteps,
     fundStepStatusParam,
@@ -40,19 +44,32 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
     const [searchParams] = useSearchParams()
     const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
     const {
-        toggleIsSetupStatusOpen,
         setActiveFundSetupStep,
         bseClientDetails,
         jointAccountHolderDetails,
         minorDetails,
         setOpenNomineeAuthentication,
     } = useMFSetupFormContext()
+    const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const [searchParam] = useSearchParams()
+    const { confirmBeforeAction } = useGlobalContext()
     const goalId = searchParam.get('goalId')
     const fundId = searchParam.get('fundId')
 
-    const navigate = useNavigate()
+    const handleClose = () => {
+        confirmBeforeAction(
+            () => {
+                navigate('/', { replace: true })
+            },
+            {
+                title: 'Exit Mutual Fund Setup',
+                description: 'Are you sure you want to exit Mutual Fund Setup?',
+                confirmText: 'Proceed Home',
+                cancelText: 'Cancel',
+            }
+        )
+    }
 
     const users = [
         customerData,
@@ -277,8 +294,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                     },
                     iconAction: {
                         secondary: () => {
-                            navigate(-1)
-                            toggleIsSetupStatusOpen(false)
+                            handleClose()
                         },
                     },
                 }}

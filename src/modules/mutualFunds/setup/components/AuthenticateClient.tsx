@@ -2,11 +2,7 @@ import { LoadingButton } from '@mui/lab'
 import { Box, Button, Card, Chip, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer, Header } from 'src/components'
-import {
-    EFundSetupSteps,
-    useCustomerContext,
-    useMFSetupFormContext,
-} from 'src/providers'
+import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
 import { isWebUrl } from 'src/utilities'
 import { AccountDetailsCard } from '.'
 import { useAuthClient } from '..'
@@ -41,7 +37,9 @@ export const AuthenticateClient = () => {
                 }
                 // if (res.data.response === 'Authenticated !') {
                 getBseClientDetails?.refetch()
-                toggleIsSetupStatusOpen(true)
+                toggleIsSetupStatusOpen(true, undefined, {
+                    replace: true,
+                })
                 //     return
                 // }
 
@@ -69,7 +67,9 @@ export const AuthenticateClient = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {
@@ -185,8 +185,9 @@ export const AuthenticateClient = () => {
                     fullWidth
                     variant="text"
                     onClick={() => {
-                        setActiveFundSetupStep(EFundSetupSteps.accountSetup)
-                        toggleEditInvestingAccount(true)
+                        toggleEditInvestingAccount(true, {
+                            replace: true,
+                        })
                     }}
                 >
                     {/* Edit investing account details */}

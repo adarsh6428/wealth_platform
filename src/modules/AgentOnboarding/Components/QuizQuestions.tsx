@@ -13,7 +13,6 @@ import {
 } from '@mui/material'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useUpdateAgent, useUserQuestionAnswers } from 'src/AgentManagerModules'
-import { useViewPort } from 'src/hooks'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { IQuizSelectedAnswers, useQuizOnboarding } from '..'
 
@@ -24,7 +23,6 @@ export const QuizQuestion = () => {
     const { AgentData } = useAddAgentContext()
     const { questionAnswerData, getUserQuestionAnswers } =
         useUserQuestionAnswers(AgentData?.userId ?? '', '1')
-    const { isDesktop } = useViewPort()
     const [currentQuestion, setCurrentQuestion] = useState(0)
     const [openCongDialog, setOpenCongDialog] = useState<boolean>(false)
     const [selectedAnswers, setSelectedAnswers] = useState<
@@ -70,11 +68,7 @@ export const QuizQuestion = () => {
         setOpenCongDialog((prev) => !prev)
     }
 
-    const handleSelectedAnswer = (
-        answerid: number,
-        questionid: number,
-        index: number
-    ) => {
+    const handleSelectedAnswer = (answerid: number, questionid: number) => {
         setSelectedAnswers((prevState) => {
             const newSelectedAnswers = [...prevState]
 
@@ -204,8 +198,7 @@ export const QuizQuestion = () => {
                                                             onClick={() => {
                                                                 handleSelectedAnswer(
                                                                     option.questansid,
-                                                                    option.questionid,
-                                                                    index
+                                                                    option.questionid
                                                                 )
                                                             }}
                                                         >

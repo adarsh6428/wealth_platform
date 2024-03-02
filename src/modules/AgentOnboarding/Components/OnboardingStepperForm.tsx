@@ -29,6 +29,7 @@ import {
     AddAgentKyc,
 } from 'src/modules/addAgentV2/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { rolesResponsibilities } from '..'
 import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
@@ -121,42 +122,17 @@ export const OnboardingStepperForm = () => {
                         </Typography>
 
                         <List>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Sell pre-underwritten Insurance policies"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Sell complex insurance policies via BQP"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Onboard more agents"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Another feature that could be decided later"
-                                />
-                            </ListItem>
+                            {rolesResponsibilities.map((role) => (
+                                <ListItem key={role} className="form-list-item">
+                                    <ListItemIcon className="form-list-item-icon">
+                                        <Done />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="form-list-item-text"
+                                        primary={role}
+                                    />
+                                </ListItem>
+                            ))}
                         </List>
 
                         <Divider />

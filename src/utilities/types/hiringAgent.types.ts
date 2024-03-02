@@ -94,3 +94,12 @@ export interface ISaveAgentMasterData {
     roleCode: string
     loggedUserID: string
 }
+
+export interface FileData {
+    name: string
+    subtype: string
+    file: string
+    fileName: string
+    userDocId: number
+    isRequired: boolean
+}

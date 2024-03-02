@@ -102,6 +102,46 @@ export const AgentProfile = () => {
         fullAddress = 'Not Available'
     }
 
+    const sidebarProfileInfo = [
+        {
+            icon: <ContactMailOutlined className="white-icon" />,
+            text: agentDetailAPI?.userId,
+        },
+        {
+            icon: <LocalPhoneOutlined className="white-icon" />,
+            text: agentDetailAPI?.mobileNumber,
+        },
+        {
+            icon: <EmailOutlined className="white-icon" />,
+            text: agentDetailAPI?.emailId,
+        },
+        {
+            icon:
+                agentDetailAPI?.gender?.toLowerCase() === 'm' ||
+                agentDetailAPI?.gender?.toLowerCase() === 'male' ? (
+                    <MaleOutlined className="white-icon" />
+                ) : agentDetailAPI?.gender?.toLowerCase() === 'f' ||
+                  agentDetailAPI?.gender?.toLowerCase() === 'female' ? (
+                    <FemaleOutlined className="white-icon" />
+                ) : (
+                    ''
+                ),
+            text: `${calculateAge(
+                agentDetailAPI?.dob ?? ''
+            )}, ${agentDetailAPI?.gender}`,
+        },
+        {
+            icon: <CakeOutlined className="white-icon" />,
+            text: convertTimestamp(
+                agentDetailAPI?.dob ?? new Date().toString()
+            ),
+        },
+        {
+            icon: <HomeOutlined className="white-icon" />,
+            text: fullAddress,
+        },
+    ]
+
     useEffect(() => {
         setSearchText(searchParams.get('agentId') ?? '')
     })
@@ -175,77 +215,15 @@ export const AgentProfile = () => {
                             <Divider className="divider" />
 
                             <List className="agent-profile-info" dense>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <ContactMailOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.userId}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <LocalPhoneOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.mobileNumber}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <EmailOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.emailId}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        {agentDetailAPI?.gender?.toLowerCase() ===
-                                            'm' ||
-                                        agentDetailAPI?.gender?.toLowerCase() ===
-                                            'male' ? (
-                                            <MaleOutlined className="white-icon" />
-                                        ) : agentDetailAPI?.gender?.toLowerCase() ===
-                                              'f' ||
-                                          agentDetailAPI?.gender?.toLowerCase() ===
-                                              'female' ? (
-                                            <FemaleOutlined className="white-icon" />
-                                        ) : (
-                                            ''
-                                        )}
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={`${calculateAge(
-                                            agentDetailAPI?.dob ?? ''
-                                        )}, ${agentDetailAPI?.gender}`}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <CakeOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={convertTimestamp(
-                                            agentDetailAPI?.dob ??
-                                                new Date().toString()
-                                        )}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <HomeOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={fullAddress}
-                                    />
-                                </ListItem>
+                                {sidebarProfileInfo.map((info) => (
+                                    <ListItem key={info.text} disableGutters>
+                                        <ListItemIcon>{info.icon}</ListItemIcon>
+                                        <ListItemText
+                                            className="light-text"
+                                            primary={info.text}
+                                        />
+                                    </ListItem>
+                                ))}
                             </List>
                         </Box>
                     </Grid>

@@ -15,13 +15,26 @@ export const ProfileDocuments = () => {
         (docs) => docs.type === 'USER_ID_PROOF'
     )
 
-    const [docDetails, setDocDetails] = useState(docsDetails)
+    interface DocumentNames {
+        PAN: string
+        ACS: string
+        Voter: string
+        APP: string
+        [key: string]: string
+    }
+
+    const documentName: DocumentNames = {
+        PAN: 'PAN Card',
+        ACS: 'Aadhaar Card',
+        Voter: 'Voter ID Card',
+        APP: 'Profile Photo',
+    }
 
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
                 <Stack className="certificate-list">
-                    {docDetails?.map((item, index) => (
+                    {docsDetails?.map((item, index) => (
                         <Stack
                             key={item.userDocId}
                             className={clsx('document-list-item', {
@@ -29,7 +42,7 @@ export const ProfileDocuments = () => {
                             })}
                         >
                             <Typography variant="h6" className="title">
-                                {item.docName}
+                                {documentName[item.shortname]}
                             </Typography>
                             <Divider flexItem />
                             <Button
@@ -45,7 +58,7 @@ export const ProfileDocuments = () => {
                     ))}
                 </Stack>
 
-                {docDetails?.map(
+                {docsDetails?.map(
                     (item, index) =>
                         index === activeDocNumber && (
                             <Stack
@@ -53,7 +66,7 @@ export const ProfileDocuments = () => {
                                 className="image-container"
                             >
                                 <Typography variant="h6" className="title">
-                                    {item.docName}
+                                    {documentName[item.shortname]}
                                 </Typography>
                                 <Box className="image-section">
                                     <img

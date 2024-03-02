@@ -17,9 +17,7 @@ export const fundSetupSteps = [
     'FATCA',
 ] as EFundSetupSteps[]
 export const FundSetupForm = () => {
-    const { activeFundSetupStep, setActiveFundSetupStep } =
-        useMFSetupFormContext()
-    const navigate = useNavigate()
+    const { activeFundSetupStep } = useMFSetupFormContext()
     const [searchParam] = useSearchParams()
     const userType = searchParam.get('investingFor')
 

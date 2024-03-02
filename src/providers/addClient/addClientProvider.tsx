@@ -75,7 +75,10 @@ export const AddClientProvider = () => {
         {
             onSuccess: (res) => {
                 const resData = res?.data?.response
-                setClientData(resData)
+                setClientData((prev) => ({
+                    ...(prev ?? {}),
+                    ...resData,
+                }))
             },
             onError: (err) => console.log(err),
             enabled: !!customerId,

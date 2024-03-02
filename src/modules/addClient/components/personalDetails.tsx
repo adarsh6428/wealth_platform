@@ -82,7 +82,7 @@ export const PersonalDetails = () => {
                                     },
                                     {
                                         label: 'Transgender',
-                                        value: 't',
+                                        value: 'o',
                                     },
                                     // {
                                     //     label: 'Others',

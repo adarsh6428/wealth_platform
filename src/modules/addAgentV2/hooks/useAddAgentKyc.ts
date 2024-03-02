@@ -126,12 +126,59 @@ export const useAddAgentKyc = ({
         }
     )
 
+    const sha256 = async (mobileNumberHash: string) => {
+        const encoder = new TextEncoder()
+        const data = encoder.encode(mobileNumberHash)
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+
+        const hashArray = Array.from(new Uint8Array(hashBuffer))
+        const hashHex = hashArray
+            .map((byte) => byte.toString(16).padStart(2, '0'))
+            .join('')
+        return hashHex
+    }
+
+    const hashMobileNumberMatch = async (
+        mobileNumber: string,
+        aadharMobileHash: string,
+        aadharLastDigit: string
+    ) => {
+        let hashNumber = await sha256(mobileNumber)
+
+        if (parseInt(aadharLastDigit, 10) > 1) {
+            const promises = Array.from(
+                { length: parseInt(aadharLastDigit, 10) - 1 },
+                (_, i) => i + 2
+            ).map(async () => {
+                hashNumber = await sha256(hashNumber)
+            })
+
+            await Promise.all(promises)
+        }
+
+        return hashNumber.toLowerCase() === aadharMobileHash.toLowerCase()
+    }
+
     const verifyAgentOtp = useMutation(
         ['agentOtpVerification'],
         (values: { otp: string; refId: string }) =>
             authAxios.get(getApiUrl('agentOtpVerification', values)),
         {
-            onSuccess: (response) => {
+            onSuccess: async (response) => {
+                let isNameMatched = false
+                let isMobileMatched = false
+                if (
+                    AgentData?.fullname?.toLowerCase() ===
+                    response.data.response.fullName.toLowerCase()
+                ) {
+                    isNameMatched = true
+                }
+
+                isMobileMatched = await hashMobileNumberMatch(
+                    `${AgentData?.mobileNumber}${response?.data?.response?.shareCode}`, // For hashing mobile Number
+                    response?.data?.response?.mobileNo,
+                    response?.data?.response?.aadharNumber.slice(-1)
+                )
                 setAgentData((p) => ({
                     ...response.data.response,
                     channelid: p?.channelid,
@@ -139,6 +186,8 @@ export const useAddAgentKyc = ({
                     userRole: p?.userRole,
                     roleName: p?.roleName,
                     education: p?.education,
+                    ismobilematchwithkyc: isMobileMatched,
+                    isnamematchwithkyc: p?.isnamematchwithkyc ?? isNameMatched,
                     aadharlinked: response.data.response.aadharlinked,
                     aadharmatch: response.data.response.aadharmatch,
                     panstatus: response.data.response.panstatus,

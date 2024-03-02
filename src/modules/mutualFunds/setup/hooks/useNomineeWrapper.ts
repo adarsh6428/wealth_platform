@@ -23,7 +23,6 @@ export const useNomineeWrapper = () => {
     const [savedForm, setSavedForm] = useState<TNomineeSchema[]>([])
     const [nomineesAuthenticated, setNomineesAuthenticated] = useState(false)
     const [searchParam] = useSearchParams()
-    const bseClientCode = searchParam.get('bseId')
     const [isAuthPrimaryClientOpen, setIsAuthPrimaryClientOpen] =
         useState(false)
     const {
@@ -33,12 +32,15 @@ export const useNomineeWrapper = () => {
         setOpenNomineeAuthentication,
     } = useMFSetupFormContext()
 
+    const bseClientCode =
+        bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
+
     const getCustomerNominees = useQuery(
         ['getCustomerNominees'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getCustomerNominees', {
-                    bseClientCode: bseClientCode ?? '',
+                    bseClientCode,
                 })
             ),
         {
@@ -96,7 +98,7 @@ export const useNomineeWrapper = () => {
     const handleNext = () => {
         if (addUpdateNominee.isLoading) return
         addUpdateNominee.mutate({
-            bseclientRegId: bseClientCode ?? '',
+            bseclientRegId: bseClientCode,
             nominees: savedForm
                 .filter(({ nomineeId, isActive }) => nomineeId || isActive)
                 .map((nominee) => ({

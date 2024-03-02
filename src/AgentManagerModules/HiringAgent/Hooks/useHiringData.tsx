@@ -15,6 +15,7 @@ import {
     IAgentLabels,
     IAgentStatusColors,
     IQuestion,
+    ISaveAgentMasterData,
     RoleMasterData,
     onBoardAgentSchema,
 } from 'src/utilities'
@@ -334,15 +335,6 @@ export const useRoleMasterData = () => {
     return { roleMasterData, getRoleMasterData }
 }
 
-interface ISaveAgentMasterData {
-    firstName: string
-    lastName: string
-    mobileNumber: string
-    emailId: string
-    roleCode: string
-    loggedUserID: string
-}
-
 export const useSaveUserData = () => {
     const { agentLoggedInData } = useAgentManagerStore()
 
@@ -359,9 +351,14 @@ export const useSaveUserData = () => {
     const [submitSuccess, setSubmitSuccess] = useState<boolean>(false)
 
     const handleFormSubmit = saveUserDataForm.handleSubmit((data) => {
+        const nameParts = data.name?.split(' ')
         useSaveAgentUserData.mutate({
-            firstName: data.name?.split(' ')[0] ?? '',
-            lastName: data.name?.split(' ')[1] ?? '',
+            firstName: nameParts[0] ?? '',
+            middlename:
+                nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '',
+            lastName:
+                nameParts.length > 1 ? nameParts[nameParts.length - 1] : '',
+            fullname: data.name,
             mobileNumber: data.phone,
             emailId: data.email,
             roleCode: data.role,

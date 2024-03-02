@@ -13,3 +13,8 @@ export const fatcaIdentificationDocType = [
     { label: 'US GIIN', value: 'G1' },
     { label: 'Global Entity Identification Number', value: 'E1' },
 ]
+
+export const fatcaIdentificationById = fatcaIdentificationDocType.reduce(
+    (acc, curr) => ({ ...acc, [curr.value]: curr }),
+    {} as Record<string, (typeof fatcaIdentificationDocType)[number]>
+)

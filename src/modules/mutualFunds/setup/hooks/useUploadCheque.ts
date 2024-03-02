@@ -90,7 +90,9 @@ export const useChequeUpload = (onDialogClose: () => void) => {
         {
             onSuccess: (res) => {
                 getBseClientDetails?.refetch()
-                toggleIsSetupStatusOpen(true)
+                toggleIsSetupStatusOpen(true, undefined, {
+                    replace: true,
+                })
             },
             onError: (err) => {
                 console.log(err)

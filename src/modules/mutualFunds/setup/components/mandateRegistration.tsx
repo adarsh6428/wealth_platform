@@ -1,13 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import {
-    Box,
-    Button,
-    Card,
-    CircularProgress,
-    Stack,
-    Typography,
-    styled,
-} from '@mui/material'
+import { Box, Button, Card, Stack, Typography, styled } from '@mui/material'
 import { addDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
@@ -74,7 +66,9 @@ export function MandateRegistration() {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {

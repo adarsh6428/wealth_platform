@@ -36,13 +36,22 @@ interface IMFSetupForm {
     activeFundSetupStep: EFundSetupSteps
     setActiveFundSetupStep: (
         step: EFundSetupSteps,
-        additionalParams?: Record<string, string>
+        additionalParams?: Record<string, string>,
+        options?: {
+            replace?: boolean
+        }
     ) => void
     toggleIsSetupStatusOpen: (
         toggle?: boolean,
-        additionalParams?: Record<string, string>
+        additionalParams?: Record<string, string>,
+        options?: { replace?: boolean }
     ) => void
-    toggleEditInvestingAccount: (toggle?: boolean) => void
+    toggleEditInvestingAccount: (
+        toggle?: boolean,
+        options?: {
+            replace?: boolean
+        }
+    ) => void
     isEditInvestingAccount: boolean
     getBseClientDetails?: UseQueryResult<AxiosResponse>
     setBseClientDetails: React.Dispatch<

@@ -162,6 +162,7 @@ export const OnboardingStepperForm = () => {
                         <Divider />
                         <Link
                             style={{ textDecoration: 'none' }}
+                            target="_blank"
                             to="https://www.wealth-right.com/contact"
                         >
                             <Stack direction="row" gap={1}>

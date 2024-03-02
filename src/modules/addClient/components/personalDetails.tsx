@@ -62,13 +62,13 @@ export const PersonalDetails = () => {
                             <TextInput
                                 name="fullName"
                                 fullWidth
-                                label="Name"
+                                label="Name *"
                                 variant="light"
                                 placeholder="Enter Name"
                             />
                             <RadioButtons
                                 name="gender"
-                                label="Gender"
+                                label="Gender *"
                                 divider
                                 variant="light"
                                 options={[
@@ -97,7 +97,7 @@ export const PersonalDetails = () => {
                             <DateInput
                                 name="dateOfBirth"
                                 fullWidth
-                                label="Date Of Birth"
+                                label="Date Of Birth *"
                                 disableHighlightToday
                                 maxDate={maxDOB}
                                 variant="light"
@@ -113,7 +113,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="pan"
-                                label="PAN"
+                                label="PAN *"
                                 placeholder="Enter PAN"
                                 uppercaseOnly
                                 maxLength={10}
@@ -123,7 +123,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="aadhaar"
-                                label="Aadhaar Number"
+                                label="Aadhaar Number *"
                                 placeholder="Enter Aadhaar Number"
                                 maxLength={12}
                                 type="number"
@@ -145,14 +145,14 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.line1"
-                                label="Line 1"
+                                label="Line 1 *"
                                 placeholder="Enter Line 1"
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.line2"
-                                label="Line 2"
+                                label="Line 2 *"
                                 placeholder="Enter Line 2"
                             />
                             <TextInput
@@ -168,7 +168,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.0.countryName"
                                 placeholder="Select Country"
-                                label="Country"
+                                label="Country *"
                                 onChange={(e, value) => {
                                     onCountryChange(
                                         (value ?? '')?.toString(),
@@ -183,14 +183,14 @@ export const PersonalDetails = () => {
                                     options={stateMasters}
                                     fullWidth
                                     name="addresses.0.state"
-                                    label="State"
+                                    label="State *"
                                     placeholder="Select State"
                                 />
                             ) : (
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.state"
-                                    label="State"
+                                    label="State *"
                                     alphabetsOnly
                                     variant="light"
                                     placeholder="Enter State"
@@ -201,7 +201,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.city"
-                                label="City"
+                                label="City *"
                                 alphabetsOnly
                                 placeholder="Enter City"
                             />
@@ -210,7 +210,7 @@ export const PersonalDetails = () => {
                                 type="number"
                                 fullWidth
                                 name="addresses.0.pinCode"
-                                label="Pin Code"
+                                label="Pin Code *"
                                 placeholder="Enter Pin Code"
                             />
 
@@ -327,14 +327,14 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.line1"
-                                label="Line 1"
+                                label="Line 1 *"
                                 placeholder="Enter Line 1 "
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.line2"
-                                label="Line 2"
+                                label="Line 2 *"
                                 placeholder="Enter Line 2 "
                             />
                             <TextInput
@@ -349,7 +349,7 @@ export const PersonalDetails = () => {
                                 options={countryMasters}
                                 fullWidth
                                 name="addresses.1.countryName"
-                                label="Country"
+                                label="Country *"
                                 placeholder="Select Country "
                                 onChange={(e, value) => {
                                     onCountryChange(
@@ -364,7 +364,7 @@ export const PersonalDetails = () => {
                                     variant="light"
                                     options={stateMasters}
                                     name="addresses.1.state"
-                                    label="State"
+                                    label="State *"
                                     placeholder="Select State "
                                 />
                             ) : (
@@ -372,7 +372,7 @@ export const PersonalDetails = () => {
                                     variant="light"
                                     fullWidth
                                     name="addresses.1.state"
-                                    label="State"
+                                    label="State *"
                                     alphabetsOnly
                                     placeholder="Enter State "
                                 />
@@ -382,7 +382,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.city"
-                                label="City"
+                                label="City *"
                                 alphabetsOnly
                                 placeholder="Enter City "
                             />
@@ -391,7 +391,7 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 type="number"
                                 name="addresses.1.pinCode"
-                                label="Pin Code"
+                                label="Pin Code *"
                                 placeholder="Enter Pin Code "
                             />
                         </>
@@ -487,7 +487,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="light"
-                                label="Occupation"
+                                label="Occupation *"
                                 name="occupation"
                             />
                             <AutoCompleteInput
@@ -506,7 +506,7 @@ export const PersonalDetails = () => {
                             </Typography>
 
                             <PhoneInput
-                                label="Phone*"
+                                label="Phone *"
                                 name="mobileNo"
                                 placeholder="Enter phone number"
                                 variant="light"
@@ -516,11 +516,11 @@ export const PersonalDetails = () => {
                                 placeholder="Select Phone Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Phone No. belongs to"
+                                label="Phone No. belongs to *"
                                 name="phoneNoBelongsTo"
                             />
                             <TextInput
-                                label="Email Address"
+                                label="Email Address *"
                                 fullWidth
                                 name="emailId"
                                 placeholder="Enter email address"
@@ -531,7 +531,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Email's Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Email belongs to"
+                                label="Email belongs to *"
                                 name="emailBelongsTo"
                             />
                         </>

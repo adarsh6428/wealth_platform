@@ -132,7 +132,10 @@ export const useBankAccounts = ({
                 const primaryBank = resData?.bankDetails?.findIndex(
                     (bank) => bank.isPrimary
                 )
-                bankDetailsForm.setValue('primaryBankAccount', primaryBank)
+                bankDetailsForm.setValue(
+                    'primaryBankAccount',
+                    primaryBank > -1 ? primaryBank : 0
+                )
             },
             enabled: !!userId,
         }

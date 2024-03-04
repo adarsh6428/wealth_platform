@@ -122,7 +122,7 @@ export const ProfilePortfolio = () => {
         },
         {
             field: 'soldOn',
-            headerName: 'soldOn',
+            headerName: 'Sold On',
             sortable: true,
             disableColumnMenu: true,
             flex: 2,

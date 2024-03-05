@@ -19,7 +19,15 @@ export const useKYCStatus = () => {
     const handleVerifyKYCStatus = (
         e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
     ) => {
-        if (!data?.response?.result?.kraStatus) {
+        let statuskra = false
+        data.response.result.additionalDetails.forEach(
+            (ele: { status: string }) => {
+                if (ele.status === '02' || ele.status === '07') {
+                    statuskra = true
+                }
+            }
+        )
+        if (!statuskra) {
             toast.warn('Not eligible to buy Mutual Funds')
             e.preventDefault()
         }

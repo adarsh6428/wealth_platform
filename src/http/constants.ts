@@ -1,6 +1,6 @@
 const mode = import.meta.env.VITE_APP_ENV
 
-const BASE_URL_PROD = 'http://34.93.246.38/api'
+const BASE_URL_PROD = 'http://34.93.246.38'
 
 const dev = {
     mutualFunds: 'https://dev.nvest.in:45690/api',

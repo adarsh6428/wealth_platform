@@ -465,22 +465,23 @@ export function Holdings() {
                                 justifyContent: 'center',
                             }}
                         >
-                            <Stack
-                                // onClick={() => setSearchParam('')}
-                                direction="row"
-                                gap={1}
+                            <Button
+                                variant="text"
                                 onClick={() => setShowReportDialog(true)}
+                                startIcon={
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/lab_profile_icon.svg"
+                                        width="24px"
+                                        height="24px"
+                                    />
+                                }
+                                sx={{
+                                    color: 'common.white',
+                                }}
                             >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/lab_profile_icon.svg"
-                                    width="24px"
-                                    height="24px"
-                                />
-                                <Typography variant="overline">
-                                    REPORTS
-                                </Typography>
-                            </Stack>
+                                Reports
+                            </Button>
                         </ButtonContainer>
                     </HoldingsStyled>
                     <ReportsDialog

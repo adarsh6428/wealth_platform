@@ -268,7 +268,7 @@ export const ClientProfile = () => {
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
     const [searchParam] = useSearchParams()
-    const isCustomer = searchParam.get('type') === 'customer'
+    const showInvestments = searchParam.get('type') === 'customer'
     const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {
         switch (customerData?.gender.toLowerCase()) {
@@ -544,7 +544,7 @@ export const ClientProfile = () => {
                     </>
                 )}
 
-                {isCustomer && (
+                {showInvestments && (
                     <Stack direction="column">
                         <Stack direction="row" justifyContent="space-between">
                             <Typography

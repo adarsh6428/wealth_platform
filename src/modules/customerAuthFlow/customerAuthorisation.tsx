@@ -13,43 +13,33 @@ import {
     useTheme,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { FC, PropsWithChildren, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
-import { useViewPort } from 'src/hooks'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useMutualFundsContext,
-} from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
+import { useCustomerAuth } from './useCustomerAuth'
 
-interface Props {}
-
-export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
-    const { isDesktop } = useViewPort()
-    const { customerId, stepName, BSEStarClientCode } = useParams()
+export const CustomerAuthorisation = () => {
+    const { customerId, BSEStarClientCode } = useParams()
     const theme = useTheme()
     const [mobOtp, setMobOtp] = useState('')
     const [emailOtp, setEmailOtp] = useState('')
     const [otpType, setOtpType] = useState('')
-    const [cart, setCart] = useState()
     const [selectedCarts, setSelectedCarts] = useState<number[]>([])
     const [selectedTab, setSelectedTab] = useState<string>('0')
     const {
-        getMutualFundCartDetailsForAuth,
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
         MFCartResponse,
         selectMFCartForAuth,
         unSelectMFCartForAuth,
         sendOTPAPIResponse,
-        verifyOTPAPIResponse,
-    } = useMutualFundsContext()
+    } = useCustomerAuth()
     const { formatCurrency } = useCountryContext()
     const { customerData } = useCustomerContext()
     const updateOtpType = (value: string, type: string) => {
@@ -581,7 +571,6 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
     )
 }
 
-const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
     '.profile-box': {
         backgroundColor: 'black',

@@ -14,50 +14,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
+import { fdReviewDetails } from '../constant'
 
 export const FdReview = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
     const [isApplicationSent, setIsApplicationSent] = useState<boolean>(false)
-
-    const fdReviewDetails = [
-        {
-            name: 'Bank for Fixed Deposit',
-            value: 'HDFC Bank',
-        },
-        {
-            name: 'Amount to be invested',
-            value: '₹1,50,00,000',
-        },
-        {
-            name: 'Rate of Interest',
-            value: '6.20%',
-        },
-        {
-            name: 'Tentative Maturity Amount',
-            value: '₹1,71,20,650',
-        },
-        {
-            name: 'Date of Maturity',
-            value: '02-Nov-2027',
-        },
-        {
-            name: 'Tenure',
-            value: '4 years, 5 months',
-        },
-        {
-            name: 'Nominee',
-            value: 'Akanksha Rohan Sharma',
-        },
-        {
-            name: 'Interest Payable',
-            value: 'On Maturity',
-        },
-        {
-            name: 'Maturity Instructions',
-            value: 'Re-invest',
-        },
-    ]
 
     return (
         <>

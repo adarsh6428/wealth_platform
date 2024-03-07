@@ -87,7 +87,7 @@ const ApplicationSuccessDialog = () => {
             open
             scroll="paper"
             PaperProps={{
-                style: {
+                sx: {
                     width: '100%',
                     padding: theme.spacing(2),
                     background: theme.palette.background.paper,

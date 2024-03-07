@@ -133,8 +133,8 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     getInitials(customerData.fullName)}
                             </Box>
                         </Box>
-                        <Stack sx={{ ml: '5px' }}>
-                            <Typography fontWeight="bold" variant="overline">
+                        <Stack sx={{ ml: 2, justifyContent: 'center' }}>
+                            <Typography fontWeight="bold" variant="h6">
                                 {!!customerData?.fullName &&
                                     customerData.fullName}
                             </Typography>
@@ -169,15 +169,16 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     '.MuiTabs-flexContainer': {
                                         justifyContent: 'space-between  ',
                                     },
-                                    ' .MuiTab-root': {
-                                        color: theme.palette.common.white,
-                                        textTransform: 'inherit',
-                                        flex: 1,
-                                        fontSize: 16,
-                                        padding: 0,
-                                        fontWeight: 400,
-                                    },
+                                    // ' .MuiTab-root': {
+                                    //     color: theme.palette.common.white,
+                                    //     textTransform: 'inherit',
+                                    //     flex: 1,
+                                    //     fontSize: 16,
+                                    //     padding: 0,
+                                    //     fontWeight: 400,
+                                    // },
                                 }}
+                                variant="fullWidth"
                             >
                                 {MFCartResponse?.map((group, index) => (
                                     <Tab
@@ -384,6 +385,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    sx={{ my: 1 }}
                 >
                     <Stack>
                         <Typography variant="overline">
@@ -398,7 +400,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         <LaunchIcon />
                     </Box>
                 </Stack>
-                <Card sx={{ p: 2, mb: 2 }}>
+                <Card sx={{ p: 2, mb: 2, borderRadius: 4 }}>
                     <Stack>
                         <Stack
                             direction="row"
@@ -428,7 +430,14 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                 </Card>
 
                 {sendOTPAPIResponse ? (
-                    <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '200px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography fontWeight="bold" variant="h6">
                             Email’s OTP
                         </Typography>
@@ -467,54 +476,11 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         >
                             Submit Otp
                         </Button>
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                my: 2,
-                            }}
-                        >
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Typography variant="caption">OR</Typography>
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                        </Stack>
+
+                        <Divider sx={{ my: 2 }}>OR</Divider>
+
                         <Typography fontWeight="bold" variant="h6">
-                            Phone’s OTP
+                            Phone&apos;s OTP
                         </Typography>
                         <Typography variant="body2">+91 XXXXX X3339</Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
@@ -583,6 +549,11 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
 
 const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    [theme.breakpoints.up('md')]: {
+        maxWidth: theme.spacing(60),
+        margin: 'auto',
+        backgroundColor: theme.palette.common.black,
+    },
     '.profile-box': {
         backgroundColor: 'black',
     },

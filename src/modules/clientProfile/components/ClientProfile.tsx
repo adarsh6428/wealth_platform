@@ -618,7 +618,7 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
-                            href={`/${customerData?.customerId}/mutual-funds`}
+                            href={`/${customerData?.customerId}/profile/sell`}
                             onClick={handleVerifyKYCStatus}
                             disabled={isApiFetching}
                         >

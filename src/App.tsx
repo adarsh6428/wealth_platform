@@ -35,9 +35,19 @@ import {
     AgentReports,
     AgentSales,
 } from './modules/agentProfile'
-import { ClientDetails, ClientProfile } from './modules/clientProfile'
+import {
+    ClientDetails,
+    ClientProfile,
+    DirectSale,
+} from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
 import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
+import {
+    FdDetails,
+    FdInvestStepper,
+    FdOffers,
+    FdReview,
+} from './modules/fixedDeposits'
 import {
     FNAFinancialAssessmentReport,
     FinancialAnalysis,
@@ -92,6 +102,7 @@ import {
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
+    FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
     GoalsProvider,
@@ -227,6 +238,10 @@ function App() {
                                                         }
                                                     />
                                                     <Route
+                                                        path="/:customerId/profile/sell"
+                                                        element={<DirectSale />}
+                                                    />
+                                                    <Route
                                                         path="/"
                                                         element={<HomePage />}
                                                     />
@@ -239,6 +254,38 @@ function App() {
                                                         path="/services"
                                                         element={<Service />}
                                                     />
+
+                                                    <Route
+                                                        element={
+                                                            <FixedDepositProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/details"
+                                                            element={
+                                                                <FdDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/offers"
+                                                            element={
+                                                                <FdOffers />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/instructions"
+                                                            element={
+                                                                <FdInvestStepper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/review"
+                                                            element={
+                                                                <FdReview />
+                                                            }
+                                                        />
+                                                    </Route>
+
                                                     <Route
                                                         element={
                                                             <MutualFundsProvider />

@@ -102,7 +102,7 @@ export const AddFatcaFormDialog = ({
                         label="Place of Birth"
                         placeholder="Enter Place of Birth"
                         name="birthPlace"
-                        alphaNumericOnly
+                        alphabetsRegex
                     />
                     <AutoCompleteInput
                         options={fatcaCountryMasters}

@@ -118,6 +118,7 @@ const KYCForm = () => {
                                                                     'panNotAvailable'
                                                                 )
                                                             }
+                                                            autoComplete="off"
                                                             uppercaseOnly
                                                         />
                                                         <FormControlLabel
@@ -168,6 +169,7 @@ const KYCForm = () => {
                                                             fullWidth
                                                             type="number"
                                                             maxLength={12}
+                                                            autoComplete="off"
                                                         />
 
                                                         <Stack

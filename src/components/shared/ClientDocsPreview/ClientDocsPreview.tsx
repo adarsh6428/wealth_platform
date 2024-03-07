@@ -157,6 +157,10 @@ export const ClientDocs = ({
                         <Button
                             variant="contained"
                             fullWidth
+                            disabled={documentOption?.every(
+                                (option: { disabled: boolean }) =>
+                                    option.disabled
+                            )}
                             onClick={handleUploadDialogOpen}
                         >
                             UPLOAD DOCUMENT

@@ -290,39 +290,36 @@ export const AddAccounts = ({
                                             </Typography>
                                         </Stack>
                                     )}
-                                    {((watch(
-                                        `bankAccounts.${selectedBankIndex}.isVerified`
-                                    ) &&
+                                    {formState.dirtyFields?.bankAccounts?.[
+                                        selectedBankIndex
+                                    ]?.bankAccountNumber &&
                                         formState.dirtyFields?.bankAccounts?.[
                                             selectedBankIndex
-                                        ]?.bankAccountNumber) ||
-                                        formState.dirtyFields?.bankAccounts?.[
-                                            selectedBankIndex
-                                        ]?.ifscCode) && (
-                                        <LoadingButton
-                                            loading={
-                                                agentBankAccountVerification?.isLoading
-                                            }
-                                            onClick={() =>
-                                                handleVerifyAccount(
-                                                    selectedBankIndex
-                                                )
-                                            }
-                                            variant={
-                                                watch(
+                                        ]?.ifscCode && (
+                                            <LoadingButton
+                                                loading={
+                                                    agentBankAccountVerification?.isLoading
+                                                }
+                                                onClick={() =>
+                                                    handleVerifyAccount(
+                                                        selectedBankIndex
+                                                    )
+                                                }
+                                                variant={
+                                                    watch(
+                                                        `bankAccounts.${selectedBankIndex}.isVerified`
+                                                    )
+                                                        ? 'outlined'
+                                                        : 'contained'
+                                                }
+                                            >
+                                                {!watch(
                                                     `bankAccounts.${selectedBankIndex}.isVerified`
                                                 )
-                                                    ? 'outlined'
-                                                    : 'contained'
-                                            }
-                                        >
-                                            {!watch(
-                                                `bankAccounts.${selectedBankIndex}.isVerified`
-                                            )
-                                                ? ' VERIFY BANK A/C'
-                                                : 'RETRY VERIFICATION'}
-                                        </LoadingButton>
-                                    )}
+                                                    ? ' VERIFY BANK A/C'
+                                                    : 'RETRY VERIFICATION'}
+                                            </LoadingButton>
+                                        )}
                                 </Stack>
                                 <Divider />
                                 <Button

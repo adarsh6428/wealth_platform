@@ -132,7 +132,14 @@ function App() {
                                     path="/auth-status"
                                     element={<AuthStatus />}
                                 />
-
+                                <Route
+                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                    element={<CustomerAuthorisation />}
+                                />
+                                <Route
+                                    path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
+                                    element={<TransactionSuccess />}
+                                />
                                 <Route
                                     path="/"
                                     element={<UserLoginAuthProvider />}
@@ -281,18 +288,6 @@ function App() {
                                                             }
                                                         />
 
-                                                        <Route
-                                                            path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
-                                                            element={
-                                                                <CustomerAuthorisation />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
-                                                            element={
-                                                                <TransactionSuccess />
-                                                            }
-                                                        />
                                                         <Route
                                                             path="/mutual-funds/holdings/:customerId/"
                                                             element={

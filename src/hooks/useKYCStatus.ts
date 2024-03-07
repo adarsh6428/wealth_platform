@@ -19,8 +19,15 @@ export const useKYCStatus = () => {
     const handleVerifyKYCStatus = (
         e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
     ) => {
-        if (!data?.response?.result?.kraStatus) {
-            toast.warn('Not eligible to buy Mutual Funds')
+        let statusKra = false
+        statusKra = data?.response?.result?.additionalDetails.some(
+            (ele: { status: string }) =>
+                ele.status === '02' || ele.status === '07'
+        )
+        if (!statusKra) {
+            toast.warn(
+                `PAN ${data?.response?.result?.kraStatus?.pan ? data?.response?.result?.kraStatus?.pan : ''} is not KRA KYC Verified.`
+            )
             e.preventDefault()
         }
     }

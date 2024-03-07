@@ -105,6 +105,7 @@ export const OtpVerification = ({
                     onClick={handleOtp}
                     variant="contained"
                     loading={isLoading}
+                    disabled={isGeneratingOtp && otp.length !== 6}
                 >
                     {isGeneratingOtp ? 'VERIFY OTP' : 'GENERATE OTP'}
                 </LoadingButton>

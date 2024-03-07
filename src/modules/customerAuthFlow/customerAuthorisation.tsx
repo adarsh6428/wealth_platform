@@ -22,6 +22,7 @@ import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
+import { TransactionSuccess } from './transactionSuccess'
 import { useCustomerAuth } from './useCustomerAuth'
 
 export const CustomerAuthorisation = () => {
@@ -39,6 +40,8 @@ export const CustomerAuthorisation = () => {
         selectMFCartForAuth,
         unSelectMFCartForAuth,
         sendOTPAPIResponse,
+        openTransactionDialog,
+        verifyOTPAPIResponse,
     } = useCustomerAuth()
     const { formatCurrency } = useCountryContext()
     const { customerData } = useCustomerContext()
@@ -114,6 +117,10 @@ export const CustomerAuthorisation = () => {
     return (
         <CustomerAuthStyled>
             <CustomerAuthHeader />
+            <TransactionSuccess
+                open={openTransactionDialog}
+                verifyOTPAPIResponse={verifyOTPAPIResponse}
+            />
             <Stack sx={{ px: 2 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">

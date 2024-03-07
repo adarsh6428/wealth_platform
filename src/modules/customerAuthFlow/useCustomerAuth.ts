@@ -1,11 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
-import {
-    useLocation,
-    useNavigate,
-    useParams,
-    useSearchParams,
-} from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     IMFResp,
@@ -22,7 +17,7 @@ export const useCustomerAuth = () => {
     const [sendOTPAPIResponse, setSendOTPAPIResponse] = useState<ISendOTP>()
     const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
         useState<IVerifyOTP>()
-    const navigate = useNavigate()
+    const [openTransactionDialog, setOpenTransactionDialog] = useState(false)
 
     const { pathname } = useLocation()
 
@@ -122,9 +117,7 @@ export const useCustomerAuth = () => {
         {
             onSuccess: (res) => {
                 setVerifyOTPAPIResponse(res.data)
-                navigate(
-                    `/CustomerAuthorisation/TransactionSuccess/${customerId}/${BSEStarClientCode}`
-                )
+                setOpenTransactionDialog(true)
             },
             onError: (error) => console.log(error),
         }
@@ -159,6 +152,7 @@ export const useCustomerAuth = () => {
         },
         [VerifyOtp]
     )
+
     return {
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
@@ -166,5 +160,7 @@ export const useCustomerAuth = () => {
         selectMFCartForAuth,
         unSelectMFCartForAuth,
         sendOTPAPIResponse,
+        verifyOTPAPIResponse,
+        openTransactionDialog,
     }
 }

@@ -37,7 +37,6 @@ import {
 } from './modules/agentProfile'
 import { ClientDetails, ClientProfile } from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
-import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
 import {
     FNAFinancialAssessmentReport,
     FinancialAnalysis,
@@ -135,10 +134,6 @@ function App() {
                                 <Route
                                     path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
                                     element={<CustomerAuthorisation />}
-                                />
-                                <Route
-                                    path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
-                                    element={<TransactionSuccess />}
                                 />
                                 <Route
                                     path="/"

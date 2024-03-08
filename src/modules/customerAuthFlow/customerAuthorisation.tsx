@@ -191,7 +191,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Stack>
                         {MFCartResponse?.map((group, index) => (
                             <TabPanel
-                                sx={{ padding: 2, height: '100%' }}
+                                sx={{ height: '100%' }}
                                 value={index.toString()}
                                 key={group.mobile}
                             >
@@ -200,7 +200,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                         key={item.cartid}
                                         sx={{
                                             p: 2,
-                                            my: 1,
+                                            my: 2,
                                             backgroundColor: 'background.paper',
                                             display: 'grid',
                                             gap: 1,
@@ -233,6 +233,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                     <Stack
                                                         direction="row"
                                                         justifyContent="space-between"
+                                                        gap={1}
                                                     >
                                                         <Stack>
                                                             <Typography
@@ -242,10 +243,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                                 Mutual Fund -{' '}
                                                                 {item.type}
                                                             </Typography>
-                                                            <Typography
-                                                                variant="h6"
-                                                                width="98%"
-                                                            >
+                                                            <Typography variant="h6">
                                                                 {item.fundname}
                                                             </Typography>
                                                         </Stack>
@@ -266,7 +264,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                             </Typography>
                                                         </Stack>
                                                     </Stack>
-                                                    <Stack>
+                                                    <Stack gap={1}>
                                                         <Stack
                                                             direction="row"
                                                             justifyContent="space-between"
@@ -512,7 +510,14 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Button>
                     </Card>
                 ) : (
-                    <Card sx={{ p: 2, my: 2, minHeight: '160px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '160px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography
                             fontWeight="bold"
                             variant="h5"

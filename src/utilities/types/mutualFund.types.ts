@@ -369,6 +369,34 @@ export interface INomineeAuthenticationDetails {
     isAuthenticated: boolean
 }
 
+export interface IBseClientOption {
+    id: number
+    bseRegistrationId: string
+    parentCustomerId: string
+    selfCustomerId: Nullable<string>
+    minorCustomerId: Nullable<string>
+    jointLife1CustomerId: string
+    jointLife2CustomerId: Nullable<string>
+    requestString: Nullable<string>
+    responseString: Nullable<string>
+    failedMessage: Nullable<string>
+    isActive: boolean
+    registeredOnBse: boolean
+    lastUpdate: string
+    lastApiStatus: Nullable<string>
+    isNomineeAuthenticated: boolean
+    investingFor: string
+    primaryCustomerId: string
+    nominineeAuthenticationReturnUrl: Nullable<string>
+    createdby: Nullable<string>
+    updatedby: Nullable<string>
+    isClientAuthenticated: Nullable<string>
+    clientAuthenticationReturnUrl: Nullable<string>
+    isdeleted: boolean
+    mandataregistrations: IBseClientDetails['mandataregistrations'][]
+    tblMfNominees: IBseClientDetails['nominees'][]
+}
+
 export interface IBseClientDetails {
     id: number
     bseRegistrationId: string

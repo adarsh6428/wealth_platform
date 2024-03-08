@@ -4,6 +4,7 @@ import {
     Box,
     Button,
     Card,
+    Dialog,
     Divider,
     Stack,
     Typography,
@@ -12,21 +13,25 @@ import {
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useMutualFundsContext,
-} from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
+import { IVerifyOTP } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
-interface Props {}
+interface Props {
+    open: boolean
+    onClose?: () => void
+    verifyOTPAPIResponse?: IVerifyOTP
+}
 
-export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
+export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
+    open,
+    onClose,
+    verifyOTPAPIResponse,
+}) => {
     const theme = useTheme()
-    const { verifyOTPAPIResponse } = useMutualFundsContext()
     const { formatCurrency } = useCountryContext()
     const { customerData } = useCustomerContext()
     const { customerId, BSEStarClientCode } = useParams()
@@ -45,7 +50,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
     return (
-        <>
+        <Dialog open={open} onClose={onClose} fullScreen>
             <TransactionSuccessPageStyled>
                 <CustomerAuthHeader />
                 <Stack sx={{ px: 2 }}>
@@ -305,7 +310,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
             >
                 Holdings
             </Button>
-        </>
+        </Dialog>
     )
 }
 

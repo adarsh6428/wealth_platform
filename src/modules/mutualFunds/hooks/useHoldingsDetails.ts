@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { useLocation, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { IBseClientDetails, Nullable, yup } from 'src/utilities'
+import { IBseClientOption, Nullable, yup } from 'src/utilities'
 
 export interface IHoldingDetailsResp {
     mstarId: string
@@ -44,8 +44,8 @@ export const useHoldingsDetails = () => {
     const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
     const [transactions, setTransactions] =
         useState<Nullable<ITransaction[]>>(null)
-    const [bseClientDetails, setBseClientDetails] =
-        useState<Nullable<IBseClientDetails>>(null)
+    const [bseRegisteredDetails, setBseRegisteredDetails] =
+        useState<Nullable<IBseClientOption>>(null)
     const { pathname } = useLocation()
     const { customerId, BSEStarClientCode, schemeCode, folioNumber } =
         useParams()
@@ -74,7 +74,11 @@ export const useHoldingsDetails = () => {
                 const resData = res.data.response as IHoldingDetailsResp
                 setHoldingDetails(resData)
                 form.reset({
-                    goalFinancialSecurityLink: resData.goal || 'none',
+                    goalFinancialSecurityLink:
+                        !resData?.goal ||
+                        resData?.goal?.toLowerCase() === 'independent purchase'
+                            ? 'none'
+                            : resData?.goal,
                 })
             },
             onError: (error) => console.log(error),
@@ -106,30 +110,18 @@ export const useHoldingsDetails = () => {
         }
     )
 
-    const getBseClientDetails = useQuery(
-        ['getBSEClientDetails', BSEStarClientCode],
+    const getBseRegistrationDetails = useQuery(
+        ['getBseRegistrationData', BSEStarClientCode],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getBSEClientDetails', {
-                    bseId: BSEStarClientCode ?? '',
+                getApiUrl('getBseRegistrationData', {
+                    bseClientCode: BSEStarClientCode ?? '',
                 })
             ),
         {
             onSuccess: (res) => {
-                const resData = res.data.response as IBseClientDetails
-                const eligibleFatcaDeclarationCustomerIds = // added for minor setup- should be handled at backend ideally
-                    resData.eligibleFatcaDeclarationCustomerIds.includes(
-                        customerId ?? ''
-                    )
-                        ? resData.eligibleFatcaDeclarationCustomerIds
-                        : [
-                              ...resData.eligibleFatcaDeclarationCustomerIds,
-                              customerId ?? '',
-                          ]
-                setBseClientDetails({
-                    ...resData,
-                    eligibleFatcaDeclarationCustomerIds,
-                })
+                const resData = res.data?.response as IBseClientOption[]
+                setBseRegisteredDetails(resData?.[0] ?? null)
             },
             enabled: !!BSEStarClientCode,
             onError: (err) => console.log(err),
@@ -153,21 +145,10 @@ export const useHoldingsDetails = () => {
         [transactions]
     )
 
-    const isMfSetupComplete = useMemo(
-        () =>
-            !bseClientDetails
-                ? false
-                : bseClientDetails.isClientAuthenticated &&
-                  bseClientDetails.isNomineesAuthenticated &&
-                  bseClientDetails.isFatcDeclarationDone &&
-                  bseClientDetails.isMandateRegistrationDone,
-        [bseClientDetails]
-    )
-
     return {
         form,
         holdingDetails,
         transactions: uniqueTransactions,
-        isMfSetupComplete,
+        registeredOnBse: bseRegisteredDetails?.registeredOnBse ?? false,
     }
 }

@@ -32,6 +32,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
 import {
     useAddClientContext,
@@ -74,6 +75,11 @@ const HomeHeader = () => {
         }
         reset()
     }
+
+    useOverrideFlutterBack({
+        onBack: handleClose,
+        shouldOverride: open,
+    })
 
     return (
         <HomeHeaderStyle direction="row">
@@ -252,6 +258,7 @@ const modulesWithNoAppBarInMobile = [
     '/mutual-funds',
     '/recommendations',
     '/health-insurance',
+    '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
@@ -354,7 +361,9 @@ export function AppLayout() {
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100dvh"
+                minHeight={
+                    !isDesktop ? 'calc(100dvh - (55px + 56px))' : '100dvh'
+                }
                 // justifyContent="center"
                 // display="flex"
             >

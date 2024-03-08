@@ -1,5 +1,6 @@
 import { Close } from '@mui/icons-material'
 import { Box, Dialog, IconButton, Stack, Typography } from '@mui/material'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 
 export interface IDocumentDialogProps {
     open: boolean
@@ -12,9 +13,12 @@ export interface IDocumentDialogProps {
 export function DocumentPreviewDialog({
     open,
     onClose,
-
     files: docs,
 }: IDocumentDialogProps) {
+    useOverrideFlutterBack({
+        onBack: onClose,
+        shouldOverride: open,
+    })
     return (
         <Dialog open={open}>
             <Stack direction="column" padding={2}>

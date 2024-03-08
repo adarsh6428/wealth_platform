@@ -74,7 +74,11 @@ export const useHoldingsDetails = () => {
                 const resData = res.data.response as IHoldingDetailsResp
                 setHoldingDetails(resData)
                 form.reset({
-                    goalFinancialSecurityLink: resData.goal || 'none',
+                    goalFinancialSecurityLink:
+                        !resData?.goal ||
+                        resData?.goal?.toLowerCase() === 'independent purchase'
+                            ? 'none'
+                            : resData?.goal,
                 })
             },
             onError: (error) => console.log(error),

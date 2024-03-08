@@ -343,6 +343,7 @@ export function AgentInfo() {
                             name="phone"
                             placeholder="Enter Phone"
                             className="agent-contact-form-input"
+                            maxLength={10}
                         />
                         <TextInput
                             label="Email"

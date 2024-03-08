@@ -94,6 +94,7 @@ export const AgentOnboardingLogin = () => {
                                     className="input-dark-bg input"
                                     placeholder="Enter Phone Number"
                                     autoComplete="off"
+                                    maxLength={10}
                                 />
                                 <LoadingButton
                                     loading={sendAgentOTP?.isLoading}

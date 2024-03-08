@@ -528,10 +528,10 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         <Typography variant="body2">
                             OTP to be sent on{' '}
                             {!!MFCartResponse?.[parseInt(selectedTab, 10)]
-                                ?.mobile &&
+                                ?.emailId &&
                                 maskEmail(
                                     MFCartResponse?.[parseInt(selectedTab, 10)]
-                                        ?.mobile
+                                        ?.emailId
                                 )}
                         </Typography>
                         <Button

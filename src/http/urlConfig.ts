@@ -79,6 +79,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
     getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
+    getBseRegistrationData: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetBSERegistrationDatabyClientCode/${apiArgs?.bseClientCode}`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,

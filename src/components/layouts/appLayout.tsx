@@ -252,6 +252,7 @@ const modulesWithNoAppBarInMobile = [
     '/mutual-funds',
     '/recommendations',
     '/health-insurance',
+    '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',

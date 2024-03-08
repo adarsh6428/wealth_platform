@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { useLocation, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { Nullable, yup } from 'src/utilities'
+import { IBseClientDetails, Nullable, yup } from 'src/utilities'
 
 export interface IHoldingDetailsResp {
     mstarId: string
@@ -43,8 +44,11 @@ export const useHoldingsDetails = () => {
     const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
     const [transactions, setTransactions] =
         useState<Nullable<ITransaction[]>>(null)
+    const [bseClientDetails, setBseClientDetails] =
+        useState<Nullable<IBseClientDetails>>(null)
     const { pathname } = useLocation()
-    const { BSEStarClientCode, schemeCode, folioNumber } = useParams()
+    const { customerId, BSEStarClientCode, schemeCode, folioNumber } =
+        useParams()
 
     const form = useForm({
         defaultValues: {
@@ -102,6 +106,36 @@ export const useHoldingsDetails = () => {
         }
     )
 
+    const getBseClientDetails = useQuery(
+        ['getBSEClientDetails', BSEStarClientCode],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getBSEClientDetails', {
+                    bseId: BSEStarClientCode ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res.data.response as IBseClientDetails
+                const eligibleFatcaDeclarationCustomerIds = // added for minor setup- should be handled at backend ideally
+                    resData.eligibleFatcaDeclarationCustomerIds.includes(
+                        customerId ?? ''
+                    )
+                        ? resData.eligibleFatcaDeclarationCustomerIds
+                        : [
+                              ...resData.eligibleFatcaDeclarationCustomerIds,
+                              customerId ?? '',
+                          ]
+                setBseClientDetails({
+                    ...resData,
+                    eligibleFatcaDeclarationCustomerIds,
+                })
+            },
+            enabled: !!BSEStarClientCode,
+            onError: (err) => console.log(err),
+        }
+    )
+
     const uniqueTransactions = useMemo(
         () =>
             transactions?.reduce((acc, curr) => {
@@ -118,9 +152,22 @@ export const useHoldingsDetails = () => {
             }, [] as ITransaction[]),
         [transactions]
     )
+
+    const isMfSetupComplete = useMemo(
+        () =>
+            !bseClientDetails
+                ? false
+                : bseClientDetails.isClientAuthenticated &&
+                  bseClientDetails.isNomineesAuthenticated &&
+                  bseClientDetails.isFatcDeclarationDone &&
+                  bseClientDetails.isMandateRegistrationDone,
+        [bseClientDetails]
+    )
+
     return {
         form,
         holdingDetails,
         transactions: uniqueTransactions,
+        isMfSetupComplete,
     }
 }

@@ -156,6 +156,7 @@ export const useAddKyc = () => {
                     }
                     return
                 }
+                setOtp('')
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)

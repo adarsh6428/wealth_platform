@@ -308,7 +308,12 @@ export const AddAccounts = ({
                                 disabled={
                                     (bankDetailsForm?.getValues('bankAccounts')
                                         ?.length ?? 0) >
-                                    maxAccounts - 1
+                                        maxAccounts - 1 ||
+                                    bankDetailsForm
+                                        ?.getValues('bankAccounts')
+                                        ?.some(
+                                            (bank) => bank.bankRegId === null
+                                        )
                                 }
                                 onClick={() => {
                                     bankDetailsForm.setValue('bankAccounts', [

@@ -309,7 +309,7 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                         variant="body2"
                     >
                         {/* {mandate.mandateSignedFormUrl ? 'Done' : 'Pending'} */}
-                        {mandate.status}
+                        {mandate.mandateStatus}
                     </Typography>
                 </Stack>
                 {/* )} */}

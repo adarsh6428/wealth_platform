@@ -138,8 +138,7 @@ export const useSell = () => {
                 label: 'PRODUCT CHOSEN',
                 lead:
                     searchedLeads?.filter(
-                        (lead) =>
-                            lead.tag === 'ProductChosen' && lead.planName !== ''
+                        (lead) => lead.tag === 'ProductChosen'
                     ) ?? [],
             },
             // {

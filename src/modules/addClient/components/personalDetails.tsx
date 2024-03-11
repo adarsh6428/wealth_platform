@@ -212,6 +212,7 @@ export const PersonalDetails = () => {
                                 name="addresses.0.pinCode"
                                 label="Pin Code *"
                                 placeholder="Enter Pin Code"
+                                maxLength={6}
                             />
 
                             <Stack
@@ -393,6 +394,7 @@ export const PersonalDetails = () => {
                                 name="addresses.1.pinCode"
                                 label="Pin Code *"
                                 placeholder="Enter Pin Code "
+                                maxLength={6}
                             />
                         </>
                         <Divider />
@@ -511,6 +513,7 @@ export const PersonalDetails = () => {
                                 placeholder="Enter phone number"
                                 variant="light"
                                 numericOnly
+                                maxLength={10}
                             />
                             <AutoCompleteInput
                                 placeholder="Select Phone Holder"

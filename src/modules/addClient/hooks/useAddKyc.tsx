@@ -284,7 +284,7 @@ export const useAddKyc = () => {
                     )
                     return
                 }
-
+                setCustomerId(null)
                 setClientData({
                     ...(resData ?? panDetails),
                     aadharNumber:

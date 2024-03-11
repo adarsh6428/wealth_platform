@@ -131,6 +131,7 @@ export function AddAgentDetail() {
                                     placeholder="Enter phone number"
                                     type="number"
                                     variant="dark"
+                                    maxLength={10}
                                 />
                                 <DropDown
                                     placeholder="Select Phone Holder"

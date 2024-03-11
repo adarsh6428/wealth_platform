@@ -9,7 +9,6 @@ import {
     Box,
     Button,
     Chip,
-    CircularProgress,
     Collapse,
     Dialog,
     Divider,
@@ -23,7 +22,7 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ButtonContainer } from 'src/components'
+import { ButtonContainer, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { GoalsSchema } from '../goalsV2/goals.constants'
@@ -63,11 +62,7 @@ export function Holdings() {
         <Stack minHeight="100dvh">
             <MutualFundsHeader />
             {getCustomerHoldings.isFetching || !dynamicTabs ? (
-                <CircularProgress
-                    size={40}
-                    color="secondary"
-                    sx={{ alignSelf: 'center' }}
-                />
+                <LoadingAnimation />
             ) : (
                 <TabContext value={tabValue}>
                     <Typography p={2} variant="h4" fontWeight={800}>

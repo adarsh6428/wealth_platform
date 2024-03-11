@@ -145,6 +145,15 @@ export const AddAccounts = ({
                                                                     `bankAccounts.${index}.bankRegId`
                                                                 ) ?? ''
                                                             )
+                                                            if (
+                                                                index <
+                                                                selectedBankIndex
+                                                            ) {
+                                                                setSelectedBankIndex(
+                                                                    selectedBankIndex -
+                                                                        1
+                                                                )
+                                                            }
                                                             return
                                                         }
                                                         bankDetailsForm.setValue(
@@ -159,7 +168,6 @@ export const AddAccounts = ({
                                                                         index
                                                                 )
                                                         )
-                                                        setSelectedBankIndex(0)
                                                     }}
                                                 />
                                             </IconButton>

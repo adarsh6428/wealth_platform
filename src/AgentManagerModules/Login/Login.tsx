@@ -39,6 +39,7 @@ export const AdminLogin = () => {
                         <form
                             className="login-form-container"
                             onSubmit={onFormSubmit}
+                            autoComplete="off"
                         >
                             {isOtpSent ? (
                                 <>
@@ -91,6 +92,10 @@ export const AdminLogin = () => {
                                         name="userId"
                                         className="input-dark-bg"
                                         placeholder="Enter Username / Email Address"
+                                        readOnly
+                                        onFocus={(e) =>
+                                            e.target.removeAttribute('readonly')
+                                        }
                                     />
                                     <PasswordInput
                                         name="password"
@@ -98,6 +103,10 @@ export const AdminLogin = () => {
                                         className="input-dark-bg"
                                         placeholder="Enter Password"
                                         maxLength={20}
+                                        readOnly
+                                        onFocus={(e) =>
+                                            e.target.removeAttribute('readonly')
+                                        }
                                     />
                                     <LoadingButton
                                         loading={sendAgentOTP?.isLoading}

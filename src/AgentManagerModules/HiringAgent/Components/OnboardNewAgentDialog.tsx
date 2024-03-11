@@ -115,6 +115,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         label="Phone"
                                         placeholder="Enter Phone"
                                         className="input-dark-bg"
+                                        maxLength={10}
                                     />
                                     <TextInput
                                         name="email"

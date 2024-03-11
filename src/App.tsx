@@ -227,12 +227,12 @@ function App() {
                                                             <AgentProspectFunnel />
                                                         }
                                                     />
-                                                    <Route
+                                                    {/* <Route
                                                         path="/:customerId/profile"
                                                         element={
                                                             <ClientProfile />
                                                         }
-                                                    />
+                                                    /> */}
                                                     <Route
                                                         path="/:customerId/profile/details"
                                                         element={
@@ -365,6 +365,12 @@ function App() {
                                                             <FnaGoalProvider />
                                                         }
                                                     >
+                                                        <Route
+                                                            path="/:customerId/profile"
+                                                            element={
+                                                                <ClientProfile /> // For downloading PDF, the component is moved to FnaProvider
+                                                            }
+                                                        />
                                                         <Route
                                                             path="/:customerId/fna"
                                                             element={

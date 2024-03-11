@@ -21,6 +21,7 @@ import { useCallback, useEffect } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import {
     EAddClientSteps,
     useAddClientContext,
@@ -104,7 +105,7 @@ const KYCForm = () => {
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setActiveStep, setClientData } =
+    const { isSkippingKyc, setActiveStep, setClientData, reset } =
         useAddClientContext()
     const { setCustomerId } = useCustomerStore()
 
@@ -120,10 +121,24 @@ const KYCForm = () => {
             {
                 title: 'Are you sure your client wants to skip KYC?',
                 confirmText: 'Skip KYC',
+                resetGoBack: !isSkippingKyc && !isOtpSent ? reset : undefined,
             }
         )
-    }, [confirmBeforeAction, setActiveStep, setClientData, setCustomerId])
+    }, [
+        confirmBeforeAction,
+        isOtpSent,
+        isSkippingKyc,
+        reset,
+        setActiveStep,
+        setClientData,
+        setCustomerId,
+    ])
     const theme = useTheme()
+
+    useOverrideFlutterBack({
+        onBack: reset,
+        shouldOverride: !isSkippingKyc && !isOtpSent,
+    })
 
     return (
         <Stack height="100%">

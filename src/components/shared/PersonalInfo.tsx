@@ -1,9 +1,26 @@
-import { AddPhotoAlternateOutlined, CameraOutlined } from '@mui/icons-material'
-import { Box, Button, Dialog, Stack, Typography, styled } from '@mui/material'
+import {
+    AddPhotoAlternateOutlined,
+    CameraOutlined,
+    Check,
+} from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Dialog,
+    FormControlLabel,
+    IconButton,
+    Radio,
+    RadioGroup,
+    Stack,
+    Typography,
+    styled,
+} from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { SlideUpTransition } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
+import { BankDetail } from 'src/utilities'
+import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
 interface IUploadPhotoProps {
     open: boolean
@@ -115,8 +132,9 @@ export const PersonalInfo = ({
     isEdit?: boolean
 }) => {
     const { openFilePreview } = useGlobalContext()
-    const { customerData, bankAddress, fullAddress, profilePhoto } =
-        useCustomerContext()
+    const { customerData, fullAddress, profilePhoto } = useCustomerContext()
+    const { handleDeleteBankAccount, handleDefaultBankAcount } =
+        useUpdateCustomerDetails()
     const [showUploadPhotoOptions, setShowUploadPhotoOptions] = useState(false)
     const getGender = () => {
         switch (customerData?.gender?.toLowerCase()) {
@@ -131,9 +149,6 @@ export const PersonalInfo = ({
         }
     }
 
-    const primaryBank = customerData?.bankDetails?.find(
-        (bank) => bank.isPrimary
-    )
     const personalInfo = [
         {
             label: 'Full Name',
@@ -174,28 +189,6 @@ export const PersonalInfo = ({
         },
     ]
 
-    const bankInfo = [
-        {
-            label: 'Account Holder Name',
-            value: primaryBank?.accHoldername,
-        },
-        {
-            label: 'Bank Account Number',
-            value: `XXXX XXXX XXXX ${primaryBank?.bankAccountNo?.slice(-4)}`,
-        },
-        {
-            label: 'Bank Name',
-            value: primaryBank?.bankName,
-        },
-        {
-            label: 'IFSC',
-            value: primaryBank?.ifscCode,
-        },
-        {
-            label: 'Branch',
-            value: bankAddress,
-        },
-    ]
     return (
         <Stack direction="column" gap={2}>
             <Typography variant="h4" fontWeight={800}>
@@ -256,14 +249,112 @@ export const PersonalInfo = ({
             <Typography mt={2} variant="h4" fontWeight={800}>
                 Bank Details
             </Typography>
-            {bankInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
-                </Stack>
-            ))}
+
+            {customerData?.bankDetails
+                ?.slice()
+                .sort(
+                    (a, b) => a.customerBankdetailsId - b.customerBankdetailsId
+                )
+                .map((bank, index) => (
+                    <RadioGroup
+                        sx={{ display: 'grid', gap: 2 }}
+                        value={bank.isPrimary}
+                        key={bank.customerBankdetailsId}
+                        onChange={() => {
+                            handleDefaultBankAcount(
+                                bank as unknown as BankDetail
+                            )
+                        }}
+                    >
+                        <Stack
+                            p={2}
+                            borderRadius={5}
+                            direction="column"
+                            gap={0.5}
+                            key={bank.customerBankdetailsId}
+                            bgcolor="background.paper"
+                        >
+                            <FormControlLabel
+                                value={index}
+                                label={
+                                    bank.isPrimary ? 'Default' : 'Make Default'
+                                }
+                                sx={{
+                                    backgroundColor: 'primary.dark',
+                                    borderRadius: 10,
+                                    width: '50%',
+                                    mt: 1,
+                                    mb: 1,
+                                    mr: 0,
+                                    ml: 0,
+                                }}
+                                control={
+                                    <Radio
+                                        checked={bank.isPrimary}
+                                        sx={{ py: 0.4 }}
+                                    />
+                                }
+                            />
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                            >
+                                <Typography fontSize={18} fontWeight={800}>
+                                    {`Bank Account ${index + 1}`}
+                                </Typography>
+
+                                <IconButton
+                                    sx={{ p: 0 }}
+                                    onClick={() => {
+                                        handleDeleteBankAccount(
+                                            bank.customerBankdetailsId.toString()
+                                        )
+                                    }}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/deleteIcon.svg"
+                                    />
+                                </IconButton>
+                            </Stack>
+                            <Stack
+                                direction="column"
+                                gap={1}
+                                pt={2}
+                                bgcolor="background.paper"
+                            >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    gap={2}
+                                >
+                                    <Typography variant="body2">
+                                        Name at bank:{' '}
+                                        <b>{bank?.accHoldername}</b>
+                                    </Typography>
+                                    {bank?.isPrimary && (
+                                        <Check
+                                            sx={{
+                                                backgroundColor:
+                                                    'common.lightGreen',
+                                                borderRadius: '100%',
+                                                color: 'background.paper',
+                                            }}
+                                        />
+                                    )}
+                                </Stack>
+                                <Typography variant="body2">
+                                    A/C: XXXX XXXX{' '}
+                                    {bank?.bankAccountNo.slice(-4)}
+                                </Typography>
+                                <Typography variant="body2">
+                                    IFSC: {bank?.ifscCode}
+                                </Typography>
+                            </Stack>
+                        </Stack>
+                    </RadioGroup>
+                ))}
         </Stack>
     )
 }

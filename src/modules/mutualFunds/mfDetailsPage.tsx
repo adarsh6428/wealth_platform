@@ -58,7 +58,7 @@ export function MFDetails() {
     const { formatCurrency, symbol } = useCountryContext()
     const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
         useParams()
-    const { isMfSetupComplete, holdingDetails, transactions, form } =
+    const { registeredOnBse, holdingDetails, transactions, form } =
         useHoldingsDetails()
     const navigate = useNavigate()
 
@@ -76,13 +76,13 @@ export function MFDetails() {
                         ? `/${customerId}/mutual-funds/${holdingDetails.goal}/${holdingDetails.mstarId}/invest`
                         : `/${customerId}/mutual-funds/${holdingDetails?.mstarId ?? schemeCode}/invest`
                 ),
-            isHidden: !isMfSetupComplete,
+            isHidden: !registeredOnBse,
         },
         {
             text: 'Redeem',
             icon: <ContentCopyOutlined />,
             onClickAction: () => setShowRedeemDialog(true),
-            isHidden: !isMfSetupComplete,
+            isHidden: !registeredOnBse,
         },
         {
             text: 'Switch',

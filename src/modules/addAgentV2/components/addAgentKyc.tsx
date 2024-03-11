@@ -120,6 +120,12 @@ const KYCForm = () => {
                                                             }
                                                             autoComplete="off"
                                                             uppercaseOnly
+                                                            readOnly
+                                                            onFocus={(e) =>
+                                                                e.target.removeAttribute(
+                                                                    'readonly'
+                                                                )
+                                                            }
                                                         />
                                                         <FormControlLabel
                                                             label="NOT AVAILABLE?"
@@ -170,6 +176,12 @@ const KYCForm = () => {
                                                             type="number"
                                                             maxLength={12}
                                                             autoComplete="off"
+                                                            readOnly
+                                                            onFocus={(e) =>
+                                                                e.target.removeAttribute(
+                                                                    'readonly'
+                                                                )
+                                                            }
                                                         />
 
                                                         <Stack

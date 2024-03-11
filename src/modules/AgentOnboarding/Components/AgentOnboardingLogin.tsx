@@ -95,6 +95,10 @@ export const AgentOnboardingLogin = () => {
                                     placeholder="Enter Phone Number"
                                     autoComplete="off"
                                     maxLength={10}
+                                    readOnly
+                                    onFocus={(e) =>
+                                        e.target.removeAttribute('readonly')
+                                    }
                                 />
                                 <LoadingButton
                                     loading={sendAgentOTP?.isLoading}

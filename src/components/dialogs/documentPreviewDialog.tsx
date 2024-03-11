@@ -9,15 +9,18 @@ export interface IDocumentDialogProps {
         id: string | number
         path: string
     }[]
+    resetGoBack?: () => void
 }
 export function DocumentPreviewDialog({
     open,
     onClose,
     files: docs,
+    resetGoBack,
 }: IDocumentDialogProps) {
     useOverrideFlutterBack({
         onBack: onClose,
         shouldOverride: open,
+        defaultBack: resetGoBack,
     })
     return (
         <Dialog open={open}>

@@ -29,7 +29,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
@@ -64,9 +64,9 @@ const HomeHeader = () => {
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget)
     }
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setAnchorEl(null)
-    }
+    }, [])
 
     const handleLogoutUser = () => {
         if (window.flutter_inappwebview) {

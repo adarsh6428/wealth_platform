@@ -121,9 +121,18 @@ const KYCForm = () => {
             {
                 title: 'Are you sure your client wants to skip KYC?',
                 confirmText: 'Skip KYC',
+                resetGoBack: !isSkippingKyc && !isOtpSent ? reset : undefined,
             }
         )
-    }, [confirmBeforeAction, setActiveStep, setClientData, setCustomerId])
+    }, [
+        confirmBeforeAction,
+        isOtpSent,
+        isSkippingKyc,
+        reset,
+        setActiveStep,
+        setClientData,
+        setCustomerId,
+    ])
     const theme = useTheme()
 
     useOverrideFlutterBack({

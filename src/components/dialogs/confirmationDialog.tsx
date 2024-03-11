@@ -28,6 +28,7 @@ export interface IConfirmationDialogProps {
         title?: TypographyProps
         description?: TypographyProps
     }
+    resetGoBack?: () => void
     children?: React.ReactNode
 }
 
@@ -45,10 +46,12 @@ export const ConfirmationDialog: FC<
     onConfirm,
     icon,
     children,
+    resetGoBack,
 }) => {
     useOverrideFlutterBack({
         onBack: onClose,
         shouldOverride: open,
+        defaultBack: resetGoBack,
     })
     return (
         <Dialog

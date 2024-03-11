@@ -30,6 +30,7 @@ interface IUpdateCustomerAddressData {
     status: boolean
     countryName: string
     pinCode: string
+    isCommunicationAddSame: boolean
 }
 
 export const useKycSummaryDetails = () => {
@@ -177,6 +178,8 @@ export const useKycSummaryDetails = () => {
                                 addressType:
                                     index === 0 ? 'Permanent' : 'Communication',
                                 status: true,
+                                isCommunicationAddSame:
+                                    values.isCommunicationAddSame,
                             })
                     )
                     await Promise.all([updateAddressApi])
@@ -257,6 +260,8 @@ export const useKycSummaryDetails = () => {
                                                             ? 'Permanent'
                                                             : 'Communication',
                                                     status: true,
+                                                    isCommunicationAddSame:
+                                                        true,
                                                 })
                                             ),
                                     },

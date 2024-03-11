@@ -130,8 +130,8 @@ export const CustomerAuthorisation = () => {
                                     getInitials(customerData.fullName)}
                             </Box>
                         </Box>
-                        <Stack sx={{ ml: '5px' }}>
-                            <Typography fontWeight="bold" variant="overline">
+                        <Stack sx={{ ml: 2, justifyContent: 'center' }}>
+                            <Typography fontWeight="bold" variant="h6">
                                 {!!customerData?.fullName &&
                                     customerData.fullName}
                             </Typography>
@@ -166,15 +166,16 @@ export const CustomerAuthorisation = () => {
                                     '.MuiTabs-flexContainer': {
                                         justifyContent: 'space-between  ',
                                     },
-                                    ' .MuiTab-root': {
-                                        color: theme.palette.common.white,
-                                        textTransform: 'inherit',
-                                        flex: 1,
-                                        fontSize: 16,
-                                        padding: 0,
-                                        fontWeight: 400,
-                                    },
+                                    // ' .MuiTab-root': {
+                                    //     color: theme.palette.common.white,
+                                    //     textTransform: 'inherit',
+                                    //     flex: 1,
+                                    //     fontSize: 16,
+                                    //     padding: 0,
+                                    //     fontWeight: 400,
+                                    // },
                                 }}
+                                variant="fullWidth"
                             >
                                 {MFCartResponse?.map((group, index) => (
                                     <Tab
@@ -187,7 +188,7 @@ export const CustomerAuthorisation = () => {
                         </Stack>
                         {MFCartResponse?.map((group, index) => (
                             <TabPanel
-                                sx={{ padding: 2, height: '100%' }}
+                                sx={{ height: '100%' }}
                                 value={index.toString()}
                                 key={group.mobile}
                             >
@@ -196,7 +197,7 @@ export const CustomerAuthorisation = () => {
                                         key={item.cartid}
                                         sx={{
                                             p: 2,
-                                            my: 1,
+                                            my: 2,
                                             backgroundColor: 'background.paper',
                                             display: 'grid',
                                             gap: 1,
@@ -229,6 +230,7 @@ export const CustomerAuthorisation = () => {
                                                     <Stack
                                                         direction="row"
                                                         justifyContent="space-between"
+                                                        gap={1}
                                                     >
                                                         <Stack>
                                                             <Typography
@@ -238,10 +240,7 @@ export const CustomerAuthorisation = () => {
                                                                 Mutual Fund -{' '}
                                                                 {item.type}
                                                             </Typography>
-                                                            <Typography
-                                                                variant="h6"
-                                                                width="98%"
-                                                            >
+                                                            <Typography variant="h6">
                                                                 {item.fundname}
                                                             </Typography>
                                                         </Stack>
@@ -262,7 +261,7 @@ export const CustomerAuthorisation = () => {
                                                             </Typography>
                                                         </Stack>
                                                     </Stack>
-                                                    <Stack>
+                                                    <Stack gap={1}>
                                                         <Stack
                                                             direction="row"
                                                             justifyContent="space-between"
@@ -381,6 +380,7 @@ export const CustomerAuthorisation = () => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    sx={{ my: 1 }}
                 >
                     <Stack>
                         <Typography variant="overline">
@@ -395,7 +395,7 @@ export const CustomerAuthorisation = () => {
                         <LaunchIcon />
                     </Box>
                 </Stack>
-                <Card sx={{ p: 2, mb: 2 }}>
+                <Card sx={{ p: 2, mb: 2, borderRadius: 4 }}>
                     <Stack>
                         <Stack
                             direction="row"
@@ -425,7 +425,14 @@ export const CustomerAuthorisation = () => {
                 </Card>
 
                 {sendOTPAPIResponse ? (
-                    <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '200px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography fontWeight="bold" variant="h6">
                             Email’s OTP
                         </Typography>
@@ -464,54 +471,11 @@ export const CustomerAuthorisation = () => {
                         >
                             Submit Otp
                         </Button>
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                my: 2,
-                            }}
-                        >
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Typography variant="caption">OR</Typography>
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                        </Stack>
+
+                        <Divider sx={{ my: 2 }}>OR</Divider>
+
                         <Typography fontWeight="bold" variant="h6">
-                            Phone’s OTP
+                            Phone&apos;s OTP
                         </Typography>
                         <Typography variant="body2">+91 XXXXX X3339</Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
@@ -543,7 +507,14 @@ export const CustomerAuthorisation = () => {
                         </Button>
                     </Card>
                 ) : (
-                    <Card sx={{ p: 2, my: 2, minHeight: '160px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '160px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography
                             fontWeight="bold"
                             variant="h5"
@@ -554,10 +525,10 @@ export const CustomerAuthorisation = () => {
                         <Typography variant="body2">
                             OTP to be sent on{' '}
                             {!!MFCartResponse?.[parseInt(selectedTab, 10)]
-                                ?.mobile &&
+                                ?.emailId &&
                                 maskEmail(
                                     MFCartResponse?.[parseInt(selectedTab, 10)]
-                                        ?.mobile
+                                        ?.emailId
                                 )}
                         </Typography>
                         <Button
@@ -579,6 +550,11 @@ export const CustomerAuthorisation = () => {
 }
 
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    [theme.breakpoints.up('md')]: {
+        maxWidth: theme.spacing(60),
+        margin: 'auto',
+        backgroundColor: theme.palette.common.black,
+    },
     '.profile-box': {
         backgroundColor: 'black',
     },

@@ -14,6 +14,7 @@ interface IPhoneInputProps extends OutlinedInputProps {
     tooltip?: string
     variant?: 'light' | 'dark'
     numericOnly?: boolean
+    maxLength?: number
 }
 export function PhoneInput({
     label,
@@ -21,6 +22,7 @@ export function PhoneInput({
     tooltip,
     variant = 'light',
     numericOnly,
+    maxLength,
     ...props
 }: IPhoneInputProps) {
     const { control, register } = useFormContext()
@@ -41,6 +43,7 @@ export function PhoneInput({
             <OutlinedInput
                 inputProps={{
                     inputMode: 'numeric',
+                    maxLength: maxLength || '',
                 }}
                 {...register(name)}
                 value={field?.value}

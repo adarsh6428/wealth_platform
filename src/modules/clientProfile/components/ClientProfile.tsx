@@ -29,6 +29,8 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
+import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
+import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IFnaInput } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
@@ -146,6 +148,7 @@ const FnaProfile = ({
     score,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
+    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
     const getFnaScoreColor = () => {
         if (score < 4) return 'error.main'
         if (score >= 4 && score < 7) return 'error.dark'
@@ -187,6 +190,7 @@ const FnaProfile = ({
             gap={2}
             p={2}
         >
+            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -239,18 +243,43 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Link
-                    to={`/${customerData?.customerId}/fna`}
-                    style={{
-                        width: '100%',
-                        textDecoration: 'none',
-                        color: 'inherit',
-                    }}
-                >
-                    <Button variant="contained" fullWidth>
-                        BOOST FINANCIAL WELLNESS
-                    </Button>
-                </Link>
+                {score > 6 && (
+                    <Stack gap={1.5}>
+                        <Link
+                            to={`/${customerData?.customerId}/fna/financial-analysis`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
+                        >
+                            <Button variant="contained" fullWidth>
+                                CHECK UP ON FINANCIAL WELLNESS
+                            </Button>
+                        </Link>
+                        <Button
+                            variant="outlined"
+                            fullWidth
+                            onClick={() => handleGeneratePDF(false)}
+                        >
+                            SHARE FINANCIAL HEALTH REPORT
+                        </Button>
+                    </Stack>
+                )}
+                {score <= 6 && (
+                    <Link
+                        to={`/${customerData?.customerId}/fna`}
+                        style={{
+                            width: '100%',
+                            textDecoration: 'none',
+                            color: 'inherit',
+                        }}
+                    >
+                        <Button variant="contained" fullWidth>
+                            BOOST FINANCIAL WELLNESS
+                        </Button>
+                    </Link>
+                )}
             </Stack>
         </Stack>
     )

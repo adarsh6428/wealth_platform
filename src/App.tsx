@@ -240,6 +240,12 @@ function App() {
                                                         }
                                                     />
                                                     <Route
+                                                        path="/:customerId/profile/:user-name"
+                                                        element={
+                                                            <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
                                                         path="/:customerId/profile/sell"
                                                         element={<DirectSale />}
                                                     />

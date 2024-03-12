@@ -17,10 +17,10 @@ import {
     Box,
     Button,
     ButtonGroup,
+    CircularProgress,
     Divider,
     Grid,
     IconButton,
-    Skeleton,
     Stack,
     Typography,
 } from '@mui/material'
@@ -652,7 +652,8 @@ export const ClientProfile = () => {
                             disabled={isApiFetching}
                         >
                             {isApiFetching ? (
-                                <Skeleton height={40} width="100%" />
+                                // <Skeleton height={40} width="100%" />
+                                <CircularProgress color="info" />
                             ) : (
                                 'START DIRECT SALE'
                             )}

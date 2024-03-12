@@ -81,7 +81,7 @@ export const getInvestOptionsLumpSumSchema = (
                 const lumpsumMultiplier =
                     lumpsums?.find(
                         (item) =>
-                            item.maximumpurchaseamount >= value &&
+                            // item.maximumpurchaseamount >= value &&
                             item.minimumpurchaseamount <= value
                     )?.purchaseamountmultiplier ?? 1
                 if (value % lumpsumMultiplier !== 0)

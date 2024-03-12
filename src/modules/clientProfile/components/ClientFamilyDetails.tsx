@@ -78,7 +78,7 @@ export const ClientFamilyDetails = ({
                                             textDecoration: 'none',
                                             color: 'inherit',
                                         }}
-                                        to={`/${item.customerId}/profile/separate`}
+                                        to={`/${item.customerId}/profile/${item.name}`}
                                     >
                                         <Stack
                                             direction="row"
@@ -174,7 +174,9 @@ export const SeprateProfile = ({
                             },
                             iconAction: {
                                 primary: () =>
-                                    setIsSeprateProfile(!isSeprateProfile),
+                                    setIsSeprateProfile(
+                                        (prevState) => !prevState
+                                    ),
                             },
                         }}
                     />

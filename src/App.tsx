@@ -240,7 +240,7 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/:customerId/profile/separate"
+                                                        path="/:customerId/profile/:user-name"
                                                         element={
                                                             <ClientDetails />
                                                         }

@@ -23,7 +23,7 @@ export const getInvestOptionsSIPSchema = (
                         (sip) =>
                             sip?.sipfrequency === frequency &&
                             (!date?.length || sip?.sipdates?.includes(date))
-                    )?.sipmultiplieramount ?? 0
+                    )?.sipmultiplieramount ?? 1
 
                 if ((value ?? 0) % sipMultiplier !== 0)
                     return createError({
@@ -81,9 +81,9 @@ export const getInvestOptionsLumpSumSchema = (
                 const lumpsumMultiplier =
                     lumpsums?.find(
                         (item) =>
-                            item.maximumpurchaseamount >= value &&
+                            // item.maximumpurchaseamount >= value &&
                             item.minimumpurchaseamount <= value
-                    )?.purchaseamountmultiplier ?? 0
+                    )?.purchaseamountmultiplier ?? 1
                 if (value % lumpsumMultiplier !== 0)
                     return createError({
                         path: 'amount',

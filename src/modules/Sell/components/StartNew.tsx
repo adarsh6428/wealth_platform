@@ -16,6 +16,7 @@ import {
 import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
+import { Link } from 'react-router-dom'
 import {
     ButtonContainer,
     CustomerDetailsCard,
@@ -25,6 +26,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import { useProspectContext } from 'src/providers/addProspect'
 import { ILead, useStartNew } from '..'
 
 interface IStartNewProps {
@@ -69,76 +71,95 @@ const filterOptions = {
 }
 
 const ProspectCard = ({ prospectDetails }: { prospectDetails: ILead }) => {
-    const { lastInteracted, fullName, mobile, email, createdOn, addedby } =
-        prospectDetails
+    const {
+        lastInteracted,
+        fullName,
+        mobile,
+        email,
+        createdOn,
+        addedby,
+        customerId,
+    } = prospectDetails
     const daysSinceLastInteracted = differenceInDays(
         new Date(),
         new Date(lastInteracted ?? new Date())
     )
+    const { setLeadData } = useProspectContext()
+    const theme = useTheme()
 
     return (
-        <Stack p={2} borderRadius={5} bgcolor="background.paper">
-            <Stack direction="row" justifyContent="space-between">
-                <Stack direction="column" gap={1}>
-                    <Typography variant="h6">{fullName}</Typography>
+        <Link
+            onClick={() => setLeadData(prospectDetails)}
+            to={`/${customerId}/prospect-profile`}
+            style={{
+                color: theme.palette.common.white,
+                textDecoration: 'none',
+            }}
+        >
+            <Stack p={2} borderRadius={5} bgcolor="background.paper">
+                <Stack direction="row" justifyContent="space-between">
+                    <Stack direction="column" gap={1}>
+                        <Typography variant="h6">{fullName}</Typography>
 
-                    {/* <Typography variant="body2" fontSize={11}>
+                        {/* <Typography variant="body2" fontSize={11}>
                         Last Interacted :
                         {lastInteracted
                             ? format(new Date(lastInteracted), 'dd,MMMM,yy')
                             : 'Never'}
                     </Typography> */}
-                    {Number(daysSinceLastInteracted) >= 3 && (
-                        <Typography variant="body2" color="error">
-                            No Interaction since {daysSinceLastInteracted} Days
-                        </Typography>
-                    )}
-                </Stack>
+                        {Number(daysSinceLastInteracted) >= 3 && (
+                            <Typography variant="body2" color="error">
+                                No Interaction since {daysSinceLastInteracted}{' '}
+                                Days
+                            </Typography>
+                        )}
+                    </Stack>
 
-                <Stack alignItems="end" direction="row" gap={1}>
-                    {mobile && (
-                        <IconButton
-                            sx={{
-                                backgroundColor: 'info.main',
-                                p: 0.6,
-                                height: 35,
-                                width: 35,
-                            }}
-                            disableRipple
-                        >
-                            <CallOutlined
+                    <Stack alignItems="end" direction="row" gap={1}>
+                        {mobile && (
+                            <IconButton
                                 sx={{
-                                    alignSelf: 'end',
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
                                 }}
-                            />
-                        </IconButton>
-                    )}
-                    {email && (
-                        <IconButton
-                            sx={{
-                                backgroundColor: 'info.main',
-                                p: 0.6,
-                                height: 35,
-                                width: 35,
-                            }}
-                            disableRipple
-                        >
-                            <EmailOutlined
+                                disableRipple
+                            >
+                                <CallOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                        {email && (
+                            <IconButton
                                 sx={{
-                                    alignSelf: 'end',
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
                                 }}
-                            />
-                        </IconButton>
-                    )}
+                                disableRipple
+                            >
+                                <EmailOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                    </Stack>
                 </Stack>
+                <Divider sx={{ mt: 1.5, mb: 1.5 }} />
+                <Typography variant="body2" fontSize={11}>
+                    Date Added:{' '}
+                    {format(new Date(createdOn ?? new Date()), 'dd MMM, yy')} ,{' '}
+                    {addedby ? `From ${addedby}` : 'By Self'}
+                </Typography>
             </Stack>
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-            <Typography variant="body2" fontSize={11}>
-                Date Added:{' '}
-                {format(new Date(createdOn ?? new Date()), 'dd MMM, yy')} ,{' '}
-                {addedby ? `From ${addedby}` : 'By Self'}
-            </Typography>
-        </Stack>
+        </Link>
     )
 }
 

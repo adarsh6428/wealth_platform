@@ -101,6 +101,7 @@ const KYCForm = () => {
         requestClientData,
         timeRemaining,
         verifyOtp,
+        sendValuesForKyc,
     } = useAddKyc()
 
     const { confirmBeforeAction } = useGlobalContext()
@@ -367,15 +368,16 @@ const KYCForm = () => {
                             <Box component="div" className="bottom-button">
                                 {watch('consentForKyc') && isValid ? (
                                     <ButtonContainer>
-                                        <Button
+                                        <LoadingButton
                                             type="submit"
                                             className="button"
                                             variant="contained"
                                             onClick={requestOtpForKyc}
                                             fullWidth
+                                            loading={sendValuesForKyc.isLoading}
                                         >
                                             Send Otp & fetch details
-                                        </Button>
+                                        </LoadingButton>
                                     </ButtonContainer>
                                 ) : (
                                     <ButtonContainer>

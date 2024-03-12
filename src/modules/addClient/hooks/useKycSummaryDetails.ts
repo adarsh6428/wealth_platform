@@ -179,7 +179,7 @@ export const useKycSummaryDetails = () => {
                                     index === 0 ? 'Permanent' : 'Communication',
                                 status: true,
                                 isCommunicationAddSame:
-                                    values.isCommunicationAddSame,
+                                    values?.isCommunicationAddSame,
                             })
                     )
                     await Promise.all([updateAddressApi])
@@ -234,7 +234,7 @@ export const useKycSummaryDetails = () => {
                                     {
                                         customerId,
                                         isCommunicationAddSame:
-                                            values.isCommunicationAddSame,
+                                            values?.isCommunicationAddSame,
                                         customerAddresses:
                                             values?.addresses?.map(
                                                 (address, index) => ({

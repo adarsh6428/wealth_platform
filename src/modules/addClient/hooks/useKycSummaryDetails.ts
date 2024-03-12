@@ -260,8 +260,6 @@ export const useKycSummaryDetails = () => {
                                                             ? 'Permanent'
                                                             : 'Communication',
                                                     status: true,
-                                                    isCommunicationAddSame:
-                                                        true,
                                                 })
                                             ),
                                     },

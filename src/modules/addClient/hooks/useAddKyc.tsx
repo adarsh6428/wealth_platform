@@ -374,5 +374,6 @@ export const useAddKyc = () => {
         requestClientData,
         timeRemaining,
         verifyOtp,
+        sendValuesForKyc,
     }
 }

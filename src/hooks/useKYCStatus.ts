@@ -16,9 +16,7 @@ export const useKYCStatus = () => {
         enabled: !!customerId,
         select: (data) => data.data,
     })
-    const handleVerifyKYCStatus = (
-        e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-    ) => {
+    const handleVerifyKYCStatus = () => {
         let statusKra = false
         statusKra = data?.response?.result?.additionalDetails.some(
             (ele: { status: string }) =>
@@ -28,7 +26,6 @@ export const useKYCStatus = () => {
             toast.warn(
                 `PAN ${data?.response?.result?.kraStatus?.pan ? data?.response?.result?.kraStatus?.pan : ''} is not KRA KYC Verified.`
             )
-            e.preventDefault()
         }
     }
     return { handleVerifyKYCStatus, isApiFetching: isFetching }

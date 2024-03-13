@@ -2,7 +2,6 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import {
     Alert,
     Box,
-    Button,
     Card,
     Dialog,
     Divider,
@@ -302,14 +301,14 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                     </Stack>
                 </Card>
             </TransactionSuccessPageStyled>
-            <Button
+            {/* <Button
                 href={`/mutual-funds/holdings/${customerId}`}
                 variant="text"
                 color="info"
                 sx={{ display: 'flex', justifyContent: 'end' }}
             >
                 Holdings
-            </Button>
+            </Button> */}
         </Dialog>
     )
 }

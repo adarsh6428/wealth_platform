@@ -7,12 +7,29 @@ import {
 import { Box, Card, IconButton, Stack, Typography, styled } from '@mui/material'
 import { Link, useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useKYCStatus } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
+import { handleExternalSiteOpen } from 'src/utilities'
+import { useDirectSale } from '..'
 
 export const DirectSale = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
+    const { handleVerifyKYCStatus } = useKYCStatus()
+    const { directSaleResponse, getLifeRedirectUrl, setProductType } =
+        useDirectSale()
 
+    const handleProductSale = (link?: string) => {
+        if (!link) return
+        if (window.flutter_inappwebview) {
+            handleExternalSiteOpen(link)
+            return
+        }
+        window.open(link, '_blank')
+    }
+    if (getLifeRedirectUrl.isSuccess) {
+        handleProductSale(directSaleResponse?.redirection_url)
+    }
     const saleProductsList = [
         {
             id: 1,
@@ -21,7 +38,10 @@ export const DirectSale = () => {
                 {
                     name: 'Explore Plans',
                     icon: <Support />,
-                    link: '#',
+                    link: '',
+                    onClick: () => {
+                        setProductType('HEALTH')
+                    },
                 },
             ],
         },
@@ -33,6 +53,7 @@ export const DirectSale = () => {
                     name: 'Explore Funds',
                     icon: <Groups2Outlined />,
                     link: `/${customerData?.customerId}/mutual-funds`,
+                    onClick: handleVerifyKYCStatus,
                 },
             ],
         },
@@ -48,12 +69,16 @@ export const DirectSale = () => {
                             src="/assets/icons/hr_resting.svg"
                         />
                     ),
-                    link: '#',
+                    link: '',
+                    onClick: () => {
+                        setProductType('HEALTH')
+                    },
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
-                    link: '#',
+                    link: '',
+                    onClick: () => {},
                 },
                 {
                     name: 'Personal Accident',
@@ -63,7 +88,8 @@ export const DirectSale = () => {
                             src="/assets/icons/personal_injury.svg"
                         />
                     ),
-                    link: '#',
+                    link: '',
+                    onClick: () => {},
                 },
             ],
         },
@@ -74,7 +100,10 @@ export const DirectSale = () => {
                 {
                     name: 'Car Insurance',
                     icon: <DirectionsCarOutlined />,
-                    link: '#',
+                    link: '',
+                    onClick: () => {
+                        setProductType('MOTOR')
+                    },
                 },
                 {
                     name: 'Bike Insurance',
@@ -84,7 +113,8 @@ export const DirectSale = () => {
                             src="/assets/icons/motorcycle.svg"
                         />
                     ),
-                    link: '#',
+                    link: '',
+                    onClick: () => {},
                 },
             ],
         },
@@ -101,6 +131,7 @@ export const DirectSale = () => {
                         />
                     ),
                     link: `/${customerData?.customerId}/fixed-deposits/details`,
+                    onClick: () => {},
                 },
             ],
         },
@@ -116,7 +147,8 @@ export const DirectSale = () => {
                             src="/assets/icons/deployed_code.svg"
                         />
                     ),
-                    link: '#',
+                    link: '',
+                    onClick: () => {},
                 },
             ],
         },
@@ -140,13 +172,13 @@ export const DirectSale = () => {
                     <Stack gap={2} key={saleItems.id}>
                         <Typography variant="h4">{saleItems.name}</Typography>
 
-                        {saleItems.productItem.map((product) => (
-                            <Link
-                                to={product.link}
-                                key={product.name}
-                                className="link"
-                            >
-                                <Card sx={{ p: 1.8, borderRadius: 4 }}>
+                        {saleItems.productItem.map((product) =>
+                            product?.link === '' ? (
+                                <Card
+                                    sx={{ p: 1.8, borderRadius: 4 }}
+                                    key={product.name}
+                                    onClick={product?.onClick}
+                                >
                                     <Stack
                                         flexDirection="row"
                                         alignItems="center"
@@ -160,8 +192,29 @@ export const DirectSale = () => {
                                         </Typography>
                                     </Stack>
                                 </Card>
-                            </Link>
-                        ))}
+                            ) : (
+                                <Link
+                                    to={product.link}
+                                    key={product.name}
+                                    className="link"
+                                >
+                                    <Card sx={{ p: 1.8, borderRadius: 4 }}>
+                                        <Stack
+                                            flexDirection="row"
+                                            alignItems="center"
+                                            gap={2}
+                                        >
+                                            <IconButton className="product-icon">
+                                                {product.icon}
+                                            </IconButton>
+                                            <Typography variant="h5">
+                                                {product.name}
+                                            </Typography>
+                                        </Stack>
+                                    </Card>
+                                </Link>
+                            )
+                        )}
                     </Stack>
                 ))}
             </DirectSaleStyles>

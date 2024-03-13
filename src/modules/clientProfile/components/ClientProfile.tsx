@@ -647,12 +647,11 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
-                            href={`/${customerData?.customerId}/mutual-funds`}
-                            onClick={handleVerifyKYCStatus}
+                            href={`/${customerData?.customerId}/profile/sell`}
+                            // onClick={handleVerifyKYCStatus}
                             disabled={isApiFetching}
                         >
                             {isApiFetching ? (
-                                // <Skeleton height={40} width="100%" />
                                 <CircularProgress color="info" />
                             ) : (
                                 'START DIRECT SALE'

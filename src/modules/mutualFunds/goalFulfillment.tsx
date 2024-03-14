@@ -16,7 +16,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header, LoadingAnimation } from 'src/components'
 import { useKYCStatus, useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
@@ -179,65 +179,62 @@ export function GoalFulfillment({
                             flexDirection={isDesktop ? 'row' : 'column'}
                             gap={2}
                         >
-                            <Link
-                                style={{ textDecoration: 'none' }}
-                                to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`}
-                                onClick={handleVerifyKYCStatus}
+                            <Card
+                                className="goalInfo-card"
+                                onClick={(e) =>
+                                    handleVerifyKYCStatus(
+                                        `/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`
+                                    )
+                                }
                             >
-                                <Card className="goalInfo-card">
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                    >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h4" fontWeight={800}>
+                                        Mutual Funds
+                                    </Typography>
+                                    <IconButton sx={{ padding: 0 }}>
+                                        <ArrowCircleRight fontSize="medium" />
+                                    </IconButton>
+                                </Stack>
+                                <Chip
+                                    label={
                                         <Typography
-                                            variant="h4"
-                                            fontWeight={800}
+                                            variant="overline"
+                                            fontSize={11}
                                         >
-                                            Mutual Funds
+                                            Recommended (LONG HORIZON)
                                         </Typography>
-                                        <IconButton sx={{ padding: 0 }}>
-                                            <ArrowCircleRight fontSize="medium" />
-                                        </IconButton>
-                                    </Stack>
-                                    <Chip
-                                        label={
-                                            <Typography
-                                                variant="overline"
-                                                fontSize={11}
-                                            >
-                                                Recommended (LONG HORIZON)
+                                    }
+                                    sx={{
+                                        width: 220,
+                                        backgroundColor: 'common.incomeLeft',
+                                    }}
+                                />
+                                <Stack direction="column" gap={0.6}>
+                                    {mutualFundOptions.map((option) => (
+                                        <Stack
+                                            key={option.label}
+                                            direction="row"
+                                            gap={2}
+                                        >
+                                            {option.value ? (
+                                                <Check
+                                                    sx={{
+                                                        color: 'common.incomeLeft',
+                                                    }}
+                                                />
+                                            ) : (
+                                                <Close color="error" />
+                                            )}
+                                            <Typography variant="body2">
+                                                {option.label}
                                             </Typography>
-                                        }
-                                        sx={{
-                                            width: 220,
-                                            backgroundColor:
-                                                'common.incomeLeft',
-                                        }}
-                                    />
-                                    <Stack direction="column" gap={0.6}>
-                                        {mutualFundOptions.map((option) => (
-                                            <Stack
-                                                key={option.label}
-                                                direction="row"
-                                                gap={2}
-                                            >
-                                                {option.value ? (
-                                                    <Check
-                                                        sx={{
-                                                            color: 'common.incomeLeft',
-                                                        }}
-                                                    />
-                                                ) : (
-                                                    <Close color="error" />
-                                                )}
-                                                <Typography variant="body2">
-                                                    {option.label}
-                                                </Typography>
-                                            </Stack>
-                                        ))}
-                                    </Stack>
-                                </Card>
-                            </Link>
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                            </Card>
                             <Card
                                 sx={{
                                     p: 2,

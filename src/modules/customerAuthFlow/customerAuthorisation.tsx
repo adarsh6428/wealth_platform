@@ -42,6 +42,8 @@ export const CustomerAuthorisation = () => {
         sendOTPAPIResponse,
         openTransactionDialog,
         verifyOTPAPIResponse,
+        timeRemaining,
+        isOtpSent,
     } = useCustomerAuth()
     const { formatCurrency } = useCountryContext()
     const { customerData } = useCustomerContext()
@@ -51,6 +53,8 @@ export const CustomerAuthorisation = () => {
         setOtpType(type)
     }
     const sendOTPButtonHandler = async () => {
+        setEmailOtp('')
+        setMobOtp('')
         const fetchIpAddress = async () => {
             const result = await getIpAddress()
             return result
@@ -461,6 +465,29 @@ export const CustomerAuthorisation = () => {
                                 </FormHelperText>
                             ) : null} */}
                         </InputWrapper>
+
+                        {isOtpSent && !!timeRemaining && (
+                            <Typography
+                                variant="body2"
+                                align="center"
+                                sx={{ mt: 1 }}
+                            >
+                                Resend available in {timeRemaining}
+                                seconds
+                            </Typography>
+                        )}
+
+                        {isOtpSent && timeRemaining === 0 && (
+                            <Button
+                                variant="text"
+                                color="info"
+                                type="submit"
+                                onClick={sendOTPButtonHandler}
+                            >
+                                Resend Otp
+                            </Button>
+                        )}
+
                         <Button
                             type="submit"
                             className="button"
@@ -495,6 +522,26 @@ export const CustomerAuthorisation = () => {
                                 </FormHelperText>
                             ) : null} */}
                         </InputWrapper>
+                        {isOtpSent && !!timeRemaining && (
+                            <Typography
+                                variant="body2"
+                                align="center"
+                                sx={{ mt: 1 }}
+                            >
+                                Resend available in {timeRemaining} seconds
+                            </Typography>
+                        )}
+
+                        {isOtpSent && timeRemaining === 0 && (
+                            <Button
+                                variant="text"
+                                color="info"
+                                type="submit"
+                                onClick={sendOTPButtonHandler}
+                            >
+                                Resend Otp
+                            </Button>
+                        )}
                         <Button
                             type="submit"
                             className="button"

@@ -21,6 +21,7 @@ import { DarkPaper, Header, LoadingAnimation } from 'src/components'
 import { useKYCStatus, useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { Goal, Nullable } from 'src/utilities'
+import { useDirectSale } from '../clientProfile'
 
 const mutualFundOptions = [
     { label: 'More Flexible', value: true },
@@ -30,6 +31,24 @@ const mutualFundOptions = [
 ]
 const unitLinkPlanOptions = [
     { label: 'Life Insurance Component', value: true },
+    { label: 'Tax Benefits', value: false },
+    { label: 'Less Flexible', value: false },
+    { label: 'Higher Charges', value: false },
+]
+const lifeInsurancePlanOptions = [
+    { label: 'Life Insurance', value: true },
+    { label: 'Tax Benefits', value: false },
+    { label: 'Less Flexible', value: false },
+    { label: 'Higher Charges', value: false },
+]
+const healthInsurancePlanOptions = [
+    { label: 'Health Insurance', value: true },
+    { label: 'Tax Benefits', value: false },
+    { label: 'Less Flexible', value: false },
+    { label: 'Higher Charges', value: false },
+]
+const motorInsurancePlanOptions = [
+    { label: 'Motor Insurance', value: true },
     { label: 'Tax Benefits', value: false },
     { label: 'Less Flexible', value: false },
     { label: 'Higher Charges', value: false },
@@ -48,6 +67,7 @@ export function GoalFulfillment({
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
     const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
+    const { getLifeRedirectUrl } = useDirectSale()
     return (
         <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
             <Header
@@ -201,7 +221,7 @@ export function GoalFulfillment({
                                                 direction="row"
                                                 gap={2}
                                             >
-                                                {option.value === true ? (
+                                                {option.value ? (
                                                     <Check
                                                         sx={{
                                                             color: 'common.incomeLeft',
@@ -218,7 +238,7 @@ export function GoalFulfillment({
                                     </Stack>
                                 </Card>
                             </Link>
-                            {/* <Card
+                            <Card
                                 sx={{
                                     p: 2,
                                     display: 'grid',
@@ -226,13 +246,16 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
+                                onClick={() =>
+                                    getLifeRedirectUrl.mutate('HEALTH')
+                                }
                             >
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
                                 >
                                     <Typography variant="h4" fontWeight={800}>
-                                        Unit Linked Plans
+                                        Health Insurance
                                     </Typography>
                                     <IconButton sx={{ padding: 0 }}>
                                         <ArrowCircleRight fontSize="medium" />
@@ -254,7 +277,70 @@ export function GoalFulfillment({
                                     // color='success'
                                 />
                                 <Stack direction="column" gap={0.6}>
-                                    {unitLinkPlanOptions.map((option) => (
+                                    {healthInsurancePlanOptions.map(
+                                        (option) => (
+                                            <Stack
+                                                key={option.label}
+                                                direction="row"
+                                                gap={2}
+                                            >
+                                                {option.value === true ? (
+                                                    <Check
+                                                        sx={{
+                                                            color: 'common.incomeLeft',
+                                                        }}
+                                                    />
+                                                ) : (
+                                                    <Close color="error" />
+                                                )}
+                                                <Typography variant="body2">
+                                                    {option.label}
+                                                </Typography>
+                                            </Stack>
+                                        )
+                                    )}
+                                </Stack>
+                            </Card>
+                            <Card
+                                sx={{
+                                    p: 2,
+                                    display: 'grid',
+                                    gap: 2,
+                                    border: `1px solid ${theme.palette.info.main}`,
+                                    borderRadius: theme.spacing(3),
+                                }}
+                                onClick={() =>
+                                    getLifeRedirectUrl.mutate('HEALTH')
+                                }
+                            >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h4" fontWeight={800}>
+                                        Life Insurance Plans
+                                    </Typography>
+                                    <IconButton sx={{ padding: 0 }}>
+                                        <ArrowCircleRight fontSize="medium" />
+                                    </IconButton>
+                                </Stack>
+                                <Chip
+                                    label={
+                                        <Typography
+                                            variant="overline"
+                                            fontSize={11}
+                                        >
+                                            Recommended (LONG HORIZON)
+                                        </Typography>
+                                    }
+                                    sx={{
+                                        width: 220,
+                                        backgroundColor: 'common.incomeLeft',
+                                    }}
+                                    // color='success'
+                                />
+                                <Stack direction="column" gap={0.6}>
+                                    {lifeInsurancePlanOptions.map((option) => (
                                         <Stack
                                             key={option.label}
                                             direction="row"
@@ -275,7 +361,68 @@ export function GoalFulfillment({
                                         </Stack>
                                     ))}
                                 </Stack>
-                            </Card> */}
+                            </Card>
+                            <Card
+                                sx={{
+                                    p: 2,
+                                    display: 'grid',
+                                    gap: 2,
+                                    border: `1px solid ${theme.palette.info.main}`,
+                                    borderRadius: theme.spacing(3),
+                                }}
+                                onClick={() =>
+                                    getLifeRedirectUrl.mutate('MOTOR')
+                                }
+                            >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h4" fontWeight={800}>
+                                        Motor Insurance Plans
+                                    </Typography>
+                                    <IconButton sx={{ padding: 0 }}>
+                                        <ArrowCircleRight fontSize="medium" />
+                                    </IconButton>
+                                </Stack>
+                                <Chip
+                                    label={
+                                        <Typography
+                                            variant="overline"
+                                            fontSize={11}
+                                        >
+                                            Recommended (LONG HORIZON)
+                                        </Typography>
+                                    }
+                                    sx={{
+                                        width: 220,
+                                        backgroundColor: 'common.incomeLeft',
+                                    }}
+                                    // color='success'
+                                />
+                                <Stack direction="column" gap={0.6}>
+                                    {motorInsurancePlanOptions.map((option) => (
+                                        <Stack
+                                            key={option.label}
+                                            direction="row"
+                                            gap={2}
+                                        >
+                                            {option.value === true ? (
+                                                <Check
+                                                    sx={{
+                                                        color: 'common.incomeLeft',
+                                                    }}
+                                                />
+                                            ) : (
+                                                <Close color="error" />
+                                            )}
+                                            <Typography variant="body2">
+                                                {option.label}
+                                            </Typography>
+                                        </Stack>
+                                    ))}
+                                </Stack>
+                            </Card>
                         </Stack>
                     </Stack>
                 </DialogContentStyled>

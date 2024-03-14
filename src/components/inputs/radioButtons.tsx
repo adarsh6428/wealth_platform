@@ -71,22 +71,24 @@ export const RadioButtons: FC<Props> = ({
     )
 }
 
-const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(({ theme }) => ({
-    gap: theme.spacing(2),
-    backgroundColor: theme.palette.background.paper,
-    // padding: theme.spacing(1, 1.5),
-    borderRadius: theme.spacing(3),
-    '.radio-button': {
-        flex: 1,
-        backgroundColor: theme.palette.background.default,
-        '&.dark': {
-            backgroundColor: 'transparent',
+export const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(
+    ({ theme }) => ({
+        gap: theme.spacing(2),
+        backgroundColor: theme.palette.background.paper,
+        // padding: theme.spacing(1, 1.5),
+        borderRadius: theme.spacing(3),
+        '.radio-button': {
+            flex: 1,
+            backgroundColor: theme.palette.background.default,
+            '&.dark': {
+                backgroundColor: 'transparent',
+            },
+            margin: 0,
+            padding: theme.spacing(0, 2, 0, 0),
+            borderRadius: 2,
+            '& checked': {
+                color: '#1CC7F4',
+            },
         },
-        margin: 0,
-        padding: theme.spacing(0, 2, 0, 0),
-        borderRadius: 2,
-        '& checked': {
-            color: '#1CC7F4',
-        },
-    },
-}))
+    })
+)

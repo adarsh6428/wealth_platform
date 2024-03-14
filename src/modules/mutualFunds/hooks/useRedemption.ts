@@ -176,19 +176,3 @@ export const useRedemption = () => {
         exitLoadDetails,
     }
 }
-
-const mockdata = [
-    {
-        schemeCode: 'HSBFD-DR',
-        folioNo: '697890876',
-        orderdate: '2023-09-09T00:00:00',
-        ordertype: 'SIP',
-        transactionType: 'P',
-        units: 60,
-        exitPercentage: 3,
-        redeemedUnits: 2,
-        remainingUnits: 58,
-        lockedUnits: 0,
-        avaialableUnits: 58,
-    },
-]

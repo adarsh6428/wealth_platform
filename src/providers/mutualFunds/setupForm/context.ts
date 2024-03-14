@@ -6,6 +6,7 @@ import { EFundSetupSteps, IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
+    IBseClientOption,
     IMinorClientDetails,
     Nullable,
     TMandateFormSchema,
@@ -59,6 +60,11 @@ interface IMFSetupForm {
     >
     openNomineeAuthentication: boolean
     setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
+    bseClientOptions: Nullable<IBseClientOption[]>
+    availableJointHolders: Record<string, IClientInfo>
+    setAvailableJointHolders: React.Dispatch<
+        React.SetStateAction<Record<string, IClientInfo>>
+    >
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
@@ -91,5 +97,8 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
     setBseClientDetails: () => {},
     openNomineeAuthentication: false,
     setOpenNomineeAuthentication: () => {},
+    bseClientOptions: null,
+    availableJointHolders: {},
+    setAvailableJointHolders: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

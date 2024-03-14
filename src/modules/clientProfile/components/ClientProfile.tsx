@@ -17,7 +17,6 @@ import {
     Box,
     Button,
     ButtonGroup,
-    CircularProgress,
     Divider,
     Grid,
     IconButton,
@@ -648,14 +647,8 @@ export const ClientProfile = () => {
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
                             href={`/${customerData?.customerId}/profile/sell`}
-                            // onClick={handleVerifyKYCStatus}
-                            disabled={isApiFetching}
                         >
-                            {isApiFetching ? (
-                                <CircularProgress color="info" />
-                            ) : (
-                                'START DIRECT SALE'
-                            )}
+                            START DIRECT SALE
                         </Button>
                     </Stack>
                 </Stack>

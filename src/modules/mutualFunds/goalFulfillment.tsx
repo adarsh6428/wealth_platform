@@ -20,7 +20,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header, LoadingAnimation } from 'src/components'
 import { useKYCStatus, useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import { Goal, Nullable } from 'src/utilities'
+import { Goal, Nullable, handleExternalSiteOpen } from 'src/utilities'
+import { useDirectSale } from '../clientProfile'
 
 const mutualFundOptions = [
     { label: 'More Flexible', value: true },
@@ -66,6 +67,20 @@ export function GoalFulfillment({
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
     const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
+    const { directSaleResponse, getLifeRedirectUrl, setProductType } =
+        useDirectSale()
+
+    const handleProductSale = (link?: string) => {
+        if (!link) return
+        if (window.flutter_inappwebview) {
+            handleExternalSiteOpen(link)
+            return
+        }
+        window.open(link, '_blank')
+    }
+    if (getLifeRedirectUrl.isSuccess) {
+        handleProductSale(directSaleResponse?.redirection_url)
+    }
     return (
         <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
             <Header
@@ -219,7 +234,7 @@ export function GoalFulfillment({
                                                 direction="row"
                                                 gap={2}
                                             >
-                                                {option.value === true ? (
+                                                {option.value ? (
                                                     <Check
                                                         sx={{
                                                             color: 'common.incomeLeft',
@@ -244,6 +259,7 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
+                                onClick={() => setProductType('HEALTH')}
                             >
                                 <Stack
                                     direction="row"
@@ -304,6 +320,7 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
+                                onClick={() => setProductType('HEALTH')}
                             >
                                 <Stack
                                     direction="row"
@@ -362,6 +379,7 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
+                                onClick={() => setProductType('MOTOR')}
                             >
                                 <Stack
                                     direction="row"

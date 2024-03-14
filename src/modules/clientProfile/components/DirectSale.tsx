@@ -27,6 +27,7 @@ export const DirectSale = () => {
         }
         window.open(link, '_blank')
     }
+
     if (getLifeRedirectUrl.isSuccess) {
         handleProductSale(directSaleResponse?.redirection_url)
     }
@@ -53,7 +54,7 @@ export const DirectSale = () => {
                     name: 'Explore Funds',
                     icon: <Groups2Outlined />,
                     link: `/${customerData?.customerId}/mutual-funds`,
-                    onClick: handleVerifyKYCStatus,
+                    onClick: () => {},
                 },
             ],
         },
@@ -78,7 +79,9 @@ export const DirectSale = () => {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
                     link: '',
-                    onClick: () => {},
+                    onClick: () => {
+                        setProductType('HEALTH')
+                    },
                 },
                 {
                     name: 'Personal Accident',
@@ -89,7 +92,9 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => {},
+                    onClick: () => {
+                        setProductType('HEALTH')
+                    },
                 },
             ],
         },
@@ -114,44 +119,46 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => {},
+                    onClick: () => {
+                        setProductType('MOTOR')
+                    },
                 },
             ],
         },
-        {
-            id: 5,
-            name: 'Fixed Deposits',
-            productItem: [
-                {
-                    name: 'Explore Options',
-                    icon: (
-                        <Box
-                            component="img"
-                            src="/assets/icons/deployed_code.svg"
-                        />
-                    ),
-                    link: `/${customerData?.customerId}/fixed-deposits/details`,
-                    onClick: () => {},
-                },
-            ],
-        },
-        {
-            id: 6,
-            name: 'Loans',
-            productItem: [
-                {
-                    name: 'Explore Options',
-                    icon: (
-                        <Box
-                            component="img"
-                            src="/assets/icons/deployed_code.svg"
-                        />
-                    ),
-                    link: '',
-                    onClick: () => {},
-                },
-            ],
-        },
+        // {
+        //     id: 5,
+        //     name: 'Fixed Deposits',
+        //     productItem: [
+        //         {
+        //             name: 'Explore Options',
+        //             icon: (
+        //                 <Box
+        //                     component="img"
+        //                     src="/assets/icons/deployed_code.svg"
+        //                 />
+        //             ),
+        //             link: `/${customerData?.customerId}/fixed-deposits/details`,
+        //             onClick: () => {},
+        //         },
+        //     ],
+        // },
+        // {
+        //     id: 6,
+        //     name: 'Loans',
+        //     productItem: [
+        //         {
+        //             name: 'Explore Options',
+        //             icon: (
+        //                 <Box
+        //                     component="img"
+        //                     src="/assets/icons/deployed_code.svg"
+        //                 />
+        //             ),
+        //             link: '',
+        //             onClick: () => {},
+        //         },
+        //     ],
+        // },
     ]
 
     return (
@@ -194,9 +201,10 @@ export const DirectSale = () => {
                                 </Card>
                             ) : (
                                 <Link
-                                    to={product.link}
                                     key={product.name}
                                     className="link"
+                                    to={product.link}
+                                    onClick={handleVerifyKYCStatus}
                                 >
                                     <Card sx={{ p: 1.8, borderRadius: 4 }}>
                                         <Stack

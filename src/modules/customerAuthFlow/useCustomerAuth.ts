@@ -105,7 +105,7 @@ export const useCustomerAuth = () => {
             setIsOtpSent(true)
             setSendOTPAPIResponse(res.data.response)
             // setTimeRemaining(res.data.response.expiryTimer)
-            setTimeRemaining(15)
+            setTimeRemaining(60)
             const remainingTimeTimer = setInterval(() => {
                 setTimeRemaining((prevTime) => {
                     if (prevTime - 1 === 0) {

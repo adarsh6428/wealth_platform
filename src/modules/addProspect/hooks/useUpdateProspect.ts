@@ -171,10 +171,11 @@ export const useUpdateProspect = () => {
                 statuscode:
                     values.gaugeInterest === 'NINT'
                         ? 'NINT'
-                        : values.detailedDiscussions ?? '',
+                        : values.detailedDiscussions ?? values.gaugeInterest,
                 statusreason:
-                    values.ReasonCancelledDetailedDiscussion ??
                     values.ReasonNotInterested ??
+                    values.ReasonUnableToReach ??
+                    values.ReasonCancelledDetailedDiscussion ??
                     '',
                 statusremark: values.additionalComment ?? '',
                 addedby: `${userLoggedInData?.userid}`,

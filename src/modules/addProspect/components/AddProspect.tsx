@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup'
 import {
     BorderColorOutlined,
     Close,
@@ -11,6 +10,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Dialog,
     Divider,
     IconButton,
@@ -19,8 +19,7 @@ import {
     Typography,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import {
     DateInput,
@@ -30,9 +29,16 @@ import {
     TextInput,
     TimeInput,
 } from 'src/components'
-import { tomorrow } from 'src/modules/addClient/constant'
-import { useProspectContext } from 'src/providers/addProspect'
-import { getInitials, yup } from 'src/utilities'
+import { useCustomerContext } from 'src/providers'
+import { getInitials } from 'src/utilities'
+import { ProspectComments, useCommentProspect, useUpdateProspect } from '..'
+import {
+    detailedDiscussionList,
+    gaugeInterestList,
+    reasonListNotInterested,
+    reasonListUnableReach,
+    tomorrow,
+} from '../addProspect.constants'
 
 const LeftDashedLine = () => (
     <Box
@@ -44,112 +50,30 @@ const LeftDashedLine = () => (
 )
 
 export const AddProspectPage = () => {
-    const { leadData } = useProspectContext()
-    const [isInterested, setIsInterested] = useState<boolean>(true)
-    const [tabValue, setTabValue] = useState<string>('1')
     const navigate = useNavigate()
+    const { customerData } = useCustomerContext()
+    const {
+        isParkForLaterOpen,
+        handleIsParkForLater,
+        isInterested,
+        setIsInterested,
+        tabValue,
+        handleTabChange,
+        prospectInputForm,
+        isDateTimeSaved,
+        handleSaveDateTime,
+        handleProspectInputForm,
+        parkLaterForm,
+        handleParkLaterSubmit,
+        saveProspectStatusLog,
+        handleSaveProspectAsClient,
+    } = useUpdateProspect()
 
-    const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
-        setTabValue(newValue)
-    }
-    const [isParkForLaterOpen, setIsParkForLaterOpen] = useState<boolean>(false)
-    const [isDateTimeSaved, setIsDateTimeSaved] = useState<boolean>(false)
+    const { getComments } = useCommentProspect()
 
-    const handleSaveDateTime = () => setIsDateTimeSaved((p) => !p)
-
-    const handleIsParkForLater = () => setIsParkForLaterOpen((p) => !p)
-
-    const parkLaterForm = useForm({
-        defaultValues: {
-            date: '',
-        },
-        resolver: yupResolver(
-            yup.object().shape({
-                date: yup.string().required(),
-            })
-        ),
-    })
-
-    const prospectInputForm = useForm({
-        defaultValues: {
-            gaugeInterest: '',
-            ReasonNotInterested: '',
-            additionalComment: '',
-            ReasonUnableToReach: '',
-            detailedDiscussions: '',
-            ReasonCancelledDetailedDiscussion: '',
-            DateScheduledDetailedDiscussion: '',
-            TimeScheduledDetailedDiscussion: '',
-        },
-        resolver: yupResolver(
-            yup.object().shape({
-                gaugeInterest: yup.string().required(),
-                ReasonNotInterested: yup
-                    .string()
-                    .notRequired()
-                    .when('gaugeInterest', {
-                        is: (value: string) => value === 'ni',
-                        then: (schema) =>
-                            schema.required(
-                                'Select reason for Unable to Reach'
-                            ),
-                    }),
-                additionalComment: yup.string().notRequired(),
-
-                ReasonUnableToReach: yup
-                    .string()
-                    .notRequired()
-                    .when('gaugeInterest', {
-                        is: (value: string) => value === 'unableToReach',
-                        then: (schema) =>
-                            schema.required(
-                                'Select reason for Unable to Reach'
-                            ),
-                    }),
-                detailedDiscussions: yup
-                    .string()
-                    .notRequired()
-                    .when('gaugeInterest', {
-                        is: (value: string) => value === 'interested',
-                        then: (schema) =>
-                            schema.required('Select Detailed Discussion'),
-                    }),
-
-                ReasonCancelledDetailedDiscussion: yup
-                    .string()
-                    .notRequired()
-                    .when('detailedDiscussions', {
-                        is: (value: string) => value === 'cancelled',
-                        then: (schema) => schema.required('Select Reason'),
-                    }),
-
-                DateScheduledDetailedDiscussion: yup
-                    .string()
-                    .notRequired()
-                    .when('detailedDiscussions', {
-                        is: (value: string) => value === 'scheduled',
-                        then: (schema) =>
-                            schema.required('Select Discussion Date'),
-                    }),
-                TimeScheduledDetailedDiscussion: yup
-                    .string()
-                    .notRequired()
-                    .when('detailedDiscussions', {
-                        is: (value: string) => value === 'scheduled',
-                        then: (schema) =>
-                            schema.required('Select Discussion Time'),
-                    }),
-            })
-        ),
-    })
-
-    const handleParkLaterSubmit = parkLaterForm.handleSubmit((values) => {
-        console.log(values)
-    })
-
-    const handleProspectInputForm = prospectInputForm.handleSubmit((values) => {
-        console.log(values)
-    })
+    const {
+        formState: { isValid },
+    } = prospectInputForm
 
     return (
         <Stack>
@@ -191,12 +115,12 @@ export const AddProspectPage = () => {
                         height: '60px',
                     }}
                 >
-                    {getInitials(leadData?.fullName ?? '')}
+                    {getInitials(customerData?.fullName ?? 'Abcd')}
                 </Avatar>
-                <Typography variant="h5">{leadData?.fullName}</Typography>
+                <Typography variant="h5">{customerData?.fullName}</Typography>
             </Stack>
 
-            <Box sx={{ mb: 8 }}>
+            <Box sx={{ mb: 16 }}>
                 <TabContext value={tabValue}>
                     <TabList
                         onChange={handleTabChange}
@@ -246,20 +170,7 @@ export const AddProspectPage = () => {
                                                 label=""
                                                 divider
                                                 variant="light"
-                                                options={[
-                                                    {
-                                                        label: 'Not Interested',
-                                                        value: 'ni',
-                                                    },
-                                                    {
-                                                        label: 'Unable to reach',
-                                                        value: 'unableToReach',
-                                                    },
-                                                    {
-                                                        label: 'Interested',
-                                                        value: 'interested',
-                                                    },
-                                                ]}
+                                                options={gaugeInterestList}
                                                 sx={{
                                                     gap: 0,
                                                     p: 1,
@@ -275,7 +186,7 @@ export const AddProspectPage = () => {
                                                                 value
                                                             )
                                                             if (
-                                                                value === 'ni'
+                                                                value === 'NINT'
                                                             ) {
                                                                 setIsInterested(
                                                                     false
@@ -291,24 +202,16 @@ export const AddProspectPage = () => {
                                             />
                                             {prospectInputForm.watch(
                                                 'gaugeInterest'
-                                            ) === 'ni' && (
+                                            ) === 'NINT' && (
                                                 <>
                                                     <DropDown
-                                                        placeholder="Select Occupation"
-                                                        options={[
-                                                            {
-                                                                label: 'Reason 1',
-                                                                value: '1',
-                                                            },
-                                                            {
-                                                                label: 'Reason 2',
-                                                                value: '2',
-                                                            },
-                                                            {
-                                                                label: 'Reason 3',
-                                                                value: '3',
-                                                            },
-                                                        ]}
+                                                        placeholder="Select Reason"
+                                                        options={reasonListNotInterested.map(
+                                                            (item) => ({
+                                                                label: item,
+                                                                value: item,
+                                                            })
+                                                        )}
                                                         variant="light"
                                                         label="Reason"
                                                         name="ReasonNotInterested"
@@ -318,32 +221,25 @@ export const AddProspectPage = () => {
                                                         label="Additional Comments (optional)"
                                                         placeholder="Add Comments"
                                                         variant="light"
+                                                        multiline
                                                     />
                                                 </>
                                             )}
 
                                             {prospectInputForm.watch(
                                                 'gaugeInterest'
-                                            ) === 'unableToReach' && (
+                                            ) === 'UNTR' && (
                                                 <DropDown
                                                     name="ReasonUnableToReach"
                                                     placeholder="Reason"
                                                     label="Reason"
                                                     variant="light"
-                                                    options={[
-                                                        {
-                                                            label: 'Reason 1',
-                                                            value: '1',
-                                                        },
-                                                        {
-                                                            label: 'Reason 2',
-                                                            value: '2',
-                                                        },
-                                                        {
-                                                            label: 'Reason 3',
-                                                            value: '3',
-                                                        },
-                                                    ]}
+                                                    options={reasonListUnableReach.map(
+                                                        (item) => ({
+                                                            label: item,
+                                                            value: item,
+                                                        })
+                                                    )}
                                                 />
                                             )}
                                         </Stack>
@@ -351,7 +247,7 @@ export const AddProspectPage = () => {
                                 </Box>
 
                                 {prospectInputForm.watch('gaugeInterest') ===
-                                    'interested' && (
+                                    'INST' && (
                                     <Box>
                                         <Typography variant="h6">
                                             Scheduled a detailed discussion?
@@ -367,20 +263,9 @@ export const AddProspectPage = () => {
                                                     label=""
                                                     divider
                                                     variant="light"
-                                                    options={[
-                                                        {
-                                                            label: 'Cancelled',
-                                                            value: 'cancelled',
-                                                        },
-                                                        {
-                                                            label: 'Scheduled',
-                                                            value: 'scheduled',
-                                                        },
-                                                        {
-                                                            label: 'Interested (directly)',
-                                                            value: 'interested',
-                                                        },
-                                                    ]}
+                                                    options={
+                                                        detailedDiscussionList
+                                                    }
                                                     {...prospectInputForm.register(
                                                         'detailedDiscussions',
                                                         {
@@ -394,7 +279,7 @@ export const AddProspectPage = () => {
                                                                 )
                                                                 if (
                                                                     value ===
-                                                                    'cancelled'
+                                                                    'CANC'
                                                                 ) {
                                                                     setIsInterested(
                                                                         false
@@ -415,23 +300,15 @@ export const AddProspectPage = () => {
 
                                                 {prospectInputForm.watch(
                                                     'detailedDiscussions'
-                                                ) === 'cancelled' && (
+                                                ) === 'CANC' && (
                                                     <DropDown
                                                         placeholder="Select Reason"
-                                                        options={[
-                                                            {
-                                                                label: 'Reason 1',
-                                                                value: '1',
-                                                            },
-                                                            {
-                                                                label: 'Reason 2',
-                                                                value: '2',
-                                                            },
-                                                            {
-                                                                label: 'Reason 3',
-                                                                value: '3',
-                                                            },
-                                                        ]}
+                                                        options={reasonListNotInterested.map(
+                                                            (item) => ({
+                                                                label: item,
+                                                                value: item,
+                                                            })
+                                                        )}
                                                         variant="light"
                                                         label="Reason"
                                                         value=""
@@ -441,7 +318,7 @@ export const AddProspectPage = () => {
 
                                                 {prospectInputForm.watch(
                                                     'detailedDiscussions'
-                                                ) === 'scheduled' &&
+                                                ) === 'MSCH' &&
                                                     (isDateTimeSaved ? (
                                                         <>
                                                             <Card
@@ -508,6 +385,7 @@ export const AddProspectPage = () => {
                                                             />
                                                             <TimeInput
                                                                 label="Select Discussion Time"
+                                                                placeholder="Select Discussion Time"
                                                                 name="TimeScheduledDetailedDiscussion"
                                                                 variant="light"
                                                             />
@@ -551,60 +429,90 @@ export const AddProspectPage = () => {
 
                                 {prospectInputForm.watch(
                                     'detailedDiscussions'
-                                ) === 'interested' && (
+                                ) === 'INST' &&
+                                prospectInputForm.watch('gaugeInterest') ===
+                                    'INST' ? (
                                     <LoadingButton
                                         // loading={}
-                                        type="submit"
                                         variant="contained"
-                                        onClick={handleProspectInputForm}
+                                        onClick={handleSaveProspectAsClient}
                                     >
                                         Add as a Client
                                     </LoadingButton>
-                                )}
+                                ) : null}
                             </Stack>
                         </FormProvider>
                     </TabPanel>
                     <TabPanel value="2">
-                        <h1>Hello asda</h1>
+                        {getComments.isLoading ? (
+                            <CircularProgress />
+                        ) : (
+                            <ProspectComments />
+                        )}
                     </TabPanel>
                 </TabContext>
             </Box>
 
-            <Stack
-                flexDirection="row"
-                gap={0}
-                bgcolor="primary.dark"
+            <Box
                 sx={{
-                    flexDirection: 'row',
-                    gap: 0,
                     position: 'fixed',
                     left: 0,
                     bottom: 0,
                     width: '100%',
+                    backgroundColor: 'common.black',
                 }}
             >
-                {leadData?.email ? (
-                    <Button
-                        sx={{ flex: 1, p: 1.5, gap: 1 }}
-                        variant="text"
-                        href={`mailto:${leadData.email}`}
-                    >
-                        <EmailOutlined /> Email
-                    </Button>
-                ) : null}
+                <Stack
+                    flexDirection="row"
+                    gap={0}
+                    bgcolor="primary.dark"
+                    sx={{
+                        flexDirection: 'row',
+                        gap: 0,
+                        width: '100%',
+                    }}
+                >
+                    {customerData?.emailId ? (
+                        <Button
+                            sx={{ flex: 1, p: 1.5, gap: 1 }}
+                            variant="text"
+                            href={`mailto:${customerData.emailId}`}
+                        >
+                            <EmailOutlined /> Email
+                        </Button>
+                    ) : null}
 
-                <Divider variant="middle" orientation="vertical" flexItem />
+                    <Divider variant="middle" orientation="vertical" flexItem />
 
-                {leadData?.mobile ? (
-                    <Button
-                        sx={{ flex: 1, p: 1.5, gap: 1 }}
-                        variant="text"
-                        href={`tel:${leadData.mobile}`}
+                    {customerData?.mobileNo ? (
+                        <Button
+                            sx={{ flex: 1, p: 1.5, gap: 1 }}
+                            variant="text"
+                            href={`tel:${customerData.mobileNo}`}
+                        >
+                            <PhoneOutlined /> Call
+                        </Button>
+                    ) : null}
+                </Stack>
+                <Box sx={{ p: 2 }}>
+                    <LoadingButton
+                        loading={saveProspectStatusLog.isLoading}
+                        fullWidth
+                        type="submit"
+                        variant="contained"
+                        disabled={
+                            !isValid ||
+                            (prospectInputForm.watch('detailedDiscussions') ===
+                                'INST' &&
+                                prospectInputForm.watch('gaugeInterest') ===
+                                    'INST')
+                        }
+                        onClick={handleProspectInputForm}
                     >
-                        <PhoneOutlined /> Call
-                    </Button>
-                ) : null}
-            </Stack>
+                        Save Details
+                    </LoadingButton>
+                </Box>
+            </Box>
 
             <Dialog
                 open={isParkForLaterOpen}

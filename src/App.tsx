@@ -115,7 +115,6 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AddAgentProvider } from './providers/addAgent'
-import { ProspectProvider } from './providers/addProspect'
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -245,28 +244,21 @@ function App() {
                                                         path="/:customerId/profile/sell"
                                                         element={<DirectSale />}
                                                     />
-
                                                     <Route
+                                                        path="/:customerId/prospect-profile"
                                                         element={
-                                                            <ProspectProvider />
+                                                            <AddProspectPage />
                                                         }
-                                                    >
-                                                        <Route
-                                                            path="/sell"
-                                                            element={<Sell />}
-                                                        />
-                                                        <Route
-                                                            path="/:customerId/prospect-profile"
-                                                            element={
-                                                                <AddProspectPage />
-                                                            }
-                                                        />
-                                                    </Route>
+                                                    />
                                                     <Route
                                                         path="/"
                                                         element={<HomePage />}
                                                     />
 
+                                                    <Route
+                                                        path="/sell"
+                                                        element={<Sell />}
+                                                    />
                                                     <Route
                                                         path="/services"
                                                         element={<Service />}

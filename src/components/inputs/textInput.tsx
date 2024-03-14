@@ -23,6 +23,7 @@ type ITextInputProps = OutlinedInputProps & {
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
     alphaNumericOnly?: boolean
+    multiline?: boolean
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -35,6 +36,7 @@ export const TextInput: FC<ITextInputProps> = ({
     fullWidth,
     type,
     onChangeAction,
+    multiline = false,
     alphabetsOnly = false,
     alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
@@ -62,6 +64,8 @@ export const TextInput: FC<ITextInputProps> = ({
                     setValueAs: (value) =>
                         uppercaseOnly ? value?.toUpperCase() : value,
                 })}
+                multiline={multiline}
+                maxRows={multiline ? 4 : 1}
                 sx={{
                     backgroundColor:
                         variant === 'dark'
@@ -69,7 +73,7 @@ export const TextInput: FC<ITextInputProps> = ({
                             : 'background.paper',
                     fontSize: 16,
                     fontWeight: 400,
-                    height: 50,
+                    height: multiline ? 110 : 50,
                     borderRadius: '8px',
                 }}
                 onBlur={(e) => {

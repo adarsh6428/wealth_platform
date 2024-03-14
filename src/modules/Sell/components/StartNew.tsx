@@ -26,7 +26,6 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
-import { useProspectContext } from 'src/providers/addProspect'
 import { ILead, useStartNew } from '..'
 
 interface IStartNewProps {
@@ -84,12 +83,10 @@ const ProspectCard = ({ prospectDetails }: { prospectDetails: ILead }) => {
         new Date(),
         new Date(lastInteracted ?? new Date())
     )
-    const { setLeadData } = useProspectContext()
     const theme = useTheme()
 
     return (
         <Link
-            onClick={() => setLeadData(prospectDetails)}
             to={`/${customerId}/prospect-profile`}
             style={{
                 color: theme.palette.common.white,

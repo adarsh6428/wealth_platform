@@ -364,7 +364,7 @@ export const CustomerAuthorisation = () => {
                                                                     : 'Netbanking'}
                                                             </Typography>
                                                         </Stack>
-                                                        <Divider />
+                                                        {/* <Divider />
                                                         <Stack
                                                             direction="row"
                                                             justifyContent="space-between"
@@ -376,7 +376,7 @@ export const CustomerAuthorisation = () => {
                                                             <Typography variant="overline">
                                                                 ----------
                                                             </Typography>
-                                                        </Stack>
+                                                        </Stack> */}
                                                     </Stack>
                                                 </Stack>
                                             </Stack>
@@ -415,7 +415,7 @@ export const CustomerAuthorisation = () => {
                             justifyContent="space-between"
                         >
                             <Typography fontWeight="bold" variant="overline">
-                                Current Purchase - SIP
+                                Current Purchase
                             </Typography>
                             <Typography variant="overline">
                                 {formatCurrency(totalPurchase)}

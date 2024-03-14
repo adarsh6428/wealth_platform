@@ -9,28 +9,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
-import { handleExternalSiteOpen } from 'src/utilities'
 import { useDirectSale } from '..'
 
 export const DirectSale = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
     const { handleVerifyKYCStatus } = useKYCStatus()
-    const { directSaleResponse, getLifeRedirectUrl, setProductType } =
-        useDirectSale()
+    const { getLifeRedirectUrl, setProductType } = useDirectSale()
 
-    const handleProductSale = (link?: string) => {
-        if (!link) return
-        if (window.flutter_inappwebview) {
-            handleExternalSiteOpen(link)
-            return
-        }
-        window.open(link, '_blank')
-    }
-
-    if (getLifeRedirectUrl.isSuccess) {
-        handleProductSale(directSaleResponse?.redirection_url)
-    }
     const saleProductsList = [
         {
             id: 1,
@@ -40,9 +26,7 @@ export const DirectSale = () => {
                     name: 'Explore Plans',
                     icon: <Support />,
                     link: '',
-                    onClick: () => {
-                        setProductType('HEALTH')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
                 },
             ],
         },
@@ -71,17 +55,13 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => {
-                        setProductType('HEALTH')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
                     link: '',
-                    onClick: () => {
-                        setProductType('HEALTH')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
                 },
                 {
                     name: 'Personal Accident',
@@ -92,9 +72,7 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => {
-                        setProductType('HEALTH')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
                 },
             ],
         },
@@ -106,9 +84,7 @@ export const DirectSale = () => {
                     name: 'Car Insurance',
                     icon: <DirectionsCarOutlined />,
                     link: '',
-                    onClick: () => {
-                        setProductType('MOTOR')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
                 },
                 {
                     name: 'Bike Insurance',
@@ -119,9 +95,7 @@ export const DirectSale = () => {
                         />
                     ),
                     link: '',
-                    onClick: () => {
-                        setProductType('MOTOR')
-                    },
+                    onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
                 },
             ],
         },

@@ -69,6 +69,7 @@ export const useCommentProspect = () => {
                 setIsAddCommentOpen(false)
                 setDocs(null)
                 setCommentMenuAnchorEl(null)
+                setActiveComment('')
                 setOpenMenu('')
             },
         }

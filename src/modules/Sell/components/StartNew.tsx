@@ -1,11 +1,20 @@
-import { CallOutlined, Close, EmailOutlined, Search } from '@mui/icons-material'
+import {
+    ArrowDropDownOutlined,
+    CallOutlined,
+    Close,
+    EmailOutlined,
+    Search,
+} from '@mui/icons-material'
 import { TabContext, TabList } from '@mui/lab'
 import {
+    Box,
     Button,
     Dialog,
     Divider,
     Drawer,
     IconButton,
+    Menu,
+    MenuItem,
     Stack,
     Switch,
     Tab,
@@ -235,6 +244,24 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const [selectedTab, setSelectedTab] = useState<'customers' | 'prospects'>(
         'customers'
     )
+    const [anchorProspectEl, setAnchorProspectEl] =
+        useState<null | HTMLElement>(null)
+    const handleProspectMeunClick = (
+        event: React.MouseEvent<HTMLButtonElement>
+    ) => {
+        setAnchorProspectEl(event.currentTarget)
+    }
+    const prospectMenuOpen = Boolean(anchorProspectEl)
+    const [currentMenuItem, setCurrentMenuItem] = useState<'active' | 'parked'>(
+        'active'
+    )
+    const handleProspectMenuClose = () => {
+        setAnchorProspectEl(null)
+    }
+    const handleProspectMenuSelect = (val: 'active' | 'parked') => {
+        setCurrentMenuItem(val)
+        handleProspectMenuClose()
+    }
     const sortByOptions = [
         {
             value: 'Added on - Recent to Oldest',
@@ -355,6 +382,52 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             <Typography variant="h6">
                                 {searchedLeads?.length} FOUND
                             </Typography>
+                        )}
+                        {selectedTab === 'prospects' && (
+                            <Box>
+                                <Button
+                                    onClick={handleProspectMeunClick}
+                                    variant="text"
+                                    sx={{
+                                        textTransform: 'inherit',
+                                        color: theme.palette.common.white,
+                                        fontSize: '1.2em',
+                                    }}
+                                >
+                                    {currentMenuItem === 'active'
+                                        ? 'Active Prospects'
+                                        : 'Parked Prospects'}
+                                    {'  '}
+                                    <ArrowDropDownOutlined
+                                        sx={{ color: 'info.main' }}
+                                    />
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorProspectEl}
+                                    open={prospectMenuOpen}
+                                    onClose={handleProspectMenuClose}
+                                    MenuListProps={{
+                                        sx: {
+                                            backgroundColor: 'primary.dark',
+                                        },
+                                    }}
+                                >
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleProspectMenuSelect('active')
+                                        }
+                                    >
+                                        Active Prospects
+                                    </MenuItem>
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleProspectMenuSelect('parked')
+                                        }
+                                    >
+                                        Parked Prospects
+                                    </MenuItem>
+                                </Menu>
+                            </Box>
                         )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>

@@ -222,6 +222,7 @@ export const AddProspectPage = () => {
                                                         placeholder="Add Comments"
                                                         variant="light"
                                                         multiline
+                                                        maxRows="4"
                                                     />
                                                 </>
                                             )}

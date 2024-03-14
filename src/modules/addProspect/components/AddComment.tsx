@@ -69,6 +69,16 @@ export const ProspectComments = () => {
         setCurrentViewDoc,
     } = useCommentProspect()
 
+    const dateFormat = (createdOn: string) => {
+        if (new Date(createdOn).getDate() === new Date().getDate()) {
+            return 'Today'
+        }
+        if (new Date(createdOn).getDate() === new Date().getDate() - 1) {
+            return 'Yesterday'
+        }
+        return format(new Date(createdOn), 'dd MMM')
+    }
+
     return (
         <>
             <Stack direction="column" gap={2}>
@@ -92,21 +102,6 @@ export const ProspectComments = () => {
                             new Date(comment.createdOn),
                             'h:mm a'
                         )
-                        const date = () => {
-                            if (
-                                new Date(comment.createdOn).getDate() ===
-                                new Date().getDate()
-                            ) {
-                                return 'Today'
-                            }
-                            if (
-                                new Date(comment.createdOn).getDate() ===
-                                new Date().getDate() - 1
-                            ) {
-                                return 'Yesterday'
-                            }
-                            return format(new Date(comment.createdOn), 'dd MMM')
-                        }
 
                         return (
                             <Stack
@@ -133,7 +128,9 @@ export const ProspectComments = () => {
                                             fontSize={11}
                                             variant="body2"
                                         >
-                                            {date()} {time}
+                                            {dateFormat(comment.createdOn)}
+                                            {', '}
+                                            {time}
                                         </Typography>
                                         <IconButton
                                             onClick={(e) =>

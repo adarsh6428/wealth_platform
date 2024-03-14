@@ -182,36 +182,41 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                                 {item.folionumber}
                                             </Typography>
                                         </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP Start Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipStartDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP End Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipEndDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
+                                        {item?.type?.toUpperCase() ===
+                                            'SIP' && (
+                                            <>
+                                                <Divider />
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="center"
+                                                >
+                                                    <Typography variant="body2">
+                                                        SIP Start Date
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {convertTimestamp(
+                                                            item.sipStartDate
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
+                                                <Divider />
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="center"
+                                                >
+                                                    <Typography variant="body2">
+                                                        SIP End Date
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {convertTimestamp(
+                                                            item.sipEndDate
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
+                                            </>
+                                        )}
                                         <Divider />
                                         <Stack
                                             direction="row"
@@ -253,7 +258,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                                     : 'Netbanking'}
                                             </Typography>
                                         </Stack>
-                                        <Divider />
+                                        {/* <Divider />
                                         <Stack
                                             direction="row"
                                             justifyContent="space-between"
@@ -265,7 +270,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                             <Typography variant="overline">
                                                 ----------
                                             </Typography>
-                                        </Stack>
+                                        </Stack> */}
                                     </Stack>
                                 </Stack>
                             </Stack>
@@ -280,7 +285,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                             justifyContent="space-between"
                         >
                             <Typography fontWeight="bold" variant="overline">
-                                Current Purchase - SIP
+                                Current Purchase
                             </Typography>
                             <Typography variant="overline">
                                 {formatCurrency(totalPurchase)}

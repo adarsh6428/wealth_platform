@@ -269,7 +269,7 @@ const InvestmentForm = ({
                     </Stack>
                 </Stack>
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
-                    <Stack width="80%">
+                    <Stack flex={1}>
                         <DropDown
                             placeholder="Select Mandate"
                             name="mandate"
@@ -283,7 +283,7 @@ const InvestmentForm = ({
                             ]}
                         />
                     </Stack>
-                    <Stack direction="row" gap={3} alignSelf="end">
+                    {/* <Stack direction="row" gap={3} alignSelf="end">
                         <Divider
                             sx={{ height: 50, alignSelf: 'end' }}
                             orientation="vertical"
@@ -327,7 +327,7 @@ const InvestmentForm = ({
                                 <Add />
                             </Fab>
                         </Stack>
-                    </Stack>
+                    </Stack> */}
                 </Stack>
                 <DropDown
                     variant="light"

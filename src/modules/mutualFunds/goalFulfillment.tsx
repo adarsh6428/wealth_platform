@@ -183,7 +183,6 @@ export function GoalFulfillment({
                                 className="goalInfo-card"
                                 onClick={(e) =>
                                     handleVerifyKYCStatus(
-                                        e,
                                         `/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`
                                     )
                                 }

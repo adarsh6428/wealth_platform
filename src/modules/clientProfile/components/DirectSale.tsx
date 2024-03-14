@@ -186,7 +186,7 @@ export const DirectSale = () => {
                                     sx={{ p: 1.8, borderRadius: 4 }}
                                     key={product.name}
                                     onClick={(e) =>
-                                        handleVerifyKYCStatus(e, product.link)
+                                        handleVerifyKYCStatus(product.link)
                                     }
                                 >
                                     <Stack

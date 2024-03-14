@@ -48,11 +48,7 @@ export const useKYCStatus = () => {
             })
         )
     )
-    const handleVerifyKYCStatus = async (
-        e: React.MouseEvent<HTMLDivElement | HTMLAnchorElement, MouseEvent>,
-        productLink: string
-    ) => {
-        e.preventDefault()
+    const handleVerifyKYCStatus = async (productLink: string) => {
         mutate(undefined, {
             onSuccess: (data) => {
                 const res = data.data.response as KYCStatus

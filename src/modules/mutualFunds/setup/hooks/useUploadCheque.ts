@@ -26,8 +26,8 @@ export interface IDocDetailGeneric {
 const ChequeArtifact: IArtifacts = {
     id: 0,
     type: ['ID_PROOF'],
-    subtypedisplay: 'MFChequeUpload',
-    subtypevalue: 'MFChequeUpload',
+    subtypedisplay: 'CHQ',
+    subtypevalue: 'CHQ',
     journeyapplicable: '',
     ismandatory: false,
     doclabel: 'both',

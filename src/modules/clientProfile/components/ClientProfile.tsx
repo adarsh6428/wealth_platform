@@ -20,7 +20,6 @@ import {
     Divider,
     Grid,
     IconButton,
-    Skeleton,
     Stack,
     Typography,
 } from '@mui/material'
@@ -647,15 +646,9 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
-                            href={`/${customerData?.customerId}/mutual-funds`}
-                            onClick={handleVerifyKYCStatus}
-                            disabled={isApiFetching}
+                            href={`/${customerData?.customerId}/profile/sell`}
                         >
-                            {isApiFetching ? (
-                                <Skeleton height={40} width="100%" />
-                            ) : (
-                                'START DIRECT SALE'
-                            )}
+                            START DIRECT SALE
                         </Button>
                     </Stack>
                 </Stack>

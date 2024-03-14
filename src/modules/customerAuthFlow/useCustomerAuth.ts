@@ -1,3 +1,4 @@
+import { AxiosResponse } from 'axios'
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
@@ -18,7 +19,8 @@ export const useCustomerAuth = () => {
     const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
         useState<IVerifyOTP>()
     const [openTransactionDialog, setOpenTransactionDialog] = useState(false)
-
+    const [timeRemaining, setTimeRemaining] = useState(0)
+    const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const { pathname } = useLocation()
 
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
@@ -98,15 +100,29 @@ export const useCustomerAuth = () => {
         }
     )
 
+    const otpSuccessCallback = (res: AxiosResponse) => {
+        if (res.data.response) {
+            setIsOtpSent(true)
+            setSendOTPAPIResponse(res.data.response)
+            // setTimeRemaining(res.data.response.expiryTimer)
+            setTimeRemaining(15)
+            const remainingTimeTimer = setInterval(() => {
+                setTimeRemaining((prevTime) => {
+                    if (prevTime - 1 === 0) {
+                        clearInterval(remainingTimeTimer)
+                        return 0
+                    }
+                    return prevTime - 1
+                })
+            }, 1000)
+        }
+    }
+
     const sendOtp = useMutation(
         ['sendOtp'],
         (data: ISendOTP) => authAxios.post(getApiUrl('sendOtp'), data),
         {
-            onSuccess: (res) => {
-                if (res.data.statusMsg === 'Success') {
-                    setSendOTPAPIResponse(res.data.response)
-                }
-            },
+            onSuccess: otpSuccessCallback,
             onError: (error) => console.log(error),
         }
     )
@@ -162,5 +178,7 @@ export const useCustomerAuth = () => {
         sendOTPAPIResponse,
         verifyOTPAPIResponse,
         openTransactionDialog,
+        timeRemaining,
+        isOtpSent,
     }
 }

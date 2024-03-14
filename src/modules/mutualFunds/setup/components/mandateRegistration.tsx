@@ -1,6 +1,6 @@
 import { LoadingButton } from '@mui/lab'
 import { Box, Button, Card, Stack, Typography, styled } from '@mui/material'
-import { addDays } from 'date-fns'
+import { addYears, subDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
@@ -37,13 +37,14 @@ export function MandateRegistration() {
     } = useMandateRegistration()
     const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const { customerData } = useCustomerContext()
-
+    const futureDate = addYears(new Date(), 30)
+    const endDate = subDays(futureDate, 1)
     const resetForm = () =>
         mandateRegistrationForm.reset({
             mandatename: '',
             amount: 0,
             startdate: new Date(),
-            enddate: addDays(new Date(), 1),
+            enddate: endDate,
             mandatetype: '',
             bankAccount: '',
             bseRegisteredMandateid: null,

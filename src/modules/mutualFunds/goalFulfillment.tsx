@@ -182,7 +182,12 @@ export function GoalFulfillment({
                             <Link
                                 style={{ textDecoration: 'none' }}
                                 to={`/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`}
-                                onClick={handleVerifyKYCStatus}
+                                onClick={(e) =>
+                                    handleVerifyKYCStatus(
+                                        e,
+                                        `/${customerId}/mutual-funds/${selectedGoal?.goalId}?recommended=true`
+                                    )
+                                }
                             >
                                 <Card className="goalInfo-card">
                                     <Stack

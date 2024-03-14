@@ -27,7 +27,6 @@ import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useKYCStatus } from 'src/hooks'
 import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
 import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
@@ -385,8 +384,6 @@ export const ClientProfile = () => {
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
-
-    const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
 
     return (
         <Stack>

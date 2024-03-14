@@ -4,8 +4,16 @@ import {
     SickOutlined,
     Support,
 } from '@mui/icons-material'
-import { Box, Card, IconButton, Stack, Typography, styled } from '@mui/material'
-import { Link, useNavigate } from 'react-router-dom'
+import {
+    Box,
+    Card,
+    CircularProgress,
+    IconButton,
+    Stack,
+    Typography,
+    styled,
+} from '@mui/material'
+import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
@@ -14,7 +22,7 @@ import { useDirectSale } from '..'
 export const DirectSale = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
-    const { handleVerifyKYCStatus } = useKYCStatus()
+    const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
     const { getLifeRedirectUrl } = useDirectSale()
 
     const saleProductsList = [
@@ -174,27 +182,32 @@ export const DirectSale = () => {
                                     </Stack>
                                 </Card>
                             ) : (
-                                <Link
+                                <Card
+                                    sx={{ p: 1.8, borderRadius: 4 }}
                                     key={product.name}
-                                    className="link"
-                                    to={product.link}
-                                    onClick={handleVerifyKYCStatus}
+                                    onClick={(e) =>
+                                        handleVerifyKYCStatus(e, product.link)
+                                    }
                                 >
-                                    <Card sx={{ p: 1.8, borderRadius: 4 }}>
-                                        <Stack
-                                            flexDirection="row"
-                                            alignItems="center"
-                                            gap={2}
-                                        >
-                                            <IconButton className="product-icon">
-                                                {product.icon}
-                                            </IconButton>
-                                            <Typography variant="h5">
-                                                {product.name}
-                                            </Typography>
-                                        </Stack>
-                                    </Card>
-                                </Link>
+                                    <Stack
+                                        flexDirection="row"
+                                        alignItems="center"
+                                        gap={2}
+                                    >
+                                        <IconButton className="product-icon">
+                                            {product.icon}
+                                        </IconButton>
+                                        <Typography variant="h5">
+                                            {product.name}
+                                        </Typography>
+                                        {isApiFetching && (
+                                            <CircularProgress
+                                                color="secondary"
+                                                size="20px"
+                                            />
+                                        )}
+                                    </Stack>
+                                </Card>
                             )
                         )}
                     </Stack>

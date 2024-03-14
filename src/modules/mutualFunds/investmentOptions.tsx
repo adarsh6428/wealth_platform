@@ -59,14 +59,17 @@ const InvestmentForm = ({
         maximumSipAmount,
     } = useMinimumSipLumpsum()
 
+    const amount = useWatch({ name: 'amount' })
     const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
+        useSIPInstallmentRange({
+            amount,
+            frequency: formData?.watch('frequency'),
+        })
     const { confirmBeforeAction } = useGlobalContext()
     const { goalId: urlGoalId } = useParams()
     const goalId =
         urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
     const { fundDetails } = useMutualFundsContext()
-    const amount = useWatch({ name: 'amount' })
 
     const minimumAmount =
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
@@ -96,6 +99,7 @@ const InvestmentForm = ({
                     variant="light"
                     fullWidth
                     placeholder="Enter Amount"
+                    autoComplete="off"
                 />
                 {maximumAmount !== 0
                     ? (amount > maximumAmount || amount < minimumAmount) && (
@@ -142,18 +146,25 @@ const InvestmentForm = ({
                                 />
                             </Stack>
 
-                            <Stack flex={1}>
-                                <DropDown
-                                    disabled={
-                                        formData.watch('frequency') === '' ||
-                                        !dropdownOptions?.sipDateOptions?.length
-                                    }
-                                    name="date"
-                                    options={dropdownOptions?.sipDateOptions}
-                                    label="SIP Date"
-                                    placeholder=" Date"
-                                />
-                            </Stack>
+                            {formData.watch('frequency')?.toUpperCase() !==
+                                'DAILY' && (
+                                <Stack flex={1}>
+                                    <DropDown
+                                        disabled={
+                                            formData.watch('frequency') ===
+                                                '' ||
+                                            !dropdownOptions?.sipDateOptions
+                                                ?.length
+                                        }
+                                        name="date"
+                                        options={
+                                            dropdownOptions?.sipDateOptions
+                                        }
+                                        label="SIP Date"
+                                        placeholder=" Date"
+                                    />
+                                </Stack>
+                            )}
                         </Stack>
 
                         <TextInput

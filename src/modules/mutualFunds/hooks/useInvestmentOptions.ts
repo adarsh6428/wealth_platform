@@ -15,7 +15,7 @@ import {
     getInvestOptionsLumpSumSchema,
     getInvestOptionsSIPSchema,
 } from 'src/utilities'
-import { useMinimumSipLumpsum, useSIPInstallmentRange } from '.'
+import { useMinimumSipLumpsum } from '.'
 
 export interface IFolioDetails {
     id: number
@@ -45,8 +45,6 @@ export const useInvestmentOptions = () => {
 
     const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
     const [goals, setGoals] = useState<Goal[]>()
-    const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
 
     const [mandates, setMandates] = useState<LabelWithValue<string | number>[]>(
         [
@@ -63,9 +61,7 @@ export const useInvestmentOptions = () => {
             getInvestOptionsSIPSchema(
                 minimumSipAmount,
                 maximumSipAmount,
-                investmentOptionsDetails?.sips ?? [],
-                maximumInstallmentNo,
-                minimumInstallmentNo
+                investmentOptionsDetails?.sips ?? []
             )
         ),
         defaultValues: {
@@ -117,10 +113,10 @@ export const useInvestmentOptions = () => {
     )
 
     const getMandates = useQuery(
-        ['getMandates'],
+        ['getMandates', bseId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getMandates', { customerId: customerId ?? '' })
+                getApiUrl('getMandates', { bseClientCode: bseId ?? '' })
             ),
         {
             onSuccess: (res) => {
@@ -139,7 +135,7 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: mandates?.length === 1 && !!customerId,
+            enabled: mandates?.length === 1 && !!bseId,
         }
     )
     const getFolioDetails = useQuery(

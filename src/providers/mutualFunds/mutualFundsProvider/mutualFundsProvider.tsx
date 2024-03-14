@@ -299,7 +299,10 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
-                    sipdate: Number(values?.formValues?.date) || null,
+                    sipdate:
+                        values?.formValues?.frequency?.toUpperCase() === 'DAILY'
+                            ? 0
+                            : Number(values?.formValues?.date) || null,
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
                     folioId:

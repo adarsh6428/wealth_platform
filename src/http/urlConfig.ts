@@ -38,7 +38,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
-    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.customerId}`,
+    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.bseClientCode}`,
     getFolios: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetFolioDetails`,
     addToCart: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AddToMFCart`,
     getMFCartByCustomerId: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,

@@ -280,36 +280,44 @@ export const CustomerAuthorisation = () => {
                                                                 }
                                                             </Typography>
                                                         </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                SIP Start Date
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {convertTimestamp(
-                                                                    item.sipStartDate
-                                                                )}
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                SIP End Date
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {convertTimestamp(
-                                                                    item.sipEndDate
-                                                                )}
-                                                            </Typography>
-                                                        </Stack>
+                                                        {item?.type?.toUpperCase() ===
+                                                            'SIP' && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        SIP
+                                                                        Start
+                                                                        Date
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {convertTimestamp(
+                                                                            item.sipStartDate
+                                                                        )}
+                                                                    </Typography>
+                                                                </Stack>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        SIP End
+                                                                        Date
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {convertTimestamp(
+                                                                            item.sipEndDate
+                                                                        )}
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
                                                         <Divider />
                                                         <Stack
                                                             direction="row"
@@ -438,7 +446,7 @@ export const CustomerAuthorisation = () => {
                         }}
                     >
                         <Typography fontWeight="bold" variant="h6">
-                            Email’s OTP
+                            Email&apos;s OTP
                         </Typography>
                         <Typography variant="body2">
                             {!!MFCartResponse?.[parseInt(selectedTab, 10)]

@@ -200,9 +200,11 @@ export function Cart() {
                                             variant="caption"
                                             fontSize={11}
                                         >
-                                            monthly on{' '}
-                                            {item.noOfInstallments ?? 1}, until
-                                            cancelled
+                                            {item?.sipfreq?.toUpperCase() ===
+                                            'DAILY'
+                                                ? 'Daily'
+                                                : `monthly on ${item.sipdate ?? 1}`}
+                                            , until cancelled
                                         </Typography>
                                     )}
                                 </Stack>

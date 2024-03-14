@@ -202,8 +202,8 @@ export function Cart() {
                                         >
                                             {item?.sipfreq?.toUpperCase() ===
                                             'DAILY'
-                                                ? 'Daily'
-                                                : `monthly on ${item.sipdate ?? 1}`}
+                                                ? 'daily'
+                                                : `${item?.sipfreq?.toLowerCase()} on ${item.sipdate ?? 1}`}
                                             , until cancelled
                                         </Typography>
                                     )}

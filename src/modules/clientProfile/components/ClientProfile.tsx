@@ -241,8 +241,8 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                {score > 6 && (
-                    <Stack gap={1.5}>
+                <Stack gap={1.5}>
+                    {score > 6 && (
                         <Link
                             to={`/${customerData?.customerId}/fna/financial-analysis`}
                             style={{
@@ -255,29 +255,29 @@ const FnaProfile = ({
                                 CHECK UP ON FINANCIAL WELLNESS
                             </Button>
                         </Link>
-                        <Button
-                            variant="outlined"
-                            fullWidth
-                            onClick={() => handleGeneratePDF(false)}
+                    )}
+                    {score <= 6 && (
+                        <Link
+                            to={`/${customerData?.customerId}/fna`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
                         >
-                            SHARE FINANCIAL HEALTH REPORT
-                        </Button>
-                    </Stack>
-                )}
-                {score <= 6 && (
-                    <Link
-                        to={`/${customerData?.customerId}/fna`}
-                        style={{
-                            width: '100%',
-                            textDecoration: 'none',
-                            color: 'inherit',
-                        }}
+                            <Button variant="contained" fullWidth>
+                                BOOST FINANCIAL WELLNESS
+                            </Button>
+                        </Link>
+                    )}
+                    <Button
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => handleGeneratePDF(false)}
                     >
-                        <Button variant="contained" fullWidth>
-                            BOOST FINANCIAL WELLNESS
-                        </Button>
-                    </Link>
-                )}
+                        SHARE FINANCIAL HEALTH REPORT
+                    </Button>
+                </Stack>
             </Stack>
         </Stack>
     )

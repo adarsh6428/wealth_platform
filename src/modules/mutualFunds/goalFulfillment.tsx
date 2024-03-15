@@ -16,6 +16,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DarkPaper, Header, LoadingAnimation } from 'src/components'
 import { useKYCStatus, useViewPort } from 'src/hooks'
@@ -67,7 +68,8 @@ export function GoalFulfillment({
     const { customerId } = useParams()
     const { symbol } = useCountryContext()
     const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
-    const { getLifeRedirectUrl } = useDirectSale()
+    const [showLoader, setShowLoader] = useState<boolean>(false)
+    const { getLifeRedirectUrl } = useDirectSale(setShowLoader)
     return (
         <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
             <Header
@@ -86,7 +88,7 @@ export function GoalFulfillment({
                     },
                 }}
             />
-            {isApiFetching ? (
+            {isApiFetching || showLoader ? (
                 <LoadingAnimation sx={{ zIndex: 999999 }} />
             ) : (
                 <DialogContentStyled>
@@ -243,9 +245,10 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
-                                onClick={() =>
+                                onClick={() => {
                                     getLifeRedirectUrl.mutate('HEALTH')
-                                }
+                                    setShowLoader(true)
+                                }}
                             >
                                 <Stack
                                     direction="row"
@@ -306,9 +309,10 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
-                                onClick={() =>
+                                onClick={() => {
                                     getLifeRedirectUrl.mutate('HEALTH')
-                                }
+                                    setShowLoader(true)
+                                }}
                             >
                                 <Stack
                                     direction="row"
@@ -367,9 +371,10 @@ export function GoalFulfillment({
                                     border: `1px solid ${theme.palette.info.main}`,
                                     borderRadius: theme.spacing(3),
                                 }}
-                                onClick={() =>
+                                onClick={() => {
                                     getLifeRedirectUrl.mutate('MOTOR')
-                                }
+                                    setShowLoader(true)
+                                }}
                             >
                                 <Stack
                                     direction="row"

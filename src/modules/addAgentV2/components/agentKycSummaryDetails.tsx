@@ -48,6 +48,9 @@ export const AgentKycSummaryDetails = () => {
 
     const theme = useTheme()
 
+    const isCommunicationAddSame =
+        kycSummaryForm.getValues('isCommunicationAddSame') || false
+
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -395,9 +398,7 @@ export const AgentKycSummaryDetails = () => {
                                                 control={
                                                     <Checkbox
                                                         checked={
-                                                            kycSummaryForm.watch(
-                                                                'isCommunicationAddSame'
-                                                            ) || false
+                                                            isCommunicationAddSame
                                                         }
                                                     />
                                                 }
@@ -423,6 +424,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Line 1"
                                                     autoComplete="off"
                                                 />
@@ -433,6 +437,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Line 2"
                                                     autoComplete="off"
                                                 />
@@ -444,6 +451,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Line 3"
                                                     autoComplete="off"
                                                 />
@@ -458,6 +468,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Country"
                                                 />
                                                 {kycSummaryForm.watch(
@@ -471,6 +484,9 @@ export const AgentKycSummaryDetails = () => {
                                                         //     activeStep ===
                                                         //     EAddAgentSteps.addDetail
                                                         // }
+                                                        disabled={
+                                                            isCommunicationAddSame
+                                                        }
                                                         label="State"
                                                     />
                                                 ) : (
@@ -478,6 +494,9 @@ export const AgentKycSummaryDetails = () => {
                                                         variant="dark"
                                                         name="addresses.1.state"
                                                         label="State"
+                                                        disabled={
+                                                            isCommunicationAddSame
+                                                        }
                                                         autoComplete="off"
                                                     />
                                                 )}
@@ -489,6 +508,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="City"
                                                     autoComplete="off"
                                                 />
@@ -500,6 +522,9 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Pin Code"
                                                     autoComplete="off"
                                                 />

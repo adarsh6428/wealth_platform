@@ -245,7 +245,6 @@ export const AgentKycSummaryDetails = () => {
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
-                                                {' '}
                                                 {kycSummaryForm.watch(
                                                     'addresses.0.countryName'
                                                 ) === 'India' ? (
@@ -429,6 +428,11 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 1"
                                                     autoComplete="off"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.line1'
+                                                        ),
+                                                    })}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -442,6 +446,11 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 2"
                                                     autoComplete="off"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.line2'
+                                                        ),
+                                                    })}
                                                 />
 
                                                 <TextInput
@@ -456,6 +465,11 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 3"
                                                     autoComplete="off"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.line3'
+                                                        ),
+                                                    })}
                                                 />
 
                                                 <AutoCompleteInput
@@ -472,6 +486,11 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     label="Country"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.countryName'
+                                                        ),
+                                                    })}
                                                 />
                                                 {kycSummaryForm.watch(
                                                     'addresses.1.countryName'
@@ -488,6 +507,11 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         label="State"
+                                                        {...(isCommunicationAddSame && {
+                                                            value: kycSummaryForm.watch(
+                                                                'addresses.0.state'
+                                                            ),
+                                                        })}
                                                     />
                                                 ) : (
                                                     <TextInput
@@ -498,6 +522,11 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         autoComplete="off"
+                                                        {...(isCommunicationAddSame && {
+                                                            value: kycSummaryForm.watch(
+                                                                'addresses.0.state'
+                                                            ),
+                                                        })}
                                                     />
                                                 )}
 
@@ -513,6 +542,11 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="City"
                                                     autoComplete="off"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.city'
+                                                        ),
+                                                    })}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -527,6 +561,11 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Pin Code"
                                                     autoComplete="off"
+                                                    {...(isCommunicationAddSame && {
+                                                        value: kycSummaryForm.watch(
+                                                            'addresses.0.pinCode'
+                                                        ),
+                                                    })}
                                                 />
                                             </>
                                         )}

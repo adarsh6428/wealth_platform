@@ -42,6 +42,7 @@ export const useDirectSale = (
                 handleProductSale(resData?.redirection_url)
                 setShowLoader(false)
             },
+            onError: () => setShowLoader(false),
         }
     )
 

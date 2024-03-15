@@ -254,14 +254,14 @@ export const AddAccounts = ({
                                 >
                                     <TextInput
                                         key={`${selectedBankIndex} number`}
-                                        label="Bank Account Number"
+                                        label="Bank Account Number *"
                                         name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
                                         type="number"
                                         autoComplete="off"
                                     />
                                     <TextInput
                                         key={`${selectedBankIndex} ifsc`}
-                                        label="IFSC Code"
+                                        label="IFSC Code *"
                                         name={`bankAccounts.${selectedBankIndex}.ifscCode`}
                                         alphaNumericOnly
                                         uppercaseOnly

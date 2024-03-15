@@ -100,7 +100,7 @@ export const AgentKycSummaryDetails = () => {
                                                 }
                                                 name="panNo"
                                                 fullWidth
-                                                label="PAN"
+                                                label="PAN *"
                                                 maxLength={10}
                                                 uppercaseOnly
                                                 autoComplete="off"
@@ -111,7 +111,7 @@ export const AgentKycSummaryDetails = () => {
                                                 disabled={!!AgentData?.aadharNo}
                                                 name="aadhaarNo"
                                                 fullWidth
-                                                label="Aadhaar"
+                                                label="Aadhaar *"
                                                 type="number"
                                                 maxLength={12}
                                                 autoComplete="off"
@@ -137,7 +137,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     name="fullName"
                                                     fullWidth
-                                                    label="Full Name"
+                                                    label="Full Name *"
                                                     disabled={
                                                         !!AgentData?.firstName
                                                     }
@@ -148,7 +148,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <DateInput
                                                     name="dateOfBirth"
                                                     fullWidth
-                                                    label="Date Of Birth"
+                                                    label="Date Of Birth *"
                                                     disabled={!!AgentData?.dob}
                                                     disableHighlightToday
                                                     maxDate={maxDOB}
@@ -157,7 +157,7 @@ export const AgentKycSummaryDetails = () => {
                                             <Grid item md={12} xs={12}>
                                                 <DropDown
                                                     name="gender"
-                                                    label="Gender"
+                                                    label="Gender *"
                                                     disabled={
                                                         !!AgentData?.gender
                                                     }
@@ -192,7 +192,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line1"
-                                                    label="Line 1"
+                                                    label="Line 1 *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -205,7 +205,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
-                                                    label="Line 2"
+                                                    label="Line 2 *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -236,7 +236,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     fullWidth
                                                     name="addresses.0.countryName"
-                                                    label="Country"
+                                                    label="Country *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -253,7 +253,7 @@ export const AgentKycSummaryDetails = () => {
                                                         options={stateMasters}
                                                         fullWidth
                                                         name="addresses.0.state"
-                                                        label="State"
+                                                        label="State *"
                                                         disabled={
                                                             !!AgentData
                                                                 ?.userAddresses?.[0]
@@ -265,7 +265,7 @@ export const AgentKycSummaryDetails = () => {
                                                         variant="dark"
                                                         fullWidth
                                                         name="addresses.0.state"
-                                                        label="State"
+                                                        label="State *"
                                                         disabled={
                                                             !!AgentData
                                                                 ?.userAddresses?.[0]
@@ -279,7 +279,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.city"
-                                                    label="City"
+                                                    label="City *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -293,7 +293,7 @@ export const AgentKycSummaryDetails = () => {
                                                     type="number"
                                                     fullWidth
                                                     name="addresses.0.pinCode"
-                                                    label="Pin Code"
+                                                    label="Pin Code *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -423,10 +423,10 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    label="Line 1 *"
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Line 1"
                                                     autoComplete="off"
                                                     {...(isCommunicationAddSame && {
                                                         value: kycSummaryForm.watch(
@@ -444,7 +444,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Line 2"
+                                                    label="Line 2 *"
                                                     autoComplete="off"
                                                     {...(isCommunicationAddSame && {
                                                         value: kycSummaryForm.watch(
@@ -482,10 +482,10 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    label="Country *"
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Country"
                                                     {...(isCommunicationAddSame && {
                                                         value: kycSummaryForm.watch(
                                                             'addresses.0.countryName'
@@ -506,7 +506,7 @@ export const AgentKycSummaryDetails = () => {
                                                         disabled={
                                                             isCommunicationAddSame
                                                         }
-                                                        label="State"
+                                                        label="State *"
                                                         {...(isCommunicationAddSame && {
                                                             value: kycSummaryForm.watch(
                                                                 'addresses.0.state'
@@ -517,7 +517,7 @@ export const AgentKycSummaryDetails = () => {
                                                     <TextInput
                                                         variant="dark"
                                                         name="addresses.1.state"
-                                                        label="State"
+                                                        label="State *"
                                                         disabled={
                                                             isCommunicationAddSame
                                                         }
@@ -540,7 +540,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="City"
+                                                    label="City *"
                                                     autoComplete="off"
                                                     {...(isCommunicationAddSame && {
                                                         value: kycSummaryForm.watch(
@@ -559,7 +559,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Pin Code"
+                                                    label="Pin Code *"
                                                     autoComplete="off"
                                                     {...(isCommunicationAddSame && {
                                                         value: kycSummaryForm.watch(
@@ -577,7 +577,7 @@ export const AgentKycSummaryDetails = () => {
                                                 </Typography>
                                                 <DropDown
                                                     name="education"
-                                                    label="Select Education"
+                                                    label="Select Education *"
                                                     options={
                                                         educationOptions ?? []
                                                     }
@@ -606,7 +606,7 @@ export const AgentKycSummaryDetails = () => {
                                                         <TextInput
                                                             name="euin"
                                                             placeholder="Enter EUIN"
-                                                            label="EUIN"
+                                                            label="EUIN *"
                                                             maxLength={7}
                                                             uppercaseOnly
                                                             alphaNumericOnly
@@ -619,7 +619,7 @@ export const AgentKycSummaryDetails = () => {
                                                     <TextInput
                                                         name="arn"
                                                         placeholder="Enter ARN"
-                                                        label="ARN"
+                                                        label="ARN *"
                                                         maxLength={6}
                                                         type="number"
                                                         autoComplete="off"

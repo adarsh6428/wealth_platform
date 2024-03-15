@@ -109,7 +109,7 @@ const KYCForm = () => {
                                                     <Stack>
                                                         <PasswordInput
                                                             name="panCardNumber"
-                                                            label="PAN"
+                                                            label="PAN *"
                                                             placeholder="XXXXXX456H"
                                                             fullWidth
                                                             maxLength={10}
@@ -170,7 +170,7 @@ const KYCForm = () => {
                                                     <Stack>
                                                         <PasswordInput
                                                             name="aadhaarNumber"
-                                                            label="Aadhaar Number"
+                                                            label="Aadhaar Number *"
                                                             placeholder="XXXX XXXX 1940"
                                                             fullWidth
                                                             type="number"

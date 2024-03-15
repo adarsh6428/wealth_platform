@@ -29,6 +29,10 @@ export interface IAddAgentV2 {
     euin: string
     Education: string
     iskyc?: boolean
+    aadharlinked: boolean
+    aadharmatch: boolean
+    panstatus: string
+    issuedate: string
 }
 
 interface IAgentAddressesProps {
@@ -245,6 +249,10 @@ export const useAgentKycSummaryDetails = () => {
             euin: values?.euin ?? '',
             Education: values?.education ?? '',
             iskyc: true,
+            aadharlinked: AgentData?.aadharlinked ?? false,
+            aadharmatch: AgentData?.aadharmatch ?? false,
+            panstatus: AgentData?.panstatus ?? '',
+            issuedate: AgentData?.issuedate ?? '',
         })
         const userAddress = [
             {

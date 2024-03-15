@@ -13,6 +13,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useKYCStatus } from 'src/hooks'
@@ -22,8 +23,10 @@ import { useDirectSale } from '..'
 export const DirectSale = () => {
     const navigate = useNavigate()
     const { customerData } = useCustomerContext()
+    const [loaderIndex, setLoaderIndex] = useState<string>('')
+    const [showLoader, setShowLoader] = useState<boolean>(false)
+    const { getLifeRedirectUrl } = useDirectSale(setShowLoader)
     const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
-    const { getLifeRedirectUrl } = useDirectSale()
 
     const saleProductsList = [
         {
@@ -166,7 +169,11 @@ export const DirectSale = () => {
                                 <Card
                                     sx={{ p: 1.8, borderRadius: 4 }}
                                     key={product.name}
-                                    onClick={product?.onClick}
+                                    onClick={() => {
+                                        product?.onClick()
+                                        setLoaderIndex(product.name)
+                                        setShowLoader(true)
+                                    }}
                                 >
                                     <Stack
                                         flexDirection="row"
@@ -179,6 +186,13 @@ export const DirectSale = () => {
                                         <Typography variant="h5">
                                             {product.name}
                                         </Typography>
+                                        {showLoader &&
+                                            product.name === loaderIndex && (
+                                                <CircularProgress
+                                                    color="secondary"
+                                                    size="20px"
+                                                />
+                                            )}
                                     </Stack>
                                 </Card>
                             ) : (

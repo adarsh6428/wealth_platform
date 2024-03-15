@@ -1,3 +1,4 @@
+import { SetStateAction } from 'react'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -10,7 +11,9 @@ interface IDirectSaleResponse {
     redirection_url: string
 }
 
-export const useDirectSale = () => {
+export const useDirectSale = (
+    setShowLoader: React.Dispatch<SetStateAction<boolean>>
+) => {
     const { customerId } = useParams()
     const { userLoggedInData } = useLoginStore()
 
@@ -37,6 +40,7 @@ export const useDirectSale = () => {
             onSuccess: (res) => {
                 const resData = res?.data.response as IDirectSaleResponse
                 handleProductSale(resData?.redirection_url)
+                setShowLoader(false)
             },
         }
     )

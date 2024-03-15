@@ -44,3 +44,16 @@ export const handleExternalSiteOpen = (url: string) => {
         console.log('Successfully Opened URL')
     })
 }
+
+export const externalRedirect = (
+    link: string | undefined | null,
+    target = '_blank',
+    features = 'noopener'
+) => {
+    if (!link) return
+    if (window.flutter_inappwebview) {
+        handleExternalSiteOpen(link)
+        return
+    }
+    window.open(link, target, features)
+}

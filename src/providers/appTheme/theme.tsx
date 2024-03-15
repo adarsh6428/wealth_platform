@@ -226,7 +226,7 @@ export const getTheme = () => {
                     // },
 
                     icon: {
-                        fill: baseTheme.palette.common.white,
+                        color: baseTheme.palette.common.white,
                     },
                 },
             },

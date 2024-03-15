@@ -18,6 +18,7 @@ import {
     EFundSetupSteps,
     useMutualFundsContext,
 } from 'src/providers/mutualFunds'
+import { getFriendlyDateOfMonth } from 'src/utilities'
 
 const AuthLinkDialog = ({
     showAuthLink,
@@ -190,7 +191,8 @@ export function Cart() {
                             >
                                 <Stack direction="column">
                                     <Typography
-                                        variant="overline"
+                                        variant="body2"
+                                        fontWeight={700}
                                         textTransform="inherit"
                                     >
                                         {item.type}
@@ -203,7 +205,7 @@ export function Cart() {
                                             {item?.sipfreq?.toUpperCase() ===
                                             'DAILY'
                                                 ? 'daily'
-                                                : `${item?.sipfreq?.toLowerCase()} on ${item.sipdate ?? 1}`}
+                                                : `${item?.sipfreq?.toLowerCase()} on ${getFriendlyDateOfMonth(item?.sipdate ?? 1)}`}
                                             , until cancelled
                                         </Typography>
                                     )}

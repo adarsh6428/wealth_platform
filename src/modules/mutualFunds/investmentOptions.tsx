@@ -195,6 +195,10 @@ const InvestmentForm = ({
                             name="folio"
                             options={dropdownOptions?.folioOptions ?? []}
                             label="Folio"
+                            disabled={
+                                (dropdownOptions?.folioOptions?.length ?? 0) <=
+                                1
+                            }
                             hiddenOptions={[
                                 {
                                     label: 'New Folio Requested',

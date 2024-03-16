@@ -188,6 +188,7 @@ export const PhysicalMandateVerification: FC<
                                                             false
                                                         )
                                                     reset({})
+                                                    getMandatesFromBse.refetch()
                                                     toast.success(
                                                         'Successfully Uploaded'
                                                     )

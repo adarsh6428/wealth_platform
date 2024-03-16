@@ -52,3 +52,22 @@ export function formatDateRelative(d: string) {
 
     return format(new Date(d), 'dd-MMM-yy, KK:mm a')
 }
+
+export const getFriendlyDateOfMonth = (sipDate: number) => {
+    const date = sipDate ?? 0
+    if (date > 3 && date < 21) {
+        return `${date}th`
+    }
+    const num = date?.toString()
+    const lastDigit = num.charAt(num.length - 1)
+    switch (lastDigit) {
+        case '1':
+            return `${date}st`
+        case '2':
+            return `${date}nd`
+        case '3':
+            return `${date}rd`
+        default:
+            return `${date}th`
+    }
+}

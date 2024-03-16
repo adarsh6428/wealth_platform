@@ -42,7 +42,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
-    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.customerId}`,
+    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.bseClientCode}`,
     getFolios: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetFolioDetails`,
     addToCart: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AddToMFCart`,
     getMFCartByCustomerId: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,
@@ -84,6 +84,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
     getBseRegistrationData: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetBSERegistrationDatabyClientCode/${apiArgs?.bseClientCode}`,
+    getBseDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetClientByParentCustomerIdAndInvestingType/${apiArgs?.customerId}/${apiArgs?.investingType}`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,

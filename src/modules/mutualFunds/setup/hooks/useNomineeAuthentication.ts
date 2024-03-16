@@ -27,7 +27,7 @@ export const useNomineeAuthentication = (customerId: string) => {
         {
             onSuccess: (res) => {
                 setIsGeneratingOtp(true)
-                setResendOtpCounter(40)
+                setResendOtpCounter(res.data.response?.expiryTimer ?? 60)
                 setOtpRefId(res.data.response?.otpRefId)
             },
         }

@@ -216,6 +216,7 @@ export const useKycSummaryDetails = () => {
                         lastName,
                         middleName,
                         fullName,
+                        isCommunicationAddSame: values?.isCommunicationAddSame,
                     },
                     {
                         onSuccess: (res) => {

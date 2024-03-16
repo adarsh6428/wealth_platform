@@ -33,10 +33,10 @@ export const useNomineeWrapper = () => {
     } = useMFSetupFormContext()
 
     const bseClientCode =
-        bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
+        searchParam.get('bseId') || bseClientDetails?.bseRegistrationId || ''
 
     const getCustomerNominees = useQuery(
-        ['getCustomerNominees'],
+        ['getCustomerNominees', bseClientCode],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getCustomerNominees', {

@@ -480,8 +480,7 @@ export const CustomerAuthorisation = () => {
                                 align="center"
                                 sx={{ mt: 1 }}
                             >
-                                Resend available in {timeRemaining}
-                                seconds
+                                Resend available in {timeRemaining} seconds
                             </Typography>
                         )}
 

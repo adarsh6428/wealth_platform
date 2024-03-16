@@ -230,7 +230,8 @@ export const ProspectComments = () => {
                                                 >
                                                     {doc.docname}
                                                 </Typography>
-                                                <DeleteOutlineOutlined
+                                                <IconButton
+                                                    sx={{ p: 0 }}
                                                     onClick={() => {
                                                         setActiveComment(
                                                             doc.id ?? ''
@@ -239,9 +240,12 @@ export const ProspectComments = () => {
                                                             true
                                                         )
                                                     }}
-                                                    color="info"
-                                                    fontSize="small"
-                                                />
+                                                >
+                                                    <DeleteOutlineOutlined
+                                                        color="info"
+                                                        fontSize="small"
+                                                    />
+                                                </IconButton>
                                             </Stack>
                                         ))}
                                     </Stack>

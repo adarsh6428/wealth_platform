@@ -2,13 +2,18 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { useAddClientContext, useLoginStore } from 'src/providers'
+import {
+    useAddClientContext,
+    useCustomerContext,
+    useLoginStore,
+} from 'src/providers'
 import { Nullable, yup } from 'src/utilities'
 
 export const useUpdateProspect = () => {
     const { customerId } = useParams()
+    const { customerData } = useCustomerContext()
     const navigate = useNavigate()
 
     const [isInterested, setIsInterested] = useState<boolean>(true)
@@ -208,6 +213,9 @@ export const useUpdateProspect = () => {
             authAxios.post(getApiUrl('updateCustomerActionStatus'), values)
     )
 
+    // const { form } = useAddKyc()
+    const [searchParams, setSearchParams] = useSearchParams()
+
     const handleSaveProspectAsClient = prospectInputForm.handleSubmit(
         (values) => {
             saveProspectStatusLog.mutate(
@@ -223,6 +231,15 @@ export const useUpdateProspect = () => {
                 {
                     onSuccess: () => {
                         navigate(-1)
+                        searchParams.set(
+                            'aadharNumb',
+                            customerData?.aadharNumber ?? ''
+                        )
+                        searchParams.set(
+                            'panNumb',
+                            customerData?.panNumber ?? ''
+                        )
+                        setSearchParams(searchParams)
                         setIsAddClientOpen(true)
                     },
                 }

@@ -296,6 +296,18 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     })
     const { watch } = startNewForm
 
+    const activeParkedListCondition = (lead: ILead) => {
+        if (
+            (currentMenuItem === 'active' && lead.statuscode === 'NACT') ||
+            lead.statuscode === 'MSCH'
+        ) {
+            return <ProspectCard prospectDetails={lead} />
+        }
+        if (currentMenuItem === 'parked' && lead.statuscode === 'PARL') {
+            return <ProspectCard prospectDetails={lead} />
+        }
+    }
+
     return (
         <FormProvider {...startNewForm}>
             <StartNewStyled>
@@ -431,62 +443,64 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>
-                        {searchedLeads.map((lead, index) => {
-                            const userDetails = [
-                                lead?.gender?.toUpperCase(),
-                                lead.smokingstatus ? 'Smoker' : 'Non-Smoker',
-                                lead.city,
-                                lead.marritalstatus,
-                            ]
-                            const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
-                            return (
-                                <Stack
-                                    key={
-                                        // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
-                                        // eslint-disable-next-line react/no-array-index-key
-                                        lead.planName +
-                                        lead.fullName +
-                                        lead.customerId +
-                                        index
-                                    }
-                                    direction="column"
-                                >
-                                    {selectedTab === 'prospects' ? (
-                                        <ProspectCard prospectDetails={lead} />
-                                    ) : (
-                                        <CustomerDetailsCard
-                                            redirectionUrl={redirectionUrl}
-                                            customerDetails={{
-                                                name: lead.fullName,
-                                                customerId:
-                                                    lead.customerId ?? '',
-                                                dob: lead.dob,
-                                                userDetails: userDetails
-                                                    .filter((detail) =>
-                                                        Boolean(detail)
-                                                    )
-                                                    .join(', '),
-                                                lastInteraction:
-                                                    lead.lastInteracted,
-                                                isEmailAvailable: !!lead.email,
-                                                isMobileAvailable:
-                                                    !!lead.mobile,
-                                                createdOn: lead.createdOn,
-                                                isFnaDone:
-                                                    lead.fnacompleted === '1',
-                                                isGoalDone:
-                                                    lead.goalcompleted === '1',
-                                                productsSold: 0,
-                                                addedBy: lead.addedby,
-                                                emailId: lead.email,
-                                                phoneNumber: lead.mobile,
-                                            }}
-                                            showDetailedView={showDetailedView}
-                                        />
-                                    )}
-                                </Stack>
-                            )
-                        })}
+                        {searchedLeads.map(
+                            (lead, index) => {
+                                const userDetails = [
+                                    lead?.gender?.toUpperCase(),
+                                    lead.smokingstatus
+                                        ? 'Smoker'
+                                        : 'Non-Smoker',
+                                    lead.city,
+                                    lead.marritalstatus,
+                                ]
+                                const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
+                                return selectedTab === 'prospects' ? (
+                                    activeParkedListCondition(lead)
+                                ) : (
+                                    <CustomerDetailsCard
+                                        redirectionUrl={redirectionUrl}
+                                        customerDetails={{
+                                            name: lead.fullName,
+                                            customerId: lead.customerId ?? '',
+                                            dob: lead.dob,
+                                            userDetails: userDetails
+                                                .filter((detail) =>
+                                                    Boolean(detail)
+                                                )
+                                                .join(', '),
+                                            lastInteraction:
+                                                lead.lastInteracted,
+                                            isEmailAvailable: !!lead.email,
+                                            isMobileAvailable: !!lead.mobile,
+                                            createdOn: lead.createdOn,
+                                            isFnaDone:
+                                                lead.fnacompleted === '1',
+                                            isGoalDone:
+                                                lead.goalcompleted === '1',
+                                            productsSold: 0,
+                                            addedBy: lead.addedby,
+                                            emailId: lead.email,
+                                            phoneNumber: lead.mobile,
+                                        }}
+                                        showDetailedView={showDetailedView}
+                                    />
+                                )
+                            }
+                            // <Stack
+                            //     key={
+                            //         // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
+                            //         // eslint-disable-next-line react/no-array-index-key
+                            //         lead.planName +
+                            //         lead.fullName +
+                            //         lead.customerId +
+                            //         index
+                            //     }
+                            //     direction="column"
+                            // >
+
+                            // </Stack>
+                            // )
+                        )}
                     </Stack>
 
                     <ButtonContainer

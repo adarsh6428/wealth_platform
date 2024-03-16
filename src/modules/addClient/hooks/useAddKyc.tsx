@@ -79,10 +79,11 @@ export const useAddKyc = () => {
         searchParam.get('otpSent') && sendOtpResponse?.mobileNumber
     const { userLoggedInData } = useLoginStore()
     const { updateErrorMessage } = useAddClientContext()
+    const [searchParams] = useSearchParams()
     const form = useForm<IKYCForm>({
         defaultValues: {
-            panCardNumber: '',
-            aadhaarNumber: '',
+            panCardNumber: searchParams.get('panNumb') ?? '',
+            aadhaarNumber: searchParams.get('aadharNumb') ?? '',
             consentForKyc: false,
             panNotAvailable: false,
         },
@@ -108,6 +109,7 @@ export const useAddKyc = () => {
             })
         ),
     })
+    console.log(form.getValues('panCardNumber'))
 
     const [ipAddress, setIpAddress] = useState<string>('')
     useEffect(() => {

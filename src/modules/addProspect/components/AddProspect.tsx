@@ -33,6 +33,7 @@ import { useCustomerContext } from 'src/providers'
 import { getInitials } from 'src/utilities'
 import { ProspectComments, useCommentProspect, useUpdateProspect } from '..'
 import {
+    detailProspectShortName,
     detailedDiscussionList,
     gaugeInterestList,
     reasonListNotInterested,
@@ -186,7 +187,8 @@ export const AddProspectPage = () => {
                                                                 value
                                                             )
                                                             if (
-                                                                value === 'NINT'
+                                                                value ===
+                                                                detailProspectShortName.notInterested
                                                             ) {
                                                                 setIsInterested(
                                                                     false
@@ -202,7 +204,8 @@ export const AddProspectPage = () => {
                                             />
                                             {prospectInputForm.watch(
                                                 'gaugeInterest'
-                                            ) === 'NINT' && (
+                                            ) ===
+                                                detailProspectShortName.notInterested && (
                                                 <>
                                                     <DropDown
                                                         placeholder="Select Reason"
@@ -229,7 +232,8 @@ export const AddProspectPage = () => {
 
                                             {prospectInputForm.watch(
                                                 'gaugeInterest'
-                                            ) === 'UNTR' && (
+                                            ) ===
+                                                detailProspectShortName.unableToReach && (
                                                 <DropDown
                                                     name="ReasonUnableToReach"
                                                     placeholder="Reason"
@@ -248,7 +252,7 @@ export const AddProspectPage = () => {
                                 </Box>
 
                                 {prospectInputForm.watch('gaugeInterest') ===
-                                    'INST' && (
+                                    detailProspectShortName.interested && (
                                     <Box>
                                         <Typography variant="h6">
                                             Scheduled a detailed discussion?
@@ -280,7 +284,7 @@ export const AddProspectPage = () => {
                                                                 )
                                                                 if (
                                                                     value ===
-                                                                    'CANC'
+                                                                    detailProspectShortName.cancelled
                                                                 ) {
                                                                     setIsInterested(
                                                                         false
@@ -301,7 +305,8 @@ export const AddProspectPage = () => {
 
                                                 {prospectInputForm.watch(
                                                     'detailedDiscussions'
-                                                ) === 'CANC' && (
+                                                ) ===
+                                                    detailProspectShortName.cancelled && (
                                                     <DropDown
                                                         placeholder="Select Reason"
                                                         options={reasonListNotInterested.map(
@@ -319,7 +324,8 @@ export const AddProspectPage = () => {
 
                                                 {prospectInputForm.watch(
                                                     'detailedDiscussions'
-                                                ) === 'MSCH' &&
+                                                ) ===
+                                                    detailProspectShortName.scheduled &&
                                                     (isDateTimeSaved ? (
                                                         <>
                                                             <Card
@@ -430,9 +436,9 @@ export const AddProspectPage = () => {
 
                                 {prospectInputForm.watch(
                                     'detailedDiscussions'
-                                ) === 'INST' &&
+                                ) === detailProspectShortName.interested &&
                                 prospectInputForm.watch('gaugeInterest') ===
-                                    'INST' ? (
+                                    detailProspectShortName.interested ? (
                                     <LoadingButton
                                         // loading={}
                                         variant="contained"
@@ -504,9 +510,9 @@ export const AddProspectPage = () => {
                         disabled={
                             !isValid ||
                             (prospectInputForm.watch('detailedDiscussions') ===
-                                'INST' &&
+                                detailProspectShortName.interested &&
                                 prospectInputForm.watch('gaugeInterest') ===
-                                    'INST')
+                                    detailProspectShortName.interested)
                         }
                         onClick={handleProspectInputForm}
                     >

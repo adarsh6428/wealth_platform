@@ -46,3 +46,11 @@ export const detailedDiscussionList = [
 
 export const today = new Date()
 export const tomorrow = addDays(today, 1)
+
+export const detailProspectShortName = {
+    notInterested: 'NINT',
+    unableToReach: 'UNTR',
+    interested: 'INST',
+    cancelled: 'CANC',
+    scheduled: 'MSCH',
+}

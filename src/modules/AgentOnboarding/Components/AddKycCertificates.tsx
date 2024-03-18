@@ -55,7 +55,6 @@ export const AddKycCertiticates = () => {
         removeRequiredFromImage,
         isTrainingComplete,
         setIsTrainginComplete,
-        onLearnClick,
     } = useAddCertificates()
     return (
         <>
@@ -440,7 +439,6 @@ export const AddKycCertiticates = () => {
                         <Link
                             onClick={() => {
                                 setIsTrainginComplete(true)
-                                onLearnClick()
                             }}
                             to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"

@@ -17,14 +17,6 @@ export const useAddCertificates = () => {
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
 
-    const onLearnClick = () => {
-        updateAgentDetail.mutate({
-            userId: AgentData?.userId ?? '',
-            loggedUserID: AgentData?.userId ?? '',
-            stagecode: 'ACTV',
-        })
-    }
-
     const [filesData, setFilesData] = useState<FileData[]>([
         {
             name: 'IRDAI Agent Pre-Licensing Certificate',
@@ -323,7 +315,6 @@ export const useAddCertificates = () => {
         removeRequiredFromImage,
         isTrainingComplete,
         setIsTrainginComplete,
-        onLearnClick,
     }
 }
 

@@ -32,6 +32,10 @@ const routes = (apiArgs?: ApiArgs) => ({
     deleteBank: `${CUSTOMER_BASE_URL}/customers/bank/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
     updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
     updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
+    updateCustomerActionStatus: `${CUSTOMER_BASE_URL}/UpdateCustomerActionStatus`,
+    GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}`,
+    SaveCustomerComment: `${CUSTOMER_BASE_URL}/SaveCustomerComment`,
+    DeleteCustomerCommentsAndDoc: `${CUSTOMER_BASE_URL}/DeleteCustomerCommentsAndDoc`,
 
     // MUTUAL FUNDS
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,

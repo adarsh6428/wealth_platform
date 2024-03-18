@@ -25,7 +25,7 @@ import {
 } from '@mui/material'
 import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
 import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
@@ -284,6 +284,7 @@ const FnaProfile = ({
 }
 
 export const ClientProfile = () => {
+    const { customerId } = useParams()
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
@@ -643,7 +644,7 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
-                            href={`/${customerData?.customerId}/profile/sell`}
+                            href={`/${customerId}/profile/sell`}
                         >
                             START DIRECT SALE
                         </Button>

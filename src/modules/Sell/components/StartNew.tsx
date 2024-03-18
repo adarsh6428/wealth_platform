@@ -299,7 +299,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const activeParkedListCondition = (lead: ILead) => {
         if (
             (currentMenuItem === 'active' && lead.statuscode === 'NACT') ||
-            lead.statuscode === 'MSCH'
+            lead.statuscode === 'MSCH' ||
+            lead.statuscode === 'UNTR'
         ) {
             return <ProspectCard prospectDetails={lead} />
         }

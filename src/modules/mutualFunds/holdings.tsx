@@ -25,6 +25,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ButtonContainer, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
 import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -34,7 +35,7 @@ interface IHoldingDetails {
     totalInvested: number
     totalReturns: number
     totalXirr: number
-    distinctOrderType: string[]
+    distinctOrderType: Nullable<string[]>
 }
 
 export function Holdings() {
@@ -386,7 +387,7 @@ export function Holdings() {
                                                             'Independent Purchase'}
                                                     </Typography>
                                                     <Typography variant="body2">
-                                                        {holding.distinctOrderType.join(
+                                                        {holding.distinctOrderType?.join(
                                                             ', '
                                                         )}
                                                     </Typography>

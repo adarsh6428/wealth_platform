@@ -112,6 +112,11 @@ export function Cart() {
         }
     }
 
+    const handleDelete = (cartId: number) => {
+        removeFromCart(cartId)
+        setSelectedCarts((prev) => prev.filter((el) => el !== cartId))
+    }
+
     return (
         <Stack height="100vh">
             <AuthLinkDialog
@@ -172,7 +177,7 @@ export function Cart() {
                                     </Typography>
                                 </Stack>
                                 <IconButton
-                                    onClick={() => removeFromCart(item.cartid)}
+                                    onClick={() => handleDelete(item.cartid)}
                                     sx={{ p: 0 }}
                                 >
                                     <Box

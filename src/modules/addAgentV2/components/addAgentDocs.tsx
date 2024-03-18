@@ -161,7 +161,13 @@ export function AddAgentDocuments({
                                                     >
                                                         {card?.subTypeDisplay ?? // TODO: change after api is fixed
                                                             card.subtypedisplay ??
-                                                            card.shortname}{["ACS" , "PAN"].includes(card.shortname ?? "")&& "*"}
+                                                            card.shortname}
+                                                        {[
+                                                            'ACS',
+                                                            'PAN',
+                                                        ].includes(
+                                                            card.shortname ?? ''
+                                                        ) && '*'}
                                                     </Typography>
                                                 </Box>
                                                 <Stack display="block">
@@ -225,7 +231,10 @@ export function AddAgentDocuments({
                                                 }}
                                             >
                                                 <Typography variant="h6">
-                                                    {card.subtypedisplay}{["ACS" , "PAN"].includes(card.shortname ?? "")&& "*"}
+                                                    {card.subtypedisplay}
+                                                    {['ACS', 'PAN'].includes(
+                                                        card.shortname ?? ''
+                                                    ) && '*'}
                                                 </Typography>
                                                 {uploadedDocs?.artifacts?.some(
                                                     (doc) =>

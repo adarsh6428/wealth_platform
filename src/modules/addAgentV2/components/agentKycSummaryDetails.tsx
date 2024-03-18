@@ -14,6 +14,7 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
+import { useCallback } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -25,6 +26,7 @@ import {
     TextInput,
 } from 'src/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { TAgentAddressSchema } from 'src/utilities'
 import { stateMasters } from 'src/utilities/masters'
 import { AddAgentDocuments } from '.'
 import { CustomAddressCountryMasters, maxDOB } from '../constant'
@@ -50,6 +52,13 @@ export const AgentKycSummaryDetails = () => {
 
     const isCommunicationAddSame =
         kycSummaryForm.getValues('isCommunicationAddSame') || false
+    const syncAddress = useCallback(
+        (name: keyof TAgentAddressSchema, value: string) => {
+            if (!isCommunicationAddSame) return
+            kycSummaryForm.setValue(`addresses.1.${name}`, value)
+        },
+        [isCommunicationAddSame, kycSummaryForm]
+    )
 
     return (
         <Stack>
@@ -198,6 +207,12 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline1
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line1',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
                                                 />
                                             </Grid>
@@ -210,6 +225,12 @@ export const AgentKycSummaryDetails = () => {
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.addressline2
+                                                    }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line2',
+                                                            value?.toString()
+                                                        )
                                                     }
                                                     autoComplete="off"
                                                 />
@@ -224,6 +245,12 @@ export const AgentKycSummaryDetails = () => {
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.addressline3
+                                                    }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line3',
+                                                            value?.toString()
+                                                        )
                                                     }
                                                     autoComplete="off"
                                                 />
@@ -242,6 +269,14 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.countryname
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'countryName',
+                                                            (
+                                                                value ?? ''
+                                                            )?.toString()
+                                                        )
+                                                    }
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -259,6 +294,16 @@ export const AgentKycSummaryDetails = () => {
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
                                                         }
+                                                        onChangeAction={(
+                                                            value
+                                                        ) =>
+                                                            syncAddress(
+                                                                'state',
+                                                                (
+                                                                    value ?? ''
+                                                                )?.toString()
+                                                            )
+                                                        }
                                                     />
                                                 ) : (
                                                     <TextInput
@@ -270,6 +315,14 @@ export const AgentKycSummaryDetails = () => {
                                                             !!AgentData
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
+                                                        }
+                                                        onChangeAction={(
+                                                            value
+                                                        ) =>
+                                                            syncAddress(
+                                                                'state',
+                                                                value?.toString()
+                                                            )
                                                         }
                                                         autoComplete="off"
                                                     />
@@ -285,6 +338,12 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.cityname
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'city',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
                                                 />
                                             </Grid>
@@ -298,6 +357,12 @@ export const AgentKycSummaryDetails = () => {
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.pincode
+                                                    }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'pinCode',
+                                                            value?.toString()
+                                                        )
                                                     }
                                                     autoComplete="off"
                                                 />
@@ -428,11 +493,6 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     autoComplete="off"
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.line1'
-                                                        ),
-                                                    })}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -446,11 +506,6 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 2 *"
                                                     autoComplete="off"
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.line2'
-                                                        ),
-                                                    })}
                                                 />
 
                                                 <TextInput
@@ -465,11 +520,6 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 3"
                                                     autoComplete="off"
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.line3'
-                                                        ),
-                                                    })}
                                                 />
 
                                                 <AutoCompleteInput
@@ -486,11 +536,6 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.countryName'
-                                                        ),
-                                                    })}
                                                 />
                                                 {kycSummaryForm.watch(
                                                     'addresses.1.countryName'
@@ -507,11 +552,6 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         label="State *"
-                                                        {...(isCommunicationAddSame && {
-                                                            value: kycSummaryForm.watch(
-                                                                'addresses.0.state'
-                                                            ),
-                                                        })}
                                                     />
                                                 ) : (
                                                     <TextInput
@@ -522,11 +562,6 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         autoComplete="off"
-                                                        {...(isCommunicationAddSame && {
-                                                            value: kycSummaryForm.watch(
-                                                                'addresses.0.state'
-                                                            ),
-                                                        })}
                                                     />
                                                 )}
 
@@ -542,11 +577,6 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="City *"
                                                     autoComplete="off"
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.city'
-                                                        ),
-                                                    })}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -561,11 +591,6 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Pin Code *"
                                                     autoComplete="off"
-                                                    {...(isCommunicationAddSame && {
-                                                        value: kycSummaryForm.watch(
-                                                            'addresses.0.pinCode'
-                                                        ),
-                                                    })}
                                                 />
                                             </>
                                         )}

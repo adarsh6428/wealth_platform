@@ -8,7 +8,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentOnboardStore } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import { AddAgentKycResolver, LabelWithValue, yup } from 'src/utilities'
+import {
+    AddAgentKycResolver,
+    LabelWithValue,
+    TAgentKycSchema,
+} from 'src/utilities'
 import { useAgentDocs } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
@@ -100,8 +104,8 @@ export const useAgentKycSummaryDetails = () => {
                 ? address.addressType === 'Permanent'
                 : address.addressType === 'Communication'
     )
-    const kycSummaryResolver = AddAgentKycResolver()
-    type TAgentKycSchema = yup.InferType<typeof kycSummaryResolver>
+    const kycSummaryResolver = AddAgentKycResolver(AgentData)
+
     const kycSummaryForm = useForm({
         resolver: yupResolver(kycSummaryResolver),
         defaultValues: {

@@ -11,6 +11,7 @@ import { useAddAgentContext } from 'src/providers/addAgent'
 import {
     AddAgentKycResolver,
     LabelWithValue,
+    Nullable,
     TAgentKycSchema,
 } from 'src/utilities'
 import { useAgentDocs } from '.'
@@ -36,7 +37,7 @@ export interface IAddAgentV2 {
     aadharlinked: boolean
     aadharmatch: boolean
     panstatus: string
-    issuedate: string
+    issuedate: Nullable<string>
 }
 
 interface IAgentAddressesProps {
@@ -256,7 +257,7 @@ export const useAgentKycSummaryDetails = () => {
             aadharlinked: AgentData?.aadharlinked ?? false,
             aadharmatch: AgentData?.aadharmatch ?? false,
             panstatus: AgentData?.panstatus ?? '',
-            issuedate: AgentData?.issuedate ?? '',
+            issuedate: AgentData?.issuedate ?? null,
         })
         const userAddress = [
             {

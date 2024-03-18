@@ -186,7 +186,7 @@ export const PersonalInfo = ({
         },
     ]
 
-    const AddressList = (addressType: string) => {
+    const addressList = (addressType: string) => {
         const fulladdress = customerData?.customerAddresses.find(
             (address) => address.addressType === addressType
         )
@@ -275,7 +275,7 @@ export const PersonalInfo = ({
             <Card sx={{ p: 2 }}>
                 <Stack gap={2}>
                     <Typography variant="h5">Permanent Address</Typography>
-                    {AddressList('Permanent').map(({ label, value }) => (
+                    {addressList('Permanent').map(({ label, value }) => (
                         <Stack direction="column" gap={0.5} key={label}>
                             <Typography
                                 variant="body1"
@@ -293,7 +293,7 @@ export const PersonalInfo = ({
             <Card sx={{ p: 2 }}>
                 <Stack gap={2}>
                     <Typography variant="h5">Communication Address</Typography>
-                    {AddressList('Communication').map(({ label, value }) => (
+                    {addressList('Communication').map(({ label, value }) => (
                         <Stack direction="column" gap={0.5} key={label}>
                             <Typography
                                 variant="body1"

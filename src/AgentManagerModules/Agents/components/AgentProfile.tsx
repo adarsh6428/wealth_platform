@@ -43,7 +43,7 @@ export const AgentProfile = () => {
     const { isDesktop } = useViewPort()
     const navigate = useNavigate()
     const [value, setValue] = useState('2')
-
+    const { isMobile } = useViewPort()
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValue(newValue)
     }
@@ -259,16 +259,36 @@ export const AgentProfile = () => {
                                         />
                                     </TabList>
                                 </Box>
-                                <TabPanel value="2">
+                                <TabPanel
+                                    value="2"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfilePortfolio />
                                 </TabPanel>
-                                <TabPanel value="3">
+                                <TabPanel
+                                    value="3"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileDocuments />
                                 </TabPanel>
-                                <TabPanel value="4">
+                                <TabPanel
+                                    value="4"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileCertificates />
                                 </TabPanel>
-                                <TabPanel value="5">
+                                <TabPanel
+                                    value="5"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileBankDetails />
                                 </TabPanel>
                                 <TabPanel value="6">Item Six</TabPanel>
@@ -393,6 +413,9 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
         '& .MuiTabs-indicator': {
             background: theme.palette.info.light,
             height: theme.spacing(0.5),
+        },
+        '& .MuiTabs-scroller': {
+            overflow: 'auto !important',
         },
     },
     '.overview-card': {

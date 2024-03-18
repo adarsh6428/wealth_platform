@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useAddClaimForm } from '../hooks'
 import { PortfolioItem } from '../portfolio.constants'
 
@@ -30,7 +31,7 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
 }) => {
     const theme = useTheme()
     const { claimForm, onClaimFormSubmit } = useAddClaimForm()
-
+    const { isMobile } = useViewPort()
     return (
         <Dialog
             fullScreen
@@ -55,7 +56,14 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                 <Divider />
                 <FormProvider {...claimForm}>
                     <Container>
-                        <Box className="add-claims-container">
+                        <Box
+                            className="add-claims-container"
+                            sx={{
+                                gridTemplateColumns: isMobile
+                                    ? undefined
+                                    : '1fr 350px',
+                            }}
+                        >
                             <Box className="details-container">
                                 <Box className="details-box">
                                     <Typography
@@ -72,7 +80,13 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                             className="claim-input"
                                         />
                                     </Stack>
-                                    <Stack flexDirection="row" gap={2} mt={2}>
+                                    <Stack
+                                        flexDirection={
+                                            isMobile ? 'column' : 'row'
+                                        }
+                                        gap={2}
+                                        mt={2}
+                                    >
                                         <TextInput
                                             label="Name of nominee / beneficiary"
                                             name="nameOfNominee"
@@ -276,7 +290,7 @@ const AddClaimDialogStyles = styled(Box)(({ theme }) => ({
     },
     '.add-claims-container': {
         display: 'grid',
-        gridTemplateColumns: '1fr 350px',
+        // gridTemplateColumns: '1fr 350px',
         gap: theme.spacing(3),
         '& .details-container': {
             display: 'flex',

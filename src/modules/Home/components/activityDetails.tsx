@@ -279,7 +279,14 @@ export const ActivityDetails = ({
                                     <Typography variant="h5" fontWeight={700}>
                                         {cardActivityTitle(
                                             activity?.activityName ?? '',
-                                            name ?? ''
+                                            activity?.activityName === 'MEETING'
+                                                ? activity.taskDescription?.slice(
+                                                      0,
+                                                      activity?.taskDescription?.indexOf(
+                                                          '|'
+                                                      )
+                                                  )
+                                                : name ?? ''
                                         )}
                                     </Typography>
                                 )}
@@ -288,7 +295,14 @@ export const ActivityDetails = ({
                                     <Typography variant="body1" fontSize={14}>
                                         {cardActivityDesText(
                                             activity?.activityName ?? '',
-                                            name ?? ''
+                                            activity?.activityName === 'MEETING'
+                                                ? activity.taskDescription?.slice(
+                                                      0,
+                                                      activity?.taskDescription?.indexOf(
+                                                          '|'
+                                                      )
+                                                  )
+                                                : name ?? ''
                                         )}
                                     </Typography>
                                 )}
@@ -308,7 +322,15 @@ export const ActivityDetails = ({
                                                     textDecoration: 'underline',
                                                 }}
                                             >
-                                                {name}
+                                                {activity?.activityName ===
+                                                'MEETING'
+                                                    ? activity.taskDescription?.slice(
+                                                          0,
+                                                          activity?.taskDescription?.indexOf(
+                                                              '|'
+                                                          )
+                                                      )
+                                                    : name}
                                             </Typography>
                                             <Typography
                                                 variant="body2"

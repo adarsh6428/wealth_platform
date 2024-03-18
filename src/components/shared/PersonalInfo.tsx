@@ -6,6 +6,7 @@ import {
 import {
     Box,
     Button,
+    Card,
     Dialog,
     FormControlLabel,
     IconButton,
@@ -132,7 +133,7 @@ export const PersonalInfo = ({
     isEdit?: boolean
 }) => {
     const { openFilePreview } = useGlobalContext()
-    const { customerData, fullAddress, profilePhoto } = useCustomerContext()
+    const { customerData, profilePhoto } = useCustomerContext()
     const { handleDeleteBankAccount, handleDefaultBankAcount } =
         useUpdateCustomerDetails()
     const [showUploadPhotoOptions, setShowUploadPhotoOptions] = useState(false)
@@ -166,10 +167,6 @@ export const PersonalInfo = ({
             value: getGender(),
         },
         {
-            label: 'Address',
-            value: fullAddress,
-        },
-        {
             label: 'Email',
             value: customerData?.emailId,
         },
@@ -188,6 +185,43 @@ export const PersonalInfo = ({
             value: customerData?.panNumber,
         },
     ]
+
+    const addressList = (addressType: string) => {
+        const fulladdress = customerData?.customerAddresses.find(
+            (address) => address.addressType === addressType
+        )
+
+        return [
+            {
+                label: 'Address Line 1',
+                value: fulladdress?.addressLine1,
+            },
+            {
+                label: 'Address Line 2',
+                value: fulladdress?.addressLine2,
+            },
+            {
+                label: 'Address Line 3',
+                value: fulladdress?.addressLine3,
+            },
+            {
+                label: 'City',
+                value: fulladdress?.cityName,
+            },
+            {
+                label: 'State',
+                value: fulladdress?.stateName,
+            },
+            {
+                label: 'Country',
+                value: fulladdress?.countryName,
+            },
+            {
+                label: 'PIN Code',
+                value: fulladdress?.pinCode,
+            },
+        ]
+    }
 
     return (
         <Stack direction="column" gap={2}>
@@ -236,16 +270,62 @@ export const PersonalInfo = ({
                 </Stack>
             ))}
             <Typography mt={2} variant="h4" fontWeight={800}>
+                Addresses
+            </Typography>
+            <Card sx={{ p: 2 }}>
+                <Stack gap={2}>
+                    <Typography variant="h5">Permanent Address</Typography>
+                    {addressList('Permanent').map(({ label, value }) => (
+                        <Stack direction="column" gap={0.5} key={label}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                {label}
+                            </Typography>
+                            <Typography variant="h6">
+                                {value && value.length > 0 ? value : '-'}
+                            </Typography>
+                        </Stack>
+                    ))}
+                </Stack>
+            </Card>
+            <Card sx={{ p: 2 }}>
+                <Stack gap={2}>
+                    <Typography variant="h5">Communication Address</Typography>
+                    {addressList('Communication').map(({ label, value }) => (
+                        <Stack direction="column" gap={0.5} key={label}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                {label}
+                            </Typography>
+                            <Typography variant="h6">
+                                {value && value.length > 0 ? value : '-'}
+                            </Typography>
+                        </Stack>
+                    ))}
+                </Stack>
+            </Card>
+            <Typography mt={2} variant="h4" fontWeight={800}>
                 Document Related Info
             </Typography>
-            {docInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
+            <Card sx={{ p: 2 }}>
+                <Stack gap={2}>
+                    {docInfo.map(({ label, value }) => (
+                        <Stack direction="column" gap={0.8} key={value}>
+                            <Typography
+                                variant="body1"
+                                color="common.lightgrey"
+                            >
+                                {label}
+                            </Typography>
+                            <Typography variant="h6">{value}</Typography>
+                        </Stack>
+                    ))}
                 </Stack>
-            ))}
+            </Card>
             <Typography mt={2} variant="h4" fontWeight={800}>
                 Bank Details
             </Typography>

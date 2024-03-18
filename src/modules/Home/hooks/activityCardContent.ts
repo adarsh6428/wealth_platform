@@ -40,6 +40,8 @@ export const cardActivityTitle = (activityType: string, name: string) => {
             return `Your client - ${name}, entered a new life stage recently.`
         case 'GENERAL_CATCH_UP':
             return `It's time for a quick catchup with your client - ${name}.`
+        case 'MEETING':
+            return `Detailed discussion with ${name}.`
         default:
             return `Unexpected Error`
     }
@@ -87,6 +89,8 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `It's important to communicate with clients on special occasions.`
         case 'GENERAL_CATCH_UP':
             return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
+        case 'MEETING':
+            return `You have a detailed discussion planned for today with ${name}.`
         default:
             return `Unexcepted Error`
     }

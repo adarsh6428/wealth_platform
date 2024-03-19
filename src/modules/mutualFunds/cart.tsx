@@ -19,6 +19,7 @@ import {
     useMutualFundsContext,
 } from 'src/providers/mutualFunds'
 import { getFriendlyDateOfMonth } from 'src/utilities'
+import { CutOffTimings } from './CutOffTimings'
 
 const AuthLinkDialog = ({
     showAuthLink,
@@ -118,12 +119,12 @@ export function Cart() {
     }
 
     return (
-        <Stack height="100vh">
+        <Stack minHeight="100vh">
             <AuthLinkDialog
                 setShowAuthLink={setShowAuthLink}
                 showAuthLink={showAuthLink}
             />
-            <Stack>
+            <Stack flex={1}>
                 <Header
                     options={{
                         text: {
@@ -139,7 +140,7 @@ export function Cart() {
                         },
                     }}
                 />
-                <Stack direction="column" p={2} gap={2}>
+                <Stack direction="column" flex={1} p={2} gap={2}>
                     <Typography variant="h4" fontWeight={800}>
                         {mutualFundsCart?.length ?? 0} Mutual Funds
                     </Typography>
@@ -222,6 +223,7 @@ export function Cart() {
                             </Stack>
                         </Card>
                     ))}
+                    <CutOffTimings />
                 </Stack>
             </Stack>
 

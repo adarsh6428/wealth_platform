@@ -211,7 +211,8 @@ export function Cart() {
                                             'DAILY'
                                                 ? 'daily'
                                                 : `${item?.sipfreq?.toLowerCase()} on ${getFriendlyDateOfMonth(item?.sipdate ?? 1)}`}
-                                            , until cancelled
+                                            , {item?.noOfInstallments}{' '}
+                                            installments
                                         </Typography>
                                     )}
                                 </Stack>

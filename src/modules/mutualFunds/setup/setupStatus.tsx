@@ -26,7 +26,6 @@ import {
     fundStepStatusParam,
     useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
-import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 
 const getColor = (type: string) => {
     const colorMap = {
@@ -182,12 +181,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             title: 'Nominee Details',
             description: bseClientDetails?.nominees.map(
                 (item) =>
-                    `${item.nomineeName} (${
-                        emailPhoneBelongsToMasters.find(
-                            (master) =>
-                                master.value === item.relationshipwithcustomer
-                        )?.label
-                    })`
+                    `${item.nomineeName} (${item.relationshipwithcustomer})`
             ),
             disabled: !bseClientDetails?.investingFor,
             hidden: bseClientDetails?.investingFor.toLowerCase() === 'minor',

@@ -19,6 +19,7 @@ import {
 } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { AgentListStyles } from 'src/AgentManagerModules'
+import { useViewPort } from 'src/hooks'
 import { useAgentManagerContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import {
@@ -81,7 +82,7 @@ export const ActivityList = () => {
         useState<boolean>(false)
 
     const { activityShow } = useAgentManagerContext()
-
+    const { isMobile } = useViewPort()
     const handleDiscardSelection = () => {
         setRowSelectionModel([])
     }
@@ -486,7 +487,14 @@ export const ActivityList = () => {
 
                 {activityShow === 'Across Reportees' && (
                     <Container>
-                        <Stack className="selected-items-container">
+                        <Stack
+                            className="selected-items-container"
+                            sx={{
+                                flexDirection: isMobile
+                                    ? 'column !important'
+                                    : 'inherit',
+                            }}
+                        >
                             <Stack className="selected-items-btns">
                                 <Typography variant="button">
                                     83 activities to be closed yet this week

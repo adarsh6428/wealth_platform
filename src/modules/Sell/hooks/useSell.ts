@@ -27,6 +27,7 @@ export interface ILead {
     panNo: Nullable<string>
     fnacompleted: null | '0' | '1'
     goalcompleted: null | '0' | '1'
+    statuscode: string
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>

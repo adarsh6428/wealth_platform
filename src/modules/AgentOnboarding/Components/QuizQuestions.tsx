@@ -311,13 +311,17 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
                     will hear back from us soon.
                 </Typography>
 
-                <Typography variant="body2">
+                <Typography variant="body2" sx={{ textAlign: 'center' }}>
                     Manager: Vikram Sharma, Mumbai | +91 8343 31 3913
                 </Typography>
 
                 <Divider className="dialog-divider" />
 
-                <Typography variant="body2" className="dialog-bold-txt">
+                <Typography
+                    variant="body2"
+                    className="dialog-bold-txt"
+                    sx={{ px: 1 }}
+                >
                     Stay tuned for further updates on your email and SMS.
                 </Typography>
 

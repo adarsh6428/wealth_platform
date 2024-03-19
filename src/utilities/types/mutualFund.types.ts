@@ -530,7 +530,7 @@ export interface Holding {
     amountInvested: number
     currentValue: number
     differenceInValue: number
-    distinctOrderType: string[]
+    distinctOrderType: Nullable<string[]>
     goal: string
     xirr: number
 }

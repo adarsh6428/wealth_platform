@@ -69,7 +69,6 @@ export const TextInput: FC<ITextInputProps> = ({
                             : 'background.paper',
                     fontSize: 16,
                     fontWeight: 400,
-                    height: 50,
                     borderRadius: '8px',
                 }}
                 onBlur={(e) => {
@@ -114,6 +113,9 @@ export const TextInput: FC<ITextInputProps> = ({
                 inputProps={{
                     maxLength,
                     inputMode: type === 'number' ? 'numeric' : 'text',
+                    style: {
+                        padding: '14px',
+                    },
                 }}
                 type="text"
                 {...props}

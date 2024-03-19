@@ -2,6 +2,7 @@ import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Stack, Typography, styled } from '@mui/material'
 import clsx from 'clsx'
 import { useState } from 'react'
+import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 
 export const ProfileDocuments = () => {
@@ -9,7 +10,7 @@ export const ProfileDocuments = () => {
     const handleShowCertificate = (value: number) => {
         setActiveDocNumber(value)
     }
-
+    const { isMobile } = useViewPort()
     const { agentDetailAPI } = useAgentBoardingContext()
     const docsDetails = agentDetailAPI?.userDocs.filter(
         (docs) => docs.type === 'USER_ID_PROOF'
@@ -32,7 +33,12 @@ export const ProfileDocuments = () => {
 
     return (
         <AgentDocumentStyles>
-            <Box className="document-container">
+            <Box
+                className="document-container"
+                sx={{
+                    gridTemplateColumns: !isMobile ? '300px 1fr' : undefined,
+                }}
+            >
                 <Stack className="certificate-list">
                     {docsDetails?.map((item, index) => (
                         <Stack
@@ -64,6 +70,7 @@ export const ProfileDocuments = () => {
                             <Stack
                                 key={item.userDocId}
                                 className="image-container"
+                                sx={{ mb: isMobile ? 4 : '' }}
                             >
                                 <Typography variant="h6" className="title">
                                     {documentName[item.shortname]}
@@ -97,7 +104,7 @@ export const ProfileDocuments = () => {
 export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
     '& .document-container': {
         display: 'grid',
-        gridTemplateColumns: '300px 1fr',
+        // gridTemplateColumns: '300px 1fr',
         gap: theme.spacing(2.5),
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(2),

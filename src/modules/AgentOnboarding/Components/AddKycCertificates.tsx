@@ -667,7 +667,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
 const AddCertificateDialogStyles = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     alignItems: 'center',
-    padding: '100px 0',
+    padding: '100px 8px',
     '.dialog-title': {
         fontWeight: 900,
         lineHeight: '44px',

@@ -21,6 +21,7 @@ import {
 import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
+import { AddProspectPage } from './modules/addProspect'
 import {
     AgentEarning,
     AgentGenerateNewReport,
@@ -248,6 +249,12 @@ function App() {
                                                     <Route
                                                         path="/:customerId/profile/sell"
                                                         element={<DirectSale />}
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/prospect-profile"
+                                                        element={
+                                                            <AddProspectPage />
+                                                        }
                                                     />
                                                     <Route
                                                         path="/"

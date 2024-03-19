@@ -119,7 +119,7 @@ const HomeHeader = () => {
                         sx={{ py: 0.5 }}
                         onClick={() => {
                             navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/info`
+                                `/${userLoggedInData?.userid}/agent-profile`
                             )
                             handleClose()
                         }}

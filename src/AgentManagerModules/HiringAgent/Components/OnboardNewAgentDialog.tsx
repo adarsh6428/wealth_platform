@@ -105,21 +105,21 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                 <Box className="agent-onboard-form">
                                     <TextInput
                                         name="name"
-                                        label="Name"
+                                        label="Name *"
                                         placeholder="Enter Full Name"
                                         className="input-dark-bg"
                                         alphabetsOnly
                                     />
                                     <TextInput
                                         name="phone"
-                                        label="Phone"
+                                        label="Phone *"
                                         placeholder="Enter Phone"
                                         className="input-dark-bg"
                                         maxLength={10}
                                     />
                                     <TextInput
                                         name="email"
-                                        label="Email"
+                                        label="Email *"
                                         placeholder="Enter Email"
                                         className="input-dark-bg"
                                     />

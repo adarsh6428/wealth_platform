@@ -784,27 +784,31 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                             )}
 
                             {agentDetailAPI?.stagecode === 'APED' && (
-                                <>
-                                    <Box
-                                        className="drawer-precent-btn-green margin-top-bottom"
-                                        sx={{ mt: 2 }}
+                                <Stack gap={1} py={2}>
+                                    <Button
+                                        onClick={handleApproveAgent}
+                                        variant="contained"
+                                        sx={{
+                                            backgroundColor: 'common.greenWarm',
+                                            transition: '0.1s',
+                                            '&:hover': {
+                                                backgroundColor:
+                                                    'common.darkGreen',
+                                            },
+                                        }}
                                     >
-                                        <Typography
-                                            className="btn-font"
-                                            onClick={handleApproveAgent}
-                                        >
-                                            APPROVE CANDIDATE
-                                        </Typography>
-                                    </Box>
-                                    <Box className="margin-top-bottom drawer-precent-btn-green btn-deny-candidate">
-                                        <Typography
-                                            className="btn-font"
-                                            onClick={handleDenyOnboarding}
-                                        >
-                                            DENY CANDIDATE
-                                        </Typography>
-                                    </Box>
-                                </>
+                                        APPROVE CANDIDATE
+                                    </Button>
+                                    <Button
+                                        onClick={handleDenyOnboarding}
+                                        variant="text"
+                                        sx={{
+                                            color: 'common.redWarning',
+                                        }}
+                                    >
+                                        DENY CANDIDATE
+                                    </Button>
+                                </Stack>
                             )}
 
                             {agentDetailAPI?.stagecode === 'NEW' && (
@@ -931,10 +935,6 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
     '.margin-top-bottom': {
         marginTop: theme.spacing(0.5),
         marginBottom: theme.spacing(0.5),
-    },
-    '.btn-deny-candidate': {
-        background: 'none',
-        color: theme.palette.common.redWarning,
     },
     '.card-redius': {
         borderRadius: theme.spacing(2.5),

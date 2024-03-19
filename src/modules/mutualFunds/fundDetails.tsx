@@ -9,9 +9,7 @@ import {
     Chip,
     Collapse,
     Container,
-    Divider,
     Stack,
-    Switch,
     Tab,
     Tabs,
     Typography,
@@ -223,7 +221,7 @@ export function FundDetails() {
                         ))}
                     </Tabs>
                 </Stack>
-                <Stack direction="row" justifyContent="space-between">
+                {/* <Stack direction="row" justifyContent="space-between">
                     <Stack direction="row" alignItems="center" gap={1}>
                         <Divider sx={{ width: 30, border: 0.1 }} />
                         <Typography variant="overline" fontSize={11}>
@@ -233,7 +231,7 @@ export function FundDetails() {
                     <Switch
                         onChange={() => setShowCategoryAverage((p) => !p)}
                     />
-                </Stack>
+                </Stack> */}
                 <Card
                     sx={{
                         p: 2,

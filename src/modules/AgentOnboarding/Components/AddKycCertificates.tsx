@@ -19,6 +19,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import clsx from 'clsx'
 import { Document, Page } from 'react-pdf'
 import { Link } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
@@ -443,7 +444,9 @@ export const AddKycCertiticates = () => {
                             to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`outlined-btn ${!isValid && 'disabled'}`}
+                            className={clsx('outlined-btn', {
+                                disabled: !isValid,
+                            })}
                         >
                             Download App
                         </Link>

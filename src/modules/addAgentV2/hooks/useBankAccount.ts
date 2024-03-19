@@ -318,6 +318,12 @@ export const useBankAccounts = ({
                         toast.error(res?.data?.response?.bankResponse)
                     }
                 },
+                onError: () => {
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.isVerified`,
+                        true
+                    )
+                },
             }
         )
     }

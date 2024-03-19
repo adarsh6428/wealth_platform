@@ -11,9 +11,8 @@ import {
     useTheme,
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
-import { useParams } from 'react-router-dom'
-import { useCountryContext, useCustomerContext } from 'src/providers'
-import { IVerifyOTP } from 'src/utilities'
+import { useCountryContext } from 'src/providers'
+import { ICustomerAllDetails, IVerifyOTP, Nullable } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
@@ -23,17 +22,17 @@ interface Props {
     open: boolean
     onClose?: () => void
     verifyOTPAPIResponse?: IVerifyOTP
+    customerData: Nullable<ICustomerAllDetails>
 }
 
 export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
     open,
     onClose,
     verifyOTPAPIResponse,
+    customerData,
 }) => {
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
-    const { customerId, BSEStarClientCode } = useParams()
 
     const { totalPurchase, totalRedeemtion } = useMemo(() => {
         const calculateTotal = (type: string) =>

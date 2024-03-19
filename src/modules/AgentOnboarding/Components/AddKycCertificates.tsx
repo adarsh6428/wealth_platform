@@ -443,7 +443,7 @@ export const AddKycCertiticates = () => {
                             to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="outlined-btn"
+                            className={`outlined-btn ${!isValid && 'disabled'}`}
                         >
                             Download App
                         </Link>
@@ -611,6 +611,12 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         fontWeight: 700,
         color: theme.palette.info.dark,
         textDecoration: 'none',
+        '&.disabled': {
+            pointerEvents: 'none',
+            opacity: 0.4,
+            color: theme.palette.common.white,
+            border: `1px solid ${theme.palette.common.white}`,
+        },
     },
     '.form-list-item': {
         padding: '4px 0',

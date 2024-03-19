@@ -1,4 +1,4 @@
-import { Check } from '@mui/icons-material'
+import { Check, Edit } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
@@ -245,9 +245,26 @@ export const AddAccounts = ({
                                 height={350}
                                 flex={1}
                             >
-                                <Typography variant="h5">
-                                    Account Details{' '}
-                                </Typography>
+                                <Stack
+                                    flexDirection="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h5">
+                                        Account Details
+                                    </Typography>
+                                    {isBankVerified && (
+                                        <IconButton
+                                            onClick={() => {
+                                                bankDetailsForm?.setValue(
+                                                    `bankAccounts.${selectedBankIndex}.isVerified`,
+                                                    false
+                                                )
+                                            }}
+                                        >
+                                            <Edit />
+                                        </IconButton>
+                                    )}
+                                </Stack>
                                 <Stack
                                     direction={isMobile ? 'column' : 'row'}
                                     gap={1}
@@ -258,6 +275,7 @@ export const AddAccounts = ({
                                         name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
                                         type="number"
                                         autoComplete="off"
+                                        disabled={isBankVerified}
                                     />
                                     <TextInput
                                         key={`${selectedBankIndex} ifsc`}
@@ -267,6 +285,7 @@ export const AddAccounts = ({
                                         uppercaseOnly
                                         maxLength={11}
                                         autoComplete="off"
+                                        disabled={isBankVerified}
                                     />
                                 </Stack>
                                 <Stack

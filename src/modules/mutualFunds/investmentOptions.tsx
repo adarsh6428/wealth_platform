@@ -1,11 +1,10 @@
-import { Add, InfoOutlined, OpenInNewOutlined } from '@mui/icons-material'
+import { Add, InfoOutlined } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Button,
     Container,
     Divider,
     Fab,
-    IconButton,
     Stack,
     Tab,
     Typography,
@@ -24,6 +23,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { CutOffTimings } from './CutOffTimings'
 import {
     IFolioDetails,
     useInvestmentOptions,
@@ -342,14 +342,15 @@ const InvestmentForm = ({
                     disabled={isGoalsDropdownDisabled}
                 />
             </Stack>
-            <Stack direction="row" justifyContent="space-between" pt={5}>
+            <CutOffTimings />
+            {/* <Stack direction="row" justifyContent="space-between" pt={5}>
                 <Typography variant="overline" textTransform="inherit">
                     Check NAV Disclaimer
                 </Typography>
                 <IconButton>
                     <OpenInNewOutlined />
                 </IconButton>
-            </Stack>
+            </Stack> */}
         </Stack>
     )
 }

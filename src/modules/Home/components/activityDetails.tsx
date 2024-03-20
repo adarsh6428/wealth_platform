@@ -442,6 +442,7 @@ export const ActivityDetails = ({
                                     activityClosureSchedule={
                                         activityClosureSchedule
                                     }
+                                    activity={activity}
                                 />
                             )
                         )}

@@ -25,7 +25,7 @@ import {
 import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
     ButtonContainer,
     CustomerDetailsCard,
@@ -241,8 +241,10 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const [showSortByMenu, setShowSortByMenu] = useState(false)
     const [showFilters, setShowFilters] = useState(false)
     const [showDetailedView, setShowDetailedView] = useState(false)
+    const [searchParam, setSearchParam] = useSearchParams()
     const [selectedTab, setSelectedTab] = useState<'customers' | 'prospects'>(
-        'customers'
+        (searchParam.get('start-new-tab') as 'customers' | 'prospects') ||
+            'customers'
     )
     const [anchorProspectEl, setAnchorProspectEl] =
         useState<null | HTMLElement>(null)
@@ -317,7 +319,12 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                 <Filters open={showFilters} setOpen={setShowFilters} />
                 <TabContext value={selectedTab}>
                     <TabList
-                        onChange={(_, value) => setSelectedTab(value)}
+                        onChange={(_, value) => {
+                            setSelectedTab(value)
+                            const newParams = new URLSearchParams(searchParam)
+                            newParams.set('start-new-tab', value)
+                            setSearchParam(newParams, { replace: true })
+                        }}
                         textColor="secondary"
                         TabIndicatorProps={{
                             sx: {
@@ -486,6 +493,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                             phoneNumber: lead.mobile,
                                         }}
                                         showDetailedView={showDetailedView}
+                                        key={lead.customerId}
                                     />
                                 )
                             }

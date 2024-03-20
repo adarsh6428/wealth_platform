@@ -204,11 +204,17 @@ export const useInvestmentOptions = () => {
     })
 
     const addToMutualFundCart = (successCallback?: () => void) => {
-        if (selectedTab === 'SIP')
+        if (selectedTab === 'SIP') {
+            const folioNumber =
+                folios?.find(
+                    ({ id }) =>
+                        sipForm.watch('folio')?.toString() === id?.toString()
+                )?.folionumber ?? null
             addToCart(
                 {
                     fundName: fundDetails?.fundName,
                     fundId,
+                    folioNumber,
                     investmentType: selectedTab,
                     bseregistrationid: bseId ?? '',
                     formValues: {
@@ -226,11 +232,18 @@ export const useInvestmentOptions = () => {
                 },
                 successCallback
             )
-        else if (selectedTab === 'Lumpsum')
+        } else if (selectedTab === 'Lumpsum') {
+            const folioNumber =
+                folios?.find(
+                    ({ id }) =>
+                        lumpsumForm.watch('folio')?.toString() ===
+                        id?.toString()
+                )?.folionumber ?? null
             addToCart(
                 {
                     fundName: fundDetails?.fundName,
                     fundId,
+                    folioNumber,
                     investmentType: selectedTab,
                     bseregistrationid: bseId ?? '',
                     formValues: {
@@ -245,6 +258,7 @@ export const useInvestmentOptions = () => {
                 },
                 successCallback
             )
+        }
     }
 
     const goalOptions = useMemo(

@@ -316,6 +316,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     orderType: values?.formValues?.orderType
                         ? values?.formValues?.orderType
                         : 'Purchase',
+                    folionumber: values?.folioNumber ?? null,
                     allRedeem: false,
                 },
                 {

@@ -70,18 +70,24 @@ export function MFDetails() {
         {
             text: 'Invest',
             icon: <CardMembershipIcon />,
-            onClickAction: () =>
+            onClickAction: () => {
+                if (!holdingDetails) return
                 navigate(
                     holdingDetails?.goal
                         ? `/${customerId}/mutual-funds/${holdingDetails.goal}/${holdingDetails.mstarId}/invest`
-                        : `/${customerId}/mutual-funds/${holdingDetails?.mstarId ?? schemeCode}/invest`
-                ),
+                        : `/${customerId}/mutual-funds/${holdingDetails.mstarId}/invest`
+                )
+            },
             isHidden: !registeredOnBse,
         },
         {
             text: 'Redeem',
             icon: <ContentCopyOutlined />,
-            onClickAction: () => setShowRedeemDialog(true),
+            onClickAction: () =>
+                navigate(
+                    `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
+                ),
+            // onClickAction: () => setShowRedeemDialog(true),
             isHidden: !registeredOnBse,
         },
         {

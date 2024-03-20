@@ -97,7 +97,6 @@ export const useRedemption = () => {
     )
     const handleRedemptionSubmit = form.handleSubmit(
         (values) => {
-            console.log({ data: values })
             postToCart.mutate({
                 bseregistrationid: BSEStarClientCode ?? '',
                 agentId: userLoggedInData?.userid ?? '',
@@ -109,8 +108,9 @@ export const useRedemption = () => {
                 orderType: 'Redemption',
                 allRedeem: !!values.allRedeem,
                 bankId: values.bankAccount,
-                // goalorfinancialsecuritylink: holdingDetails?.goal ?? 'none',
-                // folioId: folioNumber ?? '0',
+                goalorfinancialsecuritylink: holdingDetails?.goal ?? 'none',
+                folioId: '0',
+                folionumber: folioNumber ?? null,
             })
         },
         (err) => {

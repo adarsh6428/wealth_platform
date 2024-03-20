@@ -116,7 +116,7 @@ export const useCustomerAuth = () => {
             },
             onError: (error) => console.log(error),
             enabled:
-                pathname.includes('CustomerAuthorisation') &&
+                pathname?.toLowerCase().includes('customerauthorisation') &&
                 !!customerId &&
                 !!urlId,
         }

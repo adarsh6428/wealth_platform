@@ -42,7 +42,13 @@ export const useRedemption = () => {
                 totalAvailableUnits: 0,
             }
         )
-        return total
+        return {
+            totalLockedUnits: Math.trunc(total.totalLockedUnits * 100) / 100,
+            totalRemainingUnits:
+                Math.trunc(total.totalRemainingUnits * 100) / 100,
+            totalAvailableUnits:
+                Math.trunc(total.totalAvailableUnits * 100) / 100,
+        }
     }, [exitLoadDetails])
 
     const form = useForm({

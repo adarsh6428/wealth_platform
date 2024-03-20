@@ -52,6 +52,17 @@ export const Comments = ({
         setActiveComment('')
     }
 
+    const dateFormat = (createdOn: string) => {
+        const createdOnDate = createdOn.split('Z')[0]
+        if (new Date(createdOnDate).getDate() === new Date().getDate()) {
+            return 'Today'
+        }
+        if (new Date(createdOnDate).getDate() === new Date().getDate() - 1) {
+            return 'Yesterday'
+        }
+        return format(new Date(createdOnDate), 'dd MMM')
+    }
+
     return (
         <Stack direction="column" gap={2}>
             <Stack direction="row" justifyContent="space-between">
@@ -70,22 +81,10 @@ export const Comments = ({
             </Stack>
             <Stack direction="column" gap={2}>
                 {activityComments?.map((comment) => {
-                    const time = format(new Date(comment.createdOn), 'h:mm a')
-                    const date = () => {
-                        if (
-                            new Date(comment.createdOn).getDate() ===
-                            new Date().getDate()
-                        ) {
-                            return 'Today'
-                        }
-                        if (
-                            new Date(comment.createdOn).getDate() ===
-                            new Date().getDate() - 1
-                        ) {
-                            return 'Yesterday'
-                        }
-                        return format(new Date(comment.createdOn), 'dd MMM')
-                    }
+                    const time = format(
+                        new Date(comment.createdOn.split('Z')[0]),
+                        'h:mm a'
+                    )
 
                     return (
                         <Stack
@@ -109,7 +108,10 @@ export const Comments = ({
                                     justifyContent="space-between"
                                 >
                                     <Typography fontSize={11} variant="body2">
-                                        {date()} {time}
+                                        {dateFormat(comment.createdOn)}
+                                        {', '}
+                                        {time}
+                                        {/* {date()} {time} */}
                                     </Typography>
                                     <IconButton
                                         onClick={(e) =>

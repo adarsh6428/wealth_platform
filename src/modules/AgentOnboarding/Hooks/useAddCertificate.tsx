@@ -216,7 +216,6 @@ export const useAddCertificates = () => {
 
     useEffect(() => {
         if (AgentData?.stagecode === 'STCO') return
-        if (AgentData?.stagecode === 'ACTV') setIsTrainginComplete(true)
         if (
             AgentData?.stagecode === 'APPD' ||
             AgentData?.stagecode === 'TRCE' ||
@@ -238,7 +237,7 @@ export const useAddCertificates = () => {
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isValid])
+    }, [isValid, isTrainingComplete])
 
     useEffect(() => {
         setFilesData((prevFilesData) => {

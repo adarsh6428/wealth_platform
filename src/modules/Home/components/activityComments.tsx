@@ -12,7 +12,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { format, isToday, isYesterday } from 'date-fns'
 import { SetStateAction, useState } from 'react'
 import { useGlobalContext, useLoginStore } from 'src/providers'
 import { IComments, Nullable } from 'src/utilities'
@@ -54,10 +54,10 @@ export const Comments = ({
 
     const dateFormat = (createdOn: string) => {
         const createdOnDate = createdOn.split('Z')[0]
-        if (new Date(createdOnDate).getDate() === new Date().getDate()) {
+        if (isToday(new Date(createdOn))) {
             return 'Today'
         }
-        if (new Date(createdOnDate).getDate() === new Date().getDate() - 1) {
+        if (isYesterday(new Date(createdOn))) {
             return 'Yesterday'
         }
         return format(new Date(createdOnDate), 'dd MMM')

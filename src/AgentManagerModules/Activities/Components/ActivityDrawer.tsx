@@ -90,6 +90,8 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         activity?.id?.length
     )
 
+    console.log(activity)
+
     return (
         <Drawer
             open={activityDrawerOpen}
@@ -529,6 +531,8 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 </Stack>
                             </Stack>
                         </Card>
+
+                        {/* <ActivityComment activity={activity} /> */}
 
                         {/* <Typography variant="h5" sx={{ mt: 2 }}>
                             2 Comments

@@ -16,6 +16,8 @@ export const cardActivityTitle = (activityType: string, name: string) => {
             return `${name}'s registration at BSE has failed. Retry again.`
         case 'REGISTER_MANDATE':
             return `Close ${name}'s pending mutual fund mandate.`
+        case 'MANDATE_REGISTRATION_FAILED':
+            return `Mutual Fund mandate registration Failed for ${name}`
         case 'MUTUAL_FUND_TRANSACTION_FAILED':
             return `${name}'s mandate registration has failed. Please retry.`
         case 'UPSELL_CROSS_SELL':
@@ -65,6 +67,8 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `Reach out to the client and retry with fresh details.`
         case 'REGISTER_MANDATE':
             return `Mandate was not recorded even after 7 days of initial account onboarding.`
+        case 'MANDATE_REGISTRATION_FAILED':
+            return `Reach out to the client and retry with the mandate registration.`
         case 'MUTUAL_FUND_TRANSACTION_FAILED':
             return `You can retry mandate registration with different details this time for better chances for success.`
         case 'UPSELL_CROSS_SELL':

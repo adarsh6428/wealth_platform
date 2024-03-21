@@ -418,10 +418,11 @@ export const AddProspectPage = () => {
                                                                 disabled={
                                                                     prospectInputForm.watch(
                                                                         'DateScheduledDetailedDiscussion'
-                                                                    ) === '' ||
+                                                                    ) ===
+                                                                        null ||
                                                                     prospectInputForm.watch(
                                                                         'TimeScheduledDetailedDiscussion'
-                                                                    ) === ''
+                                                                    ) === null
                                                                 }
                                                             >
                                                                 SAVE DATE AND

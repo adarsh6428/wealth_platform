@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation } from 'react-query'
+import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -10,6 +10,23 @@ import {
     useLoginStore,
 } from 'src/providers'
 import { Nullable, yup } from 'src/utilities'
+import { detailProspectShortName } from '../addProspect.constants'
+
+interface ISaveProspectStatus {
+    customerid: string
+    statuscode: string
+    statusremark: string
+    addedby: string
+    statusreason: string
+    nextactivitydate: Nullable<string>
+}
+
+interface IActivityDetailsFetch {
+    activityreason: string
+    activityremark: string
+    activitystatus: string
+    nextactivitydate: string
+}
 
 export const useUpdateProspect = () => {
     const { customerId } = useParams()
@@ -20,6 +37,7 @@ export const useUpdateProspect = () => {
     const [tabValue, setTabValue] = useState<string>('1')
     const [isParkForLaterOpen, setIsParkForLaterOpen] = useState<boolean>(false)
     const [isDateTimeSaved, setIsDateTimeSaved] = useState<boolean>(false)
+    const [searchParams, setSearchParams] = useSearchParams()
 
     const { userLoggedInData } = useLoginStore()
     const { setIsAddClientOpen } = useAddClientContext()
@@ -107,7 +125,7 @@ export const useUpdateProspect = () => {
                     }),
 
                 DateScheduledDetailedDiscussion: yup
-                    .string()
+                    .date()
                     .notRequired()
                     .nullable()
                     .when(['detailedDiscussions', 'gaugeInterest'], {
@@ -121,7 +139,7 @@ export const useUpdateProspect = () => {
                             schema.required('Select Discussion Date'),
                     }),
                 TimeScheduledDetailedDiscussion: yup
-                    .string()
+                    .date()
                     .notRequired()
                     .nullable()
                     .when(['detailedDiscussions', 'gaugeInterest'], {
@@ -137,6 +155,80 @@ export const useUpdateProspect = () => {
             })
         ),
     })
+
+    const getDetailsForProspect = useQuery(
+        ['GetCustomerDetailsByField', customerId],
+        () =>
+            authAxios.get(
+                getApiUrl('getCustomerDetailsByField', {
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resp = res.data.response as IActivityDetailsFetch
+
+                if (
+                    [
+                        detailProspectShortName.cancelled,
+                        detailProspectShortName.scheduled,
+                    ].includes(resp.activitystatus)
+                ) {
+                    prospectInputForm.setValue(
+                        'detailedDiscussions',
+                        resp.activitystatus
+                    )
+                    prospectInputForm.setValue(
+                        'gaugeInterest',
+                        detailProspectShortName.interested
+                    )
+                    prospectInputForm.setValue(
+                        'DateScheduledDetailedDiscussion',
+                        new Date(resp.nextactivitydate.split('Z')[0])
+                    )
+                    prospectInputForm.setValue(
+                        'TimeScheduledDetailedDiscussion',
+                        new Date(resp.nextactivitydate.split('Z')[0])
+                    )
+                } else {
+                    prospectInputForm.setValue(
+                        'gaugeInterest',
+                        resp.activitystatus
+                    )
+                }
+
+                if (
+                    resp.activitystatus ===
+                    detailProspectShortName.notInterested
+                ) {
+                    prospectInputForm.setValue(
+                        'ReasonNotInterested',
+                        resp.activityreason
+                    )
+                } else if (
+                    resp.activitystatus ===
+                    detailProspectShortName.unableToReach
+                ) {
+                    prospectInputForm.setValue(
+                        'ReasonUnableToReach',
+                        resp.activityreason
+                    )
+                } else if (
+                    resp.activitystatus === detailProspectShortName.cancelled
+                ) {
+                    prospectInputForm.setValue(
+                        'ReasonCancelledDetailedDiscussion',
+                        resp.activityreason
+                    )
+                }
+
+                prospectInputForm.setValue(
+                    'additionalComment',
+                    resp.activityremark
+                )
+            },
+        }
+    )
 
     const handleParkLaterSubmit = parkLaterForm.handleSubmit((values) => {
         saveProspectStatusLog.mutate(
@@ -157,7 +249,8 @@ export const useUpdateProspect = () => {
     })
 
     const handleProspectInputForm = prospectInputForm.handleSubmit((values) => {
-        const dateParts = values.DateScheduledDetailedDiscussion?.split(' ')
+        const dateParts =
+            values.DateScheduledDetailedDiscussion?.toString().split(' ')
         const year = dateParts?.[3] ?? ''
         const month = (
             new Date(Date.parse(`${dateParts?.[1] ?? ''} 1, 2000`)).getMonth() +
@@ -167,16 +260,17 @@ export const useUpdateProspect = () => {
             .padStart(2, '0')
         const day = dateParts?.[2] ?? ''
 
-        const timeParts = values.TimeScheduledDetailedDiscussion?.split(' ')
+        const timeParts =
+            values.TimeScheduledDetailedDiscussion?.toString().split(' ')
         const time = timeParts?.[4]
 
         saveProspectStatusLog.mutate(
             {
                 customerid: customerId ?? '',
                 statuscode:
-                    values.gaugeInterest === 'NINT'
-                        ? 'NINT'
-                        : values.detailedDiscussions ?? values.gaugeInterest,
+                    values.gaugeInterest === 'INST'
+                        ? values.detailedDiscussions ?? values.gaugeInterest
+                        : values.gaugeInterest ?? values.detailedDiscussions,
                 statusreason:
                     values.ReasonNotInterested ??
                     values.ReasonUnableToReach ??
@@ -198,23 +292,11 @@ export const useUpdateProspect = () => {
         )
     })
 
-    interface ISaveProspectStatus {
-        customerid: string
-        statuscode: string
-        statusremark: string
-        addedby: string
-        statusreason: string
-        nextactivitydate: Nullable<string>
-    }
-
     const saveProspectStatusLog = useMutation(
         ['updateCustomerActionStatus'],
         (values: ISaveProspectStatus) =>
             authAxios.post(getApiUrl('updateCustomerActionStatus'), values)
     )
-
-    // const { form } = useAddKyc()
-    const [searchParams, setSearchParams] = useSearchParams()
 
     const handleSaveProspectAsClient = prospectInputForm.handleSubmit(
         (values) => {

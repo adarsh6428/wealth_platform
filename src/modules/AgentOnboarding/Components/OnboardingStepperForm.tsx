@@ -1,12 +1,16 @@
 import {
     Done,
+    ErrorOutlineOutlined,
     HelpOutlineOutlined,
     OpenInNewOutlined,
 } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Chip,
+    Dialog,
     Divider,
+    IconButton,
     List,
     ListItem,
     ListItemIcon,
@@ -14,6 +18,7 @@ import {
     Stack,
     Typography,
     styled,
+    useTheme,
 } from '@mui/material'
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
@@ -24,6 +29,7 @@ import {
     AddAgentKyc,
 } from 'src/modules/addAgentV2/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { rolesResponsibilities } from '..'
 import { QuizQuestion } from './QuizQuestions'
 
 export const OnboardingStepperForm = () => {
@@ -116,47 +122,23 @@ export const OnboardingStepperForm = () => {
                         </Typography>
 
                         <List>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Sell pre-underwritten Insurance policies"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Sell complex insurance policies via BQP"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Onboard more agents"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Another feature that could be decided later"
-                                />
-                            </ListItem>
+                            {rolesResponsibilities.map((role) => (
+                                <ListItem key={role} className="form-list-item">
+                                    <ListItemIcon className="form-list-item-icon">
+                                        <Done />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="form-list-item-text"
+                                        primary={role}
+                                    />
+                                </ListItem>
+                            ))}
                         </List>
 
                         <Divider />
                         <Link
                             style={{ textDecoration: 'none' }}
+                            target="_blank"
                             to="https://www.wealth-right.com/contact"
                         >
                             <Stack direction="row" gap={1}>
@@ -185,7 +167,50 @@ export const OnboardingStepperForm = () => {
                 )}
                 {activeStep === EAddAgentSteps.aboutYou && <QuizQuestion />}
             </Stack>
+
+            {AgentData?.stagecode === 'AREJ' && <RejectedAgentDialog />}
         </OnboardingStepperFormStyles>
+    )
+}
+
+const RejectedAgentDialog = () => {
+    const theme = useTheme()
+    return (
+        <Dialog
+            open
+            PaperProps={{
+                style: {
+                    padding: theme.spacing(4),
+                    // background: theme.palette.common.redWarning,
+                },
+            }}
+        >
+            <Stack alignItems="center" gap={2}>
+                <IconButton disableRipple>
+                    <ErrorOutlineOutlined
+                        sx={{
+                            fontSize: theme.spacing(7.5),
+                            color: theme.palette.common.redWarning,
+                        }}
+                    />
+                </IconButton>
+
+                <Typography variant="h6">
+                    Your application is rejected by Agent Manager
+                </Typography>
+
+                <Button
+                    href="/agent-onboarding/logout"
+                    variant="text"
+                    sx={{
+                        fontSize: theme.spacing(1.75),
+                        color: theme.palette.common.redWarning,
+                    }}
+                >
+                    Logout
+                </Button>
+            </Stack>
+        </Dialog>
     )
 }
 

@@ -18,6 +18,8 @@ import {
     EFundSetupSteps,
     useMutualFundsContext,
 } from 'src/providers/mutualFunds'
+import { getFriendlyDateOfMonth } from 'src/utilities'
+import { CutOffTimings } from './CutOffTimings'
 
 const AuthLinkDialog = ({
     showAuthLink,
@@ -111,13 +113,18 @@ export function Cart() {
         }
     }
 
+    const handleDelete = (cartId: number) => {
+        removeFromCart(cartId)
+        setSelectedCarts((prev) => prev.filter((el) => el !== cartId))
+    }
+
     return (
-        <Stack height="100vh">
+        <Stack minHeight="100vh">
             <AuthLinkDialog
                 setShowAuthLink={setShowAuthLink}
                 showAuthLink={showAuthLink}
             />
-            <Stack>
+            <Stack flex={1}>
                 <Header
                     options={{
                         text: {
@@ -133,7 +140,7 @@ export function Cart() {
                         },
                     }}
                 />
-                <Stack direction="column" p={2} gap={2}>
+                <Stack direction="column" flex={1} p={2} gap={2}>
                     <Typography variant="h4" fontWeight={800}>
                         {mutualFundsCart?.length ?? 0} Mutual Funds
                     </Typography>
@@ -171,7 +178,7 @@ export function Cart() {
                                     </Typography>
                                 </Stack>
                                 <IconButton
-                                    onClick={() => removeFromCart(item.cartid)}
+                                    onClick={() => handleDelete(item.cartid)}
                                     sx={{ p: 0 }}
                                 >
                                     <Box
@@ -190,7 +197,8 @@ export function Cart() {
                             >
                                 <Stack direction="column">
                                     <Typography
-                                        variant="overline"
+                                        variant="body2"
+                                        fontWeight={700}
                                         textTransform="inherit"
                                     >
                                         {item.type}
@@ -200,9 +208,12 @@ export function Cart() {
                                             variant="caption"
                                             fontSize={11}
                                         >
-                                            monthly on{' '}
-                                            {item.noOfInstallments ?? 1}, until
-                                            cancelled
+                                            {item?.sipfreq?.toUpperCase() ===
+                                            'DAILY'
+                                                ? 'daily'
+                                                : `${item?.sipfreq?.toLowerCase()} on ${getFriendlyDateOfMonth(item?.sipdate ?? 1)}`}
+                                            , {item?.noOfInstallments}{' '}
+                                            installments
                                         </Typography>
                                     )}
                                 </Stack>
@@ -212,6 +223,7 @@ export function Cart() {
                             </Stack>
                         </Card>
                     ))}
+                    <CutOffTimings />
                 </Stack>
             </Stack>
 

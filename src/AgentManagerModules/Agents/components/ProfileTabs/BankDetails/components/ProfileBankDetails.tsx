@@ -1,12 +1,13 @@
 import { NavigateNextOutlined } from '@mui/icons-material'
 import { Box, Button, Divider, Grid, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { AgentDocumentStyles } from '../..'
 
 export const ProfileBankDetails = () => {
     const [activeDocNumber, setActiveDocNumber] = useState<number>(0)
-
+    const { isMobile } = useViewPort()
     const handleShowCertificate = (value: number) => {
         setActiveDocNumber(value)
     }
@@ -60,6 +61,9 @@ export const ProfileBankDetails = () => {
                             <Stack
                                 key={item.bankdetailsId}
                                 className="image-container"
+                                sx={{
+                                    mb: isMobile ? 5 : 'inherit',
+                                }}
                             >
                                 <Typography variant="h6">
                                     Account Details

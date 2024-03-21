@@ -2,8 +2,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import {
     Alert,
     Box,
-    Button,
     Card,
+    Dialog,
     Divider,
     Stack,
     Typography,
@@ -11,25 +11,28 @@ import {
     useTheme,
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
-import { useParams } from 'react-router-dom'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useMutualFundsContext,
-} from 'src/providers'
+import { useCountryContext } from 'src/providers'
+import { ICustomerAllDetails, IVerifyOTP, Nullable } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
-interface Props {}
+interface Props {
+    open: boolean
+    onClose?: () => void
+    verifyOTPAPIResponse?: IVerifyOTP
+    customerData: Nullable<ICustomerAllDetails>
+}
 
-export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
+export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
+    open,
+    onClose,
+    verifyOTPAPIResponse,
+    customerData,
+}) => {
     const theme = useTheme()
-    const { verifyOTPAPIResponse } = useMutualFundsContext()
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
-    const { customerId, BSEStarClientCode } = useParams()
 
     const { totalPurchase, totalRedeemtion } = useMemo(() => {
         const calculateTotal = (type: string) =>
@@ -45,7 +48,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
     return (
-        <>
+        <Dialog open={open} onClose={onClose} fullScreen>
             <TransactionSuccessPageStyled>
                 <CustomerAuthHeader />
                 <Stack sx={{ px: 2 }}>
@@ -178,36 +181,41 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                                                 {item.folionumber}
                                             </Typography>
                                         </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP Start Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipStartDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP End Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipEndDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
+                                        {item?.type?.toUpperCase() ===
+                                            'SIP' && (
+                                            <>
+                                                <Divider />
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="center"
+                                                >
+                                                    <Typography variant="body2">
+                                                        SIP Start Date
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {convertTimestamp(
+                                                            item.sipStartDate
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
+                                                <Divider />
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="center"
+                                                >
+                                                    <Typography variant="body2">
+                                                        SIP End Date
+                                                    </Typography>
+                                                    <Typography variant="overline">
+                                                        {convertTimestamp(
+                                                            item.sipEndDate
+                                                        )}
+                                                    </Typography>
+                                                </Stack>
+                                            </>
+                                        )}
                                         <Divider />
                                         <Stack
                                             direction="row"
@@ -249,7 +257,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                                                     : 'Netbanking'}
                                             </Typography>
                                         </Stack>
-                                        <Divider />
+                                        {/* <Divider />
                                         <Stack
                                             direction="row"
                                             justifyContent="space-between"
@@ -261,7 +269,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                                             <Typography variant="overline">
                                                 ----------
                                             </Typography>
-                                        </Stack>
+                                        </Stack> */}
                                     </Stack>
                                 </Stack>
                             </Stack>
@@ -276,7 +284,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                             justifyContent="space-between"
                         >
                             <Typography fontWeight="bold" variant="overline">
-                                Current Purchase - SIP
+                                Current Purchase
                             </Typography>
                             <Typography variant="overline">
                                 {formatCurrency(totalPurchase)}
@@ -297,15 +305,15 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                     </Stack>
                 </Card>
             </TransactionSuccessPageStyled>
-            <Button
+            {/* <Button
                 href={`/mutual-funds/holdings/${customerId}`}
                 variant="text"
                 color="info"
                 sx={{ display: 'flex', justifyContent: 'end' }}
             >
                 Holdings
-            </Button>
-        </>
+            </Button> */}
+        </Dialog>
     )
 }
 

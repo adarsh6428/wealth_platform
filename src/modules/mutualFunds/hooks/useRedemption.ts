@@ -42,7 +42,13 @@ export const useRedemption = () => {
                 totalAvailableUnits: 0,
             }
         )
-        return total
+        return {
+            totalLockedUnits: Math.trunc(total.totalLockedUnits * 100) / 100,
+            totalRemainingUnits:
+                Math.trunc(total.totalRemainingUnits * 100) / 100,
+            totalAvailableUnits:
+                Math.trunc(total.totalAvailableUnits * 100) / 100,
+        }
     }, [exitLoadDetails])
 
     const form = useForm({
@@ -91,7 +97,6 @@ export const useRedemption = () => {
     )
     const handleRedemptionSubmit = form.handleSubmit(
         (values) => {
-            console.log({ data: values })
             postToCart.mutate({
                 bseregistrationid: BSEStarClientCode ?? '',
                 agentId: userLoggedInData?.userid ?? '',
@@ -103,8 +108,9 @@ export const useRedemption = () => {
                 orderType: 'Redemption',
                 allRedeem: !!values.allRedeem,
                 bankId: values.bankAccount,
-                // goalorfinancialsecuritylink: holdingDetails?.goal ?? 'none',
-                // folioId: folioNumber ?? '0',
+                goalorfinancialsecuritylink: holdingDetails?.goal ?? 'none',
+                folioId: '0',
+                folionumber: folioNumber ?? null,
             })
         },
         (err) => {
@@ -176,19 +182,3 @@ export const useRedemption = () => {
         exitLoadDetails,
     }
 }
-
-const mockdata = [
-    {
-        schemeCode: 'HSBFD-DR',
-        folioNo: '697890876',
-        orderdate: '2023-09-09T00:00:00',
-        ordertype: 'SIP',
-        transactionType: 'P',
-        units: 60,
-        exitPercentage: 3,
-        redeemedUnits: 2,
-        remainingUnits: 58,
-        lockedUnits: 0,
-        avaialableUnits: 58,
-    },
-]

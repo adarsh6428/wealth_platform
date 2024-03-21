@@ -45,7 +45,8 @@ export const AccountDetailsCard = ({
                                 country?.value ===
                                 customerData?.customerAddresses?.[0]
                                     ?.countryName
-                        )?.label ?? 'India '}
+                        )?.label ??
+                            customerData?.customerAddresses?.[0]?.countryName}
                         ,
                         {
                             stateMasters.find(
@@ -83,7 +84,7 @@ export const AccountDetailsCard = ({
                             (country) =>
                                 country?.value ===
                                 minorDetails?.countryOfResidence
-                        )?.label ?? 'India'}
+                        )?.label ?? minorDetails?.countryOfResidence}
                     </Typography>
 
                     {/* <Typography variant="body2">
@@ -179,7 +180,8 @@ export const AccountDetailsCard = ({
                                         country?.value ===
                                         item?.customerAddresses?.[0]
                                             ?.countryName
-                                )?.label ?? 'India'}
+                                )?.label ??
+                                    item?.customerAddresses?.[0]?.countryName}
                                 ,
                                 {
                                     stateMasters.find(

@@ -16,7 +16,7 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useMemo, useState } from 'react'
-import { FormProvider, useWatch } from 'react-hook-form'
+import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import {
     ButtonContainer,
@@ -130,16 +130,17 @@ export function Redemption() {
             if (localUnits >= friendlyUnits) return
             if (localUnits < friendlyUnits) {
                 if (localUnits + remainingUnits > friendlyUnits) {
-                    exitLoad += (friendlyUnits - localUnits) * exitPercentage
+                    exitLoad +=
+                        ((friendlyUnits - localUnits) * exitPercentage) / 100
                     localUnits += friendlyUnits - localUnits
                 } else {
-                    exitLoad += remainingUnits * exitPercentage
+                    exitLoad += (remainingUnits * exitPercentage) / 100
                     localUnits += remainingUnits
                 }
             }
         })
-        return exitLoad
-    }, [exitLoadDetails, units])
+        return exitLoad * (holdingDetails?.nav ?? 1)
+    }, [exitLoadDetails, holdingDetails?.nav, units])
 
     return (
         <>

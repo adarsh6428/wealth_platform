@@ -15,7 +15,7 @@ import {
     getInvestOptionsLumpSumSchema,
     getInvestOptionsSIPSchema,
 } from 'src/utilities'
-import { useMinimumSipLumpsum, useSIPInstallmentRange } from '.'
+import { useMinimumSipLumpsum } from '.'
 
 export interface IFolioDetails {
     id: number
@@ -45,8 +45,6 @@ export const useInvestmentOptions = () => {
 
     const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
     const [goals, setGoals] = useState<Goal[]>()
-    const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
 
     const [mandates, setMandates] = useState<LabelWithValue<string | number>[]>(
         [
@@ -63,9 +61,7 @@ export const useInvestmentOptions = () => {
             getInvestOptionsSIPSchema(
                 minimumSipAmount,
                 maximumSipAmount,
-                investmentOptionsDetails?.sips ?? [],
-                maximumInstallmentNo,
-                minimumInstallmentNo
+                investmentOptionsDetails?.sips ?? []
             )
         ),
         defaultValues: {
@@ -117,10 +113,10 @@ export const useInvestmentOptions = () => {
     )
 
     const getMandates = useQuery(
-        ['getMandates'],
+        ['getMandates', bseId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getMandates', { customerId: customerId ?? '' })
+                getApiUrl('getMandates', { bseClientCode: bseId ?? '' })
             ),
         {
             onSuccess: (res) => {
@@ -139,7 +135,7 @@ export const useInvestmentOptions = () => {
                 )
             },
             onError: (error) => console.log(error),
-            enabled: mandates?.length === 1 && !!customerId,
+            enabled: mandates?.length === 1 && !!bseId,
         }
     )
     const getFolioDetails = useQuery(
@@ -208,11 +204,17 @@ export const useInvestmentOptions = () => {
     })
 
     const addToMutualFundCart = (successCallback?: () => void) => {
-        if (selectedTab === 'SIP')
+        if (selectedTab === 'SIP') {
+            const folioNumber =
+                folios?.find(
+                    ({ id }) =>
+                        sipForm.watch('folio')?.toString() === id?.toString()
+                )?.folionumber ?? null
             addToCart(
                 {
                     fundName: fundDetails?.fundName,
                     fundId,
+                    folioNumber,
                     investmentType: selectedTab,
                     bseregistrationid: bseId ?? '',
                     formValues: {
@@ -230,11 +232,18 @@ export const useInvestmentOptions = () => {
                 },
                 successCallback
             )
-        else if (selectedTab === 'Lumpsum')
+        } else if (selectedTab === 'Lumpsum') {
+            const folioNumber =
+                folios?.find(
+                    ({ id }) =>
+                        lumpsumForm.watch('folio')?.toString() ===
+                        id?.toString()
+                )?.folionumber ?? null
             addToCart(
                 {
                     fundName: fundDetails?.fundName,
                     fundId,
+                    folioNumber,
                     investmentType: selectedTab,
                     bseregistrationid: bseId ?? '',
                     formValues: {
@@ -249,6 +258,7 @@ export const useInvestmentOptions = () => {
                 },
                 successCallback
             )
+        }
     }
 
     const goalOptions = useMemo(

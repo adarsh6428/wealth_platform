@@ -74,6 +74,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             )
                                 ? 'none'
                                 : 'flex',
+                            backgroundColor: 'primary.dark',
                         }}
                         disabled={option?.disabled}
                         key={option.value}

@@ -1,10 +1,11 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { useLocation, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { Nullable, yup } from 'src/utilities'
+import { IBseClientOption, Nullable, yup } from 'src/utilities'
 
 export interface IHoldingDetailsResp {
     mstarId: string
@@ -43,8 +44,11 @@ export const useHoldingsDetails = () => {
     const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
     const [transactions, setTransactions] =
         useState<Nullable<ITransaction[]>>(null)
+    const [bseRegisteredDetails, setBseRegisteredDetails] =
+        useState<Nullable<IBseClientOption>>(null)
     const { pathname } = useLocation()
-    const { BSEStarClientCode, schemeCode, folioNumber } = useParams()
+    const { customerId, BSEStarClientCode, schemeCode, folioNumber } =
+        useParams()
 
     const form = useForm({
         defaultValues: {
@@ -70,7 +74,11 @@ export const useHoldingsDetails = () => {
                 const resData = res.data.response as IHoldingDetailsResp
                 setHoldingDetails(resData)
                 form.reset({
-                    goalFinancialSecurityLink: resData.goal || 'none',
+                    goalFinancialSecurityLink:
+                        !resData?.goal ||
+                        resData?.goal?.toLowerCase() === 'independent purchase'
+                            ? 'none'
+                            : resData?.goal,
                 })
             },
             onError: (error) => console.log(error),
@@ -102,6 +110,24 @@ export const useHoldingsDetails = () => {
         }
     )
 
+    const getBseRegistrationDetails = useQuery(
+        ['getBseRegistrationData', BSEStarClientCode],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getBseRegistrationData', {
+                    bseClientCode: BSEStarClientCode ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res.data?.response as IBseClientOption[]
+                setBseRegisteredDetails(resData?.[0] ?? null)
+            },
+            enabled: !!BSEStarClientCode,
+            onError: (err) => console.log(err),
+        }
+    )
+
     const uniqueTransactions = useMemo(
         () =>
             transactions?.reduce((acc, curr) => {
@@ -118,9 +144,11 @@ export const useHoldingsDetails = () => {
             }, [] as ITransaction[]),
         [transactions]
     )
+
     return {
         form,
         holdingDetails,
         transactions: uniqueTransactions,
+        registeredOnBse: bseRegisteredDetails?.registeredOnBse ?? false,
     }
 }

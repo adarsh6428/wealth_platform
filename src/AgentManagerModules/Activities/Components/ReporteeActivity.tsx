@@ -32,8 +32,6 @@ export const ReporteeActivity = () => {
     const { agentActivityReporteeData, getAgentActivityReporteeData } =
         useAgentActivityReporteeData()
 
-    console.log(agentActivityReporteeData)
-
     const handleReporteeActivityDrawer = () => {
         setReporteeActivityDrawerOpen(!reporteeActivityDrawerOpen)
     }

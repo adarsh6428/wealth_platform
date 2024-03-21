@@ -27,6 +27,7 @@ export const EActivityPriority = {
     APPROVE_MF_TRADE: 'HIGH',
     RENEWAL_OF_SIP: 'HIGH',
     COMPLETE_FNA_GOAL: 'MEDIUM',
+    MEETING: 'HIGH',
 } as const
 
 export interface IActivityDetails {
@@ -83,6 +84,7 @@ export interface TakeActionMasters {
     APPROVE_MF_TRADE: ActionItem[]
     RENEWAL_OF_SIP: ActionItem[]
     COMPLETE_FNA_GOAL: ActionItem[]
+    MEETING: ActionItem[]
 }
 
 export interface IQuickLinksData {

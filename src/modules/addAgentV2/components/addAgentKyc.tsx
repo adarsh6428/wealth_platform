@@ -2,7 +2,6 @@ import { InfoOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Checkbox,
     Divider,
@@ -19,14 +18,12 @@ import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useAgentBoardingContext } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
 import { useAddAgentKyc } from '../hooks/useAddAgentKyc'
 import { AgentKycSummaryDetails } from './agentKycSummaryDetails'
 
 export function AddAgentKyc() {
     const { AgentData } = useAddAgentContext()
-    const { agentDetailAPI } = useAgentBoardingContext()
 
     return (
         <StyledKYCFormStep>
@@ -49,6 +46,7 @@ export function AddAgentKyc() {
 }
 
 const KYCForm = () => {
+    const [timeRemaining, setTimeRemaining] = useState(30)
     const {
         register,
         watch,
@@ -63,11 +61,12 @@ const KYCForm = () => {
         requestClientData,
         sendValuesForAgentKyc,
         verifyAgentOtp,
-    } = useAddAgentKyc()
+    } = useAddAgentKyc({
+        setTimeRemaining,
+    })
 
     const { isDesktop } = useViewPort()
     const { AgentData } = useAddAgentContext()
-    const [timeRemaining, setTimeRemaining] = useState(30)
     const { isMobile } = useViewPort()
 
     useEffect(() => {
@@ -110,7 +109,7 @@ const KYCForm = () => {
                                                     <Stack>
                                                         <PasswordInput
                                                             name="panCardNumber"
-                                                            label="PAN"
+                                                            label="PAN *"
                                                             placeholder="XXXXXX456H"
                                                             fullWidth
                                                             maxLength={10}
@@ -119,7 +118,14 @@ const KYCForm = () => {
                                                                     'panNotAvailable'
                                                                 )
                                                             }
+                                                            autoComplete="off"
                                                             uppercaseOnly
+                                                            readOnly
+                                                            onFocus={(e) =>
+                                                                e.target.removeAttribute(
+                                                                    'readonly'
+                                                                )
+                                                            }
                                                         />
                                                         <FormControlLabel
                                                             label="NOT AVAILABLE?"
@@ -164,11 +170,18 @@ const KYCForm = () => {
                                                     <Stack>
                                                         <PasswordInput
                                                             name="aadhaarNumber"
-                                                            label="Aadhaar Number"
+                                                            label="Aadhaar Number *"
                                                             placeholder="XXXX XXXX 1940"
                                                             fullWidth
                                                             type="number"
                                                             maxLength={12}
+                                                            autoComplete="off"
+                                                            readOnly
+                                                            onFocus={(e) =>
+                                                                e.target.removeAttribute(
+                                                                    'readonly'
+                                                                )
+                                                            }
                                                         />
 
                                                         <Stack
@@ -270,6 +283,7 @@ const KYCForm = () => {
                                                                 type: 'number',
                                                                 error: !!otpError,
                                                             }}
+                                                            autoFocus
                                                             length={6}
                                                             value={otp}
                                                             onChange={setOtp}
@@ -294,6 +308,7 @@ const KYCForm = () => {
                                                     className="button"
                                                     variant="contained"
                                                     color="info"
+                                                    disabled={otp.length !== 6}
                                                 >
                                                     FETCH DATA
                                                 </LoadingButton>
@@ -307,7 +322,10 @@ const KYCForm = () => {
                                                     )}
                                                 {isOtpSent &&
                                                     timeRemaining === 0 && (
-                                                        <Button
+                                                        <LoadingButton
+                                                            loading={
+                                                                sendValuesForAgentKyc.isLoading
+                                                            }
                                                             variant="contained"
                                                             color="info"
                                                             className="button"
@@ -316,7 +334,7 @@ const KYCForm = () => {
                                                             }
                                                         >
                                                             Resend Otp
-                                                        </Button>
+                                                        </LoadingButton>
                                                     )}
                                             </Stack>
                                         ) : null}

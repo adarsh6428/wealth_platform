@@ -7,9 +7,10 @@ import { isWebUrl } from 'src/utilities'
 
 export const useAuthClient = () => {
     const [searchParams] = useSearchParams()
-    const bseId = searchParams.get('bseId')
     const { bseClientDetails, getBseClientDetails, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
+    const bseId =
+        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
 
     const postClientAuth = useMutation(
         ['postMfSetupUpdateClientAuth'],
@@ -22,7 +23,9 @@ export const useAuthClient = () => {
         {
             onSuccess: (res) => {
                 getBseClientDetails?.refetch()
-                toggleIsSetupStatusOpen(true)
+                toggleIsSetupStatusOpen(true, undefined, {
+                    replace: true,
+                })
             },
             onError: (err) => {
                 console.log(err)
@@ -44,7 +47,9 @@ export const useAuthClient = () => {
                 if (isWebUrl(res.data.response)) return
 
                 getBseClientDetails?.refetch()
-                toggleIsSetupStatusOpen(true)
+                toggleIsSetupStatusOpen(true, undefined, {
+                    replace: true,
+                })
             },
         })
     }

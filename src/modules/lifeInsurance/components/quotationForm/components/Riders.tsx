@@ -1,11 +1,13 @@
 import { Divider, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
+import { useFormContext } from 'react-hook-form'
 import { CheckboxInput } from 'src/components/inputs/checkboxInput'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
 import { GenericPlanFields } from '.'
 
 export const Riders = () => {
     const { riderWithFields } = useLifeInsuranceQuotationContext()
+    const { watch } = useFormContext()
     if (!riderWithFields.length) return null
     return (
         <Stack my={2} bgcolor="background.paper" p={2} borderRadius={4}>
@@ -25,9 +27,16 @@ export const Riders = () => {
                         <Typography mt={0.5} variant="body2">
                             {description}
                         </Typography>
-                        <Stack gap={1}>
+                        <Stack
+                            gap={1}
+                            sx={{ opacity: watch(id.toString()) ? 1 : 0.6 }}
+                        >
                             {fields.map((field) => (
-                                <GenericPlanFields key={field.id} {...field} />
+                                <GenericPlanFields
+                                    key={field.id}
+                                    {...field}
+                                    disabled={!watch(id.toString())}
+                                />
                             ))}
                         </Stack>
                     </Fragment>

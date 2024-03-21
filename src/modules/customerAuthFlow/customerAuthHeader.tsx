@@ -56,7 +56,7 @@ const CustomerAuthHeaderStyled = styled(Box)(({ theme }) => ({
     },
     '.header-container': {
         flex: 1,
-        justifyContent: 'space-around',
+        justifyContent: 'center',
         // alignItems: 'center',
         // textAlign: 'center',
     },

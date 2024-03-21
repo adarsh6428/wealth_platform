@@ -8,8 +8,6 @@ import { AgentManagerAuthContext, IAgentManagerAuthContext } from '.'
 import { IAgentLoginAPIData, ILoginAgentManagerData, IVerifyAgentOTP } from '..'
 import { useAgentManagerStore } from './hooks/useAgentManager'
 
-// const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
-
 export const AgentManagerAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
@@ -46,26 +44,6 @@ export const AgentManagerAuthProvider = () => {
             onError: (error) => console.log(error),
         }
     )
-
-    // const verifyAgentOtp = useMutation(
-    //     ['getOTPvalidation'],
-    //     (otp: string): Promise<AxiosResponse> =>
-    //         authAxios.get(
-    //             getApiUrl('getOTPvalidation', {
-    //                 otp,
-    //                 refId: agentManagerData?.refId ?? '',
-    //                 otpScreen: 'AGMT',
-    //             })
-    //         ),
-    //     {
-    //         onSuccess: (res) => {
-    //             if (res.data.response === 'Verified') {
-    //                 setAgentLoggedInData(agentManagerData)
-    //             }
-    //         },
-    //         onError: (error) => console.log(error),
-    //     }
-    // )
 
     useEffect(() => {
         if (

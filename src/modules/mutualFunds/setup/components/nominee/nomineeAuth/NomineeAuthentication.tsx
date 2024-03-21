@@ -1,17 +1,15 @@
 import { Close } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    CircularProgress,
-    Dialog,
-    Divider,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { Box, Button, Dialog, Divider, Stack, Typography } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { UseQueryResult } from 'react-query'
-import { ButtonContainer, DarkPaper, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DarkPaper,
+    Header,
+    LottieAnimation,
+} from 'src/components'
 import {
     EFundSetupSteps,
     useCustomerContext,
@@ -132,55 +130,71 @@ export const NomineeAuthentication = ({
                     iconAction: {
                         secondary: () => {
                             setOpenNomineeAuthentication(false)
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                 }}
             />
             {getCustomerNominees.isFetching && (
-                <CircularProgress
-                    sx={{ my: 4, mx: 'auto' }}
-                    color="secondary"
-                />
+                <Stack
+                    zIndex={10}
+                    bgcolor="rgba(0, 0, 0, 0.5)"
+                    position="fixed"
+                    top={0}
+                    bottom={0}
+                    left={0}
+                    right={0}
+                    justifyContent="center"
+                    alignItems="center"
+                >
+                    <Box height={160} width={160}>
+                        <LottieAnimation />
+                    </Box>
+                </Stack>
             )}
-            {!getCustomerNominees.isFetching && (
-                <>
-                    <Stack direction="column" p={2} gap={3}>
-                        {nomineeDetails.map((nominee, index) => (
-                            <NomineeCard
-                                key={nominee.id + nominee.pan}
-                                index={index}
-                                nominee={nominee}
-                            />
-                        ))}
-                        <Button
-                            variant="outlined"
-                            onClick={() => setOpenNomineeAuthentication(false)}
-                        >
-                            Add more nominees
-                        </Button>
-                        <Divider />
-                        <Typography variant="h5">
-                            Nominee selection&apos;s authentication by all
-                            account holders
-                        </Typography>
-                        {usersForNomineeAuth.map((user) => (
-                            <OtpVerification
-                                key={user.customerId}
-                                name={user.name ?? 'N/A'}
-                                applicantNumber={user.applicantNumber}
-                                customerId={user.customerId ?? ''}
-                                isAuthenticated={user.isAuthenticated}
-                            />
-                        ))}
-                    </Stack>
-                    <ButtonContainer>
-                        <Button onClick={onNext} variant="contained" fullWidth>
-                            Save Progress
-                        </Button>
-                    </ButtonContainer>
-                </>
-            )}
+
+            <Stack direction="column" p={2} gap={3}>
+                {nomineeDetails.map((nominee, index) => (
+                    <NomineeCard
+                        key={nominee.id + nominee.pan}
+                        index={index}
+                        nominee={nominee}
+                    />
+                ))}
+                <Button
+                    variant="outlined"
+                    onClick={() => setOpenNomineeAuthentication(false)}
+                    disabled={nomineeDetails.length > 2}
+                >
+                    Add more nominees
+                </Button>
+                <Divider />
+                <Typography variant="h5">
+                    Nominee selection&apos;s authentication by all account
+                    holders
+                </Typography>
+                {usersForNomineeAuth.map((user) => (
+                    <OtpVerification
+                        key={user.customerId}
+                        name={user.name ?? 'N/A'}
+                        applicantNumber={user.applicantNumber}
+                        customerId={user.customerId ?? ''}
+                        isAuthenticated={user.isAuthenticated}
+                    />
+                ))}
+            </Stack>
+            <ButtonContainer>
+                <LoadingButton
+                    loading={getCustomerNominees.isFetching}
+                    onClick={onNext}
+                    variant="contained"
+                    fullWidth
+                >
+                    Save Progress
+                </LoadingButton>
+            </ButtonContainer>
         </Dialog>
     )
 }

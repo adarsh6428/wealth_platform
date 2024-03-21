@@ -43,7 +43,7 @@ export const AgentProfile = () => {
     const { isDesktop } = useViewPort()
     const navigate = useNavigate()
     const [value, setValue] = useState('2')
-
+    const { isMobile } = useViewPort()
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setValue(newValue)
     }
@@ -102,6 +102,46 @@ export const AgentProfile = () => {
         fullAddress = 'Not Available'
     }
 
+    const sidebarProfileInfo = [
+        {
+            icon: <ContactMailOutlined className="white-icon" />,
+            text: agentDetailAPI?.userId,
+        },
+        {
+            icon: <LocalPhoneOutlined className="white-icon" />,
+            text: agentDetailAPI?.mobileNumber,
+        },
+        {
+            icon: <EmailOutlined className="white-icon" />,
+            text: agentDetailAPI?.emailId,
+        },
+        {
+            icon:
+                agentDetailAPI?.gender?.toLowerCase() === 'm' ||
+                agentDetailAPI?.gender?.toLowerCase() === 'male' ? (
+                    <MaleOutlined className="white-icon" />
+                ) : agentDetailAPI?.gender?.toLowerCase() === 'f' ||
+                  agentDetailAPI?.gender?.toLowerCase() === 'female' ? (
+                    <FemaleOutlined className="white-icon" />
+                ) : (
+                    ''
+                ),
+            text: `${calculateAge(
+                agentDetailAPI?.dob ?? ''
+            )}, ${agentDetailAPI?.gender?.toUpperCase()}`,
+        },
+        {
+            icon: <CakeOutlined className="white-icon" />,
+            text: convertTimestamp(
+                agentDetailAPI?.dob ?? new Date().toString()
+            ),
+        },
+        {
+            icon: <HomeOutlined className="white-icon" />,
+            text: fullAddress,
+        },
+    ]
+
     useEffect(() => {
         setSearchText(searchParams.get('agentId') ?? '')
     })
@@ -141,8 +181,13 @@ export const AgentProfile = () => {
                         <Box className="agent-tabs-container">
                             <Stack direction="row" spacing={2}>
                                 <Avatar
-                                    alt="Travis Howard"
-                                    src="/assets/images/userProfile.svg"
+                                    src={
+                                        agentDetailAPI?.userDocs?.find(
+                                            (doc) => doc.shortname === 'APP'
+                                        )?.docpath ??
+                                        '/assets/images/addLead.png'
+                                    }
+                                    alt={agentDetailAPI?.firstName}
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">
@@ -170,77 +215,15 @@ export const AgentProfile = () => {
                             <Divider className="divider" />
 
                             <List className="agent-profile-info" dense>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <ContactMailOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.userId}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <LocalPhoneOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.mobileNumber}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <EmailOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={agentDetailAPI?.emailId}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        {agentDetailAPI?.gender?.toLowerCase() ===
-                                            'm' ||
-                                        agentDetailAPI?.gender?.toLowerCase() ===
-                                            'male' ? (
-                                            <MaleOutlined className="white-icon" />
-                                        ) : agentDetailAPI?.gender?.toLowerCase() ===
-                                              'f' ||
-                                          agentDetailAPI?.gender?.toLowerCase() ===
-                                              'female' ? (
-                                            <FemaleOutlined className="white-icon" />
-                                        ) : (
-                                            ''
-                                        )}
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={`${calculateAge(
-                                            agentDetailAPI?.dob ?? ''
-                                        )}, ${agentDetailAPI?.gender}`}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <CakeOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={convertTimestamp(
-                                            agentDetailAPI?.dob ??
-                                                new Date().toString()
-                                        )}
-                                    />
-                                </ListItem>
-                                <ListItem disableGutters>
-                                    <ListItemIcon>
-                                        <HomeOutlined className="white-icon" />
-                                    </ListItemIcon>
-                                    <ListItemText
-                                        className="light-text"
-                                        primary={fullAddress}
-                                    />
-                                </ListItem>
+                                {sidebarProfileInfo.map((info) => (
+                                    <ListItem key={info.text} disableGutters>
+                                        <ListItemIcon>{info.icon}</ListItemIcon>
+                                        <ListItemText
+                                            className="light-text"
+                                            primary={info.text}
+                                        />
+                                    </ListItem>
+                                ))}
                             </List>
                         </Box>
                     </Grid>
@@ -276,16 +259,36 @@ export const AgentProfile = () => {
                                         />
                                     </TabList>
                                 </Box>
-                                <TabPanel value="2">
+                                <TabPanel
+                                    value="2"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfilePortfolio />
                                 </TabPanel>
-                                <TabPanel value="3">
+                                <TabPanel
+                                    value="3"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileDocuments />
                                 </TabPanel>
-                                <TabPanel value="4">
+                                <TabPanel
+                                    value="4"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileCertificates />
                                 </TabPanel>
-                                <TabPanel value="5">
+                                <TabPanel
+                                    value="5"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
                                     <ProfileBankDetails />
                                 </TabPanel>
                                 <TabPanel value="6">Item Six</TabPanel>
@@ -410,6 +413,9 @@ const AgentProfileStyle = styled(Box)(({ theme }) => ({
         '& .MuiTabs-indicator': {
             background: theme.palette.info.light,
             height: theme.spacing(0.5),
+        },
+        '& .MuiTabs-scroller': {
+            overflow: 'auto !important',
         },
     },
     '.overview-card': {

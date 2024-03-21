@@ -1,4 +1,9 @@
-import { Autocomplete, AutocompleteProps, TextField } from '@mui/material'
+import {
+    Autocomplete,
+    AutocompleteProps,
+    AutocompleteValue,
+    TextField,
+} from '@mui/material'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
@@ -17,6 +22,7 @@ export function AutoCompleteInput<
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
         placeholder?: string
+        onChangeAction?: (value: AutocompleteValue<A, B, C, D>) => void
     }
 ) {
     const {
@@ -25,6 +31,7 @@ export function AutoCompleteInput<
         name = '',
         label,
         placeholder,
+        onChangeAction,
         ...rest
     } = props
     const { control } = useFormContext()
@@ -65,13 +72,15 @@ export function AutoCompleteInput<
                 }
                 onChange={(_, value) => {
                     field.onChange(value)
+                    onChangeAction?.(value)
                 }}
                 renderInput={(params) => (
                     <TextField {...params} placeholder={placeholder} />
                 )}
                 componentsProps={{
                     paper: {
-                        elevation: 8,
+                        elevation: 10,
+                        sx: { backgroundColor: 'primary.dark' },
                     },
                 }}
                 {...rest}

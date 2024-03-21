@@ -58,7 +58,8 @@ export function MFDetails() {
     const { formatCurrency, symbol } = useCountryContext()
     const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
         useParams()
-    const { holdingDetails, transactions, form } = useHoldingsDetails()
+    const { registeredOnBse, holdingDetails, transactions, form } =
+        useHoldingsDetails()
     const navigate = useNavigate()
 
     const radioHandler = (event: ChangeEvent<HTMLInputElement>) => {
@@ -69,27 +70,37 @@ export function MFDetails() {
         {
             text: 'Invest',
             icon: <CardMembershipIcon />,
-            onClickAction: () =>
+            onClickAction: () => {
+                if (!holdingDetails) return
                 navigate(
                     holdingDetails?.goal
                         ? `/${customerId}/mutual-funds/${holdingDetails.goal}/${holdingDetails.mstarId}/invest`
-                        : `/${customerId}/mutual-funds/${schemeCode}/invest`
-                ),
+                        : `/${customerId}/mutual-funds/${holdingDetails.mstarId}/invest`
+                )
+            },
+            isHidden: !registeredOnBse,
         },
         {
             text: 'Redeem',
             icon: <ContentCopyOutlined />,
-            onClickAction: () => setShowRedeemDialog(true),
+            onClickAction: () =>
+                navigate(
+                    `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
+                ),
+            // onClickAction: () => setShowRedeemDialog(true),
+            isHidden: !registeredOnBse,
         },
         {
             text: 'Switch',
             icon: <CardMembershipIcon />,
             onClickAction: () => console.log('switch'),
+            isHidden: false,
         },
         {
             text: 'More',
             icon: <MoreHorizIcon />,
             onClickAction: () => setShowMoreOptionDialog(true),
+            isHidden: false,
         },
     ]
 
@@ -125,8 +136,9 @@ export function MFDetails() {
                     <Stack direction="row" justifyContent="space-between">
                         {circularMenuOptions.map((item) => {
                             if (
-                                item.text === 'Redeem' &&
-                                holdingDetails?.redemptionAllowed === 'N'
+                                item.isHidden ||
+                                (item.text === 'Redeem' &&
+                                    holdingDetails?.redemptionAllowed === 'N')
                             )
                                 return null
                             return (

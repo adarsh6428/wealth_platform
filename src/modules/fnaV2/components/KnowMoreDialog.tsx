@@ -1,13 +1,5 @@
 import { Close } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    Card,
-    Dialog,
-    Divider,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Box, Dialog, Divider, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
 import { DoughnutProgress, Header } from 'src/components'
 import { useCountryContext } from 'src/providers'
@@ -134,7 +126,7 @@ export const KnowMoreDialog = ({
                         </Fragment>
                     ))}
                 </Stack>
-                <Card
+                {/* <Card
                     sx={{
                         borderRadius: 4,
                         pb: 1,
@@ -150,7 +142,7 @@ export const KnowMoreDialog = ({
                         calculated?
                     </Typography>
                     <Button variant="text">Know More</Button>
-                </Card>
+                </Card> */}
                 <Stack gap={2}>
                     <Typography variant="h5">
                         What exactly is backup savings?

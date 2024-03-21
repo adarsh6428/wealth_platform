@@ -5,7 +5,7 @@ import { addAgentCallBack, forwardActionCallback } from '.'
 
 export interface IAgentInfo {
     customerId?: string
-    fullName: string
+    fullname: string
     title: string
     aadharNo: string
     panNumber: string
@@ -14,7 +14,10 @@ export interface IAgentInfo {
     middleName: string
     emailId: string
     mobileNo: string
+    mobileNumber: string
     iscommunicationaddsame: boolean
+    isnamematchwithkyc: boolean
+    ismobilematchwithkyc: boolean
     countryCode?: string
     smokingStatus?: boolean
     gender?: string
@@ -35,6 +38,11 @@ export interface IAgentInfo {
     roleName?: string
     userId?: string
     stagecode?: string
+    statuscode?: string
+    panstatus?: string
+    issuedate?: string
+    aadharlinked?: boolean
+    aadharmatch?: boolean
     userDocs: UserDoc[]
     userAddresses?: {
         addressType: string

@@ -8,7 +8,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentOnboardStore } from 'src/providers'
 import { useAddAgentContext } from 'src/providers/addAgent'
-import { AddAgentKycResolver, LabelWithValue, yup } from 'src/utilities'
+import {
+    AddAgentKycResolver,
+    LabelWithValue,
+    Nullable,
+    TAgentKycSchema,
+} from 'src/utilities'
 import { useAgentDocs } from '.'
 import { ReverseGenderMap, maxDOB } from '../constant'
 
@@ -19,6 +24,8 @@ export interface IAddAgentV2 {
     lastName: string
     middleName: string
     fullName: string
+    isnamematchwithkyc: boolean
+    ismobilematchwithkyc: boolean
     panNumber: string
     AadharNo: string
     dob: Date
@@ -27,6 +34,10 @@ export interface IAddAgentV2 {
     euin: string
     Education: string
     iskyc?: boolean
+    aadharlinked: boolean
+    aadharmatch: boolean
+    panstatus: string
+    issuedate: Nullable<string>
 }
 
 interface IAgentAddressesProps {
@@ -94,8 +105,8 @@ export const useAgentKycSummaryDetails = () => {
                 ? address.addressType === 'Permanent'
                 : address.addressType === 'Communication'
     )
-    const kycSummaryResolver = AddAgentKycResolver()
-    type TAgentKycSchema = yup.InferType<typeof kycSummaryResolver>
+    const kycSummaryResolver = AddAgentKycResolver(AgentData)
+
     const kycSummaryForm = useForm({
         resolver: yupResolver(kycSummaryResolver),
         defaultValues: {
@@ -188,7 +199,7 @@ export const useAgentKycSummaryDetails = () => {
         if (!!AgentData && values.addresses) {
             setAgentData({
                 ...AgentData,
-                fullName: values.fullName ?? '',
+                fullname: values.fullName ?? '',
                 iscommunicationaddsame: values?.isCommunicationAddSame ?? '',
                 dob: values?.dateOfBirth,
                 gender: values?.gender,
@@ -233,6 +244,8 @@ export const useAgentKycSummaryDetails = () => {
             middleName,
             lastName,
             fullName,
+            isnamematchwithkyc: AgentData?.isnamematchwithkyc ?? false,
+            ismobilematchwithkyc: AgentData?.ismobilematchwithkyc ?? false,
             panNumber: values?.panNo ?? '',
             AadharNo: values?.aadhaarNo ?? '',
             dob: addDays(values?.dateOfBirth, 1),
@@ -241,6 +254,10 @@ export const useAgentKycSummaryDetails = () => {
             euin: values?.euin ?? '',
             Education: values?.education ?? '',
             iskyc: true,
+            aadharlinked: AgentData?.aadharlinked ?? false,
+            aadharmatch: AgentData?.aadharmatch ?? false,
+            panstatus: AgentData?.panstatus ?? '',
+            issuedate: AgentData?.issuedate ?? null,
         })
         const userAddress = [
             {

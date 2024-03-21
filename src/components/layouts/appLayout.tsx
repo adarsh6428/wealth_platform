@@ -29,9 +29,10 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
 import {
     useAddClientContext,
@@ -63,9 +64,9 @@ const HomeHeader = () => {
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget)
     }
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setAnchorEl(null)
-    }
+    }, [])
 
     const handleLogoutUser = () => {
         if (window.flutter_inappwebview) {
@@ -74,6 +75,11 @@ const HomeHeader = () => {
         }
         reset()
     }
+
+    useOverrideFlutterBack({
+        onBack: handleClose,
+        shouldOverride: open,
+    })
 
     return (
         <HomeHeaderStyle direction="row">
@@ -113,7 +119,7 @@ const HomeHeader = () => {
                         sx={{ py: 0.5 }}
                         onClick={() => {
                             navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/info`
+                                `/${userLoggedInData?.userid}/agent-profile`
                             )
                             handleClose()
                         }}
@@ -252,11 +258,13 @@ const modulesWithNoAppBarInMobile = [
     '/mutual-funds',
     '/recommendations',
     '/health-insurance',
+    '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
     '/profile',
     '/agent-profile',
     '/login',
+    '/prospect-profile',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
@@ -354,7 +362,9 @@ export function AppLayout() {
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100dvh"
+                minHeight={
+                    !isDesktop ? 'calc(100dvh - (55px + 56px))' : '100dvh'
+                }
                 // justifyContent="center"
                 // display="flex"
             >

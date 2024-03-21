@@ -1,11 +1,10 @@
-import { Add, InfoOutlined, OpenInNewOutlined } from '@mui/icons-material'
+import { Add, InfoOutlined } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Button,
     Container,
     Divider,
     Fab,
-    IconButton,
     Stack,
     Tab,
     Typography,
@@ -24,6 +23,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { CutOffTimings } from './CutOffTimings'
 import {
     IFolioDetails,
     useInvestmentOptions,
@@ -59,14 +59,17 @@ const InvestmentForm = ({
         maximumSipAmount,
     } = useMinimumSipLumpsum()
 
+    const amount = useWatch({ name: 'amount' })
     const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
+        useSIPInstallmentRange({
+            amount,
+            frequency: formData?.watch('frequency'),
+        })
     const { confirmBeforeAction } = useGlobalContext()
     const { goalId: urlGoalId } = useParams()
     const goalId =
         urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
     const { fundDetails } = useMutualFundsContext()
-    const amount = useWatch({ name: 'amount' })
 
     const minimumAmount =
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
@@ -96,6 +99,7 @@ const InvestmentForm = ({
                     variant="light"
                     fullWidth
                     placeholder="Enter Amount"
+                    autoComplete="off"
                 />
                 {maximumAmount !== 0
                     ? (amount > maximumAmount || amount < minimumAmount) && (
@@ -142,18 +146,25 @@ const InvestmentForm = ({
                                 />
                             </Stack>
 
-                            <Stack flex={1}>
-                                <DropDown
-                                    disabled={
-                                        formData.watch('frequency') === '' ||
-                                        !dropdownOptions?.sipDateOptions?.length
-                                    }
-                                    name="date"
-                                    options={dropdownOptions?.sipDateOptions}
-                                    label="SIP Date"
-                                    placeholder=" Date"
-                                />
-                            </Stack>
+                            {formData.watch('frequency')?.toUpperCase() !==
+                                'DAILY' && (
+                                <Stack flex={1}>
+                                    <DropDown
+                                        disabled={
+                                            formData.watch('frequency') ===
+                                                '' ||
+                                            !dropdownOptions?.sipDateOptions
+                                                ?.length
+                                        }
+                                        name="date"
+                                        options={
+                                            dropdownOptions?.sipDateOptions
+                                        }
+                                        label="SIP Date"
+                                        placeholder=" Date"
+                                    />
+                                </Stack>
+                            )}
                         </Stack>
 
                         <TextInput
@@ -184,6 +195,10 @@ const InvestmentForm = ({
                             name="folio"
                             options={dropdownOptions?.folioOptions ?? []}
                             label="Folio"
+                            disabled={
+                                (dropdownOptions?.folioOptions?.length ?? 0) <=
+                                1
+                            }
                             hiddenOptions={[
                                 {
                                     label: 'New Folio Requested',
@@ -258,7 +273,7 @@ const InvestmentForm = ({
                     </Stack>
                 </Stack>
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
-                    <Stack width="80%">
+                    <Stack flex={1}>
                         <DropDown
                             placeholder="Select Mandate"
                             name="mandate"
@@ -272,7 +287,7 @@ const InvestmentForm = ({
                             ]}
                         />
                     </Stack>
-                    <Stack direction="row" gap={3} alignSelf="end">
+                    {/* <Stack direction="row" gap={3} alignSelf="end">
                         <Divider
                             sx={{ height: 50, alignSelf: 'end' }}
                             orientation="vertical"
@@ -316,7 +331,7 @@ const InvestmentForm = ({
                                 <Add />
                             </Fab>
                         </Stack>
-                    </Stack>
+                    </Stack> */}
                 </Stack>
                 <DropDown
                     variant="light"
@@ -327,14 +342,15 @@ const InvestmentForm = ({
                     disabled={isGoalsDropdownDisabled}
                 />
             </Stack>
-            <Stack direction="row" justifyContent="space-between" pt={5}>
+            <CutOffTimings />
+            {/* <Stack direction="row" justifyContent="space-between" pt={5}>
                 <Typography variant="overline" textTransform="inherit">
                     Check NAV Disclaimer
                 </Typography>
                 <IconButton>
                     <OpenInNewOutlined />
                 </IconButton>
-            </Stack>
+            </Stack> */}
         </Stack>
     )
 }

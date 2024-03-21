@@ -1,5 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import {
@@ -44,9 +44,13 @@ export const NomineeWrapper = () => {
 
     const handleValidateAndNext = () => {
         if (nomineesAuthenticated) {
-            setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
-                stat: 'true',
-            })
+            setActiveFundSetupStep(
+                EFundSetupSteps.fatcaRegistration,
+                {
+                    stat: 'true',
+                },
+                { replace: true }
+            )
             return
         }
         const invalidForm = savedForm
@@ -70,7 +74,9 @@ export const NomineeWrapper = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {

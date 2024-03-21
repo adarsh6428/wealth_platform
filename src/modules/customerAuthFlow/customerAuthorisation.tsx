@@ -13,51 +13,48 @@ import {
     useTheme,
 } from '@mui/material'
 import { MuiOtpInput } from 'mui-one-time-password-input'
-import { FC, PropsWithChildren, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
-import { useViewPort } from 'src/hooks'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useMutualFundsContext,
-} from 'src/providers'
+import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
+import { TransactionSuccess } from './transactionSuccess'
+import { useCustomerAuth } from './useCustomerAuth'
 
-interface Props {}
-
-export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
-    const { isDesktop } = useViewPort()
-    const { customerId, stepName, BSEStarClientCode } = useParams()
+export const CustomerAuthorisation = () => {
+    const { customerId, BSEStarClientCode } = useParams()
     const theme = useTheme()
     const [mobOtp, setMobOtp] = useState('')
     const [emailOtp, setEmailOtp] = useState('')
     const [otpType, setOtpType] = useState('')
-    const [cart, setCart] = useState()
     const [selectedCarts, setSelectedCarts] = useState<number[]>([])
     const [selectedTab, setSelectedTab] = useState<string>('0')
     const {
-        getMutualFundCartDetailsForAuth,
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
         MFCartResponse,
         selectMFCartForAuth,
         unSelectMFCartForAuth,
         sendOTPAPIResponse,
+        openTransactionDialog,
         verifyOTPAPIResponse,
-    } = useMutualFundsContext()
+        timeRemaining,
+        isOtpSent,
+        customerData,
+    } = useCustomerAuth()
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
     const updateOtpType = (value: string, type: string) => {
         if (type === 'Email') setEmailOtp(value)
         else setMobOtp(value)
         setOtpType(type)
     }
     const sendOTPButtonHandler = async () => {
+        setEmailOtp('')
+        setMobOtp('')
         const fetchIpAddress = async () => {
             const result = await getIpAddress()
             return result
@@ -124,6 +121,11 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
     return (
         <CustomerAuthStyled>
             <CustomerAuthHeader />
+            <TransactionSuccess
+                open={openTransactionDialog}
+                verifyOTPAPIResponse={verifyOTPAPIResponse}
+                customerData={customerData}
+            />
             <Stack sx={{ px: 2 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">
@@ -133,8 +135,8 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     getInitials(customerData.fullName)}
                             </Box>
                         </Box>
-                        <Stack sx={{ ml: '5px' }}>
-                            <Typography fontWeight="bold" variant="overline">
+                        <Stack sx={{ ml: 2, justifyContent: 'center' }}>
+                            <Typography fontWeight="bold" variant="h6">
                                 {!!customerData?.fullName &&
                                     customerData.fullName}
                             </Typography>
@@ -169,15 +171,16 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                     '.MuiTabs-flexContainer': {
                                         justifyContent: 'space-between  ',
                                     },
-                                    ' .MuiTab-root': {
-                                        color: theme.palette.common.white,
-                                        textTransform: 'inherit',
-                                        flex: 1,
-                                        fontSize: 16,
-                                        padding: 0,
-                                        fontWeight: 400,
-                                    },
+                                    // ' .MuiTab-root': {
+                                    //     color: theme.palette.common.white,
+                                    //     textTransform: 'inherit',
+                                    //     flex: 1,
+                                    //     fontSize: 16,
+                                    //     padding: 0,
+                                    //     fontWeight: 400,
+                                    // },
                                 }}
+                                variant="fullWidth"
                             >
                                 {MFCartResponse?.map((group, index) => (
                                     <Tab
@@ -190,7 +193,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Stack>
                         {MFCartResponse?.map((group, index) => (
                             <TabPanel
-                                sx={{ padding: 2, height: '100%' }}
+                                sx={{ height: '100%' }}
                                 value={index.toString()}
                                 key={group.mobile}
                             >
@@ -199,7 +202,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                         key={item.cartid}
                                         sx={{
                                             p: 2,
-                                            my: 1,
+                                            my: 2,
                                             backgroundColor: 'background.paper',
                                             display: 'grid',
                                             gap: 1,
@@ -232,6 +235,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                     <Stack
                                                         direction="row"
                                                         justifyContent="space-between"
+                                                        gap={1}
                                                     >
                                                         <Stack>
                                                             <Typography
@@ -241,10 +245,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                                 Mutual Fund -{' '}
                                                                 {item.type}
                                                             </Typography>
-                                                            <Typography
-                                                                variant="h6"
-                                                                width="98%"
-                                                            >
+                                                            <Typography variant="h6">
                                                                 {item.fundname}
                                                             </Typography>
                                                         </Stack>
@@ -265,7 +266,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                             </Typography>
                                                         </Stack>
                                                     </Stack>
-                                                    <Stack>
+                                                    <Stack gap={1}>
                                                         <Stack
                                                             direction="row"
                                                             justifyContent="space-between"
@@ -280,36 +281,44 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                                 }
                                                             </Typography>
                                                         </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                SIP Start Date
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {convertTimestamp(
-                                                                    item.sipStartDate
-                                                                )}
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                SIP End Date
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {convertTimestamp(
-                                                                    item.sipEndDate
-                                                                )}
-                                                            </Typography>
-                                                        </Stack>
+                                                        {item?.type?.toUpperCase() ===
+                                                            'SIP' && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        SIP
+                                                                        Start
+                                                                        Date
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {convertTimestamp(
+                                                                            item.sipStartDate
+                                                                        )}
+                                                                    </Typography>
+                                                                </Stack>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        SIP End
+                                                                        Date
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {convertTimestamp(
+                                                                            item.sipEndDate
+                                                                        )}
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
                                                         <Divider />
                                                         <Stack
                                                             direction="row"
@@ -356,7 +365,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                                     : 'Netbanking'}
                                                             </Typography>
                                                         </Stack>
-                                                        <Divider />
+                                                        {/* <Divider />
                                                         <Stack
                                                             direction="row"
                                                             justifyContent="space-between"
@@ -368,7 +377,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                                             <Typography variant="overline">
                                                                 ----------
                                                             </Typography>
-                                                        </Stack>
+                                                        </Stack> */}
                                                     </Stack>
                                                 </Stack>
                                             </Stack>
@@ -384,6 +393,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    sx={{ my: 1 }}
                 >
                     <Stack>
                         <Typography variant="overline">
@@ -398,7 +408,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         <LaunchIcon />
                     </Box>
                 </Stack>
-                <Card sx={{ p: 2, mb: 2 }}>
+                <Card sx={{ p: 2, mb: 2, borderRadius: 4 }}>
                     <Stack>
                         <Stack
                             direction="row"
@@ -406,7 +416,7 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                             justifyContent="space-between"
                         >
                             <Typography fontWeight="bold" variant="overline">
-                                Current Purchase - SIP
+                                Current Purchase
                             </Typography>
                             <Typography variant="overline">
                                 {formatCurrency(totalPurchase)}
@@ -428,9 +438,16 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                 </Card>
 
                 {sendOTPAPIResponse ? (
-                    <Card sx={{ p: 2, my: 2, minHeight: '200px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '200px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography fontWeight="bold" variant="h6">
-                            Email’s OTP
+                            Email&apos;s OTP
                         </Typography>
                         <Typography variant="body2">
                             {!!MFCartResponse?.[parseInt(selectedTab, 10)]
@@ -457,6 +474,28 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                 </FormHelperText>
                             ) : null} */}
                         </InputWrapper>
+
+                        {isOtpSent && !!timeRemaining && (
+                            <Typography
+                                variant="body2"
+                                align="center"
+                                sx={{ mt: 1 }}
+                            >
+                                Resend available in {timeRemaining} seconds
+                            </Typography>
+                        )}
+
+                        {isOtpSent && timeRemaining === 0 && (
+                            <Button
+                                variant="text"
+                                color="info"
+                                type="submit"
+                                onClick={sendOTPButtonHandler}
+                            >
+                                Resend Otp
+                            </Button>
+                        )}
+
                         <Button
                             type="submit"
                             className="button"
@@ -467,54 +506,11 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         >
                             Submit Otp
                         </Button>
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                my: 2,
-                            }}
-                        >
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    mr: 1,
-                                }}
-                            />
-                            <Typography variant="caption">OR</Typography>
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                            <Box
-                                component="div"
-                                sx={{
-                                    flex: 1,
-                                    height: '1px',
-                                    backgroundColor: theme.palette.common.white,
-                                    ml: 1,
-                                }}
-                            />
-                        </Stack>
+
+                        <Divider sx={{ my: 2 }}>OR</Divider>
+
                         <Typography fontWeight="bold" variant="h6">
-                            Phone’s OTP
+                            Phone&apos;s OTP
                         </Typography>
                         <Typography variant="body2">+91 XXXXX X3339</Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
@@ -534,6 +530,26 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                                 </FormHelperText>
                             ) : null} */}
                         </InputWrapper>
+                        {isOtpSent && !!timeRemaining && (
+                            <Typography
+                                variant="body2"
+                                align="center"
+                                sx={{ mt: 1 }}
+                            >
+                                Resend available in {timeRemaining} seconds
+                            </Typography>
+                        )}
+
+                        {isOtpSent && timeRemaining === 0 && (
+                            <Button
+                                variant="text"
+                                color="info"
+                                type="submit"
+                                onClick={sendOTPButtonHandler}
+                            >
+                                Resend Otp
+                            </Button>
+                        )}
                         <Button
                             type="submit"
                             className="button"
@@ -546,7 +562,14 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         </Button>
                     </Card>
                 ) : (
-                    <Card sx={{ p: 2, my: 2, minHeight: '160px' }}>
+                    <Card
+                        sx={{
+                            p: 2,
+                            my: 2,
+                            minHeight: '160px',
+                            borderRadius: 4,
+                        }}
+                    >
                         <Typography
                             fontWeight="bold"
                             variant="h5"
@@ -557,10 +580,10 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
                         <Typography variant="body2">
                             OTP to be sent on{' '}
                             {!!MFCartResponse?.[parseInt(selectedTab, 10)]
-                                ?.mobile &&
+                                ?.emailId &&
                                 maskEmail(
                                     MFCartResponse?.[parseInt(selectedTab, 10)]
-                                        ?.mobile
+                                        ?.emailId
                                 )}
                         </Typography>
                         <Button
@@ -581,8 +604,12 @@ export const CustomerAuthorisation: FC<PropsWithChildren<Props>> = () => {
     )
 }
 
-const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    [theme.breakpoints.up('md')]: {
+        maxWidth: theme.spacing(60),
+        margin: 'auto',
+        backgroundColor: theme.palette.common.black,
+    },
     '.profile-box': {
         backgroundColor: 'black',
     },

@@ -31,7 +31,6 @@ export const useFatcaRegistration = ({
         Record<string, string>
     >({})
     const [searchParam] = useSearchParams()
-    const bseClientRegId = searchParam.get('bseId') ?? ''
     const { customerData } = useCustomerContext()
     const {
         bseClientDetails,
@@ -39,6 +38,9 @@ export const useFatcaRegistration = ({
         jointAccountHolderDetails,
         minorDetails,
     } = useMFSetupFormContext()
+
+    const bseClientRegId =
+        bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
 
     const fatcaRegistrationForm = useForm<TFatcaRegistrationSchema>({
         resolver: yupResolver(fatcaRegistrationSchema),
@@ -87,15 +89,15 @@ export const useFatcaRegistration = ({
         (data: IPostForFatca) => authAxios.post(getApiUrl('addFatca'), data),
         {
             onSuccess: (res) => {
-                const response = res?.data?.response
+                const response = res?.data?.response as IGetFatcaDetails
                 setIsEditingFatca(false)
-                getFatcas
-                    .find(
-                        (item) =>
-                            item.data?.data?.response?.customerId ===
-                            response?.customerId
-                    )
-                    ?.refetch()
+                setFatcaDetails((prev) => {
+                    const state =
+                        prev?.filter(
+                            (item) => item.customerId !== response?.customerId
+                        ) ?? []
+                    return [...state, response]
+                })
                 getBseClientDetails?.refetch()
             },
             onError: (error) => {

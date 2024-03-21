@@ -47,6 +47,7 @@ export interface IAddClient {
     countryOfResidence: Nullable<string>
     customerId?: string
     addedUpdatedBy?: string
+    isCommunicationAddSame?: boolean
 }
 
 export interface IAddressesProps {

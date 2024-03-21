@@ -1,4 +1,3 @@
-export * from './Activity.constant'
 export * from './ActivityDrawer'
 export * from './ActivityList'
 export * from './ActivityTypeList'

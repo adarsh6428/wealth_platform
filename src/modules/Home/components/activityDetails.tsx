@@ -157,10 +157,7 @@ export const ActivityDetails = ({
         0,
         activity?.taskSubHeading?.indexOf('|')
     )
-    const phoneNumber = activity?.id?.slice(
-        Number(activity?.id?.indexOf('_')) + 1,
-        activity?.id?.length
-    )
+    const phoneNumber = activity?.taskDescription?.split('|')[1]
 
     return (
         <Drawer
@@ -423,6 +420,7 @@ export const ActivityDetails = ({
                                     activityClosureSchedule={
                                         activityClosureSchedule
                                     }
+                                    activity={activity}
                                 />
                             )
                         )}

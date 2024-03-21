@@ -21,6 +21,7 @@ import {
 import { HomePage } from './modules/Home'
 import { Sell } from './modules/Sell'
 import { Service } from './modules/Service'
+import { AddProspectPage } from './modules/addProspect'
 import {
     AgentEarning,
     AgentGenerateNewReport,
@@ -35,9 +36,18 @@ import {
     AgentReports,
     AgentSales,
 } from './modules/agentProfile'
-import { ClientDetails, ClientProfile } from './modules/clientProfile'
+import {
+    ClientDetails,
+    ClientProfile,
+    DirectSale,
+} from './modules/clientProfile'
 import { CustomerAuthorisation } from './modules/customerAuthFlow'
-import { TransactionSuccess } from './modules/customerAuthFlow/transactionSuccess'
+import {
+    FdDetails,
+    FdInvestStepper,
+    FdOffers,
+    FdReview,
+} from './modules/fixedDeposits'
 import {
     FNAFinancialAssessmentReport,
     FinancialAnalysis,
@@ -92,6 +102,7 @@ import {
     AppThemeProvider,
     CountryProvider,
     CustomerProvider,
+    FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
     GoalsProvider,
@@ -132,7 +143,10 @@ function App() {
                                     path="/auth-status"
                                     element={<AuthStatus />}
                                 />
-
+                                <Route
+                                    path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
+                                    element={<CustomerAuthorisation />}
+                                />
                                 <Route
                                     path="/"
                                     element={<UserLoginAuthProvider />}
@@ -214,16 +228,32 @@ function App() {
                                                             <AgentProspectFunnel />
                                                         }
                                                     />
-                                                    <Route
+                                                    {/* <Route
                                                         path="/:customerId/profile"
                                                         element={
                                                             <ClientProfile />
                                                         }
-                                                    />
+                                                    /> */}
                                                     <Route
                                                         path="/:customerId/profile/details"
                                                         element={
                                                             <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/profile/:user-name"
+                                                        element={
+                                                            <ClientDetails />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/profile/sell"
+                                                        element={<DirectSale />}
+                                                    />
+                                                    <Route
+                                                        path="/:customerId/prospect-profile"
+                                                        element={
+                                                            <AddProspectPage />
                                                         }
                                                     />
                                                     <Route
@@ -239,6 +269,38 @@ function App() {
                                                         path="/services"
                                                         element={<Service />}
                                                     />
+
+                                                    <Route
+                                                        element={
+                                                            <FixedDepositProvider />
+                                                        }
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/details"
+                                                            element={
+                                                                <FdDetails />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/offers"
+                                                            element={
+                                                                <FdOffers />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/instructions"
+                                                            element={
+                                                                <FdInvestStepper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/fixed-deposits/review"
+                                                            element={
+                                                                <FdReview />
+                                                            }
+                                                        />
+                                                    </Route>
+
                                                     <Route
                                                         element={
                                                             <MutualFundsProvider />
@@ -282,18 +344,6 @@ function App() {
                                                         />
 
                                                         <Route
-                                                            path="/CustomerAuthorisation/:customerId/:BSEStarClientCode"
-                                                            element={
-                                                                <CustomerAuthorisation />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/CustomerAuthorisation/TransactionSuccess/:customerId/:BSEStarClientCode"
-                                                            element={
-                                                                <TransactionSuccess />
-                                                            }
-                                                        />
-                                                        <Route
                                                             path="/mutual-funds/holdings/:customerId/"
                                                             element={
                                                                 <Holdings />
@@ -328,6 +378,12 @@ function App() {
                                                             <FnaGoalProvider />
                                                         }
                                                     >
+                                                        <Route
+                                                            path="/:customerId/profile"
+                                                            element={
+                                                                <ClientProfile /> // For downloading PDF, the component is moved to FnaProvider
+                                                            }
+                                                        />
                                                         <Route
                                                             path="/:customerId/fna"
                                                             element={

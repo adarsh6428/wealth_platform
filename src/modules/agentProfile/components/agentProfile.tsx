@@ -7,6 +7,7 @@ import {
     EastOutlined,
     InfoOutlined,
     NavigateNext,
+    Public,
     Star,
     StarRate,
 } from '@mui/icons-material'
@@ -74,7 +75,7 @@ export const AgentMainProfile = () => {
                     <ListItem
                         secondaryAction={
                             <IconButton edge="end" aria-label="delete">
-                                <East />
+                                <East className="east-icon" />
                             </IconButton>
                         }
                         // onClick={handleProfileDialogOpen}
@@ -103,6 +104,32 @@ export const AgentMainProfile = () => {
                 </List>
             </Card>
             <Container sx={{ mt: 3 }}>
+                <Card sx={{ p: 2, mb: 3 }}>
+                    <Stack flexDirection="row" justifyContent="space-between">
+                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
+                            <Public />
+                            <Typography variant="h5">Public</Typography>
+                        </Stack>
+                        <Chip className="bg-green-btn" label="ON" />
+                    </Stack>
+                    <Stack className="content-between">
+                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
+                            Useful to establish your credibility with potential
+                            clients.
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            onClick={() =>
+                                navigate(
+                                    `/${userLoggedInData?.userid}/agent-profile/earning`
+                                )
+                            }
+                        >
+                            <East className="east-icon" />
+                        </Typography>
+                    </Stack>
+                </Card>
+
                 <Card
                     sx={{ p: 3 }}
                     onClick={() =>
@@ -118,6 +145,9 @@ export const AgentMainProfile = () => {
                             maxValue={40}
                             thickness={2}
                         />
+                    </Box>
+                    <Box className="blackBoard-btn">
+                        <Typography variant="h6">BLACK BELT</Typography>
                     </Box>
                     <Typography variant="h6">
                         Longest Sales Streak: 5 days
@@ -139,7 +169,7 @@ export const AgentMainProfile = () => {
                             )
                         }
                     >
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -154,7 +184,7 @@ export const AgentMainProfile = () => {
                 <Stack className="content-between">
                     <Typography variant="h5">Badges</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
 
@@ -183,7 +213,7 @@ export const AgentMainProfile = () => {
                 <Stack className="content-between">
                     <Typography variant="h5">Leaderboard</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
 
@@ -228,7 +258,7 @@ export const AgentMainProfile = () => {
                 >
                     <Typography variant="h5">Ongoing Targets</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -334,7 +364,7 @@ export const AgentMainProfile = () => {
                             )
                         }
                     >
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -356,7 +386,7 @@ export const AgentMainProfile = () => {
                 >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -405,7 +435,7 @@ export const AgentMainProfile = () => {
                         Sales / Earnings Reports
                     </Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -431,7 +461,7 @@ export const AgentMainProfile = () => {
                         Sales / Earnings Reports
                     </Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Grid container spacing={1}>
@@ -771,6 +801,13 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
             color: theme.palette.common.brightYellow,
         },
     },
+    '.blackBoard-btn': {
+        borderRadius: theme.spacing(6),
+        padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
+        background: theme.palette.primary.dark,
+        textAlign: 'center',
+        marginBottom: theme.spacing(2),
+    },
     '.badges-img-group': {
         display: 'flex',
         justifyContent: 'flex-start',
@@ -780,6 +817,9 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
         padding: '5px 15px',
         borderRadius: '38px',
         background: '#185A27',
+    },
+    '.east-icon': {
+        color: theme.palette.info.light,
     },
 }))
 

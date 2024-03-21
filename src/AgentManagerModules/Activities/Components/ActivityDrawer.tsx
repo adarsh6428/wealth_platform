@@ -161,19 +161,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                             ''
                                         }
                                     />
-                                    {/* <Stack
-                                        flexDirection="row"
-                                        gap={1}
-                                        alignItems="center"
-                                    >
-                                        <Typography variant="body2">
-                                            23rd Nov, 23
-                                        </Typography>
-                                        <ArrowForwardOutlined />
-                                        <Typography variant="body2">
-                                            30th Nov, 23
-                                        </Typography>
-                                    </Stack> */}
                                 </Stack>
                             </Stack>
                             <PerformanceProgress
@@ -316,16 +303,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                         currentSelectedActivityObject?.activityDesc
                                     }
                                 </Typography>
-
-                                {/* <Stack flexDirection="row" alignItems="center">
-                                    <Typography variant="body2">
-                                        23rd Nov, 23
-                                    </Typography>
-                                    <ArrowForwardOutlined />
-                                    <Typography variant="body2">
-                                        30th Nov, 23
-                                    </Typography>
-                                </Stack> */}
                             </Stack>
                             <PerformanceProgress
                                 progressValue={

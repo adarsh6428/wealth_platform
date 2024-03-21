@@ -738,6 +738,16 @@ export const useActivityDetails = ({
                     action: () => handleOpenActivityClosure(),
                 },
             ],
+            MEETING: [
+                {
+                    label: 'Request Rescheduling',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+            ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps

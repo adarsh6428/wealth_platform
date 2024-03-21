@@ -4,6 +4,7 @@ import { useController, useFormContext } from 'react-hook-form'
 import {
     alphaNumericRegex,
     alphabetsRegex,
+    alphabetsnospaceRegex,
     maskString,
     numberRegex,
 } from 'src/utilities'
@@ -17,6 +18,7 @@ type ITextInputProps = OutlinedInputProps & {
     tooltip?: InputWrapperProps['tooltip']
     maxLength?: number
     alphabetsOnly?: boolean
+    alphabetsnospaceOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
@@ -34,6 +36,7 @@ export const TextInput: FC<ITextInputProps> = ({
     type,
     onChangeAction,
     alphabetsOnly = false,
+    alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
     ...props
 }) => {
@@ -66,7 +69,6 @@ export const TextInput: FC<ITextInputProps> = ({
                             : 'background.paper',
                     fontSize: 16,
                     fontWeight: 400,
-                    height: 50,
                     borderRadius: '8px',
                 }}
                 onBlur={(e) => {
@@ -99,6 +101,9 @@ export const TextInput: FC<ITextInputProps> = ({
                     if (alphabetsOnly) {
                         value = value.replace(alphabetsRegex, '')
                     }
+                    if (alphabetsnospaceOnly) {
+                        value = value.replace(alphabetsnospaceRegex, '')
+                    }
                     if (alphaNumericOnly) {
                         value = value.replace(alphaNumericRegex, '')
                     }
@@ -108,6 +113,9 @@ export const TextInput: FC<ITextInputProps> = ({
                 inputProps={{
                     maxLength,
                     inputMode: type === 'number' ? 'numeric' : 'text',
+                    style: {
+                        padding: '14px',
+                    },
                 }}
                 type="text"
                 {...props}

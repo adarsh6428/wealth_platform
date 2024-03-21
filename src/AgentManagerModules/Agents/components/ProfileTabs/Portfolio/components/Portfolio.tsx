@@ -122,7 +122,7 @@ export const ProfilePortfolio = () => {
         },
         {
             field: 'soldOn',
-            headerName: 'soldOn',
+            headerName: 'Sold On',
             sortable: true,
             disableColumnMenu: true,
             flex: 2,
@@ -259,6 +259,7 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
         flexDirection: 'row',
         gap: theme.spacing(2),
         marginTop: theme.spacing(2),
+        overflow: 'auto',
         '& .sales-info': {
             flex: 1,
             padding: `${theme.spacing(1)} ${theme.spacing(2)}`,

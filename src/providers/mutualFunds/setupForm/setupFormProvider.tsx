@@ -1,4 +1,4 @@
-import { AxiosResponse } from 'axios'
+import axios, { AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,
@@ -19,6 +19,7 @@ import {
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
+    IBseClientOption,
     IMinorClientDetails,
     Nullable,
     TMandateFormSchema,
@@ -30,6 +31,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const [bseClientDetails, setBseClientDetails] = useState<
         IBseClientDetails | undefined
     >()
+    const [bseClientOptions, setBseClientOptions] =
+        useState<Nullable<IBseClientOption[]>>(null)
     const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
         {} as TMandateFormSchema
     )
@@ -43,13 +46,21 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         useState<Nullable<IMinorClientDetails>>(null)
     const [jointAccountHolderDetails, setJointAccountHolderDetails] =
         useState<Nullable<IClientInfo[]>>(null)
+    const [availableJointHolders, setAvailableJointHolders] = useState<
+        Record<string, IClientInfo>
+    >({})
     const [searchParams] = useSearchParams()
     const bseId = searchParams.get('bseId')
     const minorClientId = searchParams.get('minorClientId')
+    const investingType = searchParams.get('investingFor')
 
     const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
     const toggleIsSetupStatusOpen = useCallback(
-        (toggle?: boolean, additionalParams?: Record<string, string>) => {
+        (
+            toggle?: boolean,
+            additionalParams?: Record<string, string>,
+            options?: { replace?: boolean }
+        ) => {
             const param = new URLSearchParams(searchParam)
             param.set(
                 'stat',
@@ -62,7 +73,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     param.set(key, value)
                 })
             }
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
         [isFundSetupStatusOpen, searchParam, setSearchParam]
     )
@@ -80,7 +91,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const isEditInvestingAccount = getEditStatus()
 
     const toggleEditInvestingAccount = useCallback(
-        (toggle?: boolean) => {
+        (toggle?: boolean, options?: { replace?: boolean }) => {
             const param = new URLSearchParams(searchParam)
             param.set(
                 'editAcc',
@@ -89,23 +100,38 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     : toggle
                 ).toString()
             )
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
         [isEditInvestingAccount, searchParam, setSearchParam]
     )
 
     const setActiveFundSetupStep = useCallback(
-        (step: EFundSetupSteps, additionalParams?: Record<string, string>) => {
+        (
+            step: EFundSetupSteps,
+            additionalParams?: Record<string, string>,
+            options?: { replace?: boolean }
+        ) => {
             const param = new URLSearchParams(searchParam)
+            if (
+                !searchParams.get('bseId') &&
+                bseClientDetails?.bseRegistrationId
+            ) {
+                param.set('bseId', bseClientDetails?.bseRegistrationId)
+            }
             param.set('activeStep', step)
             if (additionalParams) {
                 Object.entries(additionalParams).forEach(([key, value]) => {
                     param.set(key, value)
                 })
             }
-            setSearchParam(param)
+            setSearchParam(param, options)
         },
-        [searchParam, setSearchParam]
+        [
+            bseClientDetails?.bseRegistrationId,
+            searchParam,
+            searchParams,
+            setSearchParam,
+        ]
     )
 
     const handleResetToLastStep = useCallback(
@@ -166,36 +192,52 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         }
     )
 
+    const getBSEClientDetailsByCustomerId = useQuery(
+        ['getBseDetails', customerId, investingType],
+        () =>
+            axios.get(
+                getApiUrl('getBseDetails', {
+                    customerId: customerId ?? '',
+                    investingType: investingType?.toUpperCase() ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setBseClientOptions(res.data.response)
+            },
+            enabled: !!customerId && investingType?.toLowerCase() === 'joint',
+        }
+    )
+
     const jointHolderData = [
         bseClientDetails?.jointLife1CustomerId,
         bseClientDetails?.jointLife2CustomerId,
-    ]
+    ].filter((item) => !!item)
     const getJointHolderDetails = useQueries(
-        jointHolderData
-            ?.filter((item) => !!item)
-            .map((id) => ({
-                queryKey: ['getCustomerDetails', id],
-                queryFn: (): Promise<AxiosResponse> =>
-                    authAxios.get(
-                        getApiUrl('getCustomerDetails', {
-                            customerId: id ?? '',
-                        })
-                    ),
-                onSuccess: (res: AxiosResponse) => {
-                    const resData = res?.data?.response as IClientInfo
-                    setJointAccountHolderDetails((prev) => {
-                        if (!prev) return [resData]
-                        const filteredData = prev.filter(
-                            ({ customerId }) =>
-                                customerId !== resData.customerId
-                        )
-                        return [...filteredData, resData]
+        jointHolderData.map((id) => ({
+            queryKey: ['getCustomerDetails-mf', id],
+            queryFn: (): Promise<AxiosResponse> =>
+                authAxios.get(
+                    getApiUrl('getCustomerDetails', {
+                        customerId: id ?? '',
                     })
-                },
-                enabled:
-                    !!bseClientDetails?.jointLife1CustomerId ||
-                    !!bseClientDetails?.jointLife2CustomerId,
-            }))
+                ),
+            onSuccess: (res: AxiosResponse) => {
+                const resData = res?.data?.response as IClientInfo
+                setJointAccountHolderDetails((prev) => {
+                    if (!prev) return [resData]
+                    const filteredData = prev.filter(
+                        ({ customerId }) =>
+                            customerId !== resData.customerId &&
+                            jointHolderData.includes(customerId)
+                    )
+                    return [...filteredData, resData]
+                })
+            },
+            enabled:
+                !!bseClientDetails?.jointLife1CustomerId ||
+                !!bseClientDetails?.jointLife2CustomerId,
+        }))
     )
 
     useEffect(() => {
@@ -206,6 +248,10 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     if (!prev) return [data]
                     return [...prev, data]
                 })
+                // setAvailableJointHolders((prev) => ({
+                //     ...prev,
+                //     [data.customerId ?? '']: data,
+                // }))
             },
         })
         return () => {
@@ -251,6 +297,39 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             authAxios.post(getApiUrl('uploadPhysicalMandateForm'), data)
     )
 
+    const bseOptions =
+        bseClientOptions?.filter(
+            ({ investingFor }) => investingFor?.toUpperCase() === 'JOINT'
+        ) ?? []
+    const jointHolders = bseOptions?.flatMap(
+        ({ jointLife1CustomerId, jointLife2CustomerId }) =>
+            [jointLife1CustomerId, jointLife2CustomerId].filter(Boolean)
+    )
+
+    const jointHolderIds = Array.from(new Set(jointHolders))
+    const getAvailableJointHolderDetails = useQueries(
+        jointHolderIds.map((id) => ({
+            queryKey: ['getCustomerDetails', id, 'jointHolder'],
+            queryFn: (): Promise<AxiosResponse> =>
+                authAxios.get(
+                    getApiUrl('getCustomerDetails', {
+                        customerId: id ?? '',
+                    })
+                ),
+            onSuccess: (res: AxiosResponse) => {
+                const resData = res?.data?.response as IClientInfo
+                setAvailableJointHolders((prev) => ({
+                    ...prev,
+                    [resData?.customerId ?? '']: resData,
+                }))
+            },
+            enabled:
+                !!jointHolderIds.length &&
+                !availableJointHolders[id ?? ''] &&
+                investingType?.toLowerCase() === 'joint',
+        }))
+    )
+
     const value = useMemo(
         () => ({
             mandateDetails,
@@ -274,6 +353,9 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             setBseClientDetails,
             openNomineeAuthentication,
             setOpenNomineeAuthentication,
+            bseClientOptions,
+            availableJointHolders,
+            setAvailableJointHolders,
         }),
         [
             mandateDetails,
@@ -291,6 +373,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             setActiveFundSetupStep,
             toggleIsSetupStatusOpen,
             openNomineeAuthentication,
+            bseClientOptions,
+            availableJointHolders,
         ]
     )
     return (

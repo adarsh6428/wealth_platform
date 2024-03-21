@@ -166,6 +166,7 @@ export const NomineeAuthentication = ({
                 <Button
                     variant="outlined"
                     onClick={() => setOpenNomineeAuthentication(false)}
+                    disabled={nomineeDetails.length > 2}
                 >
                     Add more nominees
                 </Button>

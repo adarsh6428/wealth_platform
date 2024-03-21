@@ -16,7 +16,7 @@ import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
-import { useCountryContext, useCustomerContext } from 'src/providers'
+import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
@@ -44,9 +44,9 @@ export const CustomerAuthorisation = () => {
         verifyOTPAPIResponse,
         timeRemaining,
         isOtpSent,
+        customerData,
     } = useCustomerAuth()
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
     const updateOtpType = (value: string, type: string) => {
         if (type === 'Email') setEmailOtp(value)
         else setMobOtp(value)
@@ -124,6 +124,7 @@ export const CustomerAuthorisation = () => {
             <TransactionSuccess
                 open={openTransactionDialog}
                 verifyOTPAPIResponse={verifyOTPAPIResponse}
+                customerData={customerData}
             />
             <Stack sx={{ px: 2 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>

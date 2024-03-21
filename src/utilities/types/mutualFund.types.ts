@@ -26,6 +26,7 @@ export interface ICartDetails {
     fundId?: string
     investmentType: 'SIP' | 'Lumpsum'
     bseregistrationid: string
+    folioNumber: Nullable<string>
     formValues: {
         amount: number
         date?: Nullable<string>
@@ -558,4 +559,5 @@ export interface IAddToCartRequest {
     allRedeem: boolean
     bankId?: number
     schemeCode?: string
+    folionumber: Nullable<string>
 }

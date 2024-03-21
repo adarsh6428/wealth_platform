@@ -4,10 +4,12 @@ import { useMutation, useQuery } from 'react-query'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
+    ICustomerAllDetails,
     IMFResp,
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
+    Nullable,
     getIpAddress,
 } from 'src/utilities'
 
@@ -24,6 +26,26 @@ export const useCustomerAuth = () => {
     const { pathname } = useLocation()
 
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
+    const [customerData, setCustomerData] =
+        useState<Nullable<ICustomerAllDetails>>(null)
+
+    const getCustomer = useQuery(
+        ['getCustomerAllDetails', customerId],
+        () =>
+            authAxios.get(
+                getApiUrl('getCustomerAllDetails', {
+                    customerId: customerId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setCustomerData(resData)
+            },
+            onError: (err) => console.log(err),
+            enabled: !!customerId,
+        }
+    )
 
     const selectMFCart = useMutation(
         ['selectMFCart'],
@@ -94,7 +116,7 @@ export const useCustomerAuth = () => {
             },
             onError: (error) => console.log(error),
             enabled:
-                pathname.includes('CustomerAuthorisation') &&
+                pathname?.toLowerCase().includes('customerauthorisation') &&
                 !!customerId &&
                 !!urlId,
         }
@@ -180,5 +202,6 @@ export const useCustomerAuth = () => {
         openTransactionDialog,
         timeRemaining,
         isOtpSent,
+        customerData,
     }
 }

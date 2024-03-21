@@ -42,6 +42,8 @@ export const AddAccounts = ({
         handleDeleteBankAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,
+        updateBankAccount,
+        addAgentBankAccounts,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
@@ -349,7 +351,11 @@ export const AddAccounts = ({
                                     )}
                                 </Stack>
                                 <Divider />
-                                <Button
+                                <LoadingButton
+                                    loading={
+                                        updateBankAccount.isLoading ||
+                                        addAgentBankAccounts?.isLoading
+                                    }
                                     onClick={() =>
                                         handleAddAgentBankAccounts(
                                             selectedBankIndex,
@@ -373,7 +379,7 @@ export const AddAccounts = ({
                                     }
                                 >
                                     Save
-                                </Button>
+                                </LoadingButton>
                             </Stack>
                         </Stack>
                     </FormProvider>

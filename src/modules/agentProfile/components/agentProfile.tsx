@@ -42,6 +42,9 @@ import { Header, PerformanceProgress } from 'src/components'
 import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
 import { useLoginStore } from 'src/providers'
 
+import { differenceInDays } from 'date-fns'
+import { useAgentProfilePerformance } from '..'
+
 export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
@@ -49,6 +52,7 @@ export const AgentMainProfile = () => {
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
+    const { profilePerformanceRes } = useAgentProfilePerformance()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -141,19 +145,41 @@ export const AgentMainProfile = () => {
                     <Box sx={{ textAlign: 'center', mb: -16 }}>
                         <SemiPerformanceProgress
                             size={280}
-                            progressValue={26}
+                            progressValue={parseInt(
+                                profilePerformanceRes?.performanceValue ?? '',
+                                10
+                            )}
                             maxValue={40}
                             thickness={2}
                         />
                     </Box>
                     <Box className="blackBoard-btn">
-                        <Typography variant="h6">BLACK BELT</Typography>
+                        <Typography variant="h6">
+                            {profilePerformanceRes?.performanceType}
+                        </Typography>
                     </Box>
                     <Typography variant="h6">
-                        Longest Sales Streak: 5 days
+                        Longest Sales Streak:{' '}
+                        {profilePerformanceRes?.longestSalesStreak} days
                     </Typography>
                     <Typography variant="body2" sx={{ fontSize: '11px' }}>
-                        ARN: 39413-139310A
+                        {profilePerformanceRes?.longestSalesStartDate} -{' '}
+                        {profilePerformanceRes?.longestSalesEndDate} (
+                        {differenceInDays(
+                            new Date(
+                                profilePerformanceRes?.longestSalesEndDate.replace(
+                                    /(\d+)(st|nd|rd|th)/,
+                                    '$1'
+                                ) ?? ''
+                            ),
+                            new Date(
+                                profilePerformanceRes?.longestSalesStartDate.replace(
+                                    /(\d+)(st|nd|rd|th)/,
+                                    '$1'
+                                ) ?? ''
+                            )
+                        )}{' '}
+                        daysago)
                     </Typography>
                 </Card>
 

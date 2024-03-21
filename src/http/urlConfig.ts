@@ -120,6 +120,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}/${apiArgs?.isRandom}`,
     getUserLearningLink: `${AGENT_MANAGER_BASE_URL}/GenerateUserLearningLink/${apiArgs?.userId}`,
+    getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
 
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,

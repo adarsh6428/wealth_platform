@@ -1,25 +1,20 @@
 import {
     ArrowForwardOutlined,
     Close,
-    MoreVert,
+    LocalPhoneOutlined,
     SearchOutlined,
     West,
 } from '@mui/icons-material'
 import {
     Box,
-    Button,
     Card,
     Chip,
     CircularProgress,
-    Dialog,
     DialogContent,
     DialogTitle,
     Divider,
     Drawer,
     IconButton,
-    List,
-    ListItem,
-    ListItemText,
     OutlinedInput,
     Stack,
     Typography,
@@ -29,6 +24,7 @@ import {
 import { DataGrid } from '@mui/x-data-grid'
 import { differenceInDays } from 'date-fns'
 import { PerformanceProgress } from 'src/components'
+import { cardActivityDesText, cardActivityTitle } from 'src/modules/Home'
 import { convertTimestamp } from 'src/utilities'
 import { PriorityIcons, useActivityDrawerFunctions } from '..'
 
@@ -81,6 +77,18 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         handleIsTakeActionDialogOpen,
         isTakeActionDialogOpen,
     } = useActivityDrawerFunctions({ handleIsActivityOpen })
+
+    const activity = activitySideBarDetails.find(
+        (activity) => activity.assignedTo === activityAgentDetailsInfo
+    )
+    const name = activity?.taskSubHeading?.slice(
+        0,
+        activity?.taskSubHeading?.indexOf('|')
+    )
+    const phoneNumber = activity?.id?.slice(
+        Number(activity?.id?.indexOf('_')) + 1,
+        activity?.id?.length
+    )
 
     return (
         <Drawer
@@ -153,7 +161,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                             ''
                                         }
                                     />
-                                    <Stack
+                                    {/* <Stack
                                         flexDirection="row"
                                         gap={1}
                                         alignItems="center"
@@ -165,7 +173,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                         <Typography variant="body2">
                                             30th Nov, 23
                                         </Typography>
-                                    </Stack>
+                                    </Stack> */}
                                 </Stack>
                             </Stack>
                             <PerformanceProgress
@@ -186,7 +194,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             />
                         </Stack>
 
-                        <Stack className="chip-container">
+                        {/* <Stack className="chip-container">
                             <Chip
                                 label="All"
                                 className={`chip-item ${
@@ -215,7 +223,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 }`}
                                 onClick={() => handleActiveAssigeeTab('CLSD')}
                             />
-                        </Stack>
+                        </Stack> */}
 
                         <Box sx={{ mt: 2 }}>
                             <OutlinedInput
@@ -309,7 +317,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     }
                                 </Typography>
 
-                                <Stack flexDirection="row" alignItems="center">
+                                {/* <Stack flexDirection="row" alignItems="center">
                                     <Typography variant="body2">
                                         23rd Nov, 23
                                     </Typography>
@@ -317,7 +325,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     <Typography variant="body2">
                                         30th Nov, 23
                                     </Typography>
-                                </Stack>
+                                </Stack> */}
                             </Stack>
                             <PerformanceProgress
                                 progressValue={
@@ -478,82 +486,74 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             <Stack gap={2}>
                                 <Stack className="content-between">
                                     <Chip
-                                        label={
-                                            activitySideBarDetails.find(
-                                                (activity) =>
-                                                    activity.assignedTo ===
-                                                    activityAgentDetailsInfo
-                                            )?.status
-                                        }
+                                        label={activity?.status}
                                         sx={{
                                             background:
                                                 chipStatusColors[
-                                                    activitySideBarDetails.find(
-                                                        (activity) =>
-                                                            activity.assignedTo ===
-                                                            activityAgentDetailsInfo
-                                                    )
-                                                        ?.status as keyof StatusColors
+                                                    activity?.status as keyof StatusColors
                                                 ] || null,
                                         }}
                                     />
                                 </Stack>
-
+                                {/* {console.log(activity)} */}
                                 <Stack gap={0.5}>
                                     <Typography variant="h5">
-                                        Renewal Payment Collection
+                                        {cardActivityTitle(
+                                            activity?.activityName ?? '',
+                                            name ?? ''
+                                        )}
                                     </Typography>
                                     <Typography
                                         variant="body2"
                                         className="light-text"
                                     >
-                                        Advise client to pay their renewal fee
-                                        to avoid their policy from getting
-                                        lapsed.
+                                        {cardActivityDesText(
+                                            activity?.activityName ?? '',
+                                            name ?? ''
+                                        )}
                                     </Typography>
                                 </Stack>
 
-                                <Stack className="content-between">
-                                    <Stack gap={1}>
-                                        <Stack gap={0.5}>
-                                            <Typography variant="h6">
-                                                Arjun Sengupta
-                                            </Typography>
-                                            <Typography
-                                                variant="body2"
-                                                className="light-text"
-                                            >
-                                                +91 9383 13 3193
-                                            </Typography>
-                                        </Stack>
-                                        <Stack gap={0.5}>
-                                            <Typography variant="h6">
-                                                ReAssure 2.0
-                                            </Typography>
-                                            <Typography
-                                                variant="body2"
-                                                className="light-text"
-                                            >
-                                                #49301-2331-22JF
-                                            </Typography>
-                                        </Stack>
-                                        <Typography variant="body1">
-                                            Expiry: 6th July, 23
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column" gap={0.5}>
+                                        <Typography
+                                            variant="h6"
+                                            sx={{
+                                                color: 'info.light',
+                                                textDecoration: 'underline',
+                                            }}
+                                        >
+                                            {name}
                                         </Typography>
-                                        <Typography variant="body1">
-                                            Renewal Amount: ₹34,000
+                                        <Typography
+                                            variant="body2"
+                                            fontSize={11}
+                                        >
+                                            {phoneNumber}
                                         </Typography>
                                     </Stack>
-                                    <Box
-                                        component="img"
-                                        src="https://picsum.photos/90/60"
-                                        borderRadius={2}
-                                    />
+                                    <IconButton
+                                        href={`tel:${phoneNumber}`}
+                                        sx={{
+                                            alignItems: 'center',
+                                            backgroundColor:
+                                                'common.themeBgBlue',
+                                            width: '45px',
+                                            height: '45px',
+                                        }}
+                                        disableRipple
+                                        className="call"
+                                    >
+                                        <LocalPhoneOutlined />
+                                    </IconButton>
                                 </Stack>
                             </Stack>
                         </Card>
 
-                        <Typography variant="h5" sx={{ mt: 2 }}>
+                        {/* <Typography variant="h5" sx={{ mt: 2 }}>
                             2 Comments
                         </Typography>
                         <Card sx={{ mt: 2, p: 2 }}>
@@ -699,7 +699,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     <ListItemText primary="CLOSE POLICY" />
                                 </ListItem>
                             </List>
-                        </Dialog>
+                        </Dialog> */}
                     </DialogContent>
                 )}
             </ActivityDrawerStyle>

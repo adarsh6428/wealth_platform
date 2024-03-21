@@ -741,11 +741,9 @@ export const useActivityDetails = ({
             MEETING: [
                 {
                     label: 'Request Rescheduling',
-                    action: () => handleOpenActivityPostponement(),
-                },
-                {
-                    label: 'Request Closure',
-                    action: () => handleOpenActivityClosure(),
+                    action: () => {
+                        navigate(`/${activity?.uniqueID}/prospect-profile`)
+                    },
                 },
             ],
         }

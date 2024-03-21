@@ -319,52 +319,70 @@ export const CustomerAuthorisation = () => {
                                                                 </Stack>
                                                             </>
                                                         )}
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Name
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {
-                                                                    item.mandatename
-                                                                }
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Account
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {
-                                                                    item.mandateAccountno
-                                                                }
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Method
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {item.mandateType ===
-                                                                'X'
-                                                                    ? 'Physical'
-                                                                    : 'Netbanking'}
-                                                            </Typography>
-                                                        </Stack>
+                                                        {item.mandatename !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Name
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {
+                                                                            item.mandatename
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
+                                                        {item.mandateAccountno !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Account
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {
+                                                                            item.mandateAccountno
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
+                                                        {item.mandateType !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Method
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {item.mandateType ===
+                                                                        'X'
+                                                                            ? 'Physical'
+                                                                            : 'Netbanking'}
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
                                                         {/* <Divider />
                                                         <Stack
                                                             direction="row"

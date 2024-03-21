@@ -19,7 +19,7 @@ import { InputWrapper } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
-import { maskEmail } from 'src/utilities/helpers/maskingData'
+import { maskEmail, maskPhoneNumber } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 import { TransactionSuccess } from './transactionSuccess'
@@ -530,7 +530,15 @@ export const CustomerAuthorisation = () => {
                         <Typography fontWeight="bold" variant="h6">
                             Phone&apos;s OTP
                         </Typography>
-                        <Typography variant="body2">+91 XXXXX X3339</Typography>
+
+                        <Typography variant="body2">
+                            {!!MFCartResponse?.[parseInt(selectedTab, 10)]
+                                ?.mobile &&
+                                maskPhoneNumber(
+                                    MFCartResponse?.[parseInt(selectedTab, 10)]
+                                        .mobile
+                                )}
+                        </Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
                             <MuiOtpInput
                                 TextFieldsProps={{

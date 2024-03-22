@@ -192,7 +192,7 @@ export const CustomerAuthorisation = () => {
                         </Stack>
                         {MFCartResponse?.map((group, index) => (
                             <TabPanel
-                                sx={{ height: '100%' }}
+                                sx={{ height: '100%', p: 0 }}
                                 value={index.toString()}
                                 key={group.mobile}
                             >

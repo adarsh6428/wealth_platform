@@ -31,6 +31,7 @@ import {
     AgentMainProfile,
     AgentProfileDetails,
     AgentProfileEditDetails,
+    AgentProfilePerformanceTier,
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
@@ -210,6 +211,12 @@ function App() {
                                                         path="/:agentId/agent-profile/earning"
                                                         element={
                                                             <AgentEarning />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/performance-tier"
+                                                        element={
+                                                            <AgentProfilePerformanceTier />
                                                         }
                                                     />
                                                     <Route

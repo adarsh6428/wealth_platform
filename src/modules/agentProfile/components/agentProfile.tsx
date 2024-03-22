@@ -40,7 +40,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, PerformanceProgress } from 'src/components'
 import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
-import { useLoginStore } from 'src/providers'
+import { useAgentContext, useLoginStore } from 'src/providers'
 
 import { differenceInDays } from 'date-fns'
 import { useAgentProfilePerformance } from '..'
@@ -49,6 +49,7 @@ export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { userLoggedInData } = useLoginStore()
+    const { agentDetails } = useAgentContext()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
@@ -61,7 +62,7 @@ export const AgentMainProfile = () => {
     const handleContentShow = () => {
         setContentShow(!contentShow)
     }
-
+    console.log(agentDetails, '=>>>>>>>')
     return (
         <AgentProfileStyles>
             <Header
@@ -100,8 +101,8 @@ export const AgentMainProfile = () => {
                                 />
                             </ListItemAvatar>
                             <ListItemText
-                                primary="Santosh Vijay Kumar"
-                                secondary="ARN: 39413-139310A"
+                                primary={`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}
+                                secondary={agentDetails?.arn ?? ''}
                             />
                         </ListItemButton>
                     </ListItem>
@@ -123,32 +124,53 @@ export const AgentMainProfile = () => {
                         </Typography>
                         <Typography
                             variant="body2"
-                            onClick={() =>
-                                navigate(
-                                    `/${userLoggedInData?.userid}/agent-profile/earning`
-                                )
-                            }
+                            // onClick={() =>
+                            //     navigate(
+                            //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                            //     )
+                            // }
                         >
                             <East className="east-icon" />
                         </Typography>
                     </Stack>
                 </Card>
 
+                <Stack className="content-between">
+                    <Typography variant="h5">
+                        This Month’s Sales Performance
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/performance-tier`
+                        //     )
+                        // }
+                    >
+                        <East className="east-icon" />
+                    </Typography>
+                </Stack>
+
                 <Card
                     sx={{ p: 3 }}
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/sales`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/sales`
+                    //     )
+                    // }
                 >
                     <Box sx={{ textAlign: 'center', mb: -16 }}>
                         <SemiPerformanceProgress
                             size={280}
-                            progressValue={parseInt(
-                                profilePerformanceRes?.performanceValue ?? '',
-                                10
-                            )}
+                            progressValue={
+                                profilePerformanceRes?.performanceValue
+                                    ? parseInt(
+                                          profilePerformanceRes?.performanceValue ??
+                                              '',
+                                          10
+                                      )
+                                    : 0
+                            }
                             maxValue={40}
                             thickness={2}
                         />

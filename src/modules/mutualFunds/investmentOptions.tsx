@@ -368,10 +368,12 @@ export function InvestmentOptions() {
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
-        handleSubmit,
+        // handleSubmit,
         goalOptions,
         folioOptions,
         folios,
+        customerId,
+        bseId,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -498,11 +500,12 @@ export function InvestmentOptions() {
                         Add to Cart
                     </Button>
                     <Button
-                        onClick={form?.handleSubmit(handleSubmit)}
+                        href={`/${customerId}/mutual-funds/cart/${bseId}`}
+                        // onClick={form?.handleSubmit(handleSubmit)}
                         variant="contained"
                         fullWidth
                     >
-                        Invest Now
+                        Go to Cart
                     </Button>
                 </ButtonContainer>
             )}

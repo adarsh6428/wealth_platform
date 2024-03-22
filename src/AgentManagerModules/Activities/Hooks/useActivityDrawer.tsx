@@ -123,14 +123,14 @@ export const useActivityDrawerFunctions = ({
                 .toLowerCase()
                 .includes(searchValue.toLowerCase())
     )
-
-    const searchAgentActivityListFilter = activitySideBarDetails.filter(
-        (activity) =>
+    const searchAgentActivityListFilter = activitySideBarDetails
+        .filter((activity) => activity.assignedTo === activityAgentDetailsInfo)
+        .filter((activity) =>
             activity.taskSubHeading
                 .split('|')[0]
                 .toLowerCase()
                 .includes(searchValue.toLowerCase())
-    )
+        )
 
     const assigneeTableColumns: GridColDef[] = [
         {

@@ -90,8 +90,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         activity?.id?.length
     )
 
-    console.log(activity)
-
     return (
         <Drawer
             open={activityDrawerOpen}
@@ -295,9 +293,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 </Box>
                             </Stack>
                         </Stack>
-
                         <Divider sx={{ mt: 3 }} />
-
                         <Stack className="content-between" sx={{ mt: 3 }}>
                             <Stack gap={0.5} alignItems="flex-start">
                                 <Typography variant="h4">
@@ -323,11 +319,9 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 valueInCompletePercent
                             />
                         </Stack>
-
                         <Typography variant="h4" sx={{ mt: 3 }}>
                             All Instances
                         </Typography>
-
                         <Stack className="chip-container">
                             <Chip
                                 label="All"
@@ -358,7 +352,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 onClick={() => handleActiveAssigeeTab('CLSD')}
                             />
                         </Stack>
-
                         <Box sx={{ mt: 2 }}>
                             <OutlinedInput
                                 fullWidth
@@ -379,7 +372,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 }
                             />
                         </Box>
-
                         {getAgentActivityTypeSidebarData.isLoading ? (
                             <Box
                                 sx={{
@@ -453,10 +445,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                         currentClientActivityObject?.endDate ??
                                             ''
                                     ),
-                                    new Date(
-                                        currentClientActivityObject?.createdon ??
-                                            ''
-                                    )
+                                    new Date()
                                 )} days left`}
                             </Typography>
                         </Stack>
@@ -532,7 +521,9 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </Stack>
                         </Card>
 
-                        {/* <ActivityComment activity={activity} /> */}
+                        {/* <ActivityComment
+                            activity={activity as IActivitySidebar}
+                        /> */}
 
                         {/* <Typography variant="h5" sx={{ mt: 2 }}>
                             2 Comments

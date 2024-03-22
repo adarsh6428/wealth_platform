@@ -1,11 +1,15 @@
 import { AddCommentOutlined } from '@mui/icons-material'
-import { IconButton, Stack, Typography } from '@mui/material'
+import { Drawer, IconButton, Stack, Typography } from '@mui/material'
 import { format, isToday, isYesterday } from 'date-fns'
 import { useAgentManagerStore } from 'src/providers'
 import { IActivitySidebar } from '..'
 import { useActivityComment } from '../Hooks/useActivityComment'
 
-export const ActivityComment = (activity: IActivitySidebar) => {
+export const ActivityComment = ({
+    activity,
+}: {
+    activity: IActivitySidebar
+}) => {
     const { activityComments, isAddCommentOpen, setIsAddCommentOpen } =
         useActivityComment({ activity })
     const { agentLoggedInData } = useAgentManagerStore()
@@ -23,7 +27,7 @@ export const ActivityComment = (activity: IActivitySidebar) => {
     }
 
     return (
-        <Stack direction="column" gap={2}>
+        <Stack direction="column" gap={2} mt={3}>
             <Stack direction="row" justifyContent="space-between">
                 <Typography variant="h6">
                     {' '}
@@ -121,6 +125,27 @@ export const ActivityComment = (activity: IActivitySidebar) => {
                     )
                 })}
             </Stack>
+
+            <Drawer
+                open={isAddCommentOpen}
+                onClose={() => setIsAddCommentOpen(false)}
+                anchor="bottom"
+                sx={{
+                    zIndex: '1500',
+                    backgroundColor: 'transparent',
+                    '.MuiDrawer-paper': {
+                        backgroundColor: 'primary.dark',
+                    },
+                }}
+                PaperProps={{
+                    style: {
+                        borderRadius: '0px',
+                        backgroundColor: 'primary.dark',
+                    },
+                }}
+            >
+                <Typography>sdada</Typography>
+            </Drawer>
         </Stack>
     )
 }

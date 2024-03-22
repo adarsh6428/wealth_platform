@@ -16,10 +16,10 @@ import { format } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { Activities, Calender } from 'src/modules/Home'
+import { Calender } from 'src/modules/Home'
 import { useAgentManagerContext } from 'src/providers'
 import { IActivityDetails, Nullable } from 'src/utilities'
-import { useAgentActivityReporteeData } from '..'
+import { AgentActivitiesActivities, useAgentActivityReporteeData } from '..'
 
 interface IReporteeActivityDrawerProps {
     reporteeActivityDrawerOpen: boolean
@@ -146,7 +146,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                             />
                         </Box>
 
-                        <Activities
+                        <AgentActivitiesActivities
                             pendingActivities={pendingActivities ?? []}
                             todoActivities={todoActivities ?? []}
                             allActivities={activityDetails ?? []}

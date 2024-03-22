@@ -1,6 +1,7 @@
 export * from './ActivityDrawer'
 export * from './ActivityList'
 export * from './ActivityTypeList'
+export * from './AgentActivitiesList'
 export * from './DueTasks'
 export * from './PriorityIcons'
 export * from './ReporteeActivity'

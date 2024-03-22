@@ -108,7 +108,7 @@ export const AgentMainProfile = () => {
                 </List>
             </Card>
             <Container sx={{ mt: 3 }}>
-                <Card sx={{ p: 2, mb: 3 }}>
+                <Box className="light-card">
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
                             <Public />
@@ -132,7 +132,7 @@ export const AgentMainProfile = () => {
                             <East className="east-icon" />
                         </Typography>
                     </Stack>
-                </Card>
+                </Box>
 
                 <Stack className="content-between">
                     <Typography variant="h5">
@@ -867,6 +867,12 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
     },
     '.east-icon': {
         color: theme.palette.info.light,
+    },
+    '.light-card': {
+        backgroundColor: theme.palette.primary.dark,
+        borderRadius: '12px',
+        padding: theme.spacing(2),
+        marginBottom: theme.spacing(3),
     },
 }))
 

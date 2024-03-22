@@ -195,13 +195,13 @@ export const useInvestmentOptions = () => {
         )
     }
 
-    const handleSipFormSubmit = sipForm.handleSubmit((values) => {
-        navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
-    })
+    // const handleSipFormSubmit = sipForm.handleSubmit((values) => {
+    //     navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
+    // })
 
-    const handleLumpsumFormSubmit = lumpsumForm.handleSubmit((values) => {
-        navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
-    })
+    // const handleLumpsumFormSubmit = lumpsumForm.handleSubmit((values) => {
+    //     navigate(`/${customerId}/mutual-funds/cart/${bseId}`)
+    // })
 
     const addToMutualFundCart = (successCallback?: () => void) => {
         if (selectedTab === 'SIP')
@@ -273,8 +273,8 @@ export const useInvestmentOptions = () => {
     return {
         sipForm,
         lumpsumForm,
-        handleSipFormSubmit,
-        handleLumpsumFormSubmit,
+        // handleSipFormSubmit,
+        // handleLumpsumFormSubmit,
         sipFrequencyOptions,
         sipDateOptions,
         mandates,
@@ -285,5 +285,7 @@ export const useInvestmentOptions = () => {
         handleSubmit: handleInvestNow,
         goalOptions,
         folioOptions,
+        customerId,
+        bseId,
     }
 }

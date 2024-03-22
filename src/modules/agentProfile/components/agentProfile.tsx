@@ -62,7 +62,6 @@ export const AgentMainProfile = () => {
     const handleContentShow = () => {
         setContentShow(!contentShow)
     }
-    console.log(agentDetails, '=>>>>>>>')
     return (
         <AgentProfileStyles>
             <Header

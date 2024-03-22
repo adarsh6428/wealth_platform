@@ -36,6 +36,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}`,
     SaveCustomerComment: `${CUSTOMER_BASE_URL}/SaveCustomerComment`,
     DeleteCustomerCommentsAndDoc: `${CUSTOMER_BASE_URL}/DeleteCustomerCommentsAndDoc`,
+    getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,
 
     // MUTUAL FUNDS
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,

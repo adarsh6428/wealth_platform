@@ -426,5 +426,7 @@ export const useBankAccounts = ({
         handleVerifyAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,
+        updateBankAccount,
+        addAgentBankAccounts,
     }
 }

@@ -295,23 +295,9 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const { searchedLeads, startNewForm } = useStartNew({
         newStartLeads: newStartLeads ?? [],
         selectedTab,
+        currentMenuItem,
     })
     const { watch } = startNewForm
-
-    const activeParkedListCondition = (lead: ILead) => {
-        if (
-            currentMenuItem === 'active' &&
-            (lead.statuscode === 'NACT' || lead.statuscode === 'UNTR')
-        ) {
-            return <ProspectCard prospectDetails={lead} />
-        }
-        if (
-            currentMenuItem === 'parked' &&
-            (lead.statuscode === 'PARL' || lead.statuscode === 'MSCH')
-        ) {
-            return <ProspectCard prospectDetails={lead} />
-        }
-    }
 
     return (
         <FormProvider {...startNewForm}>
@@ -465,7 +451,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 ]
                                 const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
                                 return selectedTab === 'prospects' ? (
-                                    activeParkedListCondition(lead)
+                                    <ProspectCard prospectDetails={lead} />
                                 ) : (
                                     <CustomerDetailsCard
                                         redirectionUrl={redirectionUrl}

@@ -57,7 +57,8 @@ export const useRedemption = () => {
             redeemMFResolver({
                 isUnitSelected,
                 amountMultiplier: holdingDetails?.redemptionamountmultiple ?? 1,
-                unitsMultiplier: holdingDetails?.redemptionqtymultiplier ?? 0,
+                unitsMultiplier:
+                    holdingDetails?.redemptionqtymultiplier ?? 0.001,
                 maxAmount:
                     holdingDetails?.redemptionamountmaximum ||
                     Math.trunc(

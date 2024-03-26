@@ -190,6 +190,7 @@ export const useUpdateProspect = () => {
                         'TimeScheduledDetailedDiscussion',
                         new Date(resp.nextactivitydate.split('Z')[0])
                     )
+                    setIsDateTimeSaved(true)
                 } else {
                     prospectInputForm.setValue(
                         'gaugeInterest',

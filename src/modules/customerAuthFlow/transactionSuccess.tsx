@@ -48,7 +48,12 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
     return (
-        <Dialog open={open} onClose={onClose} fullScreen>
+        <Dialog
+            open={open}
+            onClose={onClose}
+            fullScreen
+            PaperProps={{ sx: { backgroundColor: 'background.default' } }}
+        >
             <TransactionSuccessPageStyled>
                 <CustomerAuthHeader />
                 <Stack sx={{ px: 2 }}>
@@ -76,13 +81,13 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                         </Stack>
                     </Card>
                 </Stack>
-                <Stack sx={{ px: 2 }} alignItems="center">
+                <Stack sx={{ px: 2 }} gap={0.5} alignItems="center">
                     <Stack>
                         <CheckCircleIcon
                             // color={theme.palette.success.main}
                             sx={{
-                                fontSize: '100px',
-                                color: theme.palette.success.main,
+                                fontSize: '80px',
+                                color: theme.palette.common.lightGreen2,
                             }}
                         />
                     </Stack>
@@ -177,7 +182,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                             <Typography variant="body2">
                                                 Folio
                                             </Typography>
-                                            <Typography variant="overline">
+                                            <Typography
+                                                variant="overline"
+                                                textAlign="end"
+                                            >
                                                 {item.folionumber}
                                             </Typography>
                                         </Stack>
@@ -193,7 +201,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                                     <Typography variant="body2">
                                                         SIP Start Date
                                                     </Typography>
-                                                    <Typography variant="overline">
+                                                    <Typography
+                                                        variant="overline"
+                                                        textAlign="end"
+                                                    >
                                                         {convertTimestamp(
                                                             item.sipStartDate
                                                         )}
@@ -208,7 +219,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                                     <Typography variant="body2">
                                                         SIP End Date
                                                     </Typography>
-                                                    <Typography variant="overline">
+                                                    <Typography
+                                                        variant="overline"
+                                                        textAlign="end"
+                                                    >
                                                         {convertTimestamp(
                                                             item.sipEndDate
                                                         )}
@@ -225,7 +239,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                             <Typography variant="body2">
                                                 Mandate Name
                                             </Typography>
-                                            <Typography variant="overline">
+                                            <Typography
+                                                variant="overline"
+                                                textAlign="end"
+                                            >
                                                 {item.mandatename}
                                             </Typography>
                                         </Stack>
@@ -238,7 +255,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                             <Typography variant="body2">
                                                 Mandate Account
                                             </Typography>
-                                            <Typography variant="overline">
+                                            <Typography
+                                                variant="overline"
+                                                textAlign="end"
+                                            >
                                                 {item.mandateAccountno}
                                             </Typography>
                                         </Stack>
@@ -251,7 +271,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                             <Typography variant="body2">
                                                 Mandate Method
                                             </Typography>
-                                            <Typography variant="overline">
+                                            <Typography
+                                                variant="overline"
+                                                textAlign="end"
+                                            >
                                                 {item.mandateType === 'X'
                                                     ? 'Physical'
                                                     : 'Netbanking'}
@@ -319,6 +342,11 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
 
 const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
 const TransactionSuccessPageStyled = styled(Box)(({ theme }) => ({
+    [theme.breakpoints.up('md')]: {
+        maxWidth: theme.spacing(60),
+        margin: '0 auto',
+        backgroundColor: theme.palette.common.black,
+    },
     '.profile-box': {
         backgroundColor: 'black',
     },

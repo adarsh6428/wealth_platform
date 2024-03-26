@@ -9,7 +9,6 @@ import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import {
     Goal,
     IClientGoals,
-    LabelWithValue,
     TLumpSumInvestmentSchema,
     TSipInvestmentSchema,
     getInvestOptionsLumpSumSchema,
@@ -30,6 +29,18 @@ export interface IFolioDetails {
     goal: string
 }
 
+interface IMandateDetails {
+    label: string
+    value: number
+    amount: number
+}
+
+const initialMandate: IMandateDetails = {
+    label: 'New Mandate Requested',
+    value: 0,
+    amount: 0,
+}
+
 export const useInvestmentOptions = () => {
     const { investmentOptionsDetails, addToCart, fundDetails } =
         useMutualFundsContext()
@@ -46,14 +57,9 @@ export const useInvestmentOptions = () => {
     const [selectedTab, setSelectedTab] = useState<'SIP' | 'Lumpsum'>('SIP')
     const [goals, setGoals] = useState<Goal[]>()
 
-    const [mandates, setMandates] = useState<LabelWithValue<string | number>[]>(
-        [
-            {
-                label: 'New Mandate Requested',
-                value: 0,
-            },
-        ]
-    )
+    const [mandates, setMandates] = useState<IMandateDetails[]>([
+        initialMandate,
+    ])
     const [folios, setFolios] = useState<IFolioDetails[]>()
 
     const sipForm = useForm<TSipInvestmentSchema>({
@@ -122,6 +128,7 @@ export const useInvestmentOptions = () => {
             onSuccess: (res) => {
                 res?.data?.response?.map(
                     (mandate: {
+                        amount: number
                         mandataregistrationid: number
                         mandatename: string
                     }) =>
@@ -130,6 +137,7 @@ export const useInvestmentOptions = () => {
                             {
                                 label: mandate?.mandatename,
                                 value: mandate?.mandataregistrationid,
+                                amount: mandate?.amount,
                             },
                         ])
                 )
@@ -284,6 +292,20 @@ export const useInvestmentOptions = () => {
         [folios]
     )
 
+    const selectedMandate =
+        selectedTab === 'SIP'
+            ? parseFloat(sipForm.watch('mandate'))
+            : parseFloat(lumpsumForm.watch('mandate'))
+
+    const filteredMandateAmount = mandates?.find(
+        (item) => item.value === selectedMandate
+    )
+
+    const investingAmount =
+        selectedTab === 'SIP'
+            ? sipForm.watch('amount')
+            : lumpsumForm.watch('amount')
+
     return {
         sipForm,
         lumpsumForm,
@@ -299,6 +321,8 @@ export const useInvestmentOptions = () => {
         handleSubmit: handleInvestNow,
         goalOptions,
         folioOptions,
+        filteredMandateAmount,
+        investingAmount,
         customerId,
         bseId,
     }

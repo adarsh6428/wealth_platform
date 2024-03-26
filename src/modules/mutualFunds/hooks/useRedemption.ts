@@ -56,7 +56,7 @@ export const useRedemption = () => {
         resolver: yupResolver(
             redeemMFResolver({
                 isUnitSelected,
-                amountMultiplier: holdingDetails?.redemptionamountmultiple ?? 0,
+                amountMultiplier: holdingDetails?.redemptionamountmultiple ?? 1,
                 unitsMultiplier: holdingDetails?.redemptionqtymultiplier ?? 0,
                 maxAmount:
                     holdingDetails?.redemptionamountmaximum ||

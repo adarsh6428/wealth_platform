@@ -165,7 +165,7 @@ export const AgentMainProfile = () => {
                                 profilePerformanceRes?.performanceValue
                                     ? parseInt(
                                           profilePerformanceRes?.performanceValue ??
-                                              '',
+                                              0,
                                           10
                                       )
                                     : 0

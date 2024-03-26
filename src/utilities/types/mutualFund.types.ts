@@ -561,3 +561,10 @@ export interface IAddToCartRequest {
     schemeCode?: string
     folionumber: Nullable<string>
 }
+
+export interface IPurchaseOrderPayload {
+    cartIds: number[]
+    bseStarClientCode: string
+    emailId: string
+    phoneNo: string
+}

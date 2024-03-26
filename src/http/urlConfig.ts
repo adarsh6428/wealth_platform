@@ -86,6 +86,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
     getBseRegistrationData: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetBSERegistrationDatabyClientCode/${apiArgs?.bseClientCode}`,
     getBseDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetClientByParentCustomerIdAndInvestingType/${apiArgs?.customerId}/${apiArgs?.investingType}`,
+    purchaseOrder: `${MUTUAL_FUNDS_BASE_URL}/MFOrder/api/MFPurchaseOrder`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,

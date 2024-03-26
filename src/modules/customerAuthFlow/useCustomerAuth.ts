@@ -1,4 +1,4 @@
-import { AxiosResponse } from 'axios'
+import axios, { AxiosResponse } from 'axios'
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
@@ -6,6 +6,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import {
     ICustomerAllDetails,
     IMFResp,
+    IPurchaseOrderPayload,
     ISendOTP,
     IUnselectCart,
     IVerifyOTP,
@@ -28,6 +29,9 @@ export const useCustomerAuth = () => {
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
+
+    const [selectedCarts, setSelectedCarts] = useState<number[]>([])
+    const [selectedTab, setSelectedTab] = useState<string>('0')
 
     const getCustomer = useQuery(
         ['getCustomerAllDetails', customerId],
@@ -191,6 +195,24 @@ export const useCustomerAuth = () => {
         [VerifyOtp]
     )
 
+    const purchaseOrder = useMutation(
+        'purchaseOrder',
+        () =>
+            axios.post(getApiUrl('purchaseOrder'), {
+                cartIds: selectedCarts,
+                emailId: MFCartResponse?.[parseInt(selectedTab, 10)]?.emailId,
+                phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)]?.mobile,
+                bseStarClientCode: BSEStarClientCode ?? '',
+            } satisfies IPurchaseOrderPayload),
+        {
+            onSuccess: (res) => {
+                setVerifyOTPAPIResponse(res.data)
+                setOpenTransactionDialog(true)
+            },
+            onError: (error) => console.log(error),
+        }
+    )
+
     return {
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
@@ -203,5 +225,10 @@ export const useCustomerAuth = () => {
         timeRemaining,
         isOtpSent,
         customerData,
+        purchaseOrder,
+        selectedTab,
+        setSelectedTab,
+        selectedCarts,
+        setSelectedCarts,
     }
 }

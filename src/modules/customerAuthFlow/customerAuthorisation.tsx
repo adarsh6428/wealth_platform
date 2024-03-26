@@ -1,8 +1,7 @@
 import LaunchIcon from '@mui/icons-material/Launch'
-import { TabContext, TabList, TabPanel } from '@mui/lab'
+import { LoadingButton, TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Checkbox,
     Divider,
@@ -12,14 +11,13 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { InputWrapper } from 'src/components'
+import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
-import { maskEmail, maskPhoneNumber } from 'src/utilities/helpers/maskingData'
+import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
 import { CustomerAuthHeader } from './customerAuthHeader'
 import { TransactionSuccess } from './transactionSuccess'
@@ -31,8 +29,7 @@ export const CustomerAuthorisation = () => {
     const [mobOtp, setMobOtp] = useState('')
     const [emailOtp, setEmailOtp] = useState('')
     const [otpType, setOtpType] = useState('')
-    const [selectedCarts, setSelectedCarts] = useState<number[]>([])
-    const [selectedTab, setSelectedTab] = useState<string>('0')
+
     const {
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
@@ -45,7 +42,13 @@ export const CustomerAuthorisation = () => {
         timeRemaining,
         isOtpSent,
         customerData,
+        purchaseOrder,
+        selectedTab,
+        setSelectedTab,
+        selectedCarts,
+        setSelectedCarts,
     } = useCustomerAuth()
+
     const { formatCurrency } = useCountryContext()
     const updateOtpType = (value: string, type: string) => {
         if (type === 'Email') setEmailOtp(value)
@@ -126,7 +129,7 @@ export const CustomerAuthorisation = () => {
                 verifyOTPAPIResponse={verifyOTPAPIResponse}
                 customerData={customerData}
             />
-            <Stack sx={{ px: 2 }}>
+            <Stack sx={{ px: 2, flex: 1 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
@@ -455,7 +458,7 @@ export const CustomerAuthorisation = () => {
                     </Stack>
                 </Card>
 
-                {sendOTPAPIResponse ? (
+                {/* {sendOTPAPIResponse ? (
                     <Card
                         sx={{
                             p: 2,
@@ -486,11 +489,7 @@ export const CustomerAuthorisation = () => {
                                 onChange={(val) => updateOtpType(val, 'Email')}
                                 gap={1}
                             />
-                            {/* {true ? (
-                                <FormHelperText error={true}>
-                                    Wrong something
-                                </FormHelperText>
-                            ) : null} */}
+                            
                         </InputWrapper>
 
                         {isOtpSent && !!timeRemaining && (
@@ -550,11 +549,7 @@ export const CustomerAuthorisation = () => {
                                 onChange={(val) => updateOtpType(val, 'Mobile')}
                                 gap={1}
                             />
-                            {/* {true ? (
-                                <FormHelperText error={true}>
-                                    Wrong something
-                                </FormHelperText>
-                            ) : null} */}
+                          
                         </InputWrapper>
                         {isOtpSent && !!timeRemaining && (
                             <Typography
@@ -624,13 +619,27 @@ export const CustomerAuthorisation = () => {
                             Send Otp
                         </Button>
                     </Card>
-                )}
+                )} */}
             </Stack>
+            <ButtonContainer>
+                <LoadingButton
+                    variant="contained"
+                    fullWidth
+                    loading={purchaseOrder.isLoading}
+                    onClick={() => purchaseOrder.mutate()}
+                    disabled={selectedCarts.length === 0}
+                >
+                    Confirm
+                </LoadingButton>
+            </ButtonContainer>
         </CustomerAuthStyled>
     )
 }
 
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '100dvh',
     [theme.breakpoints.up('md')]: {
         maxWidth: theme.spacing(60),
         margin: 'auto',

@@ -12,7 +12,6 @@ import {
     MyAgents,
 } from './AgentManagerModules'
 import { AgentManagerLayout, AppLayout } from './components'
-import { Test } from './components/test'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
@@ -139,9 +138,8 @@ function App() {
                         />
                         <CountryProvider>
                             <Routes>
-                                <Route path="/test" element={<Test />} />
                                 <Route
-                                    path="/auth-status"
+                                    path="/auth-status/:customerId/:BSEStarClientCode"
                                     element={<AuthStatus />}
                                 />
                                 <Route

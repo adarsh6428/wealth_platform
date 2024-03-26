@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from 'axios'
+import { AxiosResponse } from 'axios'
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
@@ -198,7 +198,7 @@ export const useCustomerAuth = () => {
     const purchaseOrder = useMutation(
         'purchaseOrder',
         () =>
-            axios.post(getApiUrl('purchaseOrder'), {
+            authAxios.post(getApiUrl('purchaseOrder'), {
                 cartIds: selectedCarts,
                 emailId: MFCartResponse?.[parseInt(selectedTab, 10)]?.emailId,
                 phoneNo: MFCartResponse?.[parseInt(selectedTab, 10)]?.mobile,

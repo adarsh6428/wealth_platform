@@ -11,7 +11,6 @@ import { nomineeSchema } from 'src/utilities'
 import { NomineeForm } from '.'
 import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'
-import { NomineeAuthentication } from './nomineeAuth'
 import { AuthPrimaryClientDialog } from './nomineeAuth/AuthPrimaryClientDialog'
 
 const MAX_NOMINEES = 3
@@ -56,7 +55,9 @@ export const NomineeWrapper = () => {
         const invalidForm = savedForm
             .filter(({ nomineeId, isActive }) => nomineeId || isActive)
             .find((nominee) => !nomineeSchema.isValidSync(nominee))
+
         if (totalShare === 100 && !invalidForm) return handleNext()
+        console.log({ invalidForm })
         return false
     }
 
@@ -89,11 +90,11 @@ export const NomineeWrapper = () => {
                 open={isAuthPrimaryClientOpen}
                 onClose={() => setIsAuthPrimaryClientOpen(false)}
             />
-            <NomineeAuthentication
+            {/* <NomineeAuthentication
                 nomineeDetails={activeNominees}
                 getCustomerNominees={getCustomerNominees}
                 authenticationDetails={nominees?.authenticationDetails}
-            />
+            /> */}
             <Stack p={2} flex={1} direction="column" gap={2}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h5" fontWeight={800}>

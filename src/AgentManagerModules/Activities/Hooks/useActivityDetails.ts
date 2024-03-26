@@ -8,6 +8,7 @@ import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IMessageLogs,
     IPostComment,
     Nullable,
     makeBase64,
@@ -20,6 +21,8 @@ export const useActivityDetails = ({
     setDocs,
     activeComment,
     setActiveComment,
+    setIsActivityClosure,
+    setIsActivityRescheduling,
 }: {
     activity?: Nullable<IActivityDetails>
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
@@ -27,12 +30,17 @@ export const useActivityDetails = ({
     setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
     activeComment: string
     setActiveComment: React.Dispatch<SetStateAction<string>>
+    setIsActivityClosure: React.Dispatch<SetStateAction<boolean>>
+    setIsActivityRescheduling: React.Dispatch<SetStateAction<boolean>>
 }) => {
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
     const [activityComments, setActivityComments] =
         useState<Nullable<IComments[]>>(null)
     const [commentText, setCommentText] = useState('')
+    const [activityClosureSchedule, setActivityClosureSchedule] = useState<
+        IMessageLogs[]
+    >([])
     const { agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
 
@@ -146,6 +154,66 @@ export const useActivityDetails = ({
         }
     }
 
+    const handleOpenActivityClosure = () => {
+        setIsActivityClosure(true)
+        setIsActivityRescheduling(false)
+    }
+
+    const handleOpenActivityPostponement = () => {
+        setIsActivityClosure(false)
+        setIsActivityRescheduling(true)
+    }
+
+    const getClosureScheduleActivity = useQuery(
+        ['getActivityScheduleLog', activity],
+        () =>
+            authAxios.get(
+                getApiUrl('getActivityScheduleLog', {
+                    activityId: activity?.id ?? '',
+                })
+            ),
+        {
+            enabled: !!activity?.id,
+            onSuccess: (res) => {
+                setActivityClosureSchedule(res.data.response)
+            },
+        }
+    )
+
+    const postClosureForm = useMutation({
+        mutationFn: (payload: {
+            remark: string
+            stages: string
+            nextActivityDate?: string
+            status?: string
+        }) =>
+            authAxios.post(getApiUrl('postActivityScheduleLog'), {
+                activityScheduleId: activity?.id,
+                remark: payload.remark,
+                createdBy: userId,
+                stages: payload.stages,
+                status: payload.status ?? '',
+                nextActivityDate: payload.nextActivityDate ?? null,
+            }),
+        onSuccess: () => {
+            // queryClient.refetchQueries('getAgentActivities')
+            getClosureScheduleActivity.refetch()
+            // handleClose()
+        },
+    })
+
+    const handleRequestforClosureSchedule = (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => {
+        postClosureForm.mutate({
+            remark: payload.remark,
+            stages: payload.stages,
+            nextActivityDate: payload.date,
+        })
+    }
+
     return {
         customerData,
         getCustomer,
@@ -158,5 +226,9 @@ export const useActivityDetails = ({
         handleDocs,
         postActivityComment,
         handleDeleteDoc,
+        handleOpenActivityClosure,
+        handleOpenActivityPostponement,
+        handleRequestforClosureSchedule,
+        activityClosureSchedule,
     }
 }

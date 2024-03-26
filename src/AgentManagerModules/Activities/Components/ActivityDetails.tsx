@@ -21,14 +21,14 @@ import { useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import {
     ActivityCommentRoll,
-    Comments,
     IDocFormat,
     cardActivityDesText,
     cardActivityTitle,
     handleShowHideContent,
 } from 'src/modules/Home'
 import { IActivityDetails, Nullable } from 'src/utilities'
-import { useActivityDetails } from '..'
+import { Comments, useActivityDetails } from '..'
+import { ClosureReschedulingActivity } from './ClosureReschedulingActivity'
 
 interface ActivityDetailsProps {
     allActivities: Nullable<IActivityDetails[]>
@@ -60,6 +60,13 @@ export const AgentActivityDetails = ({
     const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
     const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
     const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
+    const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
+    const [isActivityRescheduling, setIsActivityRescheduling] =
+        useState<boolean>(false)
+    const [isReschedulingRequestOpen, setIsReschedulingRequestOpen] =
+        useState<boolean>(false)
+    const [isClosureCommentRequestOpen, setIsClosureCommentRequestOpen] =
+        useState<boolean>(false)
     const [searchParam, setSearchParam] = useSearchParams()
 
     const handleClose = () => {
@@ -109,6 +116,7 @@ export const AgentActivityDetails = ({
         handleDocs,
         postActivityComment,
         handleDeleteDoc,
+        activityClosureSchedule,
     } = useActivityDetails({
         activity,
         setIsAddCommentOpen,
@@ -116,6 +124,8 @@ export const AgentActivityDetails = ({
         setDocs,
         activeComment,
         setActiveComment,
+        setIsActivityClosure,
+        setIsActivityRescheduling,
     })
 
     return (
@@ -374,6 +384,24 @@ export const AgentActivityDetails = ({
                                 setCommentText={setCommentText}
                             />
                         )}
+
+                        {}
+                        <ClosureReschedulingActivity
+                            isClosureCommentRequestOpen={
+                                isClosureCommentRequestOpen
+                            }
+                            setIsClosureCommentRequestOpen={
+                                setIsClosureCommentRequestOpen
+                            }
+                            isReschedulingRequestOpen={
+                                isReschedulingRequestOpen
+                            }
+                            setIsReschedulingRequestOpen={
+                                setIsReschedulingRequestOpen
+                            }
+                            activityClosureSchedule={activityClosureSchedule}
+                            activity={activity}
+                        />
                     </Stack>
                 </Stack>
                 <ActivityCommentRoll

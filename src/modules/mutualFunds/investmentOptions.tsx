@@ -511,6 +511,11 @@ export function InvestmentOptions() {
                         variant="outlined"
                         color="secondary"
                         fullWidth
+                        disabled={
+                            filteredMandateAmount &&
+                            filteredMandateAmount.amount !== undefined &&
+                            filteredMandateAmount.amount < investingAmount
+                        }
                     >
                         Add to Cart
                     </Button>
@@ -519,11 +524,6 @@ export function InvestmentOptions() {
                         // onClick={form?.handleSubmit(handleSubmit)}
                         variant="contained"
                         fullWidth
-                        disabled={
-                            filteredMandateAmount &&
-                            filteredMandateAmount.amount !== undefined &&
-                            filteredMandateAmount.amount < investingAmount
-                        }
                     >
                         Go to Cart
                     </Button>

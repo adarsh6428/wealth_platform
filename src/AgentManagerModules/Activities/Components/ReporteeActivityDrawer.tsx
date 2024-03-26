@@ -82,7 +82,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
                 sx: {
                     background: theme.palette.common.black,
                     width: '100%',
-                    maxWidth: '540px',
+                    maxWidth: '600px',
                 },
             }}
             sx={{

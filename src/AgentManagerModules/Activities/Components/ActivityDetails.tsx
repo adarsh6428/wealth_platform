@@ -117,6 +117,7 @@ export const AgentActivityDetails = ({
         postActivityComment,
         handleDeleteDoc,
         activityClosureSchedule,
+        getClosureScheduleActivity,
     } = useActivityDetails({
         activity,
         setIsAddCommentOpen,
@@ -133,7 +134,7 @@ export const AgentActivityDetails = ({
             PaperProps={{
                 sx: {
                     width: '100%',
-                    maxWidth: '540px',
+                    maxWidth: '600px',
                     backgroundColor: 'background.default',
                 },
             }}
@@ -385,23 +386,34 @@ export const AgentActivityDetails = ({
                             />
                         )}
 
-                        {}
-                        <ClosureReschedulingActivity
-                            isClosureCommentRequestOpen={
-                                isClosureCommentRequestOpen
-                            }
-                            setIsClosureCommentRequestOpen={
-                                setIsClosureCommentRequestOpen
-                            }
-                            isReschedulingRequestOpen={
-                                isReschedulingRequestOpen
-                            }
-                            setIsReschedulingRequestOpen={
-                                setIsReschedulingRequestOpen
-                            }
-                            activityClosureSchedule={activityClosureSchedule}
-                            activity={activity}
-                        />
+                        {getClosureScheduleActivity.isFetching ? (
+                            <ActivityLoader />
+                        ) : (
+                            activityClosureSchedule.length > 0 && (
+                                <ClosureReschedulingActivity
+                                    isClosureCommentRequestOpen={
+                                        isClosureCommentRequestOpen
+                                    }
+                                    setIsClosureCommentRequestOpen={
+                                        setIsClosureCommentRequestOpen
+                                    }
+                                    isReschedulingRequestOpen={
+                                        isReschedulingRequestOpen
+                                    }
+                                    setIsReschedulingRequestOpen={
+                                        setIsReschedulingRequestOpen
+                                    }
+                                    activityClosureSchedule={
+                                        activityClosureSchedule
+                                    }
+                                    activity={activity}
+                                    // isActivityClosure={isActivityClosure}
+                                    // isActivityRescheduling={
+                                    //     isActivityRescheduling
+                                    // }
+                                />
+                            )
+                        )}
                     </Stack>
                 </Stack>
                 <ActivityCommentRoll

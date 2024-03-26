@@ -99,7 +99,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                 sx: {
                     background: theme.palette.common.black,
                     width: '100%',
-                    maxWidth: '520px',
+                    maxWidth: '600px',
                 },
             }}
             sx={{

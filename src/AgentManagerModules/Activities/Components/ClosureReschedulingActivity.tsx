@@ -1,5 +1,7 @@
-import { ExpandLess, ExpandMore, Timeline } from '@mui/icons-material'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { Close, ExpandLess, ExpandMore } from '@mui/icons-material'
 import {
+    Timeline,
     TimelineConnector,
     TimelineContent,
     TimelineDot,
@@ -9,22 +11,28 @@ import {
 } from '@mui/lab'
 import {
     Box,
+    Button,
     Card,
     Chip,
     Collapse,
+    Dialog,
     Divider,
     IconButton,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
-import { SetStateAction } from 'react'
+import { SetStateAction, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { DateInput, TextInput } from 'src/components'
 import { useAgentManagerStore } from 'src/providers'
 import {
     IActivityDetails,
     IMessageLogs,
     Nullable,
     formatDateRelative,
+    yup,
 } from 'src/utilities'
 
 export const ClosureReschedulingActivity = ({
@@ -53,23 +61,51 @@ export const ClosureReschedulingActivity = ({
         ) ?? []
 
     return (
-        activityClosureLog.length > 0 && (
-            <>
-                <Stack flexDirection="row" gap={0.5}>
-                    <Box
-                        justifyContent="center"
-                        component="img"
-                        src="/assets/icons/closure_request.svg"
+        <>
+            {activityClosureLog.length > 0 && (
+                <>
+                    <Stack flexDirection="row" gap={0.5}>
+                        <Box
+                            justifyContent="center"
+                            component="img"
+                            src="/assets/icons/closure_request.svg"
+                        />
+                        <Typography variant="h5">Closure Request</Typography>
+                    </Stack>
+                    <SecondaryComment
+                        isOpen={isClosureCommentRequestOpen}
+                        handleOpenClose={setIsClosureCommentRequestOpen}
+                        messageLogs={activityClosureLog}
                     />
-                    <Typography variant="h5">Closure Request</Typography>
-                </Stack>
-                <SecondaryComment
-                    isOpen={isClosureCommentRequestOpen}
-                    handleOpenClose={setIsClosureCommentRequestOpen}
-                    messageLogs={activityClosureLog}
-                />
-            </>
-        )
+                </>
+            )}
+
+            {activityPostponementLog.length > 0 && (
+                <>
+                    <Stack flexDirection="row" gap={0.5}>
+                        <Box
+                            justifyContent="center"
+                            component="img"
+                            src="/assets/icons/closure_request.svg"
+                        />
+                        <Typography variant="h5">
+                            Rescheduling Request
+                        </Typography>
+                    </Stack>
+                    <SecondaryComment
+                        isOpen={isReschedulingRequestOpen}
+                        handleOpenClose={setIsReschedulingRequestOpen}
+                        messageLogs={
+                            activityClosureSchedule?.filter(
+                                (activity) =>
+                                    activity.stages === 'REQUEST_RESCHEDULE'
+                            ) ?? []
+                        }
+                        activity={activity}
+                    />
+                </>
+            )}
+        </>
     )
 }
 
@@ -84,8 +120,15 @@ const SecondaryComment = ({
     messageLogs: IMessageLogs[]
     activity?: IActivityDetails | undefined
 }) => {
-    // const { userLoggedInData } = useLoginStore()
+    type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     const { agentLoggedInData } = useAgentManagerStore()
+    const [currentDialogStatus, setCurrentDialogStatus] = useState<
+        'approve' | 'deny'
+    >('deny')
+    const [activeDialog, setActiveDialog] =
+        useState<StageType>('REQUEST_CLOSED')
+    const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
+
     return (
         <Card>
             <Timeline
@@ -163,6 +206,48 @@ const SecondaryComment = ({
                                     {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
                                             ${format(new Date(messageLogs[0].nextActivityDate ?? 0), 'dd-MMM-yy')}`}
                                 </Typography>
+                            )}
+
+                            {messageLogs[0].status === '' && (
+                                <Stack flexDirection="row" gap={1}>
+                                    <Button
+                                        variant="contained"
+                                        sx={{
+                                            flex: 1,
+                                            backgroundColor:
+                                                'common.redWarning',
+                                            fontSize: '13px',
+                                        }}
+                                        onClick={() => {
+                                            setCurrentDialogStatus('deny')
+                                            setActiveDialog(
+                                                messageLogs[0]
+                                                    .stages as StageType
+                                            )
+                                            setIsDialogOpen(true)
+                                        }}
+                                    >
+                                        Deny Rescheduling
+                                    </Button>
+                                    <Button
+                                        variant="contained"
+                                        sx={{
+                                            flex: 1,
+                                            backgroundColor: 'common.greenWarm',
+                                            fontSize: '13px',
+                                        }}
+                                        onClick={() => {
+                                            setCurrentDialogStatus('approve')
+                                            setActiveDialog(
+                                                messageLogs[0]
+                                                    .stages as StageType
+                                            )
+                                            setIsDialogOpen(true)
+                                        }}
+                                    >
+                                        Approve Rescheduling
+                                    </Button>
+                                </Stack>
                             )}
                         </Stack>
                     </TimelineContent>
@@ -272,6 +357,110 @@ const SecondaryComment = ({
                     </Stack>
                 </>
             )}
+
+            <ReschedulingClosureDialog
+                currentDialogStatus={currentDialogStatus}
+                isDialogOpen={isDialogOpen}
+                setIsDialogOpen={setIsDialogOpen}
+                activeDialog={activeDialog}
+            />
         </Card>
+    )
+}
+
+const ReschedulingClosureDialog = ({
+    currentDialogStatus,
+    activeDialog,
+    isDialogOpen,
+    setIsDialogOpen,
+}: {
+    currentDialogStatus: 'approve' | 'deny'
+    activeDialog: 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
+    isDialogOpen: boolean
+    setIsDialogOpen: React.Dispatch<SetStateAction<boolean>>
+}) => {
+    const theme = useTheme()
+
+    const reschedulingForm = useForm({
+        defaultValues: {
+            date: '',
+            comment: '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                date: yup.string().required('Date is required'),
+                comment: yup.string().required('Comment is required'),
+            })
+        ),
+    })
+
+    const closureForm = useForm({
+        defaultValues: {
+            comment: '',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                comment: yup.string().required('Comment is required'),
+            })
+        ),
+    })
+
+    const form =
+        activeDialog === 'REQUEST_CLOSED' ? closureForm : reschedulingForm
+
+    return (
+        <Dialog
+            open={isDialogOpen}
+            onClose={() => setIsDialogOpen(false)}
+            PaperProps={{
+                style: {
+                    padding: theme.spacing(3),
+                    backgroundColor: 'background.default',
+                },
+            }}
+        >
+            <Stack flexDirection="row" justifyContent="space-between" gap={1}>
+                <Typography variant="h4">Rescheduling</Typography>
+                <IconButton onClick={() => setIsDialogOpen(false)}>
+                    <Close />
+                </IconButton>
+            </Stack>
+            <FormProvider {...form}>
+                <Stack gap={1}>
+                    {activeDialog === 'REQUEST_RESCHEDULE' && (
+                        <DateInput
+                            name="date"
+                            label="Date"
+                            placeholder="Enter Date"
+                        />
+                    )}
+
+                    <TextInput
+                        name="comment"
+                        label="Comment"
+                        placeholder="Enter Comment"
+                        // sx={{ width: '100%', maxWidth: '480px' }}
+                        sx={{ width: '480px' }}
+                        multiline
+                        maxRows={4}
+                    />
+                    <Stack flexDirection="row" justifyContent="flex-end">
+                        <Button
+                            type="submit"
+                            sx={{
+                                backgroundColor:
+                                    currentDialogStatus === 'approve'
+                                        ? 'common.greenWarm'
+                                        : 'common.redWarning',
+                            }}
+                        >
+                            {currentDialogStatus === 'approve'
+                                ? 'Approve Closure'
+                                : 'Deny Closure'}
+                        </Button>
+                    </Stack>
+                </Stack>
+            </FormProvider>
+        </Dialog>
     )
 }

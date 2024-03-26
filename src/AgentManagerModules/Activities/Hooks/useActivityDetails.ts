@@ -230,5 +230,6 @@ export const useActivityDetails = ({
         handleOpenActivityPostponement,
         handleRequestforClosureSchedule,
         activityClosureSchedule,
+        getClosureScheduleActivity,
     }
 }

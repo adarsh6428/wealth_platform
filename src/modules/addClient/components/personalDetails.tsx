@@ -16,7 +16,7 @@ import {
     styled,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
     AutoCompleteInput,
@@ -27,7 +27,7 @@ import {
     TextInput,
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
-import { ESmokingStatus } from 'src/utilities'
+import { ESmokingStatus, TAgentAddressSchema } from 'src/utilities'
 import {
     TaxStatusMastersToUse,
     countryMasters,
@@ -49,6 +49,15 @@ export const PersonalDetails = () => {
         setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
+    const isCommunicationAddSame =
+        kycSummaryForm.getValues('isCommunicationAddSame') || false
+    const syncAddress = useCallback(
+        (name: keyof TAgentAddressSchema, value: string) => {
+            if (!isCommunicationAddSame) return
+            kycSummaryForm.setValue(`addresses.1.${name}`, value)
+        },
+        [isCommunicationAddSame, kycSummaryForm]
+    )
 
     return (
         <Stack>
@@ -147,6 +156,10 @@ export const PersonalDetails = () => {
                                 name="addresses.0.line1"
                                 label="Line 1 *"
                                 placeholder="Enter Line 1"
+                                onChangeAction={(value) =>
+                                    syncAddress('line1', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
@@ -154,6 +167,10 @@ export const PersonalDetails = () => {
                                 name="addresses.0.line2"
                                 label="Line 2 *"
                                 placeholder="Enter Line 2"
+                                onChangeAction={(value) =>
+                                    syncAddress('line2', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
@@ -161,6 +178,10 @@ export const PersonalDetails = () => {
                                 name="addresses.0.line3"
                                 label="Line 3"
                                 placeholder="Enter Line 3"
+                                onChangeAction={(value) =>
+                                    syncAddress('line3', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <AutoCompleteInput
                                 variant="light"
@@ -175,6 +196,12 @@ export const PersonalDetails = () => {
                                         0
                                     )
                                 }}
+                                onChangeAction={(value) =>
+                                    syncAddress(
+                                        'countryName',
+                                        (value ?? '')?.toString()
+                                    )
+                                }
                             />
                             {kycSummaryForm.watch('addresses.0.countryName') ===
                             COUNTRY_INDIA ? (
@@ -185,6 +212,12 @@ export const PersonalDetails = () => {
                                     name="addresses.0.state"
                                     label="State *"
                                     placeholder="Select State"
+                                    onChangeAction={(value) =>
+                                        syncAddress(
+                                            'state',
+                                            (value ?? '')?.toString()
+                                        )
+                                    }
                                 />
                             ) : (
                                 <TextInput
@@ -194,6 +227,12 @@ export const PersonalDetails = () => {
                                     alphabetsOnly
                                     variant="light"
                                     placeholder="Enter State"
+                                    onChangeAction={(value) =>
+                                        syncAddress(
+                                            'state',
+                                            (value ?? '')?.toString()
+                                        )
+                                    }
                                 />
                             )}
 
@@ -204,6 +243,10 @@ export const PersonalDetails = () => {
                                 label="City *"
                                 alphabetsOnly
                                 placeholder="Enter City"
+                                onChangeAction={(value) =>
+                                    syncAddress('city', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
@@ -213,6 +256,10 @@ export const PersonalDetails = () => {
                                 label="Pin Code *"
                                 placeholder="Enter Pin Code"
                                 maxLength={6}
+                                onChangeAction={(value) =>
+                                    syncAddress('pinCode', value?.toString())
+                                }
+                                autoComplete="off"
                             />
 
                             <Stack

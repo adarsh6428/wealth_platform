@@ -42,6 +42,7 @@ export const ClosureReschedulingActivity = ({
     setIsReschedulingRequestOpen,
     activityClosureSchedule,
     activity,
+    handleRequestforClosureSchedule,
 }: {
     isClosureCommentRequestOpen: boolean
     setIsClosureCommentRequestOpen: React.Dispatch<SetStateAction<boolean>>
@@ -49,6 +50,11 @@ export const ClosureReschedulingActivity = ({
     setIsReschedulingRequestOpen: React.Dispatch<SetStateAction<boolean>>
     activityClosureSchedule: Nullable<IMessageLogs[]>
     activity: IActivityDetails | undefined
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => void
 }) => {
     const activityClosureLog =
         activityClosureSchedule?.filter(
@@ -76,6 +82,9 @@ export const ClosureReschedulingActivity = ({
                         isOpen={isClosureCommentRequestOpen}
                         handleOpenClose={setIsClosureCommentRequestOpen}
                         messageLogs={activityClosureLog}
+                        handleRequestforClosureSchedule={
+                            handleRequestforClosureSchedule
+                        }
                     />
                 </>
             )}
@@ -102,6 +111,9 @@ export const ClosureReschedulingActivity = ({
                             ) ?? []
                         }
                         activity={activity}
+                        handleRequestforClosureSchedule={
+                            handleRequestforClosureSchedule
+                        }
                     />
                 </>
             )}
@@ -114,11 +126,17 @@ const SecondaryComment = ({
     handleOpenClose,
     messageLogs,
     activity,
+    handleRequestforClosureSchedule,
 }: {
     isOpen: boolean
     handleOpenClose: React.Dispatch<SetStateAction<boolean>>
     messageLogs: IMessageLogs[]
     activity?: IActivityDetails | undefined
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => void
 }) => {
     type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     const { agentLoggedInData } = useAgentManagerStore()
@@ -363,6 +381,9 @@ const SecondaryComment = ({
                 isDialogOpen={isDialogOpen}
                 setIsDialogOpen={setIsDialogOpen}
                 activeDialog={activeDialog}
+                handleRequestforClosureSchedule={
+                    handleRequestforClosureSchedule
+                }
             />
         </Card>
     )
@@ -373,40 +394,41 @@ const ReschedulingClosureDialog = ({
     activeDialog,
     isDialogOpen,
     setIsDialogOpen,
+    handleRequestforClosureSchedule,
 }: {
     currentDialogStatus: 'approve' | 'deny'
     activeDialog: 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     isDialogOpen: boolean
     setIsDialogOpen: React.Dispatch<SetStateAction<boolean>>
+    handleRequestforClosureSchedule: (payload: {
+        remark: string
+        stages: string
+        date?: string
+    }) => void
 }) => {
     const theme = useTheme()
 
-    const reschedulingForm = useForm({
+    const form = useForm({
         defaultValues: {
             date: '',
             comment: '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                date: yup.string().required('Date is required'),
+                date: yup.string(),
                 comment: yup.string().required('Comment is required'),
             })
         ),
     })
 
-    const closureForm = useForm({
-        defaultValues: {
-            comment: '',
-        },
-        resolver: yupResolver(
-            yup.object().shape({
-                comment: yup.string().required('Comment is required'),
-            })
-        ),
+    const handleFormSubmit = form.handleSubmit((values) => {
+        handleRequestforClosureSchedule({
+            // TODO: Fix function data
+            date: values.date,
+            remark: values.comment,
+            stages: activeDialog,
+        })
     })
-
-    const form =
-        activeDialog === 'REQUEST_CLOSED' ? closureForm : reschedulingForm
 
     return (
         <Dialog
@@ -453,6 +475,7 @@ const ReschedulingClosureDialog = ({
                                         ? 'common.greenWarm'
                                         : 'common.redWarning',
                             }}
+                            onClick={handleFormSubmit}
                         >
                             {currentDialogStatus === 'approve'
                                 ? 'Approve Closure'

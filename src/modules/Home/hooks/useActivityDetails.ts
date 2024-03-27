@@ -213,7 +213,7 @@ export const useActivityDetails = ({
                 remark: payload.remark,
                 createdBy: userId,
                 stages: payload.stages,
-                status: payload.status ?? '',
+                status: 'REQUEST_FOR_APPROVAL',
                 nextActivityDate: payload.nextActivityDate ?? null,
             }),
         onSuccess: () => {

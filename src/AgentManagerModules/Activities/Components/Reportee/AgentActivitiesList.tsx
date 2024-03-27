@@ -3,7 +3,7 @@ import { Box, Card, Divider, Stack, Typography, styled } from '@mui/material'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { EActivityPriority, IActivityDetails, Nullable } from 'src/utilities'
-import { AgentActivityDetails } from './ActivityDetails'
+import { AgentActivityDetails } from '.'
 
 interface IActivityProps {
     pendingActivities: Nullable<IActivityDetails[]>

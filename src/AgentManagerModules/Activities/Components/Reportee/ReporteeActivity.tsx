@@ -17,8 +17,8 @@ import {
 } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
 import { useAgentManagerContext } from 'src/providers'
-import { DueComponent, ReporteeActivityDrawer } from '.'
-import { useAgentActivityReporteeData } from '..'
+import { ReporteeActivityDrawer, useAgentActivityReporteeData } from '../..'
+import { DueComponent } from '../Common'
 
 export const ReporteeActivity = () => {
     const theme = useTheme()

@@ -26,7 +26,8 @@ import { differenceInDays } from 'date-fns'
 import { PerformanceProgress } from 'src/components'
 import { cardActivityDesText, cardActivityTitle } from 'src/modules/Home'
 import { convertTimestamp } from 'src/utilities'
-import { PriorityIcons, useActivityDrawerFunctions } from '..'
+import { useActivityDrawerFunctions } from '../..'
+import { PriorityIcons } from '../Common'
 
 interface IActivityDrawerProps {
     activityDrawerOpen: boolean

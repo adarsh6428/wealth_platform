@@ -19,7 +19,7 @@ import { authAxios, getApiUrl } from 'src/http'
 import { Calender } from 'src/modules/Home'
 import { useAgentManagerContext } from 'src/providers'
 import { IActivityDetails, Nullable } from 'src/utilities'
-import { AgentActivitiesActivities, useAgentActivityReporteeData } from '..'
+import { AgentActivitiesActivities, useAgentActivityReporteeData } from '../..'
 
 interface IReporteeActivityDrawerProps {
     reporteeActivityDrawerOpen: boolean

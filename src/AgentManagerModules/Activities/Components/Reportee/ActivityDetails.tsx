@@ -27,7 +27,8 @@ import {
     handleShowHideContent,
 } from 'src/modules/Home'
 import { IActivityDetails, Nullable } from 'src/utilities'
-import { Comments, useActivityDetails } from '..'
+import { useActivityDetails } from '../..'
+import { Comments } from '../Common/ActivityComment'
 import { ClosureReschedulingActivity } from './ClosureReschedulingActivity'
 
 interface ActivityDetailsProps {
@@ -118,6 +119,7 @@ export const AgentActivityDetails = ({
         handleDeleteDoc,
         activityClosureSchedule,
         getClosureScheduleActivity,
+        handleRequestforClosureSchedule,
     } = useActivityDetails({
         activity,
         setIsAddCommentOpen,
@@ -407,6 +409,9 @@ export const AgentActivityDetails = ({
                                         activityClosureSchedule
                                     }
                                     activity={activity}
+                                    handleRequestforClosureSchedule={
+                                        handleRequestforClosureSchedule
+                                    }
                                     // isActivityClosure={isActivityClosure}
                                     // isActivityRescheduling={
                                     //     isActivityRescheduling

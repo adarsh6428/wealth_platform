@@ -1,7 +1,10 @@
 import { Box, styled } from '@mui/material'
-import { AgentListStyles } from 'src/AgentManagerModules'
+import {
+    ActivityTypeList,
+    AgentListStyles,
+    ReporteeActivity,
+} from 'src/AgentManagerModules'
 import { useAgentManagerContext } from 'src/providers'
-import { ActivityTypeList, ReporteeActivity } from '.'
 
 export const ActivityList = () => {
     const { activityShow } = useAgentManagerContext()

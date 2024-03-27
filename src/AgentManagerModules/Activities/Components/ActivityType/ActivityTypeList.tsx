@@ -20,8 +20,8 @@ import {
 } from '@mui/x-data-grid'
 import { SetStateAction, useEffect, useState } from 'react'
 import { useAgentManagerContext } from 'src/providers'
-import { ActivityDrawer, PriorityIcons } from '.'
-import { useAgentActivityTypeData } from '..'
+import { ActivityDrawer, useAgentActivityTypeData } from '../..'
+import { PriorityIcons } from '../Common'
 
 export const ActivityTypeList = () => {
     const theme = useTheme()

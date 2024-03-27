@@ -292,7 +292,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
 
     const theme = useTheme()
 
-    const [limit, setLimit] = useState(25)
+    const [limit, setLimit] = useState(50)
     const { searchedLeads, startNewForm } = useStartNew({
         newStartLeads: newStartLeads ?? [],
         selectedTab,
@@ -509,7 +509,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 sx={{ my: 1 }}
                                 size="large"
                                 variant="contained"
-                                onClick={() => setLimit((prev) => prev + 20)}
+                                onClick={() => setLimit((prev) => prev + 50)}
                             >
                                 Show more
                             </Button>

@@ -2,6 +2,7 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import { Tab, alpha, useTheme } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
+import { LoadingAnimation } from 'src/components'
 import { OngoingLeads, StartNew } from '.'
 import { useSell } from '..'
 
@@ -15,8 +16,15 @@ export function Sell() {
         newParams.set('tab', newValue)
         setSearchParam(newParams, { replace: true })
     }
-    const { formattedLeads, form, leadData } = useSell()
+    const { formattedLeads, form, leadData, getLeadData } = useSell()
     const value = searchParam.get('tab') || 'ONGOING'
+
+    if (
+        getLeadData.some((result: { isLoading: boolean }) => result.isLoading)
+    ) {
+        return <LoadingAnimation />
+    }
+
     return (
         <TabContext value={value}>
             <TabList

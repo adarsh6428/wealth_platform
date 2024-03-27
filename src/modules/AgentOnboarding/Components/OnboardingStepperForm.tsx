@@ -2,6 +2,7 @@ import {
     Done,
     ErrorOutlineOutlined,
     HelpOutlineOutlined,
+    LogoutOutlined,
     OpenInNewOutlined,
 } from '@mui/icons-material'
 import {
@@ -99,6 +100,7 @@ export const OnboardingStepperForm = () => {
 
                         <Link
                             to="https://www.wealth-right.com/about"
+                            target="_blank"
                             style={{ width: '100%', textDecoration: 'none' }}
                         >
                             <Stack direction="row" gap={1}>
@@ -136,18 +138,33 @@ export const OnboardingStepperForm = () => {
                         </List>
 
                         <Divider />
-                        <Link
-                            style={{ textDecoration: 'none' }}
-                            target="_blank"
-                            to="https://www.wealth-right.com/contact"
+                        <Stack
+                            flexDirection="row"
+                            gap={2}
+                            justifyContent="space-between"
                         >
-                            <Stack direction="row" gap={1}>
-                                <Typography color="info.main" fontWeight={700}>
-                                    Contact Support
-                                </Typography>
-                                <HelpOutlineOutlined color="info" />
-                            </Stack>
-                        </Link>
+                            <Link
+                                style={{ textDecoration: 'none' }}
+                                target="_blank"
+                                to="https://www.wealth-right.com/contact"
+                            >
+                                <Stack direction="row" gap={1}>
+                                    <Typography
+                                        color="info.main"
+                                        fontWeight={700}
+                                    >
+                                        Contact Support
+                                    </Typography>
+                                    <HelpOutlineOutlined color="info" />
+                                </Stack>
+                            </Link>
+                            <Link
+                                style={{ textDecoration: 'none' }}
+                                to="/agent-onboarding/logout"
+                            >
+                                <LogoutOutlined color="info" />
+                            </Link>
+                        </Stack>
                     </Stack>
                 </Stack>
             ) : null}

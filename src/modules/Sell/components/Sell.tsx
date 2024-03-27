@@ -19,11 +19,13 @@ export function Sell() {
     const { formattedLeads, form, leadData, getLeadData } = useSell()
     const value = searchParam.get('tab') || 'ONGOING'
 
-    return getLeadData.some(
-        (result: { isLoading: boolean }) => result.isLoading
-    ) ? (
-        <LoadingAnimation />
-    ) : (
+    if (
+        getLeadData.some((result: { isLoading: boolean }) => result.isLoading)
+    ) {
+        return <LoadingAnimation />
+    }
+
+    return (
         <TabContext value={value}>
             <TabList
                 onChange={handleChange}

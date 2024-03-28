@@ -5,29 +5,13 @@ import { useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { useLocation, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { IBseClientOption, Nullable, yup } from 'src/utilities'
-
-export interface IHoldingDetailsResp {
-    mstarId: string
-    amountInvested: number
-    currentValue: number
-    folioNo: string
-    goal: string
-    maximumredemptionqty: null
-    minimumredemptionquantity: number
-    nav: number
-    oneDayAmountChange: number
-    orderType: string[]
-    redemptionAllowed: string
-    redemptionamountmaximum: number
-    redemptionamountminimum: number
-    redemptionamountmultiple: number
-    redemptionqtymultiplier: number
-    returns: number
-    schemeName: string
-    units: number
-    xirr: number
-}
+import { useHoldingsContext } from 'src/providers'
+import {
+    IBseClientOption,
+    IHoldingDetailsResp,
+    Nullable,
+    yup,
+} from 'src/utilities'
 
 export interface IHoldingDetails {
     clientCode: string
@@ -41,7 +25,6 @@ export interface ITransaction {
 }
 
 export const useHoldingsDetails = () => {
-    const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
     const [transactions, setTransactions] =
         useState<Nullable<ITransaction[]>>(null)
     const [bseRegisteredDetails, setBseRegisteredDetails] =
@@ -49,10 +32,15 @@ export const useHoldingsDetails = () => {
     const { pathname } = useLocation()
     const { customerId, BSEStarClientCode, schemeCode, folioNumber } =
         useParams()
+    const { holdingDetails } = useHoldingsContext()
 
     const form = useForm({
         defaultValues: {
-            goalFinancialSecurityLink: 'none',
+            goalFinancialSecurityLink:
+                !holdingDetails?.goal ||
+                holdingDetails?.goal?.toLowerCase() === 'independent purchase'
+                    ? 'none'
+                    : holdingDetails?.goal,
         },
         resolver: yupResolver(
             yup.object({
@@ -72,7 +60,6 @@ export const useHoldingsDetails = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response as IHoldingDetailsResp
-                setHoldingDetails(resData)
                 form.reset({
                     goalFinancialSecurityLink:
                         !resData?.goal ||
@@ -89,6 +76,7 @@ export const useHoldingsDetails = () => {
                 !!folioNumber,
         }
     )
+
     const getUserTransactions = useQuery(
         ['getUserTransactions'],
         () =>

@@ -1,75 +1,63 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import axios from 'axios'
-import { compareAsc } from 'date-fns'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import { useMutation, useQuery } from 'react-query'
+import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
-import { useDebounce } from 'src/hooks'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     useCustomerContext,
+    useHoldingsContext,
     useLoginStore,
     useMutualFundsContext,
 } from 'src/providers'
 import { IAddToCartRequest, Nullable } from 'src/utilities'
 import { redeemMFResolver } from 'src/utilities/validation/redeem.resolver'
-import { IHoldingDetailsResp } from '.'
-import { IExitLoadDetail } from '../redemption'
+import { IExitLoadDetail, ORDER_TYPE_MAP } from '..'
+import { useExitLoad } from './useExitLoad'
+import { useExitLoadData } from './useExitLoadData'
 
 export const useRedemption = () => {
     const [isUnitSelected, setIsUnitSelected] = useState(false)
-    const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
     const { userLoggedInData } = useLoginStore()
+    const { holdingDetails } = useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
     const { customerData } = useCustomerContext()
 
-    const exitLoadData = useMemo(() => {
-        if (!exitLoadDetails) return null
-        const total = exitLoadDetails.reduce(
-            (acc, { lockedUnits, avaialableUnits, remainingUnits }) => ({
-                totalLockedUnits: acc.totalLockedUnits + lockedUnits,
-                totalRemainingUnits: acc.totalRemainingUnits + remainingUnits,
-                totalAvailableUnits: acc.totalAvailableUnits + avaialableUnits,
-            }),
-            {
-                totalLockedUnits: 0,
-                totalRemainingUnits: 0,
-                totalAvailableUnits: 0,
-            }
-        )
-        return {
-            totalLockedUnits: Math.trunc(total.totalLockedUnits * 100) / 100,
-            totalRemainingUnits:
-                Math.trunc(total.totalRemainingUnits * 100) / 100,
-            totalAvailableUnits:
-                Math.trunc(total.totalAvailableUnits * 100) / 100,
-        }
-    }, [exitLoadDetails])
+    const { exitLoadData } = useExitLoadData({
+        exitLoadDetails,
+    })
 
     const form = useForm({
         mode: 'all',
         resolver: yupResolver(
             redeemMFResolver({
                 isUnitSelected,
-                amountMultiplier: holdingDetails?.redemptionamountmultiple ?? 0,
-                unitsMultiplier: holdingDetails?.redemptionqtymultiplier ?? 0,
+                amountMultiplier:
+                    holdingDetails?.bseschememaster?.redemptionamountmultiple ??
+                    1,
+                unitsMultiplier:
+                    holdingDetails?.bseschememaster?.redemptionqtymultiplier ??
+                    0.001,
                 maxAmount:
-                    holdingDetails?.redemptionamountmaximum ||
+                    holdingDetails?.bseschememaster?.redemptionamountmaximum ||
                     Math.trunc(
                         (exitLoadData?.totalAvailableUnits ?? 0) *
                             (holdingDetails?.nav ?? 0)
                     ),
-                minAmount: holdingDetails?.redemptionamountminimum ?? 0,
+                minAmount:
+                    holdingDetails?.bseschememaster?.redemptionamountminimum ??
+                    0,
                 maxUnits: Number(
-                    holdingDetails?.maximumredemptionqty ||
+                    holdingDetails?.bseschememaster?.maximumredemptionqty ||
                         exitLoadData?.totalAvailableUnits
                 ),
-                minUnits: holdingDetails?.minimumredemptionquantity ?? 0,
+                minUnits:
+                    holdingDetails?.bseschememaster
+                        ?.minimumredemptionquantity ?? 0,
             })
         ),
     })
@@ -79,8 +67,13 @@ export const useRedemption = () => {
         name: ['units', 'amount'],
     })
 
-    const debouncedUnit = useDebounce(units, 500)
-    const debouncedAmount = useDebounce(amount, 500)
+    const { exitLoad } = useExitLoad({
+        units: units ?? 0,
+        amount: amount ?? 0,
+        isUnitSelected,
+        setExitLoadDetails,
+        exitLoadDetails,
+    })
 
     const postToCart = useMutation(
         ['addToCart'],
@@ -89,8 +82,8 @@ export const useRedemption = () => {
         {
             onSuccess: () => {
                 sendAuthLink()
-                getExitLoad.refetch()
-                holdingBySchemeCodeAndFolioNo.refetch()
+                // getExitLoad.refetch()
+                // holdingBySchemeCodeAndFolioNo.refetch()
             },
             onError: (error) => console.log(error),
         }
@@ -102,10 +95,10 @@ export const useRedemption = () => {
                 agentId: userLoggedInData?.userid ?? '',
                 customerid: customerId ?? '',
                 mstarid: holdingDetails?.mstarId ?? '',
-                type: 'Lumpsum',
+                type: 'Redemption',
                 amount: values.amount ?? 0,
                 schemeCode: schemeCode ?? '',
-                orderType: 'Redemption',
+                orderType: ORDER_TYPE_MAP.Redemption,
                 allRedeem: !!values.allRedeem,
                 bankId: values.bankAccount,
                 goalorfinancialsecuritylink: holdingDetails?.goal ?? 'none',
@@ -118,67 +111,20 @@ export const useRedemption = () => {
         }
     )
 
-    const getExitLoad = useQuery(
-        ['postExitLoad', !isUnitSelected ? debouncedAmount : debouncedUnit],
-        () =>
-            axios.post(getApiUrl('postExitLoad'), {
-                clientCode: BSEStarClientCode,
-                folioNo: folioNumber,
-                schemeCode: schemeCode ?? '',
-                amount: isUnitSelected ? null : debouncedAmount || 0,
-                units: !isUnitSelected ? null : debouncedUnit || 0,
-            }),
-        {
-            onSuccess: (res) => {
-                const resData = res.data.response as IExitLoadDetail[]
-                setExitLoadDetails(
-                    resData
-                        ?.slice()
-                        .sort((a, b) =>
-                            compareAsc(
-                                new Date(a.orderdate),
-                                new Date(b.orderdate)
-                            )
-                        )
-                )
-            },
-            enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,
-        }
-    )
-
-    const holdingBySchemeCodeAndFolioNo = useQuery(
-        ['HoldingBySchemeCodeAndFolioNo'],
-        () =>
-            authAxios.post(getApiUrl('HoldingBySchemeCodeAndFolioNo'), {
-                clientCode: BSEStarClientCode ?? '',
-                schemeCode: schemeCode ?? '',
-                folioNo: folioNumber ?? '',
-            }),
-        {
-            onSuccess: (res) => {
-                const resData = res.data.response as IHoldingDetailsResp
-                setHoldingDetails(resData)
-            },
-            onError: (error) => console.log(error),
-            enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,
-        }
-    )
-
     const bankAccountOptions = customerData?.bankDetails?.map((bank) => ({
         label: `${bank.bankName} BANK **${bank.bankAccountNo.slice(-4)}`,
         value: bank.customerBankdetailsId,
     }))
 
     return {
-        units,
-        postToCart,
-        isUnitSelected,
-        setIsUnitSelected,
         form,
         handleRedemptionSubmit,
         bankAccountOptions,
         exitLoadData,
         holdingDetails,
-        exitLoadDetails,
+        isUnitSelected,
+        setIsUnitSelected,
+        postToCart,
+        exitLoad,
     }
 }

@@ -23,7 +23,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
@@ -292,26 +292,17 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
 
     const theme = useTheme()
 
+    const [limit, setLimit] = useState(50)
     const { searchedLeads, startNewForm } = useStartNew({
         newStartLeads: newStartLeads ?? [],
         selectedTab,
+        currentMenuItem,
     })
+    const paginatedLeads = useMemo(
+        () => searchedLeads.slice(0, limit),
+        [limit, searchedLeads]
+    )
     const { watch } = startNewForm
-
-    const activeParkedListCondition = (lead: ILead) => {
-        if (
-            currentMenuItem === 'active' &&
-            (lead.statuscode === 'NACT' || lead.statuscode === 'UNTR')
-        ) {
-            return <ProspectCard prospectDetails={lead} />
-        }
-        if (
-            currentMenuItem === 'parked' &&
-            (lead.statuscode === 'PARL' || lead.statuscode === 'MSCH')
-        ) {
-            return <ProspectCard prospectDetails={lead} />
-        }
-    }
 
     return (
         <FormProvider {...startNewForm}>
@@ -453,7 +444,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>
-                        {searchedLeads.map(
+                        {paginatedLeads.map(
                             (lead, index) => {
                                 const userDetails = [
                                     lead?.gender?.toUpperCase(),
@@ -465,7 +456,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 ]
                                 const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
                                 return selectedTab === 'prospects' ? (
-                                    activeParkedListCondition(lead)
+                                    <ProspectCard prospectDetails={lead} />
                                 ) : (
                                     <CustomerDetailsCard
                                         redirectionUrl={redirectionUrl}
@@ -511,6 +502,17 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
 
                             // </Stack>
                             // )
+                        )}
+
+                        {paginatedLeads.length !== searchedLeads.length && (
+                            <Button
+                                sx={{ my: 1 }}
+                                size="large"
+                                variant="contained"
+                                onClick={() => setLimit((prev) => prev + 50)}
+                            >
+                                Show more
+                            </Button>
                         )}
                     </Stack>
 

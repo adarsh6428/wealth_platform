@@ -36,6 +36,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}`,
     SaveCustomerComment: `${CUSTOMER_BASE_URL}/SaveCustomerComment`,
     DeleteCustomerCommentsAndDoc: `${CUSTOMER_BASE_URL}/DeleteCustomerCommentsAndDoc`,
+    getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,
 
     // MUTUAL FUNDS
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,
@@ -85,6 +86,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
     getBseRegistrationData: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetBSERegistrationDatabyClientCode/${apiArgs?.bseClientCode}`,
     getBseDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetClientByParentCustomerIdAndInvestingType/${apiArgs?.customerId}/${apiArgs?.investingType}`,
+    purchaseOrder: `${MUTUAL_FUNDS_BASE_URL}/MFOrder/api/MFPurchaseOrder`,
+    updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
 
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
@@ -123,6 +126,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getUserActivityType: `${AGENT_MANAGER_BASE_URL}/GetUserActivityType`,
     getUserActivityAssignee: `${AGENT_MANAGER_BASE_URL}/GetUserActivityAssignee`,
     getActivityUserReportees: `${AGENT_MANAGER_BASE_URL}/GetActivityUserReportees`,
+    getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
 
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,

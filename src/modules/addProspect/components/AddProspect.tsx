@@ -418,10 +418,11 @@ export const AddProspectPage = () => {
                                                                 disabled={
                                                                     prospectInputForm.watch(
                                                                         'DateScheduledDetailedDiscussion'
-                                                                    ) === '' ||
+                                                                    ) ===
+                                                                        null ||
                                                                     prospectInputForm.watch(
                                                                         'TimeScheduledDetailedDiscussion'
-                                                                    ) === ''
+                                                                    ) === null
                                                                 }
                                                             >
                                                                 SAVE DATE AND
@@ -512,7 +513,10 @@ export const AddProspectPage = () => {
                             (prospectInputForm.watch('detailedDiscussions') ===
                                 detailProspectShortName.interested &&
                                 prospectInputForm.watch('gaugeInterest') ===
-                                    detailProspectShortName.interested)
+                                    detailProspectShortName.interested) ||
+                            (prospectInputForm.watch('detailedDiscussions') ===
+                                detailProspectShortName.scheduled &&
+                                !isDateTimeSaved)
                         }
                         onClick={handleProspectInputForm}
                     >

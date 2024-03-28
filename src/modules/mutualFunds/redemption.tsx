@@ -60,11 +60,10 @@ export function Redemption() {
         bankAccountOptions,
         exitLoadData,
         holdingDetails,
-        exitLoadDetails,
         isUnitSelected,
         setIsUnitSelected,
         postToCart,
-        units,
+        exitLoad,
     } = useRedemption()
 
     const checkboxChangeHandler = () => {
@@ -122,26 +121,6 @@ export function Redemption() {
         ]
     )
 
-    const exitLoad = useMemo(() => {
-        const friendlyUnits = units ?? 0
-        let localUnits = 0
-        let exitLoad = 0
-        exitLoadDetails?.forEach(({ remainingUnits, exitPercentage }) => {
-            if (localUnits >= friendlyUnits) return
-            if (localUnits < friendlyUnits) {
-                if (localUnits + remainingUnits > friendlyUnits) {
-                    exitLoad +=
-                        ((friendlyUnits - localUnits) * exitPercentage) / 100
-                    localUnits += friendlyUnits - localUnits
-                } else {
-                    exitLoad += (remainingUnits * exitPercentage) / 100
-                    localUnits += remainingUnits
-                }
-            }
-        })
-        return exitLoad * (holdingDetails?.nav ?? 1)
-    }, [exitLoadDetails, holdingDetails?.nav, units])
-
     return (
         <>
             <Header
@@ -176,10 +155,11 @@ export function Redemption() {
                                 <Typography variant="caption">
                                     Min.{' '}
                                     {isUnitSelected
-                                        ? holdingDetails?.minimumredemptionquantity
+                                        ? holdingDetails?.bseschememaster
+                                              ?.minimumredemptionquantity
                                         : formatCurrency(
-                                              holdingDetails?.redemptionamountminimum ??
-                                                  0
+                                              holdingDetails?.bseschememaster
+                                                  ?.redemptionamountminimum ?? 0
                                           )}
                                 </Typography>
                             </Stack>

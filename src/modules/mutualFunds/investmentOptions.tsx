@@ -41,11 +41,13 @@ interface IFormProps {
         goalOptions: LabelWithValue<string>[]
     }
     folios: IFolioDetails[] | undefined
+    filteredMandateAmount: number
 }
 const InvestmentForm = ({
     selectedTab,
     dropdownOptions,
     folios,
+    filteredMandateAmount,
 }: IFormProps) => {
     const { currencyToWords, symbol } = useCountryContext()
     const formData = useFormContext()
@@ -84,7 +86,6 @@ const InvestmentForm = ({
             !!folios?.find((folio) => folio.id === selectedFolio)?.goal,
         [folios, goalId, selectedFolio]
     )
-
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -102,15 +103,21 @@ const InvestmentForm = ({
                     autoComplete="off"
                 />
                 {maximumAmount !== 0
-                    ? (amount > maximumAmount || amount < minimumAmount) && (
+                    ? (amount > maximumAmount ||
+                          amount < minimumAmount ||
+                          amount > filteredMandateAmount) && (
                           <Typography color="error" variant="caption">
                               Amount must be between {minimumAmount} and{' '}
-                              {maximumAmount}
+                              {filteredMandateAmount || maximumAmount}
                           </Typography>
                       )
-                    : amount < minimumAmount && (
+                    : (amount < minimumAmount ||
+                          amount > filteredMandateAmount) && (
                           <Typography color="error" variant="caption">
-                              Amount must be greater than {minimumAmount}
+                              {filteredMandateAmount
+                                  ? ` Amount must be between ${minimumAmount} and 
+                                ${filteredMandateAmount}`
+                                  : `Amount must be greater than ${minimumAmount}`}
                           </Typography>
                       )}
                 {!!formData.watch('amount') && (
@@ -368,10 +375,14 @@ export function InvestmentOptions() {
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
-        handleSubmit,
+        // handleSubmit,
         goalOptions,
         folioOptions,
         folios,
+        filteredMandateAmount,
+        investingAmount,
+        customerId,
+        bseId,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -458,6 +469,9 @@ export function InvestmentOptions() {
                                         folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -478,6 +492,9 @@ export function InvestmentOptions() {
                                         folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -494,15 +511,21 @@ export function InvestmentOptions() {
                         variant="outlined"
                         color="secondary"
                         fullWidth
+                        disabled={
+                            filteredMandateAmount &&
+                            filteredMandateAmount.amount !== undefined &&
+                            filteredMandateAmount.amount < investingAmount
+                        }
                     >
                         Add to Cart
                     </Button>
                     <Button
-                        onClick={form?.handleSubmit(handleSubmit)}
+                        href={`/${customerId}/mutual-funds/cart/${bseId}`}
+                        // onClick={form?.handleSubmit(handleSubmit)}
                         variant="contained"
                         fullWidth
                     >
-                        Invest Now
+                        Go to Cart
                     </Button>
                 </ButtonContainer>
             )}

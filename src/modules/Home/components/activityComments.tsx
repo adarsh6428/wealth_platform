@@ -54,10 +54,10 @@ export const Comments = ({
 
     const dateFormat = (createdOn: string) => {
         const createdOnDate = createdOn.split('Z')[0]
-        if (isToday(new Date(createdOn))) {
+        if (isToday(new Date(createdOnDate))) {
             return 'Today'
         }
-        if (isYesterday(new Date(createdOn))) {
+        if (isYesterday(new Date(createdOnDate))) {
             return 'Yesterday'
         }
         return format(new Date(createdOnDate), 'dd MMM')

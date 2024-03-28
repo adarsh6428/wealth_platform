@@ -1,8 +1,7 @@
 import LaunchIcon from '@mui/icons-material/Launch'
-import { TabContext, TabList, TabPanel } from '@mui/lab'
+import { LoadingButton, TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
-    Button,
     Card,
     Checkbox,
     Divider,
@@ -12,10 +11,9 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { MuiOtpInput } from 'mui-one-time-password-input'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { InputWrapper } from 'src/components'
+import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
@@ -31,8 +29,7 @@ export const CustomerAuthorisation = () => {
     const [mobOtp, setMobOtp] = useState('')
     const [emailOtp, setEmailOtp] = useState('')
     const [otpType, setOtpType] = useState('')
-    const [selectedCarts, setSelectedCarts] = useState<number[]>([])
-    const [selectedTab, setSelectedTab] = useState<string>('0')
+
     const {
         sendOtpCustomerAuth,
         verifyOtpCustomerAuth,
@@ -45,7 +42,13 @@ export const CustomerAuthorisation = () => {
         timeRemaining,
         isOtpSent,
         customerData,
+        purchaseOrder,
+        selectedTab,
+        setSelectedTab,
+        selectedCarts,
+        setSelectedCarts,
     } = useCustomerAuth()
+
     const { formatCurrency } = useCountryContext()
     const updateOtpType = (value: string, type: string) => {
         if (type === 'Email') setEmailOtp(value)
@@ -126,7 +129,7 @@ export const CustomerAuthorisation = () => {
                 verifyOTPAPIResponse={verifyOTPAPIResponse}
                 customerData={customerData}
             />
-            <Stack sx={{ px: 2 }}>
+            <Stack sx={{ px: 2, flex: 1 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
@@ -193,7 +196,7 @@ export const CustomerAuthorisation = () => {
                         </Stack>
                         {MFCartResponse?.map((group, index) => (
                             <TabPanel
-                                sx={{ height: '100%' }}
+                                sx={{ height: '100%', p: 0 }}
                                 value={index.toString()}
                                 key={group.mobile}
                             >
@@ -242,8 +245,7 @@ export const CustomerAuthorisation = () => {
                                                                 variant="caption"
                                                                 fontWeight="bold"
                                                             >
-                                                                Mutual Fund -{' '}
-                                                                {item.type}
+                                                                Mutual Fund
                                                             </Typography>
                                                             <Typography variant="h6">
                                                                 {item.fundname}
@@ -253,8 +255,9 @@ export const CustomerAuthorisation = () => {
                                                             <Typography
                                                                 variant="caption"
                                                                 textAlign="right"
+                                                                textTransform="capitalize"
                                                             >
-                                                                {item.orderType}
+                                                                {item.type}
                                                             </Typography>
                                                             <Typography
                                                                 variant="overline"
@@ -319,52 +322,70 @@ export const CustomerAuthorisation = () => {
                                                                 </Stack>
                                                             </>
                                                         )}
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Name
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {
-                                                                    item.mandatename
-                                                                }
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Account
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {
-                                                                    item.mandateAccountno
-                                                                }
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Mandate Method
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {item.mandateType ===
-                                                                'X'
-                                                                    ? 'Physical'
-                                                                    : 'Netbanking'}
-                                                            </Typography>
-                                                        </Stack>
+                                                        {item.mandatename !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Name
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {
+                                                                            item.mandatename
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
+                                                        {item.mandateAccountno !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Account
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {
+                                                                            item.mandateAccountno
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
+                                                        {item.mandateType !=
+                                                            null && (
+                                                            <>
+                                                                <Divider />
+                                                                <Stack
+                                                                    direction="row"
+                                                                    justifyContent="space-between"
+                                                                    alignItems="center"
+                                                                >
+                                                                    <Typography variant="body2">
+                                                                        Mandate
+                                                                        Method
+                                                                    </Typography>
+                                                                    <Typography variant="overline">
+                                                                        {item.mandateType ===
+                                                                        'X'
+                                                                            ? 'Physical'
+                                                                            : 'Netbanking'}
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </>
+                                                        )}
                                                         {/* <Divider />
                                                         <Stack
                                                             direction="row"
@@ -437,7 +458,7 @@ export const CustomerAuthorisation = () => {
                     </Stack>
                 </Card>
 
-                {sendOTPAPIResponse ? (
+                {/* {sendOTPAPIResponse ? (
                     <Card
                         sx={{
                             p: 2,
@@ -468,11 +489,7 @@ export const CustomerAuthorisation = () => {
                                 onChange={(val) => updateOtpType(val, 'Email')}
                                 gap={1}
                             />
-                            {/* {true ? (
-                                <FormHelperText error={true}>
-                                    Wrong something
-                                </FormHelperText>
-                            ) : null} */}
+                            
                         </InputWrapper>
 
                         {isOtpSent && !!timeRemaining && (
@@ -512,7 +529,15 @@ export const CustomerAuthorisation = () => {
                         <Typography fontWeight="bold" variant="h6">
                             Phone&apos;s OTP
                         </Typography>
-                        <Typography variant="body2">+91 XXXXX X3339</Typography>
+
+                        <Typography variant="body2">
+                            {!!MFCartResponse?.[parseInt(selectedTab, 10)]
+                                ?.mobile &&
+                                maskPhoneNumber(
+                                    MFCartResponse?.[parseInt(selectedTab, 10)]
+                                        .mobile
+                                )}
+                        </Typography>
                         <InputWrapper error={false} label="OTP" sx={{ mt: 3 }}>
                             <MuiOtpInput
                                 TextFieldsProps={{
@@ -524,11 +549,7 @@ export const CustomerAuthorisation = () => {
                                 onChange={(val) => updateOtpType(val, 'Mobile')}
                                 gap={1}
                             />
-                            {/* {true ? (
-                                <FormHelperText error={true}>
-                                    Wrong something
-                                </FormHelperText>
-                            ) : null} */}
+                          
                         </InputWrapper>
                         {isOtpSent && !!timeRemaining && (
                             <Typography
@@ -598,13 +619,27 @@ export const CustomerAuthorisation = () => {
                             Send Otp
                         </Button>
                     </Card>
-                )}
+                )} */}
             </Stack>
+            <ButtonContainer>
+                <LoadingButton
+                    variant="contained"
+                    fullWidth
+                    loading={purchaseOrder.isLoading}
+                    onClick={() => purchaseOrder.mutate()}
+                    disabled={selectedCarts.length === 0}
+                >
+                    Confirm
+                </LoadingButton>
+            </ButtonContainer>
         </CustomerAuthStyled>
     )
 }
 
 const CustomerAuthStyled = styled(Box)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '100dvh',
     [theme.breakpoints.up('md')]: {
         maxWidth: theme.spacing(60),
         margin: 'auto',

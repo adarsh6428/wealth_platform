@@ -124,6 +124,7 @@ export interface IFundDetails {
     indianRiskLevel: IRiskProfile
     return1Yr: string
     ratingOverall: string
+    dividendReinvestmentFlag?: TDividendReinvestmentCode
 }
 
 export interface IFundInfo {
@@ -541,12 +542,20 @@ export interface JointHolderDetails {
     customerName: string
 }
 
+export type IFundType =
+    | 'Lumpsum'
+    | 'SIP'
+    | 'Redemption'
+    | 'Switch'
+    | 'STP'
+    | 'SWP'
+
 export interface IAddToCartRequest {
     bseregistrationid: string
     agentId: string
     customerid?: string
     mstarid?: string
-    type: 'SIP' | 'Lumpsum'
+    type: IFundType
     amount: number
     sipdate?: Nullable<number>
     sipfreq?: string
@@ -560,4 +569,77 @@ export interface IAddToCartRequest {
     bankId?: number
     schemeCode?: string
     folionumber: Nullable<string>
+    toMstarid?: Nullable<string>
+}
+
+export interface IHoldingDetailsResp {
+    folioNo: string
+    currentValue: number
+    goal: string
+    orderType: string[]
+    mstarId: string
+    amountInvested: number
+    returns: number
+    nav: number
+    units: number
+    redemptionAllowed: string
+    oneDayAmountChange: number
+    xirr: number
+    bseschememaster: IBseSchemeMaster
+}
+
+export interface IBseSchemeMaster {
+    uniqueno: string
+    schemecode: string
+    rtaschemecode: string
+    amcschemecode: string
+    isin: string
+    amccode: string
+    schemetype: string
+    schemeplan: string
+    schemename: string
+    purchaseallowed: string
+    purchasetransactionmode: string
+    minimumpurchaseamount: number
+    additionalpurchaseamount: number
+    maximumpurchaseamount: number
+    purchaseamountmultiplier: number
+    purchasecutofftime: string
+    redemptionallowed: string
+    redemptiontransactionmode: string
+    minimumredemptionquantity: number
+    redemptionqtymultiplier: number
+    maximumredemptionqty: number
+    redemptionamountminimum: number
+    redemptionamountmaximum: number
+    redemptionamountmultiple: number
+    redemptioncutofftime: string
+    rtaagentcode: string
+    amcactiveflag: number
+    dividendreinvestmentflag: string
+    sipflag: string
+    stpflag: string
+    swpflag: string
+    switchflag: string
+    settlementtype: string
+    amcInd: null
+    facevalue: number
+    startdate: string
+    enddate: string
+    exitloadflag: string
+    exitload: string
+    lockinperiodflag: string
+    lockinperiod: number
+    channelpartnercode: string
+    updateddate: null
+    reopeningdate: null
+    opencloseendedscheme: null
+    isdeleted: boolean
+}
+
+export interface IPurchaseOrderPayload {
+    cartIds: number[]
+    bseStarClientCode: string
+    emailId: string
+    phoneNo: string
 }

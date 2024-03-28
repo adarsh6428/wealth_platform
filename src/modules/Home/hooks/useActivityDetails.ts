@@ -1,4 +1,4 @@
-import { format, formatDistance } from 'date-fns'
+import { format, formatDistance, isToday } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
@@ -741,11 +741,9 @@ export const useActivityDetails = ({
             MEETING: [
                 {
                     label: 'Request Rescheduling',
-                    action: () => handleOpenActivityPostponement(),
-                },
-                {
-                    label: 'Request Closure',
-                    action: () => handleOpenActivityClosure(),
+                    action: () => {
+                        navigate(`/${activity?.uniqueID}/prospect-profile`)
+                    },
                 },
             ],
         }
@@ -757,6 +755,13 @@ export const useActivityDetails = ({
         switch (activityType) {
             case 'NEW_LEADS_ASSIGNED':
                 return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
+            case 'MEETING': {
+                const startDate = activity?.startDate ?? ''
+                const formattedDate = startDate
+                    ? `${format(new Date(startDate), 'H:mm a')} (${isToday(new Date(startDate)) ? 'Today' : format(new Date(startDate), 'do MMM')})`
+                    : ''
+                return formattedDate
+            }
             default:
                 return `Unexcepted Error`
         }

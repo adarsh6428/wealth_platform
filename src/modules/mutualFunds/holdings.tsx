@@ -223,8 +223,10 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.totalValue -
-                                                holdingSummaryValues.investedValue}
+                                            {(
+                                                holdingSummaryValues.totalValue -
+                                                holdingSummaryValues.investedValue
+                                            ).toFixed(2)}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">

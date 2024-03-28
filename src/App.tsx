@@ -12,7 +12,6 @@ import {
     MyAgents,
 } from './AgentManagerModules'
 import { AgentManagerLayout, AppLayout } from './components'
-import { Test } from './components/test'
 import {
     AddKycCertiticates,
     AgentOnboardingLogin,
@@ -31,6 +30,7 @@ import {
     AgentMainProfile,
     AgentProfileDetails,
     AgentProfileEditDetails,
+    AgentProfilePerformanceTier,
     AgentProspectFunnel,
     AgentRatings,
     AgentReports,
@@ -85,6 +85,7 @@ import {
     MFSetupFormWrapper,
     Recommendations,
     SuggestedMutualFunds,
+    Switch,
 } from './modules/mutualFunds'
 import { Holdings } from './modules/mutualFunds/holdings'
 import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
@@ -108,6 +109,7 @@ import {
     GoalsProvider,
     HealthMemberProvider,
     HealthProvider,
+    HoldingsProvider,
     LifeInsurancePolicyProvider,
     LifeInsuranceProvider,
     LifeInsuranceQuotationProvider,
@@ -138,9 +140,8 @@ function App() {
                         />
                         <CountryProvider>
                             <Routes>
-                                <Route path="/test" element={<Test />} />
                                 <Route
-                                    path="/auth-status"
+                                    path="/auth-status/:customerId/:BSEStarClientCode"
                                     element={<AuthStatus />}
                                 />
                                 <Route
@@ -210,6 +211,12 @@ function App() {
                                                         path="/:agentId/agent-profile/earning"
                                                         element={
                                                             <AgentEarning />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/agent-profile/performance-tier"
+                                                        element={
+                                                            <AgentProfilePerformanceTier />
                                                         }
                                                     />
                                                     <Route
@@ -342,31 +349,43 @@ function App() {
                                                                 <MFSetupFormWrapper />
                                                             }
                                                         />
-
                                                         <Route
-                                                            path="/mutual-funds/holdings/:customerId/"
+                                                            path="/"
                                                             element={
-                                                                <Holdings />
+                                                                <HoldingsProvider />
                                                             }
-                                                        />
-                                                        <Route
-                                                            path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
-                                                            element={
-                                                                <TransactionsPage />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/mutual-funds/redemption/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
-                                                            element={
-                                                                <Redemption />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/mutual-funds/details/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
-                                                            element={
-                                                                <MFDetails />
-                                                            }
-                                                        />
+                                                        >
+                                                            <Route
+                                                                path="/mutual-funds/holdings/:customerId"
+                                                                element={
+                                                                    <Holdings />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/allTransactions/:customerId/:BSEStarClientCode"
+                                                                element={
+                                                                    <TransactionsPage />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/details/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <MFDetails />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/redemption/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <Redemption />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/switch/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <Switch />
+                                                                }
+                                                            />
+                                                        </Route>
                                                     </Route>
 
                                                     <Route

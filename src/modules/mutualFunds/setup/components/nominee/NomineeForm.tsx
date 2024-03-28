@@ -22,6 +22,7 @@ interface INomineeForm {
     nominee: TNomineeSchema
     onSave: (values: TNomineeSchema) => void
     onDelete: (values: TNomineeSchema) => void
+    isEdit: boolean
 }
 
 export const NomineeForm = ({
@@ -29,6 +30,7 @@ export const NomineeForm = ({
     nominee,
     onSave,
     onDelete,
+    isEdit,
 }: INomineeForm) => {
     const [isNomineeDetailsExpanded, setIsNomineeDetailsExpanded] =
         useState(false)
@@ -72,7 +74,7 @@ export const NomineeForm = ({
                                 ? `${nomineeForm?.watch(`name`)}`
                                 : `Nominee ${index + 1}`)}
                     </Typography>
-                    {!isNomineeDetailsExpanded && (
+                    {isEdit && !isNomineeDetailsExpanded && (
                         <IconButton sx={{ p: 0 }} onClick={handleDelete}>
                             <Box
                                 component="img"
@@ -103,6 +105,7 @@ export const NomineeForm = ({
                             placeholder="Enter Nominee Name"
                             name="name"
                             label="Nominee Name"
+                            disabled={!isEdit}
                         />
                         <TextInput
                             fullWidth
@@ -111,12 +114,14 @@ export const NomineeForm = ({
                             variant="dark"
                             placeholder="Enter Relationship"
                             alphabetsOnly
+                            disabled={!isEdit}
                         />
                         <DateInput
                             placeholder="Enter Date of birth"
                             label="Date of birth"
                             name="dob"
                             disableFuture
+                            disabled={!isEdit}
                         />
                         {nomineeForm.watch(`dob`) > maxDOB ? (
                             <>
@@ -124,6 +129,7 @@ export const NomineeForm = ({
                                     name="guardianName"
                                     label="Guardian name"
                                     placeholder="Enter Guardian' Name"
+                                    disabled={!isEdit}
                                 />
                                 <TextInput
                                     label="Guardian PAN"
@@ -131,6 +137,7 @@ export const NomineeForm = ({
                                     name="guardianPan"
                                     uppercaseOnly
                                     maxLength={10}
+                                    disabled={!isEdit}
                                 />
                             </>
                         ) : null}
@@ -140,18 +147,23 @@ export const NomineeForm = ({
                             name="pan"
                             uppercaseOnly
                             maxLength={10}
+                            disabled={!isEdit}
                         />
 
                         <Button
                             sx={{ mt: 2 }}
                             variant="contained"
                             fullWidth
-                            onClick={nomineeForm.handleSubmit(
-                                onSubmit,
-                                (error) => console.log({ error })
-                            )}
+                            onClick={
+                                isEdit
+                                    ? nomineeForm.handleSubmit(
+                                          onSubmit,
+                                          (error) => console.log({ error })
+                                      )
+                                    : () => setIsNomineeDetailsExpanded(false)
+                            }
                         >
-                            Save
+                            {isEdit ? 'Save' : 'Close'}
                         </Button>
                     </Stack>
                 </Collapse>
@@ -164,7 +176,7 @@ export const NomineeForm = ({
                         <Divider />
                         <Stack direction="row" gap={2} alignItems="center">
                             <Typography variant="overline">
-                                VIEW / EDIT NOMINEE DETAILS
+                                VIEW {isEdit && '/ EDIT'} NOMINEE DETAILS
                             </Typography>
                             <NavigateNext />
                         </Stack>

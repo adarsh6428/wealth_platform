@@ -76,6 +76,14 @@ export const useNomineeWrapper = () => {
         }
     )
 
+    const isNomineeAuthenticatedResp = useMemo(
+        () =>
+            nominees?.authenticationDetails?.every(
+                (item) => !!item.isAuthenticated
+            ) ?? false,
+        [nominees?.authenticationDetails]
+    )
+
     const postUpdateNomineeAuthStatus = useMutation(
         ['updateNomineeAuthStatus'],
         (values: { status: 'Y' | 'N' }) =>
@@ -245,6 +253,7 @@ export const useNomineeWrapper = () => {
         )
     }
     return {
+        isNomineeAuthenticatedResp,
         handleNext,
         addUpdateNominee,
         getCustomerNominees,

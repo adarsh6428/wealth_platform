@@ -178,11 +178,15 @@ export const PersonalInfo = ({
     const docInfo = [
         {
             label: 'Aadhaar',
-            value: `XXXX XXXX ${customerData?.aadharNumber?.slice(-4)}`,
+            value: customerData?.aadharNumber
+                ? `XXXX XXXX ${customerData?.aadharNumber?.slice(-4)}`
+                : '-',
         },
         {
             label: 'PAN',
-            value: customerData?.panNumber,
+            value: customerData?.panNumber
+                ? `XXXXX${customerData?.panNumber?.slice(-5)}`
+                : '-',
         },
     ]
 

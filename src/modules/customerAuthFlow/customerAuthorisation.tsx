@@ -245,8 +245,7 @@ export const CustomerAuthorisation = () => {
                                                                 variant="caption"
                                                                 fontWeight="bold"
                                                             >
-                                                                Mutual Fund -{' '}
-                                                                {item.type}
+                                                                Mutual Fund
                                                             </Typography>
                                                             <Typography variant="h6">
                                                                 {item.fundname}
@@ -256,8 +255,9 @@ export const CustomerAuthorisation = () => {
                                                             <Typography
                                                                 variant="caption"
                                                                 textAlign="right"
+                                                                textTransform="capitalize"
                                                             >
-                                                                {item.orderType}
+                                                                {item.type}
                                                             </Typography>
                                                             <Typography
                                                                 variant="overline"

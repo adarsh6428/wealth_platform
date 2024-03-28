@@ -88,13 +88,19 @@ export function MFDetails() {
                     `/mutual-funds/redemption/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
                 ),
             // onClickAction: () => setShowRedeemDialog(true),
-            isHidden: !registeredOnBse,
+            isHidden:
+                !registeredOnBse || holdingDetails?.redemptionAllowed === 'N',
         },
         {
             text: 'Switch',
             icon: <CardMembershipIcon />,
-            onClickAction: () => console.log('switch'),
-            isHidden: false,
+            onClickAction: () =>
+                navigate(
+                    `/mutual-funds/switch/${customerId}/${BSEStarClientCode}/${schemeCode}/${encodeURIComponent(folioNumber ?? '')}`
+                ),
+            isHidden:
+                !registeredOnBse ||
+                holdingDetails?.bseschememaster?.switchflag !== 'Y',
         },
         {
             text: 'More',
@@ -131,16 +137,11 @@ export function MFDetails() {
             <MFDetailsStyled>
                 <Stack height="100%" p={2} direction="column" gap={2}>
                     <Typography fontSize={18} fontWeight={800}>
-                        {holdingDetails?.schemeName}
+                        {holdingDetails?.bseschememaster?.schemename}
                     </Typography>
                     <Stack direction="row" justifyContent="space-between">
                         {circularMenuOptions.map((item) => {
-                            if (
-                                item.isHidden ||
-                                (item.text === 'Redeem' &&
-                                    holdingDetails?.redemptionAllowed === 'N')
-                            )
-                                return null
+                            if (item.isHidden) return null
                             return (
                                 <CircularMenuButton
                                     text={item.text}

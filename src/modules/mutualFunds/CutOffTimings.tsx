@@ -5,6 +5,7 @@ import {
     Divider,
     IconButton,
     Stack,
+    StackProps,
     Typography,
 } from '@mui/material'
 import { Fragment, useState } from 'react'
@@ -25,13 +26,14 @@ const Data = [
     },
 ]
 const typeId = 'other'
-export const CutOffTimings = () => {
+
+export const CutOffTimings = ({ sx, ...rest }: StackProps) => {
     const [isExpanded, setIsExpanded] = useState(false)
     const handleToggleExpand = () => {
         setIsExpanded((prev) => !prev)
     }
     return (
-        <Stack sx={{ mt: 'auto' }}>
+        <Stack sx={{ mt: 'auto', ...sx }} {...rest}>
             <Stack
                 mt={4}
                 direction="row"

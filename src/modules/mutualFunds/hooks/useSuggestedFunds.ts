@@ -7,12 +7,16 @@ import { useMutualFundsContext } from 'src/providers'
 import { IFundDetails } from 'src/utilities'
 import { useMFFilterParams } from '.'
 
-interface IMFFiltersRequest {
+export interface IMFFiltersRequest {
     categories: (string | null)[]
     subCategories: (string | null)[]
     risks: (string | null)[]
     ratings: (number | string | null)[]
     amcs: (string | null)[]
+    bseSchemeCode?: string
+    isSTPAllowed?: boolean
+    isSwitchAllowed?: boolean
+    amount?: number
 }
 
 export const useSuggestedFunds = (

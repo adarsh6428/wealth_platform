@@ -1,3 +1,6 @@
+import { format, formatDistance } from 'date-fns'
+import { ICustomerAllDetails } from 'src/utilities'
+
 export const cardActivityTitle = (activityType: string, name: string) => {
     switch (activityType) {
         case 'NEW_LEADS_ASSIGNED':
@@ -95,6 +98,18 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
         case 'MEETING':
             return `You have a detailed discussion planned for today with ${name}.`
+        default:
+            return `Unexcepted Error`
+    }
+}
+
+export const cardActivitymoreText1 = (
+    activityType: string,
+    customerData: ICustomerAllDetails
+) => {
+    switch (activityType) {
+        case 'NEW_LEADS_ASSIGNED':
+            return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
         default:
             return `Unexcepted Error`
     }

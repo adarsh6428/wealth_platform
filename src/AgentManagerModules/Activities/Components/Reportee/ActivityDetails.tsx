@@ -7,7 +7,6 @@ import {
 import {
     Box,
     Chip,
-    CircularProgress,
     Divider,
     Drawer,
     IconButton,
@@ -16,18 +15,16 @@ import {
     styled,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import {
-    ActivityCommentRoll,
-    IDocFormat,
     cardActivityDesText,
     cardActivityTitle,
+    cardActivitymoreText1,
     handleShowHideContent,
 } from 'src/modules/Home'
-import { IActivityDetails, Nullable } from 'src/utilities'
-import { useActivityDetails } from '../..'
+import { IActivityDetails, ICustomerAllDetails, Nullable } from 'src/utilities'
+import { ActivityLoader, useActivityDetails } from '../..'
 import { Comments } from '../Common/ActivityComment'
 import { ClosureReschedulingActivity } from './ClosureReschedulingActivity'
 
@@ -37,37 +34,11 @@ interface ActivityDetailsProps {
     color?: string
 }
 
-const ActivityLoader = () => (
-    <CircularProgress
-        size={40}
-        color="secondary"
-        sx={{ alignSelf: 'center' }}
-    />
-)
-
 export const AgentActivityDetails = ({
     allActivities,
     color,
     priority,
 }: ActivityDetailsProps) => {
-    const [isAddCommentOpen, setIsAddCommentOpen] = useState<boolean>(false)
-    const [
-        isDeleteCommentAttachmentActive,
-        setIsDeleteCommentAttachmentActive,
-    ] = useState<boolean>(false)
-    const [isDeleteCommentActive, setIsDeleteCommentActive] =
-        useState<boolean>(false)
-    const [activeComment, setActiveComment] = useState<string>('')
-    const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
-    const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
-    const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
-    const [isActivityClosure, setIsActivityClosure] = useState<boolean>(false)
-    const [isActivityRescheduling, setIsActivityRescheduling] =
-        useState<boolean>(false)
-    const [isReschedulingRequestOpen, setIsReschedulingRequestOpen] =
-        useState<boolean>(false)
-    const [isClosureCommentRequestOpen, setIsClosureCommentRequestOpen] =
-        useState<boolean>(false)
     const [searchParam, setSearchParam] = useSearchParams()
 
     const handleClose = () => {
@@ -93,43 +64,16 @@ export const AgentActivityDetails = ({
         }
         return 'Due Today'
     }
-    const name = activity?.taskSubHeading?.slice(
-        0,
-        activity?.taskSubHeading?.indexOf('|')
-    )
-    const phoneNumber = activity?.taskDescription?.split('|')[1]
 
     const showHideActivityContent = handleShowHideContent(
         activity?.activityName ?? ''
     )
 
-    console.log(activity)
-
-    const {
-        customerData,
-        getCustomer,
-        cardActivitymoreText1,
-        activityComments,
-        getComments,
-        commentText,
-        setCommentText,
-        postComment,
-        handleDocs,
-        postActivityComment,
-        handleDeleteDoc,
-        activityClosureSchedule,
-        getClosureScheduleActivity,
-        handleRequestforClosureSchedule,
-    } = useActivityDetails({
+    const { customerData, getCustomer } = useActivityDetails({
         activity,
-        setIsAddCommentOpen,
-        docs,
-        setDocs,
-        activeComment,
-        setActiveComment,
-        setIsActivityClosure,
-        setIsActivityRescheduling,
     })
+
+    console.log(activity)
 
     return (
         <Drawer
@@ -241,7 +185,9 @@ export const AgentActivityDetails = ({
                                         }}
                                     >
                                         <Typography variant="body2">
-                                            Work In Progress
+                                            {activity?.status === 'WIP'
+                                                ? 'Work In Progress'
+                                                : activity?.status}
                                         </Typography>
                                     </Stack>
                                 </Stack>
@@ -250,7 +196,7 @@ export const AgentActivityDetails = ({
                                     <Typography variant="h5" fontWeight={700}>
                                         {cardActivityTitle(
                                             activity?.activityName ?? '',
-                                            name ?? ''
+                                            customerData?.fullName ?? ''
                                         )}
                                     </Typography>
                                 )}
@@ -259,7 +205,7 @@ export const AgentActivityDetails = ({
                                     <Typography variant="body1" fontSize={14}>
                                         {cardActivityDesText(
                                             activity?.activityName ?? '',
-                                            name ?? ''
+                                            customerData?.fullName ?? ''
                                         )}
                                     </Typography>
                                 )}
@@ -279,17 +225,17 @@ export const AgentActivityDetails = ({
                                                     textDecoration: 'underline',
                                                 }}
                                             >
-                                                {name}
+                                                {`${customerData?.firstName} ${customerData?.lastName}`}
                                             </Typography>
                                             <Typography
                                                 variant="body2"
                                                 fontSize={11}
                                             >
-                                                {phoneNumber}
+                                                {customerData?.mobileNo}
                                             </Typography>
                                         </Stack>
                                         <IconButton
-                                            href={`tel:${phoneNumber}`}
+                                            href={`tel:${customerData?.mobileNo}`}
                                             sx={{
                                                 alignItems: 'center',
                                                 backgroundColor:
@@ -329,7 +275,7 @@ export const AgentActivityDetails = ({
                                             </Typography>
                                         </Stack>
                                         <IconButton
-                                            href={`tel:${phoneNumber}`}
+                                            href={`tel:${customerData?.mobileNo}`}
                                             sx={{
                                                 alignItems: 'center',
                                                 backgroundColor:
@@ -348,7 +294,8 @@ export const AgentActivityDetails = ({
                                 {showHideActivityContent.moreText1 && (
                                     <Typography variant="body1">
                                         {cardActivitymoreText1(
-                                            activity?.activityName ?? ''
+                                            activity?.activityName ?? '',
+                                            customerData as ICustomerAllDetails
                                         )}
                                     </Typography>
                                 )}
@@ -371,69 +318,13 @@ export const AgentActivityDetails = ({
                             </Stack>
                         )}
 
-                        {getComments.isFetching ? (
-                            <ActivityLoader />
-                        ) : (
-                            <Comments
-                                activityComments={activityComments}
-                                setIsAddCommentOpen={setIsAddCommentOpen}
-                                setIsDeleteCommentAttachmentActive={
-                                    setIsDeleteCommentAttachmentActive
-                                }
-                                setIsDeleteCommentActive={
-                                    setIsDeleteCommentActive
-                                }
-                                setActiveComment={setActiveComment}
-                                setCommentText={setCommentText}
-                            />
-                        )}
+                        <Comments activity={activity as IActivityDetails} />
 
-                        {getClosureScheduleActivity.isFetching ? (
-                            <ActivityLoader />
-                        ) : (
-                            activityClosureSchedule.length > 0 && (
-                                <ClosureReschedulingActivity
-                                    isClosureCommentRequestOpen={
-                                        isClosureCommentRequestOpen
-                                    }
-                                    setIsClosureCommentRequestOpen={
-                                        setIsClosureCommentRequestOpen
-                                    }
-                                    isReschedulingRequestOpen={
-                                        isReschedulingRequestOpen
-                                    }
-                                    setIsReschedulingRequestOpen={
-                                        setIsReschedulingRequestOpen
-                                    }
-                                    activityClosureSchedule={
-                                        activityClosureSchedule
-                                    }
-                                    activity={activity}
-                                    handleRequestforClosureSchedule={
-                                        handleRequestforClosureSchedule
-                                    }
-                                    // isActivityClosure={isActivityClosure}
-                                    // isActivityRescheduling={
-                                    //     isActivityRescheduling
-                                    // }
-                                />
-                            )
-                        )}
+                        <ClosureReschedulingActivity
+                            activity={activity as IActivityDetails}
+                        />
                     </Stack>
                 </Stack>
-                <ActivityCommentRoll
-                    isAddCommentOpen={isAddCommentOpen}
-                    setIsAddCommentOpen={setIsAddCommentOpen}
-                    postComment={postComment}
-                    handleDocs={handleDocs}
-                    postActivityComment={postActivityComment}
-                    commentText={commentText}
-                    setCommentText={setCommentText}
-                    docs={docs}
-                    setIsViewDocOpen={setIsViewDocOpen}
-                    setCurrentViewDoc={setCurrentViewDoc}
-                    handleDeleteDoc={handleDeleteDoc}
-                />
             </ActivityDetaisStyle>
         </Drawer>
     )

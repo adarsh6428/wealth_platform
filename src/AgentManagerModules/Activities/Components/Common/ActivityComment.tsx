@@ -1,38 +1,72 @@
-import { AddCommentOutlined, MoreVert } from '@mui/icons-material'
 import {
+    AddCommentOutlined,
+    AttachFile,
+    Delete,
+    MoreVert,
+    OpenInFullOutlined,
+    SendOutlined,
+} from '@mui/icons-material'
+import {
+    Button,
+    Card,
+    Chip,
+    CircularProgress,
     Divider,
+    Drawer,
     IconButton,
     Menu,
     MenuItem,
     Stack,
+    TextField,
     Typography,
+    styled,
 } from '@mui/material'
 import { format, isToday, isYesterday } from 'date-fns'
-import { SetStateAction, useState } from 'react'
-import { useAgentManagerStore, useGlobalContext } from 'src/providers'
-import { IComments, Nullable } from 'src/utilities'
+import { useState } from 'react'
+import { IDocFormat } from 'src/modules/Home'
+import { useAgentManagerStore } from 'src/providers'
+import { IActivityDetails, Nullable } from 'src/utilities'
+import { ActivityLoader, useActivityComment } from '../..'
 
-export const Comments = ({
-    activityComments,
-    setIsAddCommentOpen,
-    setIsDeleteCommentAttachmentActive,
-    setIsDeleteCommentActive,
-    setActiveComment,
-    setCommentText,
-}: {
-    activityComments: Nullable<IComments[]>
-    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
-    setIsDeleteCommentAttachmentActive: React.Dispatch<SetStateAction<boolean>>
-    setIsDeleteCommentActive: React.Dispatch<SetStateAction<boolean>>
-    setActiveComment: React.Dispatch<SetStateAction<string>>
-    setCommentText: React.Dispatch<SetStateAction<string>>
-}) => {
-    const { openFilePreview } = useGlobalContext()
-    const { agentLoggedInData } = useAgentManagerStore()
-    const userId = agentLoggedInData?.userid
+export const Comments = ({ activity }: { activity: IActivityDetails }) => {
+    const [isAddCommentOpen, setIsAddCommentOpen] = useState<boolean>(false)
+    const [docs, setDocs] = useState<Nullable<IDocFormat[]>>(null)
+    const [activeComment, setActiveComment] = useState<string>('')
+    const [isViewDocOpen, setIsViewDocOpen] = useState<boolean>(false)
     const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
         useState<null | HTMLElement>(null)
     const [openMenu, setOpenMenu] = useState<string>('')
+    const [
+        isDeleteCommentAttachmentActive,
+        setIsDeleteCommentAttachmentActive,
+    ] = useState<boolean>(false)
+    const [isDeleteCommentActive, setIsDeleteCommentActive] =
+        useState<boolean>(false)
+
+    const [currentViewDoc, setCurrentViewDoc] = useState({ name: '', file: '' })
+
+    const {
+        activityComments,
+        getComments,
+        handleDeleteDoc,
+        postComment,
+        setCommentText,
+        handleDocs,
+        postActivityComment,
+        commentText,
+        AgentData,
+    } = useActivityComment({
+        activity,
+        setIsAddCommentOpen,
+        docs,
+        setDocs,
+        activeComment,
+    })
+
+    console.log(activityComments)
+
+    const { agentLoggedInData } = useAgentManagerStore()
+    const userId = agentLoggedInData?.userid
     const handleCommentMenuOpen = (
         event: React.MouseEvent<HTMLButtonElement>,
         menuId: string
@@ -58,102 +92,122 @@ export const Comments = ({
         return format(new Date(createdOnDate), 'dd MMM')
     }
 
-    return (
-        <Stack direction="column" gap={2}>
-            <Stack direction="row" justifyContent="space-between">
-                <Typography variant="h6">
-                    {' '}
-                    {activityComments?.length
-                        ? `${activityComments.length} Comments`
-                        : 'No Comments yet'}
-                </Typography>
-                <IconButton
-                    sx={{ alignItems: 'center', p: 0 }}
-                    onClick={() => setIsAddCommentOpen(true)}
-                >
-                    <AddCommentOutlined />
-                </IconButton>
-            </Stack>
-            <Stack direction="column" gap={2}>
-                {activityComments?.map((comment) => {
-                    const time = format(
-                        new Date(comment.createdOn.split('Z')[0]),
-                        'h:mm a'
-                    )
+    if (getComments.isLoading) return <ActivityLoader />
 
-                    return (
-                        <Stack
-                            key={comment.createdOn + comment.comments}
-                            direction="column"
-                            gap={0.5}
-                        >
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                            >
-                                <Typography variant="h6">
-                                    {comment.createdBy === userId
-                                        ? 'You'
-                                        : comment.createdBy}
-                                </Typography>
+    return (
+        <>
+            <Stack direction="column" gap={2}>
+                <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="h6">
+                        {' '}
+                        {activityComments?.length
+                            ? `${activityComments.length} Comments`
+                            : 'No Comments yet'}
+                    </Typography>
+                    <IconButton
+                        sx={{ alignItems: 'center', p: 0 }}
+                        onClick={() => setIsAddCommentOpen(true)}
+                    >
+                        <AddCommentOutlined />
+                    </IconButton>
+                </Stack>
+                <Stack direction="column" gap={2}>
+                    {activityComments &&
+                        activityComments?.map((comment) => {
+                            const time = format(
+                                new Date(comment.createdOn.split('Z')[0]),
+                                'h:mm a'
+                            )
+
+                            return (
                                 <Stack
-                                    gap={1}
-                                    direction="row"
-                                    alignItems="center"
-                                    justifyContent="space-between"
+                                    key={comment.createdOn + comment.comments}
+                                    direction="column"
+                                    gap={0.5}
                                 >
-                                    <Typography fontSize={11} variant="body2">
-                                        {dateFormat(comment.createdOn)}
-                                        {', '}
-                                        {time}
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                    >
+                                        <Typography variant="h6">
+                                            {comment.createdBy === userId
+                                                ? 'You'
+                                                : `${AgentData?.firstName} ${AgentData?.lastName}`}
+                                        </Typography>
+                                        <Stack
+                                            gap={1}
+                                            direction="row"
+                                            alignItems="center"
+                                            justifyContent="space-between"
+                                        >
+                                            <Typography
+                                                fontSize={11}
+                                                variant="body2"
+                                            >
+                                                {dateFormat(comment.createdOn)}
+                                                {', '}
+                                                {time}
+                                            </Typography>
+                                            <IconButton
+                                                onClick={(e) =>
+                                                    handleCommentMenuOpen(
+                                                        e,
+                                                        comment.id
+                                                    )
+                                                }
+                                                sx={{ p: 0 }}
+                                            >
+                                                <MoreVert
+                                                    sx={{
+                                                        color: 'info.light',
+                                                    }}
+                                                />
+                                            </IconButton>
+                                            <Menu
+                                                anchorEl={commentMenuAnchorEl}
+                                                open={openMenu === comment.id}
+                                                onClose={handleCommentMenuClose}
+                                                id={comment.id}
+                                            >
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        console.log(comment.id)
+                                                        setActiveComment(
+                                                            comment.id
+                                                        )
+                                                        setIsAddCommentOpen(
+                                                            true
+                                                        )
+                                                        setCommentText(
+                                                            comment.comments
+                                                        )
+                                                    }}
+                                                >
+                                                    Edit
+                                                </MenuItem>
+                                                <Divider />
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        setActiveComment(
+                                                            comment.id
+                                                        )
+                                                        setIsDeleteCommentActive(
+                                                            true
+                                                        )
+                                                    }}
+                                                >
+                                                    Delete
+                                                </MenuItem>
+                                            </Menu>
+                                        </Stack>
+                                    </Stack>
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ wordWrap: 'break-word' }}
+                                    >
+                                        {comment.comments}
                                     </Typography>
-                                    <IconButton
-                                        onClick={(e) =>
-                                            handleCommentMenuOpen(e, comment.id)
-                                        }
-                                        sx={{ p: 0 }}
-                                    >
-                                        <MoreVert
-                                            sx={{
-                                                color: 'info.light',
-                                            }}
-                                        />
-                                    </IconButton>
-                                    <Menu
-                                        anchorEl={commentMenuAnchorEl}
-                                        open={openMenu === comment.id}
-                                        onClose={handleCommentMenuClose}
-                                        id={comment.id}
-                                    >
-                                        <MenuItem
-                                            onClick={() => {
-                                                console.log(comment.id)
-                                                setActiveComment(comment.id)
-                                                setIsAddCommentOpen(true)
-                                                setCommentText(comment.comments)
-                                            }}
-                                        >
-                                            Edit
-                                        </MenuItem>
-                                        <Divider />
-                                        <MenuItem
-                                            onClick={() => {
-                                                setActiveComment(comment.id)
-                                                setIsDeleteCommentActive(true)
-                                            }}
-                                        >
-                                            Delete
-                                        </MenuItem>
-                                    </Menu>
-                                </Stack>
-                            </Stack>
-                            <Typography
-                                variant="body2"
-                                sx={{ wordWrap: 'break-word' }}
-                            >
-                                {comment.comments}
-                            </Typography>
-                            {/* {comment.lstdocument?.length ? (
+                                    {/* {comment.lstdocument?.length ? (
                                 <Stack
                                     direction="row"
                                     gap={1}
@@ -215,10 +269,157 @@ export const Comments = ({
                                     ))}
                                 </Stack>
                             ) : null} */}
-                        </Stack>
-                    )
-                })}
+                                </Stack>
+                            )
+                        })}
+                </Stack>
             </Stack>
-        </Stack>
+
+            <Drawer
+                open={isAddCommentOpen}
+                onClose={() => setIsAddCommentOpen(false)}
+                anchor="bottom"
+                sx={{
+                    zIndex: '1500',
+                    backgroundColor: 'transparent',
+                    '.MuiDrawer-paper': {
+                        backgroundColor: 'primary.dark',
+                    },
+                }}
+                PaperProps={{
+                    style: {
+                        borderRadius: '0px',
+                        backgroundColor: 'primary.dark',
+                    },
+                }}
+            >
+                {postComment.isLoading ? (
+                    <CircularProgress
+                        size={40}
+                        color="secondary"
+                        sx={{ alignSelf: 'center' }}
+                    />
+                ) : (
+                    <Card sx={{ backgroundColor: 'transparent' }}>
+                        <TextField
+                            placeholder="Enter your comment here"
+                            InputProps={{
+                                startAdornment: (
+                                    <Button
+                                        variant="text"
+                                        component="label"
+                                        color="secondary"
+                                        sx={{ minWidth: 'auto' }}
+                                    >
+                                        <AttachFile />
+                                        <VisuallyHiddenInput
+                                            type="file"
+                                            id="file"
+                                            multiple
+                                            onChange={(e) => {
+                                                handleDocs({
+                                                    imgList:
+                                                        e.target.files ??
+                                                        ({} as FileList),
+                                                })
+                                            }}
+                                        />
+                                    </Button>
+                                ),
+                                endAdornment: (
+                                    <Button
+                                        variant="text"
+                                        component="label"
+                                        color="secondary"
+                                        sx={{ minWidth: 'auto' }}
+                                        onClick={() => postActivityComment()}
+                                        disabled={commentText.length === 0}
+                                    >
+                                        <SendOutlined />
+                                    </Button>
+                                ),
+                                sx: {
+                                    position: 'sticky',
+                                    border: 0,
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                            value={commentText}
+                            onChange={(e) => setCommentText(e.target.value)}
+                            fullWidth
+                            multiline
+                            maxRows={4}
+                            onKeyDown={(e) => {
+                                if (
+                                    e.key === 'Enter' &&
+                                    commentText.length > 0
+                                ) {
+                                    postActivityComment()
+                                }
+                            }}
+                            sx={{
+                                '& fieldset': {
+                                    border: 0,
+                                },
+                            }}
+                        />
+                        {docs ? (
+                            <Stack
+                                bgcolor="transparent"
+                                px={2}
+                                py={1.5}
+                                direction="row"
+                                gap={1}
+                                flexWrap="wrap"
+                            >
+                                {docs?.map((doc) => (
+                                    <Chip
+                                        sx={{
+                                            backgroundColor:
+                                                'background.default',
+                                            height: '40px',
+                                            borderRadius: 6,
+                                            px: 2,
+                                        }}
+                                        key={doc.name}
+                                        label={doc.name}
+                                        icon={
+                                            <OpenInFullOutlined
+                                                onClick={() => {
+                                                    setIsViewDocOpen(true)
+                                                    setCurrentViewDoc({
+                                                        name: doc.name,
+                                                        file: doc.image,
+                                                    })
+                                                }}
+                                                sx={{
+                                                    color: 'common.redWarning',
+                                                }}
+                                            />
+                                        }
+                                        deleteIcon={<Delete />}
+                                        onDelete={() =>
+                                            handleDeleteDoc(doc.name)
+                                        }
+                                    />
+                                ))}
+                            </Stack>
+                        ) : null}
+                    </Card>
+                )}
+            </Drawer>
+        </>
     )
 }
+
+const VisuallyHiddenInput = styled('input')({
+    clip: 'rect(0 0 0 0)',
+    clipPath: 'inset(50%)',
+    height: 1,
+    overflow: 'hidden',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    whiteSpace: 'nowrap',
+    width: 1,
+})

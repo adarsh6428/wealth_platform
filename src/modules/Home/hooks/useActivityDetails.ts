@@ -742,6 +742,7 @@ export const useActivityDetails = ({
                 {
                     label: 'Request Rescheduling',
                     action: () => {
+                        handleClose()
                         navigate(`/${activity?.uniqueID}/prospect-profile`)
                     },
                 },

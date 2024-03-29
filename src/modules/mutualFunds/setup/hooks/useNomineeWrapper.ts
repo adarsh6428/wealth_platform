@@ -77,11 +77,11 @@ export const useNomineeWrapper = () => {
     )
 
     const isNomineeAuthenticatedResp = useMemo(
-        () =>
-            nominees?.authenticationDetails?.every(
-                (item) => !!item.isAuthenticated
-            ) ?? false,
-        [nominees?.authenticationDetails]
+        () => !!bseClientDetails?.isNomineeAuthenticated,
+        // nominees?.authenticationDetails?.every(
+        //     (item) => !!item.isAuthenticated
+        // ) ?? false,
+        [bseClientDetails?.isNomineeAuthenticated]
     )
 
     const postUpdateNomineeAuthStatus = useMutation(

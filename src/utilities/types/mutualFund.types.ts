@@ -426,7 +426,6 @@ export interface IBseClientDetails {
     mandataregistrations: MandateRegistration[]
     fatcaDeclarations: FatcaDeclaration[]
     isCustomerAuthenticated: boolean
-    isNomineesAuthenticated: boolean
     isMandateRegistrationDone: boolean
     isFatcDeclarationDone: boolean
     eligibleFatcaDeclarationCustomerIds: string[]

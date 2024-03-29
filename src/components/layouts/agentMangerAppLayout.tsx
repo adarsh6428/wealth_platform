@@ -154,11 +154,11 @@ const AgentManagerHeader = () => {
                         </Button>
                     )}
 
-                    {pathname === '/agent-manager/activities' && (
+                    {/* {pathname === '/agent-manager/activities' && (
                         <Button className="blue-block-bg">
                             {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
-                    )}
+                    )} */}
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>

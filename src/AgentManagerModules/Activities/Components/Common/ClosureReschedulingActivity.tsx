@@ -129,11 +129,13 @@ const SecondaryComment = ({
     type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     const { agentLoggedInData } = useAgentManagerStore()
     const [currentDialogStatus, setCurrentDialogStatus] = useState<
-        'APPROVED' | 'DENY'
-    >('DENY')
+        'APPROVED' | 'DENIED'
+    >('DENIED')
     const [activeDialog, setActiveDialog] =
         useState<StageType>('REQUEST_CLOSED')
     const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
+
+    const userId = agentLoggedInData?.userid
 
     return (
         <Card>
@@ -151,8 +153,7 @@ const SecondaryComment = ({
                         <TimelineDot
                             sx={{
                                 backgroundColor:
-                                    messageLogs[0].createdBy ===
-                                    agentLoggedInData?.userid
+                                    messageLogs[0].createdBy === userId
                                         ? '#0E86A6'
                                         : '',
                                 padding: '6px',
@@ -172,8 +173,7 @@ const SecondaryComment = ({
                                 justifyContent="space-between"
                             >
                                 <Typography variant="h6">
-                                    {messageLogs[0].createdBy ===
-                                    agentLoggedInData?.userid
+                                    {messageLogs[0].createdBy === userId
                                         ? 'You'
                                         : messageLogs[0].createdBy}
                                 </Typography>
@@ -185,7 +185,9 @@ const SecondaryComment = ({
                             </Stack>
 
                             {messageLogs[0].status !== '' &&
-                                messageLogs[0].status && (
+                                messageLogs[0].status &&
+                                messageLogs[0].status !==
+                                    'REQUEST_FOR_APPROVAL' && (
                                     <Box>
                                         <Chip
                                             label={messageLogs[0].status}
@@ -204,17 +206,19 @@ const SecondaryComment = ({
                                 {messageLogs[0].remark}
                             </Typography>
 
-                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' && (
-                                <Typography
-                                    variant="body2"
-                                    sx={{ fontWeight: 700 }}
-                                >
-                                    {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
+                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' &&
+                                messageLogs[0].createdBy !== userId && (
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ fontWeight: 700 }}
+                                    >
+                                        {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
                                             ${format(new Date(messageLogs[0].nextActivityDate ?? 0), 'dd-MMM-yy')}`}
-                                </Typography>
-                            )}
+                                    </Typography>
+                                )}
 
-                            {messageLogs[0].status === '' && (
+                            {messageLogs[0].status ===
+                                'REQUEST_FOR_APPROVAL' && (
                                 <Stack flexDirection="row" gap={1}>
                                     <Button
                                         variant="contained"
@@ -225,7 +229,7 @@ const SecondaryComment = ({
                                             fontSize: '13px',
                                         }}
                                         onClick={() => {
-                                            setCurrentDialogStatus('DENY')
+                                            setCurrentDialogStatus('DENIED')
                                             setActiveDialog(
                                                 messageLogs[0]
                                                     .stages as StageType
@@ -293,8 +297,7 @@ const SecondaryComment = ({
                                         justifyContent="space-between"
                                     >
                                         <Typography variant="h6">
-                                            {message.createdBy ===
-                                            agentLoggedInData?.userid
+                                            {message.createdBy === userId
                                                 ? 'You'
                                                 : message.createdBy}
                                         </Typography>
@@ -310,7 +313,9 @@ const SecondaryComment = ({
                                     </Stack>
 
                                     {message.status !== '' &&
-                                        message.status !== null && (
+                                        message.status !== null &&
+                                        message.status !==
+                                            'REQUEST_FOR_APPROVAL' && (
                                             <Box>
                                                 <Chip
                                                     label={message.status}
@@ -332,15 +337,69 @@ const SecondaryComment = ({
                                         {message.remark}
                                     </Typography>
 
-                                    {message.stages ===
-                                        'REQUEST_RESCHEDULE' && (
-                                        <Typography
-                                            variant="body2"
-                                            sx={{ fontWeight: 700 }}
-                                        >
-                                            {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(message.nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
+                                    {message.stages === 'REQUEST_RESCHEDULE' &&
+                                        message.createdBy !== userId && (
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ fontWeight: 700 }}
+                                            >
+                                                {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(message.nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
                                                                                         ${format(new Date(message.nextActivityDate ?? 0), 'dd-MMM-yy')}`}
-                                        </Typography>
+                                            </Typography>
+                                        )}
+
+                                    {message.status ===
+                                        'REQUEST_FOR_APPROVAL' && (
+                                        <Stack flexDirection="row" gap={1}>
+                                            <Button
+                                                variant="contained"
+                                                sx={{
+                                                    flex: 1,
+                                                    backgroundColor:
+                                                        'common.redWarning',
+                                                    fontSize: '13px',
+                                                }}
+                                                onClick={() => {
+                                                    setCurrentDialogStatus(
+                                                        'DENIED'
+                                                    )
+                                                    setActiveDialog(
+                                                        message.stages as StageType
+                                                    )
+                                                    setIsDialogOpen(true)
+                                                }}
+                                            >
+                                                Deny{' '}
+                                                {message.stages ===
+                                                'REQUEST_CLOSED'
+                                                    ? 'Closure'
+                                                    : 'Rescheduling'}
+                                            </Button>
+                                            <Button
+                                                variant="contained"
+                                                sx={{
+                                                    flex: 1,
+                                                    backgroundColor:
+                                                        'common.greenWarm',
+                                                    fontSize: '13px',
+                                                }}
+                                                onClick={() => {
+                                                    setCurrentDialogStatus(
+                                                        'APPROVED'
+                                                    )
+                                                    setActiveDialog(
+                                                        message.stages as StageType
+                                                    )
+                                                    setIsDialogOpen(true)
+                                                }}
+                                            >
+                                                Approve{' '}
+                                                {message.stages ===
+                                                'REQUEST_CLOSED'
+                                                    ? 'Closure'
+                                                    : 'Rescheduling'}
+                                            </Button>
+                                        </Stack>
                                     )}
                                 </Stack>
                             </TimelineContent>
@@ -414,6 +473,8 @@ const ReschedulingClosureDialog = ({
             stages: activeDialog,
             status: currentDialogStatus,
         })
+        setIsDialogOpen(false)
+        form.reset()
     })
 
     return (

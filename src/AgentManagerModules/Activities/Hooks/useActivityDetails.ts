@@ -121,9 +121,7 @@ export const useActivityReschedulingClosure = ({
                 nextActivityDate: payload.nextActivityDate,
             }),
         onSuccess: () => {
-            // queryClient.refetchQueries('getAgentActivities')
             getClosureScheduleActivity.refetch()
-            // handleClose()
         },
     })
 
@@ -131,7 +129,7 @@ export const useActivityReschedulingClosure = ({
         remark: string
         stages: string
         date: string | null
-        status: 'APPROVED' | 'DENY'
+        status: 'APPROVED' | 'DENIED'
     }) => {
         postClosureForm.mutate({
             remark: payload.remark,
@@ -233,7 +231,7 @@ export const useActivityComment = ({
         (data: IPostComment) =>
             authAxios.post(getApiUrl('pushActivityComment'), data),
         {
-            onSuccess: (res) => {
+            onSuccess: () => {
                 // const resData = res?.data?.response
                 // setActivityComments(resData)
                 getComments.refetch()

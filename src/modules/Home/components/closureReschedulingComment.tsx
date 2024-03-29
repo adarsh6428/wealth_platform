@@ -164,7 +164,9 @@ const SecondaryComment = ({
                             </Stack>
 
                             {messageLogs[0].status !== '' &&
-                                messageLogs[0].status && (
+                                messageLogs[0].status &&
+                                messageLogs[0].status !==
+                                    'REQUEST_FOR_APPROVAL' && (
                                     <Box>
                                         <Chip
                                             label={messageLogs[0].status}
@@ -239,7 +241,9 @@ const SecondaryComment = ({
                                     </Stack>
 
                                     {message.status !== '' &&
-                                        message.status !== null && (
+                                        message.status !== null &&
+                                        message.status !==
+                                            'REQUEST_FOR_APPROVAL' && (
                                             <Box>
                                                 <Chip
                                                     label={message.status}

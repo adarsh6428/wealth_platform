@@ -447,6 +447,7 @@ export const ActivityDetails = ({
                             open={showTakeActionOptions}
                             setOpen={setShowTakeActionOptions}
                             takeActionMasters={takeActionMasters}
+                            status={activity?.status ?? ''}
                         />
                     </Stack>
                     <ButtonContainer>
@@ -463,7 +464,12 @@ export const ActivityDetails = ({
                             ] &&
                                 takeActionMasters[
                                     activity?.activityName as keyof typeof takeActionMasters
-                                ].length) ??
+                                ].length -
+                                    (activity?.status ===
+                                        'REQUEST_RESCHEDULE' ||
+                                    activity?.status === 'REQUEST_CLOSURE'
+                                        ? 2
+                                        : 0)) ??
                             0
                         })`}
                         </LoadingButton>

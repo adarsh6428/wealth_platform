@@ -102,7 +102,7 @@ export const RhythmChart = ({ open, setOpen }: IRhythmChartProps) => {
     const onClose = () => setOpen(false)
     const { customerData } = useCustomerContext()
     const theme = useTheme()
-    const { timeLineDetails, getRhythmChart } = useRhythmChart()
+    const { timeLineDetails, getRhythmChart } = useRhythmChart({ open })
     const sortedTimeLineData = timeLineDetails?.sort((a, b) => {
         const dateA = parseISO(a.createdon ?? new Date().toISOString())
         const dateB = parseISO(b.createdon ?? new Date().toISOString())

@@ -22,12 +22,12 @@ export interface ISecondaryComment {
         remark: string
         stages: string
         date: string | null
-        status: 'APPROVED' | 'DENY'
+        status: 'APPROVED' | 'DENIED'
     }) => void
 }
 
 export interface IReschedulingClosureDialog {
-    currentDialogStatus: 'APPROVED' | 'DENY'
+    currentDialogStatus: 'APPROVED' | 'DENIED'
     activeDialog: 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     isDialogOpen: boolean
     setIsDialogOpen: React.Dispatch<SetStateAction<boolean>>
@@ -35,6 +35,6 @@ export interface IReschedulingClosureDialog {
         remark: string
         stages: string
         date: string | null
-        status: 'APPROVED' | 'DENY'
+        status: 'APPROVED' | 'DENIED'
     }) => void
 }

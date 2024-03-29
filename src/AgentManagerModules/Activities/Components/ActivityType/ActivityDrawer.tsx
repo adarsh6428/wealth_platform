@@ -1,13 +1,6 @@
-import {
-    ArrowForwardOutlined,
-    Close,
-    LocalPhoneOutlined,
-    SearchOutlined,
-    West,
-} from '@mui/icons-material'
+import { Close, SearchOutlined, West } from '@mui/icons-material'
 import {
     Box,
-    Card,
     Chip,
     CircularProgress,
     DialogContent,
@@ -22,12 +15,10 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import { differenceInDays } from 'date-fns'
 import { PerformanceProgress } from 'src/components'
-import { cardActivityDesText, cardActivityTitle } from 'src/modules/Home'
-import { IActivityDrawerProps, convertTimestamp } from 'src/utilities'
+import { IActivityDetails, IActivityDrawerProps } from 'src/utilities'
 import { useActivityDrawerFunctions } from '../..'
-import { PriorityIcons } from '../Common'
+import { ActivityContent, PriorityIcons } from '../Common'
 
 type StatusColors = {
     open: string
@@ -66,23 +57,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
         agentActivityListColumns,
         handleAgentRowClick,
         currentClientActivityObject,
-        activityComment,
-        handleActivityComment,
-        handleIsTakeActionDialogOpen,
-        isTakeActionDialogOpen,
     } = useActivityDrawerFunctions({ handleIsActivityOpen })
-
-    const activity = activitySideBarDetails.find(
-        (activity) => activity.assignedTo === activityAgentDetailsInfo
-    )
-    const name = activity?.taskSubHeading?.slice(
-        0,
-        activity?.taskSubHeading?.indexOf('|')
-    )
-    const phoneNumber = activity?.id?.slice(
-        Number(activity?.id?.indexOf('_')) + 1,
-        activity?.id?.length
-    )
 
     return (
         <Drawer
@@ -174,37 +149,6 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                 showPercentage
                             />
                         </Stack>
-
-                        {/* <Stack className="chip-container">
-                            <Chip
-                                label="All"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'All' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('All')}
-                            />
-                            <Chip
-                                label="Open"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'OPEN' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('OPEN')}
-                            />
-                            <Chip
-                                label="In Progress"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'INPG' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('INPG')}
-                            />
-                            <Chip
-                                label="Closed"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'CLSD' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('CLSD')}
-                            />
-                        </Stack> */}
 
                         <Box sx={{ mt: 2 }}>
                             <OutlinedInput
@@ -401,8 +345,8 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                 )}
 
                 {isActivityOpenSection === 'activity' && (
-                    <DialogContent>
-                        <Stack className="viewing-stack">
+                    <>
+                        <Stack className="viewing-stack" mx={2} mt={2}>
                             <Typography variant="body2">Viewing</Typography>
                             <Typography variant="h6">
                                 {
@@ -413,260 +357,12 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </Typography>
                         </Stack>
 
-                        <Stack className="content-between" sx={{ mt: 3 }}>
-                            <Stack
-                                flexDirection="row"
-                                gap={1}
-                                alignItems="center"
-                            >
-                                <Typography variant="body2">
-                                    {convertTimestamp(
-                                        currentClientActivityObject?.createdon ??
-                                            ''
-                                    )}
-                                </Typography>
-                                <ArrowForwardOutlined />
-                                <Typography variant="body2">
-                                    {convertTimestamp(
-                                        currentClientActivityObject?.endDate ??
-                                            ''
-                                    )}
-                                </Typography>
-                            </Stack>
-                            <Typography variant="body2">
-                                {`${differenceInDays(
-                                    new Date(
-                                        currentClientActivityObject?.endDate ??
-                                            ''
-                                    ),
-                                    new Date()
-                                )} days left`}
-                            </Typography>
-                        </Stack>
-
-                        <Card sx={{ mt: 2, p: 2 }}>
-                            <Stack gap={2}>
-                                <Stack className="content-between">
-                                    <Chip
-                                        label={activity?.status}
-                                        sx={{
-                                            background:
-                                                chipStatusColors[
-                                                    activity?.status as keyof StatusColors
-                                                ] || null,
-                                        }}
-                                    />
-                                </Stack>
-                                {/* {console.log(activity)} */}
-                                <Stack gap={0.5}>
-                                    <Typography variant="h5">
-                                        {cardActivityTitle(
-                                            activity?.activityName ?? '',
-                                            name ?? ''
-                                        )}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        className="light-text"
-                                    >
-                                        {cardActivityDesText(
-                                            activity?.activityName ?? '',
-                                            name ?? ''
-                                        )}
-                                    </Typography>
-                                </Stack>
-
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                >
-                                    <Stack direction="column" gap={0.5}>
-                                        <Typography
-                                            variant="h6"
-                                            sx={{
-                                                color: 'info.light',
-                                                textDecoration: 'underline',
-                                            }}
-                                        >
-                                            {name}
-                                        </Typography>
-                                        <Typography
-                                            variant="body2"
-                                            fontSize={11}
-                                        >
-                                            {phoneNumber}
-                                        </Typography>
-                                    </Stack>
-                                    <IconButton
-                                        href={`tel:${phoneNumber}`}
-                                        sx={{
-                                            alignItems: 'center',
-                                            backgroundColor:
-                                                'common.themeBgBlue',
-                                            width: '45px',
-                                            height: '45px',
-                                        }}
-                                        disableRipple
-                                        className="call"
-                                    >
-                                        <LocalPhoneOutlined />
-                                    </IconButton>
-                                </Stack>
-                            </Stack>
-                        </Card>
-
-                        {/* <ActivityComment
-                            activity={activity as IActivitySidebar}
-                        /> */}
-
-                        {/* <Typography variant="h5" sx={{ mt: 2 }}>
-                            2 Comments
-                        </Typography>
-                        <Card sx={{ mt: 2, p: 2 }}>
-                            <OutlinedInput
-                                type="text"
-                                fullWidth
-                                placeholder="Add Comment"
-                                className="add-comment"
-                                value={activityComment}
-                                onChange={handleActivityComment}
-                            />
-                            <Stack
-                                flexDirection="row"
-                                justifyContent="flex-end"
-                            >
-                                <Button variant="text">Add Comment</Button>
-                            </Stack>
-                        </Card>
-
-                        <Stack gap={3} sx={{ mt: 2 }}>
-                            <Stack gap={0.5}>
-                                <Stack className="content-between">
-                                    <Typography variant="button">
-                                        You
-                                    </Typography>
-                                    <Stack
-                                        gap={0.5}
-                                        flexDirection="row"
-                                        alignItems="center"
-                                    >
-                                        <Typography variant="caption">
-                                            Today, 3:54 PM
-                                        </Typography>
-                                        <IconButton
-                                            sx={{
-                                                p: 0,
-                                                color: theme.palette.info.light,
-                                            }}
-                                        >
-                                            <MoreVert />
-                                        </IconButton>
-                                    </Stack>
-                                </Stack>
-                                <Typography variant="body1">
-                                    Called Arjun, seemed hesitant to make
-                                    payment by this week.
-                                </Typography>
-                            </Stack>
-
-                            <Stack gap={0.5}>
-                                <Stack className="content-between">
-                                    <Typography variant="button">
-                                        You
-                                    </Typography>
-                                    <Stack
-                                        gap={0.5}
-                                        flexDirection="row"
-                                        alignItems="center"
-                                    >
-                                        <Typography variant="caption">
-                                            Today, 3:54 PM
-                                        </Typography>
-                                        <IconButton
-                                            sx={{
-                                                p: 0,
-                                                color: theme.palette.info.light,
-                                            }}
-                                        >
-                                            <MoreVert />
-                                        </IconButton>
-                                    </Stack>
-                                </Stack>
-                                <Typography variant="body1">
-                                    Called Arjun, seemed hesitant to make
-                                    payment by this week.
-                                </Typography>
-                            </Stack>
-                        </Stack>
-
-                        <Box sx={{ mt: 3 }}>
-                            <Button
-                                fullWidth
-                                variant="contained"
-                                onClick={handleIsTakeActionDialogOpen}
-                            >
-                                Take Action
-                            </Button>
-                        </Box>
-
-                        <Dialog
-                            open={isTakeActionDialogOpen}
-                            onClose={handleIsTakeActionDialogOpen}
-                            PaperProps={{
-                                sx: {
-                                    background: theme.palette.background.paper,
-                                    textAlign: 'center',
-                                    margin: '0 20px',
-                                    width: '100%',
-                                    maxWidth: '420px',
-                                    position: 'fixed',
-                                    bottom: theme.spacing(2),
-                                    right: theme.spacing(4),
-                                    left: 'unset',
-                                    padding: theme.spacing(2),
-                                },
-                            }}
-                        >
-                            <Typography variant="h6">Take Action</Typography>
-                            <List>
-                                <ListItem
-                                    sx={{
-                                        textAlign: 'center',
-                                        color: theme.palette.info.light,
-                                    }}
-                                >
-                                    <ListItemText primary="SEND PAYMENT LINK TO CUSTOMER" />
-                                </ListItem>
-                                <Divider />
-                                <ListItem
-                                    sx={{
-                                        textAlign: 'center',
-                                        color: theme.palette.info.light,
-                                    }}
-                                >
-                                    <ListItemText primary="COPY PAYMENT LINK TO CLIPBOARD" />
-                                </ListItem>
-                                <Divider />
-                                <ListItem
-                                    sx={{
-                                        textAlign: 'center',
-                                        color: theme.palette.info.light,
-                                    }}
-                                >
-                                    <ListItemText primary="REGISTER PAYMENT - CASH / CHEQUE" />
-                                </ListItem>
-                                <Divider />
-                                <ListItem
-                                    sx={{
-                                        textAlign: 'center',
-                                        color: theme.palette.common.redWarning,
-                                    }}
-                                >
-                                    <ListItemText primary="CLOSE POLICY" />
-                                </ListItem>
-                            </List>
-                        </Dialog> */}
-                    </DialogContent>
+                        <ActivityContent
+                            activity={
+                                currentClientActivityObject as IActivityDetails
+                            }
+                        />
+                    </>
                 )}
             </ActivityDrawerStyle>
         </Drawer>

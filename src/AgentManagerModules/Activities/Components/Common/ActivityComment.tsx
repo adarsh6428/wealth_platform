@@ -61,6 +61,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
         docs,
         setDocs,
         activeComment,
+        setActiveComment,
     })
 
     console.log(activityComments)

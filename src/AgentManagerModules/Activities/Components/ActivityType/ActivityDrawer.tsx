@@ -25,16 +25,9 @@ import { DataGrid } from '@mui/x-data-grid'
 import { differenceInDays } from 'date-fns'
 import { PerformanceProgress } from 'src/components'
 import { cardActivityDesText, cardActivityTitle } from 'src/modules/Home'
-import { convertTimestamp } from 'src/utilities'
+import { IActivityDrawerProps, convertTimestamp } from 'src/utilities'
 import { useActivityDrawerFunctions } from '../..'
 import { PriorityIcons } from '../Common'
-
-interface IActivityDrawerProps {
-    activityDrawerOpen: boolean
-    handleActivityDrawer: () => void
-    isActivityOpenSection: 'agent' | 'client' | 'activity'
-    handleIsActivityOpen: (val: 'agent' | 'client' | 'activity') => void
-}
 
 type StatusColors = {
     open: string

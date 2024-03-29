@@ -24,6 +24,7 @@ export const ReporteeActivity = () => {
     const theme = useTheme()
     const [reporteeActivityDrawerOpen, setReporteeActivityDrawerOpen] =
         useState<boolean>(false)
+    const [isActivityOpen, setIsActivityOpen] = useState<boolean>(false)
     const [reporteeRowSelectionModel, setReporteeRowSelectionModel] =
         useState<GridRowSelectionModel>([])
     const [reporteeSearch, setReporteeSearch] = useState<string>('')
@@ -34,6 +35,7 @@ export const ReporteeActivity = () => {
 
     const handleReporteeActivityDrawer = () => {
         setReporteeActivityDrawerOpen(!reporteeActivityDrawerOpen)
+        setIsActivityOpen(false)
     }
 
     const handleReporteeRowClick = (rowData: GridRowParams) => {
@@ -193,6 +195,8 @@ export const ReporteeActivity = () => {
             <ReporteeActivityDrawer
                 reporteeActivityDrawerOpen={reporteeActivityDrawerOpen}
                 handleReporteeActivityDrawer={handleReporteeActivityDrawer}
+                isActivityOpen={isActivityOpen}
+                setIsActivityOpen={setIsActivityOpen}
             />
         </Container>
     )

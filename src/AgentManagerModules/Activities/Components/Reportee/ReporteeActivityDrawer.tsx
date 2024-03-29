@@ -1,4 +1,4 @@
-import { Close } from '@mui/icons-material'
+import { Close, West } from '@mui/icons-material'
 import {
     Box,
     CircularProgress,
@@ -13,22 +13,30 @@ import {
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useMemo, useState } from 'react'
+import { SetStateAction, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { Calender } from 'src/modules/Home'
 import { useAgentManagerContext } from 'src/providers'
 import { IActivityDetails, Nullable } from 'src/utilities'
-import { AgentActivitiesActivities, useAgentActivityReporteeData } from '../..'
+import {
+    ActivityContent,
+    AgentActivitiesActivities,
+    useAgentActivityReporteeData,
+} from '../..'
 
 interface IReporteeActivityDrawerProps {
     reporteeActivityDrawerOpen: boolean
     handleReporteeActivityDrawer: () => void
+    isActivityOpen: boolean
+    setIsActivityOpen: React.Dispatch<SetStateAction<boolean>>
 }
 
 export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
     reporteeActivityDrawerOpen,
     handleReporteeActivityDrawer,
+    isActivityOpen,
+    setIsActivityOpen,
 }) => {
     const theme = useTheme()
     const [selectedDate, setSelectedDate] = useState(new Date())
@@ -73,6 +81,9 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
         return { pendingActivities, todoActivities }
     }, [activityDetails, reporteeAgentActive])
 
+    const [currentActivity, setCurrentActivity] =
+        useState<Nullable<IActivityDetails>>(null)
+
     return (
         <Drawer
             open={reporteeActivityDrawerOpen}
@@ -108,50 +119,81 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
             ) : (
                 <ReporteeActivityDrawerStyle>
                     <DialogTitle>
-                        <Stack className="content-between">
-                            <Typography variant="h6">
-                                Agent&apos;s Activities
-                            </Typography>
-                            <IconButton
-                                onClick={handleReporteeActivityDrawer}
-                                disableRipple
-                            >
-                                <Close />
-                            </IconButton>
-                        </Stack>
+                        {isActivityOpen ? (
+                            <Stack className="content-between">
+                                <Stack flexDirection="row" alignItems="center">
+                                    <IconButton
+                                        onClick={() => setIsActivityOpen(false)}
+                                    >
+                                        <West />
+                                    </IconButton>
+                                    <Typography variant="h5">
+                                        Managed Activity&apos;s Details
+                                    </Typography>
+                                </Stack>
+                                <IconButton
+                                    onClick={handleReporteeActivityDrawer}
+                                    disableRipple
+                                >
+                                    <Close />
+                                </IconButton>
+                            </Stack>
+                        ) : (
+                            <Stack className="content-between">
+                                <Typography variant="h6">
+                                    Agent&apos;s Activities
+                                </Typography>
+                                <IconButton
+                                    onClick={handleReporteeActivityDrawer}
+                                    disableRipple
+                                >
+                                    <Close />
+                                </IconButton>
+                            </Stack>
+                        )}
                     </DialogTitle>
 
                     <Divider />
 
-                    <DialogContent>
-                        <Stack
-                            sx={{ alignItems: 'flex-start' }}
-                            className="content-between"
-                        >
-                            <Stack gap={0.5}>
-                                <Typography variant="h6">
-                                    {agentDetails?.agentName}
-                                </Typography>
-                                <Typography variant="body2">
-                                    {agentDetails?.userId}
-                                </Typography>
-                            </Stack>
-                        </Stack>
-
-                        <Box>
-                            <Calender
-                                selectedDate={selectedDate}
-                                setSelectedDate={setSelectedDate}
-                                totalActivities={activityDetails?.length ?? 0}
-                            />
-                        </Box>
-
-                        <AgentActivitiesActivities
-                            pendingActivities={pendingActivities ?? []}
-                            todoActivities={todoActivities ?? []}
-                            allActivities={activityDetails ?? []}
+                    {isActivityOpen ? (
+                        <ActivityContent
+                            activity={currentActivity as IActivityDetails}
                         />
-                    </DialogContent>
+                    ) : (
+                        <DialogContent>
+                            <Stack
+                                sx={{ alignItems: 'flex-start' }}
+                                className="content-between"
+                            >
+                                <Stack gap={0.5}>
+                                    <Typography variant="h6">
+                                        {agentDetails?.agentName}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        {agentDetails?.userId}
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+
+                            <Box>
+                                <Calender
+                                    selectedDate={selectedDate}
+                                    setSelectedDate={setSelectedDate}
+                                    totalActivities={
+                                        activityDetails?.length ?? 0
+                                    }
+                                />
+                            </Box>
+
+                            <AgentActivitiesActivities
+                                pendingActivities={pendingActivities ?? []}
+                                todoActivities={todoActivities ?? []}
+                                allActivities={activityDetails ?? []}
+                                setIsActivityOpen={setIsActivityOpen}
+                                setCurrentActivity={setCurrentActivity}
+                            />
+                        </DialogContent>
+                    )}
                 </ReporteeActivityDrawerStyle>
             )}
         </Drawer>

@@ -1,9 +1,5 @@
 import { Typography, useTheme } from '@mui/material'
-
-interface IDueTasksProps {
-    taskOpen: number
-    totalTasks: number
-}
+import { IDueTasksProps } from 'src/utilities'
 
 export const DueComponent: React.FC<IDueTasksProps> = ({
     taskOpen,

@@ -1,4 +1,5 @@
 import { AxiosResponse } from 'axios'
+import { differenceInDays } from 'date-fns'
 import { SetStateAction, useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
@@ -23,6 +24,34 @@ export const useActivityDetails = ({
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
 
+    const daysRemaining = () => {
+        if (activity?.endDate) {
+            const days = differenceInDays(
+                new Date(activity?.endDate),
+                new Date()
+            )
+            if (days >= 0) {
+                return `${days} Days Left`
+            }
+            return 'Due Date Passed'
+        }
+        return 'Due Today'
+    }
+
+    const getDividerColor = (priority: 'HIGH' | 'MEDIUM' | 'LOW') => {
+        switch (priority) {
+            case 'HIGH':
+                return 'common.others'
+            case 'MEDIUM':
+                return 'warning.light'
+                return
+            case 'LOW':
+                return 'warning.main'
+            default:
+                return 'common.white'
+        }
+    }
+
     const getCustomer = useQuery(
         ['getCustomerAllDetails', activity?.uniqueID],
         (): Promise<AxiosResponse> =>
@@ -44,6 +73,8 @@ export const useActivityDetails = ({
     return {
         customerData,
         getCustomer,
+        daysRemaining,
+        getDividerColor,
     }
 }
 
@@ -78,8 +109,8 @@ export const useActivityReschedulingClosure = ({
         mutationFn: (payload: {
             remark: string
             stages: string
-            nextActivityDate?: string
-            status?: string
+            nextActivityDate: string | null
+            status: string
         }) =>
             authAxios.post(getApiUrl('postActivityScheduleLog'), {
                 activityScheduleId: activity?.id,
@@ -87,7 +118,7 @@ export const useActivityReschedulingClosure = ({
                 createdBy: userId,
                 stages: payload.stages,
                 status: payload.status ?? '',
-                nextActivityDate: payload.nextActivityDate ?? null,
+                nextActivityDate: payload.nextActivityDate,
             }),
         onSuccess: () => {
             // queryClient.refetchQueries('getAgentActivities')
@@ -99,7 +130,7 @@ export const useActivityReschedulingClosure = ({
     const handleRequestforClosureSchedule = (payload: {
         remark: string
         stages: string
-        date?: string
+        date: string | null
         status: 'APPROVED' | 'DENY'
     }) => {
         postClosureForm.mutate({
@@ -123,12 +154,14 @@ export const useActivityComment = ({
     docs,
     setDocs,
     activeComment,
+    setActiveComment,
 }: {
     activity?: IActivityDetails
     setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
     docs: Nullable<IDocFormat[]>
     setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
     activeComment: string
+    setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
     const { agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
@@ -240,6 +273,36 @@ export const useActivityComment = ({
         })
     }
 
+    const deleteComment = useMutation(
+        ['updateActivityComment'],
+        ({ id, delType }: { id: string; delType: string }) =>
+            authAxios.post(getApiUrl('updateActivityComment'), {
+                id,
+                deleteType: delType,
+                updatedBy: userId,
+            }),
+        {
+            onSuccess: () => {
+                getComments.refetch()
+                setActiveComment('')
+            },
+        }
+    )
+
+    const handleDeleteCommentAttachment = (documentId: string) => {
+        deleteComment.mutate({
+            delType: 'DOCUMENT',
+            id: documentId.toString(),
+        })
+    }
+
+    const handleDeleteComment = (commentId: string) => {
+        deleteComment.mutate({
+            delType: 'COMMENT',
+            id: commentId.toString(),
+        })
+    }
+
     return {
         handleDeleteDoc,
         postActivityComment,
@@ -251,5 +314,7 @@ export const useActivityComment = ({
         setCommentText,
         AgentData,
         getAgentDetails,
+        handleDeleteComment,
+        handleDeleteCommentAttachment,
     }
 }

@@ -23,14 +23,14 @@ import {
     useTheme,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
-import { SetStateAction, useState } from 'react'
+import { useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { DateInput, TextInput } from 'src/components'
 import { useAgentManagerStore } from 'src/providers'
 import {
     IActivityDetails,
-    IMessageLogs,
-    Nullable,
+    IReschedulingClosureDialog,
+    ISecondaryComment,
     formatDateRelative,
     yup,
 } from 'src/utilities'
@@ -125,18 +125,7 @@ const SecondaryComment = ({
     messageLogs,
     activity,
     handleRequestforClosureSchedule,
-}: {
-    isOpen: boolean
-    handleOpenClose: React.Dispatch<SetStateAction<boolean>>
-    messageLogs: IMessageLogs[]
-    activity?: Nullable<IActivityDetails>
-    handleRequestforClosureSchedule: (payload: {
-        remark: string
-        stages: string
-        date?: string
-        status: 'APPROVED' | 'DENY'
-    }) => void
-}) => {
+}: ISecondaryComment) => {
     type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     const { agentLoggedInData } = useAgentManagerStore()
     const [currentDialogStatus, setCurrentDialogStatus] = useState<
@@ -402,28 +391,17 @@ const ReschedulingClosureDialog = ({
     isDialogOpen,
     setIsDialogOpen,
     handleRequestforClosureSchedule,
-}: {
-    currentDialogStatus: 'APPROVED' | 'DENY'
-    activeDialog: 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
-    isDialogOpen: boolean
-    setIsDialogOpen: React.Dispatch<SetStateAction<boolean>>
-    handleRequestforClosureSchedule: (payload: {
-        remark: string
-        stages: string
-        date?: string
-        status: 'APPROVED' | 'DENY'
-    }) => void
-}) => {
+}: IReschedulingClosureDialog) => {
     const theme = useTheme()
 
     const form = useForm({
         defaultValues: {
-            date: '',
+            date: null,
             comment: '',
         },
         resolver: yupResolver(
             yup.object().shape({
-                date: yup.string(),
+                date: yup.string().nullable(),
                 comment: yup.string().required('Comment is required'),
             })
         ),
@@ -431,7 +409,7 @@ const ReschedulingClosureDialog = ({
 
     const handleFormSubmit = form.handleSubmit((values) => {
         handleRequestforClosureSchedule({
-            date: values.date,
+            date: values.date ? values.date : null,
             remark: values.comment,
             stages: activeDialog,
             status: currentDialogStatus,

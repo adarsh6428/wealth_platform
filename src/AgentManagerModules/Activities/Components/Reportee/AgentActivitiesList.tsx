@@ -1,14 +1,16 @@
 import { MoreVert } from '@mui/icons-material'
 import { Box, Card, Divider, Stack, Typography, styled } from '@mui/material'
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { SetStateAction } from 'react'
 import { EActivityPriority, IActivityDetails, Nullable } from 'src/utilities'
-import { AgentActivityDetails } from '.'
 
 interface IActivityProps {
     pendingActivities: Nullable<IActivityDetails[]>
     todoActivities: Nullable<IActivityDetails[]>
     allActivities: Nullable<IActivityDetails[]>
+    setIsActivityOpen: React.Dispatch<SetStateAction<boolean>>
+    setCurrentActivity: React.Dispatch<
+        SetStateAction<Nullable<IActivityDetails>>
+    >
 }
 
 const getDividerColor = (priority: 'HIGH' | 'MEDIUM' | 'LOW') => {
@@ -60,77 +62,62 @@ export const AgentActivitiesActivities = ({
     pendingActivities,
     todoActivities,
     allActivities,
-}: IActivityProps) => {
-    const [searchParam, setSearchParam] = useSearchParams()
-    const defaultActivity = allActivities?.find(
-        (item) => item.id === searchParam.get('agent-activity')
-    )
-    const [selectedActivity, setSelectedActivity] = useState<
-        Nullable<IActivityDetails>
-    >(defaultActivity ?? null)
-    return (
-        <ActivitiesStyled direction="column">
-            <AgentActivityDetails
-                allActivities={allActivities ?? null}
-                color={getDividerColor(
-                    EActivityPriority[
-                        selectedActivity?.activityName as keyof typeof EActivityPriority
-                    ] ?? 'HIGH'
-                )}
-                priority={
-                    EActivityPriority[
-                        selectedActivity?.activityName as keyof typeof EActivityPriority
-                    ]
-                }
-            />
-            <Box sx={{ gap: 2, display: 'grid' }}>
-                {todoActivities?.map((item) => (
-                    <AgentActivityCard
-                        activity={item}
-                        key={
-                            item.id +
-                            item.activityName +
-                            item.closedDate +
-                            item.startDate +
-                            item.updatedby
-                        }
-                        onClickAction={() => {
-                            setSelectedActivity(item)
-                            const params = new URLSearchParams(searchParam)
-                            params.set('agent-activity', item.id)
-                            setSearchParam(params)
-                        }}
-                    />
-                ))}
+    setIsActivityOpen,
+    setCurrentActivity,
+}: IActivityProps) => (
+    <ActivitiesStyled direction="column">
+        <Box sx={{ gap: 2, display: 'grid' }}>
+            {todoActivities?.map((item) => (
+                <AgentActivityCard
+                    activity={item}
+                    key={
+                        item.id +
+                        item.activityName +
+                        item.closedDate +
+                        item.startDate +
+                        item.updatedby
+                    }
+                    onClickAction={() => {
+                        setIsActivityOpen(true)
+                        setCurrentActivity(
+                            allActivities?.find(
+                                (activity) => activity.id === item.id
+                            ) ?? null
+                        )
+                    }}
+                />
+            ))}
 
-                <Box display="flex">
-                    <MoreVert />
-                    <Typography variant="h5" fontWeight={800}>
-                        Pending ({pendingActivities?.length || 0})
-                    </Typography>
-                </Box>
-                {pendingActivities?.map((item) => (
-                    <AgentActivityCard
-                        activity={item}
-                        key={
-                            item.id +
-                            item.activityName +
-                            item.closedDate +
-                            item.startDate +
-                            item.updatedby
-                        }
-                        onClickAction={() => {
-                            setSelectedActivity(item)
-                            const params = new URLSearchParams(searchParam)
-                            params.set('agent-activity', item.id)
-                            setSearchParam(params)
-                        }}
-                    />
-                ))}
+            <Box display="flex">
+                <MoreVert />
+                <Typography variant="h5" fontWeight={800}>
+                    Pending ({pendingActivities?.length || 0})
+                </Typography>
             </Box>
-        </ActivitiesStyled>
-    )
-}
+            {pendingActivities?.map((item) => (
+                <AgentActivityCard
+                    activity={item}
+                    key={
+                        item.id +
+                        item.activityName +
+                        item.closedDate +
+                        item.startDate +
+                        item.updatedby
+                    }
+                    onClickAction={() => {
+                        setIsActivityOpen(true)
+                        setCurrentActivity(
+                            allActivities?.find(
+                                (activity) => activity.id === item.id
+                            ) ?? null
+                        )
+                    }}
+                />
+            ))}
+        </Box>
+    </ActivitiesStyled>
+)
+
 const ActivitiesStyled = styled(Stack)(({ theme }) => ({
     marginTop: theme.spacing(2),
     gap: theme.spacing(1),

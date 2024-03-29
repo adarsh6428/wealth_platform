@@ -76,6 +76,14 @@ export const useNomineeWrapper = () => {
         }
     )
 
+    const isNomineeAuthenticatedResp = useMemo(
+        () => !!bseClientDetails?.isNomineeAuthenticated,
+        // nominees?.authenticationDetails?.every(
+        //     (item) => !!item.isAuthenticated
+        // ) ?? false,
+        [bseClientDetails?.isNomineeAuthenticated]
+    )
+
     const postUpdateNomineeAuthStatus = useMutation(
         ['updateNomineeAuthStatus'],
         (values: { status: 'Y' | 'N' }) =>
@@ -245,6 +253,7 @@ export const useNomineeWrapper = () => {
         )
     }
     return {
+        isNomineeAuthenticatedResp,
         handleNext,
         addUpdateNominee,
         getCustomerNominees,

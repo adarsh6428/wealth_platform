@@ -144,7 +144,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                 return
             }
             if (
-                !bseClientDetails.isNomineesAuthenticated &&
+                !bseClientDetails.isNomineeAuthenticated &&
                 bseClientDetails.investingFor.toLowerCase() !== 'minor'
             ) {
                 setActiveFundSetupStep(EFundSetupSteps.nomineeDetails)

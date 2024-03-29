@@ -199,12 +199,12 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             status: {
                 type: !bseClientDetails?.nominees.length
                     ? 'error'
-                    : !bseClientDetails?.isNomineesAuthenticated
+                    : !bseClientDetails?.isNomineeAuthenticated
                       ? 'warning'
                       : 'success',
                 message: !bseClientDetails?.nominees.length
                     ? 'Pending'
-                    : !bseClientDetails?.isNomineesAuthenticated
+                    : !bseClientDetails?.isNomineeAuthenticated
                       ? 'Authentication Pending'
                       : 'Verified',
             },
@@ -214,7 +214,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled:
                 !bseClientDetails?.isCustomerAuthenticated ||
                 (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
-                    !bseClientDetails.isNomineesAuthenticated),
+                    !bseClientDetails.isNomineeAuthenticated),
             hidden: false,
             value: EFundSetupSteps.fatcaRegistration,
             description: fatcaDescription,
@@ -237,7 +237,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             disabled:
                 !bseClientDetails?.isCustomerAuthenticated ||
                 (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
-                    !bseClientDetails.isNomineesAuthenticated),
+                    !bseClientDetails.isNomineeAuthenticated),
             value: EFundSetupSteps.mandateRegistration,
             hidden: false,
             description: mandateDescription,
@@ -259,7 +259,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
 
     const isBSERegistrationComplete =
         bseClientDetails?.isCustomerAuthenticated &&
-        bseClientDetails.isNomineesAuthenticated &&
+        bseClientDetails.isNomineeAuthenticated &&
         bseClientDetails?.isFatcDeclarationDone &&
         bseClientDetails?.isMandateRegistrationDone
 

@@ -185,15 +185,17 @@ const SecondaryComment = ({
                                 {messageLogs[0].remark}
                             </Typography>
 
-                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' && (
-                                <Typography
-                                    variant="body2"
-                                    sx={{ fontWeight: 700 }}
-                                >
-                                    {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
+                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' &&
+                                messageLogs[0].createdBy ===
+                                    userLoggedInData?.userid && (
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ fontWeight: 700 }}
+                                    >
+                                        {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
                                             ${format(new Date(messageLogs[0].nextActivityDate ?? 0), 'dd-MMM-yy')}`}
-                                </Typography>
-                            )}
+                                    </Typography>
+                                )}
                         </Stack>
                     </TimelineContent>
                 </TimelineItem>

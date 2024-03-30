@@ -50,6 +50,7 @@ export const ClosureReschedulingActivity = ({
         handleRequestforClosureSchedule,
         activityClosureSchedule,
         getClosureScheduleActivity,
+        AgentData,
     } = useActivityReschedulingClosure({ activity })
 
     const activityClosureLog =
@@ -83,6 +84,7 @@ export const ClosureReschedulingActivity = ({
                         handleRequestforClosureSchedule={
                             handleRequestforClosureSchedule
                         }
+                        AgentData={AgentData}
                     />
                 </>
             )}
@@ -112,6 +114,7 @@ export const ClosureReschedulingActivity = ({
                         handleRequestforClosureSchedule={
                             handleRequestforClosureSchedule
                         }
+                        AgentData={AgentData}
                     />
                 </>
             )}
@@ -125,6 +128,7 @@ const SecondaryComment = ({
     messageLogs,
     activity,
     handleRequestforClosureSchedule,
+    AgentData,
 }: ISecondaryComment) => {
     type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
     const { agentLoggedInData } = useAgentManagerStore()
@@ -175,7 +179,7 @@ const SecondaryComment = ({
                                 <Typography variant="h6">
                                     {messageLogs[0].createdBy === userId
                                         ? 'You'
-                                        : messageLogs[0].createdBy}
+                                        : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                 </Typography>
                                 <Typography variant="body2" fontSize="11px">
                                     {formatDateRelative(
@@ -299,7 +303,7 @@ const SecondaryComment = ({
                                         <Typography variant="h6">
                                             {message.createdBy === userId
                                                 ? 'You'
-                                                : message.createdBy}
+                                                : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                         </Typography>
 
                                         <Typography
@@ -470,7 +474,7 @@ const ReschedulingClosureDialog = ({
         handleRequestforClosureSchedule({
             date: values.date ? values.date : null,
             remark: values.comment,
-            stages: activeDialog,
+            stages: currentDialogStatus === 'DENIED' ? 'OPEN' : activeDialog,
             status: currentDialogStatus,
         })
         setIsDialogOpen(false)

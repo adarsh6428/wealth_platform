@@ -407,13 +407,21 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Scheduling',
+                    action: () => handleOpenActivityPostponement(),
                 },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+                // {
+                //     label: 'Close Activity',
+                //     action: () => {
+                //         updateActivityStatus.mutate({
+                //             status: 'CLOSED',
+                //         })
+                //     },
+                // },
             ],
             MUTUAL_FUND_TRANSACTION_FAILED: [
                 {

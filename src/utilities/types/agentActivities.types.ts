@@ -1,4 +1,6 @@
 import { SetStateAction } from 'react'
+import { IDocFormat } from 'src/modules/Home'
+import { IAgentInfo } from 'src/providers/addAgent'
 import { IActivityDetails, IMessageLogs, Nullable } from '.'
 
 export interface IActivityDrawerProps {
@@ -24,6 +26,7 @@ export interface ISecondaryComment {
         date: string | null
         status: 'APPROVED' | 'DENIED'
     }) => void
+    AgentData: Nullable<IAgentInfo>
 }
 
 export interface IReschedulingClosureDialog {
@@ -37,4 +40,13 @@ export interface IReschedulingClosureDialog {
         date: string | null
         status: 'APPROVED' | 'DENIED'
     }) => void
+}
+
+export interface IuseActivityComment {
+    activity?: IActivityDetails
+    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
+    docs: Nullable<IDocFormat[]>
+    setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
+    activeComment: string
+    setActiveComment: React.Dispatch<SetStateAction<string>>
 }

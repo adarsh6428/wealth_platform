@@ -1,9 +1,8 @@
 import { AxiosResponse } from 'axios'
 import { differenceInDays } from 'date-fns'
-import { SetStateAction, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { IDocFormat } from 'src/modules/Home'
 import { useAgentManagerStore } from 'src/providers'
 import { IAddLeadContext } from 'src/providers/addAgent'
 import {
@@ -12,6 +11,7 @@ import {
     ICustomerAllDetails,
     IMessageLogs,
     IPostComment,
+    IuseActivityComment,
     Nullable,
     makeBase64,
 } from 'src/utilities'
@@ -89,6 +89,29 @@ export const useActivityReschedulingClosure = ({
     const { agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
 
+    const [AgentData, setAgentData] =
+        useState<IAddLeadContext['AgentData']>(null)
+
+    const getAgentDetails = useQuery(
+        ['getAgentUserDetailContext'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getAgentUserDetail', {
+                    searchText: userId ?? '',
+                    searchType: 'USERID',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setAgentData(res.data.response)
+            },
+            onError: (error) => {
+                console.error(error)
+            },
+            enabled: !!agentLoggedInData?.userid && !!activity,
+        }
+    )
+
     const getClosureScheduleActivity = useQuery(
         ['getActivityScheduleLog', activity],
         () =>
@@ -143,6 +166,7 @@ export const useActivityReschedulingClosure = ({
         postClosureForm,
         getClosureScheduleActivity,
         activityClosureSchedule,
+        AgentData,
     }
 }
 
@@ -153,14 +177,7 @@ export const useActivityComment = ({
     setDocs,
     activeComment,
     setActiveComment,
-}: {
-    activity?: IActivityDetails
-    setIsAddCommentOpen: React.Dispatch<SetStateAction<boolean>>
-    docs: Nullable<IDocFormat[]>
-    setDocs: React.Dispatch<SetStateAction<Nullable<IDocFormat[]>>>
-    activeComment: string
-    setActiveComment: React.Dispatch<SetStateAction<string>>
-}) => {
+}: IuseActivityComment) => {
     const { agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
     const [commentText, setCommentText] = useState('')

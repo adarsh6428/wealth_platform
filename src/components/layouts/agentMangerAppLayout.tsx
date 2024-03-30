@@ -97,9 +97,7 @@ const AgentManagerHeader = () => {
                                         color: theme.palette.common.white,
                                     }}
                                 >
-                                    {isDesktop
-                                        ? `Managed Activities (${activityShow})`
-                                        : 'Managed Activities'}
+                                    {activityShow}
                                     <KeyboardArrowDownOutlined />
                                 </Button>
                                 <Menu
@@ -120,20 +118,20 @@ const AgentManagerHeader = () => {
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'by Activity Type'
+                                                'All Activities'
                                             )
                                         }
                                     >
-                                        by Activity Type
+                                        All Activities
                                     </MenuItem>
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'Across Reportees'
+                                                'Activities by Reportees'
                                             )
                                         }
                                     >
-                                        Across Reportees
+                                        Activities by Reportees
                                     </MenuItem>
                                 </Menu>
                             </div>
@@ -156,11 +154,11 @@ const AgentManagerHeader = () => {
                         </Button>
                     )}
 
-                    {pathname === '/agent-manager/activities' && (
+                    {/* {pathname === '/agent-manager/activities' && (
                         <Button className="blue-block-bg">
                             {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
-                    )}
+                    )} */}
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>

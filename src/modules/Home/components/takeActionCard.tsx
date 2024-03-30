@@ -7,6 +7,7 @@ interface TakeActionCardProps {
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     name: string
     takeActionMasters: TakeActionMasters
+    status: string
 }
 
 export const TakeActionCard = ({
@@ -14,6 +15,7 @@ export const TakeActionCard = ({
     setOpen,
     name,
     takeActionMasters,
+    status,
 }: TakeActionCardProps) => (
     <Drawer
         open={open}
@@ -39,24 +41,30 @@ export const TakeActionCard = ({
             <Typography variant="h5">Take Action</Typography>
             <Stack direction="column" gap={1}>
                 {takeActionMasters[name as keyof typeof takeActionMasters]?.map(
-                    (item, index) => (
-                        <Fragment key={item.label}>
-                            {index !== 0 && <Divider />}
-                            <Button
-                                variant="text"
-                                onClick={item.action}
-                                sx={{
-                                    p: 0,
-                                    color:
-                                        item.label === 'Close Activity'
-                                            ? 'error.main'
-                                            : 'info.light',
-                                }}
-                            >
-                                {item.label}
-                            </Button>
-                        </Fragment>
-                    )
+                    (item, index) =>
+                        (status === 'REQUEST_RESCHEDULE' ||
+                            status === 'REQUEST_CLOSURE') &&
+                        (item.label.toLowerCase() === 'request rescheduling' ||
+                            item.label.toLowerCase() === 'request closure') ? (
+                            ''
+                        ) : (
+                            <Fragment key={item.label}>
+                                {index !== 0 && <Divider />}
+                                <Button
+                                    variant="text"
+                                    onClick={item.action}
+                                    sx={{
+                                        p: 0,
+                                        color:
+                                            item.label === 'Close Activity'
+                                                ? 'error.main'
+                                                : 'info.light',
+                                    }}
+                                >
+                                    {item.label}
+                                </Button>
+                            </Fragment>
+                        )
                 )}
             </Stack>
         </Stack>

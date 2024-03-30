@@ -104,7 +104,7 @@ export function HomePage() {
                     justifyContent: 'center',
                     flexDirection: { xs: 'column', md: 'row-reverse' },
                     gap: 2,
-                    overflowX: 'scroll',
+                    overflowX: 'auto',
                 }}
             >
                 <QuickLinks quickLinks={quickLinks} />

@@ -110,13 +110,13 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                     {activityComments &&
                         activityComments?.map((comment) => {
                             const time = format(
-                                new Date(comment.createdOn.split('Z')[0]),
+                                new Date(comment?.createdOn.split('Z')[0]),
                                 'h:mm a'
                             )
 
                             return (
                                 <Stack
-                                    key={comment.createdOn + comment.comments}
+                                    key={`${comment?.createdOn}${comment?.comments}`}
                                     direction="column"
                                     gap={0.5}
                                 >
@@ -125,7 +125,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                         justifyContent="space-between"
                                     >
                                         <Typography variant="h6">
-                                            {comment.createdBy === userId
+                                            {comment?.createdBy === userId
                                                 ? 'You'
                                                 : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                         </Typography>
@@ -139,7 +139,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                 fontSize={11}
                                                 variant="body2"
                                             >
-                                                {dateFormat(comment.createdOn)}
+                                                {dateFormat(comment?.createdOn)}
                                                 {', '}
                                                 {time}
                                             </Typography>
@@ -147,7 +147,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                 onClick={(e) =>
                                                     handleCommentMenuOpen(
                                                         e,
-                                                        comment.id
+                                                        comment?.id
                                                     )
                                                 }
                                                 sx={{ p: 0 }}
@@ -160,20 +160,20 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                             </IconButton>
                                             <Menu
                                                 anchorEl={commentMenuAnchorEl}
-                                                open={openMenu === comment.id}
+                                                open={openMenu === comment?.id}
                                                 onClose={handleCommentMenuClose}
-                                                id={comment.id}
+                                                id={comment?.id}
                                             >
                                                 <MenuItem
                                                     onClick={() => {
                                                         setActiveComment(
-                                                            comment.id
+                                                            comment?.id
                                                         )
                                                         setIsAddCommentOpen(
                                                             true
                                                         )
                                                         setCommentText(
-                                                            comment.comments
+                                                            comment?.comments
                                                         )
                                                     }}
                                                 >
@@ -183,7 +183,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                 <MenuItem
                                                     onClick={() => {
                                                         handleDeleteComment(
-                                                            comment.id
+                                                            comment?.id
                                                         )
                                                     }}
                                                 >
@@ -196,9 +196,9 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                         variant="body2"
                                         sx={{ wordWrap: 'break-word' }}
                                     >
-                                        {comment.comments}
+                                        {comment?.comments}
                                     </Typography>
-                                    {comment.lstdocument?.length ? (
+                                    {comment?.lstdocument?.length ? (
                                         <Stack
                                             direction="row"
                                             gap={1}
@@ -211,53 +211,55 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                 scrollbarWidth: 'none',
                                             }}
                                         >
-                                            {comment.lstdocument.map((doc) => (
-                                                <Stack
-                                                    key={
-                                                        doc.docfile +
-                                                        doc.docname
-                                                    }
-                                                    direction="row"
-                                                    gap={1}
-                                                    bgcolor="primary.dark"
-                                                    borderRadius={5}
-                                                    px={2}
-                                                    py={1}
-                                                    alignItems="center"
-                                                    flexWrap="nowrap"
-                                                    whiteSpace="nowrap"
-                                                >
-                                                    <OpenInFullOutlined
-                                                        onClick={() =>
-                                                            openFilePreview({
-                                                                files: [
-                                                                    {
-                                                                        id: 'userDocId',
-                                                                        path: doc.docfile,
-                                                                    },
-                                                                ],
-                                                            })
-                                                        }
-                                                        color="info"
-                                                        fontSize="small"
-                                                    />
-                                                    <Typography
-                                                        variant="h2"
-                                                        fontSize={11}
+                                            {comment?.lstdocument?.map(
+                                                (doc) => (
+                                                    <Stack
+                                                        key={`${doc?.docfile}${doc?.docname}`}
+                                                        direction="row"
+                                                        gap={1}
+                                                        bgcolor="primary.dark"
+                                                        borderRadius={5}
+                                                        px={2}
+                                                        py={1}
+                                                        alignItems="center"
+                                                        flexWrap="nowrap"
+                                                        whiteSpace="nowrap"
                                                     >
-                                                        {doc.docname}
-                                                    </Typography>
-                                                    <DeleteOutlineOutlined
-                                                        onClick={() => {
-                                                            handleDeleteCommentAttachment(
-                                                                doc.id ?? ''
-                                                            )
-                                                        }}
-                                                        color="info"
-                                                        fontSize="small"
-                                                    />
-                                                </Stack>
-                                            ))}
+                                                        <OpenInFullOutlined
+                                                            onClick={() =>
+                                                                openFilePreview(
+                                                                    {
+                                                                        files: [
+                                                                            {
+                                                                                id: 'userDocId',
+                                                                                path: doc?.docfile,
+                                                                            },
+                                                                        ],
+                                                                    }
+                                                                )
+                                                            }
+                                                            color="info"
+                                                            fontSize="small"
+                                                        />
+                                                        <Typography
+                                                            variant="h2"
+                                                            fontSize={11}
+                                                        >
+                                                            {doc?.docname}
+                                                        </Typography>
+                                                        <DeleteOutlineOutlined
+                                                            onClick={() => {
+                                                                handleDeleteCommentAttachment(
+                                                                    doc?.id ??
+                                                                        ''
+                                                                )
+                                                            }}
+                                                            color="info"
+                                                            fontSize="small"
+                                                        />
+                                                    </Stack>
+                                                )
+                                            )}
                                         </Stack>
                                     ) : null}
                                 </Stack>
@@ -343,7 +345,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                             onKeyDown={(e) => {
                                 if (
                                     e.key === 'Enter' &&
-                                    commentText.length > 0
+                                    commentText?.length > 0
                                 ) {
                                     postActivityComment()
                                 }
@@ -372,24 +374,19 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                             borderRadius: 6,
                                             px: 2,
                                         }}
-                                        key={doc.name}
-                                        label={doc.name}
+                                        key={doc?.name}
+                                        label={doc?.name}
                                         icon={
                                             <OpenInFullOutlined
                                                 onClick={() => {
                                                     openFilePreview({
                                                         files: [
                                                             {
-                                                                id: doc.name,
-                                                                path: doc.image,
+                                                                id: doc?.name,
+                                                                path: doc?.image,
                                                             },
                                                         ],
                                                     })
-                                                    // setIsViewDocOpen(true)
-                                                    // setCurrentViewDoc({
-                                                    //     name: doc.name,
-                                                    //     file: doc.image,
-                                                    // })
                                                 }}
                                                 sx={{
                                                     color: 'common.redWarning',

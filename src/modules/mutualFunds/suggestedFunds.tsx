@@ -218,19 +218,21 @@ export function SuggestedMutualFunds() {
                             Search
                         </Typography>
                         <Stack
-                            display="flex"
-                            flexDirection="row"
-                            justifyContent="space-between"
-                            alignItems="center"
+                        // display="flex"
+                        // flexDirection="row"
+                        // justifyContent="space-between"
+                        // alignItems="center"
                         >
                             <Typography
                                 display={isDesktop ? 'flex' : 'none'}
                                 flex={1}
                                 variant="h4"
                                 fontWeight={800}
+                                sx={{ pb: isDesktop ? 2 : 'inherit' }}
                             >
                                 All Mutual Funds
                             </Typography>
+
                             <Stack
                                 flex={1}
                                 display="flex"
@@ -243,6 +245,9 @@ export function SuggestedMutualFunds() {
                                         '.MuiOutlinedInput-notchedOutline': {
                                             border: `1px solid ${theme.palette.grey[500]}`,
                                         },
+                                        width: isDesktop
+                                            ? 'max-content'
+                                            : 'inherit',
                                     }}
                                     InputProps={{
                                         endAdornment: (

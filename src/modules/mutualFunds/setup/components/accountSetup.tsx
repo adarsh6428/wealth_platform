@@ -136,11 +136,8 @@ export const MutualFundsAccountSetup = () => {
                         name="investingFor"
                         divider
                         sx={{
-                            p: 2,
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            borderRadius: 4,
+                            gap: 1,
+                            padding: 2,
                         }}
                         onChange={(e) => {
                             investingAccountForm?.setValue(

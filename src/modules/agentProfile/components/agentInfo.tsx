@@ -4,6 +4,7 @@ import {
     Box,
     Button,
     Card,
+    Container,
     Dialog,
     DialogContent,
     DialogTitle,
@@ -200,300 +201,314 @@ export function AgentInfo() {
     }
 
     return (
-        <AgentInfoStyles>
-            <Header
-                options={{
-                    text: {
-                        title: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                }}
-            />
-            <Box sx={{ width: '100%' }}>
-                <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                    <Tabs
-                        value={value}
-                        onChange={handleChange}
-                        className="tab-list-container"
-                    >
-                        <Tab label="Info" className="tab-btn" />
-                        <Tab label="Documents" className="tab-btn" />
-                        <Tab label="Bank A/Cs" className="tab-btn" />
-                    </Tabs>
-                </Box>
+        <Container>
+            <AgentInfoStyles>
+                <Header
+                    options={{
+                        text: {
+                            title: `${agentDetails?.firstName} ${agentDetails?.lastName}`,
+                        },
+                        iconAction: {
+                            primary: () => navigate(-1),
+                        },
+                    }}
+                />
+                <Box sx={{ width: '100%' }}>
+                    <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                        <Tabs
+                            value={value}
+                            onChange={handleChange}
+                            className="tab-list-container"
+                        >
+                            <Tab label="Info" className="tab-btn" />
+                            <Tab label="Documents" className="tab-btn" />
+                            <Tab label="Bank A/Cs" className="tab-btn" />
+                        </Tabs>
+                    </Box>
 
-                <CustomTabPanel value={value} index={0}>
-                    <Stack
-                        direction="row"
-                        gap={2}
-                        alignItems="center"
-                        sx={{ pb: 2 }}
-                    >
-                        <Box
-                            component="img"
-                            src={
-                                agentDetails?.userDocs.find(
-                                    (doc) => doc.shortname === 'APP'
-                                )?.docpath ?? ''
-                            }
-                            borderRadius="100%"
-                            height={60}
-                            width={60}
-                            border="2px solid white"
-                        />
-                        <Button variant="text" component="label">
-                            Retake / Re-upload photo
-                            <VisuallyHiddenInput
-                                accept="capture=camera,image/*"
-                                id="upload-photo"
-                                type="file"
-                                onChange={(e) => handleFileInputChange(e)}
+                    <CustomTabPanel value={value} index={0}>
+                        <Stack
+                            direction="row"
+                            gap={2}
+                            alignItems="center"
+                            sx={{ pb: 2 }}
+                        >
+                            <Box
+                                component="img"
+                                src={
+                                    agentDetails?.userDocs.find(
+                                        (doc) => doc.shortname === 'APP'
+                                    )?.docpath ?? ''
+                                }
+                                borderRadius="100%"
+                                height={60}
+                                width={60}
+                                border="2px solid white"
                             />
-                        </Button>
-                    </Stack>
-
-                    <Stack gap={1.5}>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                Agent ID
-                            </Typography>
-                            <Typography variant="h6">
-                                {agentDetails?.userId}
-                            </Typography>
+                            <Button variant="text" component="label">
+                                Retake / Re-upload photo
+                                <VisuallyHiddenInput
+                                    accept="capture=camera,image/*"
+                                    id="upload-photo"
+                                    type="file"
+                                    onChange={(e) => handleFileInputChange(e)}
+                                />
+                            </Button>
                         </Stack>
 
-                        <Stack direction="column">
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                Date of Joining
-                            </Typography>
-                            <Typography variant="h6">
-                                {convertTimestamp(
-                                    agentDetails?.createdon ??
-                                        new Date().toString()
-                                )}
-                            </Typography>
-                        </Stack>
-                    </Stack>
+                        <Stack gap={1.5}>
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
+                                >
+                                    Agent ID
+                                </Typography>
+                                <Typography variant="h6">
+                                    {agentDetails?.userId}
+                                </Typography>
+                            </Stack>
 
-                    <Box sx={{ pt: 2, pb: 1 }}>
-                        <Typography fontSize={24} fontWeight={800}>
-                            Personal Details
-                        </Typography>
-                    </Box>
-
-                    <Stack gap={1.5}>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                Name
-                            </Typography>
-                            <Typography variant="h6">{`${agentDetails?.firstName} ${agentDetails?.lastName}`}</Typography>
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
+                                >
+                                    Date of Joining
+                                </Typography>
+                                <Typography variant="h6">
+                                    {convertTimestamp(
+                                        agentDetails?.createdon ??
+                                            new Date().toString()
+                                    )}
+                                </Typography>
+                            </Stack>
                         </Stack>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                Gender
-                            </Typography>
-                            <Typography variant="h6">
-                                {agentDetails?.gender}
-                            </Typography>
-                        </Stack>
-                        <Stack direction="column">
-                            <Typography
-                                variant="body2"
-                                color="common.lightgrey"
-                            >
-                                DOB
-                            </Typography>
-                            <Typography variant="h6">
-                                {convertTimestamp(
-                                    agentDetails?.dob ?? new Date().toString()
-                                )}
-                            </Typography>
-                        </Stack>
-                    </Stack>
-
-                    <Box sx={{ pt: 2, pb: 1 }}>
-                        <Typography fontSize={24} fontWeight={800}>
-                            Contact Details
-                        </Typography>
-                    </Box>
-                    <Stack direction="column" sx={{ pt: 2 }}>
-                        <Typography variant="body2" color="common.lightgrey">
-                            Address
-                        </Typography>
-                        <Typography variant="h6">{fullAddress}</Typography>
-                    </Stack>
-
-                    <FormProvider {...AgentInfoForm}>
-                        <TextInput
-                            label="Phone"
-                            name="phone"
-                            placeholder="Enter Phone"
-                            className="agent-contact-form-input"
-                            maxLength={10}
-                        />
-                        <TextInput
-                            label="Email"
-                            name="email"
-                            placeholder="Enter Email"
-                            className="agent-contact-form-input"
-                        />
 
                         <Box sx={{ pt: 2, pb: 1 }}>
                             <Typography fontSize={24} fontWeight={800}>
-                                PAN & Aadhaar Details
+                                Personal Details
                             </Typography>
                         </Box>
 
                         <Stack gap={1.5}>
-                            {panAadharDetails.map((detail) => (
-                                <Stack key={detail.name} direction="column">
-                                    <Typography
-                                        variant="body2"
-                                        color="common.lightgrey"
-                                    >
-                                        {detail.name}
-                                    </Typography>
-                                    <Typography variant="h6">
-                                        {detail.value ?? '-'}
-                                    </Typography>
-                                </Stack>
-                            ))}
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    Name
+                                </Typography>
+                                <Typography variant="h6">{`${agentDetails?.firstName} ${agentDetails?.lastName}`}</Typography>
+                            </Stack>
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    Gender
+                                </Typography>
+                                <Typography variant="h6">
+                                    {agentDetails?.gender}
+                                </Typography>
+                            </Stack>
+                            <Stack direction="column">
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightgrey"
+                                >
+                                    DOB
+                                </Typography>
+                                <Typography variant="h6">
+                                    {convertTimestamp(
+                                        agentDetails?.dob ??
+                                            new Date().toString()
+                                    )}
+                                </Typography>
+                            </Stack>
                         </Stack>
 
-                        <Box sx={{ mt: 2 }}>
-                            <Button
-                                fullWidth
-                                type="submit"
-                                onClick={saveChanges}
-                            >
-                                SAVE CHANGES
-                            </Button>
-                        </Box>
-                    </FormProvider>
-                </CustomTabPanel>
-
-                <CustomTabPanel value={value} index={1}>
-                    {agentDetails?.userDocs.map((docs) => (
-                        <Box key={docs.userDocId} sx={{ mt: 2 }}>
-                            <Typography variant="button">
-                                {docs.shortname}
+                        <Box sx={{ pt: 2, pb: 1 }}>
+                            <Typography fontSize={24} fontWeight={800}>
+                                Contact Details
                             </Typography>
-                            <Card sx={{ p: 1.5, borderRadius: '18px' }}>
-                                <IconButton
-                                    sx={{
-                                        borderRadius: '60px',
-                                        background: theme.palette.info.main,
-                                        p: 1,
-                                    }}
-                                >
-                                    <DescriptionOutlined />
-                                </IconButton>
-                                <Stack
-                                    flexDirection="row"
-                                    justifyContent="space-between"
-                                    sx={{ mt: 1 }}
-                                >
-                                    <Typography variant="body2">
-                                        {docs.label}
-                                    </Typography>
-                                    <IconButton
-                                        onClick={() =>
-                                            handleCurrentActiveDoc(
-                                                docs.userDocId
-                                            )
-                                        }
-                                    >
-                                        <OpenInFull
-                                            sx={{
-                                                color: theme.palette.info.light,
-                                            }}
-                                        />
-                                    </IconButton>
-                                </Stack>
-                            </Card>
                         </Box>
-                    ))}
+                        <Stack direction="column" sx={{ pt: 2 }}>
+                            <Typography
+                                variant="body2"
+                                color="common.lightgrey"
+                            >
+                                Address
+                            </Typography>
+                            <Typography variant="h6">{fullAddress}</Typography>
+                        </Stack>
 
-                    <Dialog
-                        fullScreen
-                        open={showAgentDoc}
-                        onClose={handleShowAgentDoc}
-                        PaperProps={{
-                            style: {
-                                width: '100%',
-                                background: theme.palette.common.black,
-                                textAlign: 'center',
-                            },
-                        }}
-                    >
-                        {agentDetails?.userDocs.map(
-                            (doc) =>
-                                doc.userDocId === currentActiveDoc && (
-                                    <Fragment key={doc.userDocId}>
-                                        <DialogTitle>
-                                            <Stack
-                                                flexDirection="row"
-                                                alignItems="center"
-                                                justifyContent="space-between"
-                                                gap={2}
-                                            >
-                                                <Typography variant="body2">
-                                                    {doc.shortname}
-                                                </Typography>
-                                                <IconButton
-                                                    onClick={handleShowAgentDoc}
-                                                    disableRipple
+                        <FormProvider {...AgentInfoForm}>
+                            <TextInput
+                                label="Phone"
+                                name="phone"
+                                placeholder="Enter Phone"
+                                className="agent-contact-form-input"
+                                maxLength={10}
+                            />
+                            <TextInput
+                                label="Email"
+                                name="email"
+                                placeholder="Enter Email"
+                                className="agent-contact-form-input"
+                            />
+
+                            <Box sx={{ pt: 2, pb: 1 }}>
+                                <Typography fontSize={24} fontWeight={800}>
+                                    PAN & Aadhaar Details
+                                </Typography>
+                            </Box>
+
+                            <Stack gap={1.5}>
+                                {panAadharDetails.map((detail) => (
+                                    <Stack key={detail.name} direction="column">
+                                        <Typography
+                                            variant="body2"
+                                            color="common.lightgrey"
+                                        >
+                                            {detail.name}
+                                        </Typography>
+                                        <Typography variant="h6">
+                                            {detail.value ?? '-'}
+                                        </Typography>
+                                    </Stack>
+                                ))}
+                            </Stack>
+
+                            <Box sx={{ mt: 2 }}>
+                                <Button
+                                    fullWidth
+                                    type="submit"
+                                    onClick={saveChanges}
+                                >
+                                    SAVE CHANGES
+                                </Button>
+                            </Box>
+                        </FormProvider>
+                    </CustomTabPanel>
+
+                    <CustomTabPanel value={value} index={1}>
+                        {agentDetails?.userDocs.map((docs) => (
+                            <Box key={docs.userDocId} sx={{ mt: 2 }}>
+                                <Typography variant="button">
+                                    {docs.shortname}
+                                </Typography>
+                                <Card sx={{ p: 1.5, borderRadius: '18px' }}>
+                                    <IconButton
+                                        sx={{
+                                            borderRadius: '60px',
+                                            background: theme.palette.info.main,
+                                            p: 1,
+                                        }}
+                                    >
+                                        <DescriptionOutlined />
+                                    </IconButton>
+                                    <Stack
+                                        flexDirection="row"
+                                        justifyContent="space-between"
+                                        sx={{ mt: 1 }}
+                                    >
+                                        <Typography variant="body2">
+                                            {docs.label}
+                                        </Typography>
+                                        <IconButton
+                                            onClick={() =>
+                                                handleCurrentActiveDoc(
+                                                    docs.userDocId
+                                                )
+                                            }
+                                        >
+                                            <OpenInFull
+                                                sx={{
+                                                    color: theme.palette.info
+                                                        .light,
+                                                }}
+                                            />
+                                        </IconButton>
+                                    </Stack>
+                                </Card>
+                            </Box>
+                        ))}
+
+                        <Dialog
+                            fullScreen
+                            open={showAgentDoc}
+                            onClose={handleShowAgentDoc}
+                            PaperProps={{
+                                style: {
+                                    width: '100%',
+                                    background: theme.palette.common.black,
+                                    textAlign: 'center',
+                                },
+                            }}
+                        >
+                            {agentDetails?.userDocs.map(
+                                (doc) =>
+                                    doc.userDocId === currentActiveDoc && (
+                                        <Fragment key={doc.userDocId}>
+                                            <DialogTitle>
+                                                <Stack
+                                                    flexDirection="row"
+                                                    alignItems="center"
+                                                    justifyContent="space-between"
+                                                    gap={2}
                                                 >
-                                                    <Close />
-                                                </IconButton>
-                                            </Stack>
-                                        </DialogTitle>
-                                        <DialogContent>
-                                            {isPDF(doc.docName) ? (
-                                                <Document file={doc.docpath}>
-                                                    <Page
-                                                        scale={0.7}
-                                                        pageNumber={1}
-                                                        renderTextLayer={false}
-                                                        renderAnnotationLayer={
-                                                            false
+                                                    <Typography variant="body2">
+                                                        {doc.shortname}
+                                                    </Typography>
+                                                    <IconButton
+                                                        onClick={
+                                                            handleShowAgentDoc
                                                         }
+                                                        disableRipple
+                                                    >
+                                                        <Close />
+                                                    </IconButton>
+                                                </Stack>
+                                            </DialogTitle>
+                                            <DialogContent>
+                                                {isPDF(doc.docName) ? (
+                                                    <Document
+                                                        file={doc.docpath}
+                                                    >
+                                                        <Page
+                                                            scale={0.7}
+                                                            pageNumber={1}
+                                                            renderTextLayer={
+                                                                false
+                                                            }
+                                                            renderAnnotationLayer={
+                                                                false
+                                                            }
+                                                        />
+                                                    </Document>
+                                                ) : (
+                                                    <img
+                                                        src={doc.docpath}
+                                                        alt="Uploaded"
+                                                        style={{
+                                                            maxWidth: '100%',
+                                                            maxHeight: '350px',
+                                                            objectFit:
+                                                                'contain',
+                                                        }}
                                                     />
-                                                </Document>
-                                            ) : (
-                                                <img
-                                                    src={doc.docpath}
-                                                    alt="Uploaded"
-                                                    style={{
-                                                        maxWidth: '100%',
-                                                        maxHeight: '350px',
-                                                        objectFit: 'contain',
-                                                    }}
-                                                />
-                                            )}
-                                        </DialogContent>
-                                    </Fragment>
-                                )
-                        )}
-                    </Dialog>
-                </CustomTabPanel>
-                <CustomTabPanel value={value} index={2} />
-            </Box>
-        </AgentInfoStyles>
+                                                )}
+                                            </DialogContent>
+                                        </Fragment>
+                                    )
+                            )}
+                        </Dialog>
+                    </CustomTabPanel>
+                    <CustomTabPanel value={value} index={2} />
+                </Box>
+            </AgentInfoStyles>
+        </Container>
     )
 }
 

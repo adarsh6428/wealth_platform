@@ -1,5 +1,5 @@
-import { format, formatDistance } from 'date-fns'
-import { ICustomerAllDetails } from 'src/utilities'
+import { format, formatDistance, isToday } from 'date-fns'
+import { IActivityDetails, ICustomerAllDetails } from 'src/utilities'
 
 export const cardActivityTitle = (activityType: string, name: string) => {
     switch (activityType) {
@@ -104,12 +104,19 @@ export const cardActivityDesText = (activityType: string, name: string) => {
 }
 
 export const cardActivitymoreText1 = (
-    activityType: string,
+    activity: IActivityDetails,
     customerData: ICustomerAllDetails
 ) => {
-    switch (activityType) {
+    switch (activity.activityName) {
         case 'NEW_LEADS_ASSIGNED':
             return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
+        case 'MEETING': {
+            const startDate = activity?.startDate ?? ''
+            const formattedDate = startDate
+                ? `${format(new Date(startDate), 'H:mm a')} (${isToday(new Date(startDate)) ? 'Today' : format(new Date(startDate), 'do MMM')})`
+                : ''
+            return formattedDate
+        }
         default:
             return `Unexcepted Error`
     }

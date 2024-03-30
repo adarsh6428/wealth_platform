@@ -238,7 +238,7 @@ export const ActivityContent = ({
                             {showHideActivityContent.moreText1 && (
                                 <Typography variant="body1">
                                     {cardActivitymoreText1(
-                                        activity?.activityName ?? '',
+                                        activity ?? '',
                                         customerData as ICustomerAllDetails
                                     )}
                                 </Typography>

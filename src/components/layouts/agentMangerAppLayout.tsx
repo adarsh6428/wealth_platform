@@ -97,7 +97,9 @@ const AgentManagerHeader = () => {
                                         color: theme.palette.common.white,
                                     }}
                                 >
-                                    {`Managed Activities (${activityShow})`}{' '}
+                                    {isDesktop
+                                        ? `Managed Activities (${activityShow})`
+                                        : 'Managed Activities'}
                                     <KeyboardArrowDownOutlined />
                                 </Button>
                                 <Menu

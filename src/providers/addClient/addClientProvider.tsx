@@ -75,7 +75,10 @@ export const AddClientProvider = () => {
         {
             onSuccess: (res) => {
                 const resData = res?.data?.response
-                setClientData(resData)
+                setClientData((prev) => ({
+                    ...(prev ?? {}),
+                    ...resData,
+                }))
             },
             onError: (err) => console.log(err),
             enabled: !!customerId,
@@ -169,10 +172,12 @@ export const AddClientProvider = () => {
         setCustomerId(null)
         setIsAddClientOpen(false)
         setAddClientStepStore(null)
-        if (pathname.includes('/setupForm')) {
+        if (pathname?.toLowerCase().includes('/setupform')) {
             searchParams.delete('isSkip')
             searchParams.delete('id')
             searchParams.delete('addClientStep')
+            searchParams.delete('otpSent')
+            searchParams.delete('existingDetail')
             setSearchParams(searchParams, { replace: true })
             return
         }
@@ -195,6 +200,7 @@ export const AddClientProvider = () => {
         setAddClientStepStore(EAddClientSteps.kyc)
         const param = new URLSearchParams(searchParams)
         param.delete('otpSent')
+        param.delete(' existingDetail')
         setSearchParams(param)
     }, [
         searchParams,

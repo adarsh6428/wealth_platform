@@ -19,329 +19,44 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { ChangeEvent, useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
 import { Document, Page } from 'react-pdf'
 import { Link } from 'react-router-dom'
-import { toast } from 'react-toastify'
-import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
-import { IAgentInfo, useAddAgentContext } from 'src/providers/addAgent'
-import { UserDoc } from 'src/utilities'
+import { isPDF } from 'src/utilities'
 import { SuccessOrientation } from '.'
-
-interface FileData {
-    name: string
-    subtype: string
-    file: string
-    fileName: string
-    userDocId: number
-    isRequired: boolean
-}
+import {
+    mandatoryTrainingList,
+    rolesResponsibilities,
+    useAddCertificates,
+} from '..'
 
 export const AddKycCertiticates = () => {
     const theme = useTheme()
-    const [isWelcomeDialogOpen, setIsWelcomeDialogOpen] =
-        useState<boolean>(true)
-    const { AgentData, setAgentData } = useAddAgentContext()
-
-    const [formCertificateNumber, setFormCertificateNumber] =
-        useState<number>(0)
-    const [isTrainingComplete, setIsTrainginComplete] = useState<boolean>(false)
-    const maxCertificatesLength = 10
-
-    const { updateAgentDetail } = useUpdateAgent()
-    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
     const { isDesktop } = useViewPort()
-    const onLearnClick = () => {
-        updateAgentDetail.mutate({
-            userId: AgentData?.userId ?? '',
-            loggedUserID: AgentData?.userId ?? '',
-            stagecode: 'ACTV',
-        })
-    }
-
-    const [filesData, setFilesData] = useState<FileData[]>([
-        {
-            name: 'IRDAI Agent Pre-Licensing Certificate',
-            subtype: 'IGRP',
-            file: '',
-            fileName: '',
-            userDocId: 1,
-            isRequired: true,
-        },
-        {
-            name: 'IC-38 Certification',
-            subtype: 'IC',
-            file: '',
-            fileName: '',
-            userDocId: 0,
-            isRequired: true,
-        },
-        {
-            name: 'Motor Insurance Agent Exam (MIAE)',
-            subtype: 'MT',
-            file: '',
-            fileName: '',
-            userDocId: -1,
-            isRequired: true,
-        },
-    ])
-
-    const checkFilesValidity = (files: FileData[]): boolean =>
-        files.every((file) => !file.isRequired || file.file !== '')
-
-    const isValid = checkFilesValidity(filesData)
-
-    const handleDeleteCertificate = (id: number) => {
-        deleteAdminDocs.mutate(
-            {
-                docId: id,
-            },
-            {
-                onSuccess: () => {
-                    setFilesData((prevState) =>
-                        prevState.map((fileData, index) => {
-                            if (index === formCertificateNumber) {
-                                return {
-                                    ...fileData,
-                                    file: '',
-                                    fileName: '',
-                                    userDocId: 1,
-                                }
-                            }
-                            return fileData
-                        })
-                    )
-                },
-            }
-        )
-    }
-
-    const handleAddCertificate = () => {
-        setFilesData((prevFilesData) => {
-            const newCertificateNumber = prevFilesData.length
-            const newCertificate = {
-                name: `Additional Certificate ${newCertificateNumber - 2}`,
-                subtype: 'other',
-                file: '',
-                fileName: '',
-                userDocId: newCertificateNumber,
-                isRequired: false,
-            }
-            return [...prevFilesData, newCertificate]
-        })
-    }
-
-    const handleShowCertificate = (value: number) => {
-        setFormCertificateNumber(value)
-    }
-
-    const [isDragging, setIsDragging] = useState(false)
-    const [isFileLoading, setIsFileLoading] = useState(false)
-
-    const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault()
-        setIsDragging(true)
-    }
-
-    const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault()
-        setIsDragging(false)
-    }
-
-    const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault()
-    }
-
-    const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault()
-        setIsDragging(false)
-
-        const { files } = e.dataTransfer
-        if (files && files.length > 0) {
-            handleFileDrop(files)
-        }
-    }
-
-    const isPDF = (fileName: string) => {
-        const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
-        return extension === 'pdf'
-    }
-
-    const removeRequiredFromImage = (userDocIdToUpdate: number) => {
-        setFilesData((prev) =>
-            prev.map((fileData) => {
-                if (fileData.userDocId === userDocIdToUpdate) {
-                    return { ...fileData, isRequired: false }
-                }
-                return fileData
-            })
-        )
-    }
-
-    const convertFileToBase64 = (file: File): Promise<string> =>
-        new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onloadend = () => resolve(reader.result as string)
-            reader.onerror = (error) => reject(error)
-            reader.readAsDataURL(file)
-        })
-
-    const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-        const { files } = e.target
-        if (files && files.length > 0) {
-            handleFileDrop(files)
-        }
-    }
-
-    const handleFileDrop = async (files: FileList) => {
-        const file = files[0]
-
-        if (file.size <= 5 * 1024 * 1024) {
-            if (
-                file.type === 'application/pdf' ||
-                file.name.toLowerCase().endsWith('.jpg') ||
-                file.name.toLowerCase().endsWith('.jpeg') ||
-                file.name.toLowerCase().endsWith('.png') ||
-                file.name.toLowerCase().endsWith('.pdf')
-            ) {
-                setIsFileLoading(true)
-                const base64String = await convertFileToBase64(file)
-
-                if (AgentData?.userId) {
-                    saveAdminDocs.mutate(
-                        {
-                            userid: AgentData?.userId,
-                            artifacts: [
-                                {
-                                    imagefile: base64String.slice(
-                                        base64String.indexOf(',') + 1
-                                    ),
-                                    type: 'USER_TRAINING',
-                                    subtype:
-                                        filesData[formCertificateNumber]
-                                            .subtype,
-                                    label: file.name,
-                                    isOcrchecked: true,
-                                    contentyype: file.type,
-                                },
-                            ],
-                        },
-
-                        {
-                            onSuccess: (res) => {
-                                setIsFileLoading(false)
-                                setAgentData((prevState) => {
-                                    if (!prevState) {
-                                        return {
-                                            userDocs: res.data
-                                                .response as UserDoc[],
-                                        } as IAgentInfo
-                                    }
-
-                                    return {
-                                        ...prevState,
-                                        userDocs: res.data
-                                            .response as UserDoc[],
-                                    }
-                                })
-                            },
-                            onError: (err) => {
-                                console.log(err)
-                            },
-                        }
-                    )
-                }
-            } else {
-                toast.error('Invalid File Type')
-            }
-        } else {
-            toast.error('Maximum Image size is 5MB')
-        }
-    }
-
-    const fileInputRef = useRef<HTMLInputElement | null>(null)
-
-    useEffect(() => {
-        if (AgentData?.stagecode === 'STCO') return
-        if (AgentData?.stagecode === 'ACTV') setIsTrainginComplete(true)
-        if (
-            AgentData?.stagecode === 'APPD' ||
-            AgentData?.stagecode === 'TRCE' ||
-            AgentData?.stagecode === 'TRCO' ||
-            AgentData?.stagecode === 'ACTV'
-        ) {
-            if (isValid && isTrainingComplete) {
-                console.log('test')
-                updateAgentDetail.mutate({
-                    userId: AgentData?.userId ?? '',
-                    loggedUserID: AgentData?.userId ?? '',
-                    stagecode: 'ACTV',
-                })
-            } else {
-                updateAgentDetail.mutate({
-                    userId: AgentData?.userId ?? '',
-                    loggedUserID: AgentData?.userId ?? '',
-                    stagecode: 'TRCE',
-                })
-            }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isValid])
-
-    useEffect(() => {
-        setFilesData((prevFilesData) => {
-            const filteredPrevFilesData = prevFilesData.filter(
-                (fileData) => fileData.subtype !== 'other'
-            )
-
-            const updatedFilesData = filteredPrevFilesData.map((fileData) => {
-                const matchingUserDoc = AgentData?.userDocs.find(
-                    (userDoc) => userDoc.shortname === fileData.subtype
-                )
-
-                if (matchingUserDoc) {
-                    return {
-                        ...fileData,
-                        file: matchingUserDoc.docpath || '',
-                        fileName: matchingUserDoc.label || '',
-                        userDocId: matchingUserDoc.userDocId || 0,
-                    }
-                }
-
-                return fileData
-            })
-
-            const existingOtherSubtypes = new Set(
-                updatedFilesData
-                    .filter((fileData) => fileData.subtype === 'other')
-                    .map((fileData) => fileData.name)
-            )
-
-            ;(AgentData?.userDocs || [])
-                .filter((userDoc) => userDoc.shortname === 'other')
-                .forEach((otherData, index) => {
-                    const existingName = otherData.label || ''
-
-                    if (!existingOtherSubtypes.has(existingName)) {
-                        const newOtherSubtype: FileData = {
-                            name: `Additional Certificate ${index + 1}`,
-                            subtype: 'other',
-                            file: otherData.docpath || '',
-                            fileName: otherData.label || '',
-                            userDocId: otherData.userDocId || 0,
-                            isRequired: false,
-                        }
-
-                        updatedFilesData.push(newOtherSubtype)
-                        existingOtherSubtypes.add(existingName)
-                    }
-                })
-
-            return updatedFilesData
-        })
-    }, [AgentData?.userDocs])
-
+    const {
+        AgentData,
+        isWelcomeDialogOpen,
+        setIsWelcomeDialogOpen,
+        isValid,
+        filesData,
+        handleShowCertificate,
+        maxCertificatesLength,
+        handleAddCertificate,
+        formCertificateNumber,
+        handleDeleteCertificate,
+        isDragging,
+        handleDragEnter,
+        handleDragLeave,
+        handleDragOver,
+        handleDrop,
+        fileInputRef,
+        isFileLoading,
+        handleFileInputChange,
+        removeRequiredFromImage,
+        isTrainingComplete,
+        setIsTrainginComplete,
+    } = useAddCertificates()
     return (
         <>
             <Dialog
@@ -371,42 +86,17 @@ export const AddKycCertiticates = () => {
                     <Chip className="roles-chip" label={AgentData?.roleName} />
 
                     <List>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <Done />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Sell pre-underwritten Insurance policies"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <Done />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Sell complex insurance policies via BQP"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <Done />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Onboard more agents"
-                            />
-                        </ListItem>
-                        <ListItem className="form-list-item">
-                            <ListItemIcon className="form-list-item-icon">
-                                <Done />
-                            </ListItemIcon>
-                            <ListItemText
-                                className="form-list-item-text"
-                                primary="Another feature that could be decided later"
-                            />
-                        </ListItem>
+                        {rolesResponsibilities.map((role) => (
+                            <ListItem key={role} className="form-list-item">
+                                <ListItemIcon className="form-list-item-icon">
+                                    <Done />
+                                </ListItemIcon>
+                                <ListItemText
+                                    className="form-list-item-text"
+                                    primary={role}
+                                />
+                            </ListItem>
+                        ))}
                     </List>
 
                     <Button
@@ -462,7 +152,6 @@ export const AddKycCertiticates = () => {
                 </Box>
 
                 <Container className="main-page-container">
-                    {/* {agentDetailAPI?.stagecode === 'APPD' && ( */}
                     <Box>
                         <Stack className="step one">
                             {isValid ? (
@@ -707,7 +396,6 @@ export const AddKycCertiticates = () => {
                             )}
                         </Box>
                     </Box>
-                    {/* )} */}
 
                     <Stack className="step two">
                         {isTrainingComplete ? (
@@ -734,61 +422,31 @@ export const AddKycCertiticates = () => {
                             </Typography>
                         </Stack>
                         <List>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="App Walkthrough"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Initiating Sales"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Service Requests"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Culture and WealthRight"
-                                />
-                            </ListItem>
-                            <ListItem className="form-list-item">
-                                <ListItemIcon className="form-list-item-icon">
-                                    <Done />
-                                </ListItemIcon>
-                                <ListItemText
-                                    className="form-list-item-text"
-                                    primary="Ethical Advisory"
-                                />
-                            </ListItem>
+                            {mandatoryTrainingList.map((mandatoryItem) => (
+                                <ListItem
+                                    key={mandatoryItem}
+                                    className="form-list-item"
+                                >
+                                    <ListItemIcon className="form-list-item-icon">
+                                        <Done />
+                                    </ListItemIcon>
+                                    <ListItemText
+                                        className="form-list-item-text"
+                                        primary={mandatoryItem}
+                                    />
+                                </ListItem>
+                            ))}
                         </List>
                         <Link
                             onClick={() => {
                                 setIsTrainginComplete(true)
-                                onLearnClick()
                             }}
                             to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="outlined-btn"
+                            className={clsx('outlined-btn', {
+                                disabled: !isValid,
+                            })}
                         >
                             Download App
                         </Link>
@@ -956,6 +614,12 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
         fontWeight: 700,
         color: theme.palette.info.dark,
         textDecoration: 'none',
+        '&.disabled': {
+            pointerEvents: 'none',
+            opacity: 0.4,
+            color: theme.palette.common.white,
+            border: `1px solid ${theme.palette.common.white}`,
+        },
     },
     '.form-list-item': {
         padding: '4px 0',
@@ -1006,7 +670,7 @@ const AddKycCertiticatesStyles = styled(Stack)(({ theme }) => ({
 const AddCertificateDialogStyles = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     alignItems: 'center',
-    padding: '100px 0',
+    padding: '100px 8px',
     '.dialog-title': {
         fontWeight: 900,
         lineHeight: '44px',

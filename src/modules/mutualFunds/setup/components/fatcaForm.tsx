@@ -71,7 +71,9 @@ export const FatcaRegistration = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { AllTransaction, Holding, IHoldings } from 'src/utilities'
+import { AllTransaction, Holding, IHoldings, Nullable } from 'src/utilities'
 
 export interface IHoldingsArray {
     currentValue: number
@@ -12,7 +12,7 @@ export interface IHoldingsArray {
     amountInvested: number
     oneDayAmountChange: number
     xirr: number
-    distinctOrderType: string[]
+    distinctOrderType: Nullable<string[]>
     goal: string
     schemeCode: string
     folioNumber: string

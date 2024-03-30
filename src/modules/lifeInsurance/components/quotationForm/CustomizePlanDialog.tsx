@@ -3,6 +3,7 @@ import { Dialog } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useCustomerContext } from 'src/providers'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
 import { QuotationSummary } from '..'
 import {
@@ -49,14 +50,17 @@ export const CustomizePlanDialog = () => {
 
 export const PlanFormHeader = () => {
     const navigate = useNavigate()
+    const { customerData, userAge } = useCustomerContext()
     const { productMaster } = useLifeInsuranceQuotationContext()
-
+    const smokingStatus = customerData?.smokingStatus
+        ? 'Smoking'
+        : 'Non Smoking'
     return (
         <Header
             options={{
                 text: {
                     title: productMaster?.ProductName ?? 'Life insurance Plan',
-                    subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                    subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus}`,
                 },
                 icon: {
                     primary: <ArrowBack />,

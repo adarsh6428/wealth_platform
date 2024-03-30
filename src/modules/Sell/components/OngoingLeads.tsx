@@ -120,7 +120,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             mb={2}
                                             onClick={() =>
                                                 navigate(
-                                                    `/${customerId}/profile/?type=ongoingLead`
+                                                    `/${customerId}/profile/?type=lead`
                                                 )
                                             }
                                         >

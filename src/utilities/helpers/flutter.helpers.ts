@@ -39,3 +39,21 @@ export const handleDownloadOnFlutter = (file: unknown, fileName: string) => {
         })
         .catch((error: unknown) => console.log(error))
 }
+export const handleExternalSiteOpen = (url: string) => {
+    window.flutter_inappwebview?.callHandler('openUrlScreen', url).then(() => {
+        console.log('Successfully Opened URL')
+    })
+}
+
+export const externalRedirect = (
+    link: string | undefined | null,
+    target = '_blank',
+    features = 'noopener'
+) => {
+    if (!link) return
+    if (window.flutter_inappwebview) {
+        handleExternalSiteOpen(link)
+        return
+    }
+    window.open(link, target, features)
+}

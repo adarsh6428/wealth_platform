@@ -450,6 +450,7 @@ export const AgentListStyles = styled(Box)(({ theme }) => ({
         flexDirection: 'row',
         gap: theme.spacing(3),
         justifyContent: 'space-between',
+        overflow: 'auto',
         '& .title-text': {
             fontWeight: 700,
         },

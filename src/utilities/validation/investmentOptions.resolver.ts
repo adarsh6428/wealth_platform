@@ -1,11 +1,10 @@
+import { getSipInstallment } from 'src/modules/mutualFunds/mutualfund.helpers'
 import { IInvestmentOptionsDetails, yup } from '..'
 
 export const getInvestOptionsSIPSchema = (
     minAmount: number,
     maxAmount: number,
-    sips: IInvestmentOptionsDetails['sips'],
-    maximumInstallmentNo: number,
-    minimumInstallmentNo: number
+    sips: IInvestmentOptionsDetails['sips']
 ) =>
     yup.object().shape({
         amount: yup
@@ -23,9 +22,9 @@ export const getInvestOptionsSIPSchema = (
                         (sip) =>
                             sip?.sipfrequency === frequency &&
                             (!date?.length || sip?.sipdates?.includes(date))
-                    )?.sipmultiplieramount ?? 0
+                    )?.sipmultiplieramount ?? 1
 
-                if ((value ?? 0) % sipMultiplier !== 0)
+                if (Math.trunc((value ?? 0) % sipMultiplier) !== 0)
                     return createError({
                         path: 'amount',
                         message: `Amount should be multiple of ${sipMultiplier}`,
@@ -48,14 +47,23 @@ export const getInvestOptionsSIPSchema = (
             .required('Required field')
             .min(1)
             .typeError('Required field')
-            .min(
-                minimumInstallmentNo,
-                `Minimum ${minimumInstallmentNo} installments required`
-            )
-            .max(
-                maximumInstallmentNo,
-                `Maximum ${maximumInstallmentNo} installments allowed`
-            ),
+            .when(['frequency', 'amount'], ([frequency, amount], schema) => {
+                const { maximumInstallmentNo, minimumInstallmentNo } =
+                    getSipInstallment({
+                        sips,
+                        amount,
+                        frequency,
+                    })
+                return schema
+                    .min(
+                        minimumInstallmentNo,
+                        `Minimum ${minimumInstallmentNo} installments required`
+                    )
+                    .max(
+                        maximumInstallmentNo,
+                        `Maximum ${maximumInstallmentNo} installments allowed`
+                    )
+            }),
         folio: yup.string().required('Required field'),
         mandate: yup.string().required('Required field'),
         goal: yup.string().required('Required field'),
@@ -81,10 +89,11 @@ export const getInvestOptionsLumpSumSchema = (
                 const lumpsumMultiplier =
                     lumpsums?.find(
                         (item) =>
-                            item.maximumpurchaseamount >= value &&
+                            // item.maximumpurchaseamount >= value &&
                             item.minimumpurchaseamount <= value
-                    )?.purchaseamountmultiplier ?? 0
-                if (value % lumpsumMultiplier !== 0)
+                    )?.purchaseamountmultiplier ?? 1
+
+                if (Math.trunc(value % lumpsumMultiplier) !== 0)
                     return createError({
                         path: 'amount',
                         message: `Amount should be multiple of ${lumpsumMultiplier}`,

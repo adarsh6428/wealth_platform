@@ -20,15 +20,15 @@ import {
     Divider,
     Grid,
     IconButton,
-    Skeleton,
     Stack,
     Typography,
 } from '@mui/material'
 import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useKYCStatus } from 'src/hooks'
+import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
+import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
 import { IFnaInput } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
@@ -146,6 +146,7 @@ const FnaProfile = ({
     score,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
+    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
     const getFnaScoreColor = () => {
         if (score < 4) return 'error.main'
         if (score >= 4 && score < 7) return 'error.dark'
@@ -187,6 +188,7 @@ const FnaProfile = ({
             gap={2}
             p={2}
         >
+            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -239,24 +241,50 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Link
-                    to={`/${customerData?.customerId}/fna`}
-                    style={{
-                        width: '100%',
-                        textDecoration: 'none',
-                        color: 'inherit',
-                    }}
-                >
-                    <Button variant="contained" fullWidth>
-                        BOOST FINANCIAL WELLNESS
+                <Stack gap={1.5}>
+                    {score > 6 && (
+                        <Link
+                            to={`/${customerData?.customerId}/fna/financial-analysis`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
+                        >
+                            <Button variant="contained" fullWidth>
+                                CHECK UP ON FINANCIAL WELLNESS
+                            </Button>
+                        </Link>
+                    )}
+                    {score <= 6 && (
+                        <Link
+                            to={`/${customerData?.customerId}/fna`}
+                            style={{
+                                width: '100%',
+                                textDecoration: 'none',
+                                color: 'inherit',
+                            }}
+                        >
+                            <Button variant="contained" fullWidth>
+                                BOOST FINANCIAL WELLNESS
+                            </Button>
+                        </Link>
+                    )}
+                    <Button
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => handleGeneratePDF(false)}
+                    >
+                        SHARE FINANCIAL HEALTH REPORT
                     </Button>
-                </Link>
+                </Stack>
             </Stack>
         </Stack>
     )
 }
 
 export const ClientProfile = () => {
+    const { customerId } = useParams()
     const { customerData, userAge, profilePhoto } = useCustomerContext()
     const { openFilePreview } = useGlobalContext()
     const { areGoalsPending } = useClientProfile()
@@ -268,7 +296,7 @@ export const ClientProfile = () => {
         'Policies' | 'Investments' | 'Fixed Deposits'
     >()
     const [searchParam] = useSearchParams()
-    const isCustomer = searchParam.get('type') === 'customer'
+    const showInvestments = searchParam.get('type') === 'customer'
     const handleShowRhythmChart = () => setShowRhythmChart(true)
     const getGender = () => {
         switch (customerData?.gender.toLowerCase()) {
@@ -357,8 +385,6 @@ export const ClientProfile = () => {
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
-
-    const { handleVerifyKYCStatus, isApiFetching } = useKYCStatus()
 
     return (
         <Stack>
@@ -544,7 +570,7 @@ export const ClientProfile = () => {
                     </>
                 )}
 
-                {isCustomer && (
+                {showInvestments && (
                     <Stack direction="column">
                         <Stack direction="row" justifyContent="space-between">
                             <Typography
@@ -618,15 +644,9 @@ export const ClientProfile = () => {
                         <Button
                             sx={{ p: 0, minWidth: '150px' }}
                             variant="text"
-                            href={`/${customerData?.customerId}/mutual-funds`}
-                            onClick={handleVerifyKYCStatus}
-                            disabled={isApiFetching}
+                            href={`/${customerId}/profile/sell`}
                         >
-                            {isApiFetching ? (
-                                <Skeleton height={40} width="100%" />
-                            ) : (
-                                'START DIRECT SALE'
-                            )}
+                            START DIRECT SALE
                         </Button>
                     </Stack>
                 </Stack>

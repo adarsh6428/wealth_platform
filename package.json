@@ -4,14 +4,18 @@
     "version": "0.0.0",
     "type": "module",
     "scripts": {
+        "start": "serve -s dist",
         "dev": "vite --host",
         "build": "tsc && vite build",
         "lint": "npx tsc && eslint ./src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
         "preview": "vite preview",
         "lint:fix": "eslint ./src --ext .ts,.tsx --fix",
         "prettier": "prettier --write .",
-        "prepare": "husky install",
+        "deploy:gae": "npm i && npm run build && gcloud app deploy app.yaml -q",
         "deploy": "npm i && npm run build && firebase deploy"
+    },
+    "engines": {
+        "node": "16.x"
     },
     "dependencies": {
         "@emotion/react": "^11.11.1",
@@ -51,6 +55,7 @@
         "react-router-dom": "^6.16.0",
         "react-toastify": "^9.1.3",
         "react-window": "^1.8.10",
+        "serve": "^14.2.1",
         "to-words": "^3.6.1",
         "yup": "^1.2.0",
         "zustand": "^4.4.7"

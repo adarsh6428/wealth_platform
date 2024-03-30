@@ -146,6 +146,7 @@ export const MinorDetailsAndDocs = ({
                         type="number"
                         name="phoneNo"
                         label="Phone Number"
+                        maxLength={10}
                     />
                     <DropDown
                         label="Phone Number belongs to"

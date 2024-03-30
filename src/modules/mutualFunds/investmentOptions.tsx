@@ -1,11 +1,10 @@
-import { Add, InfoOutlined, OpenInNewOutlined } from '@mui/icons-material'
+import { Add, InfoOutlined } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Button,
     Container,
     Divider,
     Fab,
-    IconButton,
     Stack,
     Tab,
     Typography,
@@ -24,6 +23,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { CutOffTimings } from './CutOffTimings'
 import {
     IFolioDetails,
     useInvestmentOptions,
@@ -41,11 +41,13 @@ interface IFormProps {
         goalOptions: LabelWithValue<string>[]
     }
     folios: IFolioDetails[] | undefined
+    filteredMandateAmount: number
 }
 const InvestmentForm = ({
     selectedTab,
     dropdownOptions,
     folios,
+    filteredMandateAmount,
 }: IFormProps) => {
     const { currencyToWords, symbol } = useCountryContext()
     const formData = useFormContext()
@@ -59,14 +61,17 @@ const InvestmentForm = ({
         maximumSipAmount,
     } = useMinimumSipLumpsum()
 
+    const amount = useWatch({ name: 'amount' })
     const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
+        useSIPInstallmentRange({
+            amount,
+            frequency: formData?.watch('frequency'),
+        })
     const { confirmBeforeAction } = useGlobalContext()
     const { goalId: urlGoalId } = useParams()
     const goalId =
         urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
     const { fundDetails } = useMutualFundsContext()
-    const amount = useWatch({ name: 'amount' })
 
     const minimumAmount =
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
@@ -81,7 +86,6 @@ const InvestmentForm = ({
             !!folios?.find((folio) => folio.id === selectedFolio)?.goal,
         [folios, goalId, selectedFolio]
     )
-
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -96,17 +100,24 @@ const InvestmentForm = ({
                     variant="light"
                     fullWidth
                     placeholder="Enter Amount"
+                    autoComplete="off"
                 />
                 {maximumAmount !== 0
-                    ? (amount > maximumAmount || amount < minimumAmount) && (
+                    ? (amount > maximumAmount ||
+                          amount < minimumAmount ||
+                          amount > filteredMandateAmount) && (
                           <Typography color="error" variant="caption">
                               Amount must be between {minimumAmount} and{' '}
-                              {maximumAmount}
+                              {filteredMandateAmount || maximumAmount}
                           </Typography>
                       )
-                    : amount < minimumAmount && (
+                    : (amount < minimumAmount ||
+                          amount > filteredMandateAmount) && (
                           <Typography color="error" variant="caption">
-                              Amount must be greater than {minimumAmount}
+                              {filteredMandateAmount
+                                  ? ` Amount must be between ${minimumAmount} and 
+                                ${filteredMandateAmount}`
+                                  : `Amount must be greater than ${minimumAmount}`}
                           </Typography>
                       )}
                 {!!formData.watch('amount') && (
@@ -142,18 +153,25 @@ const InvestmentForm = ({
                                 />
                             </Stack>
 
-                            <Stack flex={1}>
-                                <DropDown
-                                    disabled={
-                                        formData.watch('frequency') === '' ||
-                                        !dropdownOptions?.sipDateOptions?.length
-                                    }
-                                    name="date"
-                                    options={dropdownOptions?.sipDateOptions}
-                                    label="SIP Date"
-                                    placeholder=" Date"
-                                />
-                            </Stack>
+                            {formData.watch('frequency')?.toUpperCase() !==
+                                'DAILY' && (
+                                <Stack flex={1}>
+                                    <DropDown
+                                        disabled={
+                                            formData.watch('frequency') ===
+                                                '' ||
+                                            !dropdownOptions?.sipDateOptions
+                                                ?.length
+                                        }
+                                        name="date"
+                                        options={
+                                            dropdownOptions?.sipDateOptions
+                                        }
+                                        label="SIP Date"
+                                        placeholder=" Date"
+                                    />
+                                </Stack>
+                            )}
                         </Stack>
 
                         <TextInput
@@ -184,6 +202,10 @@ const InvestmentForm = ({
                             name="folio"
                             options={dropdownOptions?.folioOptions ?? []}
                             label="Folio"
+                            disabled={
+                                (dropdownOptions?.folioOptions?.length ?? 0) <=
+                                1
+                            }
                             hiddenOptions={[
                                 {
                                     label: 'New Folio Requested',
@@ -258,7 +280,7 @@ const InvestmentForm = ({
                     </Stack>
                 </Stack>
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
-                    <Stack width="80%">
+                    <Stack flex={1}>
                         <DropDown
                             placeholder="Select Mandate"
                             name="mandate"
@@ -272,7 +294,7 @@ const InvestmentForm = ({
                             ]}
                         />
                     </Stack>
-                    <Stack direction="row" gap={3} alignSelf="end">
+                    {/* <Stack direction="row" gap={3} alignSelf="end">
                         <Divider
                             sx={{ height: 50, alignSelf: 'end' }}
                             orientation="vertical"
@@ -316,7 +338,7 @@ const InvestmentForm = ({
                                 <Add />
                             </Fab>
                         </Stack>
-                    </Stack>
+                    </Stack> */}
                 </Stack>
                 <DropDown
                     variant="light"
@@ -327,14 +349,15 @@ const InvestmentForm = ({
                     disabled={isGoalsDropdownDisabled}
                 />
             </Stack>
-            <Stack direction="row" justifyContent="space-between" pt={5}>
+            <CutOffTimings />
+            {/* <Stack direction="row" justifyContent="space-between" pt={5}>
                 <Typography variant="overline" textTransform="inherit">
                     Check NAV Disclaimer
                 </Typography>
                 <IconButton>
                     <OpenInNewOutlined />
                 </IconButton>
-            </Stack>
+            </Stack> */}
         </Stack>
     )
 }
@@ -352,10 +375,14 @@ export function InvestmentOptions() {
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
-        handleSubmit,
+        // handleSubmit,
         goalOptions,
         folioOptions,
         folios,
+        filteredMandateAmount,
+        investingAmount,
+        customerId,
+        bseId,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -442,6 +469,9 @@ export function InvestmentOptions() {
                                         folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -462,6 +492,9 @@ export function InvestmentOptions() {
                                         folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -478,15 +511,21 @@ export function InvestmentOptions() {
                         variant="outlined"
                         color="secondary"
                         fullWidth
+                        disabled={
+                            filteredMandateAmount &&
+                            filteredMandateAmount.amount !== undefined &&
+                            filteredMandateAmount.amount < investingAmount
+                        }
                     >
                         Add to Cart
                     </Button>
                     <Button
-                        onClick={form?.handleSubmit(handleSubmit)}
+                        href={`/${customerId}/mutual-funds/cart/${bseId}`}
+                        // onClick={form?.handleSubmit(handleSubmit)}
                         variant="contained"
                         fullWidth
                     >
-                        Invest Now
+                        Go to Cart
                     </Button>
                 </ButtonContainer>
             )}

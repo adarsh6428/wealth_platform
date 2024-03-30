@@ -12,7 +12,6 @@ import { nomineeSchema } from 'src/utilities'
 import { NomineeForm } from '.'
 import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'
-import { NomineeAuthentication } from './nomineeAuth'
 import { AuthPrimaryClientDialog } from './nomineeAuth/AuthPrimaryClientDialog'
 
 const MAX_NOMINEES = 3
@@ -21,7 +20,6 @@ export const NomineeWrapper = () => {
     const { setActiveFundSetupStep, toggleIsSetupStatusOpen } =
         useMFSetupFormContext()
     const {
-        nomineesAuthenticated,
         handleNext,
         addUpdateNominee,
         getCustomerNominees,
@@ -34,6 +32,7 @@ export const NomineeWrapper = () => {
         isAuthPrimaryClientOpen,
         setIsAuthPrimaryClientOpen,
         activeNominees,
+        isNomineeAuthenticatedResp,
     } = useNomineeWrapper()
     const { isDesktop } = useViewPort()
 
@@ -45,16 +44,22 @@ export const NomineeWrapper = () => {
     )
 
     const handleValidateAndNext = () => {
-        if (nomineesAuthenticated) {
-            setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
-                stat: 'true',
-            })
+        if (isNomineeAuthenticatedResp) {
+            setActiveFundSetupStep(
+                EFundSetupSteps.fatcaRegistration,
+                {
+                    stat: 'true',
+                },
+                { replace: true }
+            )
             return
         }
         const invalidForm = savedForm
             .filter(({ nomineeId, isActive }) => nomineeId || isActive)
             .find((nominee) => !nomineeSchema.isValidSync(nominee))
+
         if (totalShare === 100 && !invalidForm) return handleNext()
+        console.log({ invalidForm })
         return false
     }
 
@@ -72,7 +77,9 @@ export const NomineeWrapper = () => {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {
@@ -85,11 +92,11 @@ export const NomineeWrapper = () => {
                 open={isAuthPrimaryClientOpen}
                 onClose={() => setIsAuthPrimaryClientOpen(false)}
             />
-            <NomineeAuthentication
+            {/* <NomineeAuthentication
                 nomineeDetails={activeNominees}
                 getCustomerNominees={getCustomerNominees}
                 authenticationDetails={nominees?.authenticationDetails}
-            />
+            /> */}
             <Stack p={2} flex={1} direction="column" gap={2}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h5" fontWeight={800}>
@@ -112,6 +119,7 @@ export const NomineeWrapper = () => {
                 ) : (
                     activeNominees.map((nominee, index) => (
                         <NomineeForm
+                            isEdit={!isNomineeAuthenticatedResp}
                             index={index}
                             key={nominee.nomineeId || nominee.id}
                             nominee={nominee}
@@ -121,25 +129,29 @@ export const NomineeWrapper = () => {
                     ))
                 )}
 
-                <Button
-                    variant="text"
-                    color="secondary"
-                    disabled={activeNominees.length === MAX_NOMINEES}
-                    onClick={handleAddNominee}
-                    sx={{
-                        border: '1px dashed',
-                        borderRadius: 0,
-                        p: 1,
-                    }}
-                >
-                    ADD ANOTHER NOMINEE
-                </Button>
+                {!isNomineeAuthenticatedResp && (
+                    <Button
+                        variant="text"
+                        color="secondary"
+                        disabled={activeNominees.length === MAX_NOMINEES}
+                        onClick={handleAddNominee}
+                        sx={{
+                            border: '1px dashed',
+                            borderRadius: 0,
+                            p: 1,
+                        }}
+                    >
+                        ADD ANOTHER NOMINEE
+                    </Button>
+                )}
 
-                <Typography variant="body2" textAlign="center">
-                    {!activeNominees.length
-                        ? 'At least One Nominee is required'
-                        : `Up to ${MAX_NOMINEES} nominees can be added`}
-                </Typography>
+                {!isNomineeAuthenticatedResp && (
+                    <Typography variant="body2" textAlign="center">
+                        {!activeNominees.length
+                            ? 'At least One Nominee is required'
+                            : `Up to ${MAX_NOMINEES} nominees can be added`}
+                    </Typography>
+                )}
                 {totalShare !== 100 && (
                     <Typography
                         mt="auto"
@@ -160,7 +172,7 @@ export const NomineeWrapper = () => {
                     variant="contained"
                     disabled={activeNominees.length === 0}
                 >
-                    {nomineesAuthenticated
+                    {isNomineeAuthenticatedResp
                         ? 'Save Progress'
                         : 'AUTHENTICATE NOMINEES'}
                 </LoadingButton>

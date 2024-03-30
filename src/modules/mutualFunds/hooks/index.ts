@@ -1,5 +1,7 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
 export * from './useCustomerHoldings'
+export * from './useExitLoad'
+export * from './useExitLoadData'
 export * from './useFilterFunds'
 export * from './useHoldingsDetails'
 export * from './useInvestmentOptions'

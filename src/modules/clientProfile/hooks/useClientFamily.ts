@@ -20,7 +20,7 @@ export const useClientFamily = () => {
     const [fetchedFamilyDetails, setFetchedFamilyDetails] =
         useState<IFamilyDetails[]>()
     const getFamilyMembers = useQuery(
-        ['getFamilyMembers'],
+        ['getFamilyMembers', customerId],
         () =>
             authAxios.get(
                 getApiUrl('getFamilyMembers', { customerId: customerId ?? '' })

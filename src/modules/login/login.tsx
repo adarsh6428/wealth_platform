@@ -62,6 +62,7 @@ export default function Login() {
                                                 name="mobileNumber"
                                                 label="Phone Number"
                                                 variant="dark"
+                                                maxLength={10}
                                             />
                                             <LoadingButton
                                                 color="info"
@@ -96,6 +97,7 @@ export default function Login() {
                                                 color="info"
                                                 variant="contained"
                                                 type="submit"
+                                                disabled={otp.length !== 6}
                                             >
                                                 Login
                                             </LoadingButton>

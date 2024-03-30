@@ -33,8 +33,6 @@ export const PhysicalMandateForm = ({
     // )
 
     useEffect(() => {
-        const t =
-            'https://storage.googleapis.com/download/storage/v1/b/summitapp/o/CUST00000418_MANDATEFORM_GMF_816525?generation=1702980354821335&alt=media'
         const getPdf = async () => {
             await fetch(formLink, {
                 method: 'GET',

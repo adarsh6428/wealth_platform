@@ -1,4 +1,6 @@
-export const countryMasters = [
+export const countryMasters = [{ value: 'India', label: 'India' }]
+
+export const AllCountryMasters = [
     { value: '001', label: 'Afghanistan' },
     { value: '002', label: 'Aland Islands' },
     { value: '003', label: 'Albania' },

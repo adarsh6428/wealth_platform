@@ -9,7 +9,6 @@ import {
     Box,
     Button,
     Chip,
-    CircularProgress,
     Collapse,
     Container,
     Dialog,
@@ -24,9 +23,10 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ButtonContainer } from 'src/components'
+import { ButtonContainer, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
 import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -36,7 +36,7 @@ interface IHoldingDetails {
     totalInvested: number
     totalReturns: number
     totalXirr: number
-    distinctOrderType: string[]
+    distinctOrderType: Nullable<string[]>
 }
 
 export function Holdings() {
@@ -65,11 +65,7 @@ export function Holdings() {
         <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <MutualFundsHeader />
             {getCustomerHoldings.isFetching || !dynamicTabs ? (
-                <CircularProgress
-                    size={40}
-                    color="secondary"
-                    sx={{ alignSelf: 'center' }}
-                />
+                <LoadingAnimation />
             ) : (
                 <TabContext value={tabValue}>
                     <Typography p={2} variant="h4" fontWeight={800}>
@@ -229,8 +225,10 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.totalValue -
-                                                holdingSummaryValues.investedValue}
+                                            {(
+                                                holdingSummaryValues.totalValue -
+                                                holdingSummaryValues.investedValue
+                                            ).toFixed(2)}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -393,7 +391,7 @@ export function Holdings() {
                                                             'Independent Purchase'}
                                                     </Typography>
                                                     <Typography variant="body2">
-                                                        {holding.distinctOrderType.join(
+                                                        {holding.distinctOrderType?.join(
                                                             ', '
                                                         )}
                                                     </Typography>
@@ -467,22 +465,23 @@ export function Holdings() {
                                 justifyContent: 'center',
                             }}
                         >
-                            <Stack
-                                // onClick={() => setSearchParam('')}
-                                direction="row"
-                                gap={1}
+                            <Button
+                                variant="text"
                                 onClick={() => setShowReportDialog(true)}
+                                startIcon={
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/lab_profile_icon.svg"
+                                        width="24px"
+                                        height="24px"
+                                    />
+                                }
+                                sx={{
+                                    color: 'common.white',
+                                }}
                             >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/lab_profile_icon.svg"
-                                    width="24px"
-                                    height="24px"
-                                />
-                                <Typography variant="overline">
-                                    REPORTS
-                                </Typography>
-                            </Stack>
+                                Reports
+                            </Button>
                         </ButtonContainer>
                     </HoldingsStyled>
                     <ReportsDialog

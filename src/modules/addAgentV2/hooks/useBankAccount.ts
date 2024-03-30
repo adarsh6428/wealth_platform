@@ -132,7 +132,10 @@ export const useBankAccounts = ({
                 const primaryBank = resData?.bankDetails?.findIndex(
                     (bank) => bank.isPrimary
                 )
-                bankDetailsForm.setValue('primaryBankAccount', primaryBank)
+                bankDetailsForm.setValue(
+                    'primaryBankAccount',
+                    primaryBank > -1 ? primaryBank : 0
+                )
             },
             enabled: !!userId,
         }
@@ -315,6 +318,12 @@ export const useBankAccounts = ({
                         toast.error(res?.data?.response?.bankResponse)
                     }
                 },
+                onError: () => {
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.isVerified`,
+                        true
+                    )
+                },
             }
         )
     }
@@ -417,5 +426,7 @@ export const useBankAccounts = ({
         handleVerifyAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,
+        updateBankAccount,
+        addAgentBankAccounts,
     }
 }

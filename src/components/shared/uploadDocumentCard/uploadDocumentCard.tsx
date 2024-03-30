@@ -2,10 +2,13 @@ import { Close } from '@mui/icons-material'
 import { Box, Button, Card, IconButton, Stack, Typography } from '@mui/material'
 import { FC, SetStateAction } from 'react'
 import { Document, Page } from 'react-pdf'
+import { useMutation, useQueryClient } from 'react-query'
 import { toast } from 'react-toastify'
 import { ButtonContainer } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import { AllowedTypes } from 'src/modules/addClient/constant'
 import { IDocDetail } from 'src/modules/addClient/hooks'
+import { useAddClientContext } from 'src/providers'
 import { IArtifacts, compressImage } from 'src/utilities'
 
 interface IDocumentUploadCard {
@@ -75,6 +78,8 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
     docDetail,
     setDocDetail,
 }) => {
+    const { clientData } = useAddClientContext()
+
     const handleImageChange = async (
         e: React.ChangeEvent<HTMLInputElement>
     ) => {
@@ -99,11 +104,41 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
             url,
             name: compressedFile.name,
             type: compressedFile.type,
+            label: pre?.label ?? '',
+            proofType: pre?.proofType ?? '',
         }))
     }
-    const handleDelete = () => {
+
+    const queryClient = useQueryClient()
+
+    const deleteDocs = useMutation(['deleteDocs'], (id: string) =>
+        authAxios.delete(getApiUrl('deleteDocs', { id }))
+    )
+
+    const handleDeleteDocs = async () => {
+        const docsToDelete = clientData?.docs?.filter(
+            (item) =>
+                item.shortname === docDetail?.shortName &&
+                item.label === docDetail?.label
+        )
+        const deleteDocPromise = docsToDelete?.map((doc) =>
+            deleteDocs.mutateAsync(doc.custDocId?.toString() ?? '')
+        )
+        if (!deleteDocPromise) return
+        await Promise.all(deleteDocPromise ?? [])
+        queryClient.refetchQueries('getFetchedDocuments')
+        toast.success('Document Successfully Deleted')
+        setDocDetail(() => ({ id: 0 }))
+    }
+
+    const handleDelete = async () => {
+        if (docDetail?.id !== 0) {
+            handleDeleteDocs()
+            return
+        }
         setDocDetail((prev) => ({ id: prev?.id ?? 0 }))
     }
+
     return (
         <Card component={Stack} sx={{ p: 2, borderRadius: 2 }}>
             {docDetail?.url ? (
@@ -137,7 +172,10 @@ const DocUploadCard: React.FC<IDocUploadCard> = ({
             >
                 <Stack gap={0.75}>
                     <Typography variant="h6">{title}</Typography>
-                    <Typography variant="caption">
+                    <Typography
+                        variant="caption"
+                        sx={{ wordBreak: 'break-word' }}
+                    >
                         {docDetail?.name ?? 'Filename appears here'}
                     </Typography>
                 </Stack>

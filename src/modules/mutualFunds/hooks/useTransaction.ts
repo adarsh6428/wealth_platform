@@ -43,7 +43,7 @@ export const useTransaction = () => {
             enabled: pathname.includes('holdings') && !!BSEStarClientCode,
         }
     )
-    const AllTransactions = useQuery(
+    const getAllTransactions = useQuery(
         ['AllTransactions'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
@@ -65,5 +65,6 @@ export const useTransaction = () => {
         transacInProgressResp,
         transactionInProgress,
         allTransactionAPIResp,
+        getAllTransactions,
     }
 }

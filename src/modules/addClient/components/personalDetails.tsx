@@ -16,7 +16,7 @@ import {
     styled,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
     AutoCompleteInput,
@@ -27,7 +27,7 @@ import {
     TextInput,
 } from 'src/components'
 import { useAddClientContext } from 'src/providers'
-import { ESmokingStatus } from 'src/utilities'
+import { ESmokingStatus, TAgentAddressSchema } from 'src/utilities'
 import {
     TaxStatusMastersToUse,
     countryMasters,
@@ -49,6 +49,15 @@ export const PersonalDetails = () => {
         setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
+    const isCommunicationAddSame =
+        kycSummaryForm.getValues('isCommunicationAddSame') || false
+    const syncAddress = useCallback(
+        (name: keyof TAgentAddressSchema, value: string) => {
+            if (!isCommunicationAddSame) return
+            kycSummaryForm.setValue(`addresses.1.${name}`, value)
+        },
+        [isCommunicationAddSame, kycSummaryForm]
+    )
 
     return (
         <Stack>
@@ -62,13 +71,13 @@ export const PersonalDetails = () => {
                             <TextInput
                                 name="fullName"
                                 fullWidth
-                                label="Name"
+                                label="Name *"
                                 variant="light"
                                 placeholder="Enter Name"
                             />
                             <RadioButtons
                                 name="gender"
-                                label="Gender"
+                                label="Gender *"
                                 divider
                                 variant="light"
                                 options={[
@@ -82,7 +91,7 @@ export const PersonalDetails = () => {
                                     },
                                     {
                                         label: 'Transgender',
-                                        value: 't',
+                                        value: 'o',
                                     },
                                     // {
                                     //     label: 'Others',
@@ -97,7 +106,7 @@ export const PersonalDetails = () => {
                             <DateInput
                                 name="dateOfBirth"
                                 fullWidth
-                                label="Date Of Birth"
+                                label="Date Of Birth *"
                                 disableHighlightToday
                                 maxDate={maxDOB}
                                 variant="light"
@@ -113,7 +122,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="pan"
-                                label="PAN"
+                                label="PAN *"
                                 placeholder="Enter PAN"
                                 uppercaseOnly
                                 maxLength={10}
@@ -123,7 +132,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="aadhaar"
-                                label="Aadhaar Number"
+                                label="Aadhaar Number *"
                                 placeholder="Enter Aadhaar Number"
                                 maxLength={12}
                                 type="number"
@@ -145,15 +154,23 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.line1"
-                                label="Line 1"
+                                label="Line 1 *"
                                 placeholder="Enter Line 1"
+                                onChangeAction={(value) =>
+                                    syncAddress('line1', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.line2"
-                                label="Line 2"
+                                label="Line 2 *"
                                 placeholder="Enter Line 2"
+                                onChangeAction={(value) =>
+                                    syncAddress('line2', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
@@ -161,6 +178,10 @@ export const PersonalDetails = () => {
                                 name="addresses.0.line3"
                                 label="Line 3"
                                 placeholder="Enter Line 3"
+                                onChangeAction={(value) =>
+                                    syncAddress('line3', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <AutoCompleteInput
                                 variant="light"
@@ -168,13 +189,19 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 name="addresses.0.countryName"
                                 placeholder="Select Country"
-                                label="Country"
+                                label="Country *"
                                 onChange={(e, value) => {
                                     onCountryChange(
                                         (value ?? '')?.toString(),
                                         0
                                     )
                                 }}
+                                onChangeAction={(value) =>
+                                    syncAddress(
+                                        'countryName',
+                                        (value ?? '')?.toString()
+                                    )
+                                }
                             />
                             {kycSummaryForm.watch('addresses.0.countryName') ===
                             COUNTRY_INDIA ? (
@@ -183,17 +210,29 @@ export const PersonalDetails = () => {
                                     options={stateMasters}
                                     fullWidth
                                     name="addresses.0.state"
-                                    label="State"
+                                    label="State *"
                                     placeholder="Select State"
+                                    onChangeAction={(value) =>
+                                        syncAddress(
+                                            'state',
+                                            (value ?? '')?.toString()
+                                        )
+                                    }
                                 />
                             ) : (
                                 <TextInput
                                     fullWidth
                                     name="addresses.0.state"
-                                    label="State"
+                                    label="State *"
                                     alphabetsOnly
                                     variant="light"
                                     placeholder="Enter State"
+                                    onChangeAction={(value) =>
+                                        syncAddress(
+                                            'state',
+                                            (value ?? '')?.toString()
+                                        )
+                                    }
                                 />
                             )}
 
@@ -201,17 +240,26 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.city"
-                                label="City"
+                                label="City *"
                                 alphabetsOnly
                                 placeholder="Enter City"
+                                onChangeAction={(value) =>
+                                    syncAddress('city', value?.toString())
+                                }
+                                autoComplete="off"
                             />
                             <TextInput
                                 variant="light"
                                 type="number"
                                 fullWidth
                                 name="addresses.0.pinCode"
-                                label="Pin Code"
+                                label="Pin Code *"
                                 placeholder="Enter Pin Code"
+                                maxLength={6}
+                                onChangeAction={(value) =>
+                                    syncAddress('pinCode', value?.toString())
+                                }
+                                autoComplete="off"
                             />
 
                             <Stack
@@ -327,14 +375,14 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.line1"
-                                label="Line 1"
+                                label="Line 1 *"
                                 placeholder="Enter Line 1 "
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.line2"
-                                label="Line 2"
+                                label="Line 2 *"
                                 placeholder="Enter Line 2 "
                             />
                             <TextInput
@@ -349,7 +397,7 @@ export const PersonalDetails = () => {
                                 options={countryMasters}
                                 fullWidth
                                 name="addresses.1.countryName"
-                                label="Country"
+                                label="Country *"
                                 placeholder="Select Country "
                                 onChange={(e, value) => {
                                     onCountryChange(
@@ -364,7 +412,7 @@ export const PersonalDetails = () => {
                                     variant="light"
                                     options={stateMasters}
                                     name="addresses.1.state"
-                                    label="State"
+                                    label="State *"
                                     placeholder="Select State "
                                 />
                             ) : (
@@ -372,7 +420,7 @@ export const PersonalDetails = () => {
                                     variant="light"
                                     fullWidth
                                     name="addresses.1.state"
-                                    label="State"
+                                    label="State *"
                                     alphabetsOnly
                                     placeholder="Enter State "
                                 />
@@ -382,7 +430,7 @@ export const PersonalDetails = () => {
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.city"
-                                label="City"
+                                label="City *"
                                 alphabetsOnly
                                 placeholder="Enter City "
                             />
@@ -391,8 +439,9 @@ export const PersonalDetails = () => {
                                 fullWidth
                                 type="number"
                                 name="addresses.1.pinCode"
-                                label="Pin Code"
+                                label="Pin Code *"
                                 placeholder="Enter Pin Code "
+                                maxLength={6}
                             />
                         </>
                         <Divider />
@@ -487,7 +536,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Occupation"
                                 options={occupationCodeMasters}
                                 variant="light"
-                                label="Occupation"
+                                label="Occupation *"
                                 name="occupation"
                             />
                             <AutoCompleteInput
@@ -506,21 +555,22 @@ export const PersonalDetails = () => {
                             </Typography>
 
                             <PhoneInput
-                                label="Phone*"
+                                label="Phone *"
                                 name="mobileNo"
                                 placeholder="Enter phone number"
-                                type="number"
                                 variant="light"
+                                numericOnly
+                                maxLength={10}
                             />
                             <AutoCompleteInput
                                 placeholder="Select Phone Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Phone No. belongs to"
+                                label="Phone No. belongs to *"
                                 name="phoneNoBelongsTo"
                             />
                             <TextInput
-                                label="Email Address"
+                                label="Email Address *"
                                 fullWidth
                                 name="emailId"
                                 placeholder="Enter email address"
@@ -531,7 +581,7 @@ export const PersonalDetails = () => {
                                 placeholder="Select Email's Holder"
                                 variant="light"
                                 options={emailPhoneBelongsToMasters}
-                                label="Email belongs to"
+                                label="Email belongs to *"
                                 name="emailBelongsTo"
                             />
                         </>

@@ -27,6 +27,7 @@ export interface ILead {
     panNo: Nullable<string>
     fnacompleted: null | '0' | '1'
     goalcompleted: null | '0' | '1'
+    statuscode: string
 }
 export interface ILeadData {
     ONGOING: Nullable<ILead[]>
@@ -138,8 +139,7 @@ export const useSell = () => {
                 label: 'PRODUCT CHOSEN',
                 lead:
                     searchedLeads?.filter(
-                        (lead) =>
-                            lead.tag === 'ProductChosen' && lead.planName !== ''
+                        (lead) => lead.tag === 'ProductChosen'
                     ) ?? [],
             },
             // {

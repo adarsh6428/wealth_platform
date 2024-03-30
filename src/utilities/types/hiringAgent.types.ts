@@ -83,3 +83,23 @@ export interface IAnswer {
     istrue: number
     addeddate: null | Date
 }
+
+export interface ISaveAgentMasterData {
+    firstName: string
+    middlename: string
+    lastName: string
+    fullname: string
+    mobileNumber: string
+    emailId: string
+    roleCode: string
+    loggedUserID: string
+}
+
+export interface FileData {
+    name: string
+    subtype: string
+    file: string
+    fileName: string
+    userDocId: number
+    isRequired: boolean
+}

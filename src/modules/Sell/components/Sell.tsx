@@ -60,7 +60,11 @@ export function Sell() {
                         value="ONGOING"
                         sx={{ maxWidth: 'none' }}
                     />
-                    <Tab label="Start New" value="STARTNEW" />
+                    <Tab
+                        label="Start New"
+                        value="STARTNEW"
+                        sx={{ maxWidth: 'none' }}
+                    />
                 </TabList>
                 <FormProvider {...form}>
                     <TabPanel sx={{ p: 0 }} value="ONGOING">

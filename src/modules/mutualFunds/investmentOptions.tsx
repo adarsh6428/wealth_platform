@@ -122,8 +122,9 @@ const InvestmentForm = ({
                                   amount > filteredMandateAmount &&
                                   ` Amount must be between ${minimumAmount} and 
                                 ${filteredMandateAmount}`}
-                              {!!filteredMandateAmount &&
-                                  amount < filteredMandateAmount &&
+                              {((!!filteredMandateAmount &&
+                                  amount < filteredMandateAmount) ||
+                                  amount < minimumAmount) &&
                                   `Amount must be greater than ${minimumAmount}`}
                           </Typography>
                       )}

@@ -103,21 +103,28 @@ const InvestmentForm = ({
                     autoComplete="off"
                 />
                 {maximumAmount !== 0
-                    ? (amount > maximumAmount ||
+                    ? // SIP
+                      (amount > maximumAmount ||
                           amount < minimumAmount ||
-                          amount > filteredMandateAmount) && (
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
                           <Typography color="error" variant="caption">
                               Amount must be between {minimumAmount} and{' '}
                               {filteredMandateAmount || maximumAmount}
                           </Typography>
                       )
-                    : (amount < minimumAmount ||
-                          amount > filteredMandateAmount) && (
+                    : // Lumpsum
+                      (amount < minimumAmount ||
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
                           <Typography color="error" variant="caption">
-                              {filteredMandateAmount
-                                  ? ` Amount must be between ${minimumAmount} and 
-                                ${filteredMandateAmount}`
-                                  : `Amount must be greater than ${minimumAmount}`}
+                              {!!filteredMandateAmount &&
+                                  amount > filteredMandateAmount &&
+                                  ` Amount must be between ${minimumAmount} and 
+                                ${filteredMandateAmount}`}
+                              {!!filteredMandateAmount &&
+                                  amount < filteredMandateAmount &&
+                                  `Amount must be greater than ${minimumAmount}`}
                           </Typography>
                       )}
                 {!!formData.watch('amount') && (

@@ -304,14 +304,6 @@ const DialogStyles = styled(Box)(({ theme }) => ({
             fontSize: '14px',
         },
     },
-    '.form-text': {
-        fontSize: '13px',
-    },
-    '.error-text': {
-        margin: 0,
-        color: theme.palette.error.main,
-        fontSize: '13px',
-    },
     '.submit-agent-boarding-btn': {
         background: theme.palette.common.greenWarm,
         border: 0,

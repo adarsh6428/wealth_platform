@@ -236,7 +236,6 @@ const KYCForm = () => {
                                                     justifyContent="space-between"
                                                 >
                                                     <Stack gap={0.5}>
-                                                        {/* flex={1} */}
                                                         <Typography variant="h6">
                                                             {'XXXXXXXX'.concat(
                                                                 form
@@ -246,9 +245,6 @@ const KYCForm = () => {
                                                                     .slice(-4)
                                                             ) ??
                                                                 'aadhaar not available'}
-                                                            {/* {maskString(
-                                                        7
-                                                    )} */}
                                                         </Typography>
                                                         <Typography
                                                             variant="body2"

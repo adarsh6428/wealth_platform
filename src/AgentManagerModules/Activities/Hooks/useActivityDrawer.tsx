@@ -59,10 +59,10 @@ export const useActivityDrawerFunctions = ({
     }
 
     const handleRowClick = (
-        rowData: GridRowParams,
+        assignedTo: string,
         val: 'agent' | 'client' | 'activity'
     ) => {
-        setActivityAgentDetailsInfo(rowData.row.assignedTo)
+        setActivityAgentDetailsInfo(assignedTo)
         handleIsActivityOpen(val)
     }
 
@@ -123,14 +123,17 @@ export const useActivityDrawerFunctions = ({
                 .toLowerCase()
                 .includes(searchValue.toLowerCase())
     )
-    const searchAgentActivityListFilter = activitySideBarDetails
-        .filter((activity) => activity.assignedTo === activityAgentDetailsInfo)
-        .filter((activity) =>
+    const searchAgentActivityListFilter = activitySideBarDetails.filter(
+        (activity) =>
+            activity.assignedTo === activityAgentDetailsInfo &&
+            (activeAssigneeTab.toLowerCase() === 'all' ||
+                activity.status.toLowerCase() ===
+                    activeAssigneeTab.toLowerCase()) &&
             activity.taskSubHeading
                 .split('|')[0]
                 .toLowerCase()
                 .includes(searchValue.toLowerCase())
-        )
+    )
 
     const assigneeTableColumns: GridColDef[] = [
         {
@@ -173,13 +176,13 @@ export const useActivityDrawerFunctions = ({
             headerClassName: 'hiring-table-header',
             align: 'center',
             width: 50,
-            renderCell: () => (
+            renderCell: (params) => (
                 <IconButton
-                    onClick={(event) => {
-                        event.stopPropagation()
+                    onClick={() => {
+                        handleRowClick(params.row.assignedTo, 'client')
                     }}
                 >
-                    <East sx={{ color: theme.palette.common.lightThemeBlue }} />
+                    <East sx={{ color: 'common.lightThemeBlue' }} />
                 </IconButton>
             ),
         },
@@ -213,9 +216,18 @@ export const useActivityDrawerFunctions = ({
             headerClassName: 'hiring-table-header',
             renderCell: (params) => (
                 <Chip
-                    label={params.row.status}
+                    label={
+                        params.row.status === 'WIP'
+                            ? 'WORK IN PROGRESS'
+                            : params.row.status
+                    }
                     sx={{
-                        background: '#671A1A',
+                        backgroundColor:
+                            params.row.status.toLowerCase() === 'closed'
+                                ? '#45716B'
+                                : params.row.status === 'WIP'
+                                  ? '#846C17'
+                                  : '#671A1A',
                     }}
                 />
             ),

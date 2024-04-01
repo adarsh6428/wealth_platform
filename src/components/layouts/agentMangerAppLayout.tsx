@@ -73,6 +73,8 @@ const AgentManagerHeader = () => {
 
     const handleActivitySelect = (val: string) => {
         setActivityShow(val)
+        searchParams.set('activityList', val)
+        setSearchParams(searchParams)
         handleClose()
     }
 

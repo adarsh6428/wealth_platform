@@ -15,22 +15,11 @@ import {
     useTheme,
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
+import clsx from 'clsx'
 import { PerformanceProgress } from 'src/components'
 import { IActivityDetails, IActivityDrawerProps } from 'src/utilities'
 import { useActivityDrawerFunctions } from '../..'
 import { ActivityContent, PriorityIcons } from '../Common'
-
-type StatusColors = {
-    open: string
-    pending: string
-    closed: string
-}
-
-const chipStatusColors: StatusColors = {
-    open: '#671A1A',
-    pending: '#846C17',
-    closed: '#45716B',
-}
 
 export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
     activityDrawerOpen,
@@ -197,7 +186,10 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                                     columnHeaderHeight={44}
                                     hideFooter
                                     onRowClick={(data) =>
-                                        handleRowClick(data, 'client')
+                                        handleRowClick(
+                                            data.row.assignedTo,
+                                            'client'
+                                        )
                                     }
                                 />
                             </Box>
@@ -263,31 +255,31 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                         <Stack className="chip-container">
                             <Chip
                                 label="All"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'All' ? 'active' : ''
-                                }`}
+                                className={clsx('chip-item', {
+                                    active: activeAssigneeTab === 'All',
+                                })}
                                 onClick={() => handleActiveAssigeeTab('All')}
                             />
                             <Chip
                                 label="Open"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'OPEN' ? 'active' : ''
-                                }`}
+                                className={clsx('chip-item', {
+                                    active: activeAssigneeTab === 'OPEN',
+                                })}
                                 onClick={() => handleActiveAssigeeTab('OPEN')}
                             />
                             <Chip
                                 label="In Progress"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'INPG' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('INPG')}
+                                className={clsx('chip-item', {
+                                    active: activeAssigneeTab === 'WIP',
+                                })}
+                                onClick={() => handleActiveAssigeeTab('WIP')}
                             />
                             <Chip
                                 label="Closed"
-                                className={`chip-item ${
-                                    activeAssigneeTab === 'CLSD' ? 'active' : ''
-                                }`}
-                                onClick={() => handleActiveAssigeeTab('CLSD')}
+                                className={clsx('chip-item', {
+                                    active: activeAssigneeTab === 'CLOSED',
+                                })}
+                                onClick={() => handleActiveAssigeeTab('CLOSED')}
                             />
                         </Stack>
                         <Box sx={{ mt: 2 }}>
@@ -326,6 +318,7 @@ export const ActivityDrawer: React.FC<IActivityDrawerProps> = ({
                             </Box>
                         ) : (
                             <Box className="hiring-agent-table-data">
+                                dsad
                                 <DataGrid
                                     rows={searchAgentActivityListFilter}
                                     columns={agentActivityListColumns}

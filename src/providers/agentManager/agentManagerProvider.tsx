@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useSearchParams } from 'react-router-dom'
 import { AgentManagerContext, IuseAgentLoginAPIData } from '.'
 
 export const AgentManagerProvider = () => {
+    const [searchParams] = useSearchParams()
+
     const [agentManagerDetailAPI, setAgentManagerDetailAPI] =
         useState<IuseAgentLoginAPIData>()
-    const [activityShow, setActivityShow] = useState<string>('All Activities')
+    const [activityShow, setActivityShow] = useState<string>(
+        searchParams.get('activityList') ?? 'All Activities'
+    )
     const [selectedActivityName, setSelectedActivityName] = useState<string>('')
     const [reporteeAgentActive, setReporteeAgentActive] = useState<string>('')
 

@@ -104,7 +104,10 @@ export const ProfileDocuments = () => {
 export const AgentDocumentStyles = styled(Stack)(({ theme }) => ({
     '& .document-container': {
         display: 'grid',
-        // gridTemplateColumns: '300px 1fr',
+        gridTemplateColumns: '1fr',
+        [theme.breakpoints.up('md')]: {
+            gridTemplateColumns: '300px 1fr',
+        },
         gap: theme.spacing(2.5),
         marginTop: theme.spacing(2),
         marginBottom: theme.spacing(2),

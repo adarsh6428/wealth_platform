@@ -2,6 +2,7 @@ import { Camera, Close } from '@mui/icons-material'
 import {
     Box,
     Button,
+    Container,
     Dialog,
     Divider,
     IconButton,
@@ -61,80 +62,91 @@ export const UploadProfile: FC<IProfileUpload> = ({
 
     return (
         <Dialog open={isOpen} fullScreen onClose={onClose}>
-            <Stack bgcolor="background.default" height="100%" p={2}>
-                <IconButton sx={{ alignSelf: 'flex-start' }} onClick={onClose}>
-                    <Close />
-                </IconButton>
-                <Typography variant="h4" sx={{ fontWeight: 800, paddingY: 2 }}>
-                    Capture Profile Photo
-                </Typography>
+            <Container sx={{ px: 0 }}>
+                <Stack bgcolor="background.default" height="100%" p={2}>
+                    <IconButton
+                        sx={{ alignSelf: 'flex-start' }}
+                        onClick={onClose}
+                    >
+                        <Close />
+                    </IconButton>
+                    <Typography
+                        variant="h4"
+                        sx={{
+                            fontWeight: 800,
+                            paddingY: 2,
+                        }}
+                    >
+                        Capture Profile Photo
+                    </Typography>
 
-                {docDetail ? (
-                    <Stack alignItems="center" gap={2} height="100%">
-                        <Box
-                            component="img"
-                            src={docDetail.url}
-                            alt="profile"
-                            sx={{
-                                width: '100%',
-                                borderRadius: 2,
-                                objectFit: 'cover',
-                            }}
-                        />
-                        <Box flex={1} />
-                        <Button
-                            variant="text"
-                            fullWidth
-                            onClick={resetImageUrl}
-                        >
-                            Retake
-                        </Button>
-                        <Divider sx={{ width: '100%' }} />
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            onClick={handleUploadedDocs}
-                        >
-                            Save Photo
-                        </Button>
-                    </Stack>
-                ) : (
-                    <Stack alignItems="center" gap={2} height="100%">
-                        <Box flex={1} />
-                        <Stack
-                            sx={{
-                                padding: '24px',
-                                backgroundColor: 'info.dark',
-                                borderRadius: '50%',
-                                width: '64px',
-                                height: '64px',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                            component="label"
-                        >
-                            <Camera />
-                            <input
-                                type="file"
-                                accept="image/*"
-                                capture="user"
-                                onChange={handleImageChange}
-                                hidden
+                    {docDetail ? (
+                        <Stack alignItems="center" gap={2} height="100%">
+                            <Box
+                                component="img"
+                                src={docDetail.url}
+                                alt="profile"
+                                sx={{
+                                    width: '100%',
+                                    borderRadius: 2,
+                                    objectFit: 'cover',
+                                }}
                             />
+                            <Box flex={1} />
+                            <Button
+                                variant="text"
+                                fullWidth
+                                onClick={resetImageUrl}
+                            >
+                                Retake
+                            </Button>
+                            <Divider sx={{ width: '100%' }} />
+                            <Button
+                                variant="contained"
+                                fullWidth
+                                onClick={handleUploadedDocs}
+                            >
+                                Save Photo
+                            </Button>
                         </Stack>
-                        <Divider sx={{ width: '100%' }} />
-                        <Button variant="text" component="label">
-                            Select From Gallery
-                            <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleImageChange}
-                                hidden
-                            />
-                        </Button>
-                    </Stack>
-                )}
-            </Stack>
+                    ) : (
+                        <Stack alignItems="center" gap={2} height="100%">
+                            <Box flex={1} />
+                            <Stack
+                                sx={{
+                                    padding: '24px',
+                                    backgroundColor: 'info.dark',
+                                    borderRadius: '50%',
+                                    width: '64px',
+                                    height: '64px',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                                component="label"
+                            >
+                                <Camera />
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    capture="user"
+                                    onChange={handleImageChange}
+                                    hidden
+                                />
+                            </Stack>
+                            <Divider sx={{ width: '100%' }} />
+                            <Button variant="text" component="label">
+                                Select From Gallery
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleImageChange}
+                                    hidden
+                                />
+                            </Button>
+                        </Stack>
+                    )}
+                </Stack>
+            </Container>
         </Dialog>
     )
 }

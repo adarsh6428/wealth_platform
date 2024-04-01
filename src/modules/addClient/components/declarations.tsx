@@ -14,6 +14,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { DarkPaper } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
 export const Declaration = () => {
@@ -26,9 +27,22 @@ export const Declaration = () => {
     } = useAddClientContext()
     const [isDeclarationAccepted, setIsDeclarationAccepted] = useState(false)
     const theme = useTheme()
-
+    const { isMobile } = useViewPort()
     return (
-        <Dialog open={isDeclarationsOpen} fullScreen PaperComponent={DarkPaper}>
+        <Dialog
+            open={isDeclarationsOpen}
+            PaperComponent={DarkPaper}
+            PaperProps={{
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+        >
             <DialogTitle
                 component={Stack}
                 direction="row"

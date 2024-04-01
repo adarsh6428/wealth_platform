@@ -7,6 +7,7 @@ import {
     Box,
     Button,
     Card,
+    Container,
     Dialog,
     FormControlLabel,
     IconButton,
@@ -46,81 +47,83 @@ const UploadProfilePhoto = ({
                 },
             }}
         >
-            <Stack
-                direction="column"
-                gap={2}
-                p={2}
-                justifyContent="center"
-                width="100%"
-                alignItems="center"
-            >
-                <Typography variant="h6">Upload Profile Photo</Typography>
-                <Stack direction="row" gap={2}>
-                    <Stack direction="column" gap={1} textAlign="center">
-                        <Button
-                            variant="text"
-                            component="label"
-                            fullWidth
-                            sx={{
-                                border: '2px solid',
-                                borderRadius: '100%',
-                                height: 65,
-                                width: 50,
-                                alignSelf: 'center',
-                            }}
-                        >
-                            <VisuallyHiddenInput
-                                accept="image/*"
-                                id="upload-photo"
-                                type="file"
-                                onChange={(e) => {
-                                    if (e.target.files) {
-                                        handlePostProfilePhoto(
-                                            e.target.files[0]
-                                        ).then(() => handleClose())
-                                    }
+            <Container sx={{ px: 0 }}>
+                <Stack
+                    direction="column"
+                    gap={2}
+                    p={2}
+                    justifyContent="center"
+                    width="100%"
+                    alignItems="center"
+                >
+                    <Typography variant="h6">Upload Profile Photo</Typography>
+                    <Stack direction="row" gap={2}>
+                        <Stack direction="column" gap={1} textAlign="center">
+                            <Button
+                                variant="text"
+                                component="label"
+                                fullWidth
+                                sx={{
+                                    border: '2px solid',
+                                    borderRadius: '100%',
+                                    height: 65,
+                                    width: 50,
+                                    alignSelf: 'center',
                                 }}
-                            />
-                            <AddPhotoAlternateOutlined />
-                        </Button>
-                        <Typography variant="body2">
-                            Upload from gallery
-                        </Typography>
-                    </Stack>
-                    <Stack direction="column" gap={1} textAlign="center">
-                        <Button
-                            variant="text"
-                            component="label"
-                            fullWidth
-                            sx={{
-                                border: '2px solid',
-                                borderRadius: '100%',
-                                height: 65,
-                                width: 50,
-                                alignSelf: 'center',
-                            }}
-                        >
-                            <VisuallyHiddenInput
-                                accept="image/*"
-                                id="uploadPhotoFromCamera"
-                                type="file"
-                                capture="user"
-                                onChange={(e) => {
-                                    if (e.target.files) {
-                                        handlePostProfilePhoto(
-                                            e.target.files[0]
-                                        ).then(() => handleClose())
-                                    }
+                            >
+                                <VisuallyHiddenInput
+                                    accept="image/*"
+                                    id="upload-photo"
+                                    type="file"
+                                    onChange={(e) => {
+                                        if (e.target.files) {
+                                            handlePostProfilePhoto(
+                                                e.target.files[0]
+                                            ).then(() => handleClose())
+                                        }
+                                    }}
+                                />
+                                <AddPhotoAlternateOutlined />
+                            </Button>
+                            <Typography variant="body2">
+                                Upload from gallery
+                            </Typography>
+                        </Stack>
+                        <Stack direction="column" gap={1} textAlign="center">
+                            <Button
+                                variant="text"
+                                component="label"
+                                fullWidth
+                                sx={{
+                                    border: '2px solid',
+                                    borderRadius: '100%',
+                                    height: 65,
+                                    width: 50,
+                                    alignSelf: 'center',
                                 }}
-                            />
-                            <CameraOutlined />
-                        </Button>
-                        <Typography variant="body2">
-                            Capture from Camera
-                        </Typography>
+                            >
+                                <VisuallyHiddenInput
+                                    accept="image/*"
+                                    id="uploadPhotoFromCamera"
+                                    type="file"
+                                    capture="user"
+                                    onChange={(e) => {
+                                        if (e.target.files) {
+                                            handlePostProfilePhoto(
+                                                e.target.files[0]
+                                            ).then(() => handleClose())
+                                        }
+                                    }}
+                                />
+                                <CameraOutlined />
+                            </Button>
+                            <Typography variant="body2">
+                                Capture from Camera
+                            </Typography>
+                        </Stack>
                     </Stack>
                 </Stack>
-            </Stack>
+            </Container>
         </Dialog>
     )
 }

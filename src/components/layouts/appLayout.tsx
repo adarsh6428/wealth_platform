@@ -155,7 +155,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 width: 70,
                 flexShrink: 0,
                 '& .MuiDrawer-paper': {
-                    width: 70,
+                    width: 82,
                     boxSizing: 'border-box',
                     backgroundColor: 'common.black',
                     border: 0,
@@ -406,7 +406,7 @@ const HomeHeaderStyle = styled(Stack)(({ theme }) => ({
         display: 'flex',
         gap: theme.spacing(1),
         [theme.breakpoints.up('md')]: {
-            paddingLeft: theme.spacing(8),
+            paddingLeft: theme.spacing(9),
         },
     },
     '.icon-container': {

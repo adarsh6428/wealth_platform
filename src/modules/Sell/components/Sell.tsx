@@ -55,7 +55,11 @@ export function Sell() {
                         },
                     }}
                 >
-                    <Tab label="Ongoing Leads" value="ONGOING" />
+                    <Tab
+                        label="Ongoing Leads"
+                        value="ONGOING"
+                        sx={{ maxWidth: 'none' }}
+                    />
                     <Tab label="Start New" value="STARTNEW" />
                 </TabList>
                 <FormProvider {...form}>

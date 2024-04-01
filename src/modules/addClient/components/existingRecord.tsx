@@ -10,6 +10,7 @@ import {
 import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import {
     useAddClientContext,
     useAgentContext,
@@ -34,9 +35,23 @@ export const ExistingRecord = () => {
         setSearchParam(searchParam)
     }
     const { profilePhoto } = useCustomerContext()
+    const { isMobile } = useViewPort()
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} fullScreen>
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            PaperProps={{
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+        >
             <Stack height="100%">
                 <Stack
                     direction="column"

@@ -5,7 +5,9 @@ import { AgentManagerContext, IuseAgentLoginAPIData } from '.'
 export const AgentManagerProvider = () => {
     const [agentManagerDetailAPI, setAgentManagerDetailAPI] =
         useState<IuseAgentLoginAPIData>()
-    const [activityShow, setActivityShow] = useState<string>('by Activity Type')
+    const [activityShow, setActivityShow] = useState<string>('All Activities')
+    const [selectedActivityName, setSelectedActivityName] = useState<string>('')
+    const [reporteeAgentActive, setReporteeAgentActive] = useState<string>('')
 
     const value = useMemo(
         () => ({
@@ -13,8 +15,17 @@ export const AgentManagerProvider = () => {
             setAgentManagerDetailAPI,
             activityShow,
             setActivityShow,
+            selectedActivityName,
+            setSelectedActivityName,
+            reporteeAgentActive,
+            setReporteeAgentActive,
         }),
-        [activityShow, agentManagerDetailAPI]
+        [
+            activityShow,
+            agentManagerDetailAPI,
+            reporteeAgentActive,
+            selectedActivityName,
+        ]
     )
 
     return (

@@ -23,11 +23,7 @@ export function HomePage() {
                     justifyContent: 'center',
                     flexDirection: { xs: 'column', md: 'row-reverse' },
                     gap: 2,
-                    overflowX: 'scroll',
-                    scrollbarWidth: 'none',
-                    '&::-webkit-scrollbar': {
-                        display: 'none',
-                    },
+                    overflowX: 'auto',
                 }}
             >
                 <Box flex={1}>

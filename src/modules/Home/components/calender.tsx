@@ -107,13 +107,9 @@ export const Calender = ({
             </AccordionSummary>
             <AccordionDetails
                 sx={{
-                    width: { xs: '100%', md: '30vw' },
+                    width: { xs: '100%' },
                     backgroundColor: theme.palette.background.default,
-                    overflow: 'scroll',
-                    scrollbarWidth: 'none',
-                    '&::-webkit-scrollbar': {
-                        display: 'none',
-                    },
+                    maxWidth: '50vw',
                 }}
             >
                 {/* <Collapse component={DarkPaper} in={isDetailsExpanded}> */}

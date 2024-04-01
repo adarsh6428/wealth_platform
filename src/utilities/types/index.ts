@@ -1,5 +1,6 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
 export * from './addClient.types'
+export * from './agentActivities.types'
 export * from './agentDetails.types'
 export * from './customer.types'
 export * from './fnaV2.types'

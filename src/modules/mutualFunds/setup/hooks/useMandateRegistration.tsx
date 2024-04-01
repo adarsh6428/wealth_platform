@@ -96,7 +96,7 @@ export const useMandateRegistration = () => {
                 : customerData
 
         const bankAccountOptions = customer?.bankDetails?.map((bank) => ({
-            label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
+            label: `${bank.bankAccountNo.slice(-4)}`,
             value: bank.customerBankdetailsId.toString(),
         }))
         return { bankAccountOptions, customer }

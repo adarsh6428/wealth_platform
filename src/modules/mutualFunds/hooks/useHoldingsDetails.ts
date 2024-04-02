@@ -138,5 +138,9 @@ export const useHoldingsDetails = () => {
         holdingDetails,
         transactions: uniqueTransactions,
         registeredOnBse: bseRegisteredDetails?.registeredOnBse ?? false,
+        isAPIsLoading:
+            getHoldingBySchemeCodeAndFolioNo.isLoading ||
+            getUserTransactions.isLoading ||
+            getBseRegistrationDetails.isLoading,
     }
 }

@@ -23,6 +23,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { FREQUENCIES_WITHOUT_DATE } from '.'
 import { CutOffTimings } from './CutOffTimings'
 import {
     IFolioDetails,
@@ -152,8 +153,11 @@ const InvestmentForm = ({
                                     onChange={(e) => {
                                         formData.register('date').onChange(e)
                                         if (
-                                            formData?.watch('frequency') ===
-                                            'DAILY'
+                                            FREQUENCIES_WITHOUT_DATE.includes(
+                                                formData
+                                                    ?.watch('frequency')
+                                                    ?.toUpperCase()
+                                            )
                                         ) {
                                             formData.setValue('date', null)
                                         }
@@ -161,8 +165,9 @@ const InvestmentForm = ({
                                 />
                             </Stack>
 
-                            {formData.watch('frequency')?.toUpperCase() !==
-                                'DAILY' && (
+                            {!FREQUENCIES_WITHOUT_DATE.includes(
+                                formData?.watch('frequency')?.toUpperCase()
+                            ) && (
                                 <Stack flex={1}>
                                     <DropDown
                                         disabled={

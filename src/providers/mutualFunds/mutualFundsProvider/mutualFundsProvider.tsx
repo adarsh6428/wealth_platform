@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { FREQUENCIES_WITHOUT_DATE } from 'src/modules/mutualFunds'
 import { useLoginStore } from 'src/providers'
 import {
     IAddToCartRequest,
@@ -299,10 +300,11 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
-                    sipdate:
-                        values?.formValues?.frequency?.toUpperCase() === 'DAILY'
-                            ? 0
-                            : Number(values?.formValues?.date) || null,
+                    sipdate: FREQUENCIES_WITHOUT_DATE.includes(
+                        values?.formValues?.frequency?.toUpperCase() ?? ''
+                    )
+                        ? undefined
+                        : Number(values?.formValues?.date) || undefined,
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
                     folioId:
@@ -316,7 +318,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     orderType: values?.formValues?.orderType
                         ? values?.formValues?.orderType
                         : 'Purchase',
-                    folionumber: values?.folioNumber ?? null,
+                    folionumber: values?.folioNumber || null,
                     allRedeem: false,
                 },
                 {

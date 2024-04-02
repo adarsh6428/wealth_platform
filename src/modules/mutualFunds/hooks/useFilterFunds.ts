@@ -186,9 +186,9 @@ export const useFilterFunds = ({
     // }, [amcFilterOptions, funds, searchParam, subCategoryOptions])
 
     // const applyMFFilters = useMutation(
-    //     ['applyMFFilters'],
+    //     ['mfSkipRecommendation'],
     //     (data: IMFFiltersRequest) =>
-    //         authAxios.post(getApiUrl('applyMFFilters'), data),
+    //         authAxios.post(getApiUrl('mfSkipRecommendation'), data),
     //     {
     //         onSuccess: (res) => {
     //             const resData: IFundDetails[] = res.data.response

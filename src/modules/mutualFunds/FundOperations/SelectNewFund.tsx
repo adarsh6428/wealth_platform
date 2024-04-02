@@ -4,11 +4,20 @@ import { ButtonContainer } from 'src/components'
 import { IFundDetails, Nullable } from 'src/utilities'
 import { FundCard } from '../FundCard'
 
-interface ISelectSwitchFundProps {
+interface ISelectNewFundProps {
+    title: 'Switch' | 'Transfer'
     funds: IFundDetails[]
     loadMore: () => void
     hasMore: boolean
-    currentFund?: IFundDetails
+    currentFund?: Pick<
+        IFundDetails,
+        | 'mStarID'
+        | 'fundName'
+        | 'netExpenseRatio'
+        | 'dividendReinvestmentFlag'
+        | 'ratingOverall'
+        | 'return1Yr'
+    >
     onCardClick: (mstarId: string) => void
     onSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void
     search: string
@@ -16,7 +25,8 @@ interface ISelectSwitchFundProps {
     handleNext: () => void
 }
 
-export const SelectSwitchFund = ({
+export const SelectNewFund = ({
+    title,
     funds,
     hasMore,
     loadMore,
@@ -26,7 +36,7 @@ export const SelectSwitchFund = ({
     search,
     selectedFund,
     handleNext,
-}: ISelectSwitchFundProps) => {
+}: ISelectNewFundProps) => {
     const theme = useTheme()
     return (
         <Stack flex={1}>
@@ -34,7 +44,7 @@ export const SelectSwitchFund = ({
                 {currentFund && (
                     <FundCard options={{ hideLogo: true }} fund={currentFund} />
                 )}
-                <Typography variant="h4">Switch To</Typography>
+                <Typography variant="h4">{title} To</Typography>
                 <Stack gap={1.5}>
                     <Stack gap={0.5}>
                         <Typography variant="h6">Search</Typography>

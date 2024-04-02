@@ -81,16 +81,19 @@ import Login from './modules/login/login'
 import {
     Cart,
     FundDetails,
+    Holdings,
     InvestmentOptions,
+    MFDetails,
     MFSetupFormWrapper,
     Recommendations,
+    Redemption,
     SuggestedMutualFunds,
     Switch,
+    SystematicTransferPlan,
+    SystematicWithdrawalPlan,
+    TransactionsPage,
 } from './modules/mutualFunds'
-import { Holdings } from './modules/mutualFunds/holdings'
-import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
-import { Redemption } from './modules/mutualFunds/redemption'
-import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
+
 import { AuthStatus } from './modules/static'
 import Goals from './pages/goals'
 import {
@@ -383,6 +386,18 @@ function App() {
                                                                 path="/mutual-funds/switch/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
                                                                 element={
                                                                     <Switch />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/stp/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <SystematicTransferPlan />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/swp/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <SystematicWithdrawalPlan />
                                                                 }
                                                             />
                                                         </Route>

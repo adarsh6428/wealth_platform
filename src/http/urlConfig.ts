@@ -58,7 +58,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAverageNavGraphValues: `${MUTUAL_FUNDS_BASE_URL}/MF/api/DataForCategoryGraph?mstarId=${apiArgs?.fundId}`,
     postInvestingAccountDetails: `${MUTUAL_FUNDS_BASE_URL}/mfsetup/createbseclient`,
     getMFMasterFilters: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFMasters`,
-    applyMFFilters: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFListSkipRecommendation`,
+    mfSkipRecommendation: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFListSkipRecommendation`,
     addUpdateNominee: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/nominee/createupdatenominee`,
     getCustomerNominees: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/nominee/GetNomineesByBseClientId/${apiArgs?.bseClientCode}`,
     addMandate: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/Mandate/MandateRegistration`,
@@ -88,7 +88,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getBseDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetClientByParentCustomerIdAndInvestingType/${apiArgs?.customerId}/${apiArgs?.investingType}`,
     purchaseOrder: `${MUTUAL_FUNDS_BASE_URL}/MFOrder/api/MFPurchaseOrder`,
     updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
-
+    getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
+    getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,

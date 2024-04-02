@@ -4,7 +4,7 @@ import { useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers'
-import { IFundDetails } from 'src/utilities'
+import { IFundDetails, Nullable } from 'src/utilities'
 import { useMFFilterParams } from '.'
 
 export interface IMFFiltersRequest {
@@ -17,6 +17,9 @@ export interface IMFFiltersRequest {
     isSTPAllowed?: boolean
     isSwitchAllowed?: boolean
     amount?: number
+    noOfInstallments?: number
+    frequency?: string
+    date?: Nullable<string>
 }
 
 export const useSuggestedFunds = (
@@ -27,7 +30,7 @@ export const useSuggestedFunds = (
     const filters = useMFFilterParams()
 
     const applyMFFilters = useQuery(
-        ['applyMFFilters', filters],
+        ['mfSkipRecommendation', filters],
         (): Promise<AxiosResponse> => {
             const data: IMFFiltersRequest = {
                 categories: filterOptions?.Category || [],
@@ -53,7 +56,7 @@ export const useSuggestedFunds = (
                     filterOptions?.AMC?.map((amc) => amc.value as string) || [],
             }
             setLimit(20)
-            return authAxios.post(getApiUrl('applyMFFilters'), data)
+            return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },
         {
             onSuccess: (res) => {

@@ -6,3 +6,5 @@ export const ORDER_TYPE_MAP = {
     STP: 'Redemption',
     SWP: 'Redemption',
 } as const
+
+export const FREQUENCIES_WITHOUT_DATE = ['DAILY', 'WEEKLY']

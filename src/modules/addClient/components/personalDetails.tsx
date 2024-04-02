@@ -126,7 +126,9 @@ export const PersonalDetails = () => {
                                 placeholder="Enter PAN"
                                 uppercaseOnly
                                 maxLength={10}
-                                disabled={!!clientData?.panNumber}
+                                disabled={
+                                    !(clientData?.panNumber && isSkippingKyc)
+                                }
                             />
                             <TextInput
                                 variant="light"
@@ -136,7 +138,9 @@ export const PersonalDetails = () => {
                                 placeholder="Enter Aadhaar Number"
                                 maxLength={12}
                                 type="number"
-                                disabled={!!clientData?.aadharNumber}
+                                disabled={
+                                    !(clientData?.aadharNumber && isSkippingKyc)
+                                }
                             />
                         </>
 

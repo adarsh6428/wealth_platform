@@ -42,12 +42,14 @@ export const useRedemption = () => {
                 unitsMultiplier:
                     holdingDetails?.bseschememaster?.redemptionqtymultiplier ??
                     0.001,
-                maxAmount:
-                    holdingDetails?.bseschememaster?.redemptionamountmaximum ||
+                maxAmount: Math.min(
+                    holdingDetails?.bseschememaster?.redemptionamountmaximum ??
+                        Infinity,
                     Math.trunc(
                         (exitLoadData?.totalAvailableUnits ?? 0) *
                             (holdingDetails?.nav ?? 0)
-                    ),
+                    )
+                ),
                 minAmount:
                     holdingDetails?.bseschememaster?.redemptionamountminimum ??
                     0,

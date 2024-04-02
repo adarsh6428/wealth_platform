@@ -231,218 +231,229 @@ export const PersonalInfo = ({
     }
 
     return (
-        <Stack direction="column" gap={2}>
-            <Typography variant="h4" fontWeight={800}>
-                Identity and Address
-            </Typography>
-            <Stack direction="row" gap={2} alignItems="center">
-                <UploadProfilePhoto
-                    handlePostProfilePhoto={handlePostProfilePhoto}
-                    open={showUploadPhotoOptions}
-                    setOpen={setShowUploadPhotoOptions}
-                />
-                <Box
-                    component="img"
-                    src={profilePhoto}
-                    borderRadius="100%"
-                    height={60}
-                    width={60}
-                    border="2px solid white"
-                    onClick={() =>
-                        openFilePreview({
-                            files: [
-                                {
-                                    id: 'userDocId',
-                                    path: profilePhoto,
-                                },
-                            ],
-                        })
-                    }
-                />
-                {isEdit ? (
-                    <Button
-                        variant="text"
-                        onClick={() => setShowUploadPhotoOptions(true)}
-                    >
-                        Retake / Re-upload photo
-                    </Button>
-                ) : null}
-            </Stack>
-            {personalInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
-                </Stack>
-            ))}
-            <Typography mt={2} variant="h4" fontWeight={800}>
-                Addresses
-            </Typography>
-            <Card sx={{ p: 2 }}>
-                <Stack gap={2}>
-                    <Typography variant="h5">Permanent Address</Typography>
-                    {addressList('Permanent').map(({ label, value }) => (
-                        <Stack direction="column" gap={0.5} key={label}>
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                {label}
-                            </Typography>
-                            <Typography variant="h6">
-                                {value && value.length > 0 ? value : '-'}
-                            </Typography>
-                        </Stack>
-                    ))}
-                </Stack>
-            </Card>
-            <Card sx={{ p: 2 }}>
-                <Stack gap={2}>
-                    <Typography variant="h5">Communication Address</Typography>
-                    {addressList('Communication').map(({ label, value }) => (
-                        <Stack direction="column" gap={0.5} key={label}>
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                {label}
-                            </Typography>
-                            <Typography variant="h6">
-                                {value && value.length > 0 ? value : '-'}
-                            </Typography>
-                        </Stack>
-                    ))}
-                </Stack>
-            </Card>
-            <Typography mt={2} variant="h4" fontWeight={800}>
-                Document Related Info
-            </Typography>
-            <Card sx={{ p: 2 }}>
-                <Stack gap={2}>
-                    {docInfo.map(({ label, value }) => (
-                        <Stack direction="column" gap={0.8} key={value}>
-                            <Typography
-                                variant="body1"
-                                color="common.lightgrey"
-                            >
-                                {label}
-                            </Typography>
-                            <Typography variant="h6">{value}</Typography>
-                        </Stack>
-                    ))}
-                </Stack>
-            </Card>
-            <Typography mt={2} variant="h4" fontWeight={800}>
-                Bank Details
-            </Typography>
-
-            {customerData?.bankDetails
-                ?.slice()
-                .sort(
-                    (a, b) => a.customerBankdetailsId - b.customerBankdetailsId
-                )
-                .map((bank, index) => (
-                    <RadioGroup
-                        sx={{ display: 'grid', gap: 2 }}
-                        value={bank.isPrimary}
-                        key={bank.customerBankdetailsId}
-                        onChange={() => {
-                            handleDefaultBankAcount(
-                                bank as unknown as BankDetail
-                            )
-                        }}
-                    >
-                        <Stack
-                            p={2}
-                            borderRadius={5}
-                            direction="column"
-                            gap={0.5}
-                            key={bank.customerBankdetailsId}
-                            bgcolor="background.paper"
+        <Container sx={{ px: 0 }}>
+            <Stack direction="column" gap={2}>
+                <Typography variant="h4" fontWeight={800}>
+                    Identity and Address
+                </Typography>
+                <Stack direction="row" gap={2} alignItems="center">
+                    <UploadProfilePhoto
+                        handlePostProfilePhoto={handlePostProfilePhoto}
+                        open={showUploadPhotoOptions}
+                        setOpen={setShowUploadPhotoOptions}
+                    />
+                    <Box
+                        component="img"
+                        src={profilePhoto}
+                        borderRadius="100%"
+                        height={60}
+                        width={60}
+                        border="2px solid white"
+                        onClick={() =>
+                            openFilePreview({
+                                files: [
+                                    {
+                                        id: 'userDocId',
+                                        path: profilePhoto,
+                                    },
+                                ],
+                            })
+                        }
+                    />
+                    {isEdit ? (
+                        <Button
+                            variant="text"
+                            onClick={() => setShowUploadPhotoOptions(true)}
                         >
-                            <FormControlLabel
-                                value={index}
-                                label={
-                                    bank.isPrimary ? 'Default' : 'Make Default'
-                                }
-                                sx={{
-                                    backgroundColor: 'primary.dark',
-                                    borderRadius: 10,
-                                    width: '50%',
-                                    mt: 1,
-                                    mb: 1,
-                                    mr: 0,
-                                    ml: 0,
-                                }}
-                                control={
-                                    <Radio
-                                        checked={bank.isPrimary}
-                                        sx={{ py: 0.4 }}
-                                    />
-                                }
-                            />
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                                alignItems="center"
-                            >
-                                <Typography fontSize={18} fontWeight={800}>
-                                    {`Bank Account ${index + 1}`}
-                                </Typography>
-
-                                <IconButton
-                                    sx={{ p: 0 }}
-                                    onClick={() => {
-                                        handleDeleteBankAccount(
-                                            bank.customerBankdetailsId.toString()
-                                        )
-                                    }}
+                            Retake / Re-upload photo
+                        </Button>
+                    ) : null}
+                </Stack>
+                {personalInfo.map(({ label, value }) => (
+                    <Stack direction="column" gap={0.8} key={value}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            {label}
+                        </Typography>
+                        <Typography variant="h6">{value}</Typography>
+                    </Stack>
+                ))}
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Addresses
+                </Typography>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        <Typography variant="h5">Permanent Address</Typography>
+                        {addressList('Permanent').map(({ label, value }) => (
+                            <Stack direction="column" gap={0.5} key={label}>
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
                                 >
-                                    <Box
-                                        component="img"
-                                        src="/assets/icons/deleteIcon.svg"
-                                    />
-                                </IconButton>
+                                    {label}
+                                </Typography>
+                                <Typography variant="h6">
+                                    {value && value.length > 0 ? value : '-'}
+                                </Typography>
                             </Stack>
+                        ))}
+                    </Stack>
+                </Card>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        <Typography variant="h5">
+                            Communication Address
+                        </Typography>
+                        {addressList('Communication').map(
+                            ({ label, value }) => (
+                                <Stack direction="column" gap={0.5} key={label}>
+                                    <Typography
+                                        variant="body1"
+                                        color="common.lightgrey"
+                                    >
+                                        {label}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {value && value.length > 0
+                                            ? value
+                                            : '-'}
+                                    </Typography>
+                                </Stack>
+                            )
+                        )}
+                    </Stack>
+                </Card>
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Document Related Info
+                </Typography>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        {docInfo.map(({ label, value }) => (
+                            <Stack direction="column" gap={0.8} key={value}>
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
+                                >
+                                    {label}
+                                </Typography>
+                                <Typography variant="h6">{value}</Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                </Card>
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Bank Details
+                </Typography>
+
+                {customerData?.bankDetails
+                    ?.slice()
+                    .sort(
+                        (a, b) =>
+                            a.customerBankdetailsId - b.customerBankdetailsId
+                    )
+                    .map((bank, index) => (
+                        <RadioGroup
+                            sx={{ display: 'grid', gap: 2 }}
+                            value={bank.isPrimary}
+                            key={bank.customerBankdetailsId}
+                            onChange={() => {
+                                handleDefaultBankAcount(
+                                    bank as unknown as BankDetail
+                                )
+                            }}
+                        >
                             <Stack
+                                p={2}
+                                borderRadius={5}
                                 direction="column"
-                                gap={1}
-                                pt={2}
+                                gap={0.5}
+                                key={bank.customerBankdetailsId}
                                 bgcolor="background.paper"
                             >
+                                <FormControlLabel
+                                    value={index}
+                                    label={
+                                        bank.isPrimary
+                                            ? 'Default'
+                                            : 'Make Default'
+                                    }
+                                    sx={{
+                                        backgroundColor: 'primary.dark',
+                                        borderRadius: 10,
+                                        width: '50%',
+                                        mt: 1,
+                                        mb: 1,
+                                        mr: 0,
+                                        ml: 0,
+                                    }}
+                                    control={
+                                        <Radio
+                                            checked={bank.isPrimary}
+                                            sx={{ py: 0.4 }}
+                                        />
+                                    }
+                                />
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
-                                    gap={2}
+                                    alignItems="center"
                                 >
-                                    <Typography variant="body2">
-                                        Name at bank:{' '}
-                                        <b>{bank?.accHoldername}</b>
+                                    <Typography fontSize={18} fontWeight={800}>
+                                        {`Bank Account ${index + 1}`}
                                     </Typography>
-                                    {bank?.isPrimary && (
-                                        <Check
-                                            sx={{
-                                                backgroundColor:
-                                                    'common.lightGreen',
-                                                borderRadius: '100%',
-                                                color: 'background.paper',
-                                            }}
+
+                                    <IconButton
+                                        sx={{ p: 0 }}
+                                        onClick={() => {
+                                            handleDeleteBankAccount(
+                                                bank.customerBankdetailsId.toString()
+                                            )
+                                        }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/deleteIcon.svg"
                                         />
-                                    )}
+                                    </IconButton>
                                 </Stack>
-                                <Typography variant="body2">
-                                    A/C: XXXX XXXX{' '}
-                                    {bank?.bankAccountNo.slice(-4)}
-                                </Typography>
-                                <Typography variant="body2">
-                                    IFSC: {bank?.ifscCode}
-                                </Typography>
+                                <Stack
+                                    direction="column"
+                                    gap={1}
+                                    pt={2}
+                                    bgcolor="background.paper"
+                                >
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        gap={2}
+                                    >
+                                        <Typography variant="body2">
+                                            Name at bank:{' '}
+                                            <b>{bank?.accHoldername}</b>
+                                        </Typography>
+                                        {bank?.isPrimary && (
+                                            <Check
+                                                sx={{
+                                                    backgroundColor:
+                                                        'common.lightGreen',
+                                                    borderRadius: '100%',
+                                                    color: 'background.paper',
+                                                }}
+                                            />
+                                        )}
+                                    </Stack>
+                                    <Typography variant="body2">
+                                        A/C: XXXX XXXX{' '}
+                                        {bank?.bankAccountNo.slice(-4)}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        IFSC: {bank?.ifscCode}
+                                    </Typography>
+                                </Stack>
                             </Stack>
-                        </Stack>
-                    </RadioGroup>
-                ))}
-        </Stack>
+                        </RadioGroup>
+                    ))}
+            </Stack>
+        </Container>
     )
 }
 

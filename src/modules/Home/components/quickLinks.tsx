@@ -39,8 +39,8 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
                                     ? 'transparent'
                                     : 'background.paper'
                             }
-                            height={isDesktop ? 100 : 70}
-                            width={isDesktop ? 100 : 70}
+                            height={isDesktop ? 70 : 70}
+                            width={isDesktop ? 70 : 70}
                             border={
                                 item.count === 0
                                     ? `1px solid ${alpha('#fff', 0.6)}`

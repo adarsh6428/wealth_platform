@@ -201,7 +201,7 @@ export function AgentInfo() {
     }
 
     return (
-        <Container>
+        <Container sx={{ px: 0 }}>
             <AgentInfoStyles>
                 <Header
                     options={{

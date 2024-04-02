@@ -73,7 +73,7 @@ export function GoalFulfillment({
     const { getLifeRedirectUrl } = useDirectSale(setShowLoader)
     return (
         // <Dialog PaperComponent={DarkPaper} open={!!selectedGoal} fullScreen>
-        <Container>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     icon: {

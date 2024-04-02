@@ -543,7 +543,7 @@ export const AgentMainProfile = () => {
                             <East className="east-icon" />
                         </Typography>
                     </Stack>
-                    <Grid container spacing={1}>
+                    <Grid container spacing={1} sx={{ mb: 2 }}>
                         <Grid xs={6} item>
                             <Card sx={{ p: 2 }}>
                                 <Stack alignItems="center" gap={1}>

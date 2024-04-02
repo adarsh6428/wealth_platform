@@ -101,7 +101,7 @@ export const FinancialAnalysis = () => {
                     onClose={() => setKnowMoreProps(null)}
                     {...knowMoreProps}
                 />
-                <Stack pt={2} gap={4}>
+                <Stack py={2} gap={4}>
                     <Stack gap={2}>
                         <Typography variant="h4">Foundational Goals</Typography>
                         {/* <FinancialStabilityCard score={score} />{' '} */}

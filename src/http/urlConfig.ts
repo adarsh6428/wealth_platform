@@ -122,6 +122,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
+    getDashboardData: `${AGENT_MANAGER_BASE_URL}/GetAgentDashboard`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}/${apiArgs?.isRandom}`,
     getUserLearningLink: `${AGENT_MANAGER_BASE_URL}/GenerateUserLearningLink/${apiArgs?.userId}`,
     getUserActivityType: `${AGENT_MANAGER_BASE_URL}/GetUserActivityType`,

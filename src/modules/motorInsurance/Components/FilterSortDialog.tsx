@@ -1,0 +1,270 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import { Close } from '@mui/icons-material'
+import {
+    Box,
+    Container,
+    Dialog,
+    DialogTitle,
+    Divider,
+    Drawer,
+    FormControlLabel,
+    IconButton,
+    Radio,
+    RadioGroup,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
+import { FormProvider, useForm } from 'react-hook-form'
+import { DropDown, RadioButtons, TextInput } from 'src/components'
+import { useViewPort } from 'src/hooks'
+import { yup } from 'src/utilities'
+import {
+    filterOpIdv,
+    filterOpNCB,
+    filterOpTenure,
+    filterOpType,
+} from '../motorInsurance.constant'
+
+export const SortMotorDialog = ({
+    isSortDialogOpen,
+    handleSortDialog,
+    sortValue,
+    handleSortChange,
+}: {
+    isSortDialogOpen: boolean
+    handleSortDialog: () => void
+    sortValue: 'IDV - High to Low' | 'Premium - Low to High'
+    handleSortChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+}) => (
+    <Drawer
+        open={isSortDialogOpen}
+        onClose={handleSortDialog}
+        anchor="bottom"
+        PaperProps={{
+            sx: {
+                borderRadius: 5,
+                padding: 1.5,
+                margin: 2,
+                backgroundColor: 'primary.dark',
+            },
+        }}
+    >
+        <Stack
+            sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                gap: 2,
+                justifyContent: 'space-between',
+                alignItems: 'center',
+            }}
+        >
+            <Typography variant="h4" sx={{ flex: 1, fontWeight: '700' }}>
+                Sort By
+            </Typography>
+            <IconButton onClick={handleSortDialog} type="button">
+                <Close />
+            </IconButton>
+        </Stack>
+
+        <RadioGroup
+            name="sort-group"
+            value={sortValue}
+            onChange={handleSortChange}
+        >
+            <FormControlLabel
+                value="IDV - High to Low"
+                control={<Radio color="secondary" />}
+                sx={{
+                    '& .MuiButtonBase-root': {
+                        color: 'common.white',
+                    },
+                    marginRight: 0,
+                    padding: '8px 0',
+                }}
+                label="IDV - High to Low"
+            />
+
+            <Divider />
+
+            <FormControlLabel
+                value="Premium - Low to High"
+                control={<Radio color="secondary" />}
+                sx={{
+                    '& .MuiButtonBase-root': {
+                        color: 'common.white',
+                    },
+                }}
+                label="Premium - Low to High"
+            />
+        </RadioGroup>
+    </Drawer>
+)
+
+export const FilterMotorDialog = ({
+    isFilterDialogOpen,
+    handleFilterDialog,
+}: {
+    isFilterDialogOpen: boolean
+    handleFilterDialog: () => void
+}) => {
+    const filterForm = useForm({
+        defaultValues: {
+            type: '',
+            tenure: '',
+            idv: '',
+            customIDV: '',
+            ncb: '',
+            previousPolicyExpired: false,
+            claiminPreviousPolicy: false,
+            insurer: [],
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                type: yup.string(),
+                tenure: yup.string(),
+                idv: yup.string(),
+                customIDV: yup.string(),
+                ncb: yup.string(),
+                previousPolicyExpired: yup.boolean(),
+                claiminPreviousPolicy: yup.boolean(),
+                insurer: yup.array().of(
+                    yup.object().shape({
+                        label: yup.string(),
+                        value: yup.string(),
+                    })
+                ),
+            })
+        ),
+    })
+    const theme = useTheme()
+    const { isMobile } = useViewPort()
+
+    return (
+        <Dialog
+            open={isFilterDialogOpen}
+            onClose={handleFilterDialog}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+            PaperProps={{
+                sx: {
+                    backgroundColor: 'common.black',
+                },
+            }}
+        >
+            <DialogTitle>
+                <Stack
+                    flexDirection="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    gap={2}
+                >
+                    <Typography variant="h5">Filter - Car Insurance</Typography>
+                    <IconButton onClick={handleFilterDialog}>
+                        <Close />
+                    </IconButton>
+                </Stack>
+            </DialogTitle>
+
+            <Container>
+                <FormProvider {...filterForm}>
+                    <Stack gap={2}>
+                        <RadioButtons
+                            label="Type"
+                            name="type"
+                            divider
+                            variant="light"
+                            options={filterOpType.map((item) => ({
+                                label: item,
+                                value: item,
+                            }))}
+                            sx={{
+                                gap: 0,
+                                p: 1,
+                                backgroundColor: 'primary.dark',
+                            }}
+                        />
+                        <RadioButtons
+                            label="Tenure"
+                            name="tenure"
+                            divider
+                            variant="light"
+                            options={filterOpTenure.map((item) => ({
+                                label: item,
+                                value: item,
+                            }))}
+                            sx={{
+                                gap: 0,
+                                p: 1,
+                                backgroundColor: 'primary.dark',
+                            }}
+                        />
+                        <RadioButtons
+                            label="IDV"
+                            name="idv"
+                            divider
+                            variant="light"
+                            options={filterOpIdv.map((item) => ({
+                                label: item,
+                                value: item,
+                            }))}
+                            sx={{
+                                gap: 0,
+                                p: 1,
+                                backgroundColor: 'primary.dark',
+                            }}
+                        />
+                        {filterForm.watch('idv')?.toLowerCase() ===
+                            'choose yours' && (
+                            <Box sx={{ ml: 2 }}>
+                                <TextInput
+                                    name="customIDV"
+                                    label="Custom IDV"
+                                    placeholder="Enter Custom IDV"
+                                    variant="light"
+                                    sx={{
+                                        backgroundColor: 'primary.dark',
+                                    }}
+                                />
+                            </Box>
+                        )}
+                        <DropDown
+                            name="ncb"
+                            label="NCB"
+                            placeholder="Select NCB"
+                            options={filterOpNCB.map((item) => ({
+                                label: item,
+                                value: item,
+                            }))}
+                            variant="light"
+                            sx={{
+                                backgroundColor: 'primary.dark',
+                            }}
+                        />
+                        <RadioButtons
+                            label="Previous Policy Expired"
+                            name="previousPolicyExpired"
+                            // divider
+                            variant="light"
+                            options={[
+                                {
+                                    label: 'Yes',
+                                    value: 'Yes',
+                                },
+                                {
+                                    label: 'No',
+                                    value: 'No',
+                                },
+                            ]}
+                            // sx={{
+                            //     gap: 0,
+                            //     backgroundColor: 'primary.dark',
+                            // }}
+                        />
+                    </Stack>
+                </FormProvider>
+            </Container>
+        </Dialog>
+    )
+}

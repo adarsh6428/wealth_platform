@@ -67,7 +67,13 @@ export const AmountUnitSection = ({
                             )
                         )
                     }}
-                    type="number"
+                    inputProps={{
+                        inputMode: 'numeric',
+                        style: {
+                            padding: '14px',
+                        },
+                    }}
+                    // type="number"
                 />
             ) : (
                 <CurrencyInput

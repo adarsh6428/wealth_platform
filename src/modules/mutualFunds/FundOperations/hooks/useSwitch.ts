@@ -130,13 +130,16 @@ export const useSwitch = () => {
         if (!fundDetails) return
         return {
             mStarID: fundDetails.mStarID,
-            fundName: fundDetails.fundName,
+            fundName:
+                holdingDetails?.bseschememaster?.schemename ??
+                fundDetails?.fundName ??
+                '',
             netExpenseRatio: fundDetails.netExpenseRatio?.toString() ?? '',
             return1Yr: fundDetails.return1Yr?.toString() ?? '',
             ratingOverall: fundDetails.ratingOverall?.toString() ?? '',
             dividendReinvestmentFlag: fundDetails.dividendReInvestmentOptions,
         }
-    }, [fundDetails])
+    }, [fundDetails, holdingDetails?.bseschememaster?.schemename])
 
     const switchFund = useMemo(
         () => funds.find(({ mStarID }) => mStarID === selectedFundId),

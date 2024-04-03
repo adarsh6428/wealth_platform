@@ -247,6 +247,12 @@ export const AgentDrawer: React.FC<IAgentDrawerProps> = ({
                                                     variant="body2"
                                                     sx={{ mt: 1 }}
                                                 >
+                                                    {`Bank Name: ${bank.bankname}`}
+                                                </Typography>
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{ mt: 1 }}
+                                                >
                                                     {`A/C: ${maskPhoneNumber(
                                                         bank.bankaccountno
                                                     )}`}

@@ -429,6 +429,9 @@ export const PersonalInfo = ({
                                     )}
                                 </Stack>
                                 <Typography variant="body2">
+                                    Bank Name: {bank?.bankName}
+                                </Typography>
+                                <Typography variant="body2">
                                     A/C: XXXX XXXX{' '}
                                     {bank?.bankAccountNo.slice(-4)}
                                 </Typography>

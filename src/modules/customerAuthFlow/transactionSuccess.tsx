@@ -1,10 +1,8 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import {
-    Alert,
     Box,
     Card,
     Dialog,
-    Divider,
     Stack,
     Typography,
     styled,
@@ -16,6 +14,7 @@ import { ICustomerAllDetails, IVerifyOTP, Nullable } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
+import { OrderCard } from './OrderCard'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
 interface Props {
@@ -100,210 +99,15 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                             : ''}
                     </Typography>
                 </Stack>
-                {verifyOTPAPIResponse?.response?.map((item) => (
-                    <Card
-                        key={item.cartid}
-                        sx={{
-                            p: 2,
-                            mx: 2,
-                            my: 1,
-                            backgroundColor: 'background.paper',
-                            display: 'grid',
-                            gap: 1,
-                            borderRadius: 5,
-                        }}
-                    >
-                        <Stack
-                            direction="row"
-                            justifyContent="space-between"
-                            width="100%"
-                        >
-                            <Stack
-                                direction="row"
-                                gap={1}
-                                flex={1}
-                                alignItems="start"
-                            >
-                                <Stack flex={1}>
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                fontWeight="bold"
-                                            >
-                                                Mutual Fund
-                                            </Typography>
-                                            <Typography
-                                                variant="h6"
-                                                width="98%"
-                                            >
-                                                {item.fundname}
-                                            </Typography>
-                                        </Stack>
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                textAlign="right"
-                                                textTransform="capitalize"
-                                            >
-                                                {item.type}
-                                            </Typography>
-                                            <Typography
-                                                variant="overline"
-                                                textAlign="right"
-                                            >
-                                                {formatCurrency(item.amount)}
-                                            </Typography>
-                                        </Stack>
-                                    </Stack>
-                                    {item.status === 'Failed' ? (
-                                        <Alert
-                                            sx={{
-                                                padding: '0px 5px',
-                                                wordBreak: 'break-word',
-                                            }}
-                                            severity="error"
-                                        >
-                                            <Typography component="span">
-                                                {item.description}
-                                            </Typography>
-                                        </Alert>
-                                    ) : (
-                                        ''
-                                    )}
-                                    <Stack>
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Folio
-                                            </Typography>
-                                            <Typography
-                                                variant="overline"
-                                                textAlign="end"
-                                            >
-                                                {item.folionumber}
-                                            </Typography>
-                                        </Stack>
-                                        {item?.type?.toUpperCase() ===
-                                            'SIP' && (
-                                            <>
-                                                <Divider />
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    alignItems="center"
-                                                >
-                                                    <Typography variant="body2">
-                                                        SIP Start Date
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="overline"
-                                                        textAlign="end"
-                                                    >
-                                                        {convertTimestamp(
-                                                            item.sipStartDate
-                                                        )}
-                                                    </Typography>
-                                                </Stack>
-                                                <Divider />
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    alignItems="center"
-                                                >
-                                                    <Typography variant="body2">
-                                                        SIP End Date
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="overline"
-                                                        textAlign="end"
-                                                    >
-                                                        {convertTimestamp(
-                                                            item.sipEndDate
-                                                        )}
-                                                    </Typography>
-                                                </Stack>
-                                            </>
-                                        )}
-                                        {item.mandatename != null && (
-                                            <>
-                                                <Divider />
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    alignItems="center"
-                                                >
-                                                    <Typography variant="body2">
-                                                        Mandate Name
-                                                    </Typography>
-                                                    <Typography variant="overline">
-                                                        {item.mandatename}
-                                                    </Typography>
-                                                </Stack>
-                                            </>
-                                        )}
-                                        {item.mandateAccountno != null && (
-                                            <>
-                                                <Divider />
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    alignItems="center"
-                                                >
-                                                    <Typography variant="body2">
-                                                        Mandate Account
-                                                    </Typography>
-                                                    <Typography variant="overline">
-                                                        {item.mandateAccountno}
-                                                    </Typography>
-                                                </Stack>
-                                            </>
-                                        )}
-                                        {item.mandateType != null && (
-                                            <>
-                                                <Divider />
-                                                <Stack
-                                                    direction="row"
-                                                    justifyContent="space-between"
-                                                    alignItems="center"
-                                                >
-                                                    <Typography variant="body2">
-                                                        Mandate Method
-                                                    </Typography>
-                                                    <Typography variant="overline">
-                                                        {item.mandateType ===
-                                                        'X'
-                                                            ? 'Physical'
-                                                            : 'Netbanking'}
-                                                    </Typography>
-                                                </Stack>
-                                            </>
-                                        )}
-                                        {/* <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Agent ARN
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                ----------
-                                            </Typography>
-                                        </Stack> */}
-                                    </Stack>
-                                </Stack>
-                            </Stack>
-                        </Stack>
-                    </Card>
-                ))}
+                <Stack my={1} mx={2} gap={2}>
+                    {verifyOTPAPIResponse?.response?.map((item) => (
+                        <OrderCard
+                            key={item.cartid}
+                            type="transaction"
+                            data={item}
+                        />
+                    ))}
+                </Stack>
                 <Card sx={{ p: 2, m: 2, borderRadius: 5 }}>
                     <Stack>
                         <Stack

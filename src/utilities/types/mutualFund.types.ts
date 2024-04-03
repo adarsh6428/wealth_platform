@@ -64,6 +64,7 @@ export interface ICart {
     createdAt: string
     description: string
     status: string
+    toSchemename: Nullable<string>
 }
 
 export interface IMFResp {

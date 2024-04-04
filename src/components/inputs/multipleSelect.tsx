@@ -10,11 +10,12 @@ import { useSearchParams } from 'react-router-dom'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
 
-interface IMultiselectInputProps extends SelectProps<(string | number)[]> {
+type IMultiselectInputProps = {
     label: string
     options: LabelWithValue<string | number>[]
     updateParams?: boolean
-}
+} & SelectProps<(string | number)[]>
+
 export function MultiSelectInput({
     label,
     options,

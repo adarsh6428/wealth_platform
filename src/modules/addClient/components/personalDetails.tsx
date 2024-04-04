@@ -58,7 +58,6 @@ export const PersonalDetails = () => {
         },
         [isCommunicationAddSame, kycSummaryForm]
     )
-    console.log(isSkippingKyc, !!clientData?.panNumber)
     return (
         <Stack>
             <KycSummaryDetailsStyled>

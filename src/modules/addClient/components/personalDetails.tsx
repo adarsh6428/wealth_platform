@@ -58,7 +58,6 @@ export const PersonalDetails = () => {
         },
         [isCommunicationAddSame, kycSummaryForm]
     )
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -127,7 +126,7 @@ export const PersonalDetails = () => {
                                 uppercaseOnly
                                 maxLength={10}
                                 disabled={
-                                    !(clientData?.panNumber && isSkippingKyc)
+                                    !isSkippingKyc && !!clientData?.panNumber
                                 }
                             />
                             <TextInput
@@ -139,7 +138,7 @@ export const PersonalDetails = () => {
                                 maxLength={12}
                                 type="number"
                                 disabled={
-                                    !(clientData?.aadharNumber && isSkippingKyc)
+                                    !isSkippingKyc && !!clientData?.aadharNumber
                                 }
                             />
                         </>

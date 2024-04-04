@@ -15,7 +15,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { ChangeEvent, useState } from 'react'
+import { ChangeEvent, Fragment, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DropDown, Header, LoadingAnimation } from 'src/components'
@@ -112,8 +112,9 @@ export function MFDetails() {
             icon: <MoreHorizIcon />,
             onClickAction: () => setShowMoreOptionDialog(true),
             isHidden:
-                holdingDetails?.bseschememaster?.stpflag !== 'Y' &&
-                holdingDetails?.bseschememaster?.swpflag !== 'Y',
+                !registeredOnBse ||
+                (holdingDetails?.bseschememaster?.stpflag !== 'Y' &&
+                    holdingDetails?.bseschememaster?.swpflag !== 'Y'),
         },
     ]
 
@@ -312,6 +313,13 @@ export function MFDetails() {
                                     label="Goal / Financial Security Link"
                                     name="goalFinancialSecurityLink"
                                     variant="light"
+                                    value={
+                                        !holdingDetails?.goal ||
+                                        holdingDetails?.goal?.toLowerCase() ===
+                                            'independent purchase'
+                                            ? 'none'
+                                            : holdingDetails?.goal
+                                    }
                                     options={goalOptions}
                                 />
                             </FormProvider>
@@ -341,7 +349,13 @@ export function MFDetails() {
                                                 },
                                                 index
                                             ) => (
-                                                <>
+                                                <Fragment
+                                                    key={
+                                                        allotmentAmount +
+                                                        orderDate +
+                                                        orderType
+                                                    }
+                                                >
                                                     <Stack
                                                         justifyContent="space-between"
                                                         direction="row"
@@ -389,7 +403,7 @@ export function MFDetails() {
                                                             }}
                                                         />
                                                     )}
-                                                </>
+                                                </Fragment>
                                             )
                                         )}
                                         <Link
@@ -491,7 +505,13 @@ export function MFDetails() {
                             </Stack>
                             <Stack direction="column">
                                 {transactions?.map((item) => (
-                                    <>
+                                    <Fragment
+                                        key={
+                                            item.allotmentAmount +
+                                            item.orderDate +
+                                            item.orderType
+                                        }
+                                    >
                                         <Stack
                                             component="label"
                                             direction="row"
@@ -548,7 +568,7 @@ export function MFDetails() {
                                         <Divider
                                             sx={{ my: theme.spacing(1) }}
                                         />
-                                    </>
+                                    </Fragment>
                                 ))}
                                 <Stack sx={{ mt: theme.spacing(2) }}>
                                     <Button

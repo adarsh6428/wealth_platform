@@ -301,7 +301,8 @@ export function MFDetails() {
                                         NAV: {holdingDetails?.nav.toFixed(2)}
                                     </Typography>
                                     <Typography variant="caption">
-                                        Units: {holdingDetails?.units}
+                                        Units:{' '}
+                                        {holdingDetails?.units.toFixed(2)}
                                     </Typography>
                                 </Stack>
                             </Card>

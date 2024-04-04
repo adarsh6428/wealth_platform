@@ -210,11 +210,11 @@ export const AgentMainProfile = () => {
                     </Typography>
                     <Typography
                         variant="body2"
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/earning`
-                            )
-                        }
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                        //     )
+                        // }
                     >
                         <East className="east-icon" />
                     </Typography>
@@ -297,11 +297,11 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/goals`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/goals`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">Ongoing Targets</Typography>
                     <Typography variant="body2">
@@ -405,11 +405,11 @@ export const AgentMainProfile = () => {
                     <Typography variant="h5">Prospects</Typography>
                     <Typography
                         variant="body2"
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/earning`
-                            )
-                        }
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                        //     )
+                        // }
                     >
                         <East className="east-icon" />
                     </Typography>
@@ -425,11 +425,11 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/ratings`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/ratings`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
@@ -472,11 +472,11 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/reports`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/reports`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">
                         Sales / Earnings Reports

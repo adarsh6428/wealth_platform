@@ -29,7 +29,7 @@ export interface ICartDetails {
     folioNumber: Nullable<string>
     formValues: {
         amount: number
-        date?: Nullable<string>
+        date?: string
         frequency?: string
         installments?: number
         folio: string
@@ -64,6 +64,7 @@ export interface ICart {
     createdAt: string
     description: string
     status: string
+    toSchemename: Nullable<string>
 }
 
 export interface IMFResp {
@@ -641,4 +642,18 @@ export interface IPurchaseOrderPayload {
     bseStarClientCode: string
     emailId: string
     phoneNo: string
+}
+
+export interface IExitLoadDetail {
+    schemeCode: string
+    folioNo: string
+    orderdate: string
+    ordertype: string
+    transactionType: string
+    units: number
+    exitPercentage: number
+    redeemedUnits: number
+    remainingUnits: number
+    lockedUnits: number
+    avaialableUnits: number
 }

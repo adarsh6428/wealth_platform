@@ -203,7 +203,9 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.investedValue}
+                                            {holdingSummaryValues.investedValue.toFixed(
+                                                2
+                                            )}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -410,7 +412,9 @@ export function Holdings() {
                                                     </Typography>
                                                     <Typography variant="overline">
                                                         {symbol}
-                                                        {holding.currentValue}
+                                                        {holding.currentValue.toFixed(
+                                                            2
+                                                        )}
                                                     </Typography>
                                                 </Stack>
                                                 <Stack

@@ -1,3 +1,4 @@
+import { FREQUENCIES_WITHOUT_DATE } from 'src/modules/mutualFunds'
 import { getSipInstallment } from 'src/modules/mutualFunds/mutualfund.helpers'
 import { IInvestmentOptionsDetails, yup } from '..'
 
@@ -37,7 +38,8 @@ export const getInvestOptionsSIPSchema = (
             .string()
             .nullable()
             .when(['frequency'], {
-                is: (frequency: string) => frequency === 'DAILY',
+                is: (frequency: string) =>
+                    FREQUENCIES_WITHOUT_DATE.includes(frequency?.toUpperCase()),
                 then: (schema) => schema,
                 otherwise: (schema) => schema.required('Required field'),
             }),

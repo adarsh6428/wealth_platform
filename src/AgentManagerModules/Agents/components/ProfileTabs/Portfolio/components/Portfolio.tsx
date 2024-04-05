@@ -8,9 +8,9 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
+import { DataGrid, GridColDef } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
-import { PortfolioDetailsDrawer } from '.'
+import { useAgentHoldings } from '../hooks'
 import { PortfolioContentData } from '../portfolio.constants'
 
 type StatusColors = {
@@ -23,26 +23,26 @@ const chipStatusColors: StatusColors = {
     Inactive: '#671A1A',
 }
 
-const portfolioTabs = [
-    'Life',
-    'Health',
-    'Motor',
-    'Mutual Funds',
-    'Fixed Deposit',
-]
-const RenderChips = () =>
-    portfolioTabs.map((tabItem) => (
-        <Chip label={tabItem} key={tabItem} className="chip-item" />
-    ))
+// const portfolioTabs = [
+//     'Life',
+//     'Health',
+//     'Motor',
+//     'Mutual Funds',
+//     'Fixed Deposit',
+// ]
+// const RenderChips = () =>
+//     portfolioTabs.map((tabItem) => (
+//         <Chip label={tabItem} key={tabItem} className="chip-item" />
+//     ))
 
 export const ProfilePortfolio = () => {
     const [searchValue, setSearchValue] = useState<string>('')
-    const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
-        useState<number>(0)
+    // const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
+    //     useState<number>(0)
     const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
         useState<boolean>(false)
 
-    // const { getAgentMFHoldings } = useAgentHoldings()
+    const { getAgentMFHoldings } = useAgentHoldings()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -145,21 +145,22 @@ export const ProfilePortfolio = () => {
         },
     ]
 
-    const portfolioInfo = PortfolioContentData.filter(
-        (item) => item.id === currentActiveDrawerValue
-    )[0]
+    // const portfolioInfo = PortfolioContentData.filter(
+    //     (item) => item.id === currentActiveDrawerValue
+    // )[0]
 
-    const handleRowClick = (insuranceData: GridRowParams) => {
-        setCurrentActiveDrawerValue(Number(insuranceData.id))
+    const handleRowClick = () => {
+        // const handleRowClick = (insuranceData: GridRowParams) => {
+        // setCurrentActiveDrawerValue(Number(insuranceData.id))
         handlePortfolioDetailsDrawer()
     }
 
     return (
         <PortfolioTabStyle>
             <Stack className="chip-filter-container">
-                <Stack className="chip-container">
+                {/* <Stack className="chip-container">
                     <RenderChips />
-                </Stack>
+                </Stack> */}
 
                 <Stack className="filter-search-container">
                     <OutlinedInput
@@ -177,7 +178,7 @@ export const ProfilePortfolio = () => {
                 </Stack>
             </Stack>
 
-            <Stack className="sales-info-container">
+            {/* <Stack className="sales-info-container">
                 <Stack className="sales-info">
                     <Typography variant="body2">New Sales</Typography>
                     <Typography variant="h6">₹13,150</Typography>
@@ -190,7 +191,7 @@ export const ProfilePortfolio = () => {
                     <Typography variant="body2">Total Sales</Typography>
                     <Typography variant="h6">₹13,150</Typography>
                 </Stack>
-            </Stack>
+            </Stack> */}
 
             <Box className="hiring-agent-table-data">
                 <DataGrid
@@ -198,18 +199,18 @@ export const ProfilePortfolio = () => {
                     columns={portfolioTableColumns}
                     className="hiring-data-table"
                     rowHeight={68}
-                    onRowClick={(rowData) => handleRowClick(rowData)}
+                    onRowClick={handleRowClick}
                     disableVirtualization
                     pageSizeOptions={[100]}
                     disableRowSelectionOnClick
                 />
             </Box>
 
-            <PortfolioDetailsDrawer
+            {/* <PortfolioDetailsDrawer
                 portfolioDetailsOpen={portfolioDetailsOpen}
                 handlePortfolioDetailsDrawer={handlePortfolioDetailsDrawer}
                 portfolioInfo={portfolioInfo}
-            />
+            /> */}
         </PortfolioTabStyle>
     )
 }
@@ -267,12 +268,6 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
             justifyContent: 'space-between',
             borderRadius: theme.spacing(1.6),
             background: theme.palette.primary.dark,
-            '& .title-text': {
-                fontSize: '14px',
-            },
-            '& .text-value': {
-                fontWeight: 700,
-            },
         },
     },
     '.hiring-agent-table-data': {

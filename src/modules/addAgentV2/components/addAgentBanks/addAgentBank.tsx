@@ -215,6 +215,7 @@ export const AddAccounts = ({
                                                     bankAccountHolder: '',
                                                     bankAccountNumber: '',
                                                     ifscCode: '',
+                                                    bankName: '',
                                                     isSaveDisabled: true,
                                                     bankRegId: null,
                                                 },
@@ -244,7 +245,7 @@ export const AddAccounts = ({
                                 bgcolor="background.paper"
                                 borderRadius={4}
                                 p={2}
-                                height={350}
+                                height="fit-content"
                                 flex={1}
                             >
                                 <Stack
@@ -267,29 +268,43 @@ export const AddAccounts = ({
                                         </IconButton>
                                     )}
                                 </Stack>
-                                <Stack
-                                    direction={isMobile ? 'column' : 'row'}
-                                    gap={1}
+                                <Grid
+                                    container
+                                    spacing={2}
+                                    sx={{ marginTop: 1 }}
                                 >
-                                    <TextInput
-                                        key={`${selectedBankIndex} number`}
-                                        label="Bank Account Number *"
-                                        name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
-                                        type="number"
-                                        autoComplete="off"
-                                        disabled={isBankVerified}
-                                    />
-                                    <TextInput
-                                        key={`${selectedBankIndex} ifsc`}
-                                        label="IFSC Code *"
-                                        name={`bankAccounts.${selectedBankIndex}.ifscCode`}
-                                        alphaNumericOnly
-                                        uppercaseOnly
-                                        maxLength={11}
-                                        autoComplete="off"
-                                        disabled={isBankVerified}
-                                    />
-                                </Stack>
+                                    <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} number`}
+                                            label="Bank Account Number *"
+                                            name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
+                                            type="number"
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} ifsc`}
+                                            label="IFSC Code *"
+                                            name={`bankAccounts.${selectedBankIndex}.ifscCode`}
+                                            alphaNumericOnly
+                                            uppercaseOnly
+                                            maxLength={11}
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} bankName`}
+                                            label="Bank Name *"
+                                            name={`bankAccounts.${selectedBankIndex}.bankName`}
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                        />
+                                    </Grid>
+                                </Grid>
                                 <Stack
                                     direction={isMobile ? 'column' : 'row'}
                                     gap={2}

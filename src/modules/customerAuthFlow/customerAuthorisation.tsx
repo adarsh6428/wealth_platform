@@ -3,8 +3,6 @@ import { LoadingButton, TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
     Card,
-    Checkbox,
-    Divider,
     Stack,
     Tab,
     Typography,
@@ -15,10 +13,10 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ButtonContainer } from 'src/components'
 import { useCountryContext } from 'src/providers'
-import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
+import { OrderCard } from './OrderCard'
 import { CustomerAuthHeader } from './customerAuthHeader'
 import { TransactionSuccess } from './transactionSuccess'
 import { useCustomerAuth } from './useCustomerAuth'
@@ -200,216 +198,25 @@ export const CustomerAuthorisation = () => {
                                 value={index.toString()}
                                 key={group.mobile}
                             >
-                                {group?.cartList?.map((item) => (
-                                    <Card
-                                        key={item.cartid}
-                                        sx={{
-                                            p: 2,
-                                            my: 2,
-                                            backgroundColor: 'background.paper',
-                                            display: 'grid',
-                                            gap: 1,
-                                            borderRadius: 5,
-                                        }}
-                                    >
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            width="100%"
-                                        >
-                                            <Stack
-                                                direction="row"
-                                                gap={1}
-                                                flex={1}
-                                                alignItems="start"
-                                            >
-                                                <Checkbox
-                                                    sx={{ p: 0 }}
-                                                    checked={selectedCarts.includes(
-                                                        item.cartid
-                                                    )}
-                                                    onClick={() =>
-                                                        checkboxHandler(
-                                                            item.cartid
-                                                        )
-                                                    }
-                                                />
-                                                <Stack flex={1}>
-                                                    <Stack
-                                                        direction="row"
-                                                        justifyContent="space-between"
-                                                        gap={1}
-                                                    >
-                                                        <Stack>
-                                                            <Typography
-                                                                variant="caption"
-                                                                fontWeight="bold"
-                                                            >
-                                                                Mutual Fund
-                                                            </Typography>
-                                                            <Typography variant="h6">
-                                                                {item.fundname}
-                                                            </Typography>
-                                                        </Stack>
-                                                        <Stack>
-                                                            <Typography
-                                                                variant="caption"
-                                                                textAlign="right"
-                                                                textTransform="capitalize"
-                                                            >
-                                                                {item.type}
-                                                            </Typography>
-                                                            <Typography
-                                                                variant="overline"
-                                                                textAlign="right"
-                                                            >
-                                                                {formatCurrency(
-                                                                    item.amount
-                                                                )}
-                                                            </Typography>
-                                                        </Stack>
-                                                    </Stack>
-                                                    <Stack gap={1}>
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Folio
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                {
-                                                                    item.folionumber
-                                                                }
-                                                            </Typography>
-                                                        </Stack>
-                                                        {item?.type?.toUpperCase() ===
-                                                            'SIP' && (
-                                                            <>
-                                                                <Divider />
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        SIP
-                                                                        Start
-                                                                        Date
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {convertTimestamp(
-                                                                            item.sipStartDate
-                                                                        )}
-                                                                    </Typography>
-                                                                </Stack>
-                                                                <Divider />
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        SIP End
-                                                                        Date
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {convertTimestamp(
-                                                                            item.sipEndDate
-                                                                        )}
-                                                                    </Typography>
-                                                                </Stack>
-                                                            </>
-                                                        )}
-                                                        {item.mandatename !=
-                                                            null && (
-                                                            <>
-                                                                <Divider />
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        Mandate
-                                                                        Name
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {
-                                                                            item.mandatename
-                                                                        }
-                                                                    </Typography>
-                                                                </Stack>
-                                                            </>
-                                                        )}
-                                                        {item.mandateAccountno !=
-                                                            null && (
-                                                            <>
-                                                                <Divider />
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        Mandate
-                                                                        Account
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {
-                                                                            item.mandateAccountno
-                                                                        }
-                                                                    </Typography>
-                                                                </Stack>
-                                                            </>
-                                                        )}
-                                                        {item.mandateType !=
-                                                            null && (
-                                                            <>
-                                                                <Divider />
-                                                                <Stack
-                                                                    direction="row"
-                                                                    justifyContent="space-between"
-                                                                    alignItems="center"
-                                                                >
-                                                                    <Typography variant="body2">
-                                                                        Mandate
-                                                                        Method
-                                                                    </Typography>
-                                                                    <Typography variant="overline">
-                                                                        {item.mandateType ===
-                                                                        'X'
-                                                                            ? 'Physical'
-                                                                            : 'Netbanking'}
-                                                                    </Typography>
-                                                                </Stack>
-                                                            </>
-                                                        )}
-                                                        {/* <Divider />
-                                                        <Stack
-                                                            direction="row"
-                                                            justifyContent="space-between"
-                                                            alignItems="center"
-                                                        >
-                                                            <Typography variant="body2">
-                                                                Agent ARN
-                                                            </Typography>
-                                                            <Typography variant="overline">
-                                                                ----------
-                                                            </Typography>
-                                                        </Stack> */}
-                                                    </Stack>
-                                                </Stack>
-                                            </Stack>
-                                        </Stack>
-                                    </Card>
-                                ))}
+                                <Stack my={2} gap={2}>
+                                    {group?.cartList?.map((item) => (
+                                        <OrderCard
+                                            key={item.cartid}
+                                            type="auth"
+                                            data={item}
+                                            checked={selectedCarts.includes(
+                                                item.cartid
+                                            )}
+                                            checkboxHandler={() =>
+                                                checkboxHandler(item.cartid)
+                                            }
+                                        />
+                                    ))}
+                                </Stack>
                             </TabPanel>
                         ))}
                     </TabContext>
                 </Stack>
-
                 <Stack
                     direction="row"
                     justifyContent="space-between"

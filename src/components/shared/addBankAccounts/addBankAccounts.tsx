@@ -226,6 +226,12 @@ export const AddAccounts = ({
                                                     textOnly
                                                 /> */}
                                                         <TextInput
+                                                            name={`bankAccounts.${index}.bankName`}
+                                                            label="Bank Name*"
+                                                            placeholder="Enter Bank Name"
+                                                            uppercaseOnly
+                                                        />
+                                                        <TextInput
                                                             name={`bankAccounts.${index}.bankAccountNumber`}
                                                             label="Account Number*"
                                                             placeholder="Enter Account Number"
@@ -323,6 +329,7 @@ export const AddAccounts = ({
                                         {
                                             id: watch('bankAccounts')?.length,
                                             bankAccountHolder: '',
+                                            bankName: '',
                                             bankAccountNumber: '',
                                             ifscCode: '',
                                             isSaveDisabled: true,

@@ -6,11 +6,21 @@ import { FundCard } from '../FundCard'
 
 interface ISwitchInitiateProps {
     toFund: IFundDetails
-    fromFund: IFundDetails
+    fromFund: Pick<
+        IFundDetails,
+        | 'mStarID'
+        | 'fundName'
+        | 'netExpenseRatio'
+        | 'dividendReinvestmentFlag'
+        | 'ratingOverall'
+        | 'return1Yr'
+    >
     amount: number
     units: number
     exitLoad: number
-    onChange: () => void
+    setActiveStep: React.Dispatch<
+        React.SetStateAction<'initial' | 'selection' | 'review'>
+    >
 }
 
 export const SwitchInitiate = ({
@@ -19,7 +29,7 @@ export const SwitchInitiate = ({
     amount,
     units,
     exitLoad,
-    onChange,
+    setActiveStep,
 }: ISwitchInitiateProps) => {
     const { formatCurrency } = useCountryContext()
     return (
@@ -28,7 +38,7 @@ export const SwitchInitiate = ({
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h4">Amount Of...</Typography>
                     <Button
-                        onClick={onChange}
+                        onClick={() => setActiveStep('initial')}
                         variant="text"
                         size="small"
                         sx={{
@@ -51,7 +61,9 @@ export const SwitchInitiate = ({
                     }}
                 >
                     <Typography variant="h6">
-                        {formatCurrency(amount)}
+                        {formatCurrency(amount, {
+                            maximumFractionDigits: 2,
+                        })}
                     </Typography>
                     <Typography variant="body1">{units} Units</Typography>
                 </Card>
@@ -64,10 +76,26 @@ export const SwitchInitiate = ({
             </Stack>
             <Stack gap={1}>
                 <Typography variant="h4">To be Switched Form...</Typography>
+
                 <FundCard options={{ hideLogo: true }} fund={fromFund} />
             </Stack>
             <Stack gap={1}>
-                <Typography variant="h4">To...</Typography>
+                <Stack direction="row" justifyContent="space-between">
+                    <Typography variant="h4">To...</Typography>
+                    <Button
+                        onClick={() => setActiveStep('selection')}
+                        variant="text"
+                        size="small"
+                        sx={{
+                            fontSize: 14,
+                            color: 'primary.contrastText',
+                            p: 0,
+                            alignItems: 'flex-end',
+                        }}
+                    >
+                        Change
+                    </Button>
+                </Stack>
                 <FundCard options={{ hideLogo: true }} fund={toFund} />
             </Stack>
             <CutOffTimings />

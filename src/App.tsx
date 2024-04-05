@@ -1,7 +1,14 @@
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+import { Chart, Filler } from 'chart.js'
+import annotationPlugin from 'chartjs-plugin-annotation'
 import { pdfjs } from 'react-pdf'
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom'
+import {
+    Navigate,
+    Route,
+    BrowserRouter as Router,
+    Routes,
+} from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import {
@@ -11,6 +18,7 @@ import {
     HiringAgent,
     MyAgents,
 } from './AgentManagerModules'
+import { AgentManagerDashboard } from './AgentManagerModules/AgentManagerDashboard'
 import { AgentManagerLayout, AppLayout } from './components'
 import {
     AddKycCertiticates,
@@ -81,16 +89,19 @@ import Login from './modules/login/login'
 import {
     Cart,
     FundDetails,
+    Holdings,
     InvestmentOptions,
+    MFDetails,
     MFSetupFormWrapper,
     Recommendations,
+    Redemption,
     SuggestedMutualFunds,
     Switch,
+    SystematicTransferPlan,
+    SystematicWithdrawalPlan,
+    TransactionsPage,
 } from './modules/mutualFunds'
-import { Holdings } from './modules/mutualFunds/holdings'
-import { MFDetails } from './modules/mutualFunds/mfDetailsPage'
-import { Redemption } from './modules/mutualFunds/redemption'
-import { TransactionsPage } from './modules/mutualFunds/transactionsPage'
+
 import { AuthStatus } from './modules/static'
 import Goals from './pages/goals'
 import {
@@ -117,6 +128,8 @@ import {
     UserLoginAuthProvider,
 } from './providers'
 import { AddAgentProvider } from './providers/addAgent'
+
+Chart.register(Filler, annotationPlugin)
 
 function App() {
     pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -385,6 +398,18 @@ function App() {
                                                                     <Switch />
                                                                 }
                                                             />
+                                                            <Route
+                                                                path="/mutual-funds/stp/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <SystematicTransferPlan />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/mutual-funds/swp/:customerId/:BSEStarClientCode/:schemeCode/:folioNumber"
+                                                                element={
+                                                                    <SystematicWithdrawalPlan />
+                                                                }
+                                                            />
                                                         </Route>
                                                     </Route>
 
@@ -585,6 +610,12 @@ function App() {
                                                 element={<AgentManagerLayout />}
                                             >
                                                 <Route
+                                                    path="/agent-manager/dashboard"
+                                                    element={
+                                                        <AgentManagerDashboard />
+                                                    }
+                                                />
+                                                <Route
                                                     path="/agent-manager/hiring"
                                                     element={<HiringAgent />}
                                                 />
@@ -601,6 +632,15 @@ function App() {
                                                     element={<ActivityList />}
                                                 />
                                                 <Route path="/agent-manager/logout" />
+                                                <Route
+                                                    path=""
+                                                    element={
+                                                        <Navigate
+                                                            to="dashboard"
+                                                            replace
+                                                        />
+                                                    }
+                                                />
                                             </Route>
 
                                             <Route

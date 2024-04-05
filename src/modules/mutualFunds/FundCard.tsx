@@ -3,7 +3,15 @@ import { Box, Card, CardProps, Stack, Typography } from '@mui/material'
 import { IFundDetails } from 'src/utilities'
 
 interface FundCardProps {
-    fund: IFundDetails
+    fund: Pick<
+        IFundDetails,
+        | 'mStarID'
+        | 'fundName'
+        | 'netExpenseRatio'
+        | 'dividendReinvestmentFlag'
+        | 'ratingOverall'
+        | 'return1Yr'
+    >
     cardProps?: CardProps
     options?: {
         hideLogo?: boolean

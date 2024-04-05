@@ -58,7 +58,6 @@ export const PersonalDetails = () => {
         },
         [isCommunicationAddSame, kycSummaryForm]
     )
-
     return (
         <Stack>
             <KycSummaryDetailsStyled>
@@ -126,7 +125,9 @@ export const PersonalDetails = () => {
                                 placeholder="Enter PAN"
                                 uppercaseOnly
                                 maxLength={10}
-                                disabled={!!clientData?.panNumber}
+                                disabled={
+                                    !isSkippingKyc && !!clientData?.panNumber
+                                }
                             />
                             <TextInput
                                 variant="light"
@@ -136,7 +137,9 @@ export const PersonalDetails = () => {
                                 placeholder="Enter Aadhaar Number"
                                 maxLength={12}
                                 type="number"
-                                disabled={!!clientData?.aadharNumber}
+                                disabled={
+                                    !isSkippingKyc && !!clientData?.aadharNumber
+                                }
                             />
                         </>
 

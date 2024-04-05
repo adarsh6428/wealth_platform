@@ -201,6 +201,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     const { pathname } = location
 
     useEffect(() => {
+        if (pathname.includes('/agent-manager/dashboard')) {
+            setSelectedTab(1)
+        }
         if (pathname.includes('/agent-manager/hiring')) {
             setSelectedTab(3)
         }
@@ -349,7 +352,7 @@ export function AgentManagerLayout() {
             value: 'Dashboard',
             icon: <DashboardOutlined />,
             onClick: () => {
-                console.log('home clicked')
+                navigate('/agent-manager/dashboard')
             },
             disabled: true,
         },

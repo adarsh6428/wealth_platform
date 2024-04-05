@@ -51,9 +51,18 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                         {item?.lead?.length})
                                     </Typography>
                                 }
+                                onClick={() =>
+                                    setDetailView({
+                                        isOpen: !detailView.isOpen,
+                                        index,
+                                    })
+                                }
                                 sx={{
                                     backgroundColor: 'success.light',
                                     p: 1.5,
+                                    '&:hover': {
+                                        backgroundColor: 'success.light',
+                                    },
                                 }}
                             />
                             {/* <OpenInFull

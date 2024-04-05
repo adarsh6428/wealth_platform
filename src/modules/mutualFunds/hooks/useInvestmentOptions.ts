@@ -227,7 +227,7 @@ export const useInvestmentOptions = () => {
                     bseregistrationid: bseId ?? '',
                     formValues: {
                         amount: sipForm.watch('amount'),
-                        date: sipForm.watch('date') ?? null,
+                        date: sipForm.watch('date') || undefined,
                         frequency: sipForm.watch('frequency'),
                         installments: sipForm.watch('installments'),
                         folio: sipForm.watch('folio'),

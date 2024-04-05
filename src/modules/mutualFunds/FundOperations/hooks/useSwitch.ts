@@ -12,12 +12,13 @@ import {
 } from 'src/providers'
 import {
     IAddToCartRequest,
+    IExitLoadDetail,
     IFundDetails,
+    IFundInfo,
     Nullable,
     switchResolver,
 } from 'src/utilities'
 import {
-    IExitLoadDetail,
     IMFFiltersRequest,
     ORDER_TYPE_MAP,
     useExitLoad,
@@ -27,10 +28,11 @@ import { MIN_VALUES } from '../constant'
 
 const LIMIT = 50
 export const useSwitch = () => {
+    const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>(null)
     const [selectedFundId, setSelectedFundId] =
         useState<Nullable<IFundDetails['mStarID']>>(null)
-    const [switchState, setSwitchState] = useState<
-        'initial' | 'selection' | 'switch'
+    const [activeStep, setActiveStep] = useState<
+        'initial' | 'selection' | 'review'
     >('initial')
     const [isUnitSelected, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
@@ -83,6 +85,23 @@ export const useSwitch = () => {
         exitLoadDetails,
     })
 
+    const getMutualFundDetails = useQuery(
+        ['getMutualFundDetails'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMutualFundDetails', {
+                    fundId: holdingDetails?.mstarId ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setFundDetails(res?.data.response)
+            },
+            onError: (error) => console.log(error),
+            enabled: !!holdingDetails?.mstarId,
+        }
+    )
+
     const postToCart = useMutation(
         ['addToCart'],
         (data: IAddToCartRequest) =>
@@ -97,10 +116,30 @@ export const useSwitch = () => {
         }
     )
 
-    const currentFund = useMemo(
-        () => funds?.find((fund) => fund.mStarID === holdingDetails?.mstarId),
-        [funds, holdingDetails?.mstarId]
-    )
+    const currentFund:
+        | Pick<
+              IFundDetails,
+              | 'mStarID'
+              | 'fundName'
+              | 'netExpenseRatio'
+              | 'dividendReinvestmentFlag'
+              | 'ratingOverall'
+              | 'return1Yr'
+          >
+        | undefined = useMemo(() => {
+        if (!fundDetails) return
+        return {
+            mStarID: fundDetails.mStarID,
+            fundName:
+                holdingDetails?.bseschememaster?.schemename ??
+                fundDetails?.fundName ??
+                '',
+            netExpenseRatio: fundDetails.netExpenseRatio?.toString() ?? '',
+            return1Yr: fundDetails.return1Yr?.toString() ?? '',
+            ratingOverall: fundDetails.ratingOverall?.toString() ?? '',
+            dividendReinvestmentFlag: fundDetails.dividendReInvestmentOptions,
+        }
+    }, [fundDetails, holdingDetails?.bseschememaster?.schemename])
 
     const switchFund = useMemo(
         () => funds.find(({ mStarID }) => mStarID === selectedFundId),
@@ -132,7 +171,7 @@ export const useSwitch = () => {
     )
 
     const getMutualFunds = useQuery(
-        ['applyMFFilters', amount],
+        ['mfSkipRecommendation', amount],
         (): Promise<AxiosResponse> => {
             const data: IMFFiltersRequest = {
                 categories: [],
@@ -145,7 +184,7 @@ export const useSwitch = () => {
                     holdingDetails?.bseschememaster?.switchflag === 'Y',
                 amount,
             }
-            return authAxios.post(getApiUrl('applyMFFilters'), data)
+            return authAxios.post(getApiUrl('mfSkipRecommendation'), data)
         },
         {
             onSuccess: (res) => {
@@ -164,7 +203,7 @@ export const useSwitch = () => {
                 !!schemeCode &&
                 !!holdingDetails?.bseschememaster?.switchflag &&
                 amount != null &&
-                switchState === 'selection',
+                activeStep === 'selection',
         }
     )
 
@@ -223,11 +262,13 @@ export const useSwitch = () => {
         onSearchChange,
         search,
         funds,
-        switchState,
-        setSwitchState,
+        activeStep,
+        setActiveStep,
         selectedFundId,
         switchFund,
         currentFund,
         handleSelectFund,
+        isAPIsLoading:
+            getMutualFundDetails.isLoading || getMutualFunds.isLoading,
     }
 }

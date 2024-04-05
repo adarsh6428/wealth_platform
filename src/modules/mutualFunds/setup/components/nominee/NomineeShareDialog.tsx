@@ -77,6 +77,10 @@ export const NomineeShareDialog = ({
                     backgroundColor: 'background.default',
                     overflowY: 'scroll',
                     borderRadius: 4,
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {
+                        display: 'none',
+                    },
                 },
             }}
         >

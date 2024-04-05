@@ -2,6 +2,7 @@ import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Card,
+    Container,
     Divider,
     LinearProgress,
     Stack,
@@ -49,7 +50,7 @@ export const FNAFinancialAssessmentReport = () => {
     const retirementGapToDisplay =
         actualRetirementGap < 0 ? 0 : actualRetirementGap
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack minHeight="100dvh">
                 <Header
@@ -169,7 +170,7 @@ export const FNAFinancialAssessmentReport = () => {
                     </LoadingButton>
                 </ButtonContainer>
             </Stack>
-        </>
+        </Container>
     )
 }
 

@@ -8,6 +8,7 @@ import {
     PersonalInfo,
     useClientDocsPreview,
 } from 'src/components/shared'
+import { useViewPort } from 'src/hooks'
 import { EAddClientSteps, useAddClientContext } from 'src/providers'
 
 enum TabValue {
@@ -33,9 +34,21 @@ export const ExistingRecordDetail = () => {
     const onBack = () => {
         navigate(-1)
     }
-
+    const { isMobile } = useViewPort()
     return (
-        <Dialog open={isOpen} fullScreen>
+        <Dialog
+            open={isOpen}
+            PaperProps={{
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+        >
             <Stack height="100%">
                 <Stack
                     direction="column"
@@ -83,6 +96,7 @@ export const ExistingRecordDetail = () => {
                                             tabValue === TabValue.PI
                                                 ? 700
                                                 : 400,
+                                        maxWidth: 'none',
                                     }}
                                     label="Personal Info"
                                     value="PI"
@@ -93,6 +107,7 @@ export const ExistingRecordDetail = () => {
                                             tabValue === TabValue.docs
                                                 ? 700
                                                 : 400,
+                                        maxWidth: 'none',
                                     }}
                                     label="Documents"
                                     value="docs"

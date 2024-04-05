@@ -5,7 +5,8 @@ import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
-import { CutOffTimings } from '..'
+import { useCountryContext } from 'src/providers'
+import { CutOffTimings, MIN_VALUES } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
 import { SelectNewFund } from './SelectNewFund'
 import { SwitchInitiate } from './SwitchInitiate'
@@ -105,7 +106,7 @@ export const Switch = () => {
         onBack,
         shouldOverride: true,
     })
-
+    const { formatCurrency } = useCountryContext()
     return (
         <Stack minHeight="100dvh">
             <Header
@@ -150,7 +151,7 @@ export const Switch = () => {
                                                 fullWidth
                                                 variant="outlined"
                                             >
-                                                Send Authorization Link
+                                                Initiate Switch
                                             </LoadingButton>
                                         </Stack>
                                     </ButtonContainer>
@@ -183,14 +184,14 @@ export const Switch = () => {
                                             <Typography variant="h4">
                                                 Switch
                                             </Typography>
-                                            {/* <Typography variant="caption">
-                                            Min.{' '}
-                                            {isUnitSelected
-                                                ? MIN_VALUES.minUnits
-                                                : formatCurrency(
-                                                      MIN_VALUES.minAmount
-                                                  )}
-                                        </Typography> */}
+                                            <Typography variant="caption">
+                                                Min.{' '}
+                                                {isUnitSelected
+                                                    ? MIN_VALUES.minUnits
+                                                    : formatCurrency(
+                                                          MIN_VALUES.minAmount
+                                                      )}
+                                            </Typography>
                                         </Stack>
                                         <Stack direction="row">
                                             <AmountUnitCard

@@ -17,6 +17,7 @@ import {
     Box,
     Button,
     ButtonGroup,
+    Container,
     Divider,
     Grid,
     IconButton,
@@ -387,93 +388,105 @@ export const ClientProfile = () => {
     )
 
     return (
-        <Stack>
-            <Header
-                options={{
-                    text: {
-                        title: 'Client Profile',
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                }}
-            />
-            <ClientPortfolio
-                open={showUserPortfolio}
-                openingFor={showUserPortfolioFor ?? 'Policies'}
-                setOpen={setShowUserPortfolio}
-            />
-            <RhythmChart open={showRhythmChart} setOpen={setShowRhythmChart} />
-            <Stack p={2} bgcolor="background.paper" direction="column" gap={3}>
-                <Stack direction="row" gap={2} alignItems="center">
-                    <Box
-                        component="img"
-                        src={profilePhoto}
-                        borderRadius="100%"
-                        height={60}
-                        width={60}
-                        border="2px solid white"
-                        onClick={() =>
-                            openFilePreview({
-                                files: [
-                                    {
-                                        id: 'userDocId',
-                                        path: profilePhoto,
-                                    },
-                                ],
-                            })
-                        }
-                    />
-                    <Stack direction="column" gap={1}>
-                        <Typography
-                            textTransform="capitalize"
-                            fontSize={18}
-                            variant="h6"
-                        >
-                            {customerData?.fullName}
-                        </Typography>
-                        <Typography variant="body2">
-                            {customerData?.customerId}
-                        </Typography>
+        <Container sx={{ px: 0 }}>
+            <Stack>
+                <Header
+                    options={{
+                        text: {
+                            title: 'Client Profile',
+                        },
+                        iconAction: {
+                            primary: () => navigate(-1),
+                        },
+                    }}
+                />
+                <ClientPortfolio
+                    open={showUserPortfolio}
+                    openingFor={showUserPortfolioFor ?? 'Policies'}
+                    setOpen={setShowUserPortfolio}
+                />
+                <RhythmChart
+                    open={showRhythmChart}
+                    setOpen={setShowRhythmChart}
+                />
+                <Stack
+                    p={2}
+                    bgcolor="background.paper"
+                    direction="column"
+                    gap={3}
+                >
+                    <Stack direction="row" gap={2} alignItems="center">
+                        <Box
+                            component="img"
+                            src={profilePhoto}
+                            borderRadius="100%"
+                            height={60}
+                            width={60}
+                            border="2px solid white"
+                            onClick={() =>
+                                openFilePreview({
+                                    files: [
+                                        {
+                                            id: 'userDocId',
+                                            path: profilePhoto,
+                                        },
+                                    ],
+                                })
+                            }
+                        />
+                        <Stack direction="column" gap={1}>
+                            <Typography
+                                textTransform="capitalize"
+                                fontSize={18}
+                                variant="h6"
+                            >
+                                {customerData?.fullName}
+                            </Typography>
+                            <Typography variant="body2">
+                                {customerData?.customerId}
+                            </Typography>
+                        </Stack>
                     </Stack>
+                    <Grid
+                        container
+                        spacing={1}
+                        columnSpacing={{ xs: 2, sm: 2, md: 3 }}
+                    >
+                        {userInfo.map(({ icon, text }) => (
+                            <Grid key={text} item xs={6} sm={3} md={3}>
+                                <TextWithIcon
+                                    wordWrap
+                                    icon={icon}
+                                    text={text ?? ''}
+                                />
+                            </Grid>
+                        ))}
+                    </Grid>
+                    <ButtonGroup
+                        variant="text"
+                        fullWidth
+                        color="secondary"
+                        sx={{ height: 20, pb: 3 }}
+                    >
+                        <Button onClick={handleShowRhythmChart} variant="text">
+                            Rhythm Chart
+                        </Button>
+                        <Button
+                            onClick={() => navigate('details')}
+                            variant="text"
+                        >
+                            Full details
+                        </Button>
+                    </ButtonGroup>
                 </Stack>
-                <Grid
-                    container
-                    spacing={1}
-                    columnSpacing={{ xs: 2, sm: 2, md: 3 }}
-                >
-                    {userInfo.map(({ icon, text }) => (
-                        <Grid key={text} item xs={6} sm={3} md={3}>
-                            <TextWithIcon
-                                wordWrap
-                                icon={icon}
-                                text={text ?? ''}
-                            />
-                        </Grid>
-                    ))}
-                </Grid>
-                <ButtonGroup
-                    variant="text"
-                    fullWidth
-                    color="secondary"
-                    sx={{ height: 20, pb: 3 }}
-                >
-                    <Button onClick={handleShowRhythmChart} variant="text">
-                        Rhythm Chart
-                    </Button>
-                    <Button onClick={() => navigate('details')} variant="text">
-                        Full details
-                    </Button>
-                </ButtonGroup>
-            </Stack>
 
-            <Stack
-                p={2}
-                direction="column"
-                gap={3}
-                bgcolor="background.default"
-            >
-                {/* <Carousel
+                <Stack
+                    p={2}
+                    direction="column"
+                    gap={3}
+                    bgcolor="background.default"
+                >
+                    {/* <Carousel
                     autoplay
                     interval={3000}
                     data={lifeInsuranceArray}
@@ -510,147 +523,156 @@ export const ClientProfile = () => {
                         },
                     }}
                 /> */}
-                {customerData?.customerFna.custFNAList.length === 0 ? (
-                    <FnaPending
-                        name={customerData?.firstName ?? ''}
-                        customerId={customerData?.customerId ?? ''}
-                    />
-                ) : (
-                    <>
-                        <Link
-                            to={`/${customerData?.customerId}/fna/assessment-report`}
-                            style={{
-                                width: '100%',
-                                textDecoration: 'none',
-                                color: 'inherit',
-                            }}
-                        >
+                    {customerData?.customerFna.custFNAList.length === 0 ? (
+                        <FnaPending
+                            name={customerData?.firstName ?? ''}
+                            customerId={customerData?.customerId ?? ''}
+                        />
+                    ) : (
+                        <>
+                            <Link
+                                to={`/${customerData?.customerId}/fna/assessment-report`}
+                                style={{
+                                    width: '100%',
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                }}
+                            >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    bgcolor="background.paper"
+                                    borderRadius={4}
+                                    p={2}
+                                >
+                                    <Stack direction="column" gap={1}>
+                                        <Typography variant="h6" fontSize={18}>
+                                            Financial Assessment Report
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            color="common.lightgrey"
+                                        >
+                                            {fnaUpdatedDate === 0
+                                                ? 'Updated Today'
+                                                : `updated ${fnaUpdatedDate} days ago`}
+                                        </Typography>
+                                    </Stack>
+                                    <ArrowCircleRightOutlined color="info" />
+                                </Stack>
+                            </Link>
+                            <FnaProfile
+                                futurePlanning={areGoalsPending}
+                                lifeProtection={
+                                    fnaOutput?.lifeProtection?.status
+                                        ? fnaOutput?.lifeProtection.status
+                                        : 'none'
+                                }
+                                medicalShields={
+                                    fnaOutput?.medical?.status
+                                        ? fnaOutput?.medical.status
+                                        : 'none'
+                                }
+                                savings={
+                                    fnaOutput?.backupSavings?.status
+                                        ? fnaOutput?.backupSavings.status
+                                        : 'none'
+                                }
+                                score={getCustomerFnaScore()}
+                            />
+                        </>
+                    )}
+
+                    {showInvestments && (
+                        <Stack direction="column">
                             <Stack
                                 direction="row"
                                 justifyContent="space-between"
-                                bgcolor="background.paper"
-                                borderRadius={4}
-                                p={2}
                             >
-                                <Stack direction="column" gap={1}>
-                                    <Typography variant="h6" fontSize={18}>
-                                        Financial Assessment Report
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        color="common.lightgrey"
-                                    >
-                                        {fnaUpdatedDate === 0
-                                            ? 'Updated Today'
-                                            : `updated ${fnaUpdatedDate} days ago`}
-                                    </Typography>
-                                </Stack>
-                                <ArrowCircleRightOutlined color="info" />
+                                <Typography
+                                    textTransform="capitalize"
+                                    variant="h6"
+                                    fontSize={18}
+                                >
+                                    {customerData?.firstName}&apos;s Portfolio
+                                </Typography>
+                                <IconButton color="info">
+                                    <Share />
+                                </IconButton>
                             </Stack>
-                        </Link>
-                        <FnaProfile
-                            futurePlanning={areGoalsPending}
-                            lifeProtection={
-                                fnaOutput?.lifeProtection?.status
-                                    ? fnaOutput?.lifeProtection.status
-                                    : 'none'
-                            }
-                            medicalShields={
-                                fnaOutput?.medical?.status
-                                    ? fnaOutput?.medical.status
-                                    : 'none'
-                            }
-                            savings={
-                                fnaOutput?.backupSavings?.status
-                                    ? fnaOutput?.backupSavings.status
-                                    : 'none'
-                            }
-                            score={getCustomerFnaScore()}
-                        />
-                    </>
-                )}
-
-                {showInvestments && (
-                    <Stack direction="column">
-                        <Stack direction="row" justifyContent="space-between">
-                            <Typography
-                                textTransform="capitalize"
-                                variant="h6"
-                                fontSize={18}
+                            <Stack
+                                bgcolor="background.paper"
+                                p={2}
+                                borderRadius={4}
                             >
-                                {customerData?.firstName}&apos;s Portfolio
-                            </Typography>
-                            <IconButton color="info">
-                                <Share />
-                            </IconButton>
+                                {portfolioOptions.map(
+                                    ({ text, icon, onClickEvent }, index) => (
+                                        <Stack
+                                            onClick={onClickEvent}
+                                            key={text}
+                                        >
+                                            {index !== 0 && (
+                                                <Divider
+                                                    sx={{ mt: 2, mb: 2 }}
+                                                />
+                                            )}
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
+                                                gap={2}
+                                                onClick={() => {
+                                                    if (text === 'Investments')
+                                                        return
+                                                    setShowUserPortfolio(true)
+                                                    setShowUserPortfolioFor(
+                                                        text as
+                                                            | 'Policies'
+                                                            | 'Investments'
+                                                            | 'Fixed Deposits'
+                                                    )
+                                                }}
+                                            >
+                                                <TextWithIcon
+                                                    icon={icon}
+                                                    text={text}
+                                                    // helperText={helperText}
+                                                    bold
+                                                />
+                                                <ArrowCircleRightOutlined color="info" />
+                                            </Stack>
+                                        </Stack>
+                                    )
+                                )}
+                            </Stack>
                         </Stack>
+                    )}
+                    <Stack>
+                        <Typography variant="h6" fontSize={18}>
+                            Direct Sale
+                        </Typography>
                         <Stack
                             bgcolor="background.paper"
                             p={2}
                             borderRadius={4}
+                            alignItems="flex-start"
+                            direction="column"
+                            gap={2}
                         >
-                            {portfolioOptions.map(
-                                ({ text, icon, onClickEvent }, index) => (
-                                    <Stack onClick={onClickEvent} key={text}>
-                                        {index !== 0 && (
-                                            <Divider sx={{ mt: 2, mb: 2 }} />
-                                        )}
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                            gap={2}
-                                            onClick={() => {
-                                                if (text === 'Investments')
-                                                    return
-                                                setShowUserPortfolio(true)
-                                                setShowUserPortfolioFor(
-                                                    text as
-                                                        | 'Policies'
-                                                        | 'Investments'
-                                                        | 'Fixed Deposits'
-                                                )
-                                            }}
-                                        >
-                                            <TextWithIcon
-                                                icon={icon}
-                                                text={text}
-                                                // helperText={helperText}
-                                                bold
-                                            />
-                                            <ArrowCircleRightOutlined color="info" />
-                                        </Stack>
-                                    </Stack>
-                                )
-                            )}
+                            <Typography variant="h6">
+                                Know exactly what you want to sell?
+                            </Typography>
+                            <Button
+                                sx={{ p: 0, minWidth: '150px' }}
+                                variant="text"
+                                href={`/${customerId}/profile/sell`}
+                            >
+                                START DIRECT SALE
+                            </Button>
                         </Stack>
-                    </Stack>
-                )}
-                <Stack>
-                    <Typography variant="h6" fontSize={18}>
-                        Direct Sale
-                    </Typography>
-                    <Stack
-                        bgcolor="background.paper"
-                        p={2}
-                        borderRadius={4}
-                        alignItems="flex-start"
-                        direction="column"
-                        gap={2}
-                    >
-                        <Typography variant="h6">
-                            Know exactly what you want to sell?
-                        </Typography>
-                        <Button
-                            sx={{ p: 0, minWidth: '150px' }}
-                            variant="text"
-                            href={`/${customerId}/profile/sell`}
-                        >
-                            START DIRECT SALE
-                        </Button>
                     </Stack>
                 </Stack>
             </Stack>
-        </Stack>
+        </Container>
     )
 }

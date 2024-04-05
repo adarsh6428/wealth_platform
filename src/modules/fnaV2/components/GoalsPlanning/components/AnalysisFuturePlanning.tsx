@@ -9,9 +9,7 @@ export const AnalysisFuturePlanning = () => {
     )
     return (
         <Stack gap={1}>
-            <Typography px={2} variant="h4">
-                Discretionary Goals
-            </Typography>
+            <Typography variant="h4">Discretionary Goals</Typography>
             {!areGoalsPlanned ? <GoalsUnplannedCard /> : <GoalDetails />}
         </Stack>
     )

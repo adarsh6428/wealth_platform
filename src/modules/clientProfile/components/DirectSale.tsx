@@ -8,6 +8,7 @@ import {
     Box,
     Card,
     CircularProgress,
+    Container,
     IconButton,
     Stack,
     Typography,
@@ -147,7 +148,7 @@ export const DirectSale = () => {
     ]
 
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -227,7 +228,7 @@ export const DirectSale = () => {
                     </Stack>
                 ))}
             </DirectSaleStyles>
-        </>
+        </Container>
     )
 }
 

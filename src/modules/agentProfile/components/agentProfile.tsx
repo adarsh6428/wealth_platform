@@ -74,39 +74,41 @@ export const AgentMainProfile = () => {
                     },
                 }}
             />
-            <Card>
-                <List sx={{ p: 0 }}>
-                    <ListItem
-                        secondaryAction={
-                            <IconButton edge="end" aria-label="delete">
-                                <East className="east-icon" />
-                            </IconButton>
-                        }
-                        // onClick={handleProfileDialogOpen}
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/info`
-                            )
-                        }
-                    >
-                        <ListItemButton>
-                            <ListItemAvatar>
-                                <Avatar
-                                    sx={{
-                                        bgcolor: theme.palette.primary.dark,
-                                        color: theme.palette.primary
-                                            .contrastText,
-                                    }}
+            <Container>
+                <Card>
+                    <List sx={{ p: 0 }}>
+                        <ListItem
+                            secondaryAction={
+                                <IconButton edge="end" aria-label="delete">
+                                    <East className="east-icon" />
+                                </IconButton>
+                            }
+                            // onClick={handleProfileDialogOpen}
+                            onClick={() =>
+                                navigate(
+                                    `/${userLoggedInData?.userid}/agent-profile/info`
+                                )
+                            }
+                        >
+                            <ListItemButton>
+                                <ListItemAvatar>
+                                    <Avatar
+                                        sx={{
+                                            bgcolor: theme.palette.primary.dark,
+                                            color: theme.palette.primary
+                                                .contrastText,
+                                        }}
+                                    />
+                                </ListItemAvatar>
+                                <ListItemText
+                                    primary={`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}
+                                    secondary={agentDetails?.arn ?? ''}
                                 />
-                            </ListItemAvatar>
-                            <ListItemText
-                                primary={`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}
-                                secondary={agentDetails?.arn ?? ''}
-                            />
-                        </ListItemButton>
-                    </ListItem>
-                </List>
-            </Card>
+                            </ListItemButton>
+                        </ListItem>
+                    </List>
+                </Card>
+            </Container>
             <Container sx={{ mt: 3 }}>
                 <Box className="light-card">
                     <Stack flexDirection="row" justifyContent="space-between">

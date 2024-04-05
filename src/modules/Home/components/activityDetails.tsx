@@ -21,6 +21,7 @@ import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { IActivityDetails, Nullable } from 'src/utilities'
 import {
     ActivityCommentRoll,
@@ -59,6 +60,7 @@ export const ActivityDetails = ({
     color,
     priority,
 }: ActivityDetailsProps) => {
+    const { isDesktop } = useViewPort()
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
     const [searchParam, setSearchParam] = useSearchParams()
@@ -165,6 +167,7 @@ export const ActivityDetails = ({
                 sx: {
                     width: '100%',
                     backgroundColor: 'background.default',
+                    maxWidth: isDesktop ? '30%' : '100%',
                 },
             }}
             open={!!searchParam.get('activity')}

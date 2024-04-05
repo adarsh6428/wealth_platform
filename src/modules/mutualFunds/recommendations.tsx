@@ -86,39 +86,42 @@ export function Recommendations() {
         (acc, item) => acc + item.newInvestmentValue,
         0
     )
-
+    console.log(selectedGoal)
     return (
         <Stack height="100dvh">
-            <GoalFulfillment
-                onClose={() => {
-                    searchParam.delete('goalId')
-                    setSelectedGoal(null)
-                }}
-                selectedGoal={selectedGoal}
-            />
-            <Header
-                options={{
-                    icon: {
-                        secondary: <InfoOutlined />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Recommendations',
-                        subtitle: 'Rohan Vikram Sharma',
-                    },
-                }}
-            />
-            {getClientFna.isLoading || getClientFna.isLoading ? (
-                <CircularProgress
-                    color="secondary"
-                    sx={{ alignSelf: 'center', mt: 2 }}
+            {selectedGoal ? (
+                <GoalFulfillment
+                    onClose={() => {
+                        searchParam.delete('goalId')
+                        setSelectedGoal(null)
+                    }}
+                    selectedGoal={selectedGoal}
                 />
             ) : (
-                <Stack height="100%">
-                    <RecommendationsStyled direction="column">
-                        {/* <Typography variant="h5" fontWeight={800}>
+                <>
+                    <Header
+                        options={{
+                            icon: {
+                                secondary: <InfoOutlined />,
+                            },
+                            iconAction: {
+                                primary: () => navigate(-1),
+                            },
+                            text: {
+                                title: 'Recommendations',
+                                subtitle: 'Rohan Vikram Sharma',
+                            },
+                        }}
+                    />
+                    {getClientFna.isLoading || getClientFna.isLoading ? (
+                        <CircularProgress
+                            color="secondary"
+                            sx={{ alignSelf: 'center', mt: 2 }}
+                        />
+                    ) : (
+                        <Stack height="100%">
+                            <RecommendationsStyled direction="column">
+                                {/* <Typography variant="h5" fontWeight={800}>
                             Pillars Of Financial Security.
                         </Typography>
                         <Box className="pillarCard-container">
@@ -213,176 +216,199 @@ export function Recommendations() {
                             </Typography>
                         </Stack> */}
 
-                        <Stack>
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                                alignItems="center"
-                            >
-                                <Typography variant="h5" fontWeight={800}>
-                                    Goals To Be Planned For.
-                                </Typography>
-                                <IconButton href={`/${customerId}/goals`}>
-                                    <BorderColorOutlined />
-                                </IconButton>
-                            </Stack>
-                            <Stack direction="column" gap={2} pt={2}>
-                                {goalsToBePlannedFor?.map((item) => (
-                                    <Card
-                                        onClick={() => handleCardClick(item)}
-                                        className="goals-card"
-                                        key={item.goalId}
+                                <Stack>
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
                                     >
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
+                                        <Typography
+                                            variant="h5"
+                                            fontWeight={800}
                                         >
-                                            <Box display="flex" gap={2}>
-                                                <CardMedia
-                                                    sx={{
-                                                        width: 50,
-                                                        position: 'relative',
-                                                    }}
-                                                >
-                                                    <CircularProgress
-                                                        thickness={6}
-                                                        sx={{
-                                                            color: 'primary',
-                                                            position:
-                                                                'absolute',
-                                                            left: 0,
-                                                        }}
-                                                        variant="determinate"
-                                                        value={100}
-                                                    />
-                                                    <CircularProgress
-                                                        thickness={6}
-                                                        sx={{
-                                                            color:
-                                                                item.percentCompletion >
-                                                                50
-                                                                    ? theme
-                                                                          .palette
-                                                                          .common
-                                                                          .lightGreen
-                                                                    : theme
-                                                                          .palette
-                                                                          .common
-                                                                          .spend,
-                                                        }}
-                                                        variant="determinate"
-                                                        value={
-                                                            item.percentCompletion
-                                                        }
-                                                    />
-                                                </CardMedia>
-                                                <CardContent
-                                                    sx={{
-                                                        padding: '0 !important',
-                                                        width: '100%',
-                                                    }}
-                                                >
-                                                    <Typography variant="h6">
-                                                        {item.goalName}
-                                                    </Typography>
-                                                    <Typography
-                                                        variant="body2"
-                                                        fontSize={11}
-                                                        color="common.white"
-                                                    >
-                                                        {symbol}{' '}
-                                                        {Math.ceil(
-                                                            (item.newInvestmentValue ??
-                                                                0) / 12
-                                                        )}{' '}
-                                                        / M
-                                                    </Typography>
-                                                </CardContent>
-                                            </Box>
-                                            <IconButton>
-                                                <ArrowCircleRight />
-                                            </IconButton>
-                                        </Stack>
-                                    </Card>
-                                ))}
-                            </Stack>
-                        </Stack>
-
-                        {!!partiallyClosedGoals?.length && (
-                            <Stack gap={2}>
-                                <Typography variant="h6">
-                                    Partially Closed Goals
-                                </Typography>
-                                <Stack direction="column">
-                                    {partiallyClosedGoals?.map((item) => (
-                                        <Card
-                                            onClick={() =>
-                                                handleCardClick(item)
-                                            }
-                                            className="goals-card"
-                                            key={item.goalName}
+                                            Goals To Be Planned For.
+                                        </Typography>
+                                        <IconButton
+                                            href={`/${customerId}/goals`}
                                         >
-                                            <Stack
-                                                direction="row"
-                                                justifyContent="space-between"
-                                                alignItems="center"
-                                                // pb={1}
+                                            <BorderColorOutlined />
+                                        </IconButton>
+                                    </Stack>
+                                    <Stack direction="column" gap={2} pt={2}>
+                                        {goalsToBePlannedFor?.map((item) => (
+                                            <Card
+                                                onClick={() =>
+                                                    handleCardClick(item)
+                                                }
+                                                className="goals-card"
+                                                key={item.goalId}
                                             >
-                                                <Box display="flex" gap={2}>
-                                                    <CardMedia
-                                                        sx={{
-                                                            width: 50,
-                                                            position:
-                                                                'relative',
-                                                        }}
-                                                    >
-                                                        <CircularProgress
-                                                            thickness={6}
+                                                <Stack
+                                                    direction="row"
+                                                    justifyContent="space-between"
+                                                    alignItems="center"
+                                                >
+                                                    <Box display="flex" gap={2}>
+                                                        <CardMedia
                                                             sx={{
-                                                                color: 'primary',
+                                                                width: 50,
                                                                 position:
-                                                                    'absolute',
-                                                                left: 0,
+                                                                    'relative',
                                                             }}
-                                                            variant="determinate"
-                                                            value={100}
-                                                        />
-                                                        <CircularProgress
-                                                            thickness={6}
+                                                        >
+                                                            <CircularProgress
+                                                                thickness={6}
+                                                                sx={{
+                                                                    color: 'primary',
+                                                                    position:
+                                                                        'absolute',
+                                                                    left: 0,
+                                                                }}
+                                                                variant="determinate"
+                                                                value={100}
+                                                            />
+                                                            <CircularProgress
+                                                                thickness={6}
+                                                                sx={{
+                                                                    color:
+                                                                        item.percentCompletion >
+                                                                        50
+                                                                            ? theme
+                                                                                  .palette
+                                                                                  .common
+                                                                                  .lightGreen
+                                                                            : theme
+                                                                                  .palette
+                                                                                  .common
+                                                                                  .spend,
+                                                                }}
+                                                                variant="determinate"
+                                                                value={
+                                                                    item.percentCompletion
+                                                                }
+                                                            />
+                                                        </CardMedia>
+                                                        <CardContent
                                                             sx={{
-                                                                color:
-                                                                    item?.percentCompletion >
-                                                                    50
-                                                                        ? theme
-                                                                              .palette
-                                                                              .common
-                                                                              .incomeLeft
-                                                                        : theme
-                                                                              .palette
-                                                                              .common
-                                                                              .spend,
+                                                                padding:
+                                                                    '0 !important',
+                                                                width: '100%',
                                                             }}
-                                                            variant="determinate"
-                                                            value={
-                                                                item.percentCompletion
-                                                            }
-                                                        />
-                                                    </CardMedia>
-                                                    <Stack
-                                                        textAlign="center"
-                                                        alignSelf="center"
+                                                        >
+                                                            <Typography variant="h6">
+                                                                {item.goalName}
+                                                            </Typography>
+                                                            <Typography
+                                                                variant="body2"
+                                                                fontSize={11}
+                                                                color="common.white"
+                                                            >
+                                                                {symbol}{' '}
+                                                                {Math.ceil(
+                                                                    (item.newInvestmentValue ??
+                                                                        0) / 12
+                                                                )}{' '}
+                                                                / M
+                                                            </Typography>
+                                                        </CardContent>
+                                                    </Box>
+                                                    <IconButton>
+                                                        <ArrowCircleRight />
+                                                    </IconButton>
+                                                </Stack>
+                                            </Card>
+                                        ))}
+                                    </Stack>
+                                </Stack>
+
+                                {!!partiallyClosedGoals?.length && (
+                                    <Stack gap={2}>
+                                        <Typography variant="h6">
+                                            Partially Closed Goals
+                                        </Typography>
+                                        <Stack direction="column">
+                                            {partiallyClosedGoals?.map(
+                                                (item) => (
+                                                    <Card
+                                                        onClick={() =>
+                                                            handleCardClick(
+                                                                item
+                                                            )
+                                                        }
+                                                        className="goals-card"
+                                                        key={item.goalName}
                                                     >
-                                                        <Typography variant="h6">
-                                                            {item.goalName}
-                                                        </Typography>
-                                                    </Stack>
-                                                </Box>
-                                                <IconButton>
-                                                    <ArrowCircleRight />
-                                                </IconButton>
-                                            </Stack>
-                                            {/* <Divider />
+                                                        <Stack
+                                                            direction="row"
+                                                            justifyContent="space-between"
+                                                            alignItems="center"
+                                                            // pb={1}
+                                                        >
+                                                            <Box
+                                                                display="flex"
+                                                                gap={2}
+                                                            >
+                                                                <CardMedia
+                                                                    sx={{
+                                                                        width: 50,
+                                                                        position:
+                                                                            'relative',
+                                                                    }}
+                                                                >
+                                                                    <CircularProgress
+                                                                        thickness={
+                                                                            6
+                                                                        }
+                                                                        sx={{
+                                                                            color: 'primary',
+                                                                            position:
+                                                                                'absolute',
+                                                                            left: 0,
+                                                                        }}
+                                                                        variant="determinate"
+                                                                        value={
+                                                                            100
+                                                                        }
+                                                                    />
+                                                                    <CircularProgress
+                                                                        thickness={
+                                                                            6
+                                                                        }
+                                                                        sx={{
+                                                                            color:
+                                                                                item?.percentCompletion >
+                                                                                50
+                                                                                    ? theme
+                                                                                          .palette
+                                                                                          .common
+                                                                                          .incomeLeft
+                                                                                    : theme
+                                                                                          .palette
+                                                                                          .common
+                                                                                          .spend,
+                                                                        }}
+                                                                        variant="determinate"
+                                                                        value={
+                                                                            item.percentCompletion
+                                                                        }
+                                                                    />
+                                                                </CardMedia>
+                                                                <Stack
+                                                                    textAlign="center"
+                                                                    alignSelf="center"
+                                                                >
+                                                                    <Typography variant="h6">
+                                                                        {
+                                                                            item.goalName
+                                                                        }
+                                                                    </Typography>
+                                                                </Stack>
+                                                            </Box>
+                                                            <IconButton>
+                                                                <ArrowCircleRight />
+                                                            </IconButton>
+                                                        </Stack>
+                                                        {/* <Divider />
                                 <Typography
                                     pt={2}
                                     variant="body2"
@@ -392,26 +418,32 @@ export function Recommendations() {
                                     {symbol}
                                     {item.pendingGap}
                                 </Typography> */}
-                                        </Card>
-                                    ))}
-                                </Stack>
-                            </Stack>
-                        )}
-                    </RecommendationsStyled>
-                    <BottomBarStyled>
-                        <Typography variant="body2">
-                            Total Investment Needed
-                        </Typography>
-                        <Typography
-                            variant="body2"
-                            color="common.lightGreen"
-                            fontWeight={700}
-                        >
-                            {symbol}
-                            {Math.ceil((totalInvestmentNeeded ?? 0) / 12)} / M
-                        </Typography>
-                    </BottomBarStyled>
-                </Stack>
+                                                    </Card>
+                                                )
+                                            )}
+                                        </Stack>
+                                    </Stack>
+                                )}
+                            </RecommendationsStyled>
+                            <BottomBarStyled>
+                                <Typography variant="body2">
+                                    Total Investment Needed
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    color="common.lightGreen"
+                                    fontWeight={700}
+                                >
+                                    {symbol}
+                                    {Math.ceil(
+                                        (totalInvestmentNeeded ?? 0) / 12
+                                    )}{' '}
+                                    / M
+                                </Typography>
+                            </BottomBarStyled>
+                        </Stack>
+                    )}
+                </>
             )}
         </Stack>
     )

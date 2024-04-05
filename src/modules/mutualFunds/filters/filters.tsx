@@ -36,7 +36,7 @@ export const Filters = (handleParamsOnApplyFilter: {
 
     return (
         <Stack height="100%">
-            <Stack p={2}>
+            <Stack p={2} pl={isDesktop ? 0 : 'inherit'}>
                 <MultiSelectInput
                     label="Category"
                     options={categoryOptions}

@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { compareAsc, format, parse, parseISO } from 'date-fns'
 import { DarkPaper, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { messageType, useRhythmChart } from '..'
@@ -109,13 +110,23 @@ export const RhythmChart = ({ open, setOpen }: IRhythmChartProps) => {
 
         return compareAsc(dateB, dateA)
     })
-
+    const { isMobile } = useViewPort()
     return (
         <Dialog
             open={open}
-            fullScreen
             onClose={onClose}
             PaperComponent={DarkPaper}
+            PaperProps={{
+                DarkPaper,
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
         >
             <Header
                 options={{

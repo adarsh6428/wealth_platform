@@ -4,6 +4,7 @@ import {
     Button,
     Card,
     Checkbox,
+    Container,
     Dialog,
     IconButton,
     Stack,
@@ -119,140 +120,147 @@ export function Cart() {
     }
 
     return (
-        <Stack minHeight="100vh">
-            <AuthLinkDialog
-                setShowAuthLink={setShowAuthLink}
-                showAuthLink={showAuthLink}
-            />
-            <Stack flex={1}>
-                <Header
-                    options={{
-                        text: {
-                            title: 'MF Investments Cart',
-                        },
-                        icon: {
-                            secondary: <InfoOutlined />,
-                        },
-                        iconAction: {
-                            primary: () => {
-                                navigate(-1)
-                            },
-                        },
-                    }}
+        <Container sx={{ px: 0 }}>
+            <Stack minHeight="100vh">
+                <AuthLinkDialog
+                    setShowAuthLink={setShowAuthLink}
+                    showAuthLink={showAuthLink}
                 />
-                <Stack direction="column" flex={1} p={2} gap={2}>
-                    <Typography variant="h4" fontWeight={800}>
-                        {mutualFundsCart?.length ?? 0} Mutual Funds
-                    </Typography>
-                    {mutualFundsCart?.map((item) => (
-                        <Card
-                            key={item.cartid}
-                            sx={{
-                                p: 2,
-                                backgroundColor: 'background.paper',
-                                display: 'grid',
-                                gap: 1,
-                                borderRadius: 5,
-                            }}
-                        >
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
+                <Stack flex={1}>
+                    <Header
+                        options={{
+                            text: {
+                                title: 'MF Investments Cart',
+                            },
+                            icon: {
+                                secondary: <InfoOutlined />,
+                            },
+                            iconAction: {
+                                primary: () => {
+                                    navigate(-1)
+                                },
+                            },
+                        }}
+                    />
+                    <Stack direction="column" flex={1} p={2} gap={2}>
+                        <Typography variant="h4" fontWeight={800}>
+                            {mutualFundsCart?.length ?? 0} Mutual Funds
+                        </Typography>
+                        {mutualFundsCart?.map((item) => (
+                            <Card
+                                key={item.cartid}
+                                sx={{
+                                    p: 2,
+                                    backgroundColor: 'background.paper',
+                                    display: 'grid',
+                                    gap: 1,
+                                    borderRadius: 5,
+                                }}
                             >
                                 <Stack
                                     direction="row"
-                                    gap={1}
-                                    alignItems="center"
+                                    justifyContent="space-between"
                                 >
-                                    <Checkbox
-                                        sx={{ p: 0 }}
-                                        checked={selectedCarts.includes(
-                                            item.cartid
-                                        )}
-                                        onClick={() =>
-                                            checkboxHandler(item.cartid)
-                                        }
-                                    />
-                                    <Typography variant="caption" fontSize={11}>
-                                        {item.goalorfinancialsecuritylink}
-                                    </Typography>
-                                </Stack>
-                                <IconButton
-                                    onClick={() => handleDelete(item.cartid)}
-                                    sx={{ p: 0 }}
-                                >
-                                    <Box
-                                        component="img"
-                                        src="/assets/icons/deleteIcon.svg"
-                                    />
-                                </IconButton>
-                            </Stack>
-                            <Typography variant="h6">
-                                {' '}
-                                {item.fundname}
-                            </Typography>
-                            <Stack
-                                direction="row"
-                                justifyContent="space-between"
-                            >
-                                <Stack direction="column">
-                                    <Typography
-                                        variant="body2"
-                                        fontWeight={700}
-                                        textTransform="inherit"
+                                    <Stack
+                                        direction="row"
+                                        gap={1}
+                                        alignItems="center"
                                     >
-                                        {item.type}
-                                    </Typography>
-                                    {item.type === 'SIP' && (
+                                        <Checkbox
+                                            sx={{ p: 0 }}
+                                            checked={selectedCarts.includes(
+                                                item.cartid
+                                            )}
+                                            onClick={() =>
+                                                checkboxHandler(item.cartid)
+                                            }
+                                        />
                                         <Typography
                                             variant="caption"
                                             fontSize={11}
                                         >
-                                            {item?.sipfreq?.toUpperCase() ===
-                                            'DAILY'
-                                                ? 'daily'
-                                                : `${item?.sipfreq?.toLowerCase()} on ${getFriendlyDateOfMonth(item?.sipdate ?? 1)}`}
-                                            , {item?.noOfInstallments}{' '}
-                                            installments
+                                            {item.goalorfinancialsecuritylink}
                                         </Typography>
-                                    )}
+                                    </Stack>
+                                    <IconButton
+                                        onClick={() =>
+                                            handleDelete(item.cartid)
+                                        }
+                                        sx={{ p: 0 }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/deleteIcon.svg"
+                                        />
+                                    </IconButton>
                                 </Stack>
                                 <Typography variant="h6">
-                                    {symbol} {item.amount}
+                                    {' '}
+                                    {item.fundname}
                                 </Typography>
-                            </Stack>
-                        </Card>
-                    ))}
-                    <CutOffTimings />
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack direction="column">
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight={700}
+                                            textTransform="inherit"
+                                        >
+                                            {item.type}
+                                        </Typography>
+                                        {item.type === 'SIP' && (
+                                            <Typography
+                                                variant="caption"
+                                                fontSize={11}
+                                            >
+                                                {item?.sipfreq?.toUpperCase() ===
+                                                'DAILY'
+                                                    ? 'daily'
+                                                    : `${item?.sipfreq?.toLowerCase()} on ${getFriendlyDateOfMonth(item?.sipdate ?? 1)}`}
+                                                , {item?.noOfInstallments}{' '}
+                                                installments
+                                            </Typography>
+                                        )}
+                                    </Stack>
+                                    <Typography variant="h6">
+                                        {symbol} {item.amount}
+                                    </Typography>
+                                </Stack>
+                            </Card>
+                        ))}
+                        <CutOffTimings />
+                    </Stack>
                 </Stack>
-            </Stack>
 
-            <ButtonContainer>
-                {bseId ? (
-                    <Button
-                        key="sendAuthLink"
-                        onClick={sendAuthLink}
-                        fullWidth
-                        variant="contained"
-                        disabled={selectedCarts.length === 0}
-                    >
-                        SEND AUTHORIZATION LINK
-                    </Button>
-                ) : (
-                    <Link
-                        to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`}
-                        style={{ width: '100%' }}
-                    >
+                <ButtonContainer>
+                    {bseId ? (
                         <Button
-                            key="startMFSetup"
-                            variant="contained"
+                            key="sendAuthLink"
+                            onClick={sendAuthLink}
                             fullWidth
+                            variant="contained"
+                            disabled={selectedCarts.length === 0}
                         >
-                            START MUTUAL FUND SETUP
+                            SEND AUTHORIZATION LINK
                         </Button>
-                    </Link>
-                )}
-            </ButtonContainer>
-        </Stack>
+                    ) : (
+                        <Link
+                            to={`/${customerId}/mutual-funds/setupForm?activeStep=${EFundSetupSteps.accountSetup}`}
+                            style={{ width: '100%' }}
+                        >
+                            <Button
+                                key="startMFSetup"
+                                variant="contained"
+                                fullWidth
+                            >
+                                START MUTUAL FUND SETUP
+                            </Button>
+                        </Link>
+                    )}
+                </ButtonContainer>
+            </Stack>
+        </Container>
     )
 }

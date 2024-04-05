@@ -37,7 +37,7 @@ export function MandateRegistration() {
     } = useMandateRegistration()
     const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const { customerData } = useCustomerContext()
-    const futureDate = addYears(new Date(), 30)
+    const futureDate = addYears(new Date(), 40)
     const endDate = subDays(futureDate, 1)
     const resetForm = () =>
         mandateRegistrationForm.reset({

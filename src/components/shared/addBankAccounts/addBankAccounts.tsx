@@ -204,6 +204,12 @@ export const AddAccounts = ({
                                                             )}
                                                         </Stack>
                                                         <Typography variant="body2">
+                                                            Bank Name:{' '}
+                                                            {watch(
+                                                                `bankAccounts.${index}.bankName`
+                                                            )}
+                                                        </Typography>
+                                                        <Typography variant="body2">
                                                             A/C: XXXX XXXX{' '}
                                                             {watch(
                                                                 `bankAccounts.${index}.bankAccountNumber`

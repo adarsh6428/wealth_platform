@@ -77,6 +77,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     getFamilyMembers: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetFamilyDetails/${apiArgs?.customerId}`,
     getCustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactions/${apiArgs?.customerId}`,
+    getCustomerHoldingsBseCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactionsByClientCode/${apiArgs?.clientCode}`,
     AllTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AllTransactions?clientCode=${apiArgs?.clientCode}`,
     getUserTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Transactions`,
     HoldingBySchemeCodeAndFolioNo: `${MUTUAL_FUNDS_BASE_URL}/MF/api/HoldingBySchemeCodeAndFolioNo`,

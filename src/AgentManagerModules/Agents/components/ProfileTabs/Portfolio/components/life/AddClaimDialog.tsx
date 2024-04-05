@@ -15,8 +15,8 @@ import {
 import { FormProvider } from 'react-hook-form'
 import { TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useAddClaimForm } from '../hooks'
-import { PortfolioItem } from '../portfolio.constants'
+import { PortfolioItem } from '.'
+import { useAddClaimForm } from '../../hooks'
 
 interface IPortfolioDetailsDrawerProps {
     showClaimDialog: boolean

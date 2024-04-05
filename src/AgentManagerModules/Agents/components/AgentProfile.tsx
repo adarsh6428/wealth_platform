@@ -237,6 +237,11 @@ export const AgentProfile = () => {
                                         indicatorColor="secondary"
                                         className="tab-list-container"
                                     >
+                                        {/* <Tab
+                                            label="Overview"
+                                            value="1"
+                                            className="tab-btn"
+                                        /> */}
                                         <Tab
                                             label="Portfolio"
                                             value="2"
@@ -259,6 +264,14 @@ export const AgentProfile = () => {
                                         />
                                     </TabList>
                                 </Box>
+                                {/* <TabPanel
+                                    value="1"
+                                    sx={{
+                                        px: isMobile ? 0 : 3,
+                                    }}
+                                >
+                                    <ProfileOverview />
+                                </TabPanel> */}
                                 <TabPanel
                                     value="2"
                                     sx={{

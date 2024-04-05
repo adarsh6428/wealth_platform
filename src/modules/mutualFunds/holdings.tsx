@@ -46,6 +46,7 @@ export function Holdings() {
     const [isShowingTransactions, setIsShowingTransactions] = useState(false)
     const theme = useTheme()
     const { symbol } = useCountryContext()
+    const { customerId } = useParams()
     const {
         transactions,
         userHoldings,
@@ -58,7 +59,6 @@ export function Holdings() {
         getCustomerHoldings,
         dynamicTabs,
     } = useCustomerHoldings()
-    const { customerId } = useParams()
     const { isMobile } = useViewPort()
 
     return (

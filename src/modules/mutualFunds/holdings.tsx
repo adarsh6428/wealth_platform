@@ -46,6 +46,7 @@ export function Holdings() {
     const theme = useTheme()
     const { symbol } = useCountryContext()
     const {
+        holdings,
         transactions,
         userHoldings,
         holdingSummaryValues,
@@ -99,6 +100,20 @@ export function Holdings() {
                             },
                         }}
                     >
+                        <Tab
+                            sx={{
+                                backgroundColor:
+                                    tabValue === 'all'
+                                        ? 'info.main'
+                                        : 'primary.dark',
+                            }}
+                            label={`All (${
+                                holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                                    (client) => client.customerHoldings.holdings
+                                ).length ?? 0
+                            })`}
+                            value="all"
+                        />
                         {existingHolders.isSelfExisting && (
                             <Tab
                                 sx={{
@@ -361,7 +376,7 @@ export function Holdings() {
                                 <Stack direction="column" gap={2}>
                                     {userHoldings?.map((holding) => (
                                         <Link
-                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
+                                            to={`/mutual-funds/details/${customerId}/${holding.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
                                             key={
                                                 holding.schemeCode +
                                                 holding.folioNumber
@@ -454,7 +469,9 @@ export function Holdings() {
                                     variant="outlined"
                                     color="secondary"
                                     href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
-                                    disabled={tabValue === ''}
+                                    disabled={
+                                        tabValue === '' || tabValue === 'all'
+                                    }
                                 >
                                     VIEW ALL TRANSACTIONS
                                 </Button>

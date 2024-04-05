@@ -151,7 +151,7 @@ export const Switch = () => {
                                                 fullWidth
                                                 variant="outlined"
                                             >
-                                                Send Authorization Link
+                                                Initiate Switch
                                             </LoadingButton>
                                         </Stack>
                                     </ButtonContainer>

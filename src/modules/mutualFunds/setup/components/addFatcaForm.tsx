@@ -19,6 +19,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { TFatcaRegistrationSchema } from 'src/utilities'
 import {
@@ -60,6 +61,7 @@ export const AddFatcaFormDialog = ({
 }: IFatcaFormProps) => {
     const { customerData } = useCustomerContext()
     const fatcaRegistrationForm = useFormContext<TFatcaRegistrationSchema>()
+    const { isDesktop } = useViewPort()
 
     return (
         <Dialog
@@ -68,6 +70,7 @@ export const AddFatcaFormDialog = ({
             PaperProps={{
                 sx: {
                     backgroundColor: 'background.default',
+                    maxWidth: isDesktop ? '1200px' : 'inherit',
                 },
             }}
         >

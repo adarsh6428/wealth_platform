@@ -12,6 +12,7 @@ import {
     Header,
     TextInput,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { PhysicalMandateVerification } from './physicalMandate'
 
@@ -52,15 +53,21 @@ export const AddMandateFormDialog = ({
     isLoading,
 }: AddMandateFormDialogProps) => {
     const { watch, trigger } = useFormContext()
+    const { isMobile } = useViewPort()
     const { customerData } = useCustomerContext()
     const mandateForm = useFormContext()
     return (
         <Dialog
             open={open}
-            fullScreen
+            fullScreen={isMobile}
+            maxWidth="md"
             PaperProps={{
                 sx: {
                     backgroundColor: 'background.default',
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {
+                        display: 'none',
+                    },
                 },
             }}
         >

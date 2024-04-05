@@ -10,6 +10,7 @@ import {
     Button,
     Chip,
     Collapse,
+    Container,
     Dialog,
     Divider,
     IconButton,
@@ -58,9 +59,10 @@ export function Holdings() {
         dynamicTabs,
     } = useCustomerHoldings()
     const { customerId } = useParams()
+    const { isMobile } = useViewPort()
 
     return (
-        <Stack minHeight="100dvh">
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <MutualFundsHeader />
             {getCustomerHoldings.isFetching || !dynamicTabs ? (
                 <LoadingAnimation />
@@ -639,13 +641,14 @@ export function Holdings() {
                     </ReportsDialog>
                 </TabContext>
             )}
-        </Stack>
+        </Container>
     )
 }
 
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     flex: 1,
+    height: '100dvh',
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

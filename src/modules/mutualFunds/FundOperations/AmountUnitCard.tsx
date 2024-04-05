@@ -91,7 +91,7 @@ export const AmountUnitCard = ({
                     <Stack>
                         <Typography variant="h6" textAlign="end">
                             {isUnitSelected
-                                ? `${form.watch('units') ?? 0} U`
+                                ? `${form.watch('units') === '' ? 0 : form.watch('units') ?? 0} U`
                                 : formatCurrency(form.watch('amount') ?? 0, {
                                       maximumFractionDigits: 2,
                                   })}

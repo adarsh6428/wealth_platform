@@ -73,7 +73,9 @@ export const AmountUnitSection = ({
                             padding: '14px',
                         },
                     }}
-                    // type="number"
+                    type="number"
+                    allowDecimal
+                    decimalPlaces={3}
                 />
             ) : (
                 <CurrencyInput
@@ -90,6 +92,8 @@ export const AmountUnitSection = ({
                     disabled={form.watch('allRedeem')}
                     label=""
                     name="amount"
+                    allowDecimal
+                    decimalPlaces={2}
                     onChangeAction={(value) => {
                         form.setValue(
                             'units',

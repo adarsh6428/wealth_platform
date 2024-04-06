@@ -89,6 +89,7 @@ export const useBankAccounts = ({
                         isSaveDisabled: true,
                         isPrimary: bank.isPrimary,
                         accType: bank.accType,
+                        bankName: bank.bankName,
                     })
                 )
                 bankDetailsForm.reset({
@@ -100,6 +101,7 @@ export const useBankAccounts = ({
                                   bankAccountHolder: '',
                                   bankAccountNumber: '',
                                   ifscCode: '',
+                                  bankName: '',
                                   isSaveDisabled: true,
                                   bankRegId: null,
                                   isPrimary: true,
@@ -150,7 +152,7 @@ export const useBankAccounts = ({
                 ifscCode: bank?.ifscCode ?? '',
                 customerBankdetailsId: bank?.bankRegId ?? '',
                 accType: bank?.accType ?? 'NA',
-                bankName: 'NA',
+                bankName: bank?.bankName ?? 'NA',
                 customerId: customerId ?? '',
                 preferredCommunicationMode: 'M',
                 isPrimary: true,
@@ -203,7 +205,9 @@ export const useBankAccounts = ({
                     accType:
                         bankDetailsForm.watch(`bankAccounts.${id}.accType`) ||
                         'NA',
-                    bankName: 'NA',
+                    bankName:
+                        bankDetailsForm.watch(`bankAccounts.${id}.bankName`) ||
+                        'NA',
                     preferredCommunicationMode: 'M',
                     isPrimary:
                         bankDetailsForm.watch(`bankAccounts.${id}.isPrimary`) ??

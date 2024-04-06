@@ -23,6 +23,7 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { FREQUENCIES_WITHOUT_DATE } from '.'
 import { CutOffTimings } from './CutOffTimings'
 import {
     IFolioDetails,
@@ -103,21 +104,29 @@ const InvestmentForm = ({
                     autoComplete="off"
                 />
                 {maximumAmount !== 0
-                    ? (amount > maximumAmount ||
+                    ? // SIP
+                      (amount > maximumAmount ||
                           amount < minimumAmount ||
-                          amount > filteredMandateAmount) && (
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
                           <Typography color="error" variant="caption">
                               Amount must be between {minimumAmount} and{' '}
                               {filteredMandateAmount || maximumAmount}
                           </Typography>
                       )
-                    : (amount < minimumAmount ||
-                          amount > filteredMandateAmount) && (
+                    : // Lumpsum
+                      (amount < minimumAmount ||
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
                           <Typography color="error" variant="caption">
-                              {filteredMandateAmount
-                                  ? ` Amount must be between ${minimumAmount} and 
-                                ${filteredMandateAmount}`
-                                  : `Amount must be greater than ${minimumAmount}`}
+                              {!!filteredMandateAmount &&
+                                  amount > filteredMandateAmount &&
+                                  ` Amount must be between ${minimumAmount} and 
+                                ${filteredMandateAmount}`}
+                              {((!!filteredMandateAmount &&
+                                  amount < filteredMandateAmount) ||
+                                  amount < minimumAmount) &&
+                                  `Amount must be greater than ${minimumAmount}`}
                           </Typography>
                       )}
                 {!!formData.watch('amount') && (
@@ -144,8 +153,11 @@ const InvestmentForm = ({
                                     onChange={(e) => {
                                         formData.register('date').onChange(e)
                                         if (
-                                            formData?.watch('frequency') ===
-                                            'DAILY'
+                                            FREQUENCIES_WITHOUT_DATE.includes(
+                                                formData
+                                                    ?.watch('frequency')
+                                                    ?.toUpperCase()
+                                            )
                                         ) {
                                             formData.setValue('date', null)
                                         }
@@ -153,8 +165,9 @@ const InvestmentForm = ({
                                 />
                             </Stack>
 
-                            {formData.watch('frequency')?.toUpperCase() !==
-                                'DAILY' && (
+                            {!FREQUENCIES_WITHOUT_DATE.includes(
+                                formData?.watch('frequency')?.toUpperCase()
+                            ) && (
                                 <Stack flex={1}>
                                     <DropDown
                                         disabled={

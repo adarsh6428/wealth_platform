@@ -1,6 +1,7 @@
-import { Stack } from '@mui/material'
+import { Container } from '@mui/material'
 import { useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import {
     EFundSetupSteps,
     useMFSetupFormContext,
@@ -20,6 +21,7 @@ export const FundSetupForm = () => {
     const { activeFundSetupStep } = useMFSetupFormContext()
     const [searchParam] = useSearchParams()
     const userType = searchParam.get('investingFor')
+    const { isMobile } = useViewPort()
 
     const filteredFundSetupSteps = useMemo(() => {
         const userTypeSteps = {
@@ -37,7 +39,7 @@ export const FundSetupForm = () => {
     }, [userType])
 
     return (
-        <Stack height="100dvh">
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <MutualFundsSetupStatus />
 
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
@@ -52,6 +54,6 @@ export const FundSetupForm = () => {
             {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
                 <MandateRegistration />
             )}
-        </Stack>
+        </Container>
     )
 }

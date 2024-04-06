@@ -2,7 +2,12 @@ import { MoreVert } from '@mui/icons-material'
 import { Box, Card, Divider, Stack, Typography, styled } from '@mui/material'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { EActivityPriority, IActivityDetails, Nullable } from 'src/utilities'
+import {
+    EActivityPriority,
+    IActivityDetails,
+    Nullable,
+    getActivityPriorityColor,
+} from 'src/utilities'
 import { ActivityDetails } from '.'
 
 interface IActivityProps {
@@ -24,6 +29,7 @@ const getDividerColor = (priority: 'HIGH' | 'MEDIUM' | 'LOW') => {
             return 'common.white'
     }
 }
+
 export const ActivityCard = ({
     activity,
     onClickAction,
@@ -35,7 +41,7 @@ export const ActivityCard = ({
         <Divider
             sx={{
                 border: '2px solid',
-                borderColor: getDividerColor(
+                borderColor: getActivityPriorityColor(
                     EActivityPriority[
                         activity.activityName as keyof typeof EActivityPriority
                     ]
@@ -70,7 +76,7 @@ export const Activities = ({
         <ActivitiesStyled direction="column">
             <ActivityDetails
                 allActivities={allActivities ?? null}
-                color={getDividerColor(
+                color={getActivityPriorityColor(
                     EActivityPriority[
                         selectedActivity?.activityName as keyof typeof EActivityPriority
                     ] ?? 'HIGH'

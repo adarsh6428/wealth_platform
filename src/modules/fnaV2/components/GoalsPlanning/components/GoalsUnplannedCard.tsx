@@ -16,7 +16,7 @@ export const GoalsUnplannedCard = () => {
     )?.goalOptions
 
     return (
-        <Card sx={{ borderRadius: 4, mx: 2, mb: 4 }}>
+        <Card sx={{ borderRadius: 4, mb: 2 }}>
             <Stack p={2} gap={1} alignItems="center">
                 <Box component="img" src="/assets/icons/release_alert.svg" />
                 <Typography variant="h5">

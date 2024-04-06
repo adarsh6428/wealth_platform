@@ -204,6 +204,12 @@ export const AddAccounts = ({
                                                             )}
                                                         </Stack>
                                                         <Typography variant="body2">
+                                                            Bank Name:{' '}
+                                                            {watch(
+                                                                `bankAccounts.${index}.bankName`
+                                                            )}
+                                                        </Typography>
+                                                        <Typography variant="body2">
                                                             A/C: XXXX XXXX{' '}
                                                             {watch(
                                                                 `bankAccounts.${index}.bankAccountNumber`
@@ -225,6 +231,12 @@ export const AddAccounts = ({
                                                     fullWidth
                                                     textOnly
                                                 /> */}
+                                                        <TextInput
+                                                            name={`bankAccounts.${index}.bankName`}
+                                                            label="Bank Name*"
+                                                            placeholder="Enter Bank Name"
+                                                            uppercaseOnly
+                                                        />
                                                         <TextInput
                                                             name={`bankAccounts.${index}.bankAccountNumber`}
                                                             label="Account Number*"
@@ -323,6 +335,7 @@ export const AddAccounts = ({
                                         {
                                             id: watch('bankAccounts')?.length,
                                             bankAccountHolder: '',
+                                            bankName: '',
                                             bankAccountNumber: '',
                                             ifscCode: '',
                                             isSaveDisabled: true,

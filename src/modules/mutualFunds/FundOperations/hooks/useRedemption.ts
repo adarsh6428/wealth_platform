@@ -10,11 +10,11 @@ import {
     useLoginStore,
     useMutualFundsContext,
 } from 'src/providers'
-import { IAddToCartRequest, Nullable } from 'src/utilities'
+import { IAddToCartRequest, IExitLoadDetail, Nullable } from 'src/utilities'
 import { redeemMFResolver } from 'src/utilities/validation/redeem.resolver'
-import { IExitLoadDetail, ORDER_TYPE_MAP } from '..'
-import { useExitLoad } from './useExitLoad'
-import { useExitLoadData } from './useExitLoadData'
+import { ORDER_TYPE_MAP } from '../..'
+import { useExitLoad } from '../../hooks/useExitLoad'
+import { useExitLoadData } from '../../hooks/useExitLoadData'
 
 export const useRedemption = () => {
     const [isUnitSelected, setIsUnitSelected] = useState(false)
@@ -22,7 +22,8 @@ export const useRedemption = () => {
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
     const { userLoggedInData } = useLoginStore()
-    const { holdingDetails } = useHoldingsContext()
+    const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
+        useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
     const { customerData } = useCustomerContext()
@@ -42,12 +43,14 @@ export const useRedemption = () => {
                 unitsMultiplier:
                     holdingDetails?.bseschememaster?.redemptionqtymultiplier ??
                     0.001,
-                maxAmount:
-                    holdingDetails?.bseschememaster?.redemptionamountmaximum ||
+                maxAmount: Math.min(
+                    holdingDetails?.bseschememaster?.redemptionamountmaximum ??
+                        Infinity,
                     Math.trunc(
                         (exitLoadData?.totalAvailableUnits ?? 0) *
                             (holdingDetails?.nav ?? 0)
-                    ),
+                    )
+                ),
                 minAmount:
                     holdingDetails?.bseschememaster?.redemptionamountminimum ??
                     0,
@@ -126,5 +129,6 @@ export const useRedemption = () => {
         setIsUnitSelected,
         postToCart,
         exitLoad,
+        isAPIsLoading: holdingBySchemeCodeAndFolioNo?.isLoading,
     }
 }

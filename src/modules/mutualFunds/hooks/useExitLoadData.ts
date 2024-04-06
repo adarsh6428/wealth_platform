@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import { Nullable } from 'src/utilities'
-import { IExitLoadDetail } from '../redemption'
+import { IExitLoadDetail, Nullable } from 'src/utilities'
 
 interface UseExitLoadProps {
     exitLoadDetails: Nullable<IExitLoadDetail[]>

@@ -6,8 +6,7 @@ import { useParams } from 'react-router-dom'
 import { useDebounce } from 'src/hooks'
 import { getApiUrl } from 'src/http'
 import { useHoldingsContext } from 'src/providers'
-import { Nullable } from 'src/utilities'
-import { IExitLoadDetail } from '..'
+import { IExitLoadDetail, Nullable } from 'src/utilities'
 
 interface UseExitLoadProps {
     units: number

@@ -7,7 +7,7 @@ import {
 import { FC } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { useCountryContext } from 'src/providers'
-import { numberRegex } from 'src/utilities'
+import { getDecimalRegex, numberRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 export const CurrencyInput: FC<
@@ -17,6 +17,8 @@ export const CurrencyInput: FC<
         inWords?: boolean
         formControlProps?: Omit<FormControlProps, 'children'>
         onChangeAction?: (value: string | number) => void
+        allowDecimal?: boolean
+        decimalPlaces?: number
     }
 > = ({
     label,
@@ -27,6 +29,8 @@ export const CurrencyInput: FC<
     formControlProps,
     inputProps,
     onChangeAction,
+    allowDecimal,
+    decimalPlaces,
     ...props
 }) => {
     const { control, register, setValue } = useFormContext()
@@ -64,7 +68,15 @@ export const CurrencyInput: FC<
                         onChangeAction?.(e.target.value)
                         return
                     }
-                    if (numberRegex.test(e.target.value)) {
+                    if (
+                        allowDecimal &&
+                        getDecimalRegex(decimalPlaces).test(e.target.value)
+                    ) {
+                        setValue(name, e.target.value)
+                        onChangeAction?.(e.target.value)
+                        return
+                    }
+                    if (!allowDecimal && numberRegex.test(e.target.value)) {
                         setValue(name, Math.abs(Number(e.target.value)))
                         onChangeAction?.(Math.abs(Number(e.target.value)))
                         return

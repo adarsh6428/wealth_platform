@@ -1,5 +1,13 @@
 import { Close } from '@mui/icons-material'
-import { Box, Button, Card, IconButton, Stack, Typography } from '@mui/material'
+import {
+    Box,
+    Button,
+    Card,
+    Container,
+    IconButton,
+    Stack,
+    Typography,
+} from '@mui/material'
 import { FC, SetStateAction } from 'react'
 import { Document, Page } from 'react-pdf'
 import { useMutation, useQueryClient } from 'react-query'
@@ -31,7 +39,7 @@ export const DocumentUploadCard: FC<IDocumentUploadCard> = ({
     backDocDetail,
     setBackDocDetail,
 }) => (
-    <>
+    <Container sx={{ px: 0 }}>
         <Stack bgcolor="background.default" p={2}>
             <IconButton sx={{ alignSelf: 'flex-start' }} onClick={onClose}>
                 <Close />
@@ -64,7 +72,7 @@ export const DocumentUploadCard: FC<IDocumentUploadCard> = ({
                 Save Document
             </Button>
         </ButtonContainer>
-    </>
+    </Container>
 )
 
 interface IDocUploadCard {

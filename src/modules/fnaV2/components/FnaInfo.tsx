@@ -1,9 +1,10 @@
 import { BorderColorOutlined } from '@mui/icons-material'
-import { Button, Stack } from '@mui/material'
+import { Button, Container, Stack } from '@mui/material'
 import { Fragment, useEffect, useRef } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import {
     IFNAGroup,
@@ -19,6 +20,8 @@ import { useFnaReport } from './FnaReportPdf/useFnaReport'
 import { RetirementFNA } from './RetirementFNA'
 
 export const FnaInfo = () => {
+    const { isMobile } = useViewPort()
+
     const ref = useRef<HTMLDivElement | null>(null)
     const { customerData } = useCustomerContext()
     const FNAQuestions = Object.entries(FnaV2Constants(customerData)) as [
@@ -49,7 +52,7 @@ export const FnaInfo = () => {
     }, [showFnaPreview])
     if (!fnaForm || !retirementForm) return
     return (
-        <>
+        <Container disableGutters={isMobile}>
             <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack ref={ref}>
                 <Header
@@ -69,59 +72,67 @@ export const FnaInfo = () => {
                         },
                     }}
                 />
-                <FormProvider {...fnaForm}>
-                    <FnaScore
-                        open={showScore && !isGeneratingPdf}
-                        setOpen={setShowScore}
-                        onShareClick={handleDownload}
-                    />
-                    <Stack p={2} spacing={2}>
-                        {showFnaPreview ? (
-                            <FnaPreview retirementData={retirementData} />
-                        ) : (
-                            <Stack gap={1}>
-                                {FNAQuestions.map(([key, fna], index) => (
-                                    <Fragment key={fna.value}>
-                                        <FnaGroup fna={fna} index={index} />
-                                        {key === 'financialSafeguards' && (
-                                            <FormProvider {...retirementForm}>
-                                                <RetirementFNA
-                                                    onRetirementSubmit={
-                                                        onRetirementSubmit
-                                                    }
-                                                />
-                                            </FormProvider>
-                                        )}
-                                    </Fragment>
-                                ))}
-                            </Stack>
+                <Container>
+                    <FormProvider {...fnaForm}>
+                        <FnaScore
+                            open={showScore && !isGeneratingPdf}
+                            setOpen={setShowScore}
+                            onShareClick={handleDownload}
+                        />
+                        <Stack pt={2} spacing={2}>
+                            {showFnaPreview ? (
+                                <FnaPreview retirementData={retirementData} />
+                            ) : (
+                                <Stack gap={1}>
+                                    {FNAQuestions.map(([key, fna], index) => (
+                                        <Fragment key={fna.value}>
+                                            <FnaGroup fna={fna} index={index} />
+                                            {key === 'financialSafeguards' && (
+                                                <FormProvider
+                                                    {...retirementForm}
+                                                >
+                                                    <RetirementFNA
+                                                        onRetirementSubmit={
+                                                            onRetirementSubmit
+                                                        }
+                                                    />
+                                                </FormProvider>
+                                            )}
+                                        </Fragment>
+                                    ))}
+                                </Stack>
+                            )}
+                        </Stack>
+                    </FormProvider>
+                    <Stack
+                        direction="column"
+                        gap={2}
+                        py={2}
+                        bgcolor={
+                            showFnaPreview
+                                ? 'background.paper'
+                                : 'background.default'
+                        }
+                    >
+                        <Button
+                            onClick={handleNext}
+                            fullWidth
+                            variant="contained"
+                        >
+                            Calculate Score
+                        </Button>
+                        {!showFnaPreview && (
+                            <Button
+                                onClick={handlePreview}
+                                fullWidth
+                                variant="outlined"
+                            >
+                                See Preview
+                            </Button>
                         )}
                     </Stack>
-                </FormProvider>
-                <Stack
-                    direction="column"
-                    gap={2}
-                    p={2}
-                    bgcolor={
-                        showFnaPreview
-                            ? 'background.paper'
-                            : 'background.default'
-                    }
-                >
-                    <Button onClick={handleNext} fullWidth variant="contained">
-                        Calculate Score
-                    </Button>
-                    {!showFnaPreview && (
-                        <Button
-                            onClick={handlePreview}
-                            fullWidth
-                            variant="outlined"
-                        >
-                            See Preview
-                        </Button>
-                    )}
-                </Stack>
+                </Container>
             </Stack>
-        </>
+        </Container>
     )
 }

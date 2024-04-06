@@ -11,7 +11,7 @@ import {
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CustomerDetailsCard, Header } from 'src/components'
-import { useDebouncedValue } from 'src/hooks'
+import { useDebouncedValue, useViewPort } from 'src/hooks'
 import { IQuickLinks } from 'src/utilities'
 import { useQuickLinkDetail } from '..'
 
@@ -19,6 +19,7 @@ interface IQuickLinkProps {
     quickLink: IQuickLinks[]
 }
 export const QuickLinkDetailDialog = ({ quickLink }: IQuickLinkProps) => {
+    const { isDesktop } = useViewPort()
     const [searchParam, setSearchParam] = useSearchParams()
 
     const displayValue = quickLink?.find(
@@ -51,6 +52,7 @@ export const QuickLinkDetailDialog = ({ quickLink }: IQuickLinkProps) => {
                 sx: {
                     width: '100%',
                     backgroundColor: theme.palette.background.default,
+                    maxWidth: isDesktop ? '30%' : '100%',
                 },
             }}
         >

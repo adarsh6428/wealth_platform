@@ -4,6 +4,7 @@ import { Box, Button, Card, Divider, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext, useMFSetupFormContext } from 'src/providers'
 import { AddFatcaFormDialog, useFatcaRegistration } from '..'
 
@@ -13,6 +14,7 @@ export const countryOptions = [
 ]
 
 export const FatcaRegistration = () => {
+    const { isDesktop } = useViewPort()
     const [isEditingFatca, setIsEditingFatca] = useState(false)
     const { customerData } = useCustomerContext()
     const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
@@ -121,7 +123,7 @@ export const FatcaRegistration = () => {
                     ))}
                 </Stack>
             </Stack>
-            <ButtonContainer>
+            <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     fullWidth
                     variant="contained"

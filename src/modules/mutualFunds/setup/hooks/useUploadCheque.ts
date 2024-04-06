@@ -109,6 +109,7 @@ export const useChequeUpload = (onDialogClose: () => void) => {
                     ? minorDetails?.customerId
                     : customerId,
             ipaddress,
+            isEmail: true,
             bseClientCode: bseClientDetails?.bseRegistrationId || bseId,
         })
     })

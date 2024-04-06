@@ -27,7 +27,10 @@ export const HoldingsProvider: FC<PropsWithChildren> = () => {
             enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,
         }
     )
-    const value = useMemo(() => ({ holdingDetails }), [holdingDetails])
+    const value = useMemo(
+        () => ({ holdingDetails, holdingBySchemeCodeAndFolioNo }),
+        [holdingBySchemeCodeAndFolioNo, holdingDetails]
+    )
 
     return (
         <HoldingsContext.Provider value={value}>

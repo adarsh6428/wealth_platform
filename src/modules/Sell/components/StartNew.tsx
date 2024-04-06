@@ -35,6 +35,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { ILead, useStartNew } from '..'
 
 interface IStartNewProps {
@@ -303,6 +304,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
         [limit, searchedLeads]
     )
     const { watch } = startNewForm
+    const { isMobile } = useViewPort()
 
     return (
         <FormProvider {...startNewForm}>
@@ -518,7 +520,7 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
 
                     <ButtonContainer
                         sx={{
-                            bottom: '56px',
+                            bottom: isMobile ? '56px' : '0px',
                             borderBottom: '1px solid',
                             borderColor: 'common.white',
                             justifyContent: 'space-around',

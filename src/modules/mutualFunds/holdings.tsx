@@ -10,6 +10,7 @@ import {
     Button,
     Chip,
     Collapse,
+    Container,
     Dialog,
     Divider,
     IconButton,
@@ -45,7 +46,9 @@ export function Holdings() {
     const [isShowingTransactions, setIsShowingTransactions] = useState(false)
     const theme = useTheme()
     const { symbol } = useCountryContext()
+    const { customerId } = useParams()
     const {
+        holdings,
         transactions,
         userHoldings,
         holdingSummaryValues,
@@ -57,10 +60,10 @@ export function Holdings() {
         getCustomerHoldings,
         dynamicTabs,
     } = useCustomerHoldings()
-    const { customerId } = useParams()
+    const { isMobile } = useViewPort()
 
     return (
-        <Stack minHeight="100dvh">
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <MutualFundsHeader />
             {getCustomerHoldings.isFetching || !dynamicTabs ? (
                 <LoadingAnimation />
@@ -99,6 +102,20 @@ export function Holdings() {
                             },
                         }}
                     >
+                        <Tab
+                            sx={{
+                                backgroundColor:
+                                    tabValue === 'all'
+                                        ? 'info.main'
+                                        : 'primary.dark',
+                            }}
+                            label={`All (${
+                                holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                                    (client) => client.customerHoldings.holdings
+                                ).length ?? 0
+                            })`}
+                            value="all"
+                        />
                         {existingHolders.isSelfExisting && (
                             <Tab
                                 sx={{
@@ -201,7 +218,9 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.investedValue}
+                                            {holdingSummaryValues.investedValue.toFixed(
+                                                2
+                                            )}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -359,7 +378,7 @@ export function Holdings() {
                                 <Stack direction="column" gap={2}>
                                     {userHoldings?.map((holding) => (
                                         <Link
-                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
+                                            to={`/mutual-funds/details/${customerId}/${holding.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
                                             key={
                                                 holding.schemeCode +
                                                 holding.folioNumber
@@ -408,7 +427,9 @@ export function Holdings() {
                                                     </Typography>
                                                     <Typography variant="overline">
                                                         {symbol}
-                                                        {holding.currentValue}
+                                                        {holding.currentValue.toFixed(
+                                                            2
+                                                        )}
                                                     </Typography>
                                                 </Stack>
                                                 <Stack
@@ -450,7 +471,9 @@ export function Holdings() {
                                     variant="outlined"
                                     color="secondary"
                                     href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
-                                    disabled={tabValue === ''}
+                                    disabled={
+                                        tabValue === '' || tabValue === 'all'
+                                    }
                                 >
                                     VIEW ALL TRANSACTIONS
                                 </Button>
@@ -635,13 +658,14 @@ export function Holdings() {
                     </ReportsDialog>
                 </TabContext>
             )}
-        </Stack>
+        </Container>
     )
 }
 
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     flex: 1,
+    height: '100dvh',
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

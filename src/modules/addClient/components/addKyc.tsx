@@ -1,7 +1,6 @@
 import { BorderColorOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
-    Box,
     Button,
     Checkbox,
     Divider,
@@ -147,7 +146,7 @@ const KYCForm = () => {
                 <PersonalDetails />
             ) : (
                 <FormProvider {...form}>
-                    <>
+                    <Stack width="100%" minHeight="90dvh">
                         <Stack
                             className="form-container"
                             component="form"
@@ -365,7 +364,7 @@ const KYCForm = () => {
                             </Stack>
                         </Stack>
                         {isOtpSent ? null : (
-                            <Box component="div" className="bottom-button">
+                            <ButtonContainer>
                                 {watch('consentForKyc') && isValid ? (
                                     <ButtonContainer>
                                         <LoadingButton
@@ -380,20 +379,20 @@ const KYCForm = () => {
                                         </LoadingButton>
                                     </ButtonContainer>
                                 ) : (
-                                    <ButtonContainer>
-                                        <Button
-                                            className="button"
-                                            variant="contained"
-                                            onClick={handleSkipKyc}
-                                            fullWidth
-                                        >
-                                            Skip Kyc & Enter Data Manually
-                                        </Button>
-                                    </ButtonContainer>
+                                    // </ButtonContainer>
+                                    // <ButtonContainer>
+                                    <Button
+                                        className="button"
+                                        variant="contained"
+                                        onClick={handleSkipKyc}
+                                        fullWidth
+                                    >
+                                        Skip Kyc & Enter Data Manually
+                                    </Button>
                                 )}
-                            </Box>
+                            </ButtonContainer>
                         )}
-                    </>
+                    </Stack>
                 </FormProvider>
             )}
         </Stack>

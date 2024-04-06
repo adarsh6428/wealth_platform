@@ -22,3 +22,8 @@ export const arnRegex = /^(?!000000)[0-9]{6}$/
 export const alphabetsRegex = /[^a-zA-Z ]/g
 export const alphabetsnospaceRegex = /[^a-zA-Z]/g
 export const numericRegex = /[^0-9]/g
+export const decimalRegex = /^\d*\.?\d*$/
+export const getDecimalRegex = (decimalPlaces?: number) =>
+    decimalPlaces != null
+        ? new RegExp(`^\\d*\\.?\\d{0,${decimalPlaces}}$`)
+        : decimalRegex

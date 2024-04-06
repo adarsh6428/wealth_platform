@@ -5,6 +5,7 @@ import {
     alphaNumericRegex,
     alphabetsRegex,
     alphabetsnospaceRegex,
+    getDecimalRegex,
     maskString,
     numberRegex,
 } from 'src/utilities'
@@ -23,6 +24,8 @@ type ITextInputProps = OutlinedInputProps & {
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
     alphaNumericOnly?: boolean
+    allowDecimal?: boolean
+    decimalPlaces?: number
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -38,6 +41,8 @@ export const TextInput: FC<ITextInputProps> = ({
     alphabetsOnly = false,
     alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
+    allowDecimal,
+    decimalPlaces,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -83,9 +88,12 @@ export const TextInput: FC<ITextInputProps> = ({
                 }
                 onChange={(e) => {
                     let value = e.target.value.trimStart()
+
                     if (
                         type === 'number' &&
-                        !numberRegex.test(value) &&
+                        (allowDecimal
+                            ? !getDecimalRegex(decimalPlaces).test(value)
+                            : !numberRegex.test(value)) &&
                         value !== ''
                     ) {
                         field.onChange(field.value)

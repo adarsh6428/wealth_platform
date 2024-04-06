@@ -26,7 +26,7 @@ export const useCustomerHoldings = () => {
         isSelfExisting: false,
         isMinorExisting: false,
     })
-    const [tabValue, setTabValue] = useState<string>('self')
+    const [tabValue, setTabValue] = useState<string>('all')
 
     const getCustomerHoldings = useQuery(
         ['getCustomerHoldings'],
@@ -39,6 +39,7 @@ export const useCustomerHoldings = () => {
 
         {
             onSuccess: (res) => {
+                // console.log(res.data)
                 const resData: IHoldings = res?.data.response
                 setHoldingsResp(resData)
                 const isJointExisting =
@@ -60,7 +61,7 @@ export const useCustomerHoldings = () => {
                 })
             },
             onError: (error: AxiosError) => console.log(error),
-            enabled: !!customerId && !holdings,
+            enabled: !!customerId,
         }
     )
 
@@ -127,7 +128,47 @@ export const useCustomerHoldings = () => {
             bseId: '',
             xirr: 0,
         }
-        if (tabValue === 'self') {
+        if (tabValue === 'all') {
+            const allHoldings =
+                holdings?.relatedCustomerTransactionsAndHoldings.reduce(
+                    (acc, client) => {
+                        if (
+                            client.customerHoldings &&
+                            client.customerHoldings.holdings
+                        ) {
+                            client.customerHoldings.holdings.forEach((item) => {
+                                acc.totalValue += item.currentValue
+                                acc.investedValue += item.amountInvested
+                                acc.amountChange += item.oneDayAmountChange
+                            })
+                        }
+                        return acc
+                    },
+                    { totalValue: 0, investedValue: 0, amountChange: 0 }
+                )
+            holdingSummaryValues = {
+                totalValue: Number(allHoldings?.totalValue?.toFixed(2)) || 0,
+                investedValue:
+                    Number(allHoldings?.investedValue.toFixed(2)) || 0,
+                amountChange: Number(allHoldings?.amountChange.toFixed(2)) || 0,
+                bseId:
+                    holdings?.relatedCustomerTransactionsAndHoldings?.[0]
+                        ?.clientCode ?? '',
+                xirr: Number(holdings?.overAllXirr?.toFixed(2)) || 0,
+            }
+            transactions =
+                holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                    (client) => client.allTransactions
+                ) ?? []
+            userHoldings =
+                holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                    (client) =>
+                        client.customerHoldings.holdings.map((item) => ({
+                            ...item,
+                            bseId: client.clientCode,
+                        }))
+                ) ?? []
+        } else if (tabValue === 'self') {
             const selfValues = selfHoldings?.customerHoldings?.holdings?.reduce(
                 (acc, item) => ({
                     totalValue: acc.totalValue + item.currentValue,
@@ -148,10 +189,14 @@ export const useCustomerHoldings = () => {
                     ) || 0,
             }
             transactions = selfHoldings?.allTransactions ?? []
-            userHoldings = selfHoldings?.customerHoldings.holdings ?? []
+            userHoldings =
+                selfHoldings?.customerHoldings.holdings.map((item) => ({
+                    ...item,
+                    bseId: holdingSummaryValues.bseId,
+                })) ?? []
         } else {
             const selectedTabHoldings = dynamicTabs.find(
-                (item) => item.label === tabValue
+                (item) => item.label === tabValue || tabValue === 'all'
             )
             const tabHoldingValues =
                 selectedTabHoldings?.value?.customerHoldings?.holdings?.reduce(
@@ -181,7 +226,12 @@ export const useCustomerHoldings = () => {
                 ),
             }
             userHoldings =
-                selectedTabHoldings?.value?.customerHoldings?.holdings ?? []
+                selectedTabHoldings?.value?.customerHoldings?.holdings.map(
+                    (item) => ({
+                        ...item,
+                        bseId: holdingSummaryValues.bseId,
+                    })
+                ) ?? []
             transactions = selectedTabHoldings?.value?.allTransactions ?? []
         }
         // if (tabValue === 'joint') {
@@ -244,6 +294,8 @@ export const useCustomerHoldings = () => {
         }
     }, [
         dynamicTabs,
+        holdings?.overAllXirr,
+        holdings?.relatedCustomerTransactionsAndHoldings,
         selfHoldings?.allTransactions,
         selfHoldings?.clientCode,
         selfHoldings?.customerHoldings.holdings,
@@ -256,6 +308,8 @@ export const useCustomerHoldings = () => {
             setTabValue(
                 existingHolders.isSelfExisting ? 'self' : dynamicTabs[0].label
             )
+        } else {
+            setTabValue('self')
         }
     }, [dynamicTabs, existingHolders.isSelfExisting])
 

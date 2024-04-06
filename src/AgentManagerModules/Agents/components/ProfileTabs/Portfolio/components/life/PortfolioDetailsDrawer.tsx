@@ -12,8 +12,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { AddClaimDialog } from '.'
-import { PortfolioItem } from '../portfolio.constants'
+import { AddClaimDialog, PortfolioItem } from '.'
 
 interface PortfolioDetailsDrawerProps {
     portfolioDetailsOpen: boolean

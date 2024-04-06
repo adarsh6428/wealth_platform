@@ -1,6 +1,7 @@
 import { ExpandMoreOutlined } from '@mui/icons-material'
 import { Box, Button, Card, Collapse, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
+import { useParams } from 'react-router-dom'
 
 interface IOfferMotor {
     id: number
@@ -18,6 +19,7 @@ interface IOfferMotor {
 
 export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
     const [isMoreAddOnsOpen, setIsMoreAddOnsOpen] = useState<boolean>(false)
+    const { customerId } = useParams()
     return (
         <Card sx={{ p: 2, borderRadius: 2 }}>
             <Stack gap={2}>
@@ -47,6 +49,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                     justifyContent="center"
                     flexDirection="row"
                     gap={1}
+                    onClick={() => setIsMoreAddOnsOpen((p) => !p)}
                 >
                     <Typography variant="body2">
                         {
@@ -63,7 +66,6 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                                 : 'none',
                             transition: '0.1s',
                         }}
-                        onClick={() => setIsMoreAddOnsOpen((p) => !p)}
                     />
                 </Stack>
             </Stack>
@@ -103,6 +105,7 @@ export const MotorOfferCard = ({ offer }: { offer: IOfferMotor }) => {
                 variant="contained"
                 fullWidth
                 sx={{ mt: 2, backgroundColor: 'primary.dark' }}
+                href={`/${customerId}/motor-insurance/payment`}
             >
                 <Stack
                     gap={0.5}

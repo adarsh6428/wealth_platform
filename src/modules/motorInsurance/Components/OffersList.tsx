@@ -19,7 +19,7 @@ import {
 } from '@mui/material'
 import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Header, InputWrapper } from 'src/components'
+import { ButtonContainer, Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMotorInsuranceContext } from 'src/providers'
 import {
@@ -235,7 +235,7 @@ export const MotorOffersList = () => {
                     ))}
                 </Stack>
 
-                <Stack
+                <ButtonContainer
                     sx={{
                         gap: 1.5,
                         position: isDesktop ? 'relative' : 'fixed',
@@ -264,7 +264,7 @@ export const MotorOffersList = () => {
                     >
                         Sort
                     </Button>
-                </Stack>
+                </ButtonContainer>
             </Container>
 
             <SortMotorDialog

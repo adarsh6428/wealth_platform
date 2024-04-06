@@ -87,6 +87,7 @@ import {
 } from './modules/lifeInsuranceV2'
 import Login from './modules/login/login'
 import {
+    MotorInsurancePayment,
     MotorOffersList,
     VehicleDetails,
     VehicleNumber,
@@ -348,6 +349,12 @@ function App() {
                                                             path="/:customerId/motor-insurance/offers-list"
                                                             element={
                                                                 <MotorOffersList />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/payment"
+                                                            element={
+                                                                <MotorInsurancePayment />
                                                             }
                                                         />
                                                     </Route>

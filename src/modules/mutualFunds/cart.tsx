@@ -14,6 +14,7 @@ import {
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import {
     EFundSetupSteps,
@@ -118,7 +119,7 @@ export function Cart() {
         removeFromCart(cartId)
         setSelectedCarts((prev) => prev.filter((el) => el !== cartId))
     }
-
+    const { isDesktop } = useViewPort()
     return (
         <Container sx={{ px: 0 }}>
             <Stack minHeight="100vh">
@@ -234,7 +235,13 @@ export function Cart() {
                     </Stack>
                 </Stack>
 
-                <ButtonContainer>
+                <ButtonContainer
+                    sx={{
+                        justifyContent: isDesktop
+                            ? 'flex-end!important'
+                            : 'inherit',
+                    }}
+                >
                     {bseId ? (
                         <Button
                             key="sendAuthLink"
@@ -242,6 +249,7 @@ export function Cart() {
                             fullWidth
                             variant="contained"
                             disabled={selectedCarts.length === 0}
+                            sx={{ maxWidth: isDesktop ? '350px' : 'inherit' }}
                         >
                             SEND AUTHORIZATION LINK
                         </Button>
@@ -254,6 +262,9 @@ export function Cart() {
                                 key="startMFSetup"
                                 variant="contained"
                                 fullWidth
+                                sx={{
+                                    maxWidth: isDesktop ? '350px' : 'inherit',
+                                }}
                             >
                                 START MUTUAL FUND SETUP
                             </Button>

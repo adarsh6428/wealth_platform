@@ -1,5 +1,6 @@
 import { Button, Divider, Drawer, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
+import { useViewPort } from 'src/hooks'
 import { TakeActionMasters } from 'src/utilities'
 
 interface TakeActionCardProps {
@@ -16,32 +17,39 @@ export const TakeActionCard = ({
     name,
     takeActionMasters,
     status,
-}: TakeActionCardProps) => (
-    <Drawer
-        open={open}
-        onClose={() => setOpen(false)}
-        anchor="bottom"
-        sx={{
-            zIndex: '1500',
-        }}
-        PaperProps={{
-            sx: {
-                borderRadius: 4,
-                m: 2,
-            },
-        }}
-    >
-        <Stack
-            bgcolor="background.paper"
-            textAlign="center"
-            gap={2}
-            p={2}
-            direction="column"
+}: TakeActionCardProps) => {
+    const { isMobile } = useViewPort()
+    return (
+        <Drawer
+            open={open}
+            onClose={() => setOpen(false)}
+            anchor="bottom"
+            sx={{
+                zIndex: '1500',
+            }}
+            PaperProps={{
+                sx: {
+                    borderRadius: 4,
+                    m: 2,
+                    marginLeft: isMobile ? 2 : 'auto',
+                    right: !isMobile ? '138px' : '',
+                    width: !isMobile ? 'fit-content' : 'inherit',
+                    mr: 2,
+                },
+            }}
         >
-            <Typography variant="h5">Take Action</Typography>
-            <Stack direction="column" gap={1}>
-                {takeActionMasters[name as keyof typeof takeActionMasters]?.map(
-                    (item, index) =>
+            <Stack
+                bgcolor="background.paper"
+                textAlign="center"
+                gap={2}
+                p={2}
+                direction="column"
+            >
+                <Typography variant="h5">Take Action</Typography>
+                <Stack direction="column" gap={1}>
+                    {takeActionMasters[
+                        name as keyof typeof takeActionMasters
+                    ]?.map((item, index) =>
                         (status === 'REQUEST_RESCHEDULE' ||
                             status === 'REQUEST_CLOSURE') &&
                         (item.label.toLowerCase() === 'request rescheduling' ||
@@ -65,8 +73,9 @@ export const TakeActionCard = ({
                                 </Button>
                             </Fragment>
                         )
-                )}
+                    )}
+                </Stack>
             </Stack>
-        </Stack>
-    </Drawer>
-)
+        </Drawer>
+    )
+}

@@ -26,6 +26,7 @@ import {
     Header,
     RadioButtons,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import {
     IClientInfo,
     useCountryContext,
@@ -75,7 +76,7 @@ export const MutualFundsAccountSetup = () => {
     // const isJointHolderSelected = Object.values(
     //     investingAccountForm?.watch('jointHolders')
     // ).some(Boolean)
-
+    const { isDesktop } = useViewPort()
     return (
         <Container
             disableGutters
@@ -158,7 +159,13 @@ export const MutualFundsAccountSetup = () => {
 
                 <AccountDetailsCard setIsAddingForMinor={setIsAddingForMinor} />
             </Stack>
-            <ButtonContainer>
+            <ButtonContainer
+                sx={{
+                    justifyContent: isDesktop
+                        ? 'flex-end!important'
+                        : 'inherit',
+                }}
+            >
                 <LoadingButton
                     loading={postInvestingAccountDetails.isLoading}
                     disabled={
@@ -173,6 +180,9 @@ export const MutualFundsAccountSetup = () => {
                     fullWidth
                     variant="contained"
                     onClick={handleAccountSetupSubmit}
+                    sx={{
+                        maxWidth: isDesktop ? '250px' : 'inherit',
+                    }}
                 >
                     Save Progress
                 </LoadingButton>

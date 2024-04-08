@@ -38,8 +38,9 @@ export const AmountUnitCard = ({
                 'amount',
                 Math.trunc(
                     (exitLoadData?.totalAvailableUnits ?? 0) *
-                        (holdingDetails?.nav ?? 0)
-                )
+                        (holdingDetails?.nav ?? 0) *
+                        100
+                ) / 100
             )
             form.clearErrors()
             return

@@ -30,6 +30,7 @@ import {
     TextInput,
     TimeInput,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { getInitials } from 'src/utilities'
 import { ProspectComments, useCommentProspect, useUpdateProspect } from '..'
@@ -76,7 +77,7 @@ export const AddProspectPage = () => {
     const {
         formState: { isValid },
     } = prospectInputForm
-
+    const { isMobile, isDesktop } = useViewPort()
     return (
         <Container sx={{ px: 0 }}>
             <Stack>
@@ -474,79 +475,77 @@ export const AddProspectPage = () => {
                         </TabPanel>
                     </TabContext>
                 </Box>
-                <Container sx={{ position: 'fixed', mx: 0 }}>
-                    <Box
+
+                <Box
+                    sx={{
+                        position: 'fixed',
+                        left: isDesktop ? 'auto' : 0,
+                        bottom: 0,
+                        width: isMobile ? '100%' : '1150px',
+                        backgroundColor: 'common.black',
+                    }}
+                >
+                    <Stack
+                        flexDirection="row"
+                        gap={0}
+                        bgcolor="primary.dark"
                         sx={{
-                            // position: 'fixed',
-                            // left: 0,
-                            // bottom: 0,
-                            // width: '100%',
-                            backgroundColor: 'common.black',
+                            flexDirection: 'row',
+                            gap: 0,
+                            width: '100%',
                         }}
                     >
-                        <Stack
-                            flexDirection="row"
-                            gap={0}
-                            bgcolor="primary.dark"
-                            sx={{
-                                flexDirection: 'row',
-                                gap: 0,
-                                width: '100%',
-                            }}
-                        >
-                            {customerData?.emailId ? (
-                                <Button
-                                    sx={{ flex: 1, p: 1.5, gap: 1 }}
-                                    variant="text"
-                                    href={`mailto:${customerData.emailId}`}
-                                >
-                                    <EmailOutlined /> Email
-                                </Button>
-                            ) : null}
-
-                            <Divider
-                                variant="middle"
-                                orientation="vertical"
-                                flexItem
-                            />
-
-                            {customerData?.mobileNo ? (
-                                <Button
-                                    sx={{ flex: 1, p: 1.5, gap: 1 }}
-                                    variant="text"
-                                    href={`tel:${customerData.mobileNo}`}
-                                >
-                                    <PhoneOutlined /> Call
-                                </Button>
-                            ) : null}
-                        </Stack>
-                        <Box sx={{ p: 2 }}>
-                            <LoadingButton
-                                loading={saveProspectStatusLog.isLoading}
-                                fullWidth
-                                type="submit"
-                                variant="contained"
-                                disabled={
-                                    !isValid ||
-                                    (prospectInputForm.watch(
-                                        'detailedDiscussions'
-                                    ) === detailProspectShortName.interested &&
-                                        prospectInputForm.watch(
-                                            'gaugeInterest'
-                                        ) ===
-                                            detailProspectShortName.interested) ||
-                                    (prospectInputForm.watch(
-                                        'detailedDiscussions'
-                                    ) === detailProspectShortName.scheduled &&
-                                        !isDateTimeSaved)
-                                }
-                                onClick={handleProspectInputForm}
+                        {customerData?.emailId ? (
+                            <Button
+                                sx={{ flex: 1, p: 1.5, gap: 1 }}
+                                variant="text"
+                                href={`mailto:${customerData.emailId}`}
                             >
-                                Save Details
-                            </LoadingButton>
-                        </Box>
+                                <EmailOutlined /> Email
+                            </Button>
+                        ) : null}
+
+                        <Divider
+                            variant="middle"
+                            orientation="vertical"
+                            flexItem
+                        />
+
+                        {customerData?.mobileNo ? (
+                            <Button
+                                sx={{ flex: 1, p: 1.5, gap: 1 }}
+                                variant="text"
+                                href={`tel:${customerData.mobileNo}`}
+                            >
+                                <PhoneOutlined /> Call
+                            </Button>
+                        ) : null}
+                    </Stack>
+                    <Box sx={{ p: 2 }}>
+                        <LoadingButton
+                            loading={saveProspectStatusLog.isLoading}
+                            fullWidth
+                            type="submit"
+                            variant="contained"
+                            disabled={
+                                !isValid ||
+                                (prospectInputForm.watch(
+                                    'detailedDiscussions'
+                                ) === detailProspectShortName.interested &&
+                                    prospectInputForm.watch('gaugeInterest') ===
+                                        detailProspectShortName.interested) ||
+                                (prospectInputForm.watch(
+                                    'detailedDiscussions'
+                                ) === detailProspectShortName.scheduled &&
+                                    !isDateTimeSaved)
+                            }
+                            onClick={handleProspectInputForm}
+                        >
+                            Save Details
+                        </LoadingButton>
                     </Box>
-                </Container>
+                </Box>
+
                 <Dialog
                     open={isParkForLaterOpen}
                     onClose={handleIsParkForLater}

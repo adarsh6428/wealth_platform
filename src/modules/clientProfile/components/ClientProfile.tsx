@@ -28,6 +28,7 @@ import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
 import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
@@ -179,6 +180,7 @@ const FnaProfile = ({
             icon: getFnaIcon(lifeProtection),
         },
     ]
+    const { isDesktop } = useViewPort()
     return (
         <Stack
             bgcolor="background.paper"
@@ -242,7 +244,7 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Stack gap={1.5}>
+                <Stack gap={1.5} flexDirection={isDesktop ? 'row' : 'column'}>
                     {score > 6 && (
                         <Link
                             to={`/${customerData?.customerId}/fna/financial-analysis`}
@@ -386,7 +388,7 @@ export const ClientProfile = () => {
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
-
+    const { isMobile } = useViewPort()
     return (
         <Container sx={{ px: 0 }}>
             <Stack>
@@ -466,7 +468,10 @@ export const ClientProfile = () => {
                         variant="text"
                         fullWidth
                         color="secondary"
-                        sx={{ height: 20, pb: 3 }}
+                        sx={{
+                            height: isMobile ? 20 : '',
+                            pb: isMobile ? 3 : '',
+                        }}
                     >
                         <Button onClick={handleShowRhythmChart} variant="text">
                             Rhythm Chart

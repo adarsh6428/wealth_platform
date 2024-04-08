@@ -5,6 +5,7 @@ import {
     Button,
     Card,
     Chip,
+    Container,
     Dialog,
     Divider,
     IconButton,
@@ -127,7 +128,7 @@ export function MFDetails() {
     ]
 
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -589,7 +590,7 @@ export function MFDetails() {
                     </RedeemActionDialog>
                 </>
             )}
-        </>
+        </Container>
     )
 }
 

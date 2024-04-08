@@ -3,6 +3,7 @@ import { Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
 
 const FailureStatus = ['FAILURE', 'N']
+const SuccessStatus = ['SUCCESS', 'Y']
 export const AuthStatus = () => {
     const [searchParams] = useSearchParams()
     const status = searchParams.get('STATUS') ?? ''
@@ -18,7 +19,7 @@ export const AuthStatus = () => {
                     justifyContent="center"
                     alignItems="center"
                     sx={{
-                        backgroundColor: !FailureStatus.includes(status)
+                        backgroundColor: SuccessStatus.includes(status)
                             ? 'success.light'
                             : 'info.dark',
 
@@ -27,7 +28,7 @@ export const AuthStatus = () => {
                         borderRadius: '50%',
                     }}
                 >
-                    {!FailureStatus.includes(status) ? (
+                    {SuccessStatus.includes(status) ? (
                         <CheckCircle fontSize="large" />
                     ) : (
                         <Close fontSize="large" />
@@ -35,7 +36,10 @@ export const AuthStatus = () => {
                 </Stack>
                 <Typography variant="h5" fontWeight={800}>
                     Authentication{' '}
-                    {!FailureStatus.includes(status) ? 'Done' : 'Failed'}!
+                    {![...SuccessStatus, ...FailureStatus].includes(status) &&
+                        'Pending'}
+                    {SuccessStatus.includes(status) && 'Done'}
+                    {FailureStatus.includes(status) && 'Failed'}!
                 </Typography>
             </Stack>
         </Stack>

@@ -39,6 +39,7 @@ export const useCustomerHoldings = () => {
 
         {
             onSuccess: (res) => {
+                // console.log(res.data)
                 const resData: IHoldings = res?.data.response
                 setHoldingsResp(resData)
                 const isJointExisting =
@@ -60,7 +61,7 @@ export const useCustomerHoldings = () => {
                 })
             },
             onError: (error: AxiosError) => console.log(error),
-            enabled: !!customerId && !holdings,
+            enabled: !!customerId,
         }
     )
 
@@ -307,6 +308,8 @@ export const useCustomerHoldings = () => {
             setTabValue(
                 existingHolders.isSelfExisting ? 'self' : dynamicTabs[0].label
             )
+        } else {
+            setTabValue('self')
         }
     }, [dynamicTabs, existingHolders.isSelfExisting])
 

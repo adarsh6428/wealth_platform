@@ -1,5 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -9,6 +9,7 @@ import {
     Header,
     LoadingAnimation,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
 import { useRedemption } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
@@ -65,9 +66,9 @@ export function Redemption() {
             holdingDetails?.nav,
         ]
     )
-
+    const { isDesktop } = useViewPort()
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -128,8 +129,18 @@ export function Redemption() {
                                 highlightId="redemption"
                             />
                         </Stack>
-                        <ButtonContainer sx={{ position: 'fixed !important' }}>
-                            <Stack direction="column" gap={1} width="100%">
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed !important',
+                                width: isDesktop ? '1150px' : '100%',
+                                left: isDesktop ? 'auto' : 0,
+                            }}
+                        >
+                            <Stack
+                                direction={isDesktop ? 'row' : 'column'}
+                                gap={1}
+                                width="100%"
+                            >
                                 <DropDown
                                     name="bankAccount"
                                     options={bankAccountOptions}
@@ -156,6 +167,6 @@ export function Redemption() {
                     </Box>
                 </FormProvider>
             )}
-        </>
+        </Container>
     )
 }

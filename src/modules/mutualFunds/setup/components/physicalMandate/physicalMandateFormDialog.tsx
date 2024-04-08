@@ -13,6 +13,7 @@ import { Document, Page } from 'react-pdf'
 import { Link } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
+import { handleDownloadFile } from 'src/utilities'
 
 export const PhysicalMandateForm = ({
     isAddingPhysicalMandate,
@@ -46,6 +47,11 @@ export const PhysicalMandateForm = ({
         }
         getPdf()
     }, [formLink])
+
+    const handleDownload = async () => {
+        if (!pdfBlob) return
+        handleDownloadFile(pdfBlob, 'mandate-form')
+    }
 
     return (
         <Dialog
@@ -133,7 +139,11 @@ export const PhysicalMandateForm = ({
                             width: '100%',
                         }}
                     >
-                        <Button variant="text" fullWidth>
+                        <Button
+                            variant="text"
+                            fullWidth
+                            onClick={handleDownload}
+                        >
                             Download to your device
                         </Button>
                     </Link>

@@ -15,8 +15,16 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
     return (
         <QuickLinksStyled direction="column">
             <Box display="flex" gap={1}>
-                <Box component="img" src="/assets/icons/cubes.svg" />
-                <Typography variant="h5" fontWeight={800}>
+                <Box
+                    component="img"
+                    src="/assets/icons/cubes.svg"
+                    sx={{ display: isDesktop ? 'none' : 'inherit' }}
+                />
+                <Typography
+                    variant="h5"
+                    fontWeight={800}
+                    sx={{ width: isDesktop ? 'max-content' : 'inherit' }}
+                >
                     Quick Links ({sum})
                 </Typography>
             </Box>

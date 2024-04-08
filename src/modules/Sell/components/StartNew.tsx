@@ -182,11 +182,13 @@ const Filters = ({ open, setOpen }: IFilterProps) => {
         resetField('filters.LastInteraction')
         resetField('filters.Source')
     }
-
+    const { isMobile } = useViewPort()
     return (
         <Dialog
             PaperComponent={DarkPaper}
-            fullScreen
+            fullScreen={isMobile}
+            fullWidth={!isMobile}
+            maxWidth={!isMobile ? 'md' : false}
             open={open}
             onClose={handleClose}
         >
@@ -526,6 +528,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             justifyContent: 'space-around',
                             p: 1,
                             position: 'fixed',
+                            width: !isMobile ? '1150px' : '100%',
+                            left: !isMobile ? 'auto' : 0,
                         }}
                     >
                         <Stack
@@ -564,7 +568,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         PaperProps={{
                             style: {
                                 borderRadius: '20px',
-                                margin: '16px',
+                                margin: isMobile ? '16px' : 'auto',
+                                width: !isMobile ? 'fit-content' : 'inherit',
                             },
                         }}
                     >

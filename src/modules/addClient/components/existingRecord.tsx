@@ -35,7 +35,7 @@ export const ExistingRecord = () => {
         setSearchParam(searchParam)
     }
     const { profilePhoto } = useCustomerContext()
-    const { isMobile } = useViewPort()
+    const { isMobile, isDesktop } = useViewPort()
 
     return (
         <Dialog
@@ -60,7 +60,7 @@ export const ExistingRecord = () => {
                     bgcolor="background.default"
                 >
                     <IconButton
-                        sx={{ alignSelf: 'flex-start' }}
+                        sx={{ alignSelf: 'flex-end' }}
                         onClick={handleClose}
                     >
                         <Close />
@@ -140,8 +140,20 @@ export const ExistingRecord = () => {
                         </IconButton>
                     </Stack>
                 </Stack>
-                <Box p={2} bgcolor="common.black">
-                    <Button color="primary" onClick={handleViewMore} fullWidth>
+                <Box
+                    p={2}
+                    bgcolor="common.black"
+                    sx={{
+                        display: isDesktop ? 'flex' : '',
+                        justifyContent: isDesktop ? 'flex-end' : 'inherit',
+                    }}
+                >
+                    <Button
+                        color="primary"
+                        onClick={handleViewMore}
+                        fullWidth
+                        sx={{ maxWidth: isDesktop ? '250px' : 'inherit' }}
+                    >
                         View More Detail
                     </Button>
                 </Box>

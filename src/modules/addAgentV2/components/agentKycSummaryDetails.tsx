@@ -215,7 +215,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -236,7 +236,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
                                             </Grid>
 
@@ -258,7 +258,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -500,7 +500,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -515,7 +515,7 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 2 *"
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
 
                                                 <TextInput
@@ -531,7 +531,7 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 3"
                                                     autoComplete="off"
                                                     multiline
-                                                    maxRows={4}
+                                                    maxRows={2}
                                                 />
 
                                                 <AutoCompleteInput

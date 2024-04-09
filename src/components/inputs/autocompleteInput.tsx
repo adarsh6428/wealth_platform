@@ -56,6 +56,7 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
+                openOnFocus
                 sx={{
                     '& .MuiInputBase-root': {
                         backgroundColor:

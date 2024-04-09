@@ -21,31 +21,26 @@ export const ProfilePortfolio = () => {
     }
 
     const tabsData = [
-        {
-            id: 1,
-            name: 'Life',
-            isDisabled: true,
-        },
-        {
-            id: 2,
-            name: 'Health',
-            isDisabled: true,
-        },
-        {
-            id: 3,
-            name: 'Motor',
-            isDisabled: true,
-        },
+        // {
+        //     id: 1,
+        //     name: 'Life',
+        // },
+        // {
+        //     id: 2,
+        //     name: 'Health',
+        // },
+        // {
+        //     id: 3,
+        //     name: 'Motor',
+        // },
         {
             id: 4,
             name: 'Mutual Funds',
-            isDisabled: false,
         },
-        {
-            id: 5,
-            name: 'Fixed Deposits',
-            isDisabled: true,
-        },
+        // {
+        //     id: 5,
+        //     name: 'Fixed Deposits',
+        // },
     ]
 
     const [currentTab, setCurrentTab] = useState<string>('Mutual Funds')
@@ -99,7 +94,6 @@ export const ProfilePortfolio = () => {
                                 }}
                                 label={tab.name}
                                 value={tab.name}
-                                disabled={tab.isDisabled}
                             />
                         ))}
                     </TabList>

@@ -65,7 +65,7 @@ export const AgentKycSummaryDetails = () => {
             <KycSummaryDetailsStyled>
                 <Grid container spacing={2} display="flex" className="cls11">
                     <FormProvider {...kycSummaryForm}>
-                        <Grid item md={8}>
+                        <Grid item xs={12} md={10} lg={8}>
                             <Grid padding="16px 0px 0px 0px">
                                 <Grid item md={7}>
                                     <Typography
@@ -214,13 +214,15 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
-                                                    label="Line 2 *"
+                                                    label="Line 2"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
@@ -233,6 +235,8 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
                                             </Grid>
 
@@ -253,6 +257,8 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -493,6 +499,8 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -506,6 +514,8 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 2 *"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
 
                                                 <TextInput
@@ -520,6 +530,8 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Line 3"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={4}
                                                 />
 
                                                 <AutoCompleteInput

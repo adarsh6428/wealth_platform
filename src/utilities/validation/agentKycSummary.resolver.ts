@@ -14,7 +14,7 @@ import {
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),
-    line2: yup.string().required('Required field'),
+    line2: yup.string(),
     line3: yup.string(),
     state: yup.string().required('Required field'),
     city: yup.string().required('Required field'),

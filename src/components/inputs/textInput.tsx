@@ -121,9 +121,6 @@ export const TextInput: FC<ITextInputProps> = ({
                 inputProps={{
                     maxLength,
                     inputMode: type === 'number' ? 'numeric' : 'text',
-                    style: {
-                        padding: '14px',
-                    },
                 }}
                 type="text"
                 {...props}

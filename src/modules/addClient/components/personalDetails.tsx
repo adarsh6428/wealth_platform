@@ -163,17 +163,21 @@ export const PersonalDetails = () => {
                                     syncAddress('line1', value?.toString())
                                 }
                                 autoComplete="off"
+                                multiline
+                                maxRows={2}
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.0.line2"
-                                label="Line 2 *"
+                                label={isSkippingKyc ? 'Line 2 *' : 'Line 2'}
                                 placeholder="Enter Line 2"
                                 onChangeAction={(value) =>
                                     syncAddress('line2', value?.toString())
                                 }
                                 autoComplete="off"
+                                multiline
+                                maxRows={2}
                             />
                             <TextInput
                                 variant="light"
@@ -185,6 +189,8 @@ export const PersonalDetails = () => {
                                     syncAddress('line3', value?.toString())
                                 }
                                 autoComplete="off"
+                                multiline
+                                maxRows={2}
                             />
                             <AutoCompleteInput
                                 variant="light"
@@ -380,13 +386,17 @@ export const PersonalDetails = () => {
                                 name="addresses.1.line1"
                                 label="Line 1 *"
                                 placeholder="Enter Line 1 "
+                                multiline
+                                maxRows={2}
                             />
                             <TextInput
                                 variant="light"
                                 fullWidth
                                 name="addresses.1.line2"
-                                label="Line 2 *"
+                                label={isSkippingKyc ? 'Line 2 *' : 'Line 2'}
                                 placeholder="Enter Line 2 "
+                                multiline
+                                maxRows={2}
                             />
                             <TextInput
                                 variant="light"
@@ -394,6 +404,8 @@ export const PersonalDetails = () => {
                                 name="addresses.1.line3"
                                 label="Line 3"
                                 placeholder="Enter Line 3 "
+                                multiline
+                                maxRows={2}
                             />
                             <AutoCompleteInput
                                 variant="light"

@@ -22,7 +22,13 @@ export const AmountUnitSection = ({
         >
             <Button
                 fullWidth
-                onClick={() => setIsUnitSelected((p) => !p)}
+                onClick={() =>
+                    setIsUnitSelected((p) => {
+                        form.setValue('amount', '')
+                        form.setValue('units', '')
+                        return !p
+                    })
+                }
                 variant="text"
                 sx={{
                     color: 'common.white',
@@ -74,8 +80,6 @@ export const AmountUnitSection = ({
                         },
                     }}
                     type="number"
-                    allowDecimal
-                    decimalPlaces={3}
                 />
             ) : (
                 <CurrencyInput
@@ -92,8 +96,6 @@ export const AmountUnitSection = ({
                     disabled={form.watch('allRedeem')}
                     label=""
                     name="amount"
-                    allowDecimal
-                    decimalPlaces={2}
                     onChangeAction={(value) => {
                         form.setValue(
                             'units',

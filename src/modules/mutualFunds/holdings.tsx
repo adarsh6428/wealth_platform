@@ -665,7 +665,7 @@ export function Holdings() {
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     flex: 1,
-    height: '100dvh',
+    minHeight: '100dvh',
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

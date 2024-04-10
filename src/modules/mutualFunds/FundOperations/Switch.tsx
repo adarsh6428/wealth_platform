@@ -7,7 +7,7 @@ import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useCountryContext } from 'src/providers'
-import { CutOffTimings, MIN_VALUES } from '..'
+import { CutOffTimings } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
 import { SelectNewFund } from './SelectNewFund'
 import { SwitchInitiate } from './SwitchInitiate'
@@ -196,9 +196,17 @@ export const Switch = () => {
                                                 <Typography variant="caption">
                                                     Min.{' '}
                                                     {isUnitSelected
-                                                        ? MIN_VALUES.minUnits
+                                                        ? holdingDetails
+                                                              ?.bseschememaster
+                                                              ?.minimumredemptionquantity
                                                         : formatCurrency(
-                                                              MIN_VALUES.minAmount
+                                                              holdingDetails
+                                                                  ?.bseschememaster
+                                                                  ?.redemptionamountminimum ??
+                                                                  0,
+                                                              {
+                                                                  maximumFractionDigits: 3,
+                                                              }
                                                           )}
                                                 </Typography>
                                             </Stack>

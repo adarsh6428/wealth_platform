@@ -24,7 +24,6 @@ import {
     useExitLoad,
     useExitLoadData,
 } from '../..'
-import { MIN_VALUES } from '../constant'
 
 const LIMIT = 50
 export const useSwitch = () => {
@@ -67,9 +66,13 @@ export const useSwitch = () => {
                             (holdingDetails?.nav ?? 0) *
                             100
                     ) / 100,
-                minAmount: MIN_VALUES.minAmount,
+                minAmount:
+                    holdingDetails?.bseschememaster?.redemptionamountminimum ??
+                    0,
                 maxUnits: exitLoadData?.totalAvailableUnits ?? 1,
-                minUnits: MIN_VALUES.minUnits,
+                minUnits:
+                    holdingDetails?.bseschememaster
+                        ?.minimumredemptionquantity ?? 0,
             })
         ),
     })

@@ -363,7 +363,7 @@ export const ClientProfile = () => {
             // helperText: `${portfolioDummyData.investments.done.length} Done`,
             icon: <AccountBalanceWalletOutlined />,
             onClickEvent: () =>
-                navigate(`/mutual-funds/holdings/${customerData?.customerId}`),
+                navigate(`/mutual-funds/holdings/${customerId}`),
         },
         // {
         //     text: 'Fixed Deposits',

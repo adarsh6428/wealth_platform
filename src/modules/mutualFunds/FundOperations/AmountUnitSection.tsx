@@ -22,13 +22,11 @@ export const AmountUnitSection = ({
         >
             <Button
                 fullWidth
-                onClick={() =>
-                    setIsUnitSelected((p) => {
-                        form.setValue('amount', '')
-                        form.setValue('units', '')
-                        return !p
-                    })
-                }
+                onClick={() => {
+                    form.setValue('amount', '')
+                    form.setValue('units', '')
+                    setIsUnitSelected((p) => !p)
+                }}
                 variant="text"
                 sx={{
                     color: 'common.white',

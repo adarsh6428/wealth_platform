@@ -220,6 +220,7 @@ export const SystematicTransferPlan = () => {
                                                         frequencyOptions,
                                                         dateOptions,
                                                     }}
+                                                    cardType="STP"
                                                 />
                                             </Stack>
                                         </Stack>

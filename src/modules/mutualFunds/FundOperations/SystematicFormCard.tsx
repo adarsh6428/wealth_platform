@@ -18,6 +18,7 @@ interface ISystematicTransferFormCard {
         frequencyOptions: LabelWithValue<string>[]
         dateOptions?: LabelWithValue<string>[]
     }
+    cardType: 'STP' | 'SWP'
 }
 
 export const SystematicFormCard = ({
@@ -25,6 +26,7 @@ export const SystematicFormCard = ({
     isUnitSelected,
     setIsUnitSelected,
     options,
+    cardType,
 }: ISystematicTransferFormCard) => {
     const { formatCurrency } = useCountryContext()
     const form = useFormContext()
@@ -103,7 +105,7 @@ export const SystematicFormCard = ({
                     sx={{ mt: 1 }}
                 >
                     <Typography variant="body1" letterSpacing={0}>
-                        To be transferred
+                        {`To be ${cardType === 'STP' ? 'transferred' : 'redeemed'}`}
                     </Typography>
                     <Stack>
                         <Typography variant="h6" textAlign="end">

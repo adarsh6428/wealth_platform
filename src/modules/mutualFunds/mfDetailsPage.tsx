@@ -203,6 +203,7 @@ export function MFDetails() {
                                 <Stack
                                     justifyContent="space-between"
                                     direction="row"
+                                    gap={2}
                                 >
                                     <Stack>
                                         <Typography variant="h5">
@@ -232,7 +233,7 @@ export function MFDetails() {
                                         borderRadius={2}
                                         p={0.5}
                                         px={1}
-                                        height={25}
+                                        height="fit-content"
                                         alignItems="center"
                                     >
                                         <Typography
@@ -428,13 +429,13 @@ export function MFDetails() {
                     </MFDetailsStyled>
                     <MoreActionDialog
                         open={showMoreOptionDialog}
+                        onClose={() => setShowMoreOptionDialog(false)}
                         PaperProps={{
                             sx: {
                                 position: 'absolute',
                                 bottom: 0,
                                 borderRadius: 4,
                                 width: '90%',
-                                minHeight: '180px',
                                 backgroundColor: theme.palette.background.paper,
                             },
                         }}

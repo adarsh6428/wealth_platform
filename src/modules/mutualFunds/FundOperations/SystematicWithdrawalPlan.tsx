@@ -11,7 +11,7 @@ import {
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
-import { SystematicFormCard, useSystematicWithdrawal } from '..'
+import { CutOffTimings, SystematicFormCard, useSystematicWithdrawal } from '..'
 import { UnitBreakDown } from './UnitBreakDown'
 
 export function SystematicWithdrawalPlan() {
@@ -93,7 +93,7 @@ export function SystematicWithdrawalPlan() {
                         className="hide-scrollbars"
                         onSubmit={handleSubmit}
                     >
-                        <Stack height="100%" gap={2} p={2}>
+                        <Stack height="100%" gap={2} p={2} mb={16}>
                             <Stack>
                                 <Stack
                                     direction="row"
@@ -126,6 +126,7 @@ export function SystematicWithdrawalPlan() {
                                         exitLoad={exitLoad}
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
+                                        cardType="SWP"
                                     />
                                 </Stack>
                             </Stack>
@@ -133,6 +134,7 @@ export function SystematicWithdrawalPlan() {
                                 unitsBreakdownData={unitsBreakdownData}
                                 highlightId="redemption"
                             />
+                            <CutOffTimings />
                         </Stack>
                         <ButtonContainer
                             sx={{

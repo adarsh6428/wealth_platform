@@ -204,18 +204,12 @@ export const PersonalDetails = () => {
                                     name="addresses.0.countryName"
                                     placeholder="Select Country"
                                     label="Country *"
-                                    onChange={(e, value) => {
-                                        onCountryChange(
-                                            (value ?? '')?.toString(),
-                                            0
-                                        )
-                                    }}
-                                    onChangeAction={(value) =>
+                                    onChangeAction={(value) => {
                                         syncAddress(
                                             'countryName',
                                             (value ?? '')?.toString()
                                         )
-                                    }
+                                    }}
                                 />
                                 {kycSummaryForm.watch(
                                     'addresses.0.countryName'

@@ -107,6 +107,7 @@ export const UnitBreakDown = ({
                                             textAlign="end"
                                         >
                                             {formatCurrency(amount, {
+                                                minimumFractionDigits: 2,
                                                 maximumFractionDigits: 2,
                                             })}
                                         </Typography>

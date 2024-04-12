@@ -211,6 +211,7 @@ export function MFDetails() {
                                                 holdingDetails?.currentValue ??
                                                     0,
                                                 {
+                                                    minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
                                                 }
                                             )}
@@ -260,6 +261,7 @@ export function MFDetails() {
                                                 holdingDetails?.amountInvested ??
                                                     0,
                                                 {
+                                                    minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
                                                 }
                                             )}
@@ -273,6 +275,7 @@ export function MFDetails() {
                                             {formatCurrency(
                                                 holdingDetails?.returns ?? 0,
                                                 {
+                                                    minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
                                                 }
                                             )}

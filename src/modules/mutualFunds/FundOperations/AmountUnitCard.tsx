@@ -36,18 +36,21 @@ export const AmountUnitCard = ({
             form.setValue('units', exitLoadData?.totalAvailableUnits ?? 0)
             form.setValue(
                 'amount',
-                Math.trunc(
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                        (holdingDetails?.nav ?? 0) *
-                        100
-                ) / 100
+                Number(
+                    Math.trunc(
+                        (exitLoadData?.totalAvailableUnits ?? 0) *
+                            (holdingDetails?.nav ?? 0) *
+                            100
+                    ) / 100
+                ).toFixed(2)
             )
             form.clearErrors()
             return
         }
         form.setValue('allRedeem', false)
-        form.setValue('units', 0)
-        form.setValue('amount', 0)
+        form.setValue('units', '')
+        form.setValue('amount', '')
+        form.clearErrors()
     }
     return (
         <Card
@@ -94,12 +97,14 @@ export const AmountUnitCard = ({
                             {isUnitSelected
                                 ? `${form.watch('units') || 0} U`
                                 : formatCurrency(form.watch('amount') ?? 0, {
+                                      minimumFractionDigits: 2,
                                       maximumFractionDigits: 2,
                                   })}
                         </Typography>
                         <Typography variant="caption" textAlign="end">
                             Exit Load:{' '}
                             {formatCurrency(exitLoad, {
+                                minimumFractionDigits: 2,
                                 maximumFractionDigits: 2,
                             })}
                         </Typography>

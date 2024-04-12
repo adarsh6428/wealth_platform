@@ -109,7 +109,6 @@ export const useAddKyc = () => {
             })
         ),
     })
-    console.log(form.getValues('panCardNumber'))
 
     const [ipAddress, setIpAddress] = useState<string>('')
     useEffect(() => {

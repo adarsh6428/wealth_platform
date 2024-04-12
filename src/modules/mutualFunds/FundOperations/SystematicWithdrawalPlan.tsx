@@ -107,10 +107,10 @@ export function SystematicWithdrawalPlan() {
                                     <Typography variant="caption">
                                         Min.{' '}
                                         {isUnitSelected
-                                            ? (
+                                            ? Math.ceil(
                                                   amountRange.minimumAmount /
-                                                  (holdingDetails?.nav ?? 1)
-                                              ).toFixed(2)
+                                                      (holdingDetails?.nav ?? 1)
+                                              )
                                             : formatCurrency(
                                                   amountRange.minimumAmount
                                               )}

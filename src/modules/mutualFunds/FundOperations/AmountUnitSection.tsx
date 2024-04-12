@@ -19,12 +19,14 @@ export const AmountUnitSection = ({
             justifyContent="space-between"
             direction="row"
             alignItems="center"
+            gap={2}
         >
             <Button
                 fullWidth
                 onClick={() => {
                     form.setValue('amount', '')
                     form.setValue('units', '')
+                    form.clearErrors()
                     setIsUnitSelected((p) => !p)
                 }}
                 variant="text"

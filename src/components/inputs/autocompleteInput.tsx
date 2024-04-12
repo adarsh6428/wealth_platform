@@ -4,6 +4,7 @@ import {
     AutocompleteValue,
     TextField,
 } from '@mui/material'
+import { useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
@@ -39,6 +40,7 @@ export function AutoCompleteInput<
         field,
         fieldState: { error },
     } = useController({ name, control })
+    const [open, setOpen] = useState<boolean>(false)
 
     const localOptions = options?.map((option) => option?.value) as readonly A[]
     const localLabels = options?.reduce(
@@ -56,7 +58,9 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
-                openOnFocus
+                open={open}
+                onOpen={() => setOpen(true)}
+                onClose={() => setOpen(false)}
                 sx={{
                     '& .MuiInputBase-root': {
                         backgroundColor:

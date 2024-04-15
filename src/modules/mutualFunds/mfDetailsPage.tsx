@@ -1,4 +1,4 @@
-import { Close, ContentCopyOutlined, InfoOutlined } from '@mui/icons-material'
+import { Close, ContentCopyOutlined } from '@mui/icons-material'
 import CardMembershipIcon from '@mui/icons-material/CardMembership'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import {
@@ -133,9 +133,6 @@ export function MFDetails() {
                 options={{
                     text: {
                         title: 'Mutual Fund Details',
-                    },
-                    icon: {
-                        secondary: <InfoOutlined />,
                     },
                     iconAction: {
                         primary: () => navigate(-1),

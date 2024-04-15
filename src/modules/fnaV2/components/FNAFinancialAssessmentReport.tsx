@@ -50,127 +50,133 @@ export const FNAFinancialAssessmentReport = () => {
     const retirementGapToDisplay =
         actualRetirementGap < 0 ? 0 : actualRetirementGap
     return (
-        <Container sx={{ px: 0 }}>
+        <>
             <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
-            <Stack minHeight="100dvh">
-                <Header
-                    options={{
-                        text: {
-                            title: 'Financial Profile Assessment',
-                            subtitle: customerData?.fullName,
-                        },
-                        iconAction: {
-                            primary: () => navigate(-1),
-                        },
-                    }}
-                />
-                <Stack p={2}>
-                    <Stack gap={2} mb={3}>
-                        <Typography
-                            textTransform="uppercase"
-                            variant="body2"
-                            fontWeight={700}
-                        >
-                            Money Basics
-                        </Typography>
-                        <IncomeBreakdown value={incomeBreakdown} />
-                        <FNAReportCard
-                            title="Backup Savings"
-                            current={backupSavings?.current ?? 0}
-                            ideal={backupSavings?.recommended ?? 0}
-                            gap={
-                                (backupSavings?.gap ?? 0) < 0
-                                    ? 0
-                                    : backupSavings?.gap ?? 0
-                            }
-                        />
-                        <FNAReportCard
-                            title="Retirement Fund"
-                            current={retirementData?.formValues?.saved ?? 0}
-                            ideal={retirementData?.formValues?.corpus ?? 0}
-                            gap={retirementGapToDisplay}
-                        />
-                    </Stack>
-                    <Stack gap={2} mb={3}>
-                        <Typography
-                            textTransform="uppercase"
-                            variant="body2"
-                            fontWeight={700}
-                        >
-                            Insurance coverage check
-                        </Typography>
-                        <FNAReportCard
-                            title="Life Protection"
-                            current={lifeProtection?.current ?? 0}
-                            ideal={lifeProtection?.recommended ?? 0}
-                            gap={
-                                (lifeProtection?.gap ?? 0) < 0
-                                    ? 0
-                                    : lifeProtection?.gap ?? 0
-                            }
-                        />
-                        <FNAReportCard
-                            title="Medical Emergency Shield"
-                            current={medical?.current ?? 0}
-                            ideal={medical?.recommended ?? 0}
-                            gap={
-                                (medical?.gap ?? 0) < 0 ? 0 : medical?.gap ?? 0
-                            }
-                        />
-                    </Stack>
-                    <Stack gap={2} mb={3}>
-                        <Typography
-                            textTransform="uppercase"
-                            variant="body2"
-                            fontWeight={700}
-                        >
-                            Investment Risk Profile
-                        </Typography>
-                        <Card sx={{ borderRadius: 4, p: 2 }}>
-                            <Riskometer
-                                mapScoreAngle={getRiskProfileAngle(riskProfile)}
-                            />
+            <Container sx={{ px: 0 }}>
+                <Stack minHeight="100dvh">
+                    <Header
+                        options={{
+                            text: {
+                                title: 'Financial Profile Assessment',
+                                subtitle: customerData?.fullName,
+                            },
+                            iconAction: {
+                                primary: () => navigate(-1),
+                            },
+                        }}
+                    />
+                    <Stack p={2}>
+                        <Stack gap={2} mb={3}>
                             <Typography
-                                mt={1}
-                                mx={2}
-                                variant="body1"
-                                textAlign="center"
+                                textTransform="uppercase"
+                                variant="body2"
+                                fontWeight={700}
                             >
-                                Your risk profile is{' '}
-                                <b>{RiskProfileObj[riskProfile] ?? ''}.</b>
+                                Money Basics
                             </Typography>
-                        </Card>
-                        <AssetAllocation equity={60} debt={40} />
+                            <IncomeBreakdown value={incomeBreakdown} />
+                            <FNAReportCard
+                                title="Backup Savings"
+                                current={backupSavings?.current ?? 0}
+                                ideal={backupSavings?.recommended ?? 0}
+                                gap={
+                                    (backupSavings?.gap ?? 0) < 0
+                                        ? 0
+                                        : backupSavings?.gap ?? 0
+                                }
+                            />
+                            <FNAReportCard
+                                title="Retirement Fund"
+                                current={retirementData?.formValues?.saved ?? 0}
+                                ideal={retirementData?.formValues?.corpus ?? 0}
+                                gap={retirementGapToDisplay}
+                            />
+                        </Stack>
+                        <Stack gap={2} mb={3}>
+                            <Typography
+                                textTransform="uppercase"
+                                variant="body2"
+                                fontWeight={700}
+                            >
+                                Insurance coverage check
+                            </Typography>
+                            <FNAReportCard
+                                title="Life Protection"
+                                current={lifeProtection?.current ?? 0}
+                                ideal={lifeProtection?.recommended ?? 0}
+                                gap={
+                                    (lifeProtection?.gap ?? 0) < 0
+                                        ? 0
+                                        : lifeProtection?.gap ?? 0
+                                }
+                            />
+                            <FNAReportCard
+                                title="Medical Emergency Shield"
+                                current={medical?.current ?? 0}
+                                ideal={medical?.recommended ?? 0}
+                                gap={
+                                    (medical?.gap ?? 0) < 0
+                                        ? 0
+                                        : medical?.gap ?? 0
+                                }
+                            />
+                        </Stack>
+                        <Stack gap={2} mb={3}>
+                            <Typography
+                                textTransform="uppercase"
+                                variant="body2"
+                                fontWeight={700}
+                            >
+                                Investment Risk Profile
+                            </Typography>
+                            <Card sx={{ borderRadius: 4, p: 2 }}>
+                                <Riskometer
+                                    mapScoreAngle={getRiskProfileAngle(
+                                        riskProfile
+                                    )}
+                                />
+                                <Typography
+                                    mt={1}
+                                    mx={2}
+                                    variant="body1"
+                                    textAlign="center"
+                                >
+                                    Your risk profile is{' '}
+                                    <b>{RiskProfileObj[riskProfile] ?? ''}.</b>
+                                </Typography>
+                            </Card>
+                            <AssetAllocation equity={60} debt={40} />
+                        </Stack>
                     </Stack>
+                    <ButtonContainer sx={{ zIndex: 10 }}>
+                        <LoadingButton
+                            disabled={getClientFna?.isLoading}
+                            loading={isDownloadSelected && isGeneratingPdf}
+                            variant="outlined"
+                            fullWidth
+                            onClick={() => {
+                                setIsDownloadSelected(true)
+                                handleGeneratePDF(true)
+                            }}
+                        >
+                            Download
+                        </LoadingButton>
+                        <LoadingButton
+                            disabled={getClientFna?.isLoading}
+                            loading={!isDownloadSelected && isGeneratingPdf}
+                            variant="contained"
+                            fullWidth
+                            onClick={() => {
+                                setIsDownloadSelected(false)
+                                handleGeneratePDF(false)
+                            }}
+                        >
+                            Share
+                        </LoadingButton>
+                    </ButtonContainer>
                 </Stack>
-                <ButtonContainer sx={{ zIndex: 10 }}>
-                    <LoadingButton
-                        disabled={getClientFna?.isLoading}
-                        loading={isDownloadSelected && isGeneratingPdf}
-                        variant="outlined"
-                        fullWidth
-                        onClick={() => {
-                            setIsDownloadSelected(true)
-                            handleGeneratePDF(true)
-                        }}
-                    >
-                        Download
-                    </LoadingButton>
-                    <LoadingButton
-                        disabled={getClientFna?.isLoading}
-                        loading={!isDownloadSelected && isGeneratingPdf}
-                        variant="contained"
-                        fullWidth
-                        onClick={() => {
-                            setIsDownloadSelected(false)
-                            handleGeneratePDF(false)
-                        }}
-                    >
-                        Share
-                    </LoadingButton>
-                </ButtonContainer>
-            </Stack>
-        </Container>
+            </Container>
+        </>
     )
 }
 

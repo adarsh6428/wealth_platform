@@ -58,6 +58,7 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
+                openOnFocus
                 open={open}
                 onOpen={() => setOpen(true)}
                 onClose={() => setOpen(false)}

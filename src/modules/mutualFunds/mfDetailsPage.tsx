@@ -300,11 +300,21 @@ export function MFDetails() {
                                     direction="row"
                                 >
                                     <Typography variant="caption">
-                                        NAV: {holdingDetails?.nav.toFixed(2)}
+                                        NAV:{' '}
+                                        {Number(
+                                            Math.trunc(
+                                                (holdingDetails?.nav ?? 0) * 100
+                                            ) / 100
+                                        ).toFixed(2)}
                                     </Typography>
                                     <Typography variant="caption">
                                         Units:{' '}
-                                        {holdingDetails?.units.toFixed(2)}
+                                        {Number(
+                                            Math.trunc(
+                                                (holdingDetails?.units ?? 0) *
+                                                    100
+                                            ) / 100
+                                        ).toFixed(2)}
                                     </Typography>
                                 </Stack>
                             </Card>

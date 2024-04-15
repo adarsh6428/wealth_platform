@@ -72,6 +72,7 @@ export const AmountUnitSection = ({
                                 Number(value) * (holdingDetails?.nav ?? 0)
                             )
                         )
+                        form.setValue('units', !value ? '' : Number(value))
                     }}
                     inputProps={{
                         inputMode: 'numeric',

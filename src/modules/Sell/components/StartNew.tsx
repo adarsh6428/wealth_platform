@@ -538,17 +538,22 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             alignItems="center"
                             width="100%"
                         >
-                            <Button
-                                onClick={() => setShowFilters(true)}
-                                variant="text"
-                                color="secondary"
-                            >
-                                Filter
-                            </Button>
-                            <Divider
-                                orientation="vertical"
-                                sx={{ height: 20 }}
-                            />
+                            {selectedTab !== 'prospects' && (
+                                <>
+                                    <Button
+                                        onClick={() => setShowFilters(true)}
+                                        variant="text"
+                                        color="secondary"
+                                    >
+                                        Filter
+                                    </Button>
+                                    <Divider
+                                        orientation="vertical"
+                                        sx={{ height: 20 }}
+                                    />
+                                </>
+                            )}
+
                             <Button
                                 onClick={() => setShowSortByMenu(true)}
                                 variant="text"

@@ -878,8 +878,8 @@ const AgentDrawerStyles = styled(Box)(({ theme }) => ({
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         display: '-webkit-box',
-        webkitLineClamp: 1,
-        webkitBoxOrient: 'vertical',
+        '-webkit-line-clamp': '1',
+        '-webkit-box-orient': 'vertical',
     },
     '.confidence-container': {
         display: 'flex',

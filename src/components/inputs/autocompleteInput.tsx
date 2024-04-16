@@ -58,9 +58,9 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
-                openOnFocus
                 open={open}
-                onOpen={() => setOpen(true)}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
                 onClose={() => setOpen(false)}
                 sx={{
                     '& .MuiInputBase-root': {

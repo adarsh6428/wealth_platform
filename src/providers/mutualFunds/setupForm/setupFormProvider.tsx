@@ -7,7 +7,7 @@ import {
     useMemo,
     useState,
 } from 'react'
-import { useMutation, useQueries, useQuery } from 'react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAddMandate } from 'src/modules/mutualFunds'
@@ -161,6 +161,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         [setActiveFundSetupStep]
     )
 
+    const queryClient = useQueryClient()
     const getBseClientDetails = useQuery(
         ['getBSEClientDetails', bseId],
         (): Promise<AxiosResponse> =>
@@ -183,6 +184,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     ...resData,
                     eligibleFatcaDeclarationCustomerIds,
                 })
+                queryClient.refetchQueries('getMandateDetailsFromBSEId')
                 // handleResetToLastStep(resData)
             },
             enabled: !!bseId,

@@ -83,7 +83,7 @@ export const SystematicTransferPlan = () => {
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
                 amount:
                     (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
         ],
         [exitLoadData?.totalRemainingUnits, holdingDetails?.nav]

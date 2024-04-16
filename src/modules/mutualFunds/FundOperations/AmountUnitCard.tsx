@@ -37,12 +37,10 @@ export const AmountUnitCard = ({
             form.setValue(
                 'amount',
                 Number(
-                    Math.trunc(
-                        (exitLoadData?.totalAvailableUnits ?? 0) *
-                            (holdingDetails?.nav ?? 0) *
-                            100
-                    ) / 100
-                ).toFixed(2)
+                    ((exitLoadData?.totalAvailableUnits ?? 0) *
+                        Math.trunc((holdingDetails?.nav ?? 0) * 100)) /
+                        100
+                ).toFixed(2) // To match value with Backend
             )
             form.clearErrors()
             return

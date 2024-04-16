@@ -43,7 +43,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
                 amount:
                     (exitLoadData?.totalLockedUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'redemption',
@@ -51,7 +51,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
                 amount:
                     (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'total',
@@ -59,7 +59,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
                 amount:
                     (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
         ],
         [

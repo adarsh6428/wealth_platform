@@ -27,7 +27,6 @@ export const useFnaReport = () => {
             const parent = page1Ref.current?.parentElement
             parent?.style.setProperty('display', 'flex')
             parent?.style.setProperty('overflow-x', 'visible')
-
             try {
                 const pdf = new JsPDF('p', 'mm', 'a4', true)
                 if (!pages) return
@@ -39,19 +38,30 @@ export const useFnaReport = () => {
                 )
                     return setIsGeneratingPdf(false)
 
-                // const pages = [
-                //     page1Ref.current,
-                //     page2Ref.current,
-                //     page3Ref.current,
-                //     page4Ref.current,
-                // ]
+                const [page1, page2, ...rest] = pages
 
-                for (const [index, page] of pages.entries()) {
-                    // eslint-disable-next-line no-await-in-loop
-                    const canvas = await html2canvas(page as HTMLElement, {
-                        scale: 3,
-                    })
-                    // debugger
+                // const pdfWidth = pdf.internal.pageSize.getWidth()
+                // const pdfHeight =
+                //     (imgProps.height * pdfWidth) / imgProps.width
+                // These are calculated using above calculations and hardcoded for performance:
+                const pdfHeight = 297.11818831998136
+                const pdfWidth = 210.0015555555555
+
+                const canvases = await Promise.all(
+                    [page1, ...rest].map((page) =>
+                        html2canvas(page as HTMLElement, {
+                            scale: 3,
+                        })
+                    )
+                )
+                // TODO: this is hack for tainted canvas error (which hides chart on page2) for now. Need to find a better solution.
+                const canvas2 = await html2canvas(page2 as HTMLElement, {
+                    scale: 3,
+                })
+                const [canvas1, ...restCanvas] = canvases
+                const allCanvases = [canvas1, canvas2, ...restCanvas]
+
+                for (const [index, canvas] of allCanvases.entries()) {
                     const paddingTop = 0
                     const paddingRight = 0
                     const paddingBottom = 0
@@ -70,21 +80,32 @@ export const useFnaReport = () => {
                     if (ctx) {
                         ctx.fillStyle = theme.palette.primary.dark // Background color
                         ctx.fillRect(0, 0, canvasWidth, canvasHeight)
+
                         ctx.drawImage(canvas, paddingLeft, paddingTop)
                     }
 
                     const imgData = newCanvas.toDataURL('image/png')
-                    const imgProps = pdf.getImageProperties(imgData)
-                    const pdfWidth = pdf.internal.pageSize.getWidth()
-                    const pdfHeight =
-                        (imgProps.height * pdfWidth) / imgProps.width
+                    // const imgProps = pdf.getImageProperties(imgData)
+                    // const pdfWidth = pdf.internal.pageSize.getWidth()
+                    // const pdfHeight =
+                    //     (imgProps.height * pdfWidth) / imgProps.width
 
-                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight)
+                    pdf.addImage(
+                        imgData,
+                        'PNG',
+                        0,
+                        0,
+                        pdfWidth,
+                        pdfHeight,
+                        undefined,
+                        'FAST'
+                    )
 
                     if (index < pages.length - 1) {
                         pdf.addPage()
                     }
                 }
+
                 parent?.style.setProperty('display', 'none')
                 parent?.style.setProperty('overflow-x', 'auto')
 

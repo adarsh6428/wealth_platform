@@ -67,7 +67,6 @@ export function Redemption() {
             holdingDetails?.nav,
         ]
     )
-    console.log(Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100)
     const { isDesktop } = useViewPort()
     return (
         <Container sx={{ px: 0 }}>

@@ -332,7 +332,7 @@ export const useSystematicTransfer = () => {
         () =>
             funds?.filter(
                 ({ fundName, mStarID }) =>
-                    fundName.includes(search) &&
+                    fundName.toLowerCase().includes(search.toLowerCase()) &&
                     holdingDetails?.mstarId !== mStarID
             ),
         [funds, holdingDetails?.mstarId, search]

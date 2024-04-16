@@ -93,6 +93,12 @@ export const SystematicFormCard = ({
                         label="Installments"
                         type="number"
                         placeholder="No of installments"
+                        onChangeAction={(value) =>
+                            form.setValue(
+                                'installments',
+                                !value ? '' : Number(value)
+                            )
+                        }
                     />
                     <Typography variant="caption">
                         ( Min {options.installmentRange?.minimumInstallmentNo} ,

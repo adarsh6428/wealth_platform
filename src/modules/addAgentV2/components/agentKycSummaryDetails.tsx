@@ -512,7 +512,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Line 2 *"
+                                                    label="Line 2"
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}

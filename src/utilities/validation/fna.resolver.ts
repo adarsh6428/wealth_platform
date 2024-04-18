@@ -13,8 +13,14 @@ export const fnaFormResolverV2 = yup.object().shape({
         .required('This field is Required'),
     savings: yup.number().required('This field is Required'),
     maxPortfolioMoney: yup.number().required('This field is Required'),
-    termInsuranceCover: yup.number().required('This field is Required'),
-    healthInsuranceCover: yup.number().required('This field is Required'),
+    termInsuranceCover: yup
+        .number()
+        .typeError('This field is Requiredsadsd')
+        .required('This field is Required'),
+    healthInsuranceCover: yup
+        .number()
+        .typeError('This field is Required')
+        .required('This field is Required'),
     investingPhilosophy: yup.number().required('This field is Required'),
     investmentHorizon: yup.number().required('This field is Required'),
     monthlyIncome: yup.number().required('This field is Required'),

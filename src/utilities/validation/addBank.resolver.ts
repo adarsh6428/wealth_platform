@@ -3,7 +3,7 @@ import { bankAccountRegex, ifscRegex, yup } from '..'
 const bankAccountSchema = yup.object().shape({
     id: yup.number(),
     bankAccountHolder: yup.string(),
-    bankName: yup.string().required('Bank Name is required'),
+    bankName: yup.string(),
     bankAccountNumber: yup
         .string()
         .required('Required field')

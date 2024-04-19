@@ -302,7 +302,7 @@ export const AddAccounts = ({
                                             disabled={isBankVerified}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} md={6}>
+                                    {/* <Grid item xs={12} md={6}>
                                         <TextInput
                                             key={`${selectedBankIndex} bankName`}
                                             label="Bank Name *"
@@ -310,7 +310,7 @@ export const AddAccounts = ({
                                             autoComplete="off"
                                             disabled={isBankVerified}
                                         />
-                                    </Grid>
+                                    </Grid> */}
                                 </Grid>
                                 <Stack
                                     direction={isMobile ? 'column' : 'row'}

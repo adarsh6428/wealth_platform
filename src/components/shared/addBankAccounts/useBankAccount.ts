@@ -233,7 +233,7 @@ export const useBankAccounts = ({
                     const resData = res.data.response.result
                     bankDetailsForm.setValue(
                         `bankAccounts.${index}.bankName`,
-                        resData.bankName
+                        resData.bank
                     )
                     bankAccountVerification.mutate(
                         {

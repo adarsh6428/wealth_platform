@@ -292,6 +292,11 @@ export const useBankAccounts = ({
                         }
                     )
                 },
+                onError: () => {
+                    bankDetailsForm.setError(`bankAccounts.${index}.ifscCode`, {
+                        message: 'Invalid IFSC Code',
+                    })
+                },
             }
         )
     }

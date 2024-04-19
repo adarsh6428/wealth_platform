@@ -117,7 +117,6 @@ export const useBankAccounts = ({
             enabled: !!customerId,
         }
     )
-
     const deleteBankAccount = useMutation(
         ['deleteBank'],
         (bankId: string) =>
@@ -184,6 +183,15 @@ export const useBankAccounts = ({
             onSuccess: () => getBanks.refetch(),
         }
     )
+    const getIFSCVerification = useMutation(
+        ['getIFSCVerification'],
+        (id: string) =>
+            authAxios.get(
+                getApiUrl('getIFSCVerification', {
+                    ifsc: id,
+                })
+            )
+    )
     const handleSaveBank = (id: number) => {
         addBankAccounts.mutate({
             customerId: customerId ?? '',
@@ -218,50 +226,71 @@ export const useBankAccounts = ({
     }
 
     const handleVerifyAccount = (index: number) => {
-        bankAccountVerification.mutate(
-            {
-                accountHolderName: 'NA',
-                accountNo:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.bankAccountNumber`
-                    ) ?? '',
-                ifscCode:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.ifscCode`
-                    ) ?? '',
-            },
+        getIFSCVerification.mutate(
+            bankDetailsForm.watch(`bankAccounts.${index}.ifscCode`),
             {
                 onSuccess: (res) => {
-                    const resData: IBankVerificationRes = res?.data?.response
-                    if (resData?.bankTxnStatus) {
-                        toast.success(res?.data?.response?.bankResponse)
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.bankAccountHolder`,
-                            resData.accountName
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isVerified`,
-                            true
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isSaveDisabled`,
-                            false
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.bankAccountNumber`,
-                            {
-                                defaultValue: resData.accountNumber,
-                                keepDirty: false,
-                            }
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.ifscCode`,
-                            { defaultValue: resData.ifsc, keepDirty: false }
-                        )
-                        handleSaveBank(index)
-                    } else {
-                        toast.error(res?.data?.response?.bankResponse)
-                    }
+                    const resData = res.data.response.result
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.bankName`,
+                        resData.bankName
+                    )
+                    bankAccountVerification.mutate(
+                        {
+                            accountHolderName: 'NA',
+                            accountNo:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.bankAccountNumber`
+                                ) ?? '',
+                            ifscCode:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.ifscCode`
+                                ) ?? '',
+                        },
+                        {
+                            onSuccess: (res) => {
+                                const resData: IBankVerificationRes =
+                                    res?.data?.response
+                                if (resData?.bankTxnStatus) {
+                                    toast.success(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.bankAccountHolder`,
+                                        resData.accountName
+                                    )
+
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isVerified`,
+                                        true
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isSaveDisabled`,
+                                        false
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.bankAccountNumber`,
+                                        {
+                                            defaultValue: resData.accountNumber,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.ifscCode`,
+                                        {
+                                            defaultValue: resData.ifsc,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                    handleSaveBank(index)
+                                } else {
+                                    toast.error(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                }
+                            },
+                        }
+                    )
                 },
             }
         )

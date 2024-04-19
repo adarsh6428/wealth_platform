@@ -66,7 +66,7 @@ export const useBankAccounts = ({
                 primaryBankAccount: yup.number(),
                 bankAccounts: yup.array().of(
                     yup.object().shape({
-                        bankName: yup.string().required('Bank Name required'),
+                        bankName: yup.string(),
                         bankAccountNumber: yup
                             .string()
                             .required('Bank Name is required'),
@@ -227,6 +227,15 @@ export const useBankAccounts = ({
             },
         }
     )
+    const getIFSCVerification = useMutation(
+        ['getIFSCVerification'],
+        (id: string) =>
+            authAxios.get(
+                getApiUrl('getIFSCVerification', {
+                    ifsc: id,
+                })
+            )
+    )
 
     const handleAddAgentBankAccounts = (
         id: number,
@@ -281,54 +290,74 @@ export const useBankAccounts = ({
     }
 
     const handleVerifyAccount = (index: number) => {
-        agentBankAccountVerification.mutate(
-            {
-                accountHolderName: 'NA',
-                accountNo:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.bankAccountNumber`
-                    ) ?? '',
-                ifscCode:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.ifscCode`
-                    ) ?? '',
-            },
+        getIFSCVerification.mutate(
+            bankDetailsForm.watch(`bankAccounts.${index}.ifscCode`),
             {
                 onSuccess: (res) => {
-                    const resData: IBankVerificationRes = res?.data?.response
-                    if (resData?.bankTxnStatus) {
-                        toast.success(res?.data?.response?.bankResponse)
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.bankAccountHolder`,
-                            resData.accountName
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isVerified`,
-                            true
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isSaveDisabled`,
-                            false
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.bankAccountNumber`,
-                            {
-                                defaultValue: resData.accountNumber,
-                                keepDirty: false,
-                            }
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.ifscCode`,
-                            { defaultValue: resData.ifsc, keepDirty: false }
-                        )
-                    } else {
-                        toast.error(res?.data?.response?.bankResponse)
-                    }
-                },
-                onError: () => {
+                    const resData = res.data.response.result
                     bankDetailsForm.setValue(
-                        `bankAccounts.${index}.isVerified`,
-                        true
+                        `bankAccounts.${index}.bankName`,
+                        resData.bankName
+                    )
+                    agentBankAccountVerification.mutate(
+                        {
+                            accountHolderName: 'NA',
+                            accountNo:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.bankAccountNumber`
+                                ) ?? '',
+                            ifscCode:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.ifscCode`
+                                ) ?? '',
+                        },
+                        {
+                            onSuccess: (res) => {
+                                const resData: IBankVerificationRes =
+                                    res?.data?.response
+                                if (resData?.bankTxnStatus) {
+                                    toast.success(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.bankAccountHolder`,
+                                        resData.accountName
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isVerified`,
+                                        true
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isSaveDisabled`,
+                                        false
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.bankAccountNumber`,
+                                        {
+                                            defaultValue: resData.accountNumber,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.ifscCode`,
+                                        {
+                                            defaultValue: resData.ifsc,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                } else {
+                                    toast.error(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                }
+                            },
+                            onError: () => {
+                                bankDetailsForm.setValue(
+                                    `bankAccounts.${index}.isVerified`,
+                                    true
+                                )
+                            },
+                        }
                     )
                 },
             }

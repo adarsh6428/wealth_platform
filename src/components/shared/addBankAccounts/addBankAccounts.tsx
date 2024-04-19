@@ -231,12 +231,12 @@ export const AddAccounts = ({
                                                     fullWidth
                                                     textOnly
                                                 /> */}
-                                                        <TextInput
+                                                        {/* <TextInput
                                                             name={`bankAccounts.${index}.bankName`}
                                                             label="Bank Name*"
                                                             placeholder="Enter Bank Name"
                                                             uppercaseOnly
-                                                        />
+                                                        /> */}
                                                         <TextInput
                                                             name={`bankAccounts.${index}.bankAccountNumber`}
                                                             label="Account Number*"

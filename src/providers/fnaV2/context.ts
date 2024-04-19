@@ -44,6 +44,12 @@ export interface IFnaGoalContext {
     handleDeleteGoals: () => Promise<void>
     getClientFna?: UseQueryResult<AxiosResponse>
     selectedLifeStage?: string
+    handleGeneratePDF: ({
+        isDownload,
+    }: {
+        isDownload: boolean
+    }) => Promise<void>
+    isGeneratingPdf: boolean
 }
 export const FnaGoalContext = createContext<IFnaGoalContext>({
     isAddRetirementOptionsOpen: false,
@@ -58,6 +64,8 @@ export const FnaGoalContext = createContext<IFnaGoalContext>({
     setSkippedGoals: () => {},
     onGoalsSubmit: () => {},
     handleDeleteGoals: async () => {},
+    handleGeneratePDF: async () => {},
+    isGeneratingPdf: false,
 })
 
 export const useFnaGoalContext = () => useContext(FnaGoalContext)

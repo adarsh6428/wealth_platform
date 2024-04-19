@@ -62,7 +62,7 @@ export const UploadProfile: FC<IProfileUpload> = ({
 
     return (
         <Dialog open={isOpen} fullScreen onClose={onClose}>
-            <Container sx={{ px: 0 }}>
+            <Container sx={{ px: 0, height: '100%' }}>
                 <Stack bgcolor="background.default" height="100%" p={2}>
                     <IconButton
                         sx={{ alignSelf: 'flex-start' }}

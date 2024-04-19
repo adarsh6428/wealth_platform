@@ -69,6 +69,7 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
         if (score >= 4 && score < 7) return 'error.dark'
         if (score > 7) return 'common.lightGreen'
     }
+    const { isGeneratingPdf } = useFnaGoalContext()
 
     return (
         <Stack direction="column" gap={2} p={2}>
@@ -110,9 +111,10 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
             <Stack direction="column" gap={1}>
                 <Typography variant="h6">Other...</Typography>
                 <Stack direction="row" justifyContent="space-between" gap={2}>
-                    <Typography>Financial Assessment Report</Typography>
+                    <Typography flex={1}>
+                        Financial Assessment Report
+                    </Typography>
                     <Stack
-                        flex={1}
                         justifyContent="center"
                         alignSelf="center"
                         alignItems="center"
@@ -124,7 +126,14 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
                         </IconButton>
                         <Divider sx={{ height: 20 }} orientation="vertical" />
                         <IconButton onClick={onClick}>
-                            <Share color="info" />
+                            {isGeneratingPdf ? (
+                                <CircularProgress
+                                    color="secondary"
+                                    size="20px"
+                                />
+                            ) : (
+                                <Share color="info" />
+                            )}
                         </IconButton>
                     </Stack>
                 </Stack>

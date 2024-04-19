@@ -134,7 +134,7 @@ export function SystematicWithdrawalPlan() {
                                 unitsBreakdownData={unitsBreakdownData}
                                 highlightId="redemption"
                             />
-                            <CutOffTimings />
+                            <CutOffTimings mb={2.5} />
                         </Stack>
                         <ButtonContainer
                             sx={{

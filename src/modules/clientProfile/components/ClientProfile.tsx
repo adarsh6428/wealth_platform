@@ -29,9 +29,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
-import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
-import { useCustomerContext, useGlobalContext } from 'src/providers'
+import {
+    useCustomerContext,
+    useFnaGoalContext,
+    useGlobalContext,
+} from 'src/providers'
 import { IFnaInput } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
 import { useClientProfile } from '..'
@@ -148,7 +150,7 @@ const FnaProfile = ({
     score,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
-    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
+    const { handleGeneratePDF } = useFnaGoalContext()
     const getFnaScoreColor = () => {
         if (score < 4) return 'error.main'
         if (score >= 4 && score < 7) return 'error.dark'
@@ -191,7 +193,6 @@ const FnaProfile = ({
             gap={2}
             p={2}
         >
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -276,7 +277,7 @@ const FnaProfile = ({
                     <Button
                         variant="outlined"
                         fullWidth
-                        onClick={() => handleGeneratePDF(false)}
+                        onClick={() => handleGeneratePDF({ isDownload: true })}
                     >
                         SHARE FINANCIAL HEALTH REPORT
                     </Button>

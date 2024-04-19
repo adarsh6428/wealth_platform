@@ -39,8 +39,15 @@ export const DocumentUploadCard: FC<IDocumentUploadCard> = ({
     backDocDetail,
     setBackDocDetail,
 }) => (
-    <Container sx={{ px: 0 }}>
-        <Stack bgcolor="background.default" p={2}>
+    <Container
+        sx={{
+            px: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+        }}
+    >
+        <Stack flex={1} bgcolor="background.default" p={2}>
             <IconButton sx={{ alignSelf: 'flex-start' }} onClick={onClose}>
                 <Close />
             </IconButton>

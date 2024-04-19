@@ -5,7 +5,7 @@ import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCustomerContext } from 'src/providers'
+import { useCustomerContext, useFnaGoalContext } from 'src/providers'
 import {
     IFNAGroup,
     IInvestingAttitudeGroup,
@@ -15,8 +15,6 @@ import { FnaPreview, FnaScore } from '.'
 import { FnaV2Constants } from '../constants/fnaV2.constants'
 import { useFnaInfo } from '../hooks/useFnaInfo'
 import { FnaGroup } from './FnaGroup'
-import { FnaReport } from './FnaReportPdf'
-import { useFnaReport } from './FnaReportPdf/useFnaReport'
 import { RetirementFNA } from './RetirementFNA'
 
 export const FnaInfo = () => {
@@ -28,11 +26,7 @@ export const FnaInfo = () => {
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
-    const {
-        isGeneratingPdf,
-        refs,
-        handleGeneratePDF: handleDownload,
-    } = useFnaReport()
+    const { isGeneratingPdf, handleGeneratePDF } = useFnaGoalContext()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -53,7 +47,6 @@ export const FnaInfo = () => {
     if (!fnaForm || !retirementForm) return
     return (
         <Container disableGutters={isMobile}>
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack ref={ref}>
                 <Header
                     options={{
@@ -75,9 +68,11 @@ export const FnaInfo = () => {
                 <Container>
                     <FormProvider {...fnaForm}>
                         <FnaScore
-                            open={showScore && !isGeneratingPdf}
+                            open={showScore}
                             setOpen={setShowScore}
-                            onShareClick={handleDownload}
+                            onShareClick={() =>
+                                handleGeneratePDF({ isDownload: true })
+                            }
                         />
                         <Stack pt={2} spacing={2}>
                             {showFnaPreview ? (

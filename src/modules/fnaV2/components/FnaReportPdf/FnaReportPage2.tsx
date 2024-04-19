@@ -3,7 +3,6 @@ import {
     BarControllerChartOptions,
     BarElement,
     CategoryScale,
-    ChartData,
     Chart as ChartJS,
     CoreChartOptions,
     DatasetChartOptions,
@@ -19,6 +18,7 @@ import ChartDataLabels from 'chartjs-plugin-datalabels'
 import { _DeepPartialObject } from 'node_modules/chart.js/dist/types/utils'
 import { Bar } from 'react-chartjs-2'
 import { useCountryContext, useFnaGoalContext } from 'src/providers'
+import { BarChart } from './BarChart'
 import { ReportFooter } from './ReportFooter'
 
 export const FnaReportPage2 = () => {
@@ -182,7 +182,7 @@ const FinancialChart = () => {
             // },
         },
     }
-    const data: ChartData<'bar', number[], string> = {
+    const data = {
         labels: ['Rent', 'EMIs', 'Expenses', 'Investments'],
         datasets: [
             {
@@ -278,6 +278,7 @@ const FinancialChart = () => {
                     data={data}
                     plugins={[ChartDataLabels]}
                 />
+                <BarChart data={data} />
             </div>
             <div
                 style={{

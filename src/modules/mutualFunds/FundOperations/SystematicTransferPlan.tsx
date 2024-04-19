@@ -42,6 +42,7 @@ export const SystematicTransferPlan = () => {
         installmentRange,
         amountRange,
         isAPIsLoading,
+        isAllowed,
     } = useSystematicTransfer()
 
     const handleNext = useCallback(() => {
@@ -111,6 +112,14 @@ export const SystematicTransferPlan = () => {
         shouldOverride: true,
     })
     const { isDesktop } = useViewPort()
+
+    const isUnitDisplay = useMemo(
+        () =>
+            isAllowed.amount && isAllowed.unit
+                ? isUnitSelected
+                : isAllowed.unit,
+        [isAllowed.amount, isAllowed.unit, isUnitSelected]
+    )
     return (
         <Container sx={{ px: 0 }}>
             <Stack minHeight="100dvh">
@@ -195,7 +204,7 @@ export const SystematicTransferPlan = () => {
                                                 </Typography>
                                                 <Typography variant="caption">
                                                     Min.{' '}
-                                                    {isUnitSelected
+                                                    {isUnitDisplay
                                                         ? (
                                                               amountRange.minimumAmount /
                                                               (holdingDetails?.nav ??
@@ -209,9 +218,6 @@ export const SystematicTransferPlan = () => {
                                             <Stack direction="row">
                                                 <SystematicFormCard
                                                     exitLoad={exitLoad}
-                                                    isUnitSelected={
-                                                        isUnitSelected
-                                                    }
                                                     setIsUnitSelected={
                                                         setIsUnitSelected
                                                     }
@@ -221,6 +227,13 @@ export const SystematicTransferPlan = () => {
                                                         dateOptions,
                                                     }}
                                                     cardType="STP"
+                                                    isUnitSelected={
+                                                        isUnitDisplay
+                                                    }
+                                                    isFieldSwitchDisabled={
+                                                        !isAllowed.amount ||
+                                                        !isAllowed.unit
+                                                    }
                                                 />
                                             </Stack>
                                         </Stack>

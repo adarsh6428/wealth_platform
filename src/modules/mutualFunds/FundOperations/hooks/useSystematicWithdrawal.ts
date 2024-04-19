@@ -24,7 +24,7 @@ import { ISWPData } from '../type'
 
 export const useSystematicWithdrawal = () => {
     const [swpData, setSwpData] = useState<ISWPData[]>()
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
@@ -49,6 +49,17 @@ export const useSystematicWithdrawal = () => {
                 maxAmountAvailable <= aswpMaximumInstallmentAmount
         )
     }, [exitLoadData?.totalAvailableUnits, holdingDetails?.nav, swpData])
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit = !filteredSwpData.some(
+            ({ aswpMultiplierUnits }) => aswpMultiplierUnits === 999999
+        )
+        const amount = !filteredSwpData.some(
+            ({ aswpMultiplierAmount }) => aswpMultiplierAmount === 999999
+        )
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [filteredSwpData, isUnitSelectedState])
 
     const getSTPData = useQuery(
         ['getSWPDataBySchemeCode', schemeCode],
@@ -230,6 +241,7 @@ export const useSystematicWithdrawal = () => {
         dateOptions,
         installmentRange,
         amountRange,
+        isAllowed,
         isAPIsLoading:
             getSTPData.isLoading || holdingBySchemeCodeAndFolioNo?.isLoading,
     }

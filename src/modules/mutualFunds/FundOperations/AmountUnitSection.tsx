@@ -6,11 +6,13 @@ import { useHoldingsContext } from 'src/providers'
 interface AmountUnitSectionProps {
     setIsUnitSelected: (value: React.SetStateAction<boolean>) => void
     isUnitSelected: boolean
+    isFieldSwitchDisabled?: boolean
 }
 
 export const AmountUnitSection = ({
     isUnitSelected,
     setIsUnitSelected,
+    isFieldSwitchDisabled = false,
 }: AmountUnitSectionProps) => {
     const form = useFormContext()
     const { holdingDetails } = useHoldingsContext()
@@ -24,6 +26,7 @@ export const AmountUnitSection = ({
             <Button
                 fullWidth
                 onClick={() => {
+                    if (isFieldSwitchDisabled) return
                     form.setValue('amount', '')
                     form.setValue('units', '')
                     form.clearErrors()
@@ -39,13 +42,15 @@ export const AmountUnitSection = ({
                     pl: 0,
                 }}
                 endIcon={
-                    <Box
-                        component="img"
-                        src="/assets/icons/switch_left.svg"
-                        sx={{
-                            transform: isUnitSelected ? 'scale(1,-1)' : '',
-                        }}
-                    />
+                    isFieldSwitchDisabled ? null : (
+                        <Box
+                            component="img"
+                            src="/assets/icons/switch_left.svg"
+                            sx={{
+                                transform: isUnitSelected ? 'scale(1,-1)' : '',
+                            }}
+                        />
+                    )
                 }
             >
                 {isUnitSelected ? 'Unit' : 'Amount'}

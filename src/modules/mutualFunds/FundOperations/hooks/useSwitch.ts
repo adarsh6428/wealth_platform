@@ -33,7 +33,7 @@ export const useSwitch = () => {
     const [activeStep, setActiveStep] = useState<
         'initial' | 'selection' | 'review'
     >('initial')
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -48,6 +48,22 @@ export const useSwitch = () => {
     const { exitLoadData } = useExitLoadData({
         exitLoadDetails,
     })
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit =
+            holdingDetails?.bseschememaster?.minimumredemptionquantity !==
+            999999
+
+        const amount =
+            holdingDetails?.bseschememaster?.redemptionamountminimum !== 999999
+
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [
+        holdingDetails?.bseschememaster?.minimumredemptionquantity,
+        holdingDetails?.bseschememaster?.redemptionamountminimum,
+        isUnitSelectedState,
+    ])
 
     const form = useForm({
         mode: 'all',
@@ -251,6 +267,7 @@ export const useSwitch = () => {
         [setSelectedFundId]
     )
     return {
+        isAllowed,
         form,
         handleSwitchSubmit,
         exitLoadData,

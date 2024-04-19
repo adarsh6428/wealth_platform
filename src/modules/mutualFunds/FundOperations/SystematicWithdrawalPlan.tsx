@@ -33,6 +33,7 @@ export function SystematicWithdrawalPlan() {
         installmentRange,
         amountRange,
         isAPIsLoading,
+        isAllowed,
     } = useSystematicWithdrawal()
 
     const unitsBreakdownData = useMemo(
@@ -70,6 +71,7 @@ export function SystematicWithdrawalPlan() {
         ]
     )
     const { isDesktop } = useViewPort()
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -127,6 +129,9 @@ export function SystematicWithdrawalPlan() {
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
                                         cardType="SWP"
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>

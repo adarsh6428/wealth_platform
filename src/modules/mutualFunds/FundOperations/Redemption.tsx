@@ -20,6 +20,7 @@ export function Redemption() {
     const { formatCurrency } = useCountryContext()
 
     const {
+        isAllowed,
         form,
         handleRedemptionSubmit,
         bankAccountOptions,
@@ -122,6 +123,9 @@ export function Redemption() {
                                         exitLoadData={exitLoadData}
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>

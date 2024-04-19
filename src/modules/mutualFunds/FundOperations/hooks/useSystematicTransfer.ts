@@ -37,7 +37,7 @@ export const useSystematicTransfer = () => {
     const [activeStep, setActiveStep] = useState<
         'initial' | 'selection' | 'review'
     >('initial')
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -67,6 +67,17 @@ export const useSystematicTransfer = () => {
                 maxAmountAvailable <= astpOutMaximumInstallmentAmount
         )
     }, [exitLoadData?.totalAvailableUnits, holdingDetails?.nav, stpData])
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit = !filteredStpData.some(
+            ({ astpMultiplierUnits }) => astpMultiplierUnits === 999999
+        )
+        const amount = !filteredStpData.some(
+            ({ astpOutMultiplierAmount }) => astpOutMultiplierAmount === 999999
+        )
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [filteredStpData, isUnitSelectedState])
 
     const getMutualFundDetails = useQuery(
         ['getMutualFundDetails'],
@@ -366,7 +377,9 @@ export const useSystematicTransfer = () => {
         },
         [setSelectedFundId]
     )
+
     return {
+        isAllowed,
         form,
         handleSwitchSubmit,
         exitLoadData,

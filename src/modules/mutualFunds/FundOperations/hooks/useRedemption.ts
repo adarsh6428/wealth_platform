@@ -1,5 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
@@ -17,7 +17,7 @@ import { useExitLoad } from '../../hooks/useExitLoad'
 import { useExitLoadData } from '../../hooks/useExitLoadData'
 
 export const useRedemption = () => {
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
@@ -31,6 +31,21 @@ export const useRedemption = () => {
     const { exitLoadData } = useExitLoadData({
         exitLoadDetails,
     })
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit =
+            holdingDetails?.bseschememaster?.redemptionqtymultiplier !== 999999
+
+        const amount =
+            holdingDetails?.bseschememaster?.redemptionamountmultiple !== 999999
+
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [
+        holdingDetails?.bseschememaster?.redemptionamountmultiple,
+        holdingDetails?.bseschememaster?.redemptionqtymultiplier,
+        isUnitSelectedState,
+    ])
 
     const form = useForm({
         mode: 'all',
@@ -121,6 +136,7 @@ export const useRedemption = () => {
     }))
 
     return {
+        isAllowed,
         form,
         handleRedemptionSubmit,
         bankAccountOptions,

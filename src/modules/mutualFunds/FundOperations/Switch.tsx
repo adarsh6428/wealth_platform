@@ -39,6 +39,7 @@ export const Switch = () => {
         onSearchChange,
         search,
         isAPIsLoading,
+        isAllowed,
     } = useSwitch()
 
     const handleNext = useCallback(() => {
@@ -220,6 +221,10 @@ export const Switch = () => {
                                                     exitLoadData={exitLoadData}
                                                     setIsUnitSelected={
                                                         setIsUnitSelected
+                                                    }
+                                                    isFieldSwitchDisabled={
+                                                        !isAllowed.amount ||
+                                                        !isAllowed.unit
                                                     }
                                                 />
                                             </Stack>

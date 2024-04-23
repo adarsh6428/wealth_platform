@@ -99,34 +99,30 @@ export const FnaInfo = () => {
                             )}
                         </Stack>
                     </FormProvider>
-                    <Stack
-                        direction="column"
-                        gap={2}
-                        py={2}
-                        bgcolor={
-                            showFnaPreview
-                                ? 'background.paper'
-                                : 'background.default'
-                        }
-                    >
-                        <Button
-                            onClick={handleNext}
-                            fullWidth
-                            variant="contained"
-                        >
-                            Calculate Score
-                        </Button>
-                        {!showFnaPreview && (
-                            <Button
-                                onClick={handlePreview}
-                                fullWidth
-                                variant="outlined"
-                            >
-                                See Preview
-                            </Button>
-                        )}
-                    </Stack>
                 </Container>
+                <Stack
+                    direction="column"
+                    gap={2}
+                    p={2}
+                    bgcolor={
+                        showFnaPreview
+                            ? 'background.paper'
+                            : 'background.default'
+                    }
+                >
+                    <Button onClick={handleNext} fullWidth variant="contained">
+                        Calculate Score
+                    </Button>
+                    {!showFnaPreview && (
+                        <Button
+                            onClick={handlePreview}
+                            fullWidth
+                            variant="outlined"
+                        >
+                            See Preview
+                        </Button>
+                    )}
+                </Stack>
             </Stack>
         </Container>
     )

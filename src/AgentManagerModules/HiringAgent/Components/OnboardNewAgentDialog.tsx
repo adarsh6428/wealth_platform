@@ -109,6 +109,8 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         placeholder="Enter Full Name"
                                         className="input-dark-bg"
                                         alphabetsOnly
+                                        minlength={3}
+                                        maxLength={50}
                                     />
                                     <TextInput
                                         name="phone"
@@ -122,6 +124,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         label="Email *"
                                         placeholder="Enter Email"
                                         className="input-dark-bg"
+                                        maxLength={50}
                                     />
 
                                     <Typography variant="body2">

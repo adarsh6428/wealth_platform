@@ -15,6 +15,7 @@ import { addYears } from 'date-fns'
 import { Fragment, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { DoughnutProgress } from 'src/components'
+import { getFnaScoreColor } from 'src/modules/fnaV2/helper'
 import { LifeStageOptions } from 'src/modules/goalsV2/goals.constants'
 import { useCountryContext, useFnaGoalContext } from 'src/providers'
 import { IParsedGoal } from 'src/utilities'
@@ -118,12 +119,7 @@ const AspirationsScore = ({
     score: number
     total: number
 }) => {
-    const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'primary.light'
-        return 'error.main'
-    }
-    const color = getColor()
+    const color = getFnaScoreColor(score)
     return (
         <Card sx={{ borderRadius: 4, border: 1, borderColor: color, p: 2 }}>
             <Box

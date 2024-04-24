@@ -32,7 +32,8 @@ export const FnaGoalProvider = () => {
         setSkippedGoals,
     } = useGoal()
 
-    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
+    const { handleGeneratePDF, isGeneratingPdf, refs, setIsGeneratingPdf } =
+        useFnaReport()
 
     const value = useMemo(
         () => ({
@@ -58,6 +59,7 @@ export const FnaGoalProvider = () => {
             retirementData,
             handleGeneratePDF,
             isGeneratingPdf,
+            setIsGeneratingPdf,
         }),
         [
             selectedLifeStage,
@@ -81,6 +83,7 @@ export const FnaGoalProvider = () => {
             retirementData,
             handleGeneratePDF,
             isGeneratingPdf,
+            setIsGeneratingPdf,
         ]
     )
     return (

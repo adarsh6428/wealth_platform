@@ -1,10 +1,8 @@
-/* eslint-disable no-restricted-syntax */
 import { useTheme } from '@mui/material'
 import html2canvas from 'html2canvas'
 import JsPDF from 'jspdf'
 import { useCallback, useRef, useState } from 'react'
-import { useMutation } from 'react-query'
-import { toast } from 'react-toastify'
+import { useMutation, useQueryClient } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useCustomerContext, useLoginStore } from 'src/providers'
 import {
@@ -14,7 +12,14 @@ import {
     makeBase64,
 } from 'src/utilities'
 
+export interface GeneratePDFArgs {
+    download?: boolean
+    customerShare?: boolean
+    share?: boolean
+}
+
 export const useFnaReport = () => {
+    const queryClient = useQueryClient()
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false)
 
     const { customerData } = useCustomerContext()
@@ -55,29 +60,35 @@ export const useFnaReport = () => {
                 ],
             }),
         {
-            onSuccess: () => sendMessage(),
+            onSuccess: () => {
+                if (customerData?.customerId) {
+                    queryClient.refetchQueries([
+                        'getCustomerAllDetails',
+                        customerData?.customerId,
+                    ])
+                }
+                sendMessage()
+            },
             onError: (err) => console.log(err),
         }
     )
 
     const handleGeneratePDF = useCallback(
-        async ({ isDownload = false }: { isDownload: boolean }) => {
+        async ({
+            download = false,
+            share = false,
+            customerShare = false,
+        }: GeneratePDFArgs) => {
             setIsGeneratingPdf(true)
-            toast.info(
-                `Financial Assessment Report is being generated. It'll be shared to ${customerData?.firstName || 'customer'} and downloaded to your device once generated`
-            )
-            const pages = reportRef.current?.childNodes
-            // const parent = page1Ref.current?.parentElement
-            // parent?.style.setProperty('display', 'flex')
-            // parent?.style.setProperty('overflow-x', 'visible')
+            // toast.info(
+            //     `Financial Assessment Report is being generated. It'll be shared to ${customerData?.firstName || 'customer'} and downloaded to your device once generated`
+            // )
             try {
-                const pdf = new JsPDF('p', 'mm', 'a4', true)
+                const pages = reportRef.current?.childNodes
                 if (!pages) return setIsGeneratingPdf(false)
+                const pdf = new JsPDF('p', 'mm', 'a4', true)
 
-                // const pdfWidth = pdf.internal.pageSize.getWidth()
-                // const pdfHeight =
-                //     (imgProps.height * pdfWidth) / imgProps.width
-                // These are calculated using above calculations and hardcoded for performance:
+                // These are calculated values hardcoded for performance:
                 const pdfHeight = 297.11818831998136
                 const pdfWidth = 210.0015555555555
 
@@ -108,7 +119,7 @@ export const useFnaReport = () => {
                     )
                 )
 
-                for (const [index, canvas] of canvases.entries()) {
+                canvases.forEach((canvas, index) => {
                     const paddingTop = 0
                     const paddingRight = 0
                     const paddingBottom = 0
@@ -151,60 +162,54 @@ export const useFnaReport = () => {
                     if (index < pages.length - 1) {
                         pdf.addPage()
                     }
-                }
-
-                // parent?.style.setProperty('display', 'none')
-                // parent?.style.setProperty('overflow-x', 'auto')
+                })
 
                 const pdfBlob = pdf.output('blob')
                 const fileToShare = new File([pdfBlob], 'fna-report.pdf', {
                     type: 'application/pdf',
                 })
                 const pdfBase64 = await makeBase64(fileToShare)
-                sendDocs(pdfBase64)
 
-                // Share and download PDF file in flutter
-                if (window.flutter_inappwebview) {
-                    if (isDownload) {
-                        handleDownloadOnFlutter(
-                            pdfBase64,
-                            `fna-report-${Date.now()}`
-                        )
-                    } else {
-                        handleShareFile(pdfBase64)
-                    }
-                    setIsGeneratingPdf(false)
-                    return
+                if (customerShare) {
+                    sendDocs(pdfBase64)
                 }
 
-                // Share PDF file if supported.
-                if (!isDownload && navigator.share) {
-                    const pdfArraybuffer = pdf.output('arraybuffer')
-                    const file = new File([pdfArraybuffer], 'fna-report.pdf', {
-                        type: 'application/pdf',
-                    })
-                    const files = [file]
-                    if (navigator.canShare({ files })) {
-                        await navigator.share({ files })
+                if (share) {
+                    if (window.flutter_inappwebview) handleShareFile(pdfBase64)
+                    else if (navigator.canShare({ files: [fileToShare] })) {
+                        await navigator.share({ files: [fileToShare] })
+                    } else {
+                        pdf.save('fna-report.pdf')
                         setIsGeneratingPdf(false)
                         return
                     }
                 }
-                pdf.save('fna-report.pdf')
+
+                if (download) {
+                    if (window.flutter_inappwebview) {
+                        handleDownloadOnFlutter(
+                            pdfBase64,
+                            `fna-report-${Date.now()}`
+                        )
+                        setIsGeneratingPdf(false)
+                        return
+                    }
+                    pdf.save('fna-report.pdf')
+                }
+
                 setIsGeneratingPdf(false)
             } catch (error) {
                 setIsGeneratingPdf(false)
-                // parent?.style.setProperty('display', 'none')
-                // parent?.style.setProperty('overflow-x', 'auto')
             }
         },
-        [customerData?.firstName, sendDocs, theme.palette.primary.dark]
+        [sendDocs, theme.palette.primary.dark]
     )
 
     return {
         refs: {
             reportRef,
         },
+        setIsGeneratingPdf,
         isGeneratingPdf,
         handleGeneratePDF,
     }

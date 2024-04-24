@@ -1,4 +1,4 @@
-import { OpenInFull, Share } from '@mui/icons-material'
+import { Download, OpenInFull } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -9,10 +9,12 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { useCustomerContext } from 'src/providers'
 import { useFnaGoalContext } from 'src/providers/fnaV2'
+import { handleDownloadFile } from 'src/utilities'
+import { getFnaScoreColor } from '../helper'
 
 interface IFnaScoreProps {
-    onShareClick: () => void
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }
@@ -63,13 +65,18 @@ const IsLoading = () => (
     </Stack>
 )
 
-const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
-    const color = () => {
-        if (score < 4) return 'error.main'
-        if (score >= 4 && score < 7) return 'error.dark'
-        if (score > 7) return 'common.lightGreen'
+const Score = ({ score }: { score: number }) => {
+    const { fnaReportLink } = useCustomerContext()
+    const handleDownloadReport = async () => {
+        if (!fnaReportLink) return
+        try {
+            const blob = await fetch(fnaReportLink).then((r) => r.blob())
+            handleDownloadFile(blob, 'fna-report')
+        } catch (error) {
+            console.log(error)
+        }
     }
-    const { isGeneratingPdf } = useFnaGoalContext()
+    const color = getFnaScoreColor(score)
 
     return (
         <Stack direction="column" gap={2} p={2}>
@@ -90,11 +97,11 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
                         justifyContent="center"
                         alignItems="center"
                         border="2px solid"
-                        borderColor={color()}
+                        borderColor={color}
                         direction="row"
                     >
                         <Typography
-                            color={color()}
+                            color={color}
                             fontSize={36}
                             fontWeight={900}
                         >
@@ -125,15 +132,8 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
                             <OpenInFull color="info" />
                         </IconButton>
                         <Divider sx={{ height: 20 }} orientation="vertical" />
-                        <IconButton onClick={onClick}>
-                            {isGeneratingPdf ? (
-                                <CircularProgress
-                                    color="secondary"
-                                    size="20px"
-                                />
-                            ) : (
-                                <Share color="info" />
-                            )}
+                        <IconButton onClick={handleDownloadReport}>
+                            <Download color="info" />
                         </IconButton>
                     </Stack>
                 </Stack>
@@ -141,12 +141,19 @@ const Score = ({ score, onClick }: { score: number; onClick: () => void }) => {
         </Stack>
     )
 }
-export const FnaScore = ({ open, setOpen, onShareClick }: IFnaScoreProps) => {
-    const { clientFnaData, getClientFna, postUserFNA } = useFnaGoalContext()
+export const FnaScore = ({ open, setOpen }: IFnaScoreProps) => {
+    const { clientFnaData, getClientFna, postUserFNA, isGeneratingPdf } =
+        useFnaGoalContext()
 
     return (
         <Dialog
-            onClose={() => setOpen(false)}
+            onClose={
+                getClientFna?.isLoading ||
+                postUserFNA?.isLoading ||
+                isGeneratingPdf
+                    ? undefined
+                    : () => setOpen(false)
+            }
             fullWidth
             open={open}
             PaperProps={{
@@ -155,13 +162,12 @@ export const FnaScore = ({ open, setOpen, onShareClick }: IFnaScoreProps) => {
                 },
             }}
         >
-            {getClientFna?.isLoading || postUserFNA?.isLoading ? (
+            {getClientFna?.isLoading ||
+            postUserFNA?.isLoading ||
+            isGeneratingPdf ? (
                 <IsLoading />
             ) : (
-                <Score
-                    score={clientFnaData?.custFnaScore ?? 0}
-                    onClick={onShareClick}
-                />
+                <Score score={clientFnaData?.custFnaScore ?? 0} />
             )}
         </Dialog>
     )

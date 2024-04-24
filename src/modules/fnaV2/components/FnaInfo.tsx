@@ -5,7 +5,7 @@ import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCustomerContext, useFnaGoalContext } from 'src/providers'
+import { useCustomerContext } from 'src/providers'
 import {
     IFNAGroup,
     IInvestingAttitudeGroup,
@@ -26,7 +26,6 @@ export const FnaInfo = () => {
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
-    const { isGeneratingPdf, handleGeneratePDF } = useFnaGoalContext()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -67,13 +66,7 @@ export const FnaInfo = () => {
                 />
                 <Container>
                     <FormProvider {...fnaForm}>
-                        <FnaScore
-                            open={showScore}
-                            setOpen={setShowScore}
-                            onShareClick={() =>
-                                handleGeneratePDF({ isDownload: true })
-                            }
-                        />
+                        <FnaScore open={showScore} setOpen={setShowScore} />
                         <Stack pt={2} spacing={2}>
                             {showFnaPreview ? (
                                 <FnaPreview retirementData={retirementData} />

@@ -13,21 +13,27 @@ import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { useFnaGoalContext } from 'src/providers/fnaV2'
+import { handleDownloadFile } from 'src/utilities'
 import { ERiskProfileCode, RiskProfileObj } from '../constants'
 import { getRiskProfileAngle } from '../helper'
 import { FNAReportCard } from './FNAReportCard'
 
 export const FNAFinancialAssessmentReport = () => {
     const { customerData } = useCustomerContext()
-    const {
-        allFna,
-        retirementData,
-        getClientFna,
-        handleGeneratePDF,
-        isGeneratingPdf,
-    } = useFnaGoalContext()
+    const { allFna, retirementData, getClientFna } = useFnaGoalContext()
     const navigate = useNavigate()
     const [isDownloadSelected, setIsDownloadSelected] = useState(false)
+
+    const { fnaReportLink } = useCustomerContext()
+    const handleDownloadReport = async () => {
+        if (!fnaReportLink) return
+        try {
+            const blob = await fetch(fnaReportLink).then((r) => r.blob())
+            handleDownloadFile(blob, 'fna-report')
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     const input = allFna?.input
     const output = allFna?.output
@@ -52,6 +58,7 @@ export const FNAFinancialAssessmentReport = () => {
         (retirementData?.formValues?.saved ?? 0)
     const retirementGapToDisplay =
         actualRetirementGap < 0 ? 0 : actualRetirementGap
+
     return (
         <Container sx={{ px: 0 }}>
             <Stack minHeight="100dvh">
@@ -148,12 +155,12 @@ export const FNAFinancialAssessmentReport = () => {
                 <ButtonContainer sx={{ zIndex: 10 }}>
                     <LoadingButton
                         disabled={getClientFna?.isLoading}
-                        loading={isDownloadSelected && isGeneratingPdf}
+                        // loading={isDownloadSelected && isGeneratingPdf}
                         variant="outlined"
                         fullWidth
                         onClick={() => {
                             setIsDownloadSelected(true)
-                            handleGeneratePDF({ isDownload: true })
+                            handleDownloadReport()
                         }}
                     >
                         Download
@@ -165,7 +172,10 @@ export const FNAFinancialAssessmentReport = () => {
                         fullWidth
                         onClick={() => {
                             setIsDownloadSelected(false)
-                            handleGeneratePDF({ isDownload: false })
+                            handleGeneratePDF({
+                                share: true,
+                                customerShare: true,
+                            })
                         }}
                     >
                         Share

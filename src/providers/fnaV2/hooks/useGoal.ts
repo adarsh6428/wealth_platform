@@ -14,7 +14,6 @@ import {
 } from 'src/modules/goalsV2/goals.constants'
 import {
     IFnaGoalContext,
-    IGoalsContext,
     useAddClientContext,
     useLoginStore,
 } from 'src/providers'
@@ -41,7 +40,7 @@ export const useGoal = () => {
     >([])
 
     const [skippedGoals, setSkippedGoals] = useState<
-        IGoalsContext['skippedGoals']
+        IFnaGoalContext['skippedGoals']
     >([])
 
     const [retirementData, setRetirementData] =
@@ -151,7 +150,7 @@ export const useGoal = () => {
 
                 goalsForm.reset(setFormValues)
 
-                const selectedGoals: IGoalsContext['selectedGoalValues'] =
+                const selectedGoals: IFnaGoalContext['selectedGoals'] =
                     result?.goals.map((goal) => goal?.goalId)
                 setClientGoalsData({ ...result, goalsDetails: parsedGoals })
 

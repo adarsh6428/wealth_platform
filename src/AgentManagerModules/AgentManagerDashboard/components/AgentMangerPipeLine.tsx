@@ -93,6 +93,7 @@ export const AgentManagerPipeLine = () => {
                                                 },
                                                 maxRotation: 0,
                                                 minRotation: 0,
+                                                align: 'start',
                                             },
                                             alignToPixels: true,
                                             grid: {

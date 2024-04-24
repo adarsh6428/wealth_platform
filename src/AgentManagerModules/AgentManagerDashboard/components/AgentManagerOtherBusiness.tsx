@@ -45,7 +45,9 @@ export const AgentManagerOtherBusiness = () => {
                         direction="column"
                         order={{ xs: index + 1, md: 'unset' }}
                     >
-                        <Typography variant="h4">{label}</Typography>
+                        <Typography variant="h4" fontWeight={800}>
+                            {label}
+                        </Typography>
                         <BusinessCard {...details} />
                     </Grid>
                 ))}

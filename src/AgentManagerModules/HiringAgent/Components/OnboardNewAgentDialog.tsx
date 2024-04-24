@@ -109,7 +109,6 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         placeholder="Enter Full Name"
                                         className="input-dark-bg"
                                         alphabetsOnly
-                                        minlength={3}
                                         maxLength={50}
                                     />
                                     <TextInput

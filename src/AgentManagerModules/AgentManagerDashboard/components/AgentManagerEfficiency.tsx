@@ -102,21 +102,26 @@ export const AgentManagerEfficiency = () => {
                                                 >
                                                     / {data.details.total}
                                                 </Typography>
+                                                <Typography
+                                                    // variant="h6"
+                                                    sx={{ paddingTop: 2.5 }}
+                                                    variant="body1"
+                                                    color={alpha(
+                                                        theme.palette.common
+                                                            .white,
+                                                        0.5
+                                                    )}
+                                                >
+                                                    (
+                                                    {getEfficiency({
+                                                        score: data.details
+                                                            .score,
+                                                        total: data.details
+                                                            .total,
+                                                    }).toFixed(2)}
+                                                    %)
+                                                </Typography>
                                             </Stack>
-                                            <Typography
-                                                variant="h6"
-                                                color={alpha(
-                                                    theme.palette.common.white,
-                                                    0.5
-                                                )}
-                                            >
-                                                (
-                                                {getEfficiency({
-                                                    score: data.details.score,
-                                                    total: data.details.total,
-                                                }).toFixed(2)}
-                                                %)
-                                            </Typography>
                                         </Stack>
                                     )}
                                     <Chip

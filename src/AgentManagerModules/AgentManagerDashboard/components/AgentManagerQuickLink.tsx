@@ -34,18 +34,17 @@ export const AgentManagerQuickLinks = () => {
                             gap={1}
                         >
                             <Stack
-                                bgcolor={
-                                    item.count === 0
-                                        ? 'transparent'
-                                        : 'background.paper'
-                                }
+                                bgcolor="#0A5F75"
+                                sx={{
+                                    opacity: item.count === 0 ? '0.5' : '1',
+                                }}
                                 height={70}
                                 width={70}
-                                border={
-                                    item.count === 0
-                                        ? `1px solid ${alpha('#fff', 0.6)}`
-                                        : 'none'
-                                }
+                                // border={
+                                //     item.count === 0
+                                //         ? `1px solid ${alpha('#fff', 0.6)}`
+                                //         : 'none'
+                                // }
                                 alignItems=" center"
                                 justifyContent="center"
                                 borderRadius="100%"

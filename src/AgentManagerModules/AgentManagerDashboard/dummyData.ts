@@ -150,16 +150,16 @@ export const otherBusiness = [
             totalLabel: 'Sum Total AUM',
         },
     },
-    {
-        label: 'Fixed Deposits',
-        details: {
-            score: 1211,
-            total: 569310,
-            variant: 'high' as const,
-            description: '32% higher than last 6 months',
-            totalLabel: 'Total Value',
-        },
-    },
+    // {
+    //     label: 'Fixed Deposits',
+    //     details: {
+    //         score: 1211,
+    //         total: 569310,
+    //         variant: 'high' as const,
+    //         description: '32% higher than last 6 months',
+    //         totalLabel: 'Total Value',
+    //     },
+    // },
 ]
 
 export const dummyEfficiencyGraphData = [
@@ -245,10 +245,10 @@ export const dummyOtherBusinessGraphData = [
         target: 30,
         data: [10, 20, 50, 30, 40, 60, 70, 80],
     },
-    {
-        label: 'Goal Tagging Adoption',
-        graphYLabel: 'Number of FDs Sold',
-        target: 40,
-        data: [10, 20, 50, 30, 40, 20, 70, 80],
-    },
+    // {
+    //     label: 'Goal Tagging Adoption',
+    //     graphYLabel: 'Number of FDs Sold',
+    //     target: 40,
+    //     data: [10, 20, 50, 30, 40, 20, 70, 80],
+    // },
 ]

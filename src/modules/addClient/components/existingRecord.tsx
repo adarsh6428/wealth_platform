@@ -10,6 +10,7 @@ import {
 import { format } from 'date-fns'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import {
     useAddClientContext,
     useAgentContext,
@@ -34,9 +35,23 @@ export const ExistingRecord = () => {
         setSearchParam(searchParam)
     }
     const { profilePhoto } = useCustomerContext()
+    const { isMobile, isDesktop } = useViewPort()
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} fullScreen>
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            PaperProps={{
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+        >
             <Stack height="100%">
                 <Stack
                     direction="column"
@@ -45,7 +60,7 @@ export const ExistingRecord = () => {
                     bgcolor="background.default"
                 >
                     <IconButton
-                        sx={{ alignSelf: 'flex-start' }}
+                        sx={{ alignSelf: 'flex-end' }}
                         onClick={handleClose}
                     >
                         <Close />
@@ -68,6 +83,9 @@ export const ExistingRecord = () => {
                                 component="img"
                                 borderRadius="50%"
                                 src={profilePhoto}
+                                height={60}
+                                width={60}
+                                sx={{ objectFit: 'cover' }}
                             />
                         </Box>
                         <Typography variant="h4" sx={{ fontWeight: 800 }}>
@@ -122,8 +140,20 @@ export const ExistingRecord = () => {
                         </IconButton>
                     </Stack>
                 </Stack>
-                <Box p={2} bgcolor="common.black">
-                    <Button color="primary" onClick={handleViewMore} fullWidth>
+                <Box
+                    p={2}
+                    bgcolor="common.black"
+                    sx={{
+                        display: isDesktop ? 'flex' : '',
+                        justifyContent: isDesktop ? 'flex-end' : 'inherit',
+                    }}
+                >
+                    <Button
+                        color="primary"
+                        onClick={handleViewMore}
+                        fullWidth
+                        sx={{ maxWidth: isDesktop ? '250px' : 'inherit' }}
+                    >
                         View More Detail
                     </Button>
                 </Box>

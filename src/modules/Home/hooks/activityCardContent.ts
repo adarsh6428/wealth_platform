@@ -1,3 +1,6 @@
+import { format, formatDistance, isToday } from 'date-fns'
+import { IActivityDetails, ICustomerAllDetails } from 'src/utilities'
+
 export const cardActivityTitle = (activityType: string, name: string) => {
     switch (activityType) {
         case 'NEW_LEADS_ASSIGNED':
@@ -16,6 +19,8 @@ export const cardActivityTitle = (activityType: string, name: string) => {
             return `${name}'s registration at BSE has failed. Retry again.`
         case 'REGISTER_MANDATE':
             return `Close ${name}'s pending mutual fund mandate.`
+        case 'MANDATE_REGISTRATION_FAILED':
+            return `Mutual Fund mandate registration Failed for ${name}`
         case 'MUTUAL_FUND_TRANSACTION_FAILED':
             return `${name}'s mandate registration has failed. Please retry.`
         case 'UPSELL_CROSS_SELL':
@@ -40,6 +45,8 @@ export const cardActivityTitle = (activityType: string, name: string) => {
             return `Your client - ${name}, entered a new life stage recently.`
         case 'GENERAL_CATCH_UP':
             return `It's time for a quick catchup with your client - ${name}.`
+        case 'MEETING':
+            return `Detailed discussion with ${name}.`
         default:
             return `Unexpected Error`
     }
@@ -63,6 +70,8 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `Reach out to the client and retry with fresh details.`
         case 'REGISTER_MANDATE':
             return `Mandate was not recorded even after 7 days of initial account onboarding.`
+        case 'MANDATE_REGISTRATION_FAILED':
+            return `Reach out to the client and retry with the mandate registration.`
         case 'MUTUAL_FUND_TRANSACTION_FAILED':
             return `You can retry mandate registration with different details this time for better chances for success.`
         case 'UPSELL_CROSS_SELL':
@@ -87,6 +96,27 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `It's important to communicate with clients on special occasions.`
         case 'GENERAL_CATCH_UP':
             return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
+        case 'MEETING':
+            return `You have a detailed discussion planned for today with ${name}.`
+        default:
+            return `Unexcepted Error`
+    }
+}
+
+export const cardActivitymoreText1 = (
+    activity: IActivityDetails,
+    customerData: ICustomerAllDetails
+) => {
+    switch (activity.activityName) {
+        case 'NEW_LEADS_ASSIGNED':
+            return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
+        case 'MEETING': {
+            const startDate = activity?.startDate ?? ''
+            const formattedDate = startDate
+                ? `${format(new Date(startDate), 'H:mm a')} (${isToday(new Date(startDate)) ? 'Today' : format(new Date(startDate), 'do MMM')})`
+                : ''
+            return formattedDate
+        }
         default:
             return `Unexcepted Error`
     }

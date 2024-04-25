@@ -5,10 +5,12 @@ import { ILead } from '.'
 interface IUseStartNewProps {
     selectedTab: 'prospects' | 'customers'
     newStartLeads: ILead[]
+    currentMenuItem: 'active' | 'parked'
 }
 export const useStartNew = ({
     newStartLeads,
     selectedTab,
+    currentMenuItem,
 }: IUseStartNewProps) => {
     const startNewForm = useForm({
         defaultValues: {
@@ -39,7 +41,15 @@ export const useStartNew = ({
         if (searchValue === '') searchedLeads = newStartLeads
         if (selectedTab === 'prospects') {
             searchedLeads = newStartLeads
-                ?.filter((item) => item.tag === 'Propspect')
+                ?.filter(
+                    (item) =>
+                        item.tag === 'Propspect' &&
+                        (currentMenuItem === 'active'
+                            ? item.statuscode === 'NACT' ||
+                              item.statuscode === 'UNTR'
+                            : item.statuscode === 'PARL' ||
+                              item.statuscode === 'MSCH')
+                )
                 ?.filter((lead) => {
                     const searchByName = lead?.fullName
                         .toLowerCase()
@@ -127,7 +137,7 @@ export const useStartNew = ({
             default:
                 return searchedLeads
         }
-    }, [newStartLeads, searchValue, selectedTab, sortBy])
+    }, [currentMenuItem, newStartLeads, searchValue, selectedTab, sortBy])
 
     // const filteredLeads = useMemo(() => {
     //     if (!leadData) return []

@@ -21,6 +21,7 @@ import { differenceInDays, format } from 'date-fns'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { IActivityDetails, Nullable } from 'src/utilities'
 import {
     ActivityCommentRoll,
@@ -59,6 +60,7 @@ export const ActivityDetails = ({
     color,
     priority,
 }: ActivityDetailsProps) => {
+    const { isDesktop } = useViewPort()
     const [isAddCommentOpen, setIsAddCommentOpen] = useState(false)
     const [showTakeActionOptions, setShowTakeActionOptions] = useState(false)
     const [searchParam, setSearchParam] = useSearchParams()
@@ -157,10 +159,7 @@ export const ActivityDetails = ({
         0,
         activity?.taskSubHeading?.indexOf('|')
     )
-    const phoneNumber = activity?.id?.slice(
-        Number(activity?.id?.indexOf('_')) + 1,
-        activity?.id?.length
-    )
+    const phoneNumber = activity?.taskDescription?.split('|')[1]
 
     return (
         <Drawer
@@ -168,6 +167,7 @@ export const ActivityDetails = ({
                 sx: {
                     width: '100%',
                     backgroundColor: 'background.default',
+                    maxWidth: isDesktop ? '30%' : '100%',
                 },
             }}
             open={!!searchParam.get('activity')}
@@ -423,6 +423,7 @@ export const ActivityDetails = ({
                                     activityClosureSchedule={
                                         activityClosureSchedule
                                     }
+                                    activity={activity}
                                 />
                             )
                         )}
@@ -449,6 +450,7 @@ export const ActivityDetails = ({
                             open={showTakeActionOptions}
                             setOpen={setShowTakeActionOptions}
                             takeActionMasters={takeActionMasters}
+                            status={activity?.status ?? ''}
                         />
                     </Stack>
                     <ButtonContainer>
@@ -465,7 +467,12 @@ export const ActivityDetails = ({
                             ] &&
                                 takeActionMasters[
                                     activity?.activityName as keyof typeof takeActionMasters
-                                ].length) ??
+                                ].length -
+                                    (activity?.status ===
+                                        'REQUEST_RESCHEDULE' ||
+                                    activity?.status === 'REQUEST_CLOSURE'
+                                        ? 2
+                                        : 0)) ??
                             0
                         })`}
                         </LoadingButton>

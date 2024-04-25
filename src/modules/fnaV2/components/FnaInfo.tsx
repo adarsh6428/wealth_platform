@@ -1,9 +1,10 @@
 import { BorderColorOutlined } from '@mui/icons-material'
-import { Button, Stack } from '@mui/material'
+import { Button, Container, Stack } from '@mui/material'
 import { Fragment, useEffect, useRef } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import {
     IFNAGroup,
@@ -14,22 +15,17 @@ import { FnaPreview, FnaScore } from '.'
 import { FnaV2Constants } from '../constants/fnaV2.constants'
 import { useFnaInfo } from '../hooks/useFnaInfo'
 import { FnaGroup } from './FnaGroup'
-import { FnaReport } from './FnaReportPdf'
-import { useFnaReport } from './FnaReportPdf/useFnaReport'
 import { RetirementFNA } from './RetirementFNA'
 
 export const FnaInfo = () => {
+    const { isMobile } = useViewPort()
+
     const ref = useRef<HTMLDivElement | null>(null)
     const { customerData } = useCustomerContext()
     const FNAQuestions = Object.entries(FnaV2Constants(customerData)) as [
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
-    const {
-        isGeneratingPdf,
-        refs,
-        handleGeneratePDF: handleDownload,
-    } = useFnaReport()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -49,8 +45,7 @@ export const FnaInfo = () => {
     }, [showFnaPreview])
     if (!fnaForm || !retirementForm) return
     return (
-        <>
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
+        <Container disableGutters={isMobile}>
             <Stack ref={ref}>
                 <Header
                     options={{
@@ -69,35 +64,35 @@ export const FnaInfo = () => {
                         },
                     }}
                 />
-                <FormProvider {...fnaForm}>
-                    <FnaScore
-                        open={showScore && !isGeneratingPdf}
-                        setOpen={setShowScore}
-                        onShareClick={handleDownload}
-                    />
-                    <Stack p={2} spacing={2}>
-                        {showFnaPreview ? (
-                            <FnaPreview retirementData={retirementData} />
-                        ) : (
-                            <Stack gap={1}>
-                                {FNAQuestions.map(([key, fna], index) => (
-                                    <Fragment key={fna.value}>
-                                        <FnaGroup fna={fna} index={index} />
-                                        {key === 'financialSafeguards' && (
-                                            <FormProvider {...retirementForm}>
-                                                <RetirementFNA
-                                                    onRetirementSubmit={
-                                                        onRetirementSubmit
-                                                    }
-                                                />
-                                            </FormProvider>
-                                        )}
-                                    </Fragment>
-                                ))}
-                            </Stack>
-                        )}
-                    </Stack>
-                </FormProvider>
+                <Container>
+                    <FormProvider {...fnaForm}>
+                        <FnaScore open={showScore} setOpen={setShowScore} />
+                        <Stack pt={2} spacing={2}>
+                            {showFnaPreview ? (
+                                <FnaPreview retirementData={retirementData} />
+                            ) : (
+                                <Stack gap={1}>
+                                    {FNAQuestions.map(([key, fna], index) => (
+                                        <Fragment key={fna.value}>
+                                            <FnaGroup fna={fna} index={index} />
+                                            {key === 'financialSafeguards' && (
+                                                <FormProvider
+                                                    {...retirementForm}
+                                                >
+                                                    <RetirementFNA
+                                                        onRetirementSubmit={
+                                                            onRetirementSubmit
+                                                        }
+                                                    />
+                                                </FormProvider>
+                                            )}
+                                        </Fragment>
+                                    ))}
+                                </Stack>
+                            )}
+                        </Stack>
+                    </FormProvider>
+                </Container>
                 <Stack
                     direction="column"
                     gap={2}
@@ -122,6 +117,6 @@ export const FnaInfo = () => {
                     )}
                 </Stack>
             </Stack>
-        </>
+        </Container>
     )
 }

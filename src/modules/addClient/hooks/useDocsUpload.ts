@@ -13,6 +13,9 @@ export interface IDocDetail {
     name?: string
     type?: Nullable<string>
     id?: number
+    label?: string
+    proofType?: string
+    shortName?: string
 }
 
 export const useDocsUpload = () => {
@@ -147,6 +150,9 @@ export const useDocsUpload = () => {
                 name: doc.docName,
                 type: doc.extension,
                 id: doc.custDocId,
+                label: doc.label,
+                proofType: doc.type,
+                shortName: doc.shortname,
             }
             if (doc.label === 'front') {
                 setFrontDocDetail(detail)

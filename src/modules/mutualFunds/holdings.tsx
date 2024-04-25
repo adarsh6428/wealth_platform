@@ -9,8 +9,8 @@ import {
     Box,
     Button,
     Chip,
-    CircularProgress,
     Collapse,
+    Container,
     Dialog,
     Divider,
     IconButton,
@@ -23,9 +23,10 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ButtonContainer } from 'src/components'
+import { ButtonContainer, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useCountryContext } from 'src/providers'
+import { Nullable } from 'src/utilities'
 import { GoalsSchema } from '../goalsV2/goals.constants'
 import { useCustomerHoldings } from './hooks/useCustomerHoldings'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -35,7 +36,7 @@ interface IHoldingDetails {
     totalInvested: number
     totalReturns: number
     totalXirr: number
-    distinctOrderType: string[]
+    distinctOrderType: Nullable<string[]>
 }
 
 export function Holdings() {
@@ -45,7 +46,9 @@ export function Holdings() {
     const [isShowingTransactions, setIsShowingTransactions] = useState(false)
     const theme = useTheme()
     const { symbol } = useCountryContext()
+    const { customerId } = useParams()
     const {
+        holdings,
         transactions,
         userHoldings,
         holdingSummaryValues,
@@ -57,17 +60,13 @@ export function Holdings() {
         getCustomerHoldings,
         dynamicTabs,
     } = useCustomerHoldings()
-    const { customerId } = useParams()
+    const { isMobile } = useViewPort()
 
     return (
-        <Stack minHeight="100dvh">
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <MutualFundsHeader />
             {getCustomerHoldings.isFetching || !dynamicTabs ? (
-                <CircularProgress
-                    size={40}
-                    color="secondary"
-                    sx={{ alignSelf: 'center' }}
-                />
+                <LoadingAnimation />
             ) : (
                 <TabContext value={tabValue}>
                     <Typography p={2} variant="h4" fontWeight={800}>
@@ -103,6 +102,20 @@ export function Holdings() {
                             },
                         }}
                     >
+                        <Tab
+                            sx={{
+                                backgroundColor:
+                                    tabValue === 'all'
+                                        ? 'info.main'
+                                        : 'primary.dark',
+                            }}
+                            label={`All (${
+                                holdings?.relatedCustomerTransactionsAndHoldings?.flatMap(
+                                    (client) => client.customerHoldings.holdings
+                                ).length ?? 0
+                            })`}
+                            value="all"
+                        />
                         {existingHolders.isSelfExisting && (
                             <Tab
                                 sx={{
@@ -176,7 +189,9 @@ export function Holdings() {
                                         lineHeight={theme.spacing(4)}
                                     >
                                         {symbol}
-                                        {holdingSummaryValues.totalValue}
+                                        {holdingSummaryValues.totalValue.toFixed(
+                                            2
+                                        )}
                                     </Typography>
                                     <Typography
                                         variant="caption"
@@ -205,7 +220,9 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.investedValue}
+                                            {holdingSummaryValues.investedValue.toFixed(
+                                                2
+                                            )}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -227,8 +244,10 @@ export function Holdings() {
                                             }}
                                         >
                                             {symbol}
-                                            {holdingSummaryValues.totalValue -
-                                                holdingSummaryValues.investedValue}
+                                            {(
+                                                holdingSummaryValues.totalValue -
+                                                holdingSummaryValues.investedValue
+                                            ).toFixed(2)}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -361,7 +380,7 @@ export function Holdings() {
                                 <Stack direction="column" gap={2}>
                                     {userHoldings?.map((holding) => (
                                         <Link
-                                            to={`/mutual-funds/details/${customerId}/${holdingSummaryValues.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
+                                            to={`/mutual-funds/details/${customerId}/${holding.bseId}/${holding.schemeCode}/${encodeURIComponent(holding.folioNumber)}`}
                                             key={
                                                 holding.schemeCode +
                                                 holding.folioNumber
@@ -391,7 +410,7 @@ export function Holdings() {
                                                             'Independent Purchase'}
                                                     </Typography>
                                                     <Typography variant="body2">
-                                                        {holding.distinctOrderType.join(
+                                                        {holding.distinctOrderType?.join(
                                                             ', '
                                                         )}
                                                     </Typography>
@@ -410,7 +429,9 @@ export function Holdings() {
                                                     </Typography>
                                                     <Typography variant="overline">
                                                         {symbol}
-                                                        {holding.currentValue}
+                                                        {holding.currentValue.toFixed(
+                                                            2
+                                                        )}
                                                     </Typography>
                                                 </Stack>
                                                 <Stack
@@ -452,7 +473,9 @@ export function Holdings() {
                                     variant="outlined"
                                     color="secondary"
                                     href={`/mutual-funds/allTransactions/${customerId}/${holdingSummaryValues.bseId}`}
-                                    disabled={tabValue === ''}
+                                    disabled={
+                                        tabValue === '' || tabValue === 'all'
+                                    }
                                 >
                                     VIEW ALL TRANSACTIONS
                                 </Button>
@@ -465,22 +488,23 @@ export function Holdings() {
                                 justifyContent: 'center',
                             }}
                         >
-                            <Stack
-                                // onClick={() => setSearchParam('')}
-                                direction="row"
-                                gap={1}
+                            <Button
+                                variant="text"
                                 onClick={() => setShowReportDialog(true)}
+                                startIcon={
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/lab_profile_icon.svg"
+                                        width="24px"
+                                        height="24px"
+                                    />
+                                }
+                                sx={{
+                                    color: 'common.white',
+                                }}
                             >
-                                <Box
-                                    component="img"
-                                    src="/assets/icons/lab_profile_icon.svg"
-                                    width="24px"
-                                    height="24px"
-                                />
-                                <Typography variant="overline">
-                                    REPORTS
-                                </Typography>
-                            </Stack>
+                                Reports
+                            </Button>
                         </ButtonContainer>
                     </HoldingsStyled>
                     <ReportsDialog
@@ -636,13 +660,14 @@ export function Holdings() {
                     </ReportsDialog>
                 </TabContext>
             )}
-        </Stack>
+        </Container>
     )
 }
 
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     flex: 1,
+    minHeight: '100dvh',
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

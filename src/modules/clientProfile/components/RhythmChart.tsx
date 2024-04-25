@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { compareAsc, format, parse, parseISO } from 'date-fns'
 import { DarkPaper, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useCustomerContext } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { messageType, useRhythmChart } from '..'
@@ -102,20 +103,30 @@ export const RhythmChart = ({ open, setOpen }: IRhythmChartProps) => {
     const onClose = () => setOpen(false)
     const { customerData } = useCustomerContext()
     const theme = useTheme()
-    const { timeLineDetails, getRhythmChart } = useRhythmChart()
+    const { timeLineDetails, getRhythmChart } = useRhythmChart({ open })
     const sortedTimeLineData = timeLineDetails?.sort((a, b) => {
         const dateA = parseISO(a.createdon ?? new Date().toISOString())
         const dateB = parseISO(b.createdon ?? new Date().toISOString())
 
         return compareAsc(dateB, dateA)
     })
-
+    const { isMobile } = useViewPort()
     return (
         <Dialog
             open={open}
-            fullScreen
             onClose={onClose}
             PaperComponent={DarkPaper}
+            PaperProps={{
+                DarkPaper,
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
         >
             <Header
                 options={{

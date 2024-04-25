@@ -1,16 +1,21 @@
+import { API_BASE_URL, BASE_URL_PROD } from './constants'
+
 type ApiArgs = Record<string, string>
-const MUTUAL_FUNDS_BASE_URL = 'https://dev.nvest.in:45690/api'
-const LIFE_INSURANCE_BASE_URL = 'https://dev.nvest.in:45691/api'
-const AGENT_MANAGER_BASE_URL = 'https://dev.nvest.in:45693/api'
-const CUSTOMER_BASE_URL = 'https://dev.nvest.in:45689/api'
-const USER_MANAGEMENT_BASE_URL = 'https://dev.nvest.in:45695/api'
+const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
+const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
+const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
+const CUSTOMER_BASE_URL = API_BASE_URL.customer
+const COMMON_BASE_URL = API_BASE_URL.common
 
 const routes = (apiArgs?: ApiArgs) => ({
-    // for reference ================
-    mockGetApi: `/todos/${apiArgs?.id}`,
-    mockPostApi: `/todos/${apiArgs?.id}`,
+    // AUTH
+    getAgentManagerLogin: `${BASE_URL_PROD}/api/ValidateUser`,
+    validateUser: `${BASE_URL_PROD}/api/ValidateUser`,
+    refreshToken: `${BASE_URL_PROD}/api/RefreshToken/${apiArgs?.refreshToken}`,
+    verifyUserOtpV2: `${BASE_URL_PROD}/api/verifyuserotp`,
+    getTokenUser: `${BASE_URL_PROD}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
+    getTokenCustomer: `${BASE_URL_PROD}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
 
-    // ================
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
@@ -35,13 +40,18 @@ const routes = (apiArgs?: ApiArgs) => ({
     deleteBank: `${CUSTOMER_BASE_URL}/customers/bank/Deletebankdetail/${apiArgs?.customerId}/${apiArgs?.bankId}`,
     updateBank: `${CUSTOMER_BASE_URL}/customers/bank/Updatebankdetail`,
     updateAddress: `${CUSTOMER_BASE_URL}/customers/UpdateCustomerAddress`,
-    // MUTUAL FUNDS
+    updateCustomerActionStatus: `${CUSTOMER_BASE_URL}/UpdateCustomerActionStatus`,
+    GetCustomerComment: `${CUSTOMER_BASE_URL}/GetCustomerComment/${apiArgs?.customerId}`,
+    SaveCustomerComment: `${CUSTOMER_BASE_URL}/SaveCustomerComment`,
+    DeleteCustomerCommentsAndDoc: `${CUSTOMER_BASE_URL}/DeleteCustomerCommentsAndDoc`,
+    getCustomerDetailsByField: `${CUSTOMER_BASE_URL}/GetCustomerDetailsByField/CUSTOMER/${apiArgs?.customerId}`,
 
+    // MUTUAL FUNDS
     getRecommendedMutualFunds: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFRecommendations/${apiArgs?.customerId}`,
     getMFCartDetailsForAuth: `${MUTUAL_FUNDS_BASE_URL}/Auth/api/GetMFCartDetailsForAuth/${apiArgs?.customerId}/${apiArgs?.urlId}`,
     getMutualFundDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFDetails/${apiArgs?.fundId}`,
     getSipLumpsumDetails: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetLumpsumAndSIPDetails/${apiArgs?.fundId}`,
-    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.customerId}`,
+    getMandates: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMandates/${apiArgs?.bseClientCode}`,
     getFolios: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetFolioDetails`,
     addToCart: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AddToMFCart`,
     getMFCartByCustomerId: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetListOfCart/${apiArgs?.customerId}`,
@@ -56,7 +66,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAverageNavGraphValues: `${MUTUAL_FUNDS_BASE_URL}/MF/api/DataForCategoryGraph?mstarId=${apiArgs?.fundId}`,
     postInvestingAccountDetails: `${MUTUAL_FUNDS_BASE_URL}/mfsetup/createbseclient`,
     getMFMasterFilters: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFMasters`,
-    applyMFFilters: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFListSkipRecommendation`,
+    mfSkipRecommendation: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetMFListSkipRecommendation`,
     addUpdateNominee: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/nominee/createupdatenominee`,
     getCustomerNominees: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/nominee/GetNomineesByBseClientId/${apiArgs?.bseClientCode}`,
     addMandate: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/Mandate/MandateRegistration`,
@@ -75,6 +85,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     verifyOtpForNomineeAuth: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/VerifyOTPAuth`,
     getFamilyMembers: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetFamilyDetails/${apiArgs?.customerId}`,
     getCustomerHoldings: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactions/${apiArgs?.customerId}`,
+    getCustomerHoldingsBseCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/RelatedCustomerHoldingsAndTransactionsByClientCode/${apiArgs?.clientCode}`,
     AllTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/AllTransactions?clientCode=${apiArgs?.clientCode}`,
     getUserTransactions: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Transactions`,
     HoldingBySchemeCodeAndFolioNo: `${MUTUAL_FUNDS_BASE_URL}/MF/api/HoldingBySchemeCodeAndFolioNo`,
@@ -82,16 +93,19 @@ const routes = (apiArgs?: ApiArgs) => ({
     postMfSetupUpdateClientAuth: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updateclientauthenticationstatus`,
     getCustomersWithPendingApplications: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetPendingApplication/${apiArgs?.userId}`,
     postExitLoad: `${MUTUAL_FUNDS_BASE_URL}/MF/api/ExitLoad`,
+    getBseRegistrationData: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetBSERegistrationDatabyClientCode/${apiArgs?.bseClientCode}`,
+    getBseDetails: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetClientByParentCustomerIdAndInvestingType/${apiArgs?.customerId}/${apiArgs?.investingType}`,
+    purchaseOrder: `${MUTUAL_FUNDS_BASE_URL}/MFOrder/api/MFPurchaseOrder`,
+    updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
+    getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
+    getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
-
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
+    getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
     // AGENT MANAGER
-    postDataForAgentKyc: `${AGENT_MANAGER_BASE_URL}/SendKYCOTP`,
-    agentOtpVerification: `${AGENT_MANAGER_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
-    bankAccountVerification: `${AGENT_MANAGER_BASE_URL}/BankAccountVerification`,
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,
     submitAgentDocs: `${AGENT_MANAGER_BASE_URL}/SubmitDocs`,
@@ -100,7 +114,6 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAllUserMaster: `${AGENT_MANAGER_BASE_URL}/GetALLUserMaster`,
     getRoleMasterData: `${AGENT_MANAGER_BASE_URL}/GetRoleMasterByUserID/${apiArgs?.userid}`,
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
-    getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
     getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
     verifyUserOtp: `${AGENT_MANAGER_BASE_URL}/VerifyUserOTP`,
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
@@ -117,18 +130,29 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAgentBanks: `${AGENT_MANAGER_BASE_URL}/GetBanksByUserId/${apiArgs?.userId}`,
     updateAgentBank: `${AGENT_MANAGER_BASE_URL}/Updatebankdetail`,
     getCustomersWithPendingFna: `${AGENT_MANAGER_BASE_URL}/GetCustomerFNAPendingbyUserID/${apiArgs?.userId}`,
+    getDashboardData: `${AGENT_MANAGER_BASE_URL}/GetAgentDashboard`,
     getUserQuestionWithAnswer: `${AGENT_MANAGER_BASE_URL}/GetUserQuestionWithAnswer/${apiArgs?.userId}/${apiArgs?.isRandom}`,
     getUserLearningLink: `${AGENT_MANAGER_BASE_URL}/GenerateUserLearningLink/${apiArgs?.userId}`,
+    getUserActivityType: `${AGENT_MANAGER_BASE_URL}/GetUserActivityType`,
+    getUserActivityAssignee: `${AGENT_MANAGER_BASE_URL}/GetUserActivityAssignee`,
+    getActivityUserReportees: `${AGENT_MANAGER_BASE_URL}/GetActivityUserReportees`,
+    getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
 
-    getRhythmChartData: `${USER_MANAGEMENT_BASE_URL}/PullJourneyLog`,
-    getEducationDropdownOptions: `${USER_MANAGEMENT_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
-    getAgentActivities: `${USER_MANAGEMENT_BASE_URL}/GetActivitySchedule`,
-    getActivityComments: `${USER_MANAGEMENT_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
-    pushActivityComment: `${USER_MANAGEMENT_BASE_URL}/PushActivityComment`,
-    updateActivityStatus: `${USER_MANAGEMENT_BASE_URL}/UpdateActivityStatus`,
-    updateActivityComment: `${USER_MANAGEMENT_BASE_URL}/DeleteActivityCommentAndDoc`,
-    postActivityScheduleLog: `${USER_MANAGEMENT_BASE_URL}/PushActivityScheduleLog`,
-    getActivityScheduleLog: `${USER_MANAGEMENT_BASE_URL}/PullActivityScheduleLogs?ActivityScheduleId=${apiArgs?.activityId}`,
+    // COMMON
+    getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
+    getEducationDropdownOptions: `${COMMON_BASE_URL}/GetFieldMaster/USER_EDUCATION`,
+    getAgentActivities: `${COMMON_BASE_URL}/GetActivitySchedule`,
+    getActivityComments: `${COMMON_BASE_URL}/PullActivityComment/${apiArgs?.activityId}`,
+    pushActivityComment: `${COMMON_BASE_URL}/PushActivityComment`,
+    updateActivityStatus: `${COMMON_BASE_URL}/UpdateActivityStatus`,
+    updateActivityComment: `${COMMON_BASE_URL}/DeleteActivityCommentAndDoc`,
+    postActivityScheduleLog: `${COMMON_BASE_URL}/PushActivityScheduleLog`,
+    getActivityScheduleLog: `${COMMON_BASE_URL}/PullActivityScheduleLogs?ActivityScheduleId=${apiArgs?.activityId}`,
+    postDataForAgentKyc: `${COMMON_BASE_URL}/SendKYCOTP`,
+    agentOtpVerification: `${COMMON_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
+    bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
+    sendMessage: `${COMMON_BASE_URL}/SendMessage`,
+    getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

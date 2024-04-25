@@ -1,11 +1,20 @@
-import { CallOutlined, Close, EmailOutlined, Search } from '@mui/icons-material'
+import {
+    ArrowDropDownOutlined,
+    CallOutlined,
+    Close,
+    EmailOutlined,
+    Search,
+} from '@mui/icons-material'
 import { TabContext, TabList } from '@mui/lab'
 import {
+    Box,
     Button,
     Dialog,
     Divider,
     Drawer,
     IconButton,
+    Menu,
+    MenuItem,
     Stack,
     Switch,
     Tab,
@@ -14,8 +23,9 @@ import {
     useTheme,
 } from '@mui/material'
 import { differenceInDays, format } from 'date-fns'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
     ButtonContainer,
     CustomerDetailsCard,
@@ -25,6 +35,7 @@ import {
     RadioButtons,
     TextInput,
 } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { ILead, useStartNew } from '..'
 
 interface IStartNewProps {
@@ -69,76 +80,93 @@ const filterOptions = {
 }
 
 const ProspectCard = ({ prospectDetails }: { prospectDetails: ILead }) => {
-    const { lastInteracted, fullName, mobile, email, createdOn, addedby } =
-        prospectDetails
+    const {
+        lastInteracted,
+        fullName,
+        mobile,
+        email,
+        createdOn,
+        addedby,
+        customerId,
+    } = prospectDetails
     const daysSinceLastInteracted = differenceInDays(
         new Date(),
         new Date(lastInteracted ?? new Date())
     )
+    const theme = useTheme()
 
     return (
-        <Stack p={2} borderRadius={5} bgcolor="background.paper">
-            <Stack direction="row" justifyContent="space-between">
-                <Stack direction="column" gap={1}>
-                    <Typography variant="h6">{fullName}</Typography>
+        <Link
+            to={`/${customerId}/prospect-profile`}
+            style={{
+                color: theme.palette.common.white,
+                textDecoration: 'none',
+            }}
+        >
+            <Stack p={2} borderRadius={5} bgcolor="background.paper">
+                <Stack direction="row" justifyContent="space-between">
+                    <Stack direction="column" gap={1}>
+                        <Typography variant="h6">{fullName}</Typography>
 
-                    {/* <Typography variant="body2" fontSize={11}>
+                        {/* <Typography variant="body2" fontSize={11}>
                         Last Interacted :
                         {lastInteracted
                             ? format(new Date(lastInteracted), 'dd,MMMM,yy')
                             : 'Never'}
                     </Typography> */}
-                    {Number(daysSinceLastInteracted) >= 3 && (
-                        <Typography variant="body2" color="error">
-                            No Interaction since {daysSinceLastInteracted} Days
-                        </Typography>
-                    )}
-                </Stack>
+                        {Number(daysSinceLastInteracted) >= 3 && (
+                            <Typography variant="body2" color="error">
+                                No Interaction since {daysSinceLastInteracted}{' '}
+                                Days
+                            </Typography>
+                        )}
+                    </Stack>
 
-                <Stack alignItems="end" direction="row" gap={1}>
-                    {mobile && (
-                        <IconButton
-                            sx={{
-                                backgroundColor: 'info.main',
-                                p: 0.6,
-                                height: 35,
-                                width: 35,
-                            }}
-                            disableRipple
-                        >
-                            <CallOutlined
+                    <Stack alignItems="end" direction="row" gap={1}>
+                        {mobile && (
+                            <IconButton
                                 sx={{
-                                    alignSelf: 'end',
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
                                 }}
-                            />
-                        </IconButton>
-                    )}
-                    {email && (
-                        <IconButton
-                            sx={{
-                                backgroundColor: 'info.main',
-                                p: 0.6,
-                                height: 35,
-                                width: 35,
-                            }}
-                            disableRipple
-                        >
-                            <EmailOutlined
+                                disableRipple
+                            >
+                                <CallOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                        {email && (
+                            <IconButton
                                 sx={{
-                                    alignSelf: 'end',
+                                    backgroundColor: 'info.main',
+                                    p: 0.6,
+                                    height: 35,
+                                    width: 35,
                                 }}
-                            />
-                        </IconButton>
-                    )}
+                                disableRipple
+                            >
+                                <EmailOutlined
+                                    sx={{
+                                        alignSelf: 'end',
+                                    }}
+                                />
+                            </IconButton>
+                        )}
+                    </Stack>
                 </Stack>
+                <Divider sx={{ mt: 1.5, mb: 1.5 }} />
+                <Typography variant="body2" fontSize={11}>
+                    Date Added:{' '}
+                    {format(new Date(createdOn ?? new Date()), 'dd MMM, yy')} ,{' '}
+                    {addedby ? `From ${addedby}` : 'By Self'}
+                </Typography>
             </Stack>
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-            <Typography variant="body2" fontSize={11}>
-                Date Added:{' '}
-                {format(new Date(createdOn ?? new Date()), 'dd MMM, yy')} ,{' '}
-                {addedby ? `From ${addedby}` : 'By Self'}
-            </Typography>
-        </Stack>
+        </Link>
     )
 }
 
@@ -154,11 +182,13 @@ const Filters = ({ open, setOpen }: IFilterProps) => {
         resetField('filters.LastInteraction')
         resetField('filters.Source')
     }
-
+    const { isMobile } = useViewPort()
     return (
         <Dialog
             PaperComponent={DarkPaper}
-            fullScreen
+            fullScreen={isMobile}
+            fullWidth={!isMobile}
+            maxWidth={!isMobile ? 'md' : false}
             open={open}
             onClose={handleClose}
         >
@@ -214,9 +244,29 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
     const [showSortByMenu, setShowSortByMenu] = useState(false)
     const [showFilters, setShowFilters] = useState(false)
     const [showDetailedView, setShowDetailedView] = useState(false)
+    const [searchParam, setSearchParam] = useSearchParams()
     const [selectedTab, setSelectedTab] = useState<'customers' | 'prospects'>(
-        'customers'
+        (searchParam.get('start-new-tab') as 'customers' | 'prospects') ||
+            'customers'
     )
+    const [anchorProspectEl, setAnchorProspectEl] =
+        useState<null | HTMLElement>(null)
+    const handleProspectMeunClick = (
+        event: React.MouseEvent<HTMLButtonElement>
+    ) => {
+        setAnchorProspectEl(event.currentTarget)
+    }
+    const prospectMenuOpen = Boolean(anchorProspectEl)
+    const [currentMenuItem, setCurrentMenuItem] = useState<'active' | 'parked'>(
+        'active'
+    )
+    const handleProspectMenuClose = () => {
+        setAnchorProspectEl(null)
+    }
+    const handleProspectMenuSelect = (val: 'active' | 'parked') => {
+        setCurrentMenuItem(val)
+        handleProspectMenuClose()
+    }
     const sortByOptions = [
         {
             value: 'Added on - Recent to Oldest',
@@ -245,11 +295,18 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
 
     const theme = useTheme()
 
+    const [limit, setLimit] = useState(50)
     const { searchedLeads, startNewForm } = useStartNew({
         newStartLeads: newStartLeads ?? [],
         selectedTab,
+        currentMenuItem,
     })
+    const paginatedLeads = useMemo(
+        () => searchedLeads.slice(0, limit),
+        [limit, searchedLeads]
+    )
     const { watch } = startNewForm
+    const { isMobile } = useViewPort()
 
     return (
         <FormProvider {...startNewForm}>
@@ -257,7 +314,12 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                 <Filters open={showFilters} setOpen={setShowFilters} />
                 <TabContext value={selectedTab}>
                     <TabList
-                        onChange={(_, value) => setSelectedTab(value)}
+                        onChange={(_, value) => {
+                            setSelectedTab(value)
+                            const newParams = new URLSearchParams(searchParam)
+                            newParams.set('start-new-tab', value)
+                            setSearchParam(newParams, { replace: true })
+                        }}
                         textColor="secondary"
                         TabIndicatorProps={{
                             sx: {
@@ -338,74 +400,136 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                                 {searchedLeads?.length} FOUND
                             </Typography>
                         )}
+                        {selectedTab === 'prospects' && (
+                            <Box>
+                                <Button
+                                    onClick={handleProspectMeunClick}
+                                    variant="text"
+                                    sx={{
+                                        textTransform: 'inherit',
+                                        color: theme.palette.common.white,
+                                        fontSize: '1.2em',
+                                    }}
+                                >
+                                    {currentMenuItem === 'active'
+                                        ? 'Active Prospects'
+                                        : 'Parked Prospects'}
+                                    {'  '}
+                                    <ArrowDropDownOutlined
+                                        sx={{ color: 'info.main' }}
+                                    />
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorProspectEl}
+                                    open={prospectMenuOpen}
+                                    onClose={handleProspectMenuClose}
+                                    MenuListProps={{
+                                        sx: {
+                                            backgroundColor: 'primary.dark',
+                                        },
+                                    }}
+                                >
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleProspectMenuSelect('active')
+                                        }
+                                    >
+                                        Active Prospects
+                                    </MenuItem>
+                                    <MenuItem
+                                        onClick={() =>
+                                            handleProspectMenuSelect('parked')
+                                        }
+                                    >
+                                        Parked Prospects
+                                    </MenuItem>
+                                </Menu>
+                            </Box>
+                        )}
                     </Stack>
                     <Stack direction="column" gap={2} p={2} mb={6}>
-                        {searchedLeads.map((lead, index) => {
-                            const userDetails = [
-                                lead?.gender?.toUpperCase(),
-                                lead.smokingstatus ? 'Smoker' : 'Non-Smoker',
-                                lead.city,
-                                lead.marritalstatus,
-                            ]
-                            const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
-                            return (
-                                <Stack
-                                    key={
-                                        // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
-                                        // eslint-disable-next-line react/no-array-index-key
-                                        lead.planName +
-                                        lead.fullName +
-                                        lead.customerId +
-                                        index
-                                    }
-                                    direction="column"
-                                >
-                                    {selectedTab === 'prospects' ? (
-                                        <ProspectCard prospectDetails={lead} />
-                                    ) : (
-                                        <CustomerDetailsCard
-                                            redirectionUrl={redirectionUrl}
-                                            customerDetails={{
-                                                name: lead.fullName,
-                                                customerId:
-                                                    lead.customerId ?? '',
-                                                dob: lead.dob,
-                                                userDetails: userDetails
-                                                    .filter((detail) =>
-                                                        Boolean(detail)
-                                                    )
-                                                    .join(', '),
-                                                lastInteraction:
-                                                    lead.lastInteracted,
-                                                isEmailAvailable: !!lead.email,
-                                                isMobileAvailable:
-                                                    !!lead.mobile,
-                                                createdOn: lead.createdOn,
-                                                isFnaDone:
-                                                    lead.fnacompleted === '1',
-                                                isGoalDone:
-                                                    lead.goalcompleted === '1',
-                                                productsSold: 0,
-                                                addedBy: lead.addedby,
-                                                emailId: lead.email,
-                                                phoneNumber: lead.mobile,
-                                            }}
-                                            showDetailedView={showDetailedView}
-                                        />
-                                    )}
-                                </Stack>
-                            )
-                        })}
+                        {paginatedLeads.map(
+                            (lead, index) => {
+                                const userDetails = [
+                                    lead?.gender?.toUpperCase(),
+                                    lead.smokingstatus
+                                        ? 'Smoker'
+                                        : 'Non-Smoker',
+                                    lead.city,
+                                    lead.marritalstatus,
+                                ]
+                                const redirectionUrl = `/${lead.customerId}/profile/?type=customer`
+                                return selectedTab === 'prospects' ? (
+                                    <ProspectCard prospectDetails={lead} />
+                                ) : (
+                                    <CustomerDetailsCard
+                                        redirectionUrl={redirectionUrl}
+                                        customerDetails={{
+                                            name: lead.fullName,
+                                            customerId: lead.customerId ?? '',
+                                            dob: lead.dob,
+                                            userDetails: userDetails
+                                                .filter((detail) =>
+                                                    Boolean(detail)
+                                                )
+                                                .join(', '),
+                                            lastInteraction:
+                                                lead.lastInteracted,
+                                            isEmailAvailable: !!lead.email,
+                                            isMobileAvailable: !!lead.mobile,
+                                            createdOn: lead.createdOn,
+                                            isFnaDone:
+                                                lead.fnacompleted === '1',
+                                            isGoalDone:
+                                                lead.goalcompleted === '1',
+                                            productsSold: 0,
+                                            addedBy: lead.addedby,
+                                            emailId: lead.email,
+                                            phoneNumber: lead.mobile,
+                                        }}
+                                        showDetailedView={showDetailedView}
+                                        key={lead.customerId}
+                                    />
+                                )
+                            }
+                            // <Stack
+                            //     key={
+                            //         // DISABLED BECAUSE GETTING REPEATED / DUMMY DATA SO UNIQUE KEYS CAN NOT BE MADE
+                            //         // eslint-disable-next-line react/no-array-index-key
+                            //         lead.planName +
+                            //         lead.fullName +
+                            //         lead.customerId +
+                            //         index
+                            //     }
+                            //     direction="column"
+                            // >
+
+                            // </Stack>
+                            // )
+                        )}
+
+                        {paginatedLeads.length !== searchedLeads.length && (
+                            <Button
+                                sx={{ my: 1 }}
+                                size="large"
+                                variant="contained"
+                                onClick={() => setLimit((prev) => prev + 50)}
+                            >
+                                Show more
+                            </Button>
+                        )}
                     </Stack>
 
                     <ButtonContainer
                         sx={{
-                            bottom: '56px',
+                            bottom: isMobile ? '56px' : '0px',
                             borderBottom: '1px solid',
                             borderColor: 'common.white',
                             justifyContent: 'space-around',
                             p: 1,
                             position: 'fixed',
+                            width: !isMobile ? '1150px' : '100%',
+                            left: !isMobile ? 'auto' : 0,
                         }}
                     >
                         <Stack
@@ -414,17 +538,22 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                             alignItems="center"
                             width="100%"
                         >
-                            <Button
-                                onClick={() => setShowFilters(true)}
-                                variant="text"
-                                color="secondary"
-                            >
-                                Filter
-                            </Button>
-                            <Divider
-                                orientation="vertical"
-                                sx={{ height: 20 }}
-                            />
+                            {selectedTab !== 'prospects' && (
+                                <>
+                                    <Button
+                                        onClick={() => setShowFilters(true)}
+                                        variant="text"
+                                        color="secondary"
+                                    >
+                                        Filter
+                                    </Button>
+                                    <Divider
+                                        orientation="vertical"
+                                        sx={{ height: 20 }}
+                                    />
+                                </>
+                            )}
+
                             <Button
                                 onClick={() => setShowSortByMenu(true)}
                                 variant="text"
@@ -444,7 +573,8 @@ export function StartNew({ newStartLeads }: IStartNewProps) {
                         PaperProps={{
                             style: {
                                 borderRadius: '20px',
-                                margin: '16px',
+                                margin: isMobile ? '16px' : 'auto',
+                                width: !isMobile ? 'fit-content' : 'inherit',
                             },
                         }}
                     >

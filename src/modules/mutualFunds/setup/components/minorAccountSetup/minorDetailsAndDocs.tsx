@@ -58,10 +58,10 @@ const genderOptions = [
         label: 'Transgender',
         value: 't',
     },
-    {
-        label: 'Other',
-        value: 'o',
-    },
+    // {
+    //     label: 'Other',
+    //     value: 'o',
+    // },
 ]
 
 const documentTypeOptions = [
@@ -146,6 +146,8 @@ export const MinorDetailsAndDocs = ({
                         type="number"
                         name="phoneNo"
                         label="Phone Number"
+                        numericOnly
+                        maxLength={10}
                     />
                     <DropDown
                         label="Phone Number belongs to"

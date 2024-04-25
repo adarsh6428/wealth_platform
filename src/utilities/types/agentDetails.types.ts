@@ -4,6 +4,8 @@ export interface IagentDetails {
     userId: string
     firstName: string
     lastName: string
+    isnamematchwithkyc: boolean
+    ismobilematchwithkyc: boolean
     mobileNumber: string
     emailId: string
     irdaCertificateCode: null | string
@@ -40,6 +42,10 @@ export interface IagentDetails {
     roleName: string
     arn: null | string
     euin: null | string
+    panstatus: string
+    issuedate: null | string
+    aadharlinked: boolean
+    aadharmatch: boolean
     userAddresses: UserAddress[]
     userBankdetails: UserBankDetail[]
     userDocs: UserDoc[]

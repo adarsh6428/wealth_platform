@@ -1,32 +1,17 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosResponse } from 'axios'
 import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery } from 'react-query'
 import { useLocation, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { Nullable, yup } from 'src/utilities'
-
-export interface IHoldingDetailsResp {
-    mstarId: string
-    amountInvested: number
-    currentValue: number
-    folioNo: string
-    goal: string
-    maximumredemptionqty: null
-    minimumredemptionquantity: number
-    nav: number
-    oneDayAmountChange: number
-    orderType: string[]
-    redemptionAllowed: string
-    redemptionamountmaximum: number
-    redemptionamountminimum: number
-    redemptionamountmultiple: number
-    redemptionqtymultiplier: number
-    returns: number
-    schemeName: string
-    units: number
-    xirr: number
-}
+import { useHoldingsContext } from 'src/providers'
+import {
+    IBseClientDetails,
+    IBseClientOption,
+    Nullable,
+    yup,
+} from 'src/utilities'
 
 export interface IHoldingDetails {
     clientCode: string
@@ -40,15 +25,25 @@ export interface ITransaction {
 }
 
 export const useHoldingsDetails = () => {
-    const [holdingDetails, setHoldingDetails] = useState<IHoldingDetailsResp>()
+    const [bseClientDetails, setBseClientDetails] = useState<
+        IBseClientDetails | undefined
+    >()
     const [transactions, setTransactions] =
         useState<Nullable<ITransaction[]>>(null)
+    const [bseRegisteredDetails, setBseRegisteredDetails] =
+        useState<Nullable<IBseClientOption>>(null)
     const { pathname } = useLocation()
     const { BSEStarClientCode, schemeCode, folioNumber } = useParams()
+    const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
+        useHoldingsContext()
 
     const form = useForm({
         defaultValues: {
-            goalFinancialSecurityLink: 'none',
+            goalFinancialSecurityLink:
+                !holdingDetails?.goal ||
+                holdingDetails?.goal?.toLowerCase() === 'independent purchase'
+                    ? 'none'
+                    : holdingDetails?.goal,
         },
         resolver: yupResolver(
             yup.object({
@@ -57,30 +52,34 @@ export const useHoldingsDetails = () => {
         ),
     })
 
-    const getHoldingBySchemeCodeAndFolioNo = useQuery(
-        ['HoldingBySchemeCodeAndFolioNo'],
-        () =>
-            authAxios.post(getApiUrl('HoldingBySchemeCodeAndFolioNo'), {
-                clientCode: BSEStarClientCode ?? '',
-                schemeCode: schemeCode ?? '',
-                folioNo: folioNumber ?? '',
-            }),
+    // useEffect(() => {
+    //     form.reset({
+    //         goalFinancialSecurityLink:
+    //             !holdingDetails?.goal ||
+    //             holdingDetails?.goal?.toLowerCase() === 'independent purchase'
+    //                 ? 'none'
+    //                 : holdingDetails?.goal,
+    //     })
+    // }, [form, holdingDetails?.goal])
+
+    const getBseClientDetails = useQuery(
+        ['getBSEClientDetails', BSEStarClientCode],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getBSEClientDetails', {
+                    bseId: BSEStarClientCode ?? '',
+                })
+            ),
         {
             onSuccess: (res) => {
-                const resData = res.data.response as IHoldingDetailsResp
-                setHoldingDetails(resData)
-                form.reset({
-                    goalFinancialSecurityLink: resData.goal || 'none',
-                })
+                const resData = res.data.response as IBseClientDetails
+                setBseClientDetails(resData)
             },
-            onError: (error) => console.log(error),
-            enabled:
-                pathname.includes('details') &&
-                !!BSEStarClientCode &&
-                !!schemeCode &&
-                !!folioNumber,
+            enabled: !!BSEStarClientCode,
+            onError: (err) => console.log(err),
         }
     )
+
     const getUserTransactions = useQuery(
         ['getUserTransactions'],
         () =>
@@ -102,6 +101,24 @@ export const useHoldingsDetails = () => {
         }
     )
 
+    const getBseRegistrationDetails = useQuery(
+        ['getBseRegistrationData', BSEStarClientCode],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getBseRegistrationData', {
+                    bseClientCode: BSEStarClientCode ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const resData = res.data?.response as IBseClientOption[]
+                setBseRegisteredDetails(resData?.[0] ?? null)
+            },
+            enabled: !!BSEStarClientCode,
+            onError: (err) => console.log(err),
+        }
+    )
+
     const uniqueTransactions = useMemo(
         () =>
             transactions?.reduce((acc, curr) => {
@@ -118,9 +135,18 @@ export const useHoldingsDetails = () => {
             }, [] as ITransaction[]),
         [transactions]
     )
+
     return {
         form,
         holdingDetails,
         transactions: uniqueTransactions,
+        registeredOnBse:
+            !!bseRegisteredDetails?.registeredOnBse &&
+            !!bseClientDetails?.isFatcDeclarationDone,
+        isAPIsLoading:
+            holdingBySchemeCodeAndFolioNo?.isLoading ||
+            getUserTransactions.isLoading ||
+            getBseRegistrationDetails.isLoading ||
+            getBseClientDetails.isLoading,
     }
 }

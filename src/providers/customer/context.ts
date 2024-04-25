@@ -15,6 +15,7 @@ export interface ICustomerContext {
     profilePhoto: string
     permanentAddress?: ICustomerAllDetails['customerAddresses'][number]
     communicationAddress?: ICustomerAllDetails['customerAddresses'][number]
+    fnaReportLink: Nullable<string>
 }
 export const CustomerContext = createContext<ICustomerContext>({
     getCustomer: {} as UseQueryResult<AxiosResponse | null, unknown>,
@@ -24,5 +25,6 @@ export const CustomerContext = createContext<ICustomerContext>({
     fullAddress: '',
     userAge: 0,
     profilePhoto: '/assets/icons/addUserIcon.svg',
+    fnaReportLink: null,
 })
 export const useCustomerContext = () => useContext(CustomerContext)

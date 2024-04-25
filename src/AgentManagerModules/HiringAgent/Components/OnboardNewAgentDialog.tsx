@@ -1,4 +1,5 @@
 import { Close, Done } from '@mui/icons-material'
+import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Chip,
@@ -41,6 +42,7 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
         handleFormSubmit,
         submitSuccess,
         setSubmitSuccess,
+        useSaveAgentUserData,
     } = useSaveUserData()
 
     const { roleMasterData, getRoleMasterData } = useRoleMasterData()
@@ -103,22 +105,25 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                 <Box className="agent-onboard-form">
                                     <TextInput
                                         name="name"
-                                        label="Name"
+                                        label="Name *"
                                         placeholder="Enter Full Name"
                                         className="input-dark-bg"
                                         alphabetsOnly
+                                        maxLength={50}
                                     />
                                     <TextInput
                                         name="phone"
-                                        label="Phone"
+                                        label="Phone *"
                                         placeholder="Enter Phone"
                                         className="input-dark-bg"
+                                        maxLength={10}
                                     />
                                     <TextInput
                                         name="email"
-                                        label="Email"
+                                        label="Email *"
                                         placeholder="Enter Email"
                                         className="input-dark-bg"
+                                        maxLength={50}
                                     />
 
                                     <Typography variant="body2">
@@ -126,12 +131,15 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         above contact details.
                                     </Typography>
                                     {isDesktop && (
-                                        <button
+                                        <LoadingButton
+                                            loading={
+                                                useSaveAgentUserData.isLoading
+                                            }
                                             className="submit-agent-boarding-btn"
                                             type="submit"
                                         >
                                             SEND ONBOARDING LINK
-                                        </button>
+                                        </LoadingButton>
                                     )}
                                 </Box>
                             </Box>
@@ -194,12 +202,13 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                     </ListItem>
                                 </List>
                                 {!isDesktop && (
-                                    <button
+                                    <LoadingButton
+                                        loading={useSaveAgentUserData.isLoading}
                                         className="submit-agent-boarding-btn"
                                         type="submit"
                                     >
                                         SEND ONBOARDING LINK
-                                    </button>
+                                    </LoadingButton>
                                 )}
                             </Box>
                         </DialogStyles>
@@ -296,14 +305,6 @@ const DialogStyles = styled(Box)(({ theme }) => ({
             borderRadius: theme.spacing(1),
             fontSize: '14px',
         },
-    },
-    '.form-text': {
-        fontSize: '13px',
-    },
-    '.error-text': {
-        margin: 0,
-        color: theme.palette.error.main,
-        fontSize: '13px',
     },
     '.submit-agent-boarding-btn': {
         background: theme.palette.common.greenWarm,

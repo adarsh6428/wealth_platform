@@ -1,16 +1,9 @@
 import { LoadingButton } from '@mui/lab'
-import {
-    Box,
-    Button,
-    Card,
-    CircularProgress,
-    Stack,
-    Typography,
-    styled,
-} from '@mui/material'
-import { addDays } from 'date-fns'
+import { Box, Button, Card, Stack, Typography, styled } from '@mui/material'
+import { addYears, subDays } from 'date-fns'
 import { FormProvider } from 'react-hook-form'
-import { ButtonContainer, Header } from 'src/components'
+import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import {
     useCountryContext,
     useCustomerContext,
@@ -30,6 +23,7 @@ export const frequencyOptions = [
 ]
 
 export function MandateRegistration() {
+    const { isDesktop } = useViewPort()
     const {
         mandateRegistrationForm,
         onMandateFormSubmit,
@@ -45,13 +39,14 @@ export function MandateRegistration() {
     } = useMandateRegistration()
     const { toggleIsSetupStatusOpen } = useMFSetupFormContext()
     const { customerData } = useCustomerContext()
-
+    const futureDate = addYears(new Date(), 40)
+    const endDate = subDays(futureDate, 1)
     const resetForm = () =>
         mandateRegistrationForm.reset({
             mandatename: '',
             amount: 0,
             startdate: new Date(),
-            enddate: addDays(new Date(), 1),
+            enddate: endDate,
             mandatetype: '',
             bankAccount: '',
             bseRegisteredMandateid: null,
@@ -74,7 +69,9 @@ export function MandateRegistration() {
                     },
                     iconAction: {
                         primary: () => {
-                            toggleIsSetupStatusOpen(true)
+                            toggleIsSetupStatusOpen(true, undefined, {
+                                replace: true,
+                            })
                         },
                     },
                     text: {
@@ -105,11 +102,7 @@ export function MandateRegistration() {
                     <Stack>
                         <Stack>
                             {getMandatesFromBse.isLoading ? (
-                                <CircularProgress
-                                    color="secondary"
-                                    size={40}
-                                    sx={{ alignSelf: 'center' }}
-                                />
+                                <LoadingAnimation />
                             ) : (
                                 <Stack>
                                     {mandates?.map((mandate) => (
@@ -186,7 +179,7 @@ export function MandateRegistration() {
                     </Button>
                 </Stack>
             </FormProvider>
-            <ButtonContainer>
+            <ButtonContainer noBackground={isDesktop}>
                 <LoadingButton
                     fullWidth
                     variant="contained"
@@ -242,11 +235,16 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         Mandate Name
                     </Typography>
-                    <Typography variant="body2" color="common.lightGreen">
+                    <Typography
+                        variant="body2"
+                        color="common.lightGreen"
+                        sx={{ textAlign: 'end' }}
+                    >
                         {mandate.mandatename}
                     </Typography>
                 </Stack>
@@ -254,11 +252,16 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         Maximum Limit
                     </Typography>
-                    <Typography variant="body2" color="common.lightGreen">
+                    <Typography
+                        variant="body2"
+                        color="common.lightGreen"
+                        sx={{ textAlign: 'end' }}
+                    >
                         {formatCurrency(mandate.amount)}
                     </Typography>
                 </Stack>
@@ -267,32 +270,39 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         Start Date
                     </Typography>
-                    <Typography variant="body2">{mandate.startdate}</Typography>
+                    <Typography variant="body2" sx={{ textAlign: 'end' }}>
+                        {mandate.startdate}
+                    </Typography>
                 </Stack>
 
                 <Stack
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         End Date
                     </Typography>
-                    <Typography variant="body2">{mandate.enddate}</Typography>
+                    <Typography variant="body2" sx={{ textAlign: 'end' }}>
+                        {mandate.enddate}
+                    </Typography>
                 </Stack>
                 <Stack
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         Method
                     </Typography>
-                    <Typography variant="body2">
+                    <Typography variant="body2" sx={{ textAlign: 'end' }}>
                         {
                             paymentOptions.find(
                                 (method) => method.value === mandate.mandatetype
@@ -305,6 +315,7 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                 >
                     <Typography variant="overline" textTransform="inherit">
                         Status
@@ -317,9 +328,10 @@ const MandateCard = ({ mandate, onClick }: MandateCardProps) => {
                         // }
                         fontWeight={700}
                         variant="body2"
+                        sx={{ textAlign: 'end' }}
                     >
                         {/* {mandate.mandateSignedFormUrl ? 'Done' : 'Pending'} */}
-                        {mandate.status}
+                        {mandate.mandateStatus}
                     </Typography>
                 </Stack>
                 {/* )} */}

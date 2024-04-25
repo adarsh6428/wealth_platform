@@ -10,6 +10,7 @@ import {
 } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { FREQUENCIES_WITHOUT_DATE } from 'src/modules/mutualFunds'
 import { useLoginStore } from 'src/providers'
 import {
     IAddToCartRequest,
@@ -20,20 +21,15 @@ import {
     IFundInfo,
     IInvestmentOptionsDetails,
     IMFResp,
-    ISendOTP,
     IUnselectCart,
-    IVerifyOTP,
     Nullable,
 } from 'src/utilities'
-import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { MutualFundsContext } from './context'
 
 export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [isMutualFundSetupComplete, setIsMutualFundSetupComplete] =
         useState(false)
-    const [sendOTPAPIResponse, setSendOTPAPIResponse] = useState<ISendOTP>()
-    const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
-        useState<IVerifyOTP>()
+
     const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
 
@@ -43,7 +39,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>(null)
 
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
 
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
@@ -150,32 +146,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         }
     )
 
-    const sendOtp = useMutation(
-        ['sendOtp'],
-        (data: ISendOTP) => authAxios.post(getApiUrl('sendOtp'), data),
-        {
-            onSuccess: (res) => {
-                if (res.data.statusMsg === 'Success') {
-                    setSendOTPAPIResponse(res.data.response)
-                }
-            },
-            onError: (error) => console.log(error),
-        }
-    )
-
-    const VerifyOtp = useMutation(
-        ['VerifyOtp'],
-        (data: IVerifyOTP) => authAxios.post(getApiUrl('VerifyOtp'), data),
-        {
-            onSuccess: (res) => {
-                setVerifyOTPAPIResponse(res.data)
-                navigate(
-                    `/CustomerAuthorisation/TransactionSuccess/${customerId}/${BSEStarClientCode}`
-                )
-            },
-            onError: (error) => console.log(error),
-        }
-    )
     const postToCart = useMutation(
         ['addToCart'],
         (data: IAddToCartRequest) =>
@@ -330,7 +300,11 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
-                    sipdate: Number(values?.formValues?.date) || null,
+                    sipdate: FREQUENCIES_WITHOUT_DATE.includes(
+                        values?.formValues?.frequency?.toUpperCase() ?? ''
+                    )
+                        ? undefined
+                        : Number(values?.formValues?.date) || undefined,
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
                     folioId:
@@ -344,6 +318,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     orderType: values?.formValues?.orderType
                         ? values?.formValues?.orderType
                         : 'Purchase',
+                    folionumber: values?.folioNumber || null,
                     allRedeem: false,
                 },
                 {
@@ -352,35 +327,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             )
         },
         [customerId, fundId, postToCart, userLoggedInData?.userid]
-    )
-    const sendOtpCustomerAuth = useCallback(
-        async (values: ISendOTP) => {
-            const ipAddress = await getIpAddress()
-
-            sendOtp.mutate({
-                customerId: customerId ?? '',
-                cartIds: values.cartIds,
-                emailId: values.emailId,
-                phoneNo: values.phoneNo,
-                ipAddress,
-            })
-        },
-        [customerId, sendOtp]
-    )
-
-    const verifyOtpCustomerAuth = useCallback(
-        (values: IVerifyOTP) => {
-            VerifyOtp.mutate({
-                type: values.type ?? '',
-                otp: values.otp ?? '',
-                otpRefId: values.otpRefId ?? 0,
-                cartIds: values.cartIds,
-                bseStarClientCode: values.bseStarClientCode,
-                emailId: values.emailId,
-                phoneNo: values.phoneNo,
-            })
-        },
-        [VerifyOtp]
     )
 
     const removeFromCart = useCallback(
@@ -460,10 +406,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             unSelectMFCartForAuth,
             sendAuthLink,
             getMutualFundCartDetailsForAuth,
-            sendOtpCustomerAuth,
-            verifyOtpCustomerAuth,
-            sendOTPAPIResponse,
-            verifyOTPAPIResponse,
             isMutualFundSetupComplete,
             setIsMutualFundSetupComplete,
             funds,
@@ -483,10 +425,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             unSelectMFCartForAuth,
             sendAuthLink,
             getMutualFundCartDetailsForAuth,
-            sendOtpCustomerAuth,
-            verifyOtpCustomerAuth,
-            sendOTPAPIResponse,
-            verifyOTPAPIResponse,
             isMutualFundSetupComplete,
             funds,
             investmentOptionsDetails,

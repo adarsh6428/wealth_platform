@@ -4,32 +4,32 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { IUserLoginAPIData } from '../types'
 
 interface IUserSessionData extends IUserLoginAPIData {
-    loginTime: Nullable<Date>
+    loginTime?: Nullable<Date>
 }
 
-interface PersistStore {
-    userLoggedInData: Nullable<IUserSessionData>
-    setUserLoggedInData: (value: Nullable<IUserLoginAPIData>) => void
-    updateLoginTime: () => void
+export interface PersistStore {
+    loggedInData: Nullable<IUserSessionData>
+    setLoggedInData: (value: Nullable<IUserSessionData>) => void
+    // updateLoginTime: () => void // --not used
     reset: () => void
     expireLogin: () => void
 }
 export const useLoginStore = create(
     persist<PersistStore>(
         (set) => ({
-            userLoggedInData: null,
-            setUserLoggedInData: (value: Nullable<IUserLoginAPIData>) =>
+            loggedInData: null,
+            setLoggedInData: (value: Nullable<IUserSessionData>) =>
                 set({
-                    userLoggedInData: value
-                        ? { ...value, loginTime: new Date() }
+                    loggedInData: value
+                        ? { loginTime: new Date(), ...value }
                         : null,
                 }),
             updateLoginTime: () =>
                 set((state) => {
-                    if (state.userLoggedInData) {
+                    if (state.loggedInData) {
                         return {
-                            userLoggedInData: {
-                                ...state.userLoggedInData,
+                            loggedInData: {
+                                ...state.loggedInData,
                                 loginTime: new Date(),
                             },
                         }
@@ -38,17 +38,17 @@ export const useLoginStore = create(
                 }),
             expireLogin: () =>
                 set((state) => {
-                    if (state.userLoggedInData) {
+                    if (state.loggedInData) {
                         return {
-                            userLoggedInData: {
-                                ...state.userLoggedInData,
+                            loggedInData: {
+                                ...state.loggedInData,
                                 loginTime: null,
                             },
                         }
                     }
                     return state
                 }),
-            reset: () => set({ userLoggedInData: null }),
+            reset: () => set({ loggedInData: null }),
         }),
         {
             name: 'user-login-storage',

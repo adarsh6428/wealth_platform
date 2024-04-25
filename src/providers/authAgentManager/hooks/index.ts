@@ -1,2 +1,2 @@
 // @index(['./*.{ts,tsx}', './*/index.{ts,tsx}'], f => `export * from '${f.path.replace(/\/index$/, '')}'`)
-export * from './useAgentManager.ts'
+export * from './useAgentManagerStore.ts'

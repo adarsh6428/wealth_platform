@@ -1,48 +1,18 @@
-import { ReadMoreOutlined, SearchOutlined } from '@mui/icons-material'
+import { SearchOutlined } from '@mui/icons-material'
+import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
-    Chip,
     IconButton,
     OutlinedInput,
     Stack,
-    Typography,
+    Tab,
     styled,
 } from '@mui/material'
-import { DataGrid, GridColDef, GridRowParams } from '@mui/x-data-grid'
 import { SetStateAction, useState } from 'react'
-import { PortfolioDetailsDrawer } from '.'
-import { PortfolioContentData } from '../portfolio.constants'
-
-type StatusColors = {
-    Active: string
-    Inactive: string
-}
-
-const chipStatusColors: StatusColors = {
-    Active: '#355323',
-    Inactive: '#671A1A',
-}
-
-const portfolioTabs = [
-    'Life',
-    'Health',
-    'Motor',
-    'Mutual Funds',
-    'Fixed Deposit',
-]
-const RenderChips = () =>
-    portfolioTabs.map((tabItem) => (
-        <Chip label={tabItem} key={tabItem} className="chip-item" />
-    ))
+import { MutualFundHoldings } from './mutual'
 
 export const ProfilePortfolio = () => {
     const [searchValue, setSearchValue] = useState<string>('')
-    const [currentActiveDrawerValue, setCurrentActiveDrawerValue] =
-        useState<number>(0)
-    const [portfolioDetailsOpen, setPortfolioDetailsOpen] =
-        useState<boolean>(false)
-
-    // const { getAgentMFHoldings } = useAgentHoldings()
 
     const handleSearchValue = (event: {
         target: { value: SetStateAction<string> }
@@ -50,185 +20,118 @@ export const ProfilePortfolio = () => {
         setSearchValue(event.target.value)
     }
 
-    const handlePortfolioDetailsDrawer = () => [
-        setPortfolioDetailsOpen(!portfolioDetailsOpen),
+    const tabsData = [
+        // {
+        //     id: 1,
+        //     name: 'Life',
+        // },
+        // {
+        //     id: 2,
+        //     name: 'Health',
+        // },
+        // {
+        //     id: 3,
+        //     name: 'Motor',
+        // },
+        {
+            id: 4,
+            name: 'Mutual Funds',
+        },
+        // {
+        //     id: 5,
+        //     name: 'Fixed Deposits',
+        // },
     ]
 
-    const portfolioTableColumns: GridColDef[] = [
-        {
-            field: 'name',
-            headerName: 'Plan Name',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 3,
-            headerClassName: 'hiring-table-header',
-            minWidth: 180,
-            renderCell: (params) => (
-                <Stack>
-                    <Typography variant="h6">{params.row.planName}</Typography>
-                    <Typography variant="body2" className="user-id">
-                        {params.row.planCompany}
-                    </Typography>
-                </Stack>
-            ),
-        },
-        {
-            field: 'type',
-            headerName: 'Type & Subtype',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 2,
-            minWidth: 100,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
-                <Stack>
-                    <Typography variant="h6">
-                        {params.row.policyType}
-                    </Typography>
-                    <Typography variant="body2" className="user-id">
-                        {params.row.policySubType}
-                    </Typography>
-                </Stack>
-            ),
-        },
-        {
-            field: 'customerName',
-            headerName: 'Customer',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 3,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-        },
-        {
-            field: 'status',
-            headerName: 'Status',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 1,
-            minWidth: 150,
-            headerClassName: 'hiring-table-header',
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    sx={{
-                        background:
-                            chipStatusColors[
-                                params.value as keyof StatusColors
-                            ] || null,
-                    }}
-                />
-            ),
-        },
-        {
-            field: 'soldOn',
-            headerName: 'soldOn',
-            sortable: true,
-            disableColumnMenu: true,
-            flex: 2,
-            minWidth: 120,
-            headerClassName: 'hiring-table-header',
-        },
-        {
-            field: 'options',
-            headerName: '',
-            sortable: false,
-            disableColumnMenu: true,
-            headerClassName: 'hiring-table-header',
-            align: 'center',
-            width: 50,
-            renderCell: () => (
-                <IconButton>
-                    <ReadMoreOutlined />
-                </IconButton>
-            ),
-        },
-    ]
-
-    const portfolioInfo = PortfolioContentData.filter(
-        (item) => item.id === currentActiveDrawerValue
-    )[0]
-
-    const handleRowClick = (insuranceData: GridRowParams) => {
-        setCurrentActiveDrawerValue(Number(insuranceData.id))
-        handlePortfolioDetailsDrawer()
-    }
+    const [currentTab, setCurrentTab] = useState<string>('Mutual Funds')
 
     return (
         <PortfolioTabStyle>
-            <Stack className="chip-filter-container">
-                <Stack className="chip-container">
-                    <RenderChips />
-                </Stack>
+            <TabContext value={currentTab}>
+                <Stack className="chip-filter-container">
+                    <TabList
+                        textColor="secondary"
+                        onChange={(_, newValue) => setCurrentTab(newValue)}
+                        TabIndicatorProps={{
+                            sx: {
+                                display: 'none',
+                            },
+                        }}
+                        sx={{
+                            '.MuiTabs-flexContainer': {
+                                gap: 2,
+                                overflowX: 'auto',
+                                scrollbarWidth: 'none',
+                                '::-webkit-scrollbar': {
+                                    display: 'none',
+                                },
+                                '-ms-overflow-style': 'none',
+                                'scrollbar-width': 'none',
+                            },
 
-                <Stack className="filter-search-container">
-                    <OutlinedInput
-                        type="text"
-                        placeholder="search"
-                        className="search-item"
-                        value={searchValue}
-                        onChange={handleSearchValue}
-                        endAdornment={
-                            <IconButton>
-                                <SearchOutlined />
-                            </IconButton>
-                        }
-                    />
-                </Stack>
-            </Stack>
+                            '.MuiTab-root': {
+                                textTransform: 'inherit',
+                                fontSize: 14,
+                                fontWeight: 700,
+                                borderRadius: 10,
+                                color: 'common.white',
+                                padding: '8px 20px',
+                                minHeight: '32px',
+                            },
+                        }}
+                    >
+                        {tabsData.map((tab) => (
+                            <Tab
+                                key={tab.id}
+                                sx={{
+                                    backgroundColor:
+                                        currentTab === tab.name
+                                            ? 'info.main'
+                                            : 'primary.dark',
+                                    '& .MuiTab-root': {
+                                        fontWeight: 400,
+                                    },
+                                }}
+                                label={tab.name}
+                                value={tab.name}
+                            />
+                        ))}
+                    </TabList>
 
-            <Stack className="sales-info-container">
-                <Stack className="sales-info">
-                    <Typography variant="body2">New Sales</Typography>
-                    <Typography variant="h6">₹13,150</Typography>
+                    <Stack className="filter-search-container">
+                        <OutlinedInput
+                            type="text"
+                            placeholder="search"
+                            className="search-item"
+                            value={searchValue}
+                            onChange={handleSearchValue}
+                            endAdornment={
+                                <IconButton>
+                                    <SearchOutlined />
+                                </IconButton>
+                            }
+                        />
+                    </Stack>
                 </Stack>
-                <Stack className="sales-info">
-                    <Typography variant="body2">Renewals</Typography>
-                    <Typography variant="h6">₹13,150</Typography>
-                </Stack>
-                <Stack className="sales-info">
-                    <Typography variant="body2">Total Sales</Typography>
-                    <Typography variant="h6">₹13,150</Typography>
-                </Stack>
-            </Stack>
-
-            <Box className="hiring-agent-table-data">
-                <DataGrid
-                    rows={PortfolioContentData}
-                    columns={portfolioTableColumns}
-                    className="hiring-data-table"
-                    rowHeight={68}
-                    onRowClick={(rowData) => handleRowClick(rowData)}
-                    disableVirtualization
-                    pageSizeOptions={[100]}
-                    disableRowSelectionOnClick
-                />
-            </Box>
-
-            <PortfolioDetailsDrawer
-                portfolioDetailsOpen={portfolioDetailsOpen}
-                handlePortfolioDetailsDrawer={handlePortfolioDetailsDrawer}
-                portfolioInfo={portfolioInfo}
-            />
+                {/* <TabPanel value="Life" sx={{ p: 0 }}>
+                    <LifeHoldings />
+                </TabPanel> */}
+                <TabPanel value="Mutual Funds" sx={{ p: 0 }}>
+                    <MutualFundHoldings searchValue={searchValue} />
+                </TabPanel>
+            </TabContext>
         </PortfolioTabStyle>
     )
 }
 
 const PortfolioTabStyle = styled(Box)(({ theme }) => ({
     '.chip-filter-container': {
+        alignItems: 'center',
         flexDirection: 'column',
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         [theme.breakpoints.up('md')]: {
             flexDirection: 'row',
-        },
-        '.chip-container': {
-            flexDirection: 'row',
-            gap: theme.spacing(2),
-            overflow: 'auto',
-            '& .chip-item': {
-                background: theme.palette.background.paper,
-            },
         },
     },
     '.filter-search-container': {
@@ -259,19 +162,15 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
         flexDirection: 'row',
         gap: theme.spacing(2),
         marginTop: theme.spacing(2),
+        overflow: 'auto',
         '& .sales-info': {
             flex: 1,
             padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
             flexDirection: 'row',
+            alignItems: 'center',
             justifyContent: 'space-between',
             borderRadius: theme.spacing(1.6),
             background: theme.palette.primary.dark,
-            '& .title-text': {
-                fontSize: '14px',
-            },
-            '& .text-value': {
-                fontWeight: 700,
-            },
         },
     },
     '.hiring-agent-table-data': {
@@ -304,6 +203,7 @@ const PortfolioTabStyle = styled(Box)(({ theme }) => ({
         '& .MuiDataGrid-cell': {
             border: 0,
             padding: '0 16px',
+            letterSpacing: '5px',
         },
         '& .MuiDataGrid-cell:focus': {
             outline: 'none',

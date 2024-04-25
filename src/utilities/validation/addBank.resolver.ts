@@ -3,6 +3,7 @@ import { bankAccountRegex, ifscRegex, yup } from '..'
 const bankAccountSchema = yup.object().shape({
     id: yup.number(),
     bankAccountHolder: yup.string(),
+    bankName: yup.string(),
     bankAccountNumber: yup
         .string()
         .required('Required field')
@@ -18,7 +19,12 @@ const bankAccountSchema = yup.object().shape({
     bankRegId: yup.string().nullable(),
     isSaveDisabled: yup.boolean(),
     isVerified: yup.boolean(),
-    accType: yup.string().required('Required field'),
+    accType: yup
+        .string()
+        .required('Required field')
+        .transform((value) =>
+            value === 'supersecretdefaultvalue' ? null : value
+        ),
 })
 
 export const addBankSchema = yup.object().shape({

@@ -12,7 +12,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { format, isToday, isYesterday } from 'date-fns'
 import { SetStateAction, useState } from 'react'
 import { useGlobalContext, useLoginStore } from 'src/providers'
 import { IComments, Nullable } from 'src/utilities'
@@ -33,7 +33,7 @@ export const Comments = ({
     setCommentText: React.Dispatch<SetStateAction<string>>
 }) => {
     const { openFilePreview } = useGlobalContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
         useState<null | HTMLElement>(null)
@@ -50,6 +50,17 @@ export const Comments = ({
         setOpenMenu('')
         setCommentText('')
         setActiveComment('')
+    }
+
+    const dateFormat = (createdOn: string) => {
+        const createdOnDate = createdOn.split('Z')[0]
+        if (isToday(new Date(createdOnDate))) {
+            return 'Today'
+        }
+        if (isYesterday(new Date(createdOnDate))) {
+            return 'Yesterday'
+        }
+        return format(new Date(createdOnDate), 'dd MMM')
     }
 
     return (
@@ -70,22 +81,10 @@ export const Comments = ({
             </Stack>
             <Stack direction="column" gap={2}>
                 {activityComments?.map((comment) => {
-                    const time = format(new Date(comment.createdOn), 'h:mm a')
-                    const date = () => {
-                        if (
-                            new Date(comment.createdOn).getDate() ===
-                            new Date().getDate()
-                        ) {
-                            return 'Today'
-                        }
-                        if (
-                            new Date(comment.createdOn).getDate() ===
-                            new Date().getDate() - 1
-                        ) {
-                            return 'Yesterday'
-                        }
-                        return format(new Date(comment.createdOn), 'dd MMM')
-                    }
+                    const time = format(
+                        new Date(comment.createdOn.split('Z')[0]),
+                        'h:mm a'
+                    )
 
                     return (
                         <Stack
@@ -109,7 +108,10 @@ export const Comments = ({
                                     justifyContent="space-between"
                                 >
                                     <Typography fontSize={11} variant="body2">
-                                        {date()} {time}
+                                        {dateFormat(comment.createdOn)}
+                                        {', '}
+                                        {time}
+                                        {/* {date()} {time} */}
                                     </Typography>
                                     <IconButton
                                         onClick={(e) =>

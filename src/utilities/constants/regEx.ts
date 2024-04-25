@@ -18,6 +18,13 @@ export const numberRegex = /^[0-9]+$/
 export const addressLineRegex = /^[a-zA-Z0-9 /,'._-]*$/
 export const alphaNumericRegex = /[^a-zA-Z0-9]/
 export const euinRegex = /^(?!000000)[E][0-9]{6}$/
-export const arnRegex = /^(?!000000)$/
+export const arnRegex = /^(?!000000)[0-9]{6}$/
 export const alphabetsRegex = /[^a-zA-Z ]/g
 export const dateFormatRegex = /^\d{2}-\d{2}-\d{4}$/
+export const alphabetsnospaceRegex = /[^a-zA-Z]/g
+export const numericRegex = /[^0-9]/g
+export const decimalRegex = /^\d*\.?\d*$/
+export const getDecimalRegex = (decimalPlaces?: number) =>
+    decimalPlaces != null
+        ? new RegExp(`^\\d*\\.?\\d{0,${decimalPlaces}}$`)
+        : decimalRegex

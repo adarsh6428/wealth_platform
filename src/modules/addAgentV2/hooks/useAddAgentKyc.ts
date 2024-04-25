@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosError } from 'axios'
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -21,7 +21,11 @@ interface IUserAddress {
     pinCode: string
     countryName: string
 }
-export const useAddAgentKyc = () => {
+export const useAddAgentKyc = ({
+    setTimeRemaining,
+}: {
+    setTimeRemaining: React.Dispatch<React.SetStateAction<number>>
+}) => {
     const { setAgentData, userType, AgentData } = useAddAgentContext()
 
     const [searchParam, setSearchParam] = useSearchParams()
@@ -102,6 +106,7 @@ export const useAddAgentKyc = () => {
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
+                setTimeRemaining(outputData.expiryTimer)
             },
 
             onError: (error: AxiosError) => {
@@ -121,12 +126,59 @@ export const useAddAgentKyc = () => {
         }
     )
 
+    const sha256 = async (mobileNumberHash: string) => {
+        const encoder = new TextEncoder()
+        const data = encoder.encode(mobileNumberHash)
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+
+        const hashArray = Array.from(new Uint8Array(hashBuffer))
+        const hashHex = hashArray
+            .map((byte) => byte.toString(16).padStart(2, '0'))
+            .join('')
+        return hashHex
+    }
+
+    const hashMobileNumberMatch = async (
+        mobileNumber: string,
+        aadharMobileHash: string,
+        aadharLastDigit: string
+    ) => {
+        let hashNumber = await sha256(mobileNumber)
+
+        if (parseInt(aadharLastDigit, 10) > 1) {
+            const promises = Array.from(
+                { length: parseInt(aadharLastDigit, 10) - 1 },
+                (_, i) => i + 2
+            ).map(async () => {
+                hashNumber = await sha256(hashNumber)
+            })
+
+            await Promise.all(promises)
+        }
+
+        return hashNumber.toLowerCase() === aadharMobileHash.toLowerCase()
+    }
+
     const verifyAgentOtp = useMutation(
         ['agentOtpVerification'],
         (values: { otp: string; refId: string }) =>
             authAxios.get(getApiUrl('agentOtpVerification', values)),
         {
-            onSuccess: (response) => {
+            onSuccess: async (response) => {
+                let isNameMatched = false
+                let isMobileMatched = false
+                if (
+                    AgentData?.fullname?.toLowerCase() ===
+                    response.data.response.fullName.toLowerCase()
+                ) {
+                    isNameMatched = true
+                }
+
+                isMobileMatched = await hashMobileNumberMatch(
+                    `${AgentData?.mobileNumber}${response?.data?.response?.shareCode}`, // For hashing mobile Number
+                    response?.data?.response?.mobileNo,
+                    response?.data?.response?.aadharNumber.slice(-1)
+                )
                 setAgentData((p) => ({
                     ...response.data.response,
                     channelid: p?.channelid,
@@ -134,6 +186,13 @@ export const useAddAgentKyc = () => {
                     userRole: p?.userRole,
                     roleName: p?.roleName,
                     education: p?.education,
+                    ismobilematchwithkyc: isMobileMatched,
+                    isnamematchwithkyc: p?.isnamematchwithkyc ?? isNameMatched,
+                    aadharlinked: response.data.response.aadharlinked,
+                    aadharmatch: response.data.response.aadharmatch,
+                    panstatus: response.data.response.panstatus,
+                    issuedate: response.data.response.issuedate,
+                    userId: p?.userId,
                     userAddresses: response.data.response.userAddresses?.map(
                         (item: IUserAddress) => ({
                             addressType: item.addressType ?? 'Permanent',
@@ -176,6 +235,7 @@ export const useAddAgentKyc = () => {
 
     const requestOtpForKyc = handleSubmit((value) => {
         setOtp('')
+        setOtpError('')
         const { consentForKyc, panNotAvailable, ...filteredValue } = value
         const postBody = {
             ...filteredValue,

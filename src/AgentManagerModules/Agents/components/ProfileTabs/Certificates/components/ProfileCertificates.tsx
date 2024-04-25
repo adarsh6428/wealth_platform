@@ -11,6 +11,7 @@ import {
 import clsx from 'clsx'
 import { ChangeEvent, useEffect, useRef, useState } from 'react'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
+import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
 import { AgentDocumentStyles } from '../..'
 
@@ -33,7 +34,7 @@ export const ProfileCertificates = () => {
     const [isFileLoading, setIsFileLoading] = useState(false)
     const { updateAgentDetail } = useUpdateAgent()
     const { saveAdminDocs } = useAdminDocs()
-
+    const { isMobile } = useViewPort()
     const [filesData, setFilesData] = useState<FileData[]>([
         {
             name: 'IRDAI Agent Pre-Licensing Certificate',
@@ -262,7 +263,10 @@ export const ProfileCertificates = () => {
     return (
         <AgentDocumentStyles>
             <Box className="document-container">
-                <Stack className="certificate-list">
+                <Stack
+                    className="certificate-list"
+                    sx={{ width: isMobile ? 'fit-content' : 'inherit' }}
+                >
                     {filesData.map((item, index) => (
                         <Stack
                             key={item.name}
@@ -315,8 +319,14 @@ export const ProfileCertificates = () => {
                 {filesData.map(
                     (item, index) =>
                         index === formCertificateNumber && (
-                            <Stack key={item.name} className="image-container">
-                                <Typography variant="button" className="title">
+                            <Stack
+                                key={item.name}
+                                className="image-container"
+                                sx={{
+                                    mb: isMobile ? 4 : 'inherit',
+                                }}
+                            >
+                                <Typography variant="button">
                                     {item.name}
                                 </Typography>
 

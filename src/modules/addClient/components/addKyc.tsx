@@ -1,7 +1,6 @@
 import { BorderColorOutlined } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
-    Box,
     Button,
     Checkbox,
     Divider,
@@ -21,6 +20,7 @@ import { useCallback, useEffect } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { ButtonContainer, InputWrapper, PasswordInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import {
     EAddClientSteps,
     useAddClientContext,
@@ -100,11 +100,12 @@ const KYCForm = () => {
         requestClientData,
         timeRemaining,
         verifyOtp,
+        sendValuesForKyc,
     } = useAddKyc()
 
     const { confirmBeforeAction } = useGlobalContext()
     const { isDesktop } = useViewPort()
-    const { isSkippingKyc, setActiveStep, setClientData } =
+    const { isSkippingKyc, setActiveStep, setClientData, reset } =
         useAddClientContext()
     const { setCustomerId } = useCustomerStore()
 
@@ -120,10 +121,24 @@ const KYCForm = () => {
             {
                 title: 'Are you sure your client wants to skip KYC?',
                 confirmText: 'Skip KYC',
+                resetGoBack: !isSkippingKyc && !isOtpSent ? reset : undefined,
             }
         )
-    }, [confirmBeforeAction, setActiveStep, setClientData, setCustomerId])
+    }, [
+        confirmBeforeAction,
+        isOtpSent,
+        isSkippingKyc,
+        reset,
+        setActiveStep,
+        setClientData,
+        setCustomerId,
+    ])
     const theme = useTheme()
+
+    useOverrideFlutterBack({
+        onBack: reset,
+        shouldOverride: !isSkippingKyc && !isOtpSent,
+    })
 
     return (
         <Stack height="100%">
@@ -131,7 +146,7 @@ const KYCForm = () => {
                 <PersonalDetails />
             ) : (
                 <FormProvider {...form}>
-                    <>
+                    <Stack width="100%" minHeight="90dvh">
                         <Stack
                             className="form-container"
                             component="form"
@@ -325,6 +340,7 @@ const KYCForm = () => {
                                             className="button"
                                             variant="contained"
                                             color="info"
+                                            disabled={otp.length !== 6}
                                         >
                                             FETCH DATA
                                         </LoadingButton>
@@ -348,34 +364,35 @@ const KYCForm = () => {
                             </Stack>
                         </Stack>
                         {isOtpSent ? null : (
-                            <Box component="div" className="bottom-button">
+                            <ButtonContainer>
                                 {watch('consentForKyc') && isValid ? (
                                     <ButtonContainer>
-                                        <Button
+                                        <LoadingButton
                                             type="submit"
                                             className="button"
                                             variant="contained"
                                             onClick={requestOtpForKyc}
                                             fullWidth
+                                            loading={sendValuesForKyc.isLoading}
                                         >
                                             Send Otp & fetch details
-                                        </Button>
+                                        </LoadingButton>
                                     </ButtonContainer>
                                 ) : (
-                                    <ButtonContainer>
-                                        <Button
-                                            className="button"
-                                            variant="contained"
-                                            onClick={handleSkipKyc}
-                                            fullWidth
-                                        >
-                                            Skip Kyc & Enter Data Manually
-                                        </Button>
-                                    </ButtonContainer>
+                                    // </ButtonContainer>
+                                    // <ButtonContainer>
+                                    <Button
+                                        className="button"
+                                        variant="contained"
+                                        onClick={handleSkipKyc}
+                                        fullWidth
+                                    >
+                                        Skip Kyc & Enter Data Manually
+                                    </Button>
                                 )}
-                            </Box>
+                            </ButtonContainer>
                         )}
-                    </>
+                    </Stack>
                 </FormProvider>
             )}
         </Stack>

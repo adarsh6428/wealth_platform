@@ -2,6 +2,7 @@ import { LoadingButton } from '@mui/lab'
 import {
     Box,
     Card,
+    Container,
     Divider,
     LinearProgress,
     Stack,
@@ -12,18 +13,27 @@ import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, Riskometer } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { useFnaGoalContext } from 'src/providers/fnaV2'
+import { handleDownloadFile } from 'src/utilities'
 import { ERiskProfileCode, RiskProfileObj } from '../constants'
 import { getRiskProfileAngle } from '../helper'
 import { FNAReportCard } from './FNAReportCard'
-import { FnaReport } from './FnaReportPdf'
-import { useFnaReport } from './FnaReportPdf/useFnaReport'
 
 export const FNAFinancialAssessmentReport = () => {
     const { customerData } = useCustomerContext()
     const { allFna, retirementData, getClientFna } = useFnaGoalContext()
     const navigate = useNavigate()
-    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
     const [isDownloadSelected, setIsDownloadSelected] = useState(false)
+
+    const { fnaReportLink } = useCustomerContext()
+    const handleDownloadReport = async () => {
+        if (!fnaReportLink) return
+        try {
+            const blob = await fetch(fnaReportLink).then((r) => r.blob())
+            handleDownloadFile(blob, 'fna-report')
+        } catch (error) {
+            console.log(error)
+        }
+    }
 
     const input = allFna?.input
     const output = allFna?.output
@@ -41,16 +51,16 @@ export const FNAFinancialAssessmentReport = () => {
         Number(input?.formValues?.monthlyExpenses ?? 0)
     const spendPercent =
         (monthlySpend / (input?.formValues?.monthlyIncome ?? 1)) * 100
-    const incomeBreakdown = spendPercent > 100 ? 100 : spendPercent
+    const incomeBreakdown = Math.trunc(spendPercent > 100 ? 100 : spendPercent)
 
     const actualRetirementGap =
         (retirementData?.formValues?.corpus ?? 0) -
         (retirementData?.formValues?.saved ?? 0)
     const retirementGapToDisplay =
         actualRetirementGap < 0 ? 0 : actualRetirementGap
+
     return (
-        <>
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
+        <Container sx={{ px: 0 }}>
             <Stack minHeight="100dvh">
                 <Header
                     options={{
@@ -145,31 +155,34 @@ export const FNAFinancialAssessmentReport = () => {
                 <ButtonContainer sx={{ zIndex: 10 }}>
                     <LoadingButton
                         disabled={getClientFna?.isLoading}
-                        loading={isDownloadSelected && isGeneratingPdf}
+                        // loading={isDownloadSelected && isGeneratingPdf}
                         variant="outlined"
                         fullWidth
                         onClick={() => {
                             setIsDownloadSelected(true)
-                            handleGeneratePDF(true)
+                            handleDownloadReport()
                         }}
                     >
                         Download
                     </LoadingButton>
-                    <LoadingButton
+                    {/* <LoadingButton
                         disabled={getClientFna?.isLoading}
                         loading={!isDownloadSelected && isGeneratingPdf}
                         variant="contained"
                         fullWidth
                         onClick={() => {
                             setIsDownloadSelected(false)
-                            handleGeneratePDF(false)
+                            handleGeneratePDF({
+                                share: true,
+                                customerShare: true,
+                            })
                         }}
                     >
                         Share
-                    </LoadingButton>
+                    </LoadingButton> */}
                 </ButtonContainer>
             </Stack>
-        </>
+        </Container>
     )
 }
 
@@ -184,7 +197,7 @@ const IncomeBreakdown = ({ value }: IIncomeBreakdownProps) => (
                 Income Breakdown
             </Typography>
             <LinearProgress
-                sx={{ height: 10 }}
+                sx={{ height: 10, bgcolor: 'primary.dark' }}
                 color="info"
                 variant="determinate"
                 value={value}
@@ -209,7 +222,7 @@ const IncomeBreakdown = ({ value }: IIncomeBreakdownProps) => (
                         sx={{
                             height: 10,
                             width: 10,
-                            bgcolor: 'primary.main',
+                            bgcolor: 'primary.dark',
                             borderRadius: '50%',
                         }}
                     />

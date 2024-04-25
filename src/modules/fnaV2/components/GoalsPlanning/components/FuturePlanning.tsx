@@ -18,6 +18,7 @@ import { Fragment, useState } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { GenericGoalQuestions } from 'src/modules/goalsV2/components/GenericGoalQuestions'
 import {
     ChildrenEducation,
@@ -44,6 +45,7 @@ import { GoalSelection } from './GoalsSelection'
 
 export const FuturePlanning = () => {
     const { customerData } = useCustomerContext()
+    const { isMobile } = useViewPort()
     const navigate = useNavigate()
     const { selectedGoals, clientGoalsData, goalsForm } = useFnaGoalContext()
     const [openDrawer, setOpenDrawer] = useState(false)
@@ -60,82 +62,88 @@ export const FuturePlanning = () => {
 
     if (!goalsForm) return null
     return (
-        <FormProvider {...goalsForm}>
-            <Container disableGutters>
-                <Stack height="100dvh">
-                    <Header
-                        options={{
-                            text: {
-                                title: 'Future Planning',
-                                subtitle: customerData?.fullName,
-                            },
-                            iconAction: {
-                                primary: () => navigate(-1),
-                            },
-                        }}
-                    />
-                    <MoreOptionsDialog
-                        goalId={optionsGoalId}
-                        onCloseDialog={() => setOptionsGoalId(null)}
-                        onClose={() => {
-                            if (!optionsGoalId) return
-                            toggleExpand(optionsGoalId, false)
-                            setOptionsGoalId(null)
-                        }}
-                    />
-                    <Stack padding={2} gap={2}>
-                        {(
-                            Object.entries(GoalsSchema) as [
-                                TGoalSchemaKey,
-                                TGoalSchemaValue,
-                            ][]
-                        ).map(([goalId, goal]) => {
-                            if (
-                                !selectedGoals.includes(
-                                    goalId as keyof typeof GoalsSchema
-                                ) ||
-                                goalId === 'RE'
-                            )
-                                return null
+        <Container disableGutters={isMobile}>
+            <Header
+                options={{
+                    text: {
+                        title: 'Future Planning',
+                        subtitle: customerData?.fullName,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+            <Container>
+                <FormProvider {...goalsForm}>
+                    <Container disableGutters>
+                        <Stack height="100dvh">
+                            <MoreOptionsDialog
+                                goalId={optionsGoalId}
+                                onCloseDialog={() => setOptionsGoalId(null)}
+                                onClose={() => {
+                                    if (!optionsGoalId) return
+                                    toggleExpand(optionsGoalId, false)
+                                    setOptionsGoalId(null)
+                                }}
+                            />
+                            <Stack pt={2} gap={2}>
+                                {(
+                                    Object.entries(GoalsSchema) as [
+                                        TGoalSchemaKey,
+                                        TGoalSchemaValue,
+                                    ][]
+                                ).map(([goalId, goal]) => {
+                                    if (
+                                        !selectedGoals.includes(
+                                            goalId as keyof typeof GoalsSchema
+                                        ) ||
+                                        goalId === 'RE'
+                                    )
+                                        return null
 
-                            return (
-                                <GoalsCard
-                                    isExpanded={isExpanded[goalId]}
-                                    toggleExpand={(toggle?: boolean) =>
-                                        toggleExpand(goalId, toggle)
-                                    }
-                                    key={goalId}
-                                    goalId={goalId}
-                                    goal={goal}
-                                    setOptionsGoalId={setOptionsGoalId}
-                                />
-                            )
-                        })}
-                        <Button
-                            onClick={() => setOpenDrawer(true)}
-                            variant="outlined"
-                            fullWidth
+                                    return (
+                                        <GoalsCard
+                                            isExpanded={isExpanded[goalId]}
+                                            toggleExpand={(toggle?: boolean) =>
+                                                toggleExpand(goalId, toggle)
+                                            }
+                                            key={goalId}
+                                            goalId={goalId}
+                                            goal={goal}
+                                            setOptionsGoalId={setOptionsGoalId}
+                                        />
+                                    )
+                                })}
+                                <Button
+                                    onClick={() => setOpenDrawer(true)}
+                                    variant="outlined"
+                                    fullWidth
+                                >
+                                    + Add More Goals
+                                </Button>
+                            </Stack>
+                        </Stack>
+                        <Drawer
+                            anchor="bottom"
+                            open={openDrawer}
+                            onClose={() => setOpenDrawer(false)}
+                            PaperProps={{
+                                sx: {
+                                    maxHeight: '80vh',
+                                    borderRadius: 5,
+                                    bgcolor: 'background.default',
+                                },
+                            }}
                         >
-                            + Add More Goals
-                        </Button>
-                    </Stack>
-                </Stack>
-                <Drawer
-                    anchor="bottom"
-                    open={openDrawer}
-                    onClose={() => setOpenDrawer(false)}
-                    PaperProps={{
-                        sx: {
-                            maxHeight: '80vh',
-                            borderRadius: 5,
-                            bgcolor: 'background.default',
-                        },
-                    }}
-                >
-                    <GoalSelection onClose={() => setOpenDrawer(false)} />
-                </Drawer>
+                            <GoalSelection
+                                onClose={() => setOpenDrawer(false)}
+                            />
+                        </Drawer>
+                    </Container>
+                </FormProvider>
             </Container>
-        </FormProvider>
+        </Container>
     )
 }
 

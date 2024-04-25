@@ -31,7 +31,7 @@ interface IGoalQuestionsProps {
 }
 
 export const GenericGoalQuestions = ({ fields }: IGoalQuestionsProps) => {
-    const { register, clearErrors, watch } = useFormContext()
+    const { register, clearErrors } = useFormContext()
     const currentDate = new Date()
     const currentYear = currentDate.getFullYear()
     return (

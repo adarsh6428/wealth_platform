@@ -17,7 +17,6 @@ import { useLogin } from './useLogin'
 export default function Login() {
     const {
         timeRemaining,
-        handleVerifyOtp,
         showFace,
         loginForm,
         onFormSubmit,
@@ -63,6 +62,8 @@ export default function Login() {
                                                 name="mobileNumber"
                                                 label="Phone Number"
                                                 variant="dark"
+                                                numericOnly
+                                                maxLength={10}
                                             />
                                             <LoadingButton
                                                 color="info"
@@ -79,6 +80,7 @@ export default function Login() {
                                         <>
                                             <InputWrapper label="OTP">
                                                 <MuiOtpInput
+                                                    autoFocus
                                                     TextFieldsProps={{
                                                         type: 'number',
                                                     }}
@@ -95,7 +97,8 @@ export default function Login() {
                                                 }
                                                 color="info"
                                                 variant="contained"
-                                                onClick={handleVerifyOtp}
+                                                type="submit"
+                                                disabled={otp.length !== 6}
                                             >
                                                 Login
                                             </LoadingButton>

@@ -1,8 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { AxiosError, AxiosResponse } from 'axios'
+import { AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useMutation, useQuery } from 'react-query'
+import { useMutation } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { IAgentLoginAPIData, useAgentOnboardAuth } from 'src/providers'
 import { indianPhoneNumberRegex, yup } from 'src/utilities'
@@ -98,12 +98,12 @@ export interface Answer {
     addeddate: string
 }
 
-interface Question {
-    questionID: number
-    questionDesc: string
-    randomNumber: string
-    answers: Answer[]
-}
+// interface Question {
+//     questionID: number
+//     questionDesc: string
+//     randomNumber: string
+//     answers: Answer[]
+// }
 
 export interface IQuizSelectedAnswers {
     answerid: number
@@ -112,26 +112,26 @@ export interface IQuizSelectedAnswers {
 }
 
 export const useQuizOnboarding = () => {
-    const [quizCategory, setQuizCategory] = useState('GENERAL')
-    const [quizQuestions, setQuizQuestions] = useState<Question[]>([])
+    // const [quizCategory, setQuizCategory] = useState('GENERAL')
+    // const [quizQuestions, setQuizQuestions] = useState<Question[]>([])
 
-    const getQuizQuestions = useQuery(
-        ['getQuestionWithAnswer'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getQuestionWithAnswer', {
-                    category: quizCategory,
-                })
-            ),
-        {
-            onSuccess: (res) => {
-                setQuizQuestions(res.data.response)
-            },
-            onError: (error: AxiosError) => {
-                console.error(error)
-            },
-        }
-    )
+    // const getQuizQuestions = useQuery(
+    //     ['getQuestionWithAnswer'],
+    //     (): Promise<AxiosResponse> =>
+    //         authAxios.get(
+    //             getApiUrl('getQuestionWithAnswer', {
+    //                 category: quizCategory,
+    //             })
+    //         ),
+    //     {
+    //         onSuccess: (res) => {
+    //             setQuizQuestions(res.data.response)
+    //         },
+    //         onError: (error: AxiosError) => {
+    //             console.error(error)
+    //         },
+    //     }
+    // )
 
     const postUserQuestionAnswer = useMutation(
         ['saveUserQuestionAnswer'],
@@ -140,8 +140,6 @@ export const useQuizOnboarding = () => {
     )
 
     return {
-        quizQuestions,
-        getQuizQuestions,
         postUserQuestionAnswer,
     }
 }

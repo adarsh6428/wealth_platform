@@ -1,4 +1,10 @@
-import { Autocomplete, AutocompleteProps, TextField } from '@mui/material'
+import {
+    Autocomplete,
+    AutocompleteProps,
+    AutocompleteValue,
+    TextField,
+} from '@mui/material'
+import { useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
@@ -17,6 +23,7 @@ export function AutoCompleteInput<
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
         placeholder?: string
+        onChangeAction?: (value: AutocompleteValue<A, B, C, D>) => void
     }
 ) {
     const {
@@ -25,6 +32,7 @@ export function AutoCompleteInput<
         name = '',
         label,
         placeholder,
+        onChangeAction,
         ...rest
     } = props
     const { control } = useFormContext()
@@ -32,6 +40,7 @@ export function AutoCompleteInput<
         field,
         fieldState: { error },
     } = useController({ name, control })
+    const [open, setOpen] = useState<boolean>(false)
 
     const localOptions = options?.map((option) => option?.value) as readonly A[]
     const localLabels = options?.reduce(
@@ -49,6 +58,10 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
+                open={open}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
+                onClose={() => setOpen(false)}
                 sx={{
                     '& .MuiInputBase-root': {
                         backgroundColor:
@@ -65,13 +78,15 @@ export function AutoCompleteInput<
                 }
                 onChange={(_, value) => {
                     field.onChange(value)
+                    onChangeAction?.(value)
                 }}
                 renderInput={(params) => (
                     <TextField {...params} placeholder={placeholder} />
                 )}
                 componentsProps={{
                     paper: {
-                        elevation: 8,
+                        elevation: 10,
+                        sx: { backgroundColor: 'primary.dark' },
                     },
                 }}
                 {...rest}

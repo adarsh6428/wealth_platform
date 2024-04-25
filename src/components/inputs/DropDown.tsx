@@ -20,6 +20,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     hiddenOptions,
     fullWidth,
     variant = 'light',
+    sx,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -50,6 +51,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             ? alpha(theme.palette.common.white, 0.5)
                             : 'common.white',
                     borderRadius: '8px',
+                    ...sx,
                 }}
                 {...props}
                 value={value}
@@ -74,6 +76,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             )
                                 ? 'none'
                                 : 'flex',
+                            backgroundColor: 'primary.dark',
                         }}
                         disabled={option?.disabled}
                         key={option.value}

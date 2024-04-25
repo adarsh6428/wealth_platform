@@ -61,6 +61,10 @@ export const RetirementDialog = ({
                     p: 2,
                     display: 'grid',
                     gap: 2,
+                    scrollbarWidth: 'none',
+                    '&::-webkit-scrollbar': {
+                        display: 'none',
+                    },
                 },
             }}
         >

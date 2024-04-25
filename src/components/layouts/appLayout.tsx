@@ -29,9 +29,10 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { useLearn } from 'src/modules/learning'
 import {
     useAddClientContext,
@@ -56,16 +57,20 @@ const HomeHeader = () => {
     const location = useLocation()
     const navigate = useNavigate()
     const { pathname } = location
-    const { userLoggedInData, expireLogin, reset } = useLoginStore()
+    const {
+        loggedInData: userLoggedInData,
+        expireLogin,
+        reset,
+    } = useLoginStore()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget)
     }
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setAnchorEl(null)
-    }
+    }, [])
 
     const handleLogoutUser = () => {
         if (window.flutter_inappwebview) {
@@ -74,6 +79,11 @@ const HomeHeader = () => {
         }
         reset()
     }
+
+    useOverrideFlutterBack({
+        onBack: handleClose,
+        shouldOverride: open,
+    })
 
     return (
         <HomeHeaderStyle direction="row">
@@ -113,7 +123,7 @@ const HomeHeader = () => {
                         sx={{ py: 0.5 }}
                         onClick={() => {
                             navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/info`
+                                `/${userLoggedInData?.userid}/agent-profile`
                             )
                             handleClose()
                         }}
@@ -149,7 +159,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                 width: 70,
                 flexShrink: 0,
                 '& .MuiDrawer-paper': {
-                    width: 70,
+                    width: 82,
                     boxSizing: 'border-box',
                     backgroundColor: 'common.black',
                     border: 0,
@@ -252,12 +262,14 @@ const modulesWithNoAppBarInMobile = [
     '/mutual-funds',
     '/recommendations',
     '/health-insurance',
+    '/fixed-deposits',
     '/CustomerAuthorisation',
     '/life-insurance',
     '/proposal-form',
     '/profile',
     '/agent-profile',
     '/login',
+    '/prospect-profile',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {
@@ -355,7 +367,9 @@ export function AppLayout() {
             <Box
                 component="main"
                 sx={{ paddingLeft: { xs: 0, md: 8 } }}
-                minHeight="100dvh"
+                minHeight={
+                    !isDesktop ? 'calc(100dvh - (55px + 56px))' : '100dvh'
+                }
                 // justifyContent="center"
                 // display="flex"
             >
@@ -397,7 +411,7 @@ const HomeHeaderStyle = styled(Stack)(({ theme }) => ({
         display: 'flex',
         gap: theme.spacing(1),
         [theme.breakpoints.up('md')]: {
-            paddingLeft: theme.spacing(8),
+            paddingLeft: theme.spacing(9),
         },
     },
     '.icon-container': {

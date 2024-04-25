@@ -1,6 +1,7 @@
 import {
     Box,
     Card,
+    Container,
     Divider,
     IconButton,
     Stack,
@@ -9,12 +10,14 @@ import {
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DoughnutProgress, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import {
     useCountryContext,
     useCustomerContext,
     useFnaGoalContext,
 } from 'src/providers'
 import { Nullable } from 'src/utilities'
+import { getFnaScoreColor } from '../helper'
 import { DueDateComponent } from './DueDateComponent'
 import { AnalysisFuturePlanning } from './GoalsPlanning'
 import { KnowMoreDialog } from './KnowMoreDialog'
@@ -29,6 +32,7 @@ interface IKnowMoreProps {
 }
 
 export const FinancialAnalysis = () => {
+    const { isMobile } = useViewPort()
     const { customerData } = useCustomerContext()
     const navigate = useNavigate()
     const { allFna, retirementData } = useFnaGoalContext()
@@ -79,7 +83,7 @@ export const FinancialAnalysis = () => {
         },
     ]
     return (
-        <Stack height="100dvh">
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
             <Header
                 options={{
                     text: {
@@ -91,39 +95,36 @@ export const FinancialAnalysis = () => {
                     },
                 }}
             />
-            <KnowMoreDialog
-                open={!!knowMoreProps}
-                onClose={() => setKnowMoreProps(null)}
-                {...knowMoreProps}
-            />
             <FNAScore score={score} />
-            <Stack p={2} gap={4}>
-                <Stack gap={2}>
-                    <Typography variant="h4">Foundational Goals</Typography>
-                    {/* <FinancialStabilityCard score={score} />{' '} */}
-                    {fnaAnalysis.map((fna, index) => (
-                        <FinancialAnalysisCard
-                            key={fna.title}
-                            index={index + 1}
-                            onBtnClick={() => setKnowMoreProps(fna)}
-                            {...fna}
-                        />
-                    ))}
+            <Container>
+                <KnowMoreDialog
+                    open={!!knowMoreProps}
+                    onClose={() => setKnowMoreProps(null)}
+                    {...knowMoreProps}
+                />
+                <Stack py={2} gap={4}>
+                    <Stack gap={2}>
+                        <Typography variant="h4">Foundational Goals</Typography>
+                        {/* <FinancialStabilityCard score={score} />{' '} */}
+                        {fnaAnalysis.map((fna, index) => (
+                            <FinancialAnalysisCard
+                                key={fna.title}
+                                index={index + 1}
+                                onBtnClick={() => setKnowMoreProps(fna)}
+                                {...fna}
+                            />
+                        ))}
+                    </Stack>
+                    <Divider />
+                    <AnalysisFuturePlanning />
                 </Stack>
-                <Divider />
-            </Stack>
-            <AnalysisFuturePlanning />
-        </Stack>
+            </Container>
+        </Container>
     )
 }
 
 const FNAScore = ({ score }: { score: number }) => {
-    const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'error.dark'
-        return 'error.main'
-    }
-    const color = getColor()
+    const color = getFnaScoreColor(score)
     return (
         <Stack
             justifyContent="space-between"
@@ -155,12 +156,7 @@ const FNAScore = ({ score }: { score: number }) => {
     )
 }
 const FinancialStabilityCard = ({ score }: { score: number }) => {
-    const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'error.dark'
-        return 'error.main'
-    }
-    const color = getColor()
+    const color = getFnaScoreColor(score)
     return (
         <Card sx={{ borderRadius: 4, border: 1, borderColor: color, p: 2 }}>
             <Box

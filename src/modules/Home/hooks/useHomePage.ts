@@ -18,7 +18,7 @@ export const useHomePage = () => {
     const [pendingApplications, setPendingApplications] =
         useState<Nullable<IQuickLinksData[]>>(null)
     const [selectedDate, setSelectedDate] = useState(new Date())
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const data = {
         startDate: format(selectedDate, 'dd-MM-yyyy'),
@@ -29,7 +29,7 @@ export const useHomePage = () => {
         ['getAgentActivities', selectedDate],
         () => authAxios.post(getApiUrl('getAgentActivities'), data),
         {
-            enabled: (!activityDetails && !!userId) || !!selectedDate,
+            enabled: !activityDetails && !!userId && !!selectedDate,
             onSuccess: (res) => {
                 const resData = res.data.response
                 setActivityDetails(resData)
@@ -113,5 +113,9 @@ export const useHomePage = () => {
         pendingActivities,
         todoActivities,
         quickLinks,
+        isApiLoading:
+            getAgentActivities.isLoading ||
+            customersWithPendingFna.isLoading ||
+            customersWithPendingApplications.isLoading,
     }
 }

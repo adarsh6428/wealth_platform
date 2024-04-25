@@ -3,6 +3,7 @@ import { format } from 'date-fns'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
@@ -29,15 +30,22 @@ interface IUpdateCustomerAddressData {
     status: boolean
     countryName: string
     pinCode: string
+    isCommunicationAddSame: boolean
 }
 
 export const useKycSummaryDetails = () => {
-    const { clientData, isSkippingKyc, setActiveStep, setForwardAction } =
-        useAddClientContext()
+    const {
+        clientData,
+        setClientData,
+        isSkippingKyc,
+        setActiveStep,
+        setForwardAction,
+    } = useAddClientContext()
     const { dialCode } = useCountryContext()
+    const [searchParam, setSearchParam] = useSearchParams()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId, setCustomerId } = useCustomerStore()
     const custId = customerId ?? undefined
     const nameArray = [
@@ -71,10 +79,12 @@ export const useKycSummaryDetails = () => {
             aadhaar: clientData?.aadharNumber ?? '',
             dateOfBirth: clientData?.dob,
             fullName: friendlyNameArray.join(' ') ?? '',
-            gender:
-                ReverseGenderMap[
-                    (clientData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
-                ] ?? 'm',
+            gender: customerId
+                ? clientData?.gender
+                : ReverseGenderMap[
+                      (clientData?.gender as keyof typeof ReverseGenderMap) ??
+                          'm'
+                  ] ?? 'm',
             mobileNo: clientData?.mobileNo?.toString() ?? '',
             phoneNoBelongsTo: clientData?.phoneNoBelongsTo ?? '',
             emailId: clientData?.emailId ?? '',
@@ -122,8 +132,19 @@ export const useKycSummaryDetails = () => {
             authAxios.post(getApiUrl('postAddress'), values)
     )
 
-    const addCustomer = useMutation(['addCustomer'], (values: IAddClient) =>
-        authAxios.post(getApiUrl('addCustomer'), values)
+    const addCustomer = useMutation(
+        ['addCustomer'],
+        (values: IAddClient) =>
+            authAxios.post(getApiUrl('addCustomer'), values),
+        {
+            onSuccess: (res) => {
+                const resData = res?.data?.response
+                setClientData((prev) => ({
+                    ...(prev ?? {}),
+                    ...resData,
+                }))
+            },
+        }
     )
 
     const onSummaryDetailsSubmit = useCallback(
@@ -146,7 +167,7 @@ export const useKycSummaryDetails = () => {
                                         index
                                     ]?.customerAddressId?.toString() ?? '',
                                 addressLine1: address.line1,
-                                addressLine2: address.line2,
+                                addressLine2: address.line2 ?? '',
                                 addressLine3: address.line3 ?? '',
                                 addressLine4: '',
                                 addressLine5: '',
@@ -157,9 +178,12 @@ export const useKycSummaryDetails = () => {
                                 addressType:
                                     index === 0 ? 'Permanent' : 'Communication',
                                 status: true,
+                                isCommunicationAddSame:
+                                    values?.isCommunicationAddSame,
                             })
                     )
                     await Promise.all([updateAddressApi])
+
                     setActiveStep(EAddClientSteps.addDoc)
                 }
                 // if (!!clientData && values.addresses) {
@@ -192,18 +216,26 @@ export const useKycSummaryDetails = () => {
                         lastName,
                         middleName,
                         fullName,
+                        isCommunicationAddSame: values?.isCommunicationAddSame,
                     },
                     {
                         onSuccess: (res) => {
                             const resData = res.data.response
                             const { customerId } = resData
 
+                            if (resData?.isAlreadyExits) {
+                                setCustomerId(customerId)
+                                searchParam.set('existing', 'true')
+                                setSearchParam(searchParam)
+                                return
+                            }
+
                             if (!custId) {
                                 addAddresses.mutate(
                                     {
                                         customerId,
                                         isCommunicationAddSame:
-                                            values.isCommunicationAddSame,
+                                            values?.isCommunicationAddSame,
                                         customerAddresses:
                                             values?.addresses?.map(
                                                 (address, index) => ({

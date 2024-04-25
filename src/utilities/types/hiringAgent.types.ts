@@ -50,9 +50,56 @@ export interface IAgentDrawerProps {
     hiringUserDrawerOpen: boolean
     handleHiringUserDrawer: () => void
     agentDetailsId: string
-    fetchGetAgentMasterData: () => void
+    // fetchGetAgentMasterData: () => void
     isKycDetailsOpen: boolean
     handleisKycDetailsOpen: () => void
     isBankDetailsOpen: boolean
     handleIsBankDetailsOpen: () => void
+}
+
+export interface IAgentLabels {
+    labelCode: string
+    labelCount: number
+}
+
+export interface IAgentStatusColors {
+    'New User': string
+    'Approval Pending': string
+    'Onboarding Started': string
+    'Documentation Pending': string
+}
+
+export interface IQuestion {
+    questionID: number
+    questionDesc: string
+    randomNumber: string
+    answers: IAnswer[]
+}
+
+export interface IAnswer {
+    questansid: number
+    answer: string
+    questionid: number
+    istrue: number
+    addeddate: null | Date
+}
+
+export interface ISaveAgentMasterData {
+    firstName: string
+    middlename: string
+    lastName: string
+    fullname: string
+    mobileNumber: string
+    emailId: string
+    roleCode: string
+    loggedUserID: string
+}
+
+export interface FileData {
+    name: string
+    subtype: string
+    file: string
+    fileName: string
+    userDocId: number
+    isRequired: boolean
 }

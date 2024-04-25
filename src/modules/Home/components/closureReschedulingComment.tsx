@@ -18,10 +18,15 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format } from 'date-fns'
+import { differenceInDays, format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { useLoginStore } from 'src/providers'
-import { IMessageLogs, Nullable, formatDateRelative } from 'src/utilities'
+import {
+    IActivityDetails,
+    IMessageLogs,
+    Nullable,
+    formatDateRelative,
+} from 'src/utilities'
 
 export const ClosureReschedulingComment = ({
     isClosureCommentRequestOpen,
@@ -29,12 +34,14 @@ export const ClosureReschedulingComment = ({
     isReschedulingRequestOpen,
     setIsReschedulingRequestOpen,
     activityClosureSchedule,
+    activity,
 }: {
     isClosureCommentRequestOpen: boolean
     setIsClosureCommentRequestOpen: React.Dispatch<SetStateAction<boolean>>
     isReschedulingRequestOpen: boolean
     setIsReschedulingRequestOpen: React.Dispatch<SetStateAction<boolean>>
     activityClosureSchedule: Nullable<IMessageLogs[]>
+    activity: IActivityDetails | undefined
 }) => {
     const activityClosureLog =
         activityClosureSchedule?.filter(
@@ -87,6 +94,7 @@ export const ClosureReschedulingComment = ({
                                     activity.stages === 'REQUEST_RESCHEDULE'
                             ) ?? []
                         }
+                        activity={activity}
                     />
                 </>
             )}
@@ -98,12 +106,14 @@ const SecondaryComment = ({
     isOpen,
     handleOpenClose,
     messageLogs,
+    activity,
 }: {
     isOpen: boolean
     handleOpenClose: React.Dispatch<SetStateAction<boolean>>
     messageLogs: IMessageLogs[]
+    activity?: IActivityDetails | undefined
 }) => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     return (
         <Card>
             <Timeline
@@ -154,7 +164,9 @@ const SecondaryComment = ({
                             </Stack>
 
                             {messageLogs[0].status !== '' &&
-                                messageLogs[0].status && (
+                                messageLogs[0].status &&
+                                messageLogs[0].status !==
+                                    'REQUEST_FOR_APPROVAL' && (
                                     <Box>
                                         <Chip
                                             label={messageLogs[0].status}
@@ -173,15 +185,17 @@ const SecondaryComment = ({
                                 {messageLogs[0].remark}
                             </Typography>
 
-                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' && (
-                                <Typography
-                                    variant="body2"
-                                    sx={{ fontWeight: 700 }}
-                                >
-                                    {`Postpone date:
+                            {messageLogs[0].stages === 'REQUEST_RESCHEDULE' &&
+                                messageLogs[0].createdBy ===
+                                    userLoggedInData?.userid && (
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ fontWeight: 700 }}
+                                    >
+                                        {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(messageLogs[0].nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
                                             ${format(new Date(messageLogs[0].nextActivityDate ?? 0), 'dd-MMM-yy')}`}
-                                </Typography>
-                            )}
+                                    </Typography>
+                                )}
                         </Stack>
                     </TimelineContent>
                 </TimelineItem>
@@ -229,7 +243,9 @@ const SecondaryComment = ({
                                     </Stack>
 
                                     {message.status !== '' &&
-                                        message.status !== null && (
+                                        message.status !== null &&
+                                        message.status !==
+                                            'REQUEST_FOR_APPROVAL' && (
                                             <Box>
                                                 <Chip
                                                     label={message.status}
@@ -257,8 +273,8 @@ const SecondaryComment = ({
                                             variant="body2"
                                             sx={{ fontWeight: 700 }}
                                         >
-                                            {`Postpone date:
-                                            ${format(new Date(message.nextActivityDate ?? 0), 'dd-MMM-yy')}`}
+                                            {`${differenceInDays(new Date(activity?.startDate ?? 0), new Date(message.nextActivityDate ?? 0)) > 0 ? 'Prepone' : 'Postpone'} date:
+                                                                                        ${format(new Date(message.nextActivityDate ?? 0), 'dd-MMM-yy')}`}
                                         </Typography>
                                     )}
                                 </Stack>

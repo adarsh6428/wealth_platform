@@ -89,6 +89,7 @@ export const useBankAccounts = ({
                         isSaveDisabled: true,
                         isPrimary: bank.isPrimary,
                         accType: bank.accType,
+                        bankName: bank.bankName,
                     })
                 )
                 bankDetailsForm.reset({
@@ -100,6 +101,7 @@ export const useBankAccounts = ({
                                   bankAccountHolder: '',
                                   bankAccountNumber: '',
                                   ifscCode: '',
+                                  bankName: '',
                                   isSaveDisabled: true,
                                   bankRegId: null,
                                   isPrimary: true,
@@ -115,7 +117,6 @@ export const useBankAccounts = ({
             enabled: !!customerId,
         }
     )
-
     const deleteBankAccount = useMutation(
         ['deleteBank'],
         (bankId: string) =>
@@ -150,7 +151,7 @@ export const useBankAccounts = ({
                 ifscCode: bank?.ifscCode ?? '',
                 customerBankdetailsId: bank?.bankRegId ?? '',
                 accType: bank?.accType ?? 'NA',
-                bankName: 'NA',
+                bankName: bank?.bankName ?? 'NA',
                 customerId: customerId ?? '',
                 preferredCommunicationMode: 'M',
                 isPrimary: true,
@@ -182,6 +183,15 @@ export const useBankAccounts = ({
             onSuccess: () => getBanks.refetch(),
         }
     )
+    const getIFSCVerification = useMutation(
+        ['getIFSCVerification'],
+        (id: string) =>
+            authAxios.get(
+                getApiUrl('getIFSCVerification', {
+                    ifsc: id,
+                })
+            )
+    )
     const handleSaveBank = (id: number) => {
         addBankAccounts.mutate({
             customerId: customerId ?? '',
@@ -203,7 +213,9 @@ export const useBankAccounts = ({
                     accType:
                         bankDetailsForm.watch(`bankAccounts.${id}.accType`) ||
                         'NA',
-                    bankName: 'NA',
+                    bankName:
+                        bankDetailsForm.watch(`bankAccounts.${id}.bankName`) ||
+                        'NA',
                     preferredCommunicationMode: 'M',
                     isPrimary:
                         bankDetailsForm.watch(`bankAccounts.${id}.isPrimary`) ??
@@ -214,50 +226,76 @@ export const useBankAccounts = ({
     }
 
     const handleVerifyAccount = (index: number) => {
-        bankAccountVerification.mutate(
-            {
-                accountHolderName: 'NA',
-                accountNo:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.bankAccountNumber`
-                    ) ?? '',
-                ifscCode:
-                    bankDetailsForm.getValues(
-                        `bankAccounts.${index}.ifscCode`
-                    ) ?? '',
-            },
+        getIFSCVerification.mutate(
+            bankDetailsForm.watch(`bankAccounts.${index}.ifscCode`),
             {
                 onSuccess: (res) => {
-                    const resData: IBankVerificationRes = res?.data?.response
-                    if (resData?.bankTxnStatus) {
-                        toast.success(res?.data?.response?.bankResponse)
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.bankAccountHolder`,
-                            resData.accountName
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isVerified`,
-                            true
-                        )
-                        bankDetailsForm.setValue(
-                            `bankAccounts.${index}.isSaveDisabled`,
-                            false
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.bankAccountNumber`,
-                            {
-                                defaultValue: resData.accountNumber,
-                                keepDirty: false,
-                            }
-                        )
-                        bankDetailsForm.resetField(
-                            `bankAccounts.${index}.ifscCode`,
-                            { defaultValue: resData.ifsc, keepDirty: false }
-                        )
-                        handleSaveBank(index)
-                    } else {
-                        toast.error(res?.data?.response?.bankResponse)
-                    }
+                    const resData = res.data.response.result
+                    bankDetailsForm.setValue(
+                        `bankAccounts.${index}.bankName`,
+                        resData.bank
+                    )
+                    bankAccountVerification.mutate(
+                        {
+                            accountHolderName: 'NA',
+                            accountNo:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.bankAccountNumber`
+                                ) ?? '',
+                            ifscCode:
+                                bankDetailsForm.getValues(
+                                    `bankAccounts.${index}.ifscCode`
+                                ) ?? '',
+                        },
+                        {
+                            onSuccess: (res) => {
+                                const resData: IBankVerificationRes =
+                                    res?.data?.response
+                                if (resData?.bankTxnStatus) {
+                                    toast.success(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.bankAccountHolder`,
+                                        resData.accountName
+                                    )
+
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isVerified`,
+                                        true
+                                    )
+                                    bankDetailsForm.setValue(
+                                        `bankAccounts.${index}.isSaveDisabled`,
+                                        false
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.bankAccountNumber`,
+                                        {
+                                            defaultValue: resData.accountNumber,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                    bankDetailsForm.resetField(
+                                        `bankAccounts.${index}.ifscCode`,
+                                        {
+                                            defaultValue: resData.ifsc,
+                                            keepDirty: false,
+                                        }
+                                    )
+                                    handleSaveBank(index)
+                                } else {
+                                    toast.error(
+                                        res?.data?.response?.bankResponse
+                                    )
+                                }
+                            },
+                        }
+                    )
+                },
+                onError: () => {
+                    bankDetailsForm.setError(`bankAccounts.${index}.ifscCode`, {
+                        message: 'Invalid IFSC Code',
+                    })
                 },
             }
         )
@@ -355,5 +393,6 @@ export const useBankAccounts = ({
         isApiCalling: addBankAccounts.isLoading,
         handleSaveBank,
         handleRadioChange,
+        isFetchingBanks: getBanks.isFetching,
     }
 }

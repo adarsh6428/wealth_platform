@@ -45,7 +45,7 @@ const CustomTabPanel = (props: TabPanelProps) => {
 export const AgentProfileDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const [value, setValue] = useState(0)
 

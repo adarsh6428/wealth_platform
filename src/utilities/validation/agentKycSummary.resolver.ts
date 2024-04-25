@@ -1,7 +1,8 @@
 import { format } from 'date-fns'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { useAddAgentContext } from 'src/providers/addAgent'
+import { IAgentInfo } from 'src/providers/addAgent'
 import {
+    Nullable,
     aadhaarRegex,
     arnRegex,
     euinRegex,
@@ -13,7 +14,7 @@ import {
 
 const addressResolver = yup.object().shape({
     line1: yup.string().required('Required field'),
-    line2: yup.string().required('Required field'),
+    line2: yup.string(),
     line3: yup.string(),
     state: yup.string().required('Required field'),
     city: yup.string().required('Required field'),
@@ -24,15 +25,16 @@ const addressResolver = yup.object().shape({
     countryName: yup.string().required('Required field'),
     customerAddressId: yup.string(),
 })
+
+export type TAgentAddressSchema = yup.InferType<typeof addressResolver>
+
 const documentResolver = yup.object().shape({
     id: yup.string().required('Required field'),
     type: yup.string().required('Required field'),
     subtype: yup.string(),
 })
 
-export const AddAgentKycResolver = () => {
-    const { AgentData } = useAddAgentContext()
-
+export const AddAgentKycResolver = (AgentData: Nullable<IAgentInfo>) => {
     const agentKycSchema = yup.object().shape({
         euin: yup
             .string()
@@ -87,3 +89,6 @@ export const AddAgentKycResolver = () => {
     })
     return agentKycSchema
 }
+export type TAgentKycSchema = yup.InferType<
+    ReturnType<typeof AddAgentKycResolver>
+>

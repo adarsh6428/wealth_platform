@@ -14,6 +14,7 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material'
+import { useCallback } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -25,6 +26,7 @@ import {
     TextInput,
 } from 'src/components'
 import { EAddAgentSteps, useAddAgentContext } from 'src/providers/addAgent'
+import { TAgentAddressSchema } from 'src/utilities'
 import { stateMasters } from 'src/utilities/masters'
 import { AddAgentDocuments } from '.'
 import { CustomAddressCountryMasters, maxDOB } from '../constant'
@@ -48,12 +50,22 @@ export const AgentKycSummaryDetails = () => {
 
     const theme = useTheme()
 
+    const isCommunicationAddSame =
+        kycSummaryForm.getValues('isCommunicationAddSame') || false
+    const syncAddress = useCallback(
+        (name: keyof TAgentAddressSchema, value: string) => {
+            if (!isCommunicationAddSame) return
+            kycSummaryForm.setValue(`addresses.1.${name}`, value)
+        },
+        [isCommunicationAddSame, kycSummaryForm]
+    )
+
     return (
         <Stack>
             <KycSummaryDetailsStyled>
                 <Grid container spacing={2} display="flex" className="cls11">
                     <FormProvider {...kycSummaryForm}>
-                        <Grid item md={8}>
+                        <Grid item xs={12} md={10} lg={8}>
                             <Grid padding="16px 0px 0px 0px">
                                 <Grid item md={7}>
                                     <Typography
@@ -90,25 +102,25 @@ export const AgentKycSummaryDetails = () => {
                                                 KYC Credentials
                                             </Typography>
                                         </Grid>
-                                        <Grid item md={6}>
+                                        <Grid item xs={12} md={6}>
                                             <TextInput
                                                 disabled={
                                                     !!AgentData?.panNumber
                                                 }
                                                 name="panNo"
                                                 fullWidth
-                                                label="PAN"
+                                                label="PAN *"
                                                 maxLength={10}
                                                 uppercaseOnly
                                                 autoComplete="off"
                                             />
                                         </Grid>
-                                        <Grid item md={6}>
+                                        <Grid item xs={12} md={6}>
                                             <TextInput
                                                 disabled={!!AgentData?.aadharNo}
                                                 name="aadhaarNo"
                                                 fullWidth
-                                                label="Aadhaar"
+                                                label="Aadhaar *"
                                                 type="number"
                                                 maxLength={12}
                                                 autoComplete="off"
@@ -130,31 +142,31 @@ export const AgentKycSummaryDetails = () => {
                                     </Typography>
                                     <Card className="personal-details-card">
                                         <Grid container spacing={1}>
-                                            <Grid item md={12} xs={9}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     name="fullName"
                                                     fullWidth
-                                                    label="Full Name"
+                                                    label="Full Name *"
                                                     disabled={
                                                         !!AgentData?.firstName
                                                     }
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <DateInput
                                                     name="dateOfBirth"
                                                     fullWidth
-                                                    label="Date Of Birth"
+                                                    label="Date Of Birth *"
                                                     disabled={!!AgentData?.dob}
                                                     disableHighlightToday
                                                     maxDate={maxDOB}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <DropDown
                                                     name="gender"
-                                                    label="Gender"
+                                                    label="Gender *"
                                                     disabled={
                                                         !!AgentData?.gender
                                                     }
@@ -175,7 +187,7 @@ export const AgentKycSummaryDetails = () => {
                                                     ]}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <Typography variant="overline">
                                                     Address
                                                 </Typography>
@@ -185,20 +197,28 @@ export const AgentKycSummaryDetails = () => {
                                                     Permanent Address
                                                 </Typography>
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line1"
-                                                    label="Line 1"
+                                                    label="Line 1 *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.addressline1
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line1',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
@@ -208,11 +228,19 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline2
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line2',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
 
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line3"
@@ -222,10 +250,18 @@ export const AgentKycSummaryDetails = () => {
                                                             ?.userAddresses?.[0]
                                                             ?.addressline3
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'line3',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <AutoCompleteInput
                                                     variant="dark"
                                                     options={
@@ -233,16 +269,23 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     fullWidth
                                                     name="addresses.0.countryName"
-                                                    label="Country"
+                                                    label="Country *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.countryname
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'countryName',
+                                                            (
+                                                                value ?? ''
+                                                            )?.toString()
+                                                        )
+                                                    }
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
-                                                {' '}
+                                            <Grid item md={12} xs={12}>
                                                 {kycSummaryForm.watch(
                                                     'addresses.0.countryName'
                                                 ) === 'India' ? (
@@ -251,11 +294,21 @@ export const AgentKycSummaryDetails = () => {
                                                         options={stateMasters}
                                                         fullWidth
                                                         name="addresses.0.state"
-                                                        label="State"
+                                                        label="State *"
                                                         disabled={
                                                             !!AgentData
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
+                                                        }
+                                                        onChangeAction={(
+                                                            value
+                                                        ) =>
+                                                            syncAddress(
+                                                                'state',
+                                                                (
+                                                                    value ?? ''
+                                                                )?.toString()
+                                                            )
                                                         }
                                                     />
                                                 ) : (
@@ -263,39 +316,59 @@ export const AgentKycSummaryDetails = () => {
                                                         variant="dark"
                                                         fullWidth
                                                         name="addresses.0.state"
-                                                        label="State"
+                                                        label="State *"
                                                         disabled={
                                                             !!AgentData
                                                                 ?.userAddresses?.[0]
                                                                 ?.statename
                                                         }
+                                                        onChangeAction={(
+                                                            value
+                                                        ) =>
+                                                            syncAddress(
+                                                                'state',
+                                                                value?.toString()
+                                                            )
+                                                        }
                                                         autoComplete="off"
                                                     />
                                                 )}
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.city"
-                                                    label="City"
+                                                    label="City *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.cityname
                                                     }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'city',
+                                                            value?.toString()
+                                                        )
+                                                    }
                                                     autoComplete="off"
                                                 />
                                             </Grid>
-                                            <Grid item md={12}>
+                                            <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     type="number"
                                                     fullWidth
                                                     name="addresses.0.pinCode"
-                                                    label="Pin Code"
+                                                    label="Pin Code *"
                                                     disabled={
                                                         !!AgentData
                                                             ?.userAddresses?.[0]
                                                             ?.pincode
+                                                    }
+                                                    onChangeAction={(value) =>
+                                                        syncAddress(
+                                                            'pinCode',
+                                                            value?.toString()
+                                                        )
                                                     }
                                                     autoComplete="off"
                                                 />
@@ -395,9 +468,7 @@ export const AgentKycSummaryDetails = () => {
                                                 control={
                                                     <Checkbox
                                                         checked={
-                                                            kycSummaryForm.watch(
-                                                                'isCommunicationAddSame'
-                                                            ) || false
+                                                            isCommunicationAddSame
                                                         }
                                                     />
                                                 }
@@ -423,8 +494,13 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
-                                                    label="Line 1"
+                                                    label="Line 1 *"
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -433,8 +509,13 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Line 2"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
 
                                                 <TextInput
@@ -444,8 +525,13 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                     label="Line 3"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
 
                                                 <AutoCompleteInput
@@ -458,7 +544,10 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
-                                                    label="Country"
+                                                    label="Country *"
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
                                                 />
                                                 {kycSummaryForm.watch(
                                                     'addresses.1.countryName'
@@ -471,13 +560,19 @@ export const AgentKycSummaryDetails = () => {
                                                         //     activeStep ===
                                                         //     EAddAgentSteps.addDetail
                                                         // }
-                                                        label="State"
+                                                        disabled={
+                                                            isCommunicationAddSame
+                                                        }
+                                                        label="State *"
                                                     />
                                                 ) : (
                                                     <TextInput
                                                         variant="dark"
                                                         name="addresses.1.state"
-                                                        label="State"
+                                                        label="State *"
+                                                        disabled={
+                                                            isCommunicationAddSame
+                                                        }
                                                         autoComplete="off"
                                                     />
                                                 )}
@@ -489,7 +584,10 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
-                                                    label="City"
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
+                                                    label="City *"
                                                     autoComplete="off"
                                                 />
                                                 <TextInput
@@ -500,7 +598,10 @@ export const AgentKycSummaryDetails = () => {
                                                     //     activeStep ===
                                                     //     EAddAgentSteps.addDetail
                                                     // }
-                                                    label="Pin Code"
+                                                    disabled={
+                                                        isCommunicationAddSame
+                                                    }
+                                                    label="Pin Code *"
                                                     autoComplete="off"
                                                 />
                                             </>
@@ -513,7 +614,7 @@ export const AgentKycSummaryDetails = () => {
                                                 </Typography>
                                                 <DropDown
                                                     name="education"
-                                                    label="Select Education"
+                                                    label="Select Education *"
                                                     options={
                                                         educationOptions ?? []
                                                     }
@@ -542,7 +643,7 @@ export const AgentKycSummaryDetails = () => {
                                                         <TextInput
                                                             name="euin"
                                                             placeholder="Enter EUIN"
-                                                            label="EUIN"
+                                                            label="EUIN *"
                                                             maxLength={7}
                                                             uppercaseOnly
                                                             alphaNumericOnly
@@ -555,7 +656,7 @@ export const AgentKycSummaryDetails = () => {
                                                     <TextInput
                                                         name="arn"
                                                         placeholder="Enter ARN"
-                                                        label="ARN"
+                                                        label="ARN *"
                                                         maxLength={6}
                                                         type="number"
                                                         autoComplete="off"

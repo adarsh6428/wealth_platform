@@ -77,12 +77,13 @@ export const useAddKyc = () => {
     }>()
     const isOtpSent =
         searchParam.get('otpSent') && sendOtpResponse?.mobileNumber
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { updateErrorMessage } = useAddClientContext()
+    const [searchParams] = useSearchParams()
     const form = useForm<IKYCForm>({
         defaultValues: {
-            panCardNumber: '',
-            aadhaarNumber: '',
+            panCardNumber: searchParams.get('panNumb') ?? '',
+            aadhaarNumber: searchParams.get('aadharNumb') ?? '',
             consentForKyc: false,
             panNotAvailable: false,
         },
@@ -156,10 +157,11 @@ export const useAddKyc = () => {
                     }
                     return
                 }
+                setOtp('')
                 const newSearchParams = new URLSearchParams(searchParam)
                 newSearchParams.set('otpSent', 'true')
                 setSearchParam(newSearchParams)
-                setTimeRemaining(30)
+                setTimeRemaining(res.data.response.expiryTimer)
                 const remainingTimeTimer = setInterval(() => {
                     setTimeRemaining((prevTime) => {
                         if (prevTime - 1 === 0) {
@@ -216,7 +218,7 @@ export const useAddKyc = () => {
 
                 if (
                     !!panDetails &&
-                    panDetails.fullName?.toLowerCase() ===
+                    panDetails.fullName?.toLowerCase() !==
                         resData.fullName?.toLowerCase()
                 ) {
                     confirmBeforeAction(
@@ -283,7 +285,7 @@ export const useAddKyc = () => {
                     )
                     return
                 }
-
+                setCustomerId(null)
                 setClientData({
                     ...(resData ?? panDetails),
                     aadharNumber:
@@ -373,5 +375,6 @@ export const useAddKyc = () => {
         requestClientData,
         timeRemaining,
         verifyOtp,
+        sendValuesForKyc,
     }
 }

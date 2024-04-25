@@ -1,7 +1,6 @@
 import { Stack, Typography, alpha, useTheme } from '@mui/material'
 import { format, getYear } from 'date-fns'
 import { TNomineeSchema } from 'src/utilities'
-import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 
 export const NomineeCard = ({
     nominee,
@@ -37,13 +36,7 @@ export const NomineeCard = ({
             >
                 Relationship
             </Typography>
-            <Typography variant="h6">
-                {
-                    emailPhoneBelongsToMasters.find(
-                        (option) => option.value === nominee.relation
-                    )?.label
-                }
-            </Typography>
+            <Typography variant="h6">{nominee.relation}</Typography>
 
             <Typography
                 variant="body1"

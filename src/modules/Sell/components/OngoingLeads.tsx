@@ -51,25 +51,38 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                         {item?.lead?.length})
                                     </Typography>
                                 }
+                                onClick={() =>
+                                    detailView.isOpen &&
+                                    index === detailView.index
+                                        ? setDetailView({
+                                              isOpen: false,
+                                              index,
+                                          })
+                                        : setDetailView({
+                                              isOpen: true,
+                                              index,
+                                          })
+                                }
                                 sx={{
                                     backgroundColor: 'success.light',
                                     p: 1.5,
+                                    '&:hover': {
+                                        backgroundColor: 'success.light',
+                                    },
                                 }}
                             />
-                            {/* <OpenInFull
-                                onClick={() =>
-                                    setDetailView({
-                                        isOpen: !detailView.isOpen,
-                                        index,
-                                    })
-                                }
-                            /> */}
                             <ExpandLess
                                 onClick={() =>
-                                    setDetailView({
-                                        isOpen: !detailView.isOpen,
-                                        index,
-                                    })
+                                    detailView.isOpen &&
+                                    index === detailView.index
+                                        ? setDetailView({
+                                              isOpen: false,
+                                              index,
+                                          })
+                                        : setDetailView({
+                                              isOpen: true,
+                                              index,
+                                          })
                                 }
                                 sx={{
                                     transform:
@@ -120,7 +133,7 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                             mb={2}
                                             onClick={() =>
                                                 navigate(
-                                                    `/${customerId}/profile/?type=ongoingLead`
+                                                    `/${customerId}/profile/?type=lead`
                                                 )
                                             }
                                         >

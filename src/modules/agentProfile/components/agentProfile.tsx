@@ -7,6 +7,7 @@ import {
     EastOutlined,
     InfoOutlined,
     NavigateNext,
+    Public,
     Star,
     StarRate,
 } from '@mui/icons-material'
@@ -39,15 +40,20 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, PerformanceProgress } from 'src/components'
 import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
-import { useLoginStore } from 'src/providers'
+import { useAgentContext, useLoginStore } from 'src/providers'
+
+import { differenceInDays } from 'date-fns'
+import { useAgentProfilePerformance } from '..'
 
 export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { agentDetails } = useAgentContext()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
+    const { profilePerformanceRes } = useAgentProfilePerformance()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -56,7 +62,6 @@ export const AgentMainProfile = () => {
     const handleContentShow = () => {
         setContentShow(!contentShow)
     }
-
     return (
         <AgentProfileStyles>
             <Header
@@ -69,61 +74,135 @@ export const AgentMainProfile = () => {
                     },
                 }}
             />
-            <Card>
-                <List sx={{ p: 0 }}>
-                    <ListItem
-                        secondaryAction={
-                            <IconButton edge="end" aria-label="delete">
-                                <East />
-                            </IconButton>
-                        }
-                        // onClick={handleProfileDialogOpen}
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/info`
-                            )
-                        }
-                    >
-                        <ListItemButton>
-                            <ListItemAvatar>
-                                <Avatar
-                                    sx={{
-                                        bgcolor: theme.palette.primary.dark,
-                                        color: theme.palette.primary
-                                            .contrastText,
-                                    }}
+            <Container>
+                <Card>
+                    <List sx={{ p: 0 }}>
+                        <ListItem
+                            secondaryAction={
+                                <IconButton edge="end" aria-label="delete">
+                                    <East className="east-icon" />
+                                </IconButton>
+                            }
+                            // onClick={handleProfileDialogOpen}
+                            onClick={() =>
+                                navigate(
+                                    `/${userLoggedInData?.userid}/agent-profile/info`
+                                )
+                            }
+                        >
+                            <ListItemButton>
+                                <ListItemAvatar>
+                                    <Avatar
+                                        sx={{
+                                            bgcolor: theme.palette.primary.dark,
+                                            color: theme.palette.primary
+                                                .contrastText,
+                                        }}
+                                    />
+                                </ListItemAvatar>
+                                <ListItemText
+                                    primary={`${agentDetails?.firstName ?? ''} ${agentDetails?.lastName ?? ''}`}
+                                    secondary={agentDetails?.arn ?? ''}
                                 />
-                            </ListItemAvatar>
-                            <ListItemText
-                                primary="Santosh Vijay Kumar"
-                                secondary="ARN: 39413-139310A"
-                            />
-                        </ListItemButton>
-                    </ListItem>
-                </List>
-            </Card>
+                            </ListItemButton>
+                        </ListItem>
+                    </List>
+                </Card>
+            </Container>
             <Container sx={{ mt: 3 }}>
+                <Box className="light-card">
+                    <Stack flexDirection="row" justifyContent="space-between">
+                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
+                            <Public />
+                            <Typography variant="h5">Public</Typography>
+                        </Stack>
+                        <Chip className="bg-green-btn" label="ON" />
+                    </Stack>
+                    <Stack className="content-between">
+                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
+                            Useful to establish your credibility with potential
+                            clients.
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            // onClick={() =>
+                            //     navigate(
+                            //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                            //     )
+                            // }
+                        >
+                            <East className="east-icon" />
+                        </Typography>
+                    </Stack>
+                </Box>
+
+                <Stack className="content-between">
+                    <Typography variant="h5">
+                        This Month’s Sales Performance
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/performance-tier`
+                        //     )
+                        // }
+                    >
+                        <East className="east-icon" />
+                    </Typography>
+                </Stack>
+
                 <Card
                     sx={{ p: 3 }}
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/sales`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/sales`
+                    //     )
+                    // }
                 >
                     <Box sx={{ textAlign: 'center', mb: -16 }}>
                         <SemiPerformanceProgress
                             size={280}
-                            progressValue={26}
+                            progressValue={
+                                profilePerformanceRes?.performanceValue
+                                    ? parseInt(
+                                          profilePerformanceRes?.performanceValue ??
+                                              0,
+                                          10
+                                      )
+                                    : 0
+                            }
                             maxValue={40}
                             thickness={2}
                         />
                     </Box>
+                    <Box className="blackBoard-btn">
+                        <Typography variant="h6">
+                            {profilePerformanceRes?.performanceType}
+                        </Typography>
+                    </Box>
                     <Typography variant="h6">
-                        Longest Sales Streak: 5 days
+                        Longest Sales Streak:{' '}
+                        {profilePerformanceRes?.longestSalesStreak} days
                     </Typography>
                     <Typography variant="body2" sx={{ fontSize: '11px' }}>
-                        ARN: 39413-139310A
+                        {profilePerformanceRes?.longestSalesStartDate} -{' '}
+                        {profilePerformanceRes?.longestSalesEndDate} (
+                        {differenceInDays(
+                            new Date(
+                                profilePerformanceRes?.longestSalesEndDate.replace(
+                                    /(\d+)(st|nd|rd|th)/,
+                                    '$1'
+                                ) ?? ''
+                            ),
+                            new Date(
+                                profilePerformanceRes?.longestSalesStartDate.replace(
+                                    /(\d+)(st|nd|rd|th)/,
+                                    '$1'
+                                ) ?? ''
+                            )
+                        )}{' '}
+                        daysago)
                     </Typography>
                 </Card>
 
@@ -133,13 +212,13 @@ export const AgentMainProfile = () => {
                     </Typography>
                     <Typography
                         variant="body2"
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/earning`
-                            )
-                        }
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                        //     )
+                        // }
                     >
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -154,7 +233,7 @@ export const AgentMainProfile = () => {
                 <Stack className="content-between">
                     <Typography variant="h5">Badges</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
 
@@ -183,7 +262,7 @@ export const AgentMainProfile = () => {
                 <Stack className="content-between">
                     <Typography variant="h5">Leaderboard</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
 
@@ -220,15 +299,15 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/goals`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/goals`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">Ongoing Targets</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -328,13 +407,13 @@ export const AgentMainProfile = () => {
                     <Typography variant="h5">Prospects</Typography>
                     <Typography
                         variant="body2"
-                        onClick={() =>
-                            navigate(
-                                `/${userLoggedInData?.userid}/agent-profile/earning`
-                            )
-                        }
+                        // onClick={() =>
+                        //     navigate(
+                        //         `/${userLoggedInData?.userid}/agent-profile/earning`
+                        //     )
+                        // }
                     >
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -348,15 +427,15 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/ratings`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/ratings`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">Rating From Clients</Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -395,17 +474,17 @@ export const AgentMainProfile = () => {
 
                 <Stack
                     className="content-between"
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/reports`
-                        )
-                    }
+                    // onClick={() =>
+                    //     navigate(
+                    //         `/${userLoggedInData?.userid}/agent-profile/reports`
+                    //     )
+                    // }
                 >
                     <Typography variant="h5">
                         Sales / Earnings Reports
                     </Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2 }}>
@@ -431,7 +510,7 @@ export const AgentMainProfile = () => {
                         Sales / Earnings Reports
                     </Typography>
                     <Typography variant="body2">
-                        <East />
+                        <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Grid container spacing={1}>
@@ -771,6 +850,13 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
             color: theme.palette.common.brightYellow,
         },
     },
+    '.blackBoard-btn': {
+        borderRadius: theme.spacing(6),
+        padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
+        background: theme.palette.primary.dark,
+        textAlign: 'center',
+        marginBottom: theme.spacing(2),
+    },
     '.badges-img-group': {
         display: 'flex',
         justifyContent: 'flex-start',
@@ -780,6 +866,15 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
         padding: '5px 15px',
         borderRadius: '38px',
         background: '#185A27',
+    },
+    '.east-icon': {
+        color: theme.palette.info.light,
+    },
+    '.light-card': {
+        backgroundColor: theme.palette.primary.dark,
+        borderRadius: '12px',
+        padding: theme.spacing(2),
+        marginBottom: theme.spacing(3),
     },
 }))
 

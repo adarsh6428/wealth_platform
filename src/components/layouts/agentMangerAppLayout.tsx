@@ -48,6 +48,7 @@ interface IProps {
         value: string
         icon: JSX.Element
         onClick: () => void
+        disabled: boolean
     }[]
 }
 
@@ -72,6 +73,8 @@ const AgentManagerHeader = () => {
 
     const handleActivitySelect = (val: string) => {
         setActivityShow(val)
+        searchParams.set('activityList', val)
+        setSearchParams(searchParams)
         handleClose()
     }
 
@@ -96,7 +99,7 @@ const AgentManagerHeader = () => {
                                         color: theme.palette.common.white,
                                     }}
                                 >
-                                    {`Managed Activities (${activityShow})`}{' '}
+                                    {activityShow}
                                     <KeyboardArrowDownOutlined />
                                 </Button>
                                 <Menu
@@ -117,20 +120,20 @@ const AgentManagerHeader = () => {
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'by Activity Type'
+                                                'All Activities'
                                             )
                                         }
                                     >
-                                        by Activity Type
+                                        All Activities
                                     </MenuItem>
                                     <MenuItem
                                         onClick={() =>
                                             handleActivitySelect(
-                                                'Across Reportees'
+                                                'Activities by Reportees'
                                             )
                                         }
                                     >
-                                        Across Reportees
+                                        Activities by Reportees
                                     </MenuItem>
                                 </Menu>
                             </div>
@@ -153,11 +156,11 @@ const AgentManagerHeader = () => {
                         </Button>
                     )}
 
-                    {pathname === '/agent-manager/activities' && (
+                    {/* {pathname === '/agent-manager/activities' && (
                         <Button className="blue-block-bg">
                             {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
-                    )}
+                    )} */}
                     <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>
@@ -198,6 +201,9 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
     const { pathname } = location
 
     useEffect(() => {
+        if (pathname.includes('/agent-manager/dashboard')) {
+            setSelectedTab(1)
+        }
         if (pathname.includes('/agent-manager/hiring')) {
             setSelectedTab(3)
         }
@@ -240,6 +246,7 @@ function SideBar({ selectedTab, setSelectedTab, sidebarContents }: IProps) {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                             }}
+                            disabled={item.disabled}
                         >
                             <ListItemIcon
                                 sx={{
@@ -339,13 +346,15 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('image clicked')
             },
+            disabled: false,
         },
         {
             value: 'Dashboard',
             icon: <DashboardOutlined />,
             onClick: () => {
-                console.log('home clicked')
+                navigate('/agent-manager/dashboard')
             },
+            disabled: false,
         },
         {
             value: 'Approvals',
@@ -359,6 +368,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('Approvals clicked')
             },
+            disabled: true,
         },
         {
             value: 'Hiring',
@@ -372,6 +382,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/hiring')
             },
+            disabled: false,
         },
         {
             value: 'My Agents',
@@ -385,6 +396,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/my-agents')
             },
+            disabled: false,
         },
         {
             value: 'Portfolio',
@@ -392,6 +404,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 console.log('service clicked')
             },
+            disabled: true,
         },
         {
             value: 'Activities',
@@ -405,6 +418,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/activities')
             },
+            disabled: false,
         },
     ]
 

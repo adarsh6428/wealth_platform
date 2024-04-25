@@ -6,6 +6,7 @@ import { EFundSetupSteps, IClientInfo } from 'src/providers'
 import {
     IAddMandateSignedForm,
     IBseClientDetails,
+    IBseClientOption,
     IMinorClientDetails,
     Nullable,
     TMandateFormSchema,
@@ -36,13 +37,22 @@ interface IMFSetupForm {
     activeFundSetupStep: EFundSetupSteps
     setActiveFundSetupStep: (
         step: EFundSetupSteps,
-        additionalParams?: Record<string, string>
+        additionalParams?: Record<string, string>,
+        options?: {
+            replace?: boolean
+        }
     ) => void
     toggleIsSetupStatusOpen: (
         toggle?: boolean,
-        additionalParams?: Record<string, string>
+        additionalParams?: Record<string, string>,
+        options?: { replace?: boolean }
     ) => void
-    toggleEditInvestingAccount: (toggle?: boolean) => void
+    toggleEditInvestingAccount: (
+        toggle?: boolean,
+        options?: {
+            replace?: boolean
+        }
+    ) => void
     isEditInvestingAccount: boolean
     getBseClientDetails?: UseQueryResult<AxiosResponse>
     setBseClientDetails: React.Dispatch<
@@ -50,6 +60,11 @@ interface IMFSetupForm {
     >
     openNomineeAuthentication: boolean
     setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
+    bseClientOptions: Nullable<IBseClientOption[]>
+    availableJointHolders: Record<string, IClientInfo>
+    setAvailableJointHolders: React.Dispatch<
+        React.SetStateAction<Record<string, IClientInfo>>
+    >
 }
 
 export const MFSetupFormContext = createContext<IMFSetupForm>({
@@ -82,5 +97,8 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
     setBseClientDetails: () => {},
     openNomineeAuthentication: false,
     setOpenNomineeAuthentication: () => {},
+    bseClientOptions: null,
+    availableJointHolders: {},
+    setAvailableJointHolders: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

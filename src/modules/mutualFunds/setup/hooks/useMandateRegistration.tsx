@@ -74,9 +74,11 @@ export const useMandateRegistration = () => {
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
     const [mandates, setMandates] = useState<IMandateDetail[]>([])
     const { customerId } = useParams()
-    const [searchParam] = useSearchParams()
-    const bseClientRegistrationId = searchParam.get('bseId') ?? ''
-    const { userLoggedInData } = useLoginStore()
+    const [searchParams] = useSearchParams()
+    const bseClientRegistrationId =
+        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
+
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const { setShowMandateResult } = useMFSetupFormContext()
     const { mandateRegistrationSchema } = mandateRegistrationResolver()
@@ -94,7 +96,7 @@ export const useMandateRegistration = () => {
                 : customerData
 
         const bankAccountOptions = customer?.bankDetails?.map((bank) => ({
-            label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
+            label: `${bank.bankAccountNo.slice(-4)}`,
             value: bank.customerBankdetailsId.toString(),
         }))
         return { bankAccountOptions, customer }

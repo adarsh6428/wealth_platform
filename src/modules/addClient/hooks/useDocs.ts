@@ -251,13 +251,26 @@ export const useDocs = () => {
 
     const areRequiredDocsUploaded = useMemo(
         () =>
-            documentFields?.mandatory.every((doc) =>
-                fetchedDocsFormat?.some(
+            documentFields?.mandatory.every((doc) => {
+                if (doc?.doclabel === 'both') {
+                    return (
+                        clientData?.docs?.some(
+                            (fetchedDoc) =>
+                                fetchedDoc.shortname === doc.subtypevalue &&
+                                fetchedDoc.label === 'front'
+                        ) &&
+                        clientData?.docs?.some(
+                            (fetchedDoc) =>
+                                fetchedDoc.shortname === doc.subtypevalue &&
+                                fetchedDoc.label === 'back'
+                        )
+                    )
+                }
+                return clientData?.docs?.some(
                     (fetchedDoc) => fetchedDoc.shortname === doc.subtypevalue
                 )
-            ),
-
-        [fetchedDocsFormat, documentFields]
+            }),
+        [documentFields?.mandatory, clientData?.docs]
     )
 
     useEffect(() => {
@@ -285,10 +298,10 @@ export const useDocs = () => {
         handleUploadDocument,
         handleSetUploadedDocs,
         onSaveAndExit,
-        fetchedDocsFormat,
         documentFields,
         areRequiredDocsUploaded,
         isApiCalling: sendDocs.isLoading,
         handleUploadDialog,
+        isFetchingDocs: getFetchedDocuments.isFetching,
     }
 }

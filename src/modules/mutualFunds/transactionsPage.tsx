@@ -8,6 +8,7 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { LoadingAnimation } from 'src/components'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { useTransaction } from './hooks/useTransaction'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -16,7 +17,7 @@ export function TransactionsPage() {
     const theme = useTheme()
     const [showShareTransacDialog, setShowShareTransacDialog] = useState(false)
     // const { formData } = useMutualFundsContext()
-    const { allTransactionAPIResp } = useTransaction()
+    const { allTransactionAPIResp, getAllTransactions } = useTransaction()
     const { fundId } = useParams()
     const showShareTransac = () => {
         setShowShareTransacDialog(true)
@@ -51,7 +52,15 @@ export function TransactionsPage() {
             // showShareIcon
             // shareTransactionsCallback={() => showShareTransac()}
             />
+            {getAllTransactions.isLoading && <LoadingAnimation />}
+
             <TransactionStyled>
+                {!allTransactionAPIResp?.length &&
+                    !getAllTransactions.isLoading && (
+                        <Typography py={3} textAlign="center" variant="h5">
+                            No transactions found!
+                        </Typography>
+                    )}
                 {allTransactionAPIResp?.map((transaction, index) => (
                     <Box component="div" key="transactions">
                         <Stack px={2}>
@@ -142,7 +151,7 @@ export function TransactionsPage() {
                             <DateInput
                                 variant="light"
                                 name="toDate"
-                                label="To Date"
+                                label="T3o Date"
                             />
                             <DropDown
                                 label="Transaction Type"

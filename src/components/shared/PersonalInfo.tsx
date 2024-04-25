@@ -1,9 +1,28 @@
-import { AddPhotoAlternateOutlined, CameraOutlined } from '@mui/icons-material'
-import { Box, Button, Dialog, Stack, Typography, styled } from '@mui/material'
+import {
+    AddPhotoAlternateOutlined,
+    CameraOutlined,
+    Check,
+} from '@mui/icons-material'
+import {
+    Box,
+    Button,
+    Card,
+    Container,
+    Dialog,
+    FormControlLabel,
+    IconButton,
+    Radio,
+    RadioGroup,
+    Stack,
+    Typography,
+    styled,
+} from '@mui/material'
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { SlideUpTransition } from 'src/components'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
+import { BankDetail } from 'src/utilities'
+import { useUpdateCustomerDetails } from './hook/updateCustomerDetail/useUpdateCustomerDetail'
 
 interface IUploadPhotoProps {
     open: boolean
@@ -28,81 +47,83 @@ const UploadProfilePhoto = ({
                 },
             }}
         >
-            <Stack
-                direction="column"
-                gap={2}
-                p={2}
-                justifyContent="center"
-                width="100%"
-                alignItems="center"
-            >
-                <Typography variant="h6">Upload Profile Photo</Typography>
-                <Stack direction="row" gap={2}>
-                    <Stack direction="column" gap={1} textAlign="center">
-                        <Button
-                            variant="text"
-                            component="label"
-                            fullWidth
-                            sx={{
-                                border: '2px solid',
-                                borderRadius: '100%',
-                                height: 65,
-                                width: 50,
-                                alignSelf: 'center',
-                            }}
-                        >
-                            <VisuallyHiddenInput
-                                accept="image/*"
-                                id="upload-photo"
-                                type="file"
-                                onChange={(e) => {
-                                    if (e.target.files) {
-                                        handlePostProfilePhoto(
-                                            e.target.files[0]
-                                        ).then(() => handleClose())
-                                    }
+            <Container sx={{ px: 0 }}>
+                <Stack
+                    direction="column"
+                    gap={2}
+                    p={2}
+                    justifyContent="center"
+                    width="100%"
+                    alignItems="center"
+                >
+                    <Typography variant="h6">Upload Profile Photo</Typography>
+                    <Stack direction="row" gap={2}>
+                        <Stack direction="column" gap={1} textAlign="center">
+                            <Button
+                                variant="text"
+                                component="label"
+                                fullWidth
+                                sx={{
+                                    border: '2px solid',
+                                    borderRadius: '100%',
+                                    height: 65,
+                                    width: 50,
+                                    alignSelf: 'center',
                                 }}
-                            />
-                            <AddPhotoAlternateOutlined />
-                        </Button>
-                        <Typography variant="body2">
-                            Upload from gallery
-                        </Typography>
-                    </Stack>
-                    <Stack direction="column" gap={1} textAlign="center">
-                        <Button
-                            variant="text"
-                            component="label"
-                            fullWidth
-                            sx={{
-                                border: '2px solid',
-                                borderRadius: '100%',
-                                height: 65,
-                                width: 50,
-                                alignSelf: 'center',
-                            }}
-                        >
-                            <VisuallyHiddenInput
-                                accept="image/*"
-                                id="uploadPhotoFromCamera"
-                                type="file"
-                                capture="user"
-                                onChange={(e) => {
-                                    if (e.target.files) {
-                                        handlePostProfilePhoto(
-                                            e.target.files[0]
-                                        ).then(() => handleClose())
-                                    }
+                            >
+                                <VisuallyHiddenInput
+                                    accept="image/*"
+                                    id="upload-photo"
+                                    type="file"
+                                    onChange={(e) => {
+                                        if (e.target.files) {
+                                            handlePostProfilePhoto(
+                                                e.target.files[0]
+                                            ).then(() => handleClose())
+                                        }
+                                    }}
+                                />
+                                <AddPhotoAlternateOutlined />
+                            </Button>
+                            <Typography variant="body2">
+                                Upload from gallery
+                            </Typography>
+                        </Stack>
+                        <Stack direction="column" gap={1} textAlign="center">
+                            <Button
+                                variant="text"
+                                component="label"
+                                fullWidth
+                                sx={{
+                                    border: '2px solid',
+                                    borderRadius: '100%',
+                                    height: 65,
+                                    width: 50,
+                                    alignSelf: 'center',
                                 }}
-                            />
-                            <CameraOutlined />
-                        </Button>
-                        <Typography variant="body2">
-                            Capture from Camera
-                        </Typography>
+                            >
+                                <VisuallyHiddenInput
+                                    accept="image/*"
+                                    id="uploadPhotoFromCamera"
+                                    type="file"
+                                    capture="user"
+                                    onChange={(e) => {
+                                        if (e.target.files) {
+                                            handlePostProfilePhoto(
+                                                e.target.files[0]
+                                            ).then(() => handleClose())
+                                        }
+                                    }}
+                                />
+                                <CameraOutlined />
+                            </Button>
+                            <Typography variant="body2">
+                                Capture from Camera
+                            </Typography>
+                        </Stack>
                     </Stack>
                 </Stack>
-            </Stack>
+            </Container>
         </Dialog>
     )
 }
@@ -115,8 +136,9 @@ export const PersonalInfo = ({
     isEdit?: boolean
 }) => {
     const { openFilePreview } = useGlobalContext()
-    const { customerData, bankAddress, fullAddress, profilePhoto } =
-        useCustomerContext()
+    const { customerData, profilePhoto } = useCustomerContext()
+    const { handleDeleteBankAccount, handleDefaultBankAcount } =
+        useUpdateCustomerDetails()
     const [showUploadPhotoOptions, setShowUploadPhotoOptions] = useState(false)
     const getGender = () => {
         switch (customerData?.gender?.toLowerCase()) {
@@ -131,9 +153,6 @@ export const PersonalInfo = ({
         }
     }
 
-    const primaryBank = customerData?.bankDetails?.find(
-        (bank) => bank.isPrimary
-    )
     const personalInfo = [
         {
             label: 'Full Name',
@@ -151,112 +170,293 @@ export const PersonalInfo = ({
             value: getGender(),
         },
         {
-            label: 'Address',
-            value: fullAddress,
+            label: 'Email',
+            value: customerData?.emailId,
+        },
+        {
+            label: 'Mobile',
+            value: customerData?.mobileNo,
         },
     ]
     const docInfo = [
         {
             label: 'Aadhaar',
-            value: `XXXX XXXX ${customerData?.aadharNumber?.slice(-4)}`,
+            value: customerData?.aadharNumber
+                ? `XXXX XXXX ${customerData?.aadharNumber?.slice(-4)}`
+                : '-',
         },
         {
             label: 'PAN',
-            value: ` XXXXXX ${customerData?.panNumber?.slice(-4)}`,
+            value: customerData?.panNumber
+                ? `XXXXX${customerData?.panNumber?.slice(-5)}`
+                : '-',
         },
     ]
 
-    const bankInfo = [
-        {
-            label: 'Account Holder Name',
-            value: primaryBank?.accHoldername,
-        },
-        {
-            label: 'Bank Account Number',
-            value: `XXXX XXXX XXXX ${primaryBank?.bankAccountNo?.slice(-4)}`,
-        },
-        {
-            label: 'Bank Name',
-            value: primaryBank?.bankName,
-        },
-        {
-            label: 'IFSC',
-            value: primaryBank?.ifscCode,
-        },
-        {
-            label: 'Branch',
-            value: bankAddress,
-        },
-    ]
+    const addressList = (addressType: string) => {
+        const fulladdress = customerData?.customerAddresses.find(
+            (address) => address.addressType === addressType
+        )
+
+        return [
+            {
+                label: 'Address Line 1',
+                value: fulladdress?.addressLine1,
+            },
+            {
+                label: 'Address Line 2',
+                value: fulladdress?.addressLine2,
+            },
+            {
+                label: 'Address Line 3',
+                value: fulladdress?.addressLine3,
+            },
+            {
+                label: 'City',
+                value: fulladdress?.cityName,
+            },
+            {
+                label: 'State',
+                value: fulladdress?.stateName,
+            },
+            {
+                label: 'Country',
+                value: fulladdress?.countryName,
+            },
+            {
+                label: 'PIN Code',
+                value: fulladdress?.pinCode,
+            },
+        ]
+    }
+
     return (
-        <Stack direction="column" gap={2}>
-            <Typography variant="h4" fontWeight={800}>
-                Identity and Address
-            </Typography>
-            <Stack direction="row" gap={2} alignItems="center">
-                <UploadProfilePhoto
-                    handlePostProfilePhoto={handlePostProfilePhoto}
-                    open={showUploadPhotoOptions}
-                    setOpen={setShowUploadPhotoOptions}
-                />
-                <Box
-                    component="img"
-                    src={profilePhoto}
-                    borderRadius="100%"
-                    height={60}
-                    width={60}
-                    border="2px solid white"
-                    onClick={() =>
-                        openFilePreview({
-                            files: [
-                                {
-                                    id: 'userDocId',
-                                    path: profilePhoto,
-                                },
-                            ],
-                        })
-                    }
-                />
-                {isEdit ? (
-                    <Button
-                        variant="text"
-                        onClick={() => setShowUploadPhotoOptions(true)}
-                    >
-                        Retake / Re-upload photo
-                    </Button>
-                ) : null}
+        <Container sx={{ px: 0 }}>
+            <Stack direction="column" gap={2}>
+                <Typography variant="h4" fontWeight={800}>
+                    Identity and Address
+                </Typography>
+                <Stack direction="row" gap={2} alignItems="center">
+                    <UploadProfilePhoto
+                        handlePostProfilePhoto={handlePostProfilePhoto}
+                        open={showUploadPhotoOptions}
+                        setOpen={setShowUploadPhotoOptions}
+                    />
+                    <Box
+                        component="img"
+                        src={profilePhoto}
+                        borderRadius="100%"
+                        height={60}
+                        width={60}
+                        border="2px solid white"
+                        onClick={() =>
+                            openFilePreview({
+                                files: [
+                                    {
+                                        id: 'userDocId',
+                                        path: profilePhoto,
+                                    },
+                                ],
+                            })
+                        }
+                    />
+                    {isEdit ? (
+                        <Button
+                            variant="text"
+                            onClick={() => setShowUploadPhotoOptions(true)}
+                        >
+                            Retake / Re-upload photo
+                        </Button>
+                    ) : null}
+                </Stack>
+                {personalInfo.map(({ label, value }) => (
+                    <Stack direction="column" gap={0.8} key={value}>
+                        <Typography variant="body1" color="common.lightgrey">
+                            {label}
+                        </Typography>
+                        <Typography variant="h6">{value}</Typography>
+                    </Stack>
+                ))}
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Addresses
+                </Typography>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        <Typography variant="h5">Permanent Address</Typography>
+                        {addressList('Permanent').map(({ label, value }) => (
+                            <Stack direction="column" gap={0.5} key={label}>
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
+                                >
+                                    {label}
+                                </Typography>
+                                <Typography variant="h6">
+                                    {value && value.length > 0 ? value : '-'}
+                                </Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                </Card>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        <Typography variant="h5">
+                            Communication Address
+                        </Typography>
+                        {addressList('Communication').map(
+                            ({ label, value }) => (
+                                <Stack direction="column" gap={0.5} key={label}>
+                                    <Typography
+                                        variant="body1"
+                                        color="common.lightgrey"
+                                    >
+                                        {label}
+                                    </Typography>
+                                    <Typography variant="h6">
+                                        {value && value.length > 0
+                                            ? value
+                                            : '-'}
+                                    </Typography>
+                                </Stack>
+                            )
+                        )}
+                    </Stack>
+                </Card>
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Document Related Info
+                </Typography>
+                <Card sx={{ p: 2 }}>
+                    <Stack gap={2}>
+                        {docInfo.map(({ label, value }) => (
+                            <Stack direction="column" gap={0.8} key={value}>
+                                <Typography
+                                    variant="body1"
+                                    color="common.lightgrey"
+                                >
+                                    {label}
+                                </Typography>
+                                <Typography variant="h6">{value}</Typography>
+                            </Stack>
+                        ))}
+                    </Stack>
+                </Card>
+                <Typography mt={2} variant="h4" fontWeight={800}>
+                    Bank Details
+                </Typography>
+
+                {customerData?.bankDetails
+                    ?.slice()
+                    .sort(
+                        (a, b) =>
+                            a.customerBankdetailsId - b.customerBankdetailsId
+                    )
+                    .map((bank, index) => (
+                        <RadioGroup
+                            sx={{ display: 'grid', gap: 2 }}
+                            value={bank.isPrimary}
+                            key={bank.customerBankdetailsId}
+                            onChange={() => {
+                                handleDefaultBankAcount(
+                                    bank as unknown as BankDetail
+                                )
+                            }}
+                        >
+                            <Stack
+                                p={2}
+                                borderRadius={5}
+                                direction="column"
+                                gap={0.5}
+                                key={bank.customerBankdetailsId}
+                                bgcolor="background.paper"
+                            >
+                                <FormControlLabel
+                                    value={index}
+                                    label={
+                                        bank.isPrimary
+                                            ? 'Default'
+                                            : 'Make Default'
+                                    }
+                                    sx={{
+                                        backgroundColor: 'primary.dark',
+                                        borderRadius: 10,
+                                        width: '50%',
+                                        mt: 1,
+                                        mb: 1,
+                                        mr: 0,
+                                        ml: 0,
+                                    }}
+                                    control={
+                                        <Radio
+                                            checked={bank.isPrimary}
+                                            sx={{ py: 0.4 }}
+                                        />
+                                    }
+                                />
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    alignItems="center"
+                                >
+                                    <Typography fontSize={18} fontWeight={800}>
+                                        {`Bank Account ${index + 1}`}
+                                    </Typography>
+
+                                    <IconButton
+                                        sx={{ p: 0 }}
+                                        onClick={() => {
+                                            handleDeleteBankAccount(
+                                                bank.customerBankdetailsId.toString()
+                                            )
+                                        }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/deleteIcon.svg"
+                                        />
+                                    </IconButton>
+                                </Stack>
+                                <Stack
+                                    direction="column"
+                                    gap={1}
+                                    pt={2}
+                                    bgcolor="background.paper"
+                                >
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        gap={2}
+                                    >
+                                        <Typography variant="body2">
+                                            Name at bank:{' '}
+                                            <b>{bank?.accHoldername}</b>
+                                        </Typography>
+                                        {bank?.isPrimary && (
+                                            <Check
+                                                sx={{
+                                                    backgroundColor:
+                                                        'common.lightGreen',
+                                                    borderRadius: '100%',
+                                                    color: 'background.paper',
+                                                }}
+                                            />
+                                        )}
+                                    </Stack>
+                                    <Typography variant="body2">
+                                        Bank Name: {bank?.bankName}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        A/C: XXXX XXXX{' '}
+                                        {bank?.bankAccountNo.slice(-4)}
+                                    </Typography>
+                                    <Typography variant="body2">
+                                        IFSC: {bank?.ifscCode}
+                                    </Typography>
+                                </Stack>
+                            </Stack>
+                        </RadioGroup>
+                    ))}
             </Stack>
-            {personalInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
-                </Stack>
-            ))}
-            <Typography mt={2} variant="h4" fontWeight={800}>
-                Document Related Info
-            </Typography>
-            {docInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
-                </Stack>
-            ))}
-            <Typography mt={2} variant="h4" fontWeight={800}>
-                Bank Details
-            </Typography>
-            {bankInfo.map(({ label, value }) => (
-                <Stack direction="column" gap={0.8} key={value}>
-                    <Typography variant="body1" color="common.lightgrey">
-                        {label}
-                    </Typography>
-                    <Typography variant="h6">{value}</Typography>
-                </Stack>
-            ))}
-        </Stack>
+        </Container>
     )
 }
 

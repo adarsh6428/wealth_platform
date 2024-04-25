@@ -23,6 +23,9 @@ export const handleShowHideContent = (activityType: string) => {
         NEW_LEADS_ASSIGNED: {
             moreText1: true,
         },
+        MEETING: {
+            moreText1: true,
+        },
     }
 
     return {

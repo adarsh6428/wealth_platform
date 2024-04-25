@@ -34,7 +34,9 @@ export const PhysicalMandateVerification: FC<
         useFormContext<TMandateFormSchema>()
     const { customerId } = useParams()
     const [searchParam] = useSearchParams()
-    const bseClientRegistrationId = searchParam.get('bseId') ?? ''
+    const { bseClientDetails } = useMFSetupFormContext()
+    const bseClientRegistrationId =
+        bseClientDetails?.bseRegistrationId || searchParam.get('bseId') || ''
     const { addMandate, uploadPhysicalMandate } = useMFSetupFormContext()
     const [showFileTypeError, setShowFileTypeError] = useState(false)
 
@@ -63,7 +65,6 @@ export const PhysicalMandateVerification: FC<
                         'bseRegisteredMandateid',
                         resData.bseRegisteredMandateid
                     )
-                    getMandatesFromBse.refetch()
                 },
             }
         )
@@ -186,6 +187,7 @@ export const PhysicalMandateVerification: FC<
                                                             false
                                                         )
                                                     reset({})
+                                                    getMandatesFromBse.refetch()
                                                     toast.success(
                                                         'Successfully Uploaded'
                                                     )

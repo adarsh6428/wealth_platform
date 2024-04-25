@@ -7,7 +7,7 @@ import { Nullable, isWebUrl } from 'src/utilities'
 
 export const useLearn = () => {
     const [userLearningLink, setUserLearningLink] = useState<Nullable<string>>()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { handleExternalSiteRedirect } = useFlutterLoopBack()
 
     const openLearningPortal = useCallback(

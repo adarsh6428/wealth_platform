@@ -22,70 +22,70 @@ import {
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import { Fragment, SetStateAction, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { IAgentLabels } from 'src/utilities'
 import { useMyAgentsFunction } from '../hooks'
 
-interface Label {
-    labelCode: string
-    labelCount: number
-}
-
 const CustomFooter = ({
-    pageIndex,
-    setPageIndex,
     pageSize,
     agentRowsCount,
-    currentHiringActiveChip,
 }: {
-    pageIndex: string
-    setPageIndex: React.Dispatch<SetStateAction<string>>
     pageSize: string
-    agentRowsCount: Label[] | undefined
-    currentHiringActiveChip: string
-}) => (
-    <div
-        style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '16px 0',
-        }}
-    >
-        <Box>
-            {pageIndex !== '0' && (
+    agentRowsCount: IAgentLabels[] | undefined
+}) => {
+    const [searchParams, setSearchParams] = useSearchParams()
+    const category = searchParams.get('category')
+    const page = searchParams.get('page')
+    const updateURLParams = (key: string, value: string) => {
+        searchParams.set(key, value)
+        setSearchParams(searchParams)
+    }
+    return (
+        <Stack
+            sx={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 0',
+            }}
+        >
+            <Box>
+                {parseInt(page ?? '0', 10) !== 0 && (
+                    <Button
+                        variant="text"
+                        color="primary"
+                        onClick={() =>
+                            updateURLParams(
+                                'page',
+                                (parseInt(page ?? '0', 10) - 1).toString()
+                            )
+                        }
+                    >
+                        Previous Page
+                    </Button>
+                )}
+            </Box>
+
+            {(parseInt(page ?? '0', 10) + 1) * parseInt(pageSize, 10) <
+                (agentRowsCount?.find(
+                    (rows) => rows.labelCode === (category ?? 'ACTV')
+                )?.labelCount ?? 0) && (
                 <Button
                     variant="text"
                     color="primary"
                     onClick={() =>
-                        setPageIndex((prevIndex) => {
-                            const pgId = parseInt(prevIndex, 10) - 1
-                            return pgId.toString()
-                        })
+                        updateURLParams(
+                            'page',
+                            (parseInt(page ?? '0', 10) + 1).toString()
+                        )
                     }
                 >
-                    Previous Page
+                    Next Page
                 </Button>
             )}
-        </Box>
-
-        {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
-            (agentRowsCount?.find(
-                (rows) => rows.labelCode === currentHiringActiveChip
-            )?.labelCount ?? 0) && (
-            <Button
-                variant="text"
-                color="primary"
-                onClick={() =>
-                    setPageIndex((prevIndex) => {
-                        const pgId = parseInt(prevIndex, 10) + 1
-                        return pgId.toString()
-                    })
-                }
-            >
-                Next Page
-            </Button>
-        )}
-    </div>
-)
+        </Stack>
+    )
+}
 
 export const MyAgents = () => {
     const theme = useTheme()
@@ -94,7 +94,7 @@ export const MyAgents = () => {
         getAgentMasterData,
         agentTableColumns,
         setRowSelectionModel,
-        currentHiringActiveChip,
+        // currentHiringActiveChip,
         handleRowClick,
         isAssignToDialogOpen,
         setIsAssignToDialogOpen,
@@ -108,11 +108,13 @@ export const MyAgents = () => {
         moveAgentToArchive,
         handleDiscardSelection,
         searchMasterAgentData,
-        pageIndex,
-        setPageIndex,
+        // pageIndex,
+        // setPageIndex,
         pageSize,
     } = useMyAgentsFunction()
 
+    const [searchParams] = useSearchParams()
+    const category = searchParams.get('category')
     const [agentSearchValue, setAgentSearchValue] = useState<string>('')
 
     const handleAgentSearchValue = (event: {
@@ -144,7 +146,7 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'ACTV'
+                                    category === 'ACTV' || category === null
                                         ? 'active'
                                         : ''
                                 }`}
@@ -157,9 +159,7 @@ export const MyAgents = () => {
                                     )?.labelCount ?? '0'
                                 })`}
                                 className={`chip-item ${
-                                    currentHiringActiveChip === 'ARCH'
-                                        ? 'active'
-                                        : ''
+                                    category === 'ARCH' ? 'active' : ''
                                 }`}
                                 onClick={() => handleCurrentActiveTab('ARCH')}
                             />
@@ -234,7 +234,7 @@ export const MyAgents = () => {
                 )}
 
                 <Box className="hiring-agent-table-data">
-                    {getAgentMasterData.isLoading ? (
+                    {getAgentMasterData.isFetching ? (
                         <Box
                             sx={{
                                 display: 'flex',
@@ -259,26 +259,24 @@ export const MyAgents = () => {
                                 setRowSelectionModel(newRowSelectionModel)
                             }}
                             checkboxSelection={
-                                currentHiringActiveChip === 'ACTV'
+                                category === 'ACTV' || category === null
                             }
-                            disableRowSelectionOnClick={
-                                currentHiringActiveChip === 'ARCH'
-                            }
+                            disableRowSelectionOnClick={category === 'ARCH'}
                             onRowClick={
-                                currentHiringActiveChip === 'ACTV'
+                                category === 'ACTV' || category === null
                                     ? handleRowClick
                                     : undefined
                             }
                             slots={{
                                 footer: () => (
                                     <CustomFooter
-                                        pageIndex={pageIndex}
-                                        setPageIndex={setPageIndex}
+                                        // pageIndex={pageIndex}
+                                        // setPageIndex={setPageIndex}
                                         pageSize={pageSize}
                                         agentRowsCount={agentRowsCount}
-                                        currentHiringActiveChip={
-                                            currentHiringActiveChip
-                                        }
+                                        // currentHiringActiveChip={
+                                        //     currentHiringActiveChip
+                                        // }
                                     />
                                 ),
                             }}
@@ -453,6 +451,7 @@ export const AgentListStyles = styled(Box)(({ theme }) => ({
         flexDirection: 'row',
         gap: theme.spacing(3),
         justifyContent: 'space-between',
+        overflow: 'auto',
         '& .title-text': {
             fontWeight: 700,
         },

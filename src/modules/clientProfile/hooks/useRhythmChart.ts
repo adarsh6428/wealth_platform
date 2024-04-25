@@ -13,7 +13,7 @@ interface ITimeLineDetails {
     createdon: Nullable<string>
     uniqueID: string
 }
-export const useRhythmChart = () => {
+export const useRhythmChart = ({ open }: { open: boolean }) => {
     const [timeLineDetails, setTimeLineDetails] = useState<ITimeLineDetails[]>()
     const { customerId } = useParams()
     const getRhythmChart = useQuery(
@@ -28,7 +28,7 @@ export const useRhythmChart = () => {
                 const resData: ITimeLineDetails[] = res?.data.response
                 setTimeLineDetails(resData)
             },
-            enabled: !timeLineDetails?.length,
+            enabled: !timeLineDetails?.length && open,
         }
     )
     return { timeLineDetails, getRhythmChart }

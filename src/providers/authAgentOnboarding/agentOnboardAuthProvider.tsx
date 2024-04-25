@@ -8,7 +8,12 @@ import { Nullable } from 'src/utilities'
 import { AgentOnboardAuthContext, IAgentOnboardAuthContext } from '.'
 import { useAgentBoardingContext } from '..'
 import { useAgentOnboardStore } from './hooks/useAgentOnboardStore'
-import { IAgentLoginAPIData, ILoginAgentData, IVerifyAgentOTP } from './types'
+import {
+    IAgentLoginAPIData,
+    ILoginAgentData,
+    IVerifyAgentOTP,
+    IVerifyAgentOTPv2,
+} from './types'
 
 const PUBLIC_ROUTES = ['/agent-onboarding/login', '/agent-onboarding/kyc']
 
@@ -16,15 +21,18 @@ export const AgentOnboardAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
     const { userId } = useParams()
-    const { agentLoggedInData, setAgentLoggedInData, reset } =
-        useAgentOnboardStore()
+    const {
+        loggedInData: agentLoggedInData,
+        setLoggedInData: setAgentLoggedInData,
+        reset,
+    } = useAgentOnboardStore()
     const [agentData, setAgentData] =
         useState<Nullable<IAgentLoginAPIData>>(null)
     const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
 
     const sendAgentOTP = useMutation(
         (values: ILoginAgentData) =>
-            authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
+            authAxios.post(getApiUrl('validateUser'), values),
         {
             onSuccess: (res) => {
                 if (res.data.response?.userid) setAgentData(res.data.response)
@@ -34,14 +42,18 @@ export const AgentOnboardAuthProvider = () => {
     )
 
     const verifyAgentOtp = useMutation(
-        ['verifyUserOtp'],
+        ['verifyUserOtpV2'],
         (values: IVerifyAgentOTP) =>
-            authAxios.post(getApiUrl('verifyUserOtp'), values),
+            authAxios.post(getApiUrl('verifyUserOtpV2'), values),
         {
             onSuccess: (res) => {
-                if (res.data.statusMsg === 'Success') {
-                    setAgentLoggedInData(agentData)
-                    setAgentDetailAPI(res.data.response)
+                const response = res.data?.response as IVerifyAgentOTPv2
+                if (res.data.statusMsg === 'Success' && agentData) {
+                    setAgentLoggedInData({
+                        ...agentData,
+                        tokenDetails: response.tokenResponse,
+                    })
+                    setAgentDetailAPI(res.data.response.userMaster)
                 }
             },
             onError: (error) => console.log(error),
@@ -59,11 +71,11 @@ export const AgentOnboardAuthProvider = () => {
         }
 
         if (
-            (agentLoggedInData?.loginTime &&
-                differenceInDays(
-                    new Date(),
-                    new Date(agentLoggedInData.loginTime)
-                ) > 10) ||
+            !agentLoggedInData?.loginTime ||
+            differenceInDays(
+                new Date(),
+                new Date(agentLoggedInData.loginTime)
+            ) > 10 ||
             !agentLoggedInData ||
             location.pathname === '/agent-onboarding/logout'
         ) {
@@ -76,7 +88,8 @@ export const AgentOnboardAuthProvider = () => {
         if (agentLoggedInData?.refId) {
             if (
                 agentDetailAPI?.stagecode === 'NEW' ||
-                agentDetailAPI?.stagecode === 'ONBD'
+                agentDetailAPI?.stagecode === 'ONBD' ||
+                agentDetailAPI?.stagecode === 'AREJ'
             ) {
                 navigate(`/agent-onboarding/kyc/${agentLoggedInData?.userid}`)
             } else if (agentDetailAPI?.stagecode === 'KYCD') {

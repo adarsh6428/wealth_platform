@@ -84,7 +84,7 @@ export const useAgentDetails = () => {
         setForwardAction,
     } = useAddAgentContext()
     const { confirmBeforeAction } = useGlobalContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const agentDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),

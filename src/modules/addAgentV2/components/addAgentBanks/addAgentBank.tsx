@@ -1,4 +1,4 @@
-import { Check } from '@mui/icons-material'
+import { Check, Edit } from '@mui/icons-material'
 import { LoadingButton } from '@mui/lab'
 import {
     Box,
@@ -6,9 +6,11 @@ import {
     Divider,
     FormControlLabel,
     Grid,
+    IconButton,
     Radio,
     Stack,
     Typography,
+    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
@@ -40,6 +42,8 @@ export const AddAccounts = ({
         handleDeleteBankAccount,
         agentBankAccountVerification,
         handleAddAgentBankAccounts,
+        updateBankAccount,
+        addAgentBankAccounts,
     } = useBankAccounts({
         onSuccessAction,
         customerId,
@@ -50,6 +54,7 @@ export const AddAccounts = ({
     const { watch, formState } = bankDetailsForm
     const { isMobile } = useViewPort()
     const isBankVerified = watch(`bankAccounts.${selectedBankIndex}.isVerified`)
+    const theme = useTheme()
 
     return (
         <Stack flex={1}>
@@ -77,6 +82,15 @@ export const AddAccounts = ({
                                         borderRadius={4}
                                         p={2}
                                         maxHeight={200}
+                                        sx={{
+                                            border:
+                                                index === selectedBankIndex
+                                                    ? `1px solid ${theme.palette.info.main}`
+                                                    : '',
+                                        }}
+                                        onClick={() => {
+                                            setSelectedBankIndex(bank.id ?? 0)
+                                        }}
                                     >
                                         <Stack
                                             flexDirection="row"
@@ -109,45 +123,72 @@ export const AddAccounts = ({
                                                     />
                                                 }
                                             />
-                                            <Box
-                                                component="img"
-                                                src="/assets/icons/deleteIcon.svg"
-                                                onClick={() => {
-                                                    if (
-                                                        watch(
-                                                            `bankAccounts.${index}.bankRegId`
-                                                        )
-                                                    ) {
-                                                        handleDeleteBankAccount(
+
+                                            <IconButton
+                                                disabled={
+                                                    watch('bankAccounts')
+                                                        ?.length === 1 ||
+                                                    bankDetailsForm.watch(
+                                                        'primaryBankAccount'
+                                                    ) === index
+                                                }
+                                            >
+                                                <Box
+                                                    component="img"
+                                                    src="/assets/icons/deleteIcon.svg"
+                                                    sx={{
+                                                        opacity:
+                                                            watch(
+                                                                'bankAccounts'
+                                                            )?.length === 1 ||
+                                                            bankDetailsForm.watch(
+                                                                'primaryBankAccount'
+                                                            ) === index
+                                                                ? '0.5'
+                                                                : '1',
+                                                    }}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        if (
+                                                            index <=
+                                                            selectedBankIndex
+                                                        ) {
+                                                            setSelectedBankIndex(
+                                                                selectedBankIndex -
+                                                                    1
+                                                            )
+                                                        }
+                                                        if (
                                                             watch(
                                                                 `bankAccounts.${index}.bankRegId`
-                                                            ) ?? ''
+                                                            )
+                                                        ) {
+                                                            handleDeleteBankAccount(
+                                                                watch(
+                                                                    `bankAccounts.${index}.bankRegId`
+                                                                ) ?? ''
+                                                            )
+                                                            return
+                                                        }
+                                                        bankDetailsForm.setValue(
+                                                            'bankAccounts',
+                                                            bankDetailsForm
+                                                                .getValues(
+                                                                    'bankAccounts'
+                                                                )
+                                                                ?.filter(
+                                                                    (_, i) =>
+                                                                        i !==
+                                                                        index
+                                                                )
                                                         )
-                                                        return
-                                                    }
-                                                    bankDetailsForm.setValue(
-                                                        'bankAccounts',
-                                                        bankDetailsForm
-                                                            .getValues(
-                                                                'bankAccounts'
-                                                            )
-                                                            ?.filter(
-                                                                (_, i) =>
-                                                                    i !== index
-                                                            )
-                                                    )
-                                                }}
-                                                sx={{ cursor: 'pointer' }}
-                                            />
+                                                    }}
+                                                />
+                                            </IconButton>
                                         </Stack>
                                         <Typography
                                             fontSize={16}
                                             fontWeight={700}
-                                            onClick={() =>
-                                                setSelectedBankIndex(
-                                                    bank.id ?? 0
-                                                )
-                                            }
                                         >
                                             {bank.bankAccountHolder ||
                                                 `Add New Bank Account`}
@@ -161,7 +202,13 @@ export const AddAccounts = ({
                                         (bankDetailsForm?.getValues(
                                             'bankAccounts'
                                         )?.length ?? 0) >
-                                        maxAccounts - 1
+                                            maxAccounts - 1 ||
+                                        bankDetailsForm
+                                            ?.getValues('bankAccounts')
+                                            ?.some(
+                                                (bank) =>
+                                                    bank.bankRegId === null
+                                            )
                                     }
                                     onClick={() => {
                                         bankDetailsForm.setValue(
@@ -175,6 +222,7 @@ export const AddAccounts = ({
                                                     bankAccountHolder: '',
                                                     bankAccountNumber: '',
                                                     ifscCode: '',
+                                                    bankName: '',
                                                     isSaveDisabled: true,
                                                     bankRegId: null,
                                                 },
@@ -204,30 +252,67 @@ export const AddAccounts = ({
                                 bgcolor="background.paper"
                                 borderRadius={4}
                                 p={2}
-                                height={350}
+                                height="fit-content"
                                 flex={1}
                             >
-                                <Typography variant="h5">
-                                    Account Details{' '}
-                                </Typography>
-                                <Stack direction="row" gap={1}>
-                                    <TextInput
-                                        key={`${selectedBankIndex} number`}
-                                        label="Bank Account Number"
-                                        name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
-                                        type="number"
-                                        autoComplete="off"
-                                    />
-                                    <TextInput
-                                        key={`${selectedBankIndex} ifsc`}
-                                        label="IFSC Code"
-                                        name={`bankAccounts.${selectedBankIndex}.ifscCode`}
-                                        alphaNumericOnly
-                                        uppercaseOnly
-                                        maxLength={11}
-                                        autoComplete="off"
-                                    />
+                                <Stack
+                                    flexDirection="row"
+                                    justifyContent="space-between"
+                                >
+                                    <Typography variant="h5">
+                                        Account Details
+                                    </Typography>
+                                    {isBankVerified && (
+                                        <IconButton
+                                            onClick={() => {
+                                                bankDetailsForm?.setValue(
+                                                    `bankAccounts.${selectedBankIndex}.isVerified`,
+                                                    false
+                                                )
+                                            }}
+                                        >
+                                            <Edit />
+                                        </IconButton>
+                                    )}
                                 </Stack>
+                                <Grid
+                                    container
+                                    spacing={2}
+                                    sx={{ marginTop: 1 }}
+                                >
+                                    <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} number`}
+                                            label="Bank Account Number *"
+                                            name={`bankAccounts.${selectedBankIndex}.bankAccountNumber`}
+                                            type="number"
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                            maxLength={12}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} ifsc`}
+                                            label="IFSC Code *"
+                                            name={`bankAccounts.${selectedBankIndex}.ifscCode`}
+                                            alphaNumericOnly
+                                            uppercaseOnly
+                                            maxLength={11}
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                        />
+                                    </Grid>
+                                    {/* <Grid item xs={12} md={6}>
+                                        <TextInput
+                                            key={`${selectedBankIndex} bankName`}
+                                            label="Bank Name *"
+                                            name={`bankAccounts.${selectedBankIndex}.bankName`}
+                                            autoComplete="off"
+                                            disabled={isBankVerified}
+                                        />
+                                    </Grid> */}
+                                </Grid>
                                 <Stack
                                     direction={isMobile ? 'column' : 'row'}
                                     gap={2}
@@ -257,12 +342,9 @@ export const AddAccounts = ({
                                             </Typography>
                                         </Stack>
                                     )}
-                                    {((watch(
-                                        `bankAccounts.${selectedBankIndex}.isVerified`
-                                    ) &&
-                                        formState.dirtyFields?.bankAccounts?.[
-                                            selectedBankIndex
-                                        ]?.bankAccountNumber) ||
+                                    {(formState.dirtyFields?.bankAccounts?.[
+                                        selectedBankIndex
+                                    ]?.bankAccountNumber ||
                                         formState.dirtyFields?.bankAccounts?.[
                                             selectedBankIndex
                                         ]?.ifscCode) && (
@@ -292,7 +374,11 @@ export const AddAccounts = ({
                                     )}
                                 </Stack>
                                 <Divider />
-                                <Button
+                                <LoadingButton
+                                    loading={
+                                        updateBankAccount.isLoading ||
+                                        addAgentBankAccounts?.isLoading
+                                    }
                                     onClick={() =>
                                         handleAddAgentBankAccounts(
                                             selectedBankIndex,
@@ -316,7 +402,7 @@ export const AddAccounts = ({
                                     }
                                 >
                                     Save
-                                </Button>
+                                </LoadingButton>
                             </Stack>
                         </Stack>
                     </FormProvider>
@@ -334,6 +420,10 @@ export const AddAccounts = ({
                 <Button
                     onClick={() => handleSubmit('next')}
                     variant="contained"
+                    disabled={
+                        (bankDetailsForm?.getValues('bankAccounts')?.length ??
+                            0) === 0
+                    }
                 >
                     Next Step
                 </Button>

@@ -1,4 +1,4 @@
-import { format, formatDistance } from 'date-fns'
+import { format, formatDistance, isToday } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
@@ -44,7 +44,7 @@ export const useActivityDetails = ({
     activeComment: string
     setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)
@@ -213,7 +213,7 @@ export const useActivityDetails = ({
                 remark: payload.remark,
                 createdBy: userId,
                 stages: payload.stages,
-                status: payload.status ?? '',
+                status: 'REQUEST_FOR_APPROVAL',
                 nextActivityDate: payload.nextActivityDate ?? null,
             }),
         onSuccess: () => {
@@ -407,13 +407,21 @@ export const useActivityDetails = ({
                         ),
                 },
                 {
-                    label: 'Close Activity',
-                    action: () => {
-                        updateActivityStatus.mutate({
-                            status: 'CLOSED',
-                        })
-                    },
+                    label: 'Request Scheduling',
+                    action: () => handleOpenActivityPostponement(),
                 },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+                // {
+                //     label: 'Close Activity',
+                //     action: () => {
+                //         updateActivityStatus.mutate({
+                //             status: 'CLOSED',
+                //         })
+                //     },
+                // },
             ],
             MUTUAL_FUND_TRANSACTION_FAILED: [
                 {
@@ -738,6 +746,15 @@ export const useActivityDetails = ({
                     action: () => handleOpenActivityClosure(),
                 },
             ],
+            MEETING: [
+                {
+                    label: 'Request Rescheduling',
+                    action: () => {
+                        handleClose()
+                        navigate(`/${activity?.uniqueID}/prospect-profile`)
+                    },
+                },
+            ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -747,6 +764,13 @@ export const useActivityDetails = ({
         switch (activityType) {
             case 'NEW_LEADS_ASSIGNED':
                 return `Assigned On: ${format(new Date(customerData?.addedOn ?? 0), 'dd-MMM-yy')} (${formatDistance(new Date(customerData?.addedOn ?? 0), new Date())} ago)`
+            case 'MEETING': {
+                const startDate = activity?.startDate ?? ''
+                const formattedDate = startDate
+                    ? `${format(new Date(startDate), 'H:mm a')} (${isToday(new Date(startDate)) ? 'Today' : format(new Date(startDate), 'do MMM')})`
+                    : ''
+                return formattedDate
+            }
             default:
                 return `Unexcepted Error`
         }

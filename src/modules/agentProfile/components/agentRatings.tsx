@@ -22,7 +22,7 @@ export const AgentRatings = () => {
     const theme = useTheme()
 
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -203,6 +203,6 @@ export const AgentRatings = () => {
                     </Typography>
                 </Stack>
             </Container>
-        </>
+        </Container>
     )
 }

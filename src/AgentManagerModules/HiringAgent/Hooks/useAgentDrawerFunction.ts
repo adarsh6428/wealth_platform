@@ -2,15 +2,17 @@ import { useTheme } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useAgentDetails, useUpdateAgent } from 'src/AgentManagerModules'
 import { useAgentBoardingContext, useAgentManagerContext } from 'src/providers'
-import { useSendOnboarding, useUserQuestionAnswers } from '.'
+import {
+    useMasterAgentData,
+    useSendOnboarding,
+    useUserQuestionAnswers,
+} from '.'
 
 interface IUseAgentDrawerFunction {
-    fetchGetAgentMasterData: () => void
     agentDetailsId: string
 }
 
 export const useAgentDrawerFunction = ({
-    fetchGetAgentMasterData,
     agentDetailsId,
 }: IUseAgentDrawerFunction) => {
     const theme = useTheme()
@@ -26,6 +28,7 @@ export const useAgentDrawerFunction = ({
     const { sendOnboardingMutation } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
     const { setSearchText, getAgentDetails } = useAgentDetails()
+    const { getAgentMasterData } = useMasterAgentData()
 
     const circularProgressColors: [string, string, string] = [
         theme.palette.error.main,
@@ -34,8 +37,9 @@ export const useAgentDrawerFunction = ({
     ]
 
     useEffect(() => {
-        setSearchText(agentDetailsId)
-    }, [agentDetailsId, setSearchText])
+        setSearchText(agentDetailsId) // Fetch Agent Details
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [agentDetailsId])
 
     const handleClickOpen = () => {
         setOpen(true)
@@ -60,8 +64,8 @@ export const useAgentDrawerFunction = ({
                         },
                         {
                             onSuccess: () => {
-                                fetchGetAgentMasterData()
                                 getAgentDetails.refetch()
+                                getAgentMasterData.refetch()
                             },
                         }
                     )
@@ -79,8 +83,8 @@ export const useAgentDrawerFunction = ({
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
                     getAgentDetails.refetch()
+                    getAgentMasterData.refetch()
                 },
             }
         )
@@ -95,8 +99,8 @@ export const useAgentDrawerFunction = ({
             },
             {
                 onSuccess: () => {
-                    fetchGetAgentMasterData()
                     getAgentDetails.refetch()
+                    getAgentMasterData.refetch()
                 },
             }
         )
@@ -132,7 +136,7 @@ export const useAgentDrawerFunction = ({
             .filter(
                 ([key, value]) => addressFields?.includes(key) && value !== ''
             )
-            ?.map(([key, value]) => value)
+            ?.map(([, value]) => value)
             ?.join(', ')
     }
 
@@ -152,5 +156,6 @@ export const useAgentDrawerFunction = ({
         showKycDocDialog,
         circularProgressColors,
         fullAddress,
+        getAgentDetails,
     }
 }

@@ -1,21 +1,30 @@
 import { Box, Stack, Typography, alpha, styled } from '@mui/material'
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { IQuickLinks, Nullable } from 'src/utilities'
+import { useViewPort } from 'src/hooks'
+import { IQuickLinks } from 'src/utilities'
 import { QuickLinkDetailDialog } from '.'
 
 interface IQuickLinkProps {
     quickLinks: IQuickLinks[]
 }
 export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
+    const { isDesktop } = useViewPort()
     const sum = quickLinks.reduce((acc, curr) => acc + Number(curr.count), 0)
     const [searchParam, setSearchParam] = useSearchParams()
 
     return (
         <QuickLinksStyled direction="column">
             <Box display="flex" gap={1}>
-                <Box component="img" src="/assets/icons/cubes.svg" />
-                <Typography variant="h5" fontWeight={800}>
+                <Box
+                    component="img"
+                    src="/assets/icons/cubes.svg"
+                    sx={{ display: isDesktop ? 'none' : 'inherit' }}
+                />
+                <Typography
+                    variant="h5"
+                    fontWeight={800}
+                    sx={{ width: isDesktop ? 'max-content' : 'inherit' }}
+                >
                     Quick Links ({sum})
                 </Typography>
             </Box>
@@ -30,6 +39,7 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
                         key={item.label}
                         justifyContent="center"
                         width={70}
+                        justifySelf={isDesktop ? 'center' : 'flex-start'}
                     >
                         <Stack
                             bgcolor={
@@ -37,8 +47,8 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
                                     ? 'transparent'
                                     : 'background.paper'
                             }
-                            height={70}
-                            width={70}
+                            height={isDesktop ? 70 : 70}
+                            width={isDesktop ? 70 : 70}
                             border={
                                 item.count === 0
                                     ? `1px solid ${alpha('#fff', 0.6)}`
@@ -87,6 +97,7 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
 const QuickLinksStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     paddingTop: theme.spacing(2),
+    width: '100%',
 
     '.quickLinks': {
         overflow: 'scroll',

@@ -1,35 +1,39 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import {
-    Alert,
     Box,
-    Button,
     Card,
-    Divider,
+    Dialog,
     Stack,
     Typography,
     styled,
     useTheme,
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
-import { useParams } from 'react-router-dom'
-import {
-    useCountryContext,
-    useCustomerContext,
-    useMutualFundsContext,
-} from 'src/providers'
+import { useCountryContext } from 'src/providers'
+import { IVerifyOTP } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
+import { OrderCard } from './OrderCard'
 import { CustomerAuthHeader } from './customerAuthHeader'
 
-interface Props {}
+interface Props {
+    open: boolean
+    onClose?: () => void
+    verifyOTPAPIResponse?: IVerifyOTP
+    customerName: string
+    emailId: string
+}
 
-export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
+export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
+    open,
+    onClose,
+    verifyOTPAPIResponse,
+    customerName,
+    emailId,
+}) => {
     const theme = useTheme()
-    const { verifyOTPAPIResponse } = useMutualFundsContext()
     const { formatCurrency } = useCountryContext()
-    const { customerData } = useCustomerContext()
-    const { customerId, BSEStarClientCode } = useParams()
 
     const { totalPurchase, totalRedeemtion } = useMemo(() => {
         const calculateTotal = (type: string) =>
@@ -45,7 +49,12 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
         return { totalPurchase, totalRedeemtion }
     }, [verifyOTPAPIResponse?.response])
     return (
-        <>
+        <Dialog
+            open={open}
+            onClose={onClose}
+            fullScreen
+            PaperProps={{ sx: { backgroundColor: 'background.default' } }}
+        >
             <TransactionSuccessPageStyled>
                 <CustomerAuthHeader />
                 <Stack sx={{ px: 2 }}>
@@ -53,8 +62,8 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                         <Stack direction="row">
                             <Box component="div" className="avatar-container">
                                 <Box>
-                                    {!!customerData?.fullName &&
-                                        getInitials(customerData.fullName)}
+                                    {!!customerName &&
+                                        getInitials(customerName)}
                                 </Box>
                             </Box>
                             <Stack sx={{ ml: '5px' }}>
@@ -62,24 +71,22 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                                     fontWeight="bold"
                                     variant="overline"
                                 >
-                                    {!!customerData?.fullName &&
-                                        customerData.fullName}
+                                    {!!customerName && customerName}
                                 </Typography>
                                 <Typography variant="caption">
-                                    {!!customerData?.emailId &&
-                                        maskEmail(customerData.emailId)}
+                                    {!!emailId && maskEmail(emailId)}
                                 </Typography>
                             </Stack>
                         </Stack>
                     </Card>
                 </Stack>
-                <Stack sx={{ px: 2 }} alignItems="center">
+                <Stack sx={{ px: 2 }} gap={0.5} alignItems="center">
                     <Stack>
                         <CheckCircleIcon
                             // color={theme.palette.success.main}
                             sx={{
-                                fontSize: '100px',
-                                color: theme.palette.success.main,
+                                fontSize: '80px',
+                                color: theme.palette.common.lightGreen2,
                             }}
                         />
                     </Stack>
@@ -92,182 +99,15 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                             : ''}
                     </Typography>
                 </Stack>
-                {verifyOTPAPIResponse?.response?.map((item) => (
-                    <Card
-                        key={item.cartid}
-                        sx={{
-                            p: 2,
-                            mx: 2,
-                            my: 1,
-                            backgroundColor: 'background.paper',
-                            display: 'grid',
-                            gap: 1,
-                            borderRadius: 5,
-                        }}
-                    >
-                        <Stack
-                            direction="row"
-                            justifyContent="space-between"
-                            width="100%"
-                        >
-                            <Stack
-                                direction="row"
-                                gap={1}
-                                flex={1}
-                                alignItems="start"
-                            >
-                                <Stack flex={1}>
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                    >
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                fontWeight="bold"
-                                            >
-                                                Mutual Fund - {item.type}
-                                            </Typography>
-                                            <Typography
-                                                variant="h6"
-                                                width="98%"
-                                            >
-                                                {item.fundname}
-                                            </Typography>
-                                        </Stack>
-                                        <Stack>
-                                            <Typography
-                                                variant="caption"
-                                                textAlign="right"
-                                            >
-                                                {item.orderType}
-                                            </Typography>
-                                            <Typography
-                                                variant="overline"
-                                                textAlign="right"
-                                            >
-                                                {formatCurrency(item.amount)}
-                                            </Typography>
-                                        </Stack>
-                                    </Stack>
-                                    {item.status === 'Failed' ? (
-                                        <Alert
-                                            sx={{
-                                                padding: '0px 5px',
-                                                wordBreak: 'break-word',
-                                            }}
-                                            severity="error"
-                                        >
-                                            <Typography component="span">
-                                                {item.description}
-                                            </Typography>
-                                        </Alert>
-                                    ) : (
-                                        ''
-                                    )}
-                                    <Stack>
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Folio
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.folionumber}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP Start Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipStartDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                SIP End Date
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {convertTimestamp(
-                                                    item.sipEndDate
-                                                )}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Name
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandatename}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Account
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandateAccountno}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Mandate Method
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                {item.mandateType === 'X'
-                                                    ? 'Physical'
-                                                    : 'Netbanking'}
-                                            </Typography>
-                                        </Stack>
-                                        <Divider />
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                        >
-                                            <Typography variant="body2">
-                                                Agent ARN
-                                            </Typography>
-                                            <Typography variant="overline">
-                                                ----------
-                                            </Typography>
-                                        </Stack>
-                                    </Stack>
-                                </Stack>
-                            </Stack>
-                        </Stack>
-                    </Card>
-                ))}
+                <Stack my={1} mx={2} gap={2}>
+                    {verifyOTPAPIResponse?.response?.map((item) => (
+                        <OrderCard
+                            key={item.cartid}
+                            type="transaction"
+                            data={item}
+                        />
+                    ))}
+                </Stack>
                 <Card sx={{ p: 2, m: 2, borderRadius: 5 }}>
                     <Stack>
                         <Stack
@@ -276,7 +116,7 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                             justifyContent="space-between"
                         >
                             <Typography fontWeight="bold" variant="overline">
-                                Current Purchase - SIP
+                                Current Purchase
                             </Typography>
                             <Typography variant="overline">
                                 {formatCurrency(totalPurchase)}
@@ -297,20 +137,25 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = () => {
                     </Stack>
                 </Card>
             </TransactionSuccessPageStyled>
-            <Button
+            {/* <Button
                 href={`/mutual-funds/holdings/${customerId}`}
                 variant="text"
                 color="info"
                 sx={{ display: 'flex', justifyContent: 'end' }}
             >
                 Holdings
-            </Button>
-        </>
+            </Button> */}
+        </Dialog>
     )
 }
 
 const StyledFnaContainer = styled(Box)(({ theme }) => ({}))
 const TransactionSuccessPageStyled = styled(Box)(({ theme }) => ({
+    [theme.breakpoints.up('md')]: {
+        maxWidth: theme.spacing(60),
+        margin: '0 auto',
+        backgroundColor: theme.palette.common.black,
+    },
     '.profile-box': {
         backgroundColor: 'black',
     },

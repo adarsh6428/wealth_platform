@@ -47,6 +47,7 @@ export interface IAddClient {
     countryOfResidence: Nullable<string>
     customerId?: string
     addedUpdatedBy?: string
+    isCommunicationAddSame?: boolean
 }
 
 export interface IAddressesProps {
@@ -90,7 +91,7 @@ export const useDetails = () => {
         setForwardAction,
     } = useAddClientContext()
     const { confirmBeforeAction } = useGlobalContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const clientDetailsForm = useForm<TAddDetailFormSchema>({
         resolver: yupResolver(addDetailSchema),

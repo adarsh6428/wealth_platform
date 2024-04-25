@@ -4,6 +4,8 @@ import { useController, useFormContext } from 'react-hook-form'
 import {
     alphaNumericRegex,
     alphabetsRegex,
+    alphabetsnospaceRegex,
+    getDecimalRegex,
     maskString,
     numberRegex,
 } from 'src/utilities'
@@ -17,10 +19,13 @@ type ITextInputProps = OutlinedInputProps & {
     tooltip?: InputWrapperProps['tooltip']
     maxLength?: number
     alphabetsOnly?: boolean
+    alphabetsnospaceOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (value: string | number) => void
     alphaNumericOnly?: boolean
+    allowDecimal?: boolean
+    decimalPlaces?: number
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -34,7 +39,10 @@ export const TextInput: FC<ITextInputProps> = ({
     type,
     onChangeAction,
     alphabetsOnly = false,
+    alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
+    allowDecimal,
+    decimalPlaces,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -66,7 +74,6 @@ export const TextInput: FC<ITextInputProps> = ({
                             : 'background.paper',
                     fontSize: 16,
                     fontWeight: 400,
-                    height: 50,
                     borderRadius: '8px',
                 }}
                 onBlur={(e) => {
@@ -81,9 +88,12 @@ export const TextInput: FC<ITextInputProps> = ({
                 }
                 onChange={(e) => {
                     let value = e.target.value.trimStart()
+
                     if (
                         type === 'number' &&
-                        !numberRegex.test(value) &&
+                        (allowDecimal
+                            ? !getDecimalRegex(decimalPlaces).test(value)
+                            : !numberRegex.test(value)) &&
                         value !== ''
                     ) {
                         field.onChange(field.value)
@@ -98,6 +108,9 @@ export const TextInput: FC<ITextInputProps> = ({
                     }
                     if (alphabetsOnly) {
                         value = value.replace(alphabetsRegex, '')
+                    }
+                    if (alphabetsnospaceOnly) {
+                        value = value.replace(alphabetsnospaceRegex, '')
                     }
                     if (alphaNumericOnly) {
                         value = value.replace(alphaNumericRegex, '')

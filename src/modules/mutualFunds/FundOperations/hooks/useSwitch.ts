@@ -41,7 +41,7 @@ export const useSwitch = () => {
     const [page, setPage] = useState<number>(1)
 
     const { sendAuthLink } = useMutualFundsContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { holdingDetails } = useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()

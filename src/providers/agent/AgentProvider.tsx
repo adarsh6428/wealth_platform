@@ -9,7 +9,7 @@ import { useLoginStore } from '..'
 
 export const AgentProvider = () => {
     const [agentDetails, setAgentDetails] = useState<IagentDetails>()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const getAgentDetails = useQuery(
         ['getAgentUserDetail', userLoggedInData?.userid],

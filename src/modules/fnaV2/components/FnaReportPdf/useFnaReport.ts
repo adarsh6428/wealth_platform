@@ -23,7 +23,7 @@ export const useFnaReport = () => {
     const [isGeneratingPdf, setIsGeneratingPdf] = useState(false)
 
     const { customerData } = useCustomerContext()
-    const { userLoggedInData: loggedInData } = useLoginStore()
+    const { loggedInData } = useLoginStore()
 
     const reportRef = useRef<Nullable<HTMLDivElement>>(null)
     const theme = useTheme()

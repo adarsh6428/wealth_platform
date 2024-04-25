@@ -11,8 +11,8 @@ import { RetirementQuestions } from '../constants/fnaV2.constants'
 import { calculateFNA, calculateFNAScore } from '../helper'
 
 export const useFnaInfo = () => {
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId } = useParams()
-    const { userLoggedInData } = useLoginStore()
     const {
         postUserFNA,
         retirementData,

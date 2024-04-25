@@ -21,7 +21,7 @@ export const useRedemption = () => {
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
         useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =

@@ -78,7 +78,7 @@ export const useMandateRegistration = () => {
     const bseClientRegistrationId =
         bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
 
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const { setShowMandateResult } = useMFSetupFormContext()
     const { mandateRegistrationSchema } = mandateRegistrationResolver()

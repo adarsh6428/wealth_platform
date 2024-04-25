@@ -44,7 +44,7 @@ export const useActivityDetails = ({
     activeComment: string
     setActiveComment: React.Dispatch<SetStateAction<string>>
 }) => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const [customerData, setCustomerData] =
         useState<Nullable<ICustomerAllDetails>>(null)

@@ -28,7 +28,7 @@ import {
 } from 'src/utilities'
 
 export const useGoal = () => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId } = useParams()
     const { updateErrorMessage } = useAddClientContext()
 

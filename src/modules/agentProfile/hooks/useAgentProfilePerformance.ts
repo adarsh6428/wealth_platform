@@ -12,7 +12,7 @@ interface IProfilePerformanceRes {
     totalEarning: string
 }
 export const useAgentProfilePerformance = () => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const [profilePerformanceRes, setProfilePerformanceRes] =
         useState<IProfilePerformanceRes | null>(null)
 

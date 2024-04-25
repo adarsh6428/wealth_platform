@@ -1,4 +1,4 @@
-import axios, { AxiosResponse } from 'axios'
+import { AxiosResponse } from 'axios'
 import {
     FC,
     PropsWithChildren,
@@ -197,7 +197,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const getBSEClientDetailsByCustomerId = useQuery(
         ['getBseDetails', customerId, investingType],
         () =>
-            axios.get(
+            authAxios.get(
                 getApiUrl('getBseDetails', {
                     customerId: customerId ?? '',
                     investingType: investingType?.toUpperCase() ?? '',

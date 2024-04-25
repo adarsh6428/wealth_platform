@@ -156,6 +156,7 @@ const FnaProfile = ({
             messagetype: 'FNADETAILS',
             uniqueid: customerData?.customerId,
             isEmail: true,
+            isWhatsApp: true,
         })
     )
     const handleDownloadReport = async () => {

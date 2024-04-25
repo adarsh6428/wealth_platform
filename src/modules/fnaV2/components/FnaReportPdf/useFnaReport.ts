@@ -33,6 +33,7 @@ export const useFnaReport = () => {
             messagetype: 'FNADETAILS',
             uniqueid: customerData?.customerId,
             isEmail: true,
+            isWhatsApp: true,
         })
     )
 

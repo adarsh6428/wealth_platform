@@ -462,6 +462,9 @@ export const AgentKycSummaryDetails = () => {
                                                                     ''
                                                                 )
                                                             }
+                                                            kycSummaryForm.trigger(
+                                                                'addresses.1'
+                                                            )
                                                         },
                                                     }
                                                 )}

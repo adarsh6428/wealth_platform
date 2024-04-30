@@ -149,8 +149,10 @@ export function OngoingLeads({ formattedLeads }: IOngoingLeadsProps) {
                                                     {createdOn &&
                                                         format(
                                                             new Date(
-                                                                createdOn ??
-                                                                    new Date()
+                                                                createdOn.slice(
+                                                                    0,
+                                                                    -1
+                                                                ) ?? new Date()
                                                             ),
                                                             'dd MMM yyyy'
                                                         )}

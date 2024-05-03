@@ -87,7 +87,7 @@ export const RenderForm = () => {
 
     return (
         <>
-            <Stack p={2}>
+            <Stack p={2} flex={1}>
                 {currentStepGroupPages?.map((page, index) => {
                     const title = page.StepGroupName
                     if (page.VisibleCondition === 0) return null

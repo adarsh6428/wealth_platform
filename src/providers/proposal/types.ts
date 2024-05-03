@@ -1,6 +1,6 @@
 import { Nullable, TProposalFormSchema } from 'src/utilities'
 
-export interface IInitialProposalData {
+export interface IInitialProposalDataOriginal {
     UniqueId: string
     ProdPremDetals: string
     ProductID: number
@@ -15,6 +15,22 @@ export interface IInitialProposalData {
     defaultValue: string
     SavedInfo: string
     postQuotationData: { [key: string]: string }
+}
+export interface IInitialProposalData {
+    PFProductMappingFormData: IPForm[]
+    PFProductFormValueList: IPValue[]
+    PFQueryConditionMasterData: IPQueryConditionMaster[]
+    PFProposalFormData: ISavedInfo[]
+    PFProductDefualtValue: IDefaultValue[]
+}
+
+export interface IDefaultValue {
+    ControlId: string
+    Defaultvalue: string
+    Id: number
+    IsEditable: boolean
+    Isvisible: boolean
+    ValueFrom: null
 }
 
 export interface ILocalPForm extends IPForm {

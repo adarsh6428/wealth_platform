@@ -9,7 +9,7 @@ export const ProposalForm = () => {
     if (!stepGroups) return
     return (
         <Container sx={{ px: 0 }}>
-            <Stack>
+            <Stack minHeight="100dvh">
                 <Header
                     variant="secondary"
                     options={{

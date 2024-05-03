@@ -2,6 +2,8 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
+import { LoadingAnimation } from 'src/components'
+import { authAxios, getApiUrl } from 'src/http'
 import {
     LabelWithValue,
     TProposalFormSchema,
@@ -10,6 +12,7 @@ import {
 import { ProposalContext } from '.'
 import { FieldsWithRepeater } from './constants'
 import {
+    createDefaultInputValue,
     createDefaultPValue,
     createPQueryConditionMasterByControlId,
     createPValueByControlId,
@@ -20,6 +23,7 @@ import { newPQueryConditionMaster } from './masters'
 import { mockData } from './mockData'
 import {
     ControlTypeEnum,
+    IDefaultValue,
     IInitialProposalData,
     ILocalPForm,
     ILocalPValue,
@@ -28,6 +32,12 @@ import {
     IPValue,
     IPartialSaveForm,
 } from './types'
+
+// SavedInfo -> PFProposalFormData
+// PForm -> PFProductMappingFormData
+// PQueryConditionMaster -> PFQueryConditionMasterData
+// PFProductDefualtValue ??
+// PFProductFormValueList ??
 
 export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const [pForm, setPForm] = useState<IPForm[]>()
@@ -61,7 +71,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         initialData: IInitialProposalData,
         pForm: IPForm[]
     ) => {
-        if (!initialData?.PValue) return
+        if (!initialData?.PFProductFormValueList) return
         const repeaterFieldIds = pForm
             ?.filter(
                 ({ ControlType }) =>
@@ -69,46 +79,89 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     ControlType === ControlTypeEnum.RepeaterInGroup
             )
             .map(({ ControlId }) => ControlId)
-        const pValue: IPValue[] = JSON.parse(initialData?.PValue)
+        const pValue: IPValue[] = initialData?.PFProductFormValueList
+
         const pValueByControlId = createPValueByControlId(pValue)
+        const defaultValuesInputField = createDefaultInputValue(
+            initialData.PFProductDefualtValue
+        )
         const defaultValues = createDefaultPValue(
             pValueByControlId,
             repeaterFieldIds
         )
 
         setPFormDefaultValues(defaultValues)
-        const savedInfo = JSON.parse(initialData?.SavedInfo)
+        const savedInfo = initialData?.PFProposalFormData
         const savedValues = createSavedInfoByControlId(
             savedInfo,
             repeaterFieldIds
         )
-        form.reset({ ...defaultValues, ...savedValues })
+        form.reset({
+            ...defaultValuesInputField,
+            ...defaultValues,
+            ...savedValues,
+        })
     }
 
     const getInitalProposalValues = useQuery(
-        ['getProposalInitialData'],
-        () => Promise.resolve(true),
+        ['getProposalFormData'],
+        () =>
+            authAxios.post(
+                getApiUrl('getProposalFormData', {
+                    productId: '60020',
+                    partnerId: '1',
+                    sameProposer: '1',
+                })
+            ),
         {
-            onSuccess: () => {
-                const response = mockData as IInitialProposalData
+            onSuccess: (res) => {
+                const data = JSON.parse(res.data.response)
+                const response = data?.Responce as IInitialProposalData
+                console.log({ response, SampleResponse: mockData })
+                // const response = mockData as IInitialProposalData
                 setInitialData(response)
-                const pForm: IPForm[] = JSON.parse(response.PForm)
-                const pValue: IPValue[] = JSON.parse(response.PValue)
-                const ProdPremDetals = JSON.parse(response.ProdPremDetals)
-                const SavedInfo = JSON.parse(response.SavedInfo)
-                const PQueryConditionMaster = JSON.parse(
-                    response.PQueryConditionMaster
+
+                const defaultInputFields =
+                    response?.PFProductDefualtValue.reduce(
+                        (acc, curr) => ({ ...acc, [curr.ControlId]: curr }),
+                        {} as Record<string, IDefaultValue>
+                    )
+
+                const pForm: IPForm[] = response?.PFProductMappingFormData?.map(
+                    (item) => {
+                        if (defaultInputFields[item.ControlId]) {
+                            return {
+                                ...item,
+                                EnableCondition: defaultInputFields[
+                                    item.ControlId
+                                ].IsEditable
+                                    ? 1
+                                    : 0,
+                                VisibleCondition: defaultInputFields[
+                                    item.ControlId
+                                ].Isvisible
+                                    ? 1
+                                    : 0,
+                            }
+                        }
+                        return item
+                    }
                 )
-                const defaultValue = JSON.parse(response.defaultValue)
+                // JSON.parse(response.PFProductMappingFormData)
+                const pValue: IPValue[] = response.PFProductFormValueList
+                // const ProdPremDetals = response?.ProdPremDetals
+                const SavedInfo = response.PFProposalFormData
+                const PQueryConditionMaster =
+                    response.PFQueryConditionMasterData
 
                 console.log({
                     APIResponse: response,
                     pForm,
                     pValue,
                     PQueryConditionMaster,
-                    ProdPremDetals,
+                    // ProdPremDetals,
                     SavedInfo,
-                    defaultValue,
+                    defaultValues: initialData?.PFProductDefualtValue,
                 })
                 // setPForm(pForm)
                 const pValueByControlId = createPValueByControlId(pValue)
@@ -185,14 +238,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     }, [pForm])
 
     const pQueryConditionMasterObj = useMemo(() => {
-        if (!initialData?.PQueryConditionMaster) return
+        if (!initialData?.PFQueryConditionMasterData) return
         const PQueryConditionMaster =
             newPQueryConditionMaster as IPQueryConditionMaster[]
         // const PQueryConditionMaster = JSON.parse(
         //     initialData?.PQueryConditionMaster
         // ) as IPQueryConditionMaster[]
         return createPQueryConditionMasterByControlId(PQueryConditionMaster)
-    }, [initialData?.PQueryConditionMaster])
+    }, [initialData?.PFQueryConditionMasterData])
 
     const { handleBulkChangeAction, handleControlChange } = useControlChange({
         pForm,
@@ -292,6 +345,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     return (
         <ProposalContext.Provider value={value}>
             {/* <Button onClick={onPartialSaveForm}>save</Button> */}
+            {getInitalProposalValues?.isLoading && <LoadingAnimation />}
             <FormProvider {...form}>{children}</FormProvider>
         </ProposalContext.Provider>
     )

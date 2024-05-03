@@ -1,5 +1,6 @@
 import { TProposalFormSchema } from 'src/utilities'
 import {
+    IDefaultValue,
     ILocalPValue,
     IPForm,
     IPFormObj,
@@ -54,6 +55,17 @@ export const createPValueByControlId = (pValue: IPValue[]) => {
     })
     return pValueByControlIdSorted
 }
+
+export const createDefaultInputValue = (
+    PFProductDefualtValue: IDefaultValue[]
+) =>
+    PFProductDefualtValue?.reduce(
+        (acc, curr) => ({
+            ...acc,
+            [curr.ControlId]: curr.Defaultvalue,
+        }),
+        {} as Record<string, string | number>
+    )
 
 export const createDefaultPValue = (
     pValueByControlId: Record<string, ILocalPValue[]>,

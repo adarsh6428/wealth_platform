@@ -69,7 +69,7 @@ export const useBankAccounts = ({
                         bankName: yup.string(),
                         bankAccountNumber: yup
                             .string()
-                            .required('Bank Name is required'),
+                            .required('Account Number is required'),
                         ifscCode: yup
                             .string()
                             .required('IFSC Code is required')

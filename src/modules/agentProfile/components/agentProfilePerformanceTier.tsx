@@ -16,7 +16,7 @@ import { useAgentProfilePerformance } from '..'
 
 export const AgentProfilePerformanceTier = () => {
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { profilePerformanceRes } = useAgentProfilePerformance()
     return (
         <AgentProfilePerformanceTierStyles>

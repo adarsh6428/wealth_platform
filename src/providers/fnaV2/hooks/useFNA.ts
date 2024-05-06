@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { investingAttitude } from 'src/modules/fnaV2/constants/fnaV2.constants'
 import { LifeStageOptions } from 'src/modules/goalsV2/goals.constants'
 import {
     IClientFnaResponse,
@@ -46,7 +45,6 @@ export const useFNA = () => {
                 })
                 const allFna = parsedData?.find(({ fnaId }) => fnaId === 'all')
                 fnaForm.reset(allFna?.input?.formValues)
-                console.log(res)
             },
             onError: (error: AxiosError) => console.log(error),
         }
@@ -55,7 +53,7 @@ export const useFNA = () => {
         ['customerfna'],
         (values: IPostFna) => authAxios.post(getApiUrl('customerfna'), values),
         {
-            onSuccess: (res) => getClientFna.refetch(),
+            // onSuccess: (res) => getClientFna.refetch(),
             onError: (error) => console.log(error),
         }
     )

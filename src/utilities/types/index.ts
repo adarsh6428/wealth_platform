@@ -2,6 +2,7 @@
 export * from './addClient.types'
 export * from './agentActivities.types'
 export * from './agentDetails.types'
+export * from './auth.types'
 export * from './customer.types'
 export * from './fnaV2.types'
 export * from './generic.types'

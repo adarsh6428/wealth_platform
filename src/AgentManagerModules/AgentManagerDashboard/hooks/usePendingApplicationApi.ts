@@ -5,7 +5,7 @@ import { useAgentManagerStore } from 'src/providers'
 const QUERY_KEY = 'getCustomersWithPendingApplications'
 
 export const usePendingApplicationApi = () => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     return useQuery({
         queryKey: [QUERY_KEY],
         queryFn: () =>

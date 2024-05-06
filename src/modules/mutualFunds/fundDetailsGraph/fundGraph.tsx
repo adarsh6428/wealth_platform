@@ -75,7 +75,7 @@ export const FundGraph = ({
                         display: false,
                     },
                     y: {
-                        // display: false,
+                        display: false,
                     },
                 },
                 plugins: {

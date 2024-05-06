@@ -189,7 +189,9 @@ export function Holdings() {
                                         lineHeight={theme.spacing(4)}
                                     >
                                         {symbol}
-                                        {holdingSummaryValues.totalValue}
+                                        {holdingSummaryValues.totalValue.toFixed(
+                                            2
+                                        )}
                                     </Typography>
                                     <Typography
                                         variant="caption"

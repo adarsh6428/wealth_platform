@@ -159,7 +159,7 @@ const FNAScore = () => {
     const score = clientFnaData?.custFnaScore ?? 0
     const getColor = () => {
         if (score > 7) return theme.palette.common.lightGreen
-        if (score > 4 && score < 7) return theme.palette.error.dark
+        if (score > 4) return theme.palette.error.dark
         return theme.palette.error.main
     }
     const color = getColor()

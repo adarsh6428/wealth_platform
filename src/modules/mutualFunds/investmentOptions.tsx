@@ -193,6 +193,12 @@ const InvestmentForm = ({
                             type="number"
                             variant="light"
                             placeholder="Enter Number of installments"
+                            onChangeAction={(value) =>
+                                formData.setValue(
+                                    'installments',
+                                    !value ? '' : Number(value)
+                                )
+                            }
                         />
                         <Typography variant="caption">
                             ( Min {minimumInstallmentNo} , Max{' '}

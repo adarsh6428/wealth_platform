@@ -18,7 +18,7 @@ export const useHomePage = () => {
     const [pendingApplications, setPendingApplications] =
         useState<Nullable<IQuickLinksData[]>>(null)
     const [selectedDate, setSelectedDate] = useState(new Date())
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const data = {
         startDate: format(selectedDate, 'dd-MM-yyyy'),

@@ -42,7 +42,7 @@ export const useMasterAgentData = () => {
 
     const { triggerSendOnboarding } = useSendOnboarding()
     const { updateAgentDetail } = useUpdateAgent()
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const pageSize = '20'
 
@@ -311,7 +311,7 @@ export const useMasterAgentData = () => {
 
 export const useRoleMasterData = () => {
     const [roleMasterData, setRoleMasterData] = useState<RoleMasterData[]>([])
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const getRoleMasterData = useQuery(
         ['getRoleMasterData'],
@@ -336,7 +336,7 @@ export const useRoleMasterData = () => {
 }
 
 export const useSaveUserData = () => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const saveUserDataForm = useForm({
         defaultValues: {

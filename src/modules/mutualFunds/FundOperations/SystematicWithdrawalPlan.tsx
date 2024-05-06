@@ -33,6 +33,7 @@ export function SystematicWithdrawalPlan() {
         installmentRange,
         amountRange,
         isAPIsLoading,
+        isAllowed,
     } = useSystematicWithdrawal()
 
     const unitsBreakdownData = useMemo(
@@ -43,7 +44,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
                 amount:
                     (exitLoadData?.totalLockedUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'redemption',
@@ -51,7 +52,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
                 amount:
                     (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'total',
@@ -59,7 +60,7 @@ export function SystematicWithdrawalPlan() {
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
                 amount:
                     (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
         ],
         [
@@ -70,6 +71,7 @@ export function SystematicWithdrawalPlan() {
         ]
     )
     const { isDesktop } = useViewPort()
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -127,6 +129,9 @@ export function SystematicWithdrawalPlan() {
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
                                         cardType="SWP"
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>
@@ -134,7 +139,7 @@ export function SystematicWithdrawalPlan() {
                                 unitsBreakdownData={unitsBreakdownData}
                                 highlightId="redemption"
                             />
-                            <CutOffTimings />
+                            <CutOffTimings mb={2.5} />
                         </Stack>
                         <ButtonContainer
                             sx={{

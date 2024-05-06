@@ -24,7 +24,7 @@ import { CommentDrawer } from './CommentDrawer'
 
 export const ProspectComments = () => {
     const { openFilePreview } = useGlobalContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const handleCommentMenuOpen = (
         event: React.MouseEvent<HTMLButtonElement>,

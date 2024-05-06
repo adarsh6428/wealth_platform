@@ -20,6 +20,7 @@ export function Redemption() {
     const { formatCurrency } = useCountryContext()
 
     const {
+        isAllowed,
         form,
         handleRedemptionSubmit,
         bankAccountOptions,
@@ -40,15 +41,16 @@ export function Redemption() {
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
                 amount:
                     (exitLoadData?.totalLockedUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'redemption',
                 label: 'For Redemption',
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
+
                 amount:
                     (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
             {
                 id: 'total',
@@ -56,7 +58,7 @@ export function Redemption() {
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
                 amount:
                     (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
             },
         ],
         [
@@ -121,6 +123,9 @@ export function Redemption() {
                                         exitLoadData={exitLoadData}
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>

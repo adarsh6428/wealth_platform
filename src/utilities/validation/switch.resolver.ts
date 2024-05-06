@@ -26,7 +26,10 @@ export const switchResolver = ({
                       .number()
                       .required('Required field')
                       .min(minAmount)
-                      .max(maxAmount)
+                      .max(
+                          maxAmount,
+                          `Amount must be less than or equal to ${maxAmount.toFixed(2)}`
+                      )
                       //   .test(
                       //       'amount',
                       //       `Amount should be in multiple of ${amountMultiplier}`,

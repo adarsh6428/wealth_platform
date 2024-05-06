@@ -62,6 +62,7 @@ export default function Login() {
                                                 name="mobileNumber"
                                                 label="Phone Number"
                                                 variant="dark"
+                                                numericOnly
                                                 maxLength={10}
                                             />
                                             <LoadingButton

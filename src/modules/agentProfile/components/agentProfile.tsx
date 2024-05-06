@@ -48,7 +48,7 @@ import { useAgentProfilePerformance } from '..'
 export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { agentDetails } = useAgentContext()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)

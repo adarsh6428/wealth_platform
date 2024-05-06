@@ -1,11 +1,11 @@
-import { differenceInYears } from 'date-fns'
+import { compareDesc, differenceInYears } from 'date-fns'
 import { FC, PropsWithChildren, useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { Outlet, useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { ProfileShortName } from 'src/modules/addClient/constant'
 import { useCustomerStore } from 'src/modules/addClient/hooks'
-import { ICustomerAllDetails, Nullable } from 'src/utilities'
+import { ICustomerAllDetails, IDocDetail, Nullable } from 'src/utilities'
 import { countryMasters, stateMasters } from 'src/utilities/masters'
 import { CustomerContext } from './context'
 
@@ -39,6 +39,7 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
         profilePhoto,
         permanentAddress,
         communicationAddress,
+        fnaReportLink,
     } = useMemo(() => {
         let fullAddress = 'Not Available'
         let bankAddress = ''
@@ -107,8 +108,22 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             customerData?.docDetails?.find(
                 (doc) => doc.shortname === ProfileShortName
             )?.docpath ?? '/assets/icons/addUserIcon.svg'
+        const fnaReportLink =
+            customerData?.docDetails?.reduce(
+                (prev: Nullable<IDocDetail>, current) =>
+                    current.shortname === 'FNA' &&
+                    (!prev ||
+                        compareDesc(
+                            new Date(prev?.addeddate),
+                            new Date(current.addeddate)
+                        ) > 0)
+                        ? current
+                        : prev,
+                null
+            )?.docpath ?? null
 
         return {
+            fnaReportLink,
             fullAddress,
             userAge,
             bankAddress,
@@ -129,11 +144,13 @@ export const CustomerProvider: FC<PropsWithChildren> = () => {
             profilePhoto,
             communicationAddress,
             permanentAddress,
+            fnaReportLink,
         }),
         [
             bankAddress,
             communicationAddress,
             customerData,
+            fnaReportLink,
             fullAddress,
             getCustomer,
             permanentAddress,

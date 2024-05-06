@@ -99,10 +99,7 @@ const SavingsAndDebt = () => {
         {
             icon: '/assets/icons/toll.svg',
             title: 'Total Savings',
-            color:
-                savings > recommendedSavings
-                    ? theme.palette.common.lightGreen
-                    : theme.palette.common.redWarning,
+            color: theme.palette.common.lightGreen,
             subtitle: 'vs Ideal Savings',
             yours: formatCurrency(savings ?? 0, {
                 notation: 'compact',
@@ -124,10 +121,7 @@ const SavingsAndDebt = () => {
             recommended: `Less than ${formatCurrency(recommendedDebt, {
                 notation: 'compact',
             })}`,
-            color:
-                debt < recommendedDebt
-                    ? theme.palette.common.lightGreen
-                    : theme.palette.common.redWarning,
+            color: theme.palette.common.redWarning,
             chipText: `${debtPercent}% OF SAVINGS`,
             chipColor: debt < recommendedDebt ? '#185A27' : '#6A2320',
             image: '/assets/images/report-debt.png',

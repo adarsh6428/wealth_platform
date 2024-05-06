@@ -17,6 +17,7 @@ import {
     useFnaGoalContext,
 } from 'src/providers'
 import { Nullable } from 'src/utilities'
+import { getFnaScoreColor } from '../helper'
 import { DueDateComponent } from './DueDateComponent'
 import { AnalysisFuturePlanning } from './GoalsPlanning'
 import { KnowMoreDialog } from './KnowMoreDialog'
@@ -123,12 +124,7 @@ export const FinancialAnalysis = () => {
 }
 
 const FNAScore = ({ score }: { score: number }) => {
-    const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'error.dark'
-        return 'error.main'
-    }
-    const color = getColor()
+    const color = getFnaScoreColor(score)
     return (
         <Stack
             justifyContent="space-between"
@@ -160,12 +156,7 @@ const FNAScore = ({ score }: { score: number }) => {
     )
 }
 const FinancialStabilityCard = ({ score }: { score: number }) => {
-    const getColor = () => {
-        if (score > 7) return 'common.lightGreen'
-        if (score > 4 && score < 7) return 'error.dark'
-        return 'error.main'
-    }
-    const color = getColor()
+    const color = getFnaScoreColor(score)
     return (
         <Card sx={{ borderRadius: 4, border: 1, borderColor: color, p: 2 }}>
             <Box

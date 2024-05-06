@@ -96,6 +96,7 @@ export const AgentOnboardingLogin = () => {
                                     autoComplete="off"
                                     maxLength={10}
                                     readOnly
+                                    numericOnly
                                     onFocus={(e) =>
                                         e.target.removeAttribute('readonly')
                                     }

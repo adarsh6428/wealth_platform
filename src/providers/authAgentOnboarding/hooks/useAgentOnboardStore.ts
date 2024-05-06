@@ -4,26 +4,39 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { IAgentLoginAPIData } from '../types'
 
 interface IAgentSessionData extends IAgentLoginAPIData {
-    loginTime: Date
+    loginTime: Nullable<Date>
 }
 
-interface PersistStore {
-    agentLoggedInData: Nullable<IAgentSessionData>
-    setAgentLoggedInData: (value: Nullable<IAgentLoginAPIData>) => void
+interface PersistStoreAgentOnboard {
+    loggedInData: Nullable<IAgentSessionData>
+    setLoggedInData: (value: Nullable<IAgentLoginAPIData>) => void
     reset: () => void
+    expireLogin: () => void
 }
 
 export const useAgentOnboardStore = create(
-    persist<PersistStore>(
+    persist<PersistStoreAgentOnboard>(
         (set) => ({
-            agentLoggedInData: null,
-            setAgentLoggedInData: (value: Nullable<IAgentLoginAPIData>) =>
+            loggedInData: null,
+            setLoggedInData: (value: Nullable<IAgentLoginAPIData>) =>
                 set({
-                    agentLoggedInData: value
+                    loggedInData: value
                         ? { ...value, loginTime: new Date() }
                         : null,
                 }),
-            reset: () => set({ agentLoggedInData: null }),
+            expireLogin: () =>
+                set((state) => {
+                    if (state.loggedInData) {
+                        return {
+                            loggedInData: {
+                                ...state.loggedInData,
+                                loginTime: null,
+                            },
+                        }
+                    }
+                    return state
+                }),
+            reset: () => set({ loggedInData: null }),
         }),
         {
             name: 'agent-onboard-storage',

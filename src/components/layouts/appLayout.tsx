@@ -57,7 +57,11 @@ const HomeHeader = () => {
     const location = useLocation()
     const navigate = useNavigate()
     const { pathname } = location
-    const { userLoggedInData, expireLogin, reset } = useLoginStore()
+    const {
+        loggedInData: userLoggedInData,
+        expireLogin,
+        reset,
+    } = useLoginStore()
 
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
     const open = Boolean(anchorEl)

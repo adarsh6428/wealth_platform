@@ -135,6 +135,7 @@ export function AddDetail() {
                                     placeholder="Enter phone number"
                                     type="number"
                                     variant="dark"
+                                    numericOnly
                                 />
                                 <AutoCompleteInput
                                     placeholder="Select Phone Holder"

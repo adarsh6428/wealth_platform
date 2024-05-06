@@ -36,7 +36,7 @@ export interface IActivitySidebar {
 }
 
 export const useAgentActivityTypeData = () => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const [activityTypeList, setActivityTypeList] = useState<IActivityType[]>(
         []
     )
@@ -96,7 +96,7 @@ interface IAgentActivityReporteeData {
 }
 
 export const useAgentActivityReporteeData = () => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const [agentActivityReporteeData, setAgentActivityReporteeData] = useState<
         IAgentActivityReporteeData[]
     >([])

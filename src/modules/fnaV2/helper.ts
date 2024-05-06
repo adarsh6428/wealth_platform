@@ -27,6 +27,12 @@ export const getRecommendedBackupSavings = ({
     return monthlySpend * (mapIncomeStabilityMultiplier[incomeStability] ?? 0)
 }
 
+export const getFnaScoreColor = (score: number) => {
+    if (score > 7) return 'common.lightGreen'
+    if (score > 4) return 'error.dark'
+    return 'error.main'
+}
+
 const getAgeFNAScore = (dob: string | Date) => {
     const age = differenceInYears(new Date(), new Date(dob))
     switch (true) {

@@ -65,7 +65,6 @@ export const PhysicalMandateVerification: FC<
                         'bseRegisteredMandateid',
                         resData.bseRegisteredMandateid
                     )
-                    getMandatesFromBse.refetch()
                 },
             }
         )

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { useQuery } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { useDebounce } from 'src/hooks'
-import { getApiUrl } from 'src/http'
+import { authAxios, getApiUrl } from 'src/http'
 import { useHoldingsContext } from 'src/providers'
 import { IExitLoadDetail, Nullable } from 'src/utilities'
 
@@ -33,7 +33,7 @@ export const useExitLoad = ({
     const getExitLoad = useQuery(
         ['postExitLoad', !isUnitSelected ? debouncedAmount : debouncedUnit],
         () =>
-            axios.post(getApiUrl('postExitLoad'), {
+            authAxios.post(getApiUrl('postExitLoad'), {
                 clientCode: BSEStarClientCode,
                 folioNo: folioNumber,
                 schemeCode: schemeCode ?? '',

@@ -1,18 +1,38 @@
-import { Grid, Stack, Typography, useTheme } from '@mui/material'
+import { Box, Grid, Stack, Typography, useTheme } from '@mui/material'
 import { Line } from 'react-chartjs-2'
+import { FormProvider } from 'react-hook-form'
+import { DropDown } from 'src/components'
+import { DefaultAgentOption } from '../constant'
 import { dummyOtherBusinessGraphData, otherBusiness } from '../dummyData'
 import { backgroundGradient } from '../helper.agentManager'
+import { useAgentManagerPipeLine } from '../hooks'
 import { BusinessCard } from './BusinessCard'
 
 export const AgentManagerOtherBusiness = () => {
     const theme = useTheme()
+    const { allUserOption, agentDropDownForm } = useAgentManagerPipeLine()
     return (
         <>
-            <Typography fontSize={36} fontWeight={900}>
+            {/* <Typography fontSize={36} fontWeight={900}>
                 Other Business
-            </Typography>
-
-            <Grid container spacing={3}>
+            </Typography> */}
+            <Stack direction="row" gap={2} alignItems="center">
+                <Typography
+                    fontSize={36}
+                    fontWeight={900}
+                    sx={{ whiteSpace: { md: 'nowrap' } }}
+                >
+                    Other Business
+                </Typography>
+                <Box sx={{ flexGrow: 1, width: { md: '100%' } }} />
+                <FormProvider {...agentDropDownForm}>
+                    <DropDown
+                        name="agent"
+                        options={[DefaultAgentOption, ...allUserOption]}
+                    />
+                </FormProvider>
+            </Stack>
+            <Grid container spacing={3} display="block">
                 {otherBusiness.map(({ label, details }, index) => (
                     <Grid
                         item
@@ -25,7 +45,9 @@ export const AgentManagerOtherBusiness = () => {
                         direction="column"
                         order={{ xs: index + 1, md: 'unset' }}
                     >
-                        <Typography variant="h4">{label}</Typography>
+                        <Typography variant="h4" fontWeight={800}>
+                            {label}
+                        </Typography>
                         <BusinessCard {...details} />
                     </Grid>
                 ))}

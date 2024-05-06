@@ -15,7 +15,7 @@ export const useDirectSale = (
     setShowLoader: React.Dispatch<SetStateAction<boolean>>
 ) => {
     const { customerId } = useParams()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const handleProductSale = (link?: string) => {
         if (!link) return

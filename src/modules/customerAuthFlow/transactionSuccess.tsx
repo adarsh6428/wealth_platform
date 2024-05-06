@@ -10,7 +10,7 @@ import {
 } from '@mui/material'
 import { FC, PropsWithChildren, useMemo } from 'react'
 import { useCountryContext } from 'src/providers'
-import { ICustomerAllDetails, IVerifyOTP, Nullable } from 'src/utilities'
+import { IVerifyOTP } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { maskEmail } from 'src/utilities/helpers/maskingData'
 import { getInitials } from 'src/utilities/helpers/nameInitials'
@@ -21,14 +21,16 @@ interface Props {
     open: boolean
     onClose?: () => void
     verifyOTPAPIResponse?: IVerifyOTP
-    customerData: Nullable<ICustomerAllDetails>
+    customerName: string
+    emailId: string
 }
 
 export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
     open,
     onClose,
     verifyOTPAPIResponse,
-    customerData,
+    customerName,
+    emailId,
 }) => {
     const theme = useTheme()
     const { formatCurrency } = useCountryContext()
@@ -60,8 +62,8 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                         <Stack direction="row">
                             <Box component="div" className="avatar-container">
                                 <Box>
-                                    {!!customerData?.fullName &&
-                                        getInitials(customerData.fullName)}
+                                    {!!customerName &&
+                                        getInitials(customerName)}
                                 </Box>
                             </Box>
                             <Stack sx={{ ml: '5px' }}>
@@ -69,12 +71,10 @@ export const TransactionSuccess: FC<PropsWithChildren<Props>> = ({
                                     fontWeight="bold"
                                     variant="overline"
                                 >
-                                    {!!customerData?.fullName &&
-                                        customerData.fullName}
+                                    {!!customerName && customerName}
                                 </Typography>
                                 <Typography variant="caption">
-                                    {!!customerData?.emailId &&
-                                        maskEmail(customerData.emailId)}
+                                    {!!emailId && maskEmail(emailId)}
                                 </Typography>
                             </Stack>
                         </Stack>

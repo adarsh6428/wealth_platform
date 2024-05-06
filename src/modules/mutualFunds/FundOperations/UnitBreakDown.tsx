@@ -58,9 +58,8 @@ export const UnitBreakDown = ({
                                 Applicable NAV
                             </Typography>
                             <Typography variant="body2">
-                                {formatCurrency(holdingDetails?.nav ?? 0, {
-                                    maximumFractionDigits: 2,
-                                })}{' '}
+                                {Math.trunc((holdingDetails?.nav ?? 0) * 100) /
+                                    100}{' '}
                                 ({format(new Date(), 'dd MMM, yy')})
                             </Typography>
                         </Stack>

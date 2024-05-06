@@ -462,6 +462,9 @@ export const AgentKycSummaryDetails = () => {
                                                                     ''
                                                                 )
                                                             }
+                                                            kycSummaryForm.trigger(
+                                                                'addresses.1'
+                                                            )
                                                         },
                                                     }
                                                 )}
@@ -512,7 +515,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Line 2 *"
+                                                    label="Line 2"
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
@@ -574,6 +577,7 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         autoComplete="off"
+                                                        alphabetsOnly
                                                     />
                                                 )}
 
@@ -588,6 +592,7 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     label="City *"
+                                                    alphabetsOnly
                                                     autoComplete="off"
                                                 />
                                                 <TextInput

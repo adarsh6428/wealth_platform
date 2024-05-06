@@ -32,7 +32,7 @@ export const BusinessCard: React.FC<IBusinessCard> = ({
         >
             <Stack direction="row" columnGap={3}>
                 <Box>
-                    <Typography variant="h4">
+                    <Typography variant="h4" fontWeight={800}>
                         {formatCurrency(total)}
                     </Typography>
                     <Typography
@@ -43,7 +43,9 @@ export const BusinessCard: React.FC<IBusinessCard> = ({
                     </Typography>
                 </Box>
                 <Box>
-                    <Typography variant="h4">{score}</Typography>
+                    <Typography variant="h4" fontWeight={800}>
+                        {score}
+                    </Typography>
                     <Typography
                         variant="body1"
                         color={alpha(theme.palette.common.white, 0.5)}

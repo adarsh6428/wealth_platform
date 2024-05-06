@@ -103,7 +103,6 @@ import {
 } from './modules/mutualFunds'
 
 import { AuthStatus } from './modules/static'
-import Goals from './pages/goals'
 import {
     AddClientProvider,
     AgentManagerAuthProvider,
@@ -117,7 +116,6 @@ import {
     FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
-    GoalsProvider,
     HealthMemberProvider,
     HealthProvider,
     HoldingsProvider,
@@ -526,15 +524,6 @@ function App() {
                                                         }
                                                     />
                                                 </Route>
-                                                <Route
-                                                    element={<GoalsProvider />}
-                                                >
-                                                    <Route
-                                                        path="/:customerId/goals"
-                                                        element={<Goals />}
-                                                    />
-                                                </Route>
-
                                                 <Route
                                                     element={<HealthProvider />}
                                                 >

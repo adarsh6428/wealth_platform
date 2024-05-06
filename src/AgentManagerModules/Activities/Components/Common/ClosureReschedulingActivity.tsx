@@ -131,7 +131,7 @@ const SecondaryComment = ({
     AgentData,
 }: ISecondaryComment) => {
     type StageType = 'REQUEST_CLOSED' | 'REQUEST_RESCHEDULE'
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const [currentDialogStatus, setCurrentDialogStatus] = useState<
         'APPROVED' | 'DENIED'
     >('DENIED')

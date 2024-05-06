@@ -1,4 +1,4 @@
-import { Close, ContentCopyOutlined, InfoOutlined } from '@mui/icons-material'
+import { Close, ContentCopyOutlined } from '@mui/icons-material'
 import CardMembershipIcon from '@mui/icons-material/CardMembership'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import {
@@ -133,9 +133,6 @@ export function MFDetails() {
                 options={{
                     text: {
                         title: 'Mutual Fund Details',
-                    },
-                    icon: {
-                        secondary: <InfoOutlined />,
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -303,11 +300,21 @@ export function MFDetails() {
                                     direction="row"
                                 >
                                     <Typography variant="caption">
-                                        NAV: {holdingDetails?.nav.toFixed(2)}
+                                        NAV:{' '}
+                                        {Number(
+                                            Math.trunc(
+                                                (holdingDetails?.nav ?? 0) * 100
+                                            ) / 100
+                                        ).toFixed(2)}
                                     </Typography>
                                     <Typography variant="caption">
                                         Units:{' '}
-                                        {holdingDetails?.units.toFixed(2)}
+                                        {Number(
+                                            Math.trunc(
+                                                (holdingDetails?.units ?? 0) *
+                                                    100
+                                            ) / 100
+                                        ).toFixed(2)}
                                     </Typography>
                                 </Stack>
                             </Card>

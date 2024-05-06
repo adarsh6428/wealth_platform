@@ -20,7 +20,7 @@ import { useLoginStore } from 'src/providers'
 
 export const AgentGoalList = () => {
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const [goalTimeFilter, setGoalTimeFilter] = useState('ongoing')
 
     const handleChangeGoalTime = (event: SelectChangeEvent) => {

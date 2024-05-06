@@ -30,7 +30,7 @@ export const useMyAgentsFunction = () => {
         id: '0',
     })
 
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const {
         masterAgentData,
         getAgentMasterData,

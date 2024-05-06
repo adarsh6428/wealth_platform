@@ -17,6 +17,7 @@ interface IAmountUnitCard {
     exitLoadData: Nullable<IExitLoadData>
     setIsUnitSelected: (value: React.SetStateAction<boolean>) => void
     isUnitSelected: boolean
+    isFieldSwitchDisabled?: boolean
 }
 
 export const AmountUnitCard = ({
@@ -25,6 +26,7 @@ export const AmountUnitCard = ({
     exitLoadData,
     isUnitSelected,
     setIsUnitSelected,
+    isFieldSwitchDisabled,
 }: IAmountUnitCard) => {
     const { formatCurrency } = useCountryContext()
     const { holdingDetails } = useHoldingsContext()
@@ -37,12 +39,10 @@ export const AmountUnitCard = ({
             form.setValue(
                 'amount',
                 Number(
-                    Math.trunc(
-                        (exitLoadData?.totalAvailableUnits ?? 0) *
-                            (holdingDetails?.nav ?? 0) *
-                            100
-                    ) / 100
-                ).toFixed(2)
+                    ((exitLoadData?.totalAvailableUnits ?? 0) *
+                        Math.trunc((holdingDetails?.nav ?? 0) * 100)) /
+                        100
+                ).toFixed(2) // To match value with Backend
             )
             form.clearErrors()
             return
@@ -52,6 +52,7 @@ export const AmountUnitCard = ({
         form.setValue('amount', '')
         form.clearErrors()
     }
+
     return (
         <Card
             sx={{
@@ -64,6 +65,7 @@ export const AmountUnitCard = ({
         >
             <Stack justifyContent="space-between" direction="column" gap={1}>
                 <AmountUnitSection
+                    isFieldSwitchDisabled={isFieldSwitchDisabled}
                     isUnitSelected={isUnitSelected}
                     setIsUnitSelected={setIsUnitSelected}
                 />

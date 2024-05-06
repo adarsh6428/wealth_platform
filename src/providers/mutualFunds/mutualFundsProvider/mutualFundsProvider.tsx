@@ -39,7 +39,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>(null)
 
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
 
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({

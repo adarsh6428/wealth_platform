@@ -27,18 +27,19 @@ import { IAgentLabels } from 'src/utilities'
 import { useMyAgentsFunction } from '../hooks'
 
 const CustomFooter = ({
-    pageIndex,
-    setPageIndex,
     pageSize,
     agentRowsCount,
 }: {
-    pageIndex: string
-    setPageIndex: React.Dispatch<SetStateAction<string>>
     pageSize: string
     agentRowsCount: IAgentLabels[] | undefined
 }) => {
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const category = searchParams.get('category')
+    const page = searchParams.get('page')
+    const updateURLParams = (key: string, value: string) => {
+        searchParams.set(key, value)
+        setSearchParams(searchParams)
+    }
     return (
         <Stack
             sx={{
@@ -49,15 +50,15 @@ const CustomFooter = ({
             }}
         >
             <Box>
-                {pageIndex !== '0' && (
+                {parseInt(page ?? '0', 10) !== 0 && (
                     <Button
                         variant="text"
                         color="primary"
                         onClick={() =>
-                            setPageIndex((prevIndex) => {
-                                const pgId = parseInt(prevIndex, 10) - 1
-                                return pgId.toString()
-                            })
+                            updateURLParams(
+                                'page',
+                                (parseInt(page ?? '0', 10) - 1).toString()
+                            )
                         }
                     >
                         Previous Page
@@ -65,18 +66,18 @@ const CustomFooter = ({
                 )}
             </Box>
 
-            {(parseInt(pageIndex, 10) + 1) * parseInt(pageSize, 10) <
+            {(parseInt(page ?? '0', 10) + 1) * parseInt(pageSize, 10) <
                 (agentRowsCount?.find(
-                    (rows) => rows.labelCode === category ?? 'ACTV'
+                    (rows) => rows.labelCode === (category ?? 'ACTV')
                 )?.labelCount ?? 0) && (
                 <Button
                     variant="text"
                     color="primary"
                     onClick={() =>
-                        setPageIndex((prevIndex) => {
-                            const pgId = parseInt(prevIndex, 10) + 1
-                            return pgId.toString()
-                        })
+                        updateURLParams(
+                            'page',
+                            (parseInt(page ?? '0', 10) + 1).toString()
+                        )
                     }
                 >
                     Next Page
@@ -107,8 +108,8 @@ export const MyAgents = () => {
         moveAgentToArchive,
         handleDiscardSelection,
         searchMasterAgentData,
-        pageIndex,
-        setPageIndex,
+        // pageIndex,
+        // setPageIndex,
         pageSize,
     } = useMyAgentsFunction()
 
@@ -269,8 +270,8 @@ export const MyAgents = () => {
                             slots={{
                                 footer: () => (
                                     <CustomFooter
-                                        pageIndex={pageIndex}
-                                        setPageIndex={setPageIndex}
+                                        // pageIndex={pageIndex}
+                                        // setPageIndex={setPageIndex}
                                         pageSize={pageSize}
                                         agentRowsCount={agentRowsCount}
                                         // currentHiringActiveChip={

@@ -1,10 +1,4 @@
-import {
-    Backdrop,
-    Box,
-    CircularProgress,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Box, Stack } from '@mui/material'
 import { Nullable } from 'src/utilities'
 import {
     FnaReportPage1,
@@ -19,19 +13,19 @@ import { FnaReportPage6 } from './FnaReportPage6'
 interface FnaReportProps {
     refs: {
         reportRef: React.MutableRefObject<Nullable<HTMLDivElement>>
-        page1Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
-        page2Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
-        page3Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
-        page4Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
+        // page1Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
+        // page2Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
+        // page3Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
+        // page4Ref: React.MutableRefObject<Nullable<HTMLDivElement>>
     }
     isGeneratingPdf: boolean
 }
 
 export const FnaReport = ({ refs, isGeneratingPdf }: FnaReportProps) => {
-    const { page1Ref, page2Ref, page3Ref, page4Ref, reportRef } = refs
+    const { reportRef } = refs
     return (
         <>
-            <Backdrop
+            {/* <Backdrop
                 open={isGeneratingPdf}
                 sx={{
                     zIndex: 1000,
@@ -65,27 +59,28 @@ export const FnaReport = ({ refs, isGeneratingPdf }: FnaReportProps) => {
                         </Typography>
                     </Stack>
                 </Stack>
-            </Backdrop>
+            </Backdrop> */}
             <Stack
+                id="fna-report-container"
                 ref={reportRef}
                 sx={{
-                    overflowX: isGeneratingPdf ? 'visible' : 'auto',
+                    // overflowX: isGeneratingPdf ? 'visible' : 'auto',
                     zIndex: '-99999',
                     width: '100%',
                     display: 'none',
                     mt: '-6335px', // 905 * 7 pages
                 }}
             >
-                <Box ref={page1Ref}>
+                <Box>
                     <FnaReportPage1 />
                 </Box>
-                <Box ref={page2Ref}>
+                <Box>
                     <FnaReportPage2 />
                 </Box>
-                <Box ref={page3Ref}>
+                <Box>
                     <FnaReportPage3 />
                 </Box>
-                <Box ref={page4Ref}>
+                <Box>
                     <FnaReportPage4 />
                 </Box>
                 <Box>

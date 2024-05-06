@@ -5,7 +5,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { Nullable } from 'src/utilities'
 import { IUserLoginAuthContext, UserLoginAuthContext } from '.'
-import { IVerifyAgentOTP } from '..'
+import { IVerifyAgentOTP, IVerifyAgentOTPv2 } from '..'
 import { useLoginStore } from './hooks/useLoginStore'
 import { ILoginUserData, IUserLoginAPIData } from './types'
 
@@ -14,13 +14,16 @@ const PUBLIC_ROUTES = ['/login']
 export const UserLoginAuthProvider = () => {
     const location = useLocation()
     const navigate = useNavigate()
-    const { userLoggedInData, setUserLoggedInData } = useLoginStore()
+    const {
+        loggedInData: userLoggedInData,
+        setLoggedInData: setUserLoggedInData,
+    } = useLoginStore()
     const [agentData, setAgentData] =
         useState<Nullable<IUserLoginAPIData>>(null)
 
     const sendAgentOTP = useMutation(
         (values: ILoginUserData) =>
-            authAxios.post(getApiUrl('getAgentOnboardLogin'), values),
+            authAxios.post(getApiUrl('getAgentManagerLogin'), values),
         {
             onSuccess: (res) => {
                 if (res.data.response?.userid) setAgentData(res.data.response)
@@ -30,13 +33,17 @@ export const UserLoginAuthProvider = () => {
     )
 
     const verifyAgentOtp = useMutation(
-        ['verifyUserOtp'],
+        ['verifyUserOtpV2'],
         (values: IVerifyAgentOTP) =>
-            authAxios.post(getApiUrl('verifyUserOtp'), values),
+            authAxios.post(getApiUrl('verifyUserOtpV2'), values),
         {
             onSuccess: (res) => {
-                if (res.data.statusMsg === 'Success') {
-                    setUserLoggedInData(agentData)
+                const response = res.data?.response as IVerifyAgentOTPv2
+                if (res.data.statusMsg === 'Success' && agentData) {
+                    setUserLoggedInData({
+                        ...agentData,
+                        tokenDetails: response.tokenResponse,
+                    })
                     // setAgentDetailAPI(res.data.response)
                 }
             },
@@ -66,12 +73,9 @@ export const UserLoginAuthProvider = () => {
 
     useEffect(() => {
         if (
-            (userLoggedInData?.loginTime &&
-                differenceInDays(
-                    new Date(),
-                    new Date(userLoggedInData.loginTime)
-                ) > 10) ||
-            !userLoggedInData?.loginTime
+            !userLoggedInData?.loginTime ||
+            differenceInDays(new Date(), new Date(userLoggedInData.loginTime)) >
+                10
         ) {
             if (!window.flutter_inappwebview) setUserLoggedInData(null)
             navigate('/login') // TODO: comment this for development

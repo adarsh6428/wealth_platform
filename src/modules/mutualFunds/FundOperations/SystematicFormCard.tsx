@@ -19,6 +19,7 @@ interface ISystematicTransferFormCard {
         dateOptions?: LabelWithValue<string>[]
     }
     cardType: 'STP' | 'SWP'
+    isFieldSwitchDisabled?: boolean
 }
 
 export const SystematicFormCard = ({
@@ -27,6 +28,7 @@ export const SystematicFormCard = ({
     setIsUnitSelected,
     options,
     cardType,
+    isFieldSwitchDisabled,
 }: ISystematicTransferFormCard) => {
     const { formatCurrency } = useCountryContext()
     const form = useFormContext()
@@ -45,6 +47,7 @@ export const SystematicFormCard = ({
                 <AmountUnitSection
                     isUnitSelected={isUnitSelected}
                     setIsUnitSelected={setIsUnitSelected}
+                    isFieldSwitchDisabled={isFieldSwitchDisabled}
                 />
                 <Stack direction="row" gap={1.5} alignItems="center">
                     <DropDown
@@ -93,6 +96,9 @@ export const SystematicFormCard = ({
                         label="Installments"
                         type="number"
                         placeholder="No of installments"
+                        onChangeAction={(value, { onChange }) =>
+                            onChange(!value ? '' : Number(value))
+                        }
                     />
                     <Typography variant="caption">
                         ( Min {options.installmentRange?.minimumInstallmentNo} ,
@@ -110,8 +116,8 @@ export const SystematicFormCard = ({
                     <Stack>
                         <Typography variant="h6" textAlign="end">
                             {isUnitSelected
-                                ? `${form.watch('units') ?? 0} U`
-                                : formatCurrency(form.watch('amount') ?? 0)}
+                                ? `${form.watch('units') || 0} U`
+                                : formatCurrency(form.watch('amount') || 0)}
                         </Typography>
                         <Typography variant="caption" textAlign="end">
                             Exit Load:{' '}

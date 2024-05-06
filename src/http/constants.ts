@@ -1,6 +1,8 @@
 const mode = import.meta.env.VITE_APP_ENV
 
-// export const BASE_URL_PROD = 'https://api.wealth-right.com'
+export const BASE_URL_PROD = 'https://api.wealth-right.com'
+export const BASE_URL_DEV = 'https://dev.nvest.in:45687'
+
 // const dev = {
 //     mutualFunds: 'https://dev.nvest.in:45690/api',
 //     lifeInsurance: 'https://dev.nvest.in:45691/api',
@@ -18,8 +20,6 @@ const mode = import.meta.env.VITE_APP_ENV
 //     common: 'https://dev.nvest.in:45801/api',
 // }
 
-export const BASE_URL_PROD = 'https://dev.nvest.in:45687'
-
 const prod = {
     mutualFunds: `${BASE_URL_PROD}/Mutualfund/api`,
     lifeInsurance: `${BASE_URL_PROD}/Life/api`,
@@ -27,8 +27,17 @@ const prod = {
     customer: `${BASE_URL_PROD}/Customer/api`,
     common: `${BASE_URL_PROD}/Common/api`,
 }
-const dev = prod
-const stage = prod
+
+const dev = {
+    mutualFunds: `${BASE_URL_DEV}/Mutualfund/api`,
+    lifeInsurance: `${BASE_URL_DEV}/Life/api`,
+    userManagement: `${BASE_URL_DEV}/Usermgt/api`,
+    customer: `${BASE_URL_DEV}/Customer/api`,
+    common: `${BASE_URL_DEV}/Common/api`,
+}
+
+// const dev = prod
+const stage = dev
 
 const APIBaseUrlByEnv = {
     dev,

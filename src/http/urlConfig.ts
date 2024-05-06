@@ -1,4 +1,4 @@
-import { API_BASE_URL, BASE_URL_PROD } from './constants'
+import { API_BASE_URL, BASE_URL } from './constants'
 
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
@@ -9,12 +9,12 @@ const COMMON_BASE_URL = API_BASE_URL.common
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
-    getAgentManagerLogin: `${BASE_URL_PROD}/api/ValidateUser`,
-    validateUser: `${BASE_URL_PROD}/api/ValidateUser`,
-    refreshToken: `${BASE_URL_PROD}/api/RefreshToken/${apiArgs?.refreshToken}`,
-    verifyUserOtpV2: `${BASE_URL_PROD}/api/verifyuserotp`,
-    getTokenUser: `${BASE_URL_PROD}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
-    getTokenCustomer: `${BASE_URL_PROD}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
+    getAgentManagerLogin: `${BASE_URL}/api/ValidateUser`,
+    validateUser: `${BASE_URL}/api/ValidateUser`,
+    refreshToken: `${BASE_URL}/api/RefreshToken/${apiArgs?.refreshToken}`,
+    verifyUserOtpV2: `${BASE_URL}/api/verifyuserotp`,
+    getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
+    getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
 
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,

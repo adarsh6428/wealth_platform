@@ -100,7 +100,7 @@ export const useSystematicWithdrawal = () => {
         const maxAmountAvailable =
             Math.trunc(
                 (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 1) *
+                    Math.trunc(holdingDetails?.nav ?? 1) *
                     100
             ) / 100
         return {

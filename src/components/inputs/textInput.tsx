@@ -1,6 +1,11 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
-import { useController, useFormContext } from 'react-hook-form'
+import {
+    ControllerRenderProps,
+    FieldValues,
+    useController,
+    useFormContext,
+} from 'react-hook-form'
 import {
     alphaNumericRegex,
     alphabetsRegex,
@@ -22,7 +27,14 @@ type ITextInputProps = OutlinedInputProps & {
     alphabetsnospaceOnly?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
-    onChangeAction?: (value: string | number) => void
+    onChangeAction?: (
+        value: string | number,
+        {
+            onChange,
+        }: {
+            onChange: ControllerRenderProps<FieldValues, string>['onChange']
+        }
+    ) => void
     alphaNumericOnly?: boolean
     allowDecimal?: boolean
     decimalPlaces?: number
@@ -97,7 +109,9 @@ export const TextInput: FC<ITextInputProps> = ({
                         value !== ''
                     ) {
                         field.onChange(field.value)
-                        onChangeAction?.(field.value)
+                        onChangeAction?.(field.value, {
+                            onChange: field.onChange,
+                        })
                         return
                     }
                     if (maxLength && e.target.value.length >= maxLength) {
@@ -116,7 +130,7 @@ export const TextInput: FC<ITextInputProps> = ({
                         value = value.replace(alphaNumericRegex, '')
                     }
                     field.onChange(value)
-                    onChangeAction?.(value)
+                    onChangeAction?.(value, { onChange: field.onChange })
                 }}
                 inputProps={{
                     maxLength,

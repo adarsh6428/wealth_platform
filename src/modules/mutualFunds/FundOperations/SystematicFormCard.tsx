@@ -96,11 +96,8 @@ export const SystematicFormCard = ({
                         label="Installments"
                         type="number"
                         placeholder="No of installments"
-                        onChangeAction={(value) =>
-                            form.setValue(
-                                'installments',
-                                !value ? '' : Number(value)
-                            )
+                        onChangeAction={(value, { onChange }) =>
+                            onChange(!value ? '' : Number(value))
                         }
                     />
                     <Typography variant="caption">

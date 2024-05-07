@@ -577,6 +577,7 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         autoComplete="off"
+                                                        alphabetsOnly
                                                     />
                                                 )}
 
@@ -591,6 +592,7 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     label="City *"
+                                                    alphabetsOnly
                                                     autoComplete="off"
                                                 />
                                                 <TextInput

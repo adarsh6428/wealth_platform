@@ -63,7 +63,7 @@ export const useRedemption = () => {
                         Infinity,
                     Math.trunc(
                         (exitLoadData?.totalAvailableUnits ?? 0) *
-                            (holdingDetails?.nav ?? 0) *
+                            Math.trunc(holdingDetails?.nav ?? 0) *
                             100
                     ) / 100
                 ),

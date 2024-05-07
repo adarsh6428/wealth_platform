@@ -171,7 +171,7 @@ export function SystematicWithdrawalPlan() {
                                     fullWidth
                                     variant="outlined"
                                 >
-                                    SEND AUTHORIZATION LINK
+                                    START SYSTEMATIC WITHDRAWAL
                                 </LoadingButton>
                             </Stack>
                         </ButtonContainer>

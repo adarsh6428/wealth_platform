@@ -201,6 +201,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line1"
+                                                    maxLength={40}
                                                     label="Line 1 *"
                                                     disabled={
                                                         !!AgentData
@@ -222,6 +223,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
+                                                    maxLength={40}
                                                     label="Line 2"
                                                     disabled={
                                                         !!AgentData
@@ -244,6 +246,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line3"
+                                                    maxLength={40}
                                                     label="Line 3"
                                                     disabled={
                                                         !!AgentData
@@ -501,6 +504,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
+                                                    maxLength={40}
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
@@ -515,6 +519,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
+                                                    maxLength={40}
                                                     label="Line 2"
                                                     autoComplete="off"
                                                     multiline
@@ -531,6 +536,7 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
+                                                    maxLength={40}
                                                     label="Line 3"
                                                     autoComplete="off"
                                                     multiline

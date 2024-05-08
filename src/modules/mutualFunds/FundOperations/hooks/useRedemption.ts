@@ -22,7 +22,7 @@ export const useRedemption = () => {
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
-    const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
+    const { holdingDetails, holdingBySchemeCodeAndFolioNo, nav } =
         useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
@@ -62,9 +62,7 @@ export const useRedemption = () => {
                     holdingDetails?.bseschememaster?.redemptionamountmaximum ||
                         Infinity,
                     Math.trunc(
-                        (exitLoadData?.totalAvailableUnits ?? 0) *
-                            Math.trunc(holdingDetails?.nav ?? 0) *
-                            100
+                        (exitLoadData?.totalAvailableUnits ?? 0) * nav * 100
                     ) / 100
                 ),
                 minAmount:

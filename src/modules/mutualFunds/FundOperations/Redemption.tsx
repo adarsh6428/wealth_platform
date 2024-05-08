@@ -10,7 +10,7 @@ import {
     LoadingAnimation,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { useRedemption } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
 import { UnitBreakDown } from './UnitBreakDown'
@@ -18,7 +18,7 @@ import { UnitBreakDown } from './UnitBreakDown'
 export function Redemption() {
     const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
-
+    const { nav } = useHoldingsContext()
     const {
         isAllowed,
         form,
@@ -39,33 +39,27 @@ export function Redemption() {
                 id: 'locked',
                 label: 'Locked Units',
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalLockedUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalLockedUnits ?? 0) * nav,
             },
             {
                 id: 'redemption',
                 label: 'For Redemption',
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
 
-                amount:
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalAvailableUnits ?? 0) * nav,
             },
             {
                 id: 'total',
                 label: 'Total Units',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
         [
             exitLoadData?.totalAvailableUnits,
             exitLoadData?.totalLockedUnits,
             exitLoadData?.totalRemainingUnits,
-            holdingDetails?.nav,
+            nav,
         ]
     )
     const { isDesktop } = useViewPort()

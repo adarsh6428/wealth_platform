@@ -42,7 +42,7 @@ export const useSwitch = () => {
 
     const { sendAuthLink } = useMutualFundsContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
-    const { holdingDetails } = useHoldingsContext()
+    const { holdingDetails, nav } = useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
     const { exitLoadData } = useExitLoadData({
@@ -77,8 +77,9 @@ export const useSwitch = () => {
                 //     holdingDetails?.bseschememaster?.redemptionqtymultiplier ??
                 //     0,
                 maxAmount:
-                (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100),
+                    Math.trunc(
+                        (exitLoadData?.totalAvailableUnits ?? 0) * nav * 100
+                    ) / 100,
                 minAmount:
                     holdingDetails?.bseschememaster?.redemptionamountminimum ??
                     0,

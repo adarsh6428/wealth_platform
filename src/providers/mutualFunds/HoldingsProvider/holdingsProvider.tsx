@@ -21,15 +21,24 @@ export const HoldingsProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response as IHoldingDetailsResp
-                setHoldingDetails(resData)
+                setHoldingDetails({
+                    ...resData,
+                    nav: Math.trunc(resData.nav * 100) / 100,
+                })
             },
             onError: (error) => console.log(error),
             enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,
         }
     )
+
+    const nav = useMemo(
+        () => Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100, // To match value with backend
+        [holdingDetails]
+    )
+
     const value = useMemo(
-        () => ({ holdingDetails, holdingBySchemeCodeAndFolioNo }),
-        [holdingBySchemeCodeAndFolioNo, holdingDetails]
+        () => ({ holdingDetails, holdingBySchemeCodeAndFolioNo, nav }),
+        [holdingBySchemeCodeAndFolioNo, holdingDetails, nav]
     )
 
     return (

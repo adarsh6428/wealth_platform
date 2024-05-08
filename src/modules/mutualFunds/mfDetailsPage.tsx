@@ -20,7 +20,7 @@ import { ChangeEvent, Fragment, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DropDown, Header, LoadingAnimation } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { goalItems } from '../goalsV2/goals.constants'
 import { useHoldingsDetails } from './hooks/useHoldingsDetails'
@@ -56,9 +56,10 @@ export function MFDetails() {
     const [showMoreOptionDialog, setShowMoreOptionDialog] = useState(false)
     const [showRedeemDialog, setShowRedeemDialog] = useState(false)
     const [selectedFolio, setSelectedFolio] = useState('')
-    const { formatCurrency, symbol } = useCountryContext()
+    const { formatCurrency } = useCountryContext()
     const { customerId, BSEStarClientCode, folioNumber, schemeCode } =
         useParams()
+    const { nav } = useHoldingsContext()
     const {
         registeredOnBse,
         holdingDetails,
@@ -205,8 +206,10 @@ export function MFDetails() {
                                     <Stack>
                                         <Typography variant="h5">
                                             {formatCurrency(
-                                                holdingDetails?.currentValue ??
-                                                    0,
+                                                Math.trunc(
+                                                    (holdingDetails?.currentValue ??
+                                                        0) * 100
+                                                ) / 100,
                                                 {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
@@ -217,12 +220,23 @@ export function MFDetails() {
                                             variant="caption"
                                             sx={{
                                                 lineHeight: theme.spacing(3),
-                                                color: theme.palette.common
-                                                    .lightGreen,
+                                                color:
+                                                    (holdingDetails?.oneDayAmountChange ??
+                                                        0) >= 0
+                                                        ? 'common.lightGreen'
+                                                        : 'error.main',
                                             }}
                                         >
-                                            {symbol}{' '}
-                                            {holdingDetails?.oneDayAmountChange}{' '}
+                                            {formatCurrency(
+                                                Math.trunc(
+                                                    (holdingDetails?.oneDayAmountChange ??
+                                                        0) * 100
+                                                ) / 100,
+                                                {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}{' '}
                                             | 1D
                                         </Typography>
                                     </Stack>
@@ -255,8 +269,10 @@ export function MFDetails() {
                                         </Typography>
                                         <Typography variant="overline">
                                             {formatCurrency(
-                                                holdingDetails?.amountInvested ??
-                                                    0,
+                                                Math.trunc(
+                                                    (holdingDetails?.amountInvested ??
+                                                        0) * 100
+                                                ) / 100,
                                                 {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
@@ -268,9 +284,20 @@ export function MFDetails() {
                                         <Typography variant="body2">
                                             Returns
                                         </Typography>
-                                        <Typography variant="overline">
+                                        <Typography
+                                            variant="overline"
+                                            color={
+                                                (holdingDetails?.returns ??
+                                                    0) >= 0
+                                                    ? 'common.lightGreen'
+                                                    : 'error.main'
+                                            }
+                                        >
                                             {formatCurrency(
-                                                holdingDetails?.returns ?? 0,
+                                                Math.trunc(
+                                                    (holdingDetails?.returns ??
+                                                        0) * 100
+                                                ) / 100,
                                                 {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2,
@@ -285,9 +312,11 @@ export function MFDetails() {
                                         <Typography
                                             variant="overline"
                                             sx={{
-                                                color: theme.palette.common
-                                                    .lightGreen,
-                                                // lineHeight: theme.spacing(3),
+                                                color:
+                                                    (holdingDetails?.xirr ??
+                                                        0) >= 0
+                                                        ? 'common.lightGreen'
+                                                        : 'error.main',
                                             }}
                                         >
                                             {holdingDetails?.xirr?.toFixed(2)}%
@@ -300,12 +329,7 @@ export function MFDetails() {
                                     direction="row"
                                 >
                                     <Typography variant="caption">
-                                        NAV:{' '}
-                                        {Number(
-                                            Math.trunc(
-                                                (holdingDetails?.nav ?? 0) * 100
-                                            ) / 100
-                                        ).toFixed(2)}
+                                        NAV: {nav}
                                     </Typography>
                                     <Typography variant="caption">
                                         Units:{' '}
@@ -399,10 +423,17 @@ export function MFDetails() {
                                                                 )}
                                                             </Typography>
                                                             <Typography variant="overline">
-                                                                {symbol}
-                                                                {
-                                                                    allotmentAmount
-                                                                }
+                                                                {formatCurrency(
+                                                                    Math.trunc(
+                                                                        (allotmentAmount ??
+                                                                            0) *
+                                                                            100
+                                                                    ) / 100,
+                                                                    {
+                                                                        minimumFractionDigits: 2,
+                                                                        maximumFractionDigits: 2,
+                                                                    }
+                                                                )}
                                                             </Typography>
                                                         </Stack>
                                                     </Stack>

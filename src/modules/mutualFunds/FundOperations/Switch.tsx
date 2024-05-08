@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { CutOffTimings } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
 import { SelectNewFund } from './SelectNewFund'
@@ -16,6 +16,7 @@ import { useSwitch } from './hooks'
 
 export const Switch = () => {
     const navigate = useNavigate()
+    const { nav } = useHoldingsContext()
     const {
         form,
         handleSwitchSubmit,
@@ -79,12 +80,10 @@ export const Switch = () => {
                 id: 'total',
                 label: 'Total',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav, // To match value with Backend
             },
         ],
-        [exitLoadData?.totalRemainingUnits, holdingDetails?.nav]
+        [exitLoadData?.totalRemainingUnits, nav]
     )
 
     const onBack = useCallback(() => {

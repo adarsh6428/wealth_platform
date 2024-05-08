@@ -15,7 +15,7 @@ export const AmountUnitSection = ({
     isFieldSwitchDisabled = false,
 }: AmountUnitSectionProps) => {
     const form = useFormContext()
-    const { holdingDetails } = useHoldingsContext()
+    const { nav } = useHoldingsContext()
     return (
         <Stack
             justifyContent="space-between"
@@ -71,12 +71,7 @@ export const AmountUnitSection = ({
                     size="small"
                     label=""
                     onChangeAction={(value) => {
-                        form.setValue(
-                            'amount',
-                            Math.trunc(
-                                Number(value) * (holdingDetails?.nav ?? 0)
-                            )
-                        )
+                        form.setValue('amount', Math.trunc(Number(value) * nav))
                         form.setValue('units', !value ? '' : Number(value))
                     }}
                     inputProps={{
@@ -105,10 +100,7 @@ export const AmountUnitSection = ({
                     onChangeAction={(value) => {
                         form.setValue(
                             'units',
-                            Math.round(
-                                (Number(value) / (holdingDetails?.nav ?? 0)) *
-                                    100
-                            ) / 100
+                            Math.round((Number(value) / nav) * 100) / 100
                         )
                     }}
                 />

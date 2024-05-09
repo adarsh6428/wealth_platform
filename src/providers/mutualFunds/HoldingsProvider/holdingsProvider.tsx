@@ -29,7 +29,7 @@ export const HoldingsProvider: FC<PropsWithChildren> = () => {
     )
 
     const nav = useMemo(
-        () => Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100, // To match value with backend
+        () => holdingDetails?.nav ?? 0, // Created to manipulate and match value with backend can be removed in future
         [holdingDetails]
     )
 

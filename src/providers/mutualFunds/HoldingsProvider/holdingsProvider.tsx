@@ -21,10 +21,7 @@ export const HoldingsProvider: FC<PropsWithChildren> = () => {
         {
             onSuccess: (res) => {
                 const resData = res.data.response as IHoldingDetailsResp
-                setHoldingDetails({
-                    ...resData,
-                    nav: Math.trunc(resData.nav * 100) / 100,
-                })
+                setHoldingDetails(resData)
             },
             onError: (error) => console.log(error),
             enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,

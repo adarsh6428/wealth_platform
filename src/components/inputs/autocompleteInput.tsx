@@ -23,7 +23,7 @@ export function AutoCompleteInput<
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
         placeholder?: string
-        onChangeAction?: (value: AutocompleteValue<A, B, C, D>) => void
+        onChangeAction?: (value: AutocompleteValue<A, B, C, D> | null) => void
     }
 ) {
     const {
@@ -87,6 +87,13 @@ export function AutoCompleteInput<
                     paper: {
                         elevation: 10,
                         sx: { backgroundColor: 'primary.dark' },
+                    },
+                    clearIndicator: {
+                        onClick: () => {
+                            field.onChange(null)
+                            onChangeAction?.(null)
+                            setOpen(true)
+                        },
                     },
                 }}
                 {...rest}

@@ -35,7 +35,7 @@ const CircularMenuButton = ({
     onClickAction,
     text,
 }: ICircularMenuButtonProps) => (
-    <Stack direction="column" gap={0.5} alignItems="center" flex={1}>
+    <Stack direction="column" gap={0.5} alignItems="center">
         <Stack
             borderRadius="100%"
             justifyContent="center"
@@ -151,7 +151,14 @@ export function MFDetails() {
                             </Typography>
                             <Stack
                                 direction="row"
-                                justifyContent="space-between"
+                                justifyContent={
+                                    circularMenuOptions.filter(
+                                        ({ isHidden }) => !isHidden
+                                    )?.length > 2
+                                        ? 'space-between'
+                                        : 'flex-start'
+                                }
+                                gap={2}
                             >
                                 {circularMenuOptions.map((item) => {
                                     if (item.isHidden) return null

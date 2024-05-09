@@ -168,7 +168,7 @@ export const SystematicTransferPlan = () => {
                                                     fullWidth
                                                     variant="outlined"
                                                 >
-                                                    NEXT STEP
+                                                    START SYSTEMATIC TRANSFER
                                                 </LoadingButton>
                                             </Stack>
                                         </ButtonContainer>

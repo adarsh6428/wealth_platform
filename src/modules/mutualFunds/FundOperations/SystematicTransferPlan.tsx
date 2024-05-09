@@ -168,7 +168,7 @@ export const SystematicTransferPlan = () => {
                                                     fullWidth
                                                     variant="outlined"
                                                 >
-                                                    Send Authorization Link
+                                                    NEXT STEP
                                                 </LoadingButton>
                                             </Stack>
                                         </ButtonContainer>

@@ -559,7 +559,8 @@ const MandateRegistrationStatus = () => {
                                         />
                                     </IconButton>
                                 </Stack>
-                                {!!mandate?.description?.length && (
+                                {mandate?.mandateStatus?.toUpperCase() ===
+                                    'APPROVED' && (
                                     <Stack gap={1}>
                                         {mandate?.description.map((item) => (
                                             <Typography

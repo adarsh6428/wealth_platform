@@ -259,6 +259,7 @@ export const PersonalDetails = () => {
                                         syncAddress('city', value?.toString())
                                     }
                                     autoComplete="off"
+                                    maxLength={40}
                                 />
                                 <TextInput
                                     variant="light"
@@ -459,7 +460,8 @@ export const PersonalDetails = () => {
                                     name="addresses.1.city"
                                     label="City *"
                                     alphabetsOnly
-                                    placeholder="Enter City "
+                                    placeholder="Enter City"
+                                    maxLength={40}
                                 />
                                 <TextInput
                                     variant="light"

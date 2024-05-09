@@ -374,6 +374,7 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    maxLength={6}
                                                 />
                                             </Grid>
                                         </Grid>
@@ -600,6 +601,7 @@ export const AgentKycSummaryDetails = () => {
                                                     label="City *"
                                                     alphabetsOnly
                                                     autoComplete="off"
+                                                    maxLength={40}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -614,6 +616,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Pin Code *"
                                                     autoComplete="off"
+                                                    maxLength={6}
                                                 />
                                             </>
                                         )}

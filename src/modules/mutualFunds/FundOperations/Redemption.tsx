@@ -159,7 +159,7 @@ export function Redemption() {
                                     fullWidth
                                     variant="outlined"
                                 >
-                                    SEND AUTHORIZATION LINK
+                                    REDEEM FROM FUND
                                 </LoadingButton>
                             </Stack>
                         </ButtonContainer>

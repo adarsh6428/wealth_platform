@@ -288,7 +288,7 @@ export const AddAccounts = ({
                                             type="number"
                                             autoComplete="off"
                                             disabled={isBankVerified}
-                                            maxLength={12}
+                                            maxLength={20}
                                         />
                                     </Grid>
                                     <Grid item xs={12} md={6}>

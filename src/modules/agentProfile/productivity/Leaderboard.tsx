@@ -10,17 +10,18 @@ import {
 } from '@mui/material'
 import { Fragment } from 'react/jsx-runtime'
 import { useLoginStore } from 'src/providers'
+import { Nullable } from 'src/utilities'
 import { getMonthsBackwards, months } from './heplers'
-import { ITopPerformingAgent } from './types'
+import { ITopPerformingAgent, ITopPerformingAgentData } from './types'
 
 interface LeaderboardProps {
-    topAgents: ITopPerformingAgent[]
+    topAgentsData: Nullable<ITopPerformingAgentData>
     handleSelectMonth: (month: number) => void
     selectedMonth: number
 }
 
 export const Leaderboard = ({
-    topAgents,
+    topAgentsData,
     handleSelectMonth,
     selectedMonth,
 }: LeaderboardProps) => {
@@ -70,8 +71,12 @@ export const Leaderboard = ({
                     </Button>
                 ))}
             </Stack>
-            <TopPerformingAgents agents={topAgents.slice(0, 5)} />
-            <OtherTopAgents agents={topAgents.slice(5)} />
+            <TopPerformingAgents
+                agents={topAgentsData?.agentPerformances?.slice(0, 5) ?? []}
+            />
+            <OtherTopAgents
+                agents={topAgentsData?.agentPerformances?.slice(5) ?? []}
+            />
         </Stack>
     )
 }
@@ -169,16 +174,19 @@ const OtherTopAgents = ({ agents }: TopPerformingAgentsProps) => {
                 )}
                 <Stack gap={1.5}>
                     {agents.map(
-                        ({ agentid, score, agentname, rank }, index) => (
-                            <Fragment key={agentid}>
-                                {index !== 0 && <Divider />}
-                                <AgentLeaderboardCard
-                                    agentname={agentname}
-                                    score={score}
-                                    rank={rank}
-                                />
-                            </Fragment>
-                        )
+                        ({ agentid, score, agentname, rank }, index) => {
+                            if (rank > 15) return null
+                            return (
+                                <Fragment key={agentid}>
+                                    {index !== 0 && <Divider />}
+                                    <AgentLeaderboardCard
+                                        agentname={agentname}
+                                        score={score}
+                                        rank={rank}
+                                    />
+                                </Fragment>
+                            )
+                        }
                     )}
                     <Typography
                         textAlign="center"
@@ -189,7 +197,7 @@ const OtherTopAgents = ({ agents }: TopPerformingAgentsProps) => {
                     </Typography>
                 </Stack>
             </Stack>
-            {!!userAgent && (
+            {!!userAgent && userAgent.rank > 15 && (
                 <Card
                     sx={{
                         marginTop: 'auto',

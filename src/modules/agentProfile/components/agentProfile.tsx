@@ -58,7 +58,7 @@ export const AgentMainProfile = () => {
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
-    const { profilePerformanceRes, productivityRank, agentsRank } =
+    const { profilePerformanceRes, productivityRank, totalAgents } =
         useAgentProfile()
 
     const handleProfileDialogOpen = () => {
@@ -366,7 +366,7 @@ export const AgentMainProfile = () => {
                                 variant="h6"
                                 sx={{ paddingBottom: 1, paddingLeft: 1 }}
                             >
-                                / {agentsRank?.length}
+                                / {totalAgents}
                             </Typography>
                         </Stack>
                     </Stack>

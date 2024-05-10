@@ -1,5 +1,9 @@
 import { Nullable } from 'src/utilities'
 
+export interface ITopPerformingAgentData {
+    agentPerformances: ITopPerformingAgent[]
+    totalAgents: number
+}
 export interface ITopPerformingAgent {
     id: number
     agentid: string
@@ -10,6 +14,11 @@ export interface ITopPerformingAgent {
     month: number
     agentname: string
     rank: number
+}
+
+export interface IAgentPerformanceData {
+    agentPerformances: IAgentPerformance[]
+    totalAgents: number
 }
 
 export interface IAgentPerformance {

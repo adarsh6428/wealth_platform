@@ -11,8 +11,8 @@ export const Productivity = () => {
     const navigate = useNavigate()
     const { isMobile } = useViewPort()
     const {
-        topAgents,
-        agentPerformance,
+        topAgentsData,
+        agentPerformanceData,
         tabValue,
         userAgentPerformance,
         selectedMonth,
@@ -77,7 +77,7 @@ export const Productivity = () => {
                         }}
                     >
                         <Leaderboard
-                            topAgents={topAgents ?? []}
+                            topAgentsData={topAgentsData}
                             handleSelectMonth={handleSelectMonth}
                             selectedMonth={selectedMonth}
                         />
@@ -92,7 +92,9 @@ export const Productivity = () => {
                         }}
                     >
                         <Ranking
-                            agentPerformance={agentPerformance ?? []}
+                            agentPerformance={
+                                agentPerformanceData?.agentPerformances ?? []
+                            }
                             rank={userAgentPerformance?.rank}
                             score={userAgentPerformance?.score}
                             selectedMonth={selectedMonth}

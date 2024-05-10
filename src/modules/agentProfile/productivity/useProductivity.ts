@@ -5,15 +5,15 @@ import { useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
-import { IAgentPerformance, ITopPerformingAgent } from './types'
+import { IAgentPerformanceData, ITopPerformingAgentData } from './types'
 
 export const useProductivity = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const tabValue = searchParams.get('tab') ?? 'leader'
-    const [topAgents, setTopAgents] =
-        useState<Nullable<ITopPerformingAgent[]>>(null)
-    const [agentPerformance, setAgentPerformance] =
-        useState<Nullable<IAgentPerformance[]>>(null)
+    const [topAgentsData, setTopAgentsData] =
+        useState<Nullable<ITopPerformingAgentData>>(null)
+    const [agentPerformanceData, setAgentPerformanceData] =
+        useState<Nullable<IAgentPerformanceData>>(null)
 
     const { loggedInData } = useLoginStore()
     const [selectedMonth, setSelectedMonth] = useState<number>(
@@ -31,10 +31,12 @@ export const useProductivity = () => {
             ),
         {
             onSuccess: (res) => {
-                const response = res.data?.response as ITopPerformingAgent[]
+                const response = res.data?.response as ITopPerformingAgentData
                 if (!response) return
-                const sortedAgents = response.sort((a, b) => a.rank - b.rank)
-                setTopAgents(sortedAgents)
+                const agentPerformances = response?.agentPerformances?.sort(
+                    (a, b) => a.rank - b.rank
+                )
+                setTopAgentsData({ ...response, agentPerformances })
             },
             onError: (error) => console.error(error),
         }
@@ -50,21 +52,21 @@ export const useProductivity = () => {
             ),
         {
             onSuccess: (res) => {
-                const response = res.data?.response as IAgentPerformance[]
+                const response = res.data?.response as IAgentPerformanceData
                 if (!response) return
-                setAgentPerformance(response)
+                setAgentPerformanceData(response)
             },
             onError: (error) => console.error(error),
         }
     )
 
     const userAgentPerformance = useMemo(() => {
-        if (!agentPerformance) return
-        const user = agentPerformance.find(
+        if (!agentPerformanceData) return
+        const user = agentPerformanceData?.agentPerformances?.find(
             ({ category }) => category?.toLowerCase() === 'total'
         )
         return user
-    }, [agentPerformance])
+    }, [agentPerformanceData])
 
     const handleChange = (event: React.SyntheticEvent, newValue: string) => {
         setSearchParams({ tab: newValue }, { replace: true })
@@ -75,9 +77,9 @@ export const useProductivity = () => {
     }
 
     return {
-        topAgents,
+        topAgentsData,
         userAgentPerformance,
-        agentPerformance,
+        agentPerformanceData,
         selectedMonth,
         tabValue,
         handleChange,

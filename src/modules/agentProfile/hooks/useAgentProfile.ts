@@ -4,7 +4,7 @@ import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
 import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
-import { ITopPerformingAgent } from '../productivity/types'
+import { IAgentPerformanceData } from '../productivity/types'
 
 interface IProfilePerformanceRes {
     longestSalesEndDate: string
@@ -19,34 +19,34 @@ export const useAgentProfile = () => {
     const [profilePerformanceRes, setProfilePerformanceRes] =
         useState<IProfilePerformanceRes | null>(null)
 
-    const [agentsRank, setAgentsRank] =
-        useState<Nullable<ITopPerformingAgent[]>>(null)
+    const [agentPerformanceData, setAgentPerformanceData] =
+        useState<Nullable<IAgentPerformanceData>>(null)
 
-    const getAgentPerformanceRanking = useQuery(
-        ['getTopPerformingAgents'],
+    const getAgentPerformance = useQuery(
+        ['getAgentPerformance'],
         () =>
             authAxios.get(
-                getApiUrl('getTopPerformingAgents', {
+                getApiUrl('getAgentPerformance', {
                     userId: userLoggedInData?.userid ?? '',
                     month: (getMonth(new Date()) + 1).toString(),
                 })
             ),
         {
             onSuccess: (res) => {
-                const response = res.data?.response as ITopPerformingAgent[]
+                const response = res.data?.response as IAgentPerformanceData
                 if (!response) return
-                setAgentsRank(response)
+                setAgentPerformanceData(response)
             },
             onError: (error) => console.error(error),
         }
     )
 
     const productivityRank = useMemo(() => {
-        const productivity = agentsRank?.find(
-            (data) => data.agentid === userLoggedInData?.userid
+        const productivity = agentPerformanceData?.agentPerformances?.find(
+            (performance) => performance.category?.toLowerCase() === 'total'
         )
         return productivity
-    }, [agentsRank, userLoggedInData?.userid])
+    }, [agentPerformanceData?.agentPerformances])
 
     const getUserProfilePerformance = useQuery(
         ['getUserProfilePerformance', userLoggedInData?.userid],
@@ -68,6 +68,6 @@ export const useAgentProfile = () => {
         getUserProfilePerformance,
         profilePerformanceRes,
         productivityRank,
-        agentsRank,
+        totalAgents: agentPerformanceData?.totalAgents ?? 0,
     }
 }

@@ -1,26 +1,19 @@
 import {
-    ArrowOutward,
-    CheckCircle,
     Close,
     ContentCopy,
     East,
-    EastOutlined,
     InfoOutlined,
-    NavigateNext,
     Public,
     Star,
-    StarRate,
 } from '@mui/icons-material'
 import {
     Avatar,
-    AvatarGroup,
     Box,
     Button,
     Card,
     Chip,
     Container,
     Dialog,
-    Divider,
     Grid,
     IconButton,
     LinearProgress,
@@ -29,7 +22,6 @@ import {
     ListItem,
     ListItemAvatar,
     ListItemButton,
-    ListItemIcon,
     ListItemText,
     Stack,
     Typography,
@@ -40,10 +32,8 @@ import {
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header, PerformanceProgress } from 'src/components'
-import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
 import { useAgentContext, useLoginStore } from 'src/providers'
 
-import { differenceInDays } from 'date-fns'
 import { useAgentProfile } from '..'
 import { BeltStars } from './BeltStars'
 
@@ -68,7 +58,8 @@ export const AgentMainProfile = () => {
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
-    const { profilePerformanceRes, productivity } = useAgentProfile()
+    const { profilePerformanceRes, productivityRank, agentsRank } =
+        useAgentProfile()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -124,7 +115,7 @@ export const AgentMainProfile = () => {
                     </List>
                 </Card>
             </Container>
-            <Container sx={{ mt: 3 }}>
+            <Container sx={{ my: 3 }}>
                 <Box className="light-card">
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
@@ -214,7 +205,7 @@ export const AgentMainProfile = () => {
                     </Stack>
                 </Stack>
 
-                <Stack className="content-between">
+                {/* <Stack className="content-between">
                     <Typography variant="h5">
                         This Month’s Sales Performance
                     </Typography>
@@ -335,7 +326,7 @@ export const AgentMainProfile = () => {
                     <Typography variant="body2">
                         You&apos;ve collected 3 so far
                     </Typography>
-                </Card>
+                </Card> */}
 
                 <Stack className="content-between">
                     <Typography variant="h5">Productivity Rank</Typography>
@@ -346,11 +337,13 @@ export const AgentMainProfile = () => {
                     </Typography>
                 </Stack>
 
-                <Card sx={{ p: 2 }} className="overview-card">
+                <Card sx={{ p: 2, borderRadius: 3 }} className="overview-card">
                     <Stack className="small-progress-item">
                         <Star
                             sx={{
-                                color: getColorRank(productivity?.rank ?? 0),
+                                color: getColorRank(
+                                    productivityRank?.rank ?? 0
+                                ),
                             }}
                         />
                         <Stack
@@ -361,19 +354,20 @@ export const AgentMainProfile = () => {
                             <Typography
                                 sx={{
                                     color: getColorRank(
-                                        productivity?.rank ?? 0
+                                        productivityRank?.rank ?? 0
                                     ),
                                     fontWeight: 900,
                                     fontSize: '36px',
                                 }}
                             >
-                                #{productivity?.rank}
+                                #{productivityRank?.rank}
                             </Typography>
-                            {/* <Typography
+                            <Typography
+                                variant="h6"
                                 sx={{ paddingBottom: 1, paddingLeft: 1 }}
                             >
-                                / 13
-                            </Typography> */}
+                                / {agentsRank?.length}
+                            </Typography>
                         </Stack>
                     </Stack>
                     {/* <Box className="leaderBoard-btn">
@@ -383,7 +377,7 @@ export const AgentMainProfile = () => {
                     </Box> */}
                 </Card>
 
-                <Stack
+                {/* <Stack
                     className="content-between"
                     // onClick={() =>
                     //     navigate(
@@ -487,7 +481,7 @@ export const AgentMainProfile = () => {
                             </Typography>
                         </Card>
                     </Box>
-                </Grid>
+                </Grid> */}
 
                 <Stack className="content-between">
                     <Typography variant="h5">Prospects</Typography>
@@ -502,7 +496,7 @@ export const AgentMainProfile = () => {
                         <East className="east-icon" />
                     </Typography>
                 </Stack>
-                <Card sx={{ p: 2 }}>
+                <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack>
                         <Typography variant="h4">34</Typography>
                         <Typography variant="body2" sx={{ fontSize: '14px' }}>
@@ -510,7 +504,7 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Card>
-
+                {/* 
                 <Stack
                     className="content-between"
                     // onClick={() =>
@@ -589,7 +583,7 @@ export const AgentMainProfile = () => {
                     <Typography variant="body2" sx={{ fontSize: '14px' }}>
                         Auto-generated 23rd Sep, 23
                     </Typography>
-                </Card>
+                </Card> */}
 
                 <Stack className="content-between">
                     <Typography variant="h5">
@@ -601,7 +595,7 @@ export const AgentMainProfile = () => {
                 </Stack>
                 <Grid container spacing={1}>
                     <Grid xs={6} item>
-                        <Card sx={{ p: 2 }}>
+                        <Card sx={{ p: 2, borderRadius: 3 }}>
                             <Stack alignItems="center" gap={1}>
                                 <PerformanceProgress
                                     progressValue={34}
@@ -633,7 +627,7 @@ export const AgentMainProfile = () => {
                         </Card>
                     </Grid>
                     <Grid xs={6} item>
-                        <Card sx={{ p: 2 }}>
+                        <Card sx={{ p: 2, borderRadius: 3 }}>
                             <Stack alignItems="center" gap={1}>
                                 <PerformanceProgress
                                     progressValue={83}
@@ -665,7 +659,7 @@ export const AgentMainProfile = () => {
                         </Card>
                     </Grid>
                     <Grid xs={6} item>
-                        <Card sx={{ p: 2 }}>
+                        <Card sx={{ p: 2, borderRadius: 3 }}>
                             <Stack alignItems="center" gap={1}>
                                 <PerformanceProgress
                                     progressValue={79}
@@ -697,7 +691,7 @@ export const AgentMainProfile = () => {
                         </Card>
                     </Grid>
                     <Grid xs={6} item>
-                        <Card sx={{ p: 2 }}>
+                        <Card sx={{ p: 2, borderRadius: 3 }}>
                             <Stack alignItems="center" gap={1}>
                                 <PerformanceProgress
                                     progressValue={63}

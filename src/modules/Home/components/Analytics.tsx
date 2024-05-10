@@ -6,7 +6,10 @@ import { useQuery } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { DoughnutProgress } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
-import { IAgentPerformance } from 'src/modules/agentProfile/productivity/types'
+import {
+    IAgentPerformance,
+    ITopPerformingAgent,
+} from 'src/modules/agentProfile/productivity/types'
 import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
 
@@ -15,6 +18,8 @@ export const Analytics = () => {
     const { loggedInData } = useLoginStore()
     const [agentPerformance, setAgentPerformance] =
         useState<Nullable<IAgentPerformance[]>>(null)
+    const [agentsRank, setAgentsRank] =
+        useState<Nullable<ITopPerformingAgent[]>>(null)
 
     const getAgentPerformance = useQuery(
         ['getAgentPerformance'],
@@ -35,7 +40,33 @@ export const Analytics = () => {
         }
     )
 
-    const { crossSell, policies, productivity } = useMemo(() => {
+    const getAgentPerformanceRanking = useQuery(
+        ['getTopPerformingAgents'],
+        () =>
+            authAxios.get(
+                getApiUrl('getTopPerformingAgents', {
+                    userId: loggedInData?.userid ?? '',
+                    month: (getMonth(new Date()) + 1).toString(),
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data?.response as ITopPerformingAgent[]
+                if (!response) return
+                setAgentsRank(response)
+            },
+            onError: (error) => console.error(error),
+        }
+    )
+
+    const productivity = useMemo(() => {
+        const productivity = agentsRank?.find(
+            (data) => data.agentid === loggedInData?.userid
+        )
+        return productivity
+    }, [agentsRank, loggedInData?.userid])
+
+    const { crossSell, policies } = useMemo(() => {
         const policies = agentPerformance?.find(
             (performance) =>
                 performance.ratingcriteria?.toLowerCase() ===
@@ -45,10 +76,8 @@ export const Analytics = () => {
             (performance) =>
                 performance.ratingcriteria?.toLowerCase() === 'cross sell'
         )
-        const productivity = agentPerformance?.find(
-            (performance) => performance.category?.toLowerCase() === 'total'
-        )
-        return { policies, crossSell, productivity }
+
+        return { policies, crossSell }
     }, [agentPerformance])
 
     return (
@@ -64,6 +93,7 @@ export const Analytics = () => {
             <ChartData
                 icon={<Stars sx={{ color: 'common.lightGreen' }} />}
                 current={productivity?.rank ?? 0}
+                total={agentsRank?.length ?? 0}
                 title="Productivity Rank"
                 symbol="#"
                 onClick={() =>

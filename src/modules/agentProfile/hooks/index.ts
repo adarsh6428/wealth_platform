@@ -1,1 +1,1 @@
-export * from './useAgentProfilePerformance'
+export * from './useAgentProfile'

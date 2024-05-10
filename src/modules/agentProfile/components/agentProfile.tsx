@@ -24,6 +24,7 @@ import {
     Grid,
     IconButton,
     LinearProgress,
+    Link,
     List,
     ListItem,
     ListItemAvatar,
@@ -37,23 +38,37 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Header, PerformanceProgress } from 'src/components'
 import { SemiPerformanceProgress } from 'src/components/common/SemiProgress'
 import { useAgentContext, useLoginStore } from 'src/providers'
 
 import { differenceInDays } from 'date-fns'
-import { useAgentProfilePerformance } from '..'
+import { useAgentProfile } from '..'
+import { BeltStars } from './BeltStars'
 
+const getColorRank = (value: number) => {
+    switch (true) {
+        case value <= 5:
+            return 'common.lightGreen'
+        case value <= 10:
+            return 'error.dark'
+        case value > 10:
+            return 'error.main'
+        default:
+            return 'error.main'
+    }
+}
 export const AgentMainProfile = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { agentId } = useParams()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { agentDetails } = useAgentContext()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
-    const { profilePerformanceRes } = useAgentProfilePerformance()
+    const { profilePerformanceRes, productivity } = useAgentProfile()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -135,6 +150,69 @@ export const AgentMainProfile = () => {
                         </Typography>
                     </Stack>
                 </Box>
+
+                <Stack>
+                    <Stack className="content-between">
+                        <Typography variant="h5">
+                            Overall Performance Ranking
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            // onClick={() =>
+                            //     navigate(
+                            //         `/${userLoggedInData?.userid}/agent-profile/performance-tier`
+                            //     )
+                            // }
+                        >
+                            <East className="east-icon" />
+                        </Typography>
+                    </Stack>
+                    <Stack flexDirection="row">
+                        <Box
+                            component="img"
+                            src="/assets/images/cone-left.svg"
+                        />
+                        <Card
+                            sx={{
+                                flex: 1,
+                                minHeight: 140,
+                                display: 'flex',
+                                p: 2,
+                                borderRadius: 3,
+                                justifyContent: 'space-between',
+                            }}
+                            // onClick={() =>
+                            //     navigate(
+                            //         `/${userLoggedInData?.userid}/agent-profile/sales`
+                            //     )
+                            // }
+                        >
+                            <Stack justifyContent="space-between">
+                                <Stack gap={0.5}>
+                                    <Box
+                                        sx={{ width: '24px', height: '24px' }}
+                                        component="img"
+                                        src="/assets/images/editor_choice.svg"
+                                    />
+                                    <Typography variant="h4" color="yellow">
+                                        Yellow Belt
+                                    </Typography>
+                                </Stack>
+                                <Typography
+                                    variant="caption"
+                                    sx={{ opacity: 0.5 }}
+                                >
+                                    Since 1-May-24
+                                </Typography>
+                            </Stack>
+                            <BeltStars />
+                        </Card>
+                        <Box
+                            component="img"
+                            src="/assets/images/cone-right.svg"
+                        />
+                    </Stack>
+                </Stack>
 
                 <Stack className="content-between">
                     <Typography variant="h5">
@@ -260,15 +338,21 @@ export const AgentMainProfile = () => {
                 </Card>
 
                 <Stack className="content-between">
-                    <Typography variant="h5">Leaderboard</Typography>
+                    <Typography variant="h5">Productivity Rank</Typography>
                     <Typography variant="body2">
-                        <East className="east-icon" />
+                        <Link href={`/${agentId}/productivity`}>
+                            <East className="east-icon" />
+                        </Link>
                     </Typography>
                 </Stack>
 
                 <Card sx={{ p: 2 }} className="overview-card">
                     <Stack className="small-progress-item">
-                        <Star sx={{ color: '#FFB800' }} />
+                        <Star
+                            sx={{
+                                color: getColorRank(productivity?.rank ?? 0),
+                            }}
+                        />
                         <Stack
                             flexDirection="row"
                             gap={0.5}
@@ -276,25 +360,27 @@ export const AgentMainProfile = () => {
                         >
                             <Typography
                                 sx={{
-                                    color: '#FFB800',
+                                    color: getColorRank(
+                                        productivity?.rank ?? 0
+                                    ),
                                     fontWeight: 900,
                                     fontSize: '36px',
                                 }}
                             >
-                                #2
+                                #{productivity?.rank}
                             </Typography>
-                            <Typography
+                            {/* <Typography
                                 sx={{ paddingBottom: 1, paddingLeft: 1 }}
                             >
                                 / 13
-                            </Typography>
+                            </Typography> */}
                         </Stack>
                     </Stack>
-                    <Box className="leaderBoard-btn">
+                    {/* <Box className="leaderBoard-btn">
                         <Typography variant="body2" className="btn-txt">
                             You&apos;re currently in GOLD league
                         </Typography>
-                    </Box>
+                    </Box> */}
                 </Card>
 
                 <Stack

@@ -95,6 +95,7 @@ export const QuickLinks = ({ quickLinks }: IQuickLinkProps) => {
 }
 
 const QuickLinksStyled = styled(Stack)(({ theme }) => ({
+    padding: theme.spacing(2),
     gap: theme.spacing(2),
     paddingTop: theme.spacing(2),
     width: '100%',

@@ -40,7 +40,7 @@ export function HomePage() {
                     />
 
                     {isApiLoading ? (
-                        <LoadingAnimation />
+                        <LoadingAnimation sx={{ zIndex: 1 }} />
                     ) : (
                         <Activities
                             pendingActivities={pendingActivities ?? []}

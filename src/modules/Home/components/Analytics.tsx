@@ -35,21 +35,20 @@ export const Analytics = () => {
         }
     )
 
-    const { activities, policies, productivity } = useMemo(() => {
+    const { crossSell, policies, productivity } = useMemo(() => {
         const policies = agentPerformance?.find(
             (performance) =>
                 performance.ratingcriteria?.toLowerCase() ===
                 'number of policies'
         )
-        const activities = agentPerformance?.find(
+        const crossSell = agentPerformance?.find(
             (performance) =>
-                performance.ratingcriteria?.toLowerCase() ===
-                'activity completion'
+                performance.ratingcriteria?.toLowerCase() === 'cross sell'
         )
         const productivity = agentPerformance?.find(
             (performance) => performance.category?.toLowerCase() === 'total'
         )
-        return { policies, activities, productivity }
+        return { policies, crossSell, productivity }
     }, [agentPerformance])
 
     return (
@@ -77,15 +76,15 @@ export const Analytics = () => {
                         size={20}
                         thickness={22}
                         value={
-                            ((activities?.totalcompleted ?? 0) /
-                                (activities?.totaltarget || 1)) *
+                            ((crossSell?.totalcompleted ?? 0) /
+                                (crossSell?.totaltarget || 1)) *
                             100
                         }
                     />
                 }
-                current={activities?.totalcompleted ?? 0}
-                total={activities?.totaltarget ?? 0}
-                title="Activities Closed"
+                current={crossSell?.totalcompleted ?? 0}
+                total={crossSell?.totaltarget ?? 0}
+                title="Cross Sell"
                 onClick={() =>
                     navigate(`${loggedInData?.userid}/productivity?tab=rank`)
                 }

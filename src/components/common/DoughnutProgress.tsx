@@ -64,7 +64,7 @@ export const DoughnutProgress = ({
                     color,
                 }}
                 variant="determinate"
-                value={friendlyValue || 100}
+                value={friendlyValue || 0}
                 size={68}
                 {...props}
             />

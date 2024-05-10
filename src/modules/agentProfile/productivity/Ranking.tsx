@@ -293,6 +293,7 @@ const MetricDialog = ({ data, open, onClose }: MetricDialogProps) => {
                     direction="row"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={2.5}
                 >
                     <Typography variant="h4">{data?.ratingcriteria}</Typography>
                     <IconButton onClick={onClose} sx={{ p: 0 }}>

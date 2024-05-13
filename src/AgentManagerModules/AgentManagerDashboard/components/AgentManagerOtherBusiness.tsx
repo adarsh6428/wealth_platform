@@ -3,14 +3,48 @@ import { Line } from 'react-chartjs-2'
 import { FormProvider } from 'react-hook-form'
 import { DropDown } from 'src/components'
 import { DefaultAgentOption } from '../constant'
-import { dummyOtherBusinessGraphData, otherBusiness } from '../dummyData'
 import { backgroundGradient } from '../helper.agentManager'
-import { useAgentManagerPipeLine } from '../hooks'
+import { useOtherBusiness } from '../hooks'
 import { BusinessCard } from './BusinessCard'
 
 export const AgentManagerOtherBusiness = () => {
     const theme = useTheme()
-    const { allUserOption, agentDropDownForm } = useAgentManagerPipeLine()
+    const {
+        agentDropDownForm,
+        allUserOption,
+        mutualFundData,
+        totalMutualFundData,
+    } = useOtherBusiness()
+
+    const otherBusinesses = [
+        {
+            label: 'Mutual Funds',
+            details: {
+                scoreLabel: 'Distinct Customers',
+                score: Number(totalMutualFundData?.distinctCustomerCount || 0),
+                total: totalMutualFundData?.sumOfCurrentValues ?? 0,
+                variant: 'high' as const,
+                // description: '21% higher than last 6 months',
+                totalLabel: 'Sum Total AUM',
+            },
+        },
+    ]
+
+    const otherBusinessGraphData = [
+        {
+            labels:
+                mutualFundData
+                    ?.map(({ labelName }) => labelName)
+                    .filter(Boolean) ?? [],
+            label: 'FNA Adoption',
+            graphYLabel: 'Number of MF sold',
+            target: 30,
+            data:
+                mutualFundData
+                    ?.filter(({ labelName }) => !!labelName)
+                    .map(({ numberOfMFSold }) => numberOfMFSold) ?? [],
+        },
+    ]
     return (
         <>
             {/* <Typography fontSize={36} fontWeight={900}>
@@ -33,7 +67,7 @@ export const AgentManagerOtherBusiness = () => {
                 </FormProvider>
             </Stack>
             <Grid container spacing={3} display="block">
-                {otherBusiness.map(({ label, details }, index) => (
+                {otherBusinesses.map(({ label, details }, index) => (
                     <Grid
                         item
                         component={Stack}
@@ -51,7 +85,7 @@ export const AgentManagerOtherBusiness = () => {
                         <BusinessCard {...details} />
                     </Grid>
                 ))}
-                {dummyOtherBusinessGraphData.map((item, index) => (
+                {otherBusinessGraphData.map((item, index) => (
                     <Grid
                         item
                         component={Stack}

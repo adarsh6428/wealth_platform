@@ -5,7 +5,7 @@ interface IBusinessCard {
     score: number
     total: number
     variant: 'high' | 'low'
-    description: string
+    description?: string
     scoreLabel?: string
     totalLabel?: string
 }
@@ -54,23 +54,30 @@ export const BusinessCard: React.FC<IBusinessCard> = ({
                     </Typography>
                 </Box>
             </Stack>
-            <Divider />
-            <Stack direction="row">
-                {variant === 'high' ? (
-                    <Box
-                        component="img"
-                        src="/assets/icons/arrow_outward.svg"
-                    />
-                ) : (
-                    <Box component="img" src="/assets/icons/arrow_inward.svg" />
-                )}
-                <Typography
-                    variant="body1"
-                    color={alpha(theme.palette.common.white, 0.5)}
-                >
-                    {description}
-                </Typography>
-            </Stack>
+            {description && (
+                <>
+                    <Divider />
+                    <Stack direction="row">
+                        {variant === 'high' ? (
+                            <Box
+                                component="img"
+                                src="/assets/icons/arrow_outward.svg"
+                            />
+                        ) : (
+                            <Box
+                                component="img"
+                                src="/assets/icons/arrow_inward.svg"
+                            />
+                        )}
+                        <Typography
+                            variant="body1"
+                            color={alpha(theme.palette.common.white, 0.5)}
+                        >
+                            {description}
+                        </Typography>
+                    </Stack>
+                </>
+            )}
         </Stack>
     )
 }

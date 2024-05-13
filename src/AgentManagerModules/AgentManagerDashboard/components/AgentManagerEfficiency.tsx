@@ -70,6 +70,7 @@ export const AgentManagerEfficiency = () => {
                                     direction="row"
                                     justifyContent="space-between"
                                     alignItems="center"
+                                    flexWrap="wrap"
                                 >
                                     {data.days ? (
                                         <Typography
@@ -177,6 +178,7 @@ export const AgentManagerEfficiency = () => {
                                     gap={1}
                                     width="100%"
                                     minHeight={350}
+                                    maxHeight={440}
                                     bgcolor="background.paper"
                                     borderRadius={4}
                                     alignItems="center"

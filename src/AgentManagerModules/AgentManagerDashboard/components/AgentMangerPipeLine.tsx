@@ -71,7 +71,6 @@ export const AgentManagerPipeLine = () => {
                             gap={1}
                             width="100%"
                             minHeight={350}
-                            maxHeight={440}
                             bgcolor="background.paper"
                             borderRadius={4}
                             alignItems="center"
@@ -81,6 +80,7 @@ export const AgentManagerPipeLine = () => {
                                 style={{
                                     width: '100%',
                                     height: '100%',
+                                    maxHeight: 400,
                                 }}
                                 options={{
                                     scales: {

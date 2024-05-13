@@ -1,4 +1,3 @@
-import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -56,7 +55,7 @@ export const AgentManagerEfficiency = () => {
                                 <Typography variant="h4">
                                     {data.label}
                                 </Typography>
-                                <InfoOutlined sx={{ color: 'info.light' }} />
+                                {/* <InfoOutlined sx={{ color: 'info.light' }} /> */}
                             </Stack>
                             <Stack
                                 direction="column"
@@ -169,9 +168,9 @@ export const AgentManagerEfficiency = () => {
                                     <Typography variant="h4">
                                         {item.title}
                                     </Typography>
-                                    <InfoOutlined
+                                    {/* <InfoOutlined
                                         sx={{ color: 'info.light' }}
-                                    />
+                                    /> */}
                                 </Stack>
                                 <Stack
                                     direction="row"

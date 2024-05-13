@@ -35,9 +35,11 @@ export const AgentManagerQuickLinks = () => {
                         >
                             <Stack
                                 bgcolor="#0A5F75"
-                                sx={{
-                                    opacity: item.count === 0 ? '0.5' : '1',
-                                }}
+                                sx={
+                                    {
+                                        // opacity: item.count === 0 ? '0.5' : '1',
+                                    }
+                                }
                                 height={70}
                                 width={70}
                                 // border={
@@ -58,11 +60,11 @@ export const AgentManagerQuickLinks = () => {
                                 }}
                             >
                                 <Typography
-                                    color={
-                                        item.count === 0
-                                            ? alpha('#fff', 0.6)
-                                            : 'common.white'
-                                    }
+                                    // color={
+                                    //     item.count === 0
+                                    //         ? alpha('#fff', 0.6)
+                                    //         : 'common.white'
+                                    // }
                                     variant="h6"
                                 >
                                     {item.count}

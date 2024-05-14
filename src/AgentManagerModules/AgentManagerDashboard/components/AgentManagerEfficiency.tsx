@@ -215,6 +215,7 @@ export const AgentManagerEfficiency = () => {
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
+                                    alignItems="center"
                                 >
                                     <Typography variant="h4">
                                         {item.title}

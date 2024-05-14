@@ -67,7 +67,8 @@ export const GenericProposalField = (props: ILocalPForm) => {
     if (!ControlType || VisibleCondition === 0) return
     if (
         ['dropdown', 'multiseldropdown', 'radio'].includes(fieldType) &&
-        !options?.length
+        !options?.length &&
+        !RequiredFieldCondition
     )
         return
     return (

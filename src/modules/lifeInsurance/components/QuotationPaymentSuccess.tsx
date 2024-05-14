@@ -175,7 +175,7 @@ export function QuotationPaymentSuccess({
                 </Card>
 
                 <Button
-                    href="/life-insurance/life-insurance"
+                    href={`/${customerData?.customerId}/proposal-form`}
                     variant="contained"
                     fullWidth
                 >

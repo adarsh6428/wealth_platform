@@ -29,7 +29,7 @@ export const AmountUnitCard = ({
     isFieldSwitchDisabled,
 }: IAmountUnitCard) => {
     const { formatCurrency } = useCountryContext()
-    const { holdingDetails } = useHoldingsContext()
+    const { nav } = useHoldingsContext()
     const form = useFormContext()
     const checkboxChangeHandler = () => {
         const allRedeem = form.getValues('allRedeem')
@@ -39,10 +39,10 @@ export const AmountUnitCard = ({
             form.setValue(
                 'amount',
                 Number(
-                    ((exitLoadData?.totalAvailableUnits ?? 0) *
-                        Math.trunc((holdingDetails?.nav ?? 0) * 100)) /
-                        100
-                ).toFixed(2) // To match value with Backend
+                    Math.trunc(
+                        (exitLoadData?.totalAvailableUnits ?? 0) * nav * 100
+                    ) / 100
+                ) // To match value with Backend
             )
             form.clearErrors()
             return
@@ -105,10 +105,13 @@ export const AmountUnitCard = ({
                         </Typography>
                         <Typography variant="caption" textAlign="end">
                             Exit Load:{' '}
-                            {formatCurrency(exitLoad, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}
+                            {formatCurrency(
+                                Math.trunc((exitLoad ?? 0) * 100) / 100,
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }
+                            )}
                         </Typography>
                     </Stack>
                 </Stack>

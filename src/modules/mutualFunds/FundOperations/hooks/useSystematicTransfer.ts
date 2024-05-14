@@ -46,7 +46,7 @@ export const useSystematicTransfer = () => {
 
     const { sendAuthLink } = useMutualFundsContext()
     const { loggedInData: userLoggedInData } = useLoginStore()
-    const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
+    const { holdingDetails, holdingBySchemeCodeAndFolioNo, nav } =
         useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
@@ -56,8 +56,7 @@ export const useSystematicTransfer = () => {
 
     const filteredStpData = useMemo(() => {
         const maxAmountAvailable =
-            (exitLoadData?.totalAvailableUnits ?? 0) *
-            (holdingDetails?.nav ?? 0)
+            (exitLoadData?.totalAvailableUnits ?? 0) * nav
         return (stpData ?? [])?.filter(
             ({
                 astpOutMinimumInstallmentAmount,
@@ -66,7 +65,7 @@ export const useSystematicTransfer = () => {
                 maxAmountAvailable >= astpOutMinimumInstallmentAmount &&
                 maxAmountAvailable <= astpOutMaximumInstallmentAmount
         )
-    }, [exitLoadData?.totalAvailableUnits, holdingDetails?.nav, stpData])
+    }, [exitLoadData?.totalAvailableUnits, nav, stpData])
 
     const { isAllowed, isUnitSelected } = useMemo(() => {
         const unit = !filteredStpData.some(
@@ -134,20 +133,18 @@ export const useSystematicTransfer = () => {
             }
         )
         const maxAmountAvailable =
-            Math.trunc(
-                (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 1) *
-                    100
-            ) / 100
+            Math.trunc((exitLoadData?.totalAvailableUnits ?? 0) * nav * 100) /
+            100
+        const maximumAmount = Math.min(range.maximumAmount, maxAmountAvailable)
         return {
             minimumAmount: range.minimumAmount,
-            maximumAmount: Math.min(range.maximumAmount, maxAmountAvailable),
+            maximumAmount,
+            maxUnits:
+                maximumAmount === range.maximumAmount
+                    ? Math.trunc((maximumAmount / nav) * 100) / 100
+                    : exitLoadData?.totalAvailableUnits ?? 0,
         }
-    }, [
-        exitLoadData?.totalAvailableUnits,
-        filteredStpData,
-        holdingDetails?.nav,
-    ])
+    }, [exitLoadData?.totalAvailableUnits, filteredStpData, nav])
 
     const form = useForm({
         mode: 'all',
@@ -162,18 +159,9 @@ export const useSystematicTransfer = () => {
                 //     0,
                 maxAmount: amountRange.maximumAmount,
                 minAmount: amountRange.minimumAmount,
-                maxUnits:
-                    Math.trunc(
-                        (amountRange.maximumAmount /
-                            (holdingDetails?.nav ?? 0)) *
-                            100
-                    ) / 100, // TODO: astpMaximumInstallmentUnits is incorrect from BE
+                maxUnits: amountRange.maxUnits, // TODO: astpMaximumInstallmentUnits is incorrect from BE
                 minUnits:
-                    Math.trunc(
-                        (amountRange.minimumAmount /
-                            (holdingDetails?.nav ?? 0)) *
-                            100
-                    ) / 100, // TODO: astpMinimumInstallmentUnits is incorrect from BE
+                    Math.trunc((amountRange.minimumAmount / nav) * 100) / 100, // TODO: astpMinimumInstallmentUnits is incorrect from BE
                 stps: filteredStpData,
             })
         ),

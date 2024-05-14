@@ -43,6 +43,7 @@ import {
     AgentRatings,
     AgentReports,
     AgentSales,
+    Productivity,
 } from './modules/agentProfile'
 import {
     ClientDetails,
@@ -176,6 +177,12 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/productivity"
+                                                        element={
+                                                            <Productivity />
                                                         }
                                                     />
                                                     <Route

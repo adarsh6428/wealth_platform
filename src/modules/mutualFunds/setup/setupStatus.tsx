@@ -93,57 +93,33 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
             }`
     )
 
-    const mandateDescription =
-        !bseClientDetails?.isMandateRegistrationDone ||
-        !bseClientDetails.mandataregistrations.length
-            ? []
-            : [
-                  `Up to ${formatCurrency(
-                      bseClientDetails?.mandataregistrations?.[0]?.amount ?? 0
-                  )}`,
-                  'As and when presented',
-                  `From ${
-                      customerData?.bankDetails.find(
-                          (bank) =>
-                              bank.customerBankdetailsId.toString() ===
-                              bseClientDetails?.mandataregistrations?.[0]
-                                  ?.customerBankId
-                      )?.bankName ?? 'bank'
-                  }  ${
-                      customerData?.bankDetails
-                          .find(
-                              (bank) =>
-                                  bank.customerBankdetailsId.toString() ===
-                                  bseClientDetails?.mandataregistrations?.[0]
-                                      ?.customerBankId
-                          )
-                          ?.bankAccountNo?.slice(-4) ?? '0000'
-                  }`,
-              ]
-
-    // const mandateDescription = (
-    //     bseClientDetails?.isMandateRegistrationDone
-    //         ? bseClientDetails?.mandataregistrations
-    //         : []
-    // )?.flatMap((item) => [
-    //     `Up to ${formatCurrency(item?.amount ?? 0)}`,
-    //     'As and when presented',
-    //     `From ${
-    //         customerData?.bankDetails.find(
-    //             (bank) =>
-    //                 bank.customerBankdetailsId.toString() ===
-    //                 item.customerBankId
-    //         )?.bankName ?? 'bank'
-    //     }  ${
-    //         customerData?.bankDetails
-    //             .find(
-    //                 (bank) =>
-    //                     bank.customerBankdetailsId.toString() ===
-    //                     item.customerBankId
-    //             )
-    //             ?.bankAccountNo?.slice(-4) ?? '0000'
-    //     }`,
-    // ])
+    // const mandateDescription =
+    //     !bseClientDetails?.isMandateRegistrationDone ||
+    //     !bseClientDetails.mandataregistrations.length
+    //         ? []
+    //         : [
+    //               `Up to ${formatCurrency(
+    //                   bseClientDetails?.mandataregistrations?.[0]?.amount ?? 0
+    //               )}`,
+    //               'As and when presented',
+    //               `From ${
+    //                   customerData?.bankDetails.find(
+    //                       (bank) =>
+    //                           bank.customerBankdetailsId.toString() ===
+    //                           bseClientDetails?.mandataregistrations?.[0]
+    //                               ?.customerBankId
+    //                   )?.bankName ?? 'bank'
+    //               }  ${
+    //                   customerData?.bankDetails
+    //                       .find(
+    //                           (bank) =>
+    //                               bank.customerBankdetailsId.toString() ===
+    //                               bseClientDetails?.mandataregistrations?.[0]
+    //                                   ?.customerBankId
+    //                       )
+    //                       ?.bankAccountNo?.slice(-4) ?? '0000'
+    //               }`,
+    //           ]
 
     const setupSteps = {
         [EFundSetupSteps.accountSetup]: {
@@ -232,29 +208,29 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                     : 'Completed',
             },
         },
-        [EFundSetupSteps.mandateRegistration]: {
-            title: 'Mandate Registration',
-            disabled: !bseClientDetails?.isCustomerAuthenticated,
-            // ||
-            // (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
-            //     !bseClientDetails.isNomineeAuthenticated),
-            value: EFundSetupSteps.mandateRegistration,
-            hidden: false,
-            description: mandateDescription,
-            onClick: () => {
-                setActiveFundSetupStep(EFundSetupSteps.mandateRegistration, {
-                    [fundStepStatusParam]: 'false',
-                })
-            },
-            status: {
-                type: !bseClientDetails?.isMandateRegistrationDone
-                    ? 'error'
-                    : 'success',
-                message: !bseClientDetails?.isMandateRegistrationDone
-                    ? 'Pending'
-                    : 'Completed',
-            },
-        },
+        // [EFundSetupSteps.mandateRegistration]: {
+        //     title: 'Mandate Registration',
+        //     disabled: !bseClientDetails?.isCustomerAuthenticated,
+        //     // ||
+        //     // (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+        //     //     !bseClientDetails.isNomineeAuthenticated),
+        //     value: EFundSetupSteps.mandateRegistration,
+        //     hidden: false,
+        //     description: mandateDescription,
+        //     onClick: () => {
+        //         setActiveFundSetupStep(EFundSetupSteps.mandateRegistration, {
+        //             [fundStepStatusParam]: 'false',
+        //         })
+        //     },
+        //     status: {
+        //         type: !bseClientDetails?.isMandateRegistrationDone
+        //             ? 'error'
+        //             : 'success',
+        //         message: !bseClientDetails?.isMandateRegistrationDone
+        //             ? 'Pending'
+        //             : 'Completed',
+        //     },
+        // },
     }
 
     const isBSERegistrationComplete =
@@ -414,6 +390,7 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                             </Card>
                         </Fragment>
                     ))}
+                <MandateRegistrationStatus />
             </Stack>
             {isBSERegistrationComplete && (
                 <ButtonContainer>
@@ -423,5 +400,183 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
                 </ButtonContainer>
             )}
         </Dialog>
+    )
+}
+
+const MandateRegistrationStatus = () => {
+    const { customerData } = useCustomerContext()
+    const { formatCurrency } = useCountryContext()
+    const { bseClientDetails, setActiveFundSetupStep } = useMFSetupFormContext()
+    const mandates = bseClientDetails?.mandataregistrations.map((mandate) => ({
+        ...mandate,
+        description: [
+            `Up to ${formatCurrency(mandate?.amount ?? 0)} | As and when presented`,
+            `From ${
+                customerData?.bankDetails.find(
+                    (bank) =>
+                        bank.customerBankdetailsId.toString() ===
+                        mandate?.customerBankId
+                )?.bankName ?? 'bank'
+            }  ${
+                customerData?.bankDetails
+                    .find(
+                        (bank) =>
+                            bank.customerBankdetailsId.toString() ===
+                            mandate?.customerBankId
+                    )
+                    ?.bankAccountNo?.slice(-4) ?? '0000'
+            }`,
+        ],
+    }))
+    return (
+        <Stack
+            gap={2}
+            sx={{
+                opacity: !bseClientDetails?.isCustomerAuthenticated ? 0.5 : 1,
+            }}
+        >
+            <Typography variant="h5">Mandate Registrations</Typography>
+            <Button
+                disabled={!bseClientDetails?.isCustomerAuthenticated}
+                fullWidth
+                onClick={() =>
+                    setActiveFundSetupStep(
+                        EFundSetupSteps.mandateRegistration,
+                        {
+                            [fundStepStatusParam]: 'false',
+                        }
+                    )
+                }
+            >
+                View / Add Mandate
+            </Button>
+            <Stack gap={1}>
+                {mandates?.map((mandate, index) => (
+                    <Card
+                        key={mandate.mandateId}
+                        sx={{
+                            borderRadius: 4,
+                            // opacity: !bseClientDetails?.isCustomerAuthenticated
+                            //     ? 0.5
+                            //     : 1,
+                            border:
+                                mandate?.mandateStatus?.toUpperCase() !==
+                                'APPROVED'
+                                    ? '1px solid'
+                                    : 'none',
+                            borderColor: 'info.light',
+                        }}
+                    >
+                        <CardActionArea
+                            disabled={
+                                !bseClientDetails?.isCustomerAuthenticated
+                            }
+                            onClick={() =>
+                                setActiveFundSetupStep(
+                                    EFundSetupSteps.mandateRegistration,
+                                    {
+                                        [fundStepStatusParam]: 'false',
+                                    }
+                                )
+                            }
+                        >
+                            <Stack gap={2} p={2}>
+                                <Stack
+                                    direction="row"
+                                    gap={2}
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    <Fab
+                                        sx={{
+                                            zIndex: 0,
+                                            backgroundColor:
+                                                mandate?.mandateStatus?.toUpperCase() !==
+                                                'APPROVED'
+                                                    ? 'info.dark'
+                                                    : 'success.light',
+
+                                            height: 40,
+                                            width: 40,
+                                        }}
+                                    >
+                                        {mandate?.mandateStatus?.toUpperCase() !==
+                                        'APPROVED' ? (
+                                            <Typography
+                                                variant="h6"
+                                                fontWeight={800}
+                                            >
+                                                {index + 1}
+                                            </Typography>
+                                        ) : (
+                                            <CheckCircle />
+                                        )}
+                                    </Fab>
+                                    <Chip
+                                        size="small"
+                                        sx={{
+                                            bgcolor: getColor(
+                                                mandate?.mandateStatus?.toUpperCase() ===
+                                                    'APPROVED'
+                                                    ? 'success'
+                                                    : 'error'
+                                            ),
+                                        }}
+                                        label={
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight={700}
+                                                textTransform="uppercase"
+                                            >
+                                                {mandate?.mandateStatus?.toUpperCase() ===
+                                                'APPROVED'
+                                                    ? 'Completed'
+                                                    : 'Pending'}
+                                            </Typography>
+                                        }
+                                    />
+                                </Stack>
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    alignItems="center"
+                                >
+                                    <Typography
+                                        variant="h6"
+                                        fontSize={18}
+                                        textTransform="capitalize"
+                                    >
+                                        {mandate.mandatename}
+                                    </Typography>
+                                    <IconButton
+                                        sx={{
+                                            p: 0,
+                                        }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/arrow_right_alt.svg"
+                                        />
+                                    </IconButton>
+                                </Stack>
+                                {mandate?.mandateStatus?.toUpperCase() ===
+                                    'APPROVED' && (
+                                    <Stack gap={1}>
+                                        {mandate?.description.map((item) => (
+                                            <Typography
+                                                key={item}
+                                                variant="body2"
+                                            >
+                                                {item}
+                                            </Typography>
+                                        ))}
+                                    </Stack>
+                                )}
+                            </Stack>
+                        </CardActionArea>
+                    </Card>
+                ))}
+            </Stack>
+        </Stack>
     )
 }

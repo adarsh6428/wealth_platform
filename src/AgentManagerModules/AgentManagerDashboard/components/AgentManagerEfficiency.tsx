@@ -1,4 +1,3 @@
-import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Chip,
@@ -56,7 +55,7 @@ export const AgentManagerEfficiency = () => {
                                 <Typography variant="h4">
                                     {data.label}
                                 </Typography>
-                                <InfoOutlined sx={{ color: 'info.light' }} />
+                                {/* <InfoOutlined sx={{ color: 'info.light' }} /> */}
                             </Stack>
                             <Stack
                                 direction="column"
@@ -70,6 +69,7 @@ export const AgentManagerEfficiency = () => {
                                     direction="row"
                                     justifyContent="space-between"
                                     alignItems="center"
+                                    flexWrap="wrap"
                                 >
                                     {data.days ? (
                                         <Typography
@@ -168,9 +168,9 @@ export const AgentManagerEfficiency = () => {
                                     <Typography variant="h4">
                                         {item.title}
                                     </Typography>
-                                    <InfoOutlined
+                                    {/* <InfoOutlined
                                         sx={{ color: 'info.light' }}
-                                    />
+                                    /> */}
                                 </Stack>
                                 <Stack
                                     direction="row"
@@ -186,6 +186,7 @@ export const AgentManagerEfficiency = () => {
                                         style={{
                                             width: '100%',
                                             height: '100%',
+                                            maxHeight: 400,
                                         }}
                                         options={{
                                             maintainAspectRatio: false,

@@ -165,6 +165,7 @@ export const PersonalDetails = () => {
                                     onChangeAction={(value) =>
                                         syncAddress('line1', value?.toString())
                                     }
+                                    maxLength={40}
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
@@ -180,6 +181,7 @@ export const PersonalDetails = () => {
                                     onChangeAction={(value) =>
                                         syncAddress('line2', value?.toString())
                                     }
+                                    maxLength={40}
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
@@ -193,6 +195,7 @@ export const PersonalDetails = () => {
                                     onChangeAction={(value) =>
                                         syncAddress('line3', value?.toString())
                                     }
+                                    maxLength={40}
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
@@ -256,6 +259,7 @@ export const PersonalDetails = () => {
                                         syncAddress('city', value?.toString())
                                     }
                                     autoComplete="off"
+                                    maxLength={40}
                                 />
                                 <TextInput
                                     variant="light"
@@ -388,6 +392,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.1.line1"
                                     label="Line 1 *"
+                                    maxLength={40}
                                     placeholder="Enter Line 1 "
                                     multiline
                                     maxRows={2}
@@ -399,6 +404,7 @@ export const PersonalDetails = () => {
                                     label={
                                         isSkippingKyc ? 'Line 2 *' : 'Line 2'
                                     }
+                                    maxLength={40}
                                     placeholder="Enter Line 2 "
                                     multiline
                                     maxRows={2}
@@ -408,6 +414,7 @@ export const PersonalDetails = () => {
                                     fullWidth
                                     name="addresses.1.line3"
                                     label="Line 3"
+                                    maxLength={40}
                                     placeholder="Enter Line 3 "
                                     multiline
                                     maxRows={2}
@@ -453,7 +460,8 @@ export const PersonalDetails = () => {
                                     name="addresses.1.city"
                                     label="City *"
                                     alphabetsOnly
-                                    placeholder="Enter City "
+                                    placeholder="Enter City"
+                                    maxLength={40}
                                 />
                                 <TextInput
                                     variant="light"

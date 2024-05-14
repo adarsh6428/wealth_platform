@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { CutOffTimings } from '..'
 import { SelectNewFund } from './SelectNewFund'
 import { SystematicFormCard } from './SystematicFormCard'
@@ -17,6 +17,7 @@ import { useSystematicTransfer } from './hooks/useSystematicTransfer'
 export const SystematicTransferPlan = () => {
     const { formatCurrency } = useCountryContext()
     const navigate = useNavigate()
+    const { nav } = useHoldingsContext()
     const {
         form,
         handleSwitchSubmit,
@@ -82,12 +83,10 @@ export const SystematicTransferPlan = () => {
                 id: 'total',
                 label: 'Total',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
-        [exitLoadData?.totalRemainingUnits, holdingDetails?.nav]
+        [exitLoadData?.totalRemainingUnits, nav]
     )
 
     const onBack = useCallback(() => {
@@ -169,7 +168,7 @@ export const SystematicTransferPlan = () => {
                                                     fullWidth
                                                     variant="outlined"
                                                 >
-                                                    Send Authorization Link
+                                                    START SYSTEMATIC TRANSFER
                                                 </LoadingButton>
                                             </Stack>
                                         </ButtonContainer>

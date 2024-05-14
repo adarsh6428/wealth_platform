@@ -12,12 +12,12 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { Header, SemiPerformanceProgress } from 'src/components'
 import { useLoginStore } from 'src/providers'
-import { useAgentProfilePerformance } from '..'
+import { useAgentProfile } from '..'
 
 export const AgentProfilePerformanceTier = () => {
     const navigate = useNavigate()
     const { loggedInData: userLoggedInData } = useLoginStore()
-    const { profilePerformanceRes } = useAgentProfilePerformance()
+    const { profilePerformanceRes } = useAgentProfile()
     return (
         <AgentProfilePerformanceTierStyles>
             <Header

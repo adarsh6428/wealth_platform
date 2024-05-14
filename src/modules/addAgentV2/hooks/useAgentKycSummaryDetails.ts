@@ -108,6 +108,7 @@ export const useAgentKycSummaryDetails = () => {
     const kycSummaryResolver = AddAgentKycResolver(AgentData)
 
     const kycSummaryForm = useForm({
+        mode: 'all',
         resolver: yupResolver(kycSummaryResolver),
         defaultValues: {
             aadhaarNo: AgentData?.aadharNo,

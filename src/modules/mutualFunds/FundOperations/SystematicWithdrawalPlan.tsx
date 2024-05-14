@@ -10,20 +10,19 @@ import {
     LoadingAnimation,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { CutOffTimings, SystematicFormCard, useSystematicWithdrawal } from '..'
 import { UnitBreakDown } from './UnitBreakDown'
 
 export function SystematicWithdrawalPlan() {
     const { formatCurrency } = useCountryContext()
     const navigate = useNavigate()
-
+    const { nav, holdingDetails } = useHoldingsContext()
     const {
         form,
         handleSubmit,
         bankAccountOptions,
         exitLoadData,
-        holdingDetails,
         isUnitSelected,
         setIsUnitSelected,
         postToCart,
@@ -42,32 +41,26 @@ export function SystematicWithdrawalPlan() {
                 id: 'locked',
                 label: 'Locked Units',
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalLockedUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalLockedUnits ?? 0) * nav,
             },
             {
                 id: 'redemption',
                 label: 'For Redemption',
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalAvailableUnits ?? 0) * nav,
             },
             {
                 id: 'total',
                 label: 'Total Units',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (Math.trunc((holdingDetails?.nav ?? 0) * 100) / 100), // To match value with Backend
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
         [
             exitLoadData?.totalAvailableUnits,
             exitLoadData?.totalLockedUnits,
             exitLoadData?.totalRemainingUnits,
-            holdingDetails?.nav,
+            nav,
         ]
     )
     const { isDesktop } = useViewPort()
@@ -171,7 +164,7 @@ export function SystematicWithdrawalPlan() {
                                     fullWidth
                                     variant="outlined"
                                 >
-                                    SEND AUTHORIZATION LINK
+                                    START SYSTEMATIC WITHDRAWAL
                                 </LoadingButton>
                             </Stack>
                         </ButtonContainer>

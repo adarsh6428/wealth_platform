@@ -9,6 +9,7 @@ import {
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
+import { useCountryContext } from 'src/providers'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
 import { useTransaction } from './hooks/useTransaction'
 import { MutualFundsHeader } from './mutualFundsHeader'
@@ -19,6 +20,7 @@ export function TransactionsPage() {
     // const { formData } = useMutualFundsContext()
     const { allTransactionAPIResp, getAllTransactions } = useTransaction()
     const { fundId } = useParams()
+    const { formatCurrency } = useCountryContext()
     const showShareTransac = () => {
         setShowShareTransacDialog(true)
     }
@@ -108,7 +110,15 @@ export function TransactionsPage() {
                                                 .lightGreen,
                                         }}
                                     >
-                                        {transaction.amount}
+                                        {formatCurrency(
+                                            Math.trunc(
+                                                (transaction?.amount ?? 0) * 100
+                                            ) / 100,
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            }
+                                        )}
                                     </Typography>
                                 </Stack>
                             </Stack>

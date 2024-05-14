@@ -1,11 +1,17 @@
-import { Box, Grid, Stack, Typography, alpha, styled } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
+import {
+    Box,
+    Button,
+    Grid,
+    Stack,
+    Typography,
+    alpha,
+    styled,
+} from '@mui/material'
 import { useAgentManagerAction } from '../hooks'
 
 export const AgentManagerQuickLinks = () => {
     const { quickLinks } = useAgentManagerAction()
     const sum = quickLinks?.reduce((acc, curr) => acc + Number(curr.count), 0)
-    const [searchParam, setSearchParam] = useSearchParams()
 
     return (
         <QuickLinksStyled direction="column">
@@ -34,6 +40,12 @@ export const AgentManagerQuickLinks = () => {
                             gap={1}
                         >
                             <Stack
+                                component={Button}
+                                href={
+                                    item.count === 0
+                                        ? undefined
+                                        : item.redirectTo
+                                }
                                 bgcolor="#0A5F75"
                                 sx={{
                                     opacity: item.count === 0 ? '0.5' : '1',
@@ -49,13 +61,7 @@ export const AgentManagerQuickLinks = () => {
                                 justifyContent="center"
                                 borderRadius="100%"
                                 textAlign="center"
-                                onClick={() => {
-                                    const params = new URLSearchParams(
-                                        searchParam
-                                    )
-                                    params.set('quickLink', item.label)
-                                    setSearchParam(params)
-                                }}
+                                onClick={() => {}}
                             >
                                 <Typography
                                     color={

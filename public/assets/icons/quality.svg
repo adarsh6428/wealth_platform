@@ -1,0 +1,10 @@
+<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="award_star">
+<mask id="mask0_12070_29806" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="25">
+<rect id="Bounding box" y="0.5" width="24" height="24" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_12070_29806)">
+<path id="award_star_2" d="M9.0752 16.7502L12.0002 14.9752L14.9252 16.7502L14.1502 13.4252L16.7502 11.1752L13.3252 10.9002L12.0002 7.7502L10.6752 10.9002L7.2502 11.1752L9.8502 13.4252L9.0752 16.7502ZM12.0002 23.8002L8.6502 20.5002H4.0002V15.8502L0.700195 12.5002L4.0002 9.1502V4.5002H8.6502L12.0002 1.2002L15.3502 4.5002H20.0002V9.1502L23.3002 12.5002L20.0002 15.8502V20.5002H15.3502L12.0002 23.8002Z" fill="white"/>
+</g>
+</g>
+</svg>

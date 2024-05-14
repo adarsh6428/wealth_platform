@@ -27,9 +27,15 @@ export const HoldingsProvider: FC<PropsWithChildren> = () => {
             enabled: !!BSEStarClientCode && !!schemeCode && !!folioNumber,
         }
     )
+
+    const nav = useMemo(
+        () => holdingDetails?.nav ?? 0, // Created to manipulate and match value with backend can be removed in future
+        [holdingDetails]
+    )
+
     const value = useMemo(
-        () => ({ holdingDetails, holdingBySchemeCodeAndFolioNo }),
-        [holdingBySchemeCodeAndFolioNo, holdingDetails]
+        () => ({ holdingDetails, holdingBySchemeCodeAndFolioNo, nav }),
+        [holdingBySchemeCodeAndFolioNo, holdingDetails, nav]
     )
 
     return (

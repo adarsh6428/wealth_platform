@@ -80,6 +80,7 @@ export const AgentManagerPipeLine = () => {
                                 style={{
                                     width: '100%',
                                     height: '100%',
+                                    maxHeight: 400,
                                 }}
                                 options={{
                                     scales: {

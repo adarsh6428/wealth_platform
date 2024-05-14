@@ -138,6 +138,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getUserActivityAssignee: `${AGENT_MANAGER_BASE_URL}/GetUserActivityAssignee`,
     getActivityUserReportees: `${AGENT_MANAGER_BASE_URL}/GetActivityUserReportees`,
     getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
+    getTopPerformingAgents: `${AGENT_MANAGER_BASE_URL}TopPerformingAgent/${apiArgs?.userId}/${apiArgs?.month}`,
+    getAgentPerformance: `${AGENT_MANAGER_BASE_URL}/GetAgentPerformanceByUserId/${apiArgs?.userId}/${apiArgs?.month}`,
 
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,

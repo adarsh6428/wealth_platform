@@ -2,20 +2,26 @@ import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Chip,
+    ClickAwayListener,
     Grid,
+    IconButton,
     Stack,
+    Tooltip,
     Typography,
     alpha,
     useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { Line } from 'react-chartjs-2'
 import { FormProvider } from 'react-hook-form'
 import { DropDown } from 'src/components'
+import { Nullable } from 'src/utilities'
 import { DefaultAgentOption } from '../constant'
 import { backgroundGradient, getEfficiency } from '../helper.agentManager'
 import { useAgentManagerEfficiency } from '../hooks'
 
 export const AgentManagerEfficiency = () => {
+    const [openTooltip, setOpenTooltip] = useState<Nullable<string>>(null)
     const theme = useTheme()
     const {
         efficiencyData,
@@ -52,11 +58,55 @@ export const AgentManagerEfficiency = () => {
                             <Stack
                                 direction="row"
                                 justifyContent="space-between"
+                                alignItems="center"
                             >
                                 <Typography variant="h4">
                                     {data.label}
                                 </Typography>
-                                <InfoOutlined sx={{ color: 'info.light' }} />
+                                <ClickAwayListener
+                                    onClickAway={() => setOpenTooltip(null)}
+                                >
+                                    <Tooltip
+                                        placement="bottom-end"
+                                        open={openTooltip === data.label}
+                                        title={
+                                            <Typography
+                                                variant="body1"
+                                                sx={{ opacity: 0.8 }}
+                                            >
+                                                {data.tooltipText}
+                                            </Typography>
+                                        }
+                                        componentsProps={{
+                                            tooltip: {
+                                                sx: {
+                                                    borderRadius: 3,
+                                                    p: 2.5,
+                                                    bgcolor: 'common.darkBlue',
+                                                },
+                                            },
+                                        }}
+                                    >
+                                        <IconButton
+                                            sx={{ p: 0 }}
+                                            onClick={() =>
+                                                openTooltip
+                                                    ? setOpenTooltip(null)
+                                                    : setOpenTooltip(data.label)
+                                            }
+                                            onMouseOver={() =>
+                                                setOpenTooltip(data.label)
+                                            }
+                                            onMouseLeave={() =>
+                                                setOpenTooltip(null)
+                                            }
+                                        >
+                                            <InfoOutlined
+                                                sx={{ color: 'info.light' }}
+                                            />
+                                        </IconButton>
+                                    </Tooltip>
+                                </ClickAwayListener>
                             </Stack>
                             <Stack
                                 direction="column"
@@ -70,6 +120,7 @@ export const AgentManagerEfficiency = () => {
                                     direction="row"
                                     justifyContent="space-between"
                                     alignItems="center"
+                                    flexWrap="wrap"
                                 >
                                     {data.days ? (
                                         <Typography
@@ -164,13 +215,58 @@ export const AgentManagerEfficiency = () => {
                                 <Stack
                                     direction="row"
                                     justifyContent="space-between"
+                                    alignItems="center"
                                 >
                                     <Typography variant="h4">
                                         {item.title}
                                     </Typography>
-                                    <InfoOutlined
-                                        sx={{ color: 'info.light' }}
-                                    />
+                                    <ClickAwayListener
+                                        onClickAway={() => setOpenTooltip(null)}
+                                    >
+                                        <Tooltip
+                                            placement="bottom-end"
+                                            open={openTooltip === item.title}
+                                            title={
+                                                <Typography
+                                                    variant="body1"
+                                                    sx={{ opacity: 0.8 }}
+                                                >
+                                                    {item.tooltipText}
+                                                </Typography>
+                                            }
+                                            componentsProps={{
+                                                tooltip: {
+                                                    sx: {
+                                                        borderRadius: 3,
+                                                        p: 2.5,
+                                                        bgcolor:
+                                                            'common.darkBlue',
+                                                    },
+                                                },
+                                            }}
+                                        >
+                                            <IconButton
+                                                sx={{ p: 0 }}
+                                                onClick={() =>
+                                                    openTooltip
+                                                        ? setOpenTooltip(null)
+                                                        : setOpenTooltip(
+                                                              item.title
+                                                          )
+                                                }
+                                                onMouseOver={() =>
+                                                    setOpenTooltip(item.title)
+                                                }
+                                                onMouseLeave={() =>
+                                                    setOpenTooltip(null)
+                                                }
+                                            >
+                                                <InfoOutlined
+                                                    sx={{ color: 'info.light' }}
+                                                />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </ClickAwayListener>
                                 </Stack>
                                 <Stack
                                     direction="row"
@@ -186,6 +282,7 @@ export const AgentManagerEfficiency = () => {
                                         style={{
                                             width: '100%',
                                             height: '100%',
+                                            maxHeight: 400,
                                         }}
                                         options={{
                                             maintainAspectRatio: false,

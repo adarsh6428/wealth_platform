@@ -2,6 +2,7 @@ import { Box, Container, Stack } from '@mui/material'
 import { LoadingAnimation } from 'src/components'
 import { Activities, Calender, QuickLinks } from '.'
 import { useHomePage } from '..'
+import { Analytics } from './Analytics'
 
 export function HomePage() {
     const {
@@ -24,12 +25,14 @@ export function HomePage() {
                     flexDirection: { xs: 'column', md: 'row-reverse' },
                     gap: 2,
                     overflowX: 'auto',
+                    p: 0,
                 }}
             >
                 <Box flex={1}>
+                    <Analytics />
                     <QuickLinks quickLinks={quickLinks} />
                 </Box>
-                <Stack direction="column" flex={1}>
+                <Stack direction="column" flex={1} p={2}>
                     <Calender
                         selectedDate={selectedDate}
                         setSelectedDate={setSelectedDate}
@@ -37,7 +40,7 @@ export function HomePage() {
                     />
 
                     {isApiLoading ? (
-                        <LoadingAnimation />
+                        <LoadingAnimation sx={{ zIndex: 1 }} />
                     ) : (
                         <Activities
                             pendingActivities={pendingActivities ?? []}

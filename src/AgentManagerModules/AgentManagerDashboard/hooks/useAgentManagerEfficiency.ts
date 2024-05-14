@@ -7,6 +7,7 @@ import { getEfficiency } from '../helper.agentManager'
 interface IEfficiencyData {
     label: string
     days: null
+    tooltipText: string
     details: {
         score: number
         total: number
@@ -75,6 +76,7 @@ export const useAgentManagerEfficiency = () => {
                             caption
                         ]?.description?.(getEfficiency({ score, total })),
                     },
+                    tooltipText: EfficiencyDataMaster[caption]?.tooltipText,
                 })
             ),
         [efficiencyRawData]
@@ -85,6 +87,9 @@ export const useAgentManagerEfficiency = () => {
             [fnaRawData, goalRawData, activityRawData]
                 ?.filter(Boolean)
                 ?.map((fnaRawData) => ({
+                    tooltipText:
+                        EfficiencyChartDataMaster[fnaRawData?.[0]?.caption]
+                            .tooltipText,
                     title: EfficiencyChartDataMaster[fnaRawData?.[0]?.caption]
                         ?.label,
                     graphYLabel: 'Number of Policies',

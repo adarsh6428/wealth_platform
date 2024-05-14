@@ -243,6 +243,7 @@ export const AddAccounts = ({
                                                             placeholder="Enter Account Number"
                                                             type="number"
                                                             fullWidth
+                                                            maxLength={20}
                                                         />
                                                         <TextInput
                                                             name={`bankAccounts.${index}.ifscCode`}

@@ -1,6 +1,6 @@
 import { IPQueryConditionMaster } from './types'
 
-export const newPQueryConditionMaster: (IPQueryConditionMaster & {
+export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
     PrevQuery: string
 })[] = [
     {
@@ -11,7 +11,7 @@ export const newPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN',
+        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN"',
         PrevQuery:
             ' $("#Drd_Citizenship").val()!="NRI" && $("#Drd_CountryOfResidence").val()=="IN"',
         ProductId: 0,
@@ -24,7 +24,7 @@ export const newPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN',
+        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN"',
         PrevQuery:
             ' $("#Drd_Citizenship").val()!="NRI" && $("#Drd_CountryOfResidence").val()=="IN"',
         ProductId: 0,
@@ -37,7 +37,7 @@ export const newPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN',
+        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN"',
         PrevQuery:
             ' $("#Drd_Citizenship").val()!="NRI" && $("#Drd_CountryOfResidence").val()=="IN"',
         ProductId: 0,
@@ -50,7 +50,7 @@ export const newPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN',
+        Query: 'val.Drd_Citizenship != "NRI" && val.Drd_CountryOfResidence == "IN"',
         PrevQuery:
             ' $("#Drd_Citizenship").val()!="NRI" && $("#Drd_CountryOfResidence").val()=="IN"',
         ProductId: 0,

@@ -4,6 +4,7 @@ import { IagentDetails } from 'src/utilities'
 interface IAgentContext {
     agentDetails?: IagentDetails
     isUserLearning: boolean
+    agentProfilePhoto?: string
 }
 
 export const AgentContext = createContext<IAgentContext>({

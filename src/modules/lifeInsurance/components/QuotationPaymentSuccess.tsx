@@ -12,6 +12,7 @@ import {
     styled,
 } from '@mui/material'
 import { Fragment } from 'react'
+import { createSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import {
@@ -19,8 +20,9 @@ import {
     useCustomerContext,
     useLifeInsuranceQuotationContext,
 } from 'src/providers'
+import { ISaveApplication } from 'src/utilities'
 import { getValueToDisplay } from '../helper'
-import { useGeneratedBIData } from '../hooks'
+import { useGenerateProposalForm, useGeneratedBIData } from '../hooks'
 
 const paymentId = '#249829-39401'
 const claimSettlment = 99.3
@@ -34,11 +36,30 @@ export function QuotationPaymentSuccess({
     onClose,
     openDialog,
 }: IPaymentDialogProps) {
+    const { customerId } = useParams()
     const { productMaster } = useLifeInsuranceQuotationContext()
     const { customerData } = useCustomerContext()
     const { isMobile } = useViewPort()
     const { symbol, formatCurrency } = useCountryContext()
     const { planData, ridersData } = useGeneratedBIData()
+    const { postSaveApplication } = useGenerateProposalForm()
+    const navigate = useNavigate()
+
+    const onProposalFill = () => {
+        postSaveApplication.mutate(undefined, {
+            onSuccess: (res) => {
+                const response = res.data?.response as ISaveApplication[]
+                const proposalId = response?.[0]?.proposaluniqueid
+                navigate({
+                    pathname: `/${customerId}/proposal-form`,
+                    search: createSearchParams({
+                        proposalId: proposalId ?? '',
+                    })?.toString(),
+                })
+            },
+        })
+    }
+
     return (
         <Dialog
             open={openDialog}
@@ -174,11 +195,7 @@ export function QuotationPaymentSuccess({
                     )}
                 </Card>
 
-                <Button
-                    href={`/${customerData?.customerId}/proposal-form`}
-                    variant="contained"
-                    fullWidth
-                >
+                <Button onClick={onProposalFill} variant="contained" fullWidth>
                     Fill Proposal Form
                 </Button>
 

@@ -6,6 +6,7 @@ const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
+const TRANSACTION_BASE_URL = API_BASE_URL.transaction
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -156,6 +157,9 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
+
+    // TRANSACTION
+    postSaveApplication: `${TRANSACTION_BASE_URL}/TranscationDetail/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

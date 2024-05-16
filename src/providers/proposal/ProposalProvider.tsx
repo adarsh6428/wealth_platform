@@ -19,7 +19,7 @@ import {
     createSavedInfoByControlId,
 } from './helpers'
 import { useControlChange } from './hooks'
-import { newPQueryConditionMaster } from './masters'
+import { DummyNewPQueryConditionMaster } from './masters'
 import { mockData } from './mockData'
 import {
     ControlTypeEnum,
@@ -156,12 +156,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
                 console.log({
                     APIResponse: response,
-                    pForm,
-                    pValue,
-                    PQueryConditionMaster,
-                    // ProdPremDetals,
-                    SavedInfo,
-                    defaultValues: initialData?.PFProductDefualtValue,
+                    // pForm,
+                    // pValue,
+                    // PQueryConditionMaster,
+                    // // ProdPremDetals,
+                    // SavedInfo,
+                    // defaultValues: initialData?.PFProductDefualtValue,
                 })
                 // setPForm(pForm)
                 const pValueByControlId = createPValueByControlId(pValue)
@@ -172,7 +172,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     pFormParam: pForm,
                     pQueryConditionMasterParam:
                         createPQueryConditionMasterByControlId(
-                            newPQueryConditionMaster
+                            DummyNewPQueryConditionMaster
                         ),
                     pFormDefaultValuesParam: defaultValues,
                     pValueByControlIdParam: pValueByControlId,
@@ -240,7 +240,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     const pQueryConditionMasterObj = useMemo(() => {
         if (!initialData?.PFQueryConditionMasterData) return
         const PQueryConditionMaster =
-            newPQueryConditionMaster as IPQueryConditionMaster[]
+            DummyNewPQueryConditionMaster as IPQueryConditionMaster[]
         // const PQueryConditionMaster = JSON.parse(
         //     initialData?.PQueryConditionMaster
         // ) as IPQueryConditionMaster[]

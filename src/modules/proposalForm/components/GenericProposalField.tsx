@@ -54,6 +54,9 @@ export const GenericProposalField = (props: ILocalPForm) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleChange = (e: any) => {
         form.register(name).onChange(e)
+        if (fieldType === 'radio') {
+            form.setValue(name, e.target.value) // Radio buttons checked
+        }
         onChange()
     }
     const handleMultiSelectChange = (

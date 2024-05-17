@@ -74,6 +74,9 @@ export const PersonalDetails = () => {
                                     label="Name *"
                                     variant="light"
                                     placeholder="Enter Name"
+                                    disabled={
+                                        !isSkippingKyc && !!clientData?.fullName
+                                    }
                                 />
                                 <RadioButtons
                                     name="gender"
@@ -111,6 +114,9 @@ export const PersonalDetails = () => {
                                     maxDate={maxDOB}
                                     variant="light"
                                     placeholder="Select Date of Birth"
+                                    disabled={
+                                        !isSkippingKyc && !!clientData?.dob
+                                    }
                                 />
                             </>
                             <Divider />
@@ -169,6 +175,10 @@ export const PersonalDetails = () => {
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
                                 <TextInput
                                     variant="light"
@@ -185,6 +195,10 @@ export const PersonalDetails = () => {
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
                                 <TextInput
                                     variant="light"
@@ -199,6 +213,10 @@ export const PersonalDetails = () => {
                                     autoComplete="off"
                                     multiline
                                     maxRows={2}
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
                                 <AutoCompleteInput
                                     variant="light"
@@ -213,6 +231,10 @@ export const PersonalDetails = () => {
                                             (value ?? '')?.toString()
                                         )
                                     }}
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
                                 {kycSummaryForm.watch(
                                     'addresses.0.countryName'
@@ -229,6 +251,10 @@ export const PersonalDetails = () => {
                                                 'state',
                                                 (value ?? '')?.toString()
                                             )
+                                        }
+                                        disabled={
+                                            !isSkippingKyc &&
+                                            !!clientData?.userAddresses
                                         }
                                     />
                                 ) : (
@@ -260,6 +286,10 @@ export const PersonalDetails = () => {
                                     }
                                     autoComplete="off"
                                     maxLength={40}
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
                                 <TextInput
                                     variant="light"
@@ -276,6 +306,10 @@ export const PersonalDetails = () => {
                                         )
                                     }
                                     autoComplete="off"
+                                    disabled={
+                                        !isSkippingKyc &&
+                                        !!clientData?.userAddresses
+                                    }
                                 />
 
                                 <Stack

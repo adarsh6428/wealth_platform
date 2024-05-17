@@ -177,7 +177,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
                                 <TextInput
@@ -197,7 +197,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
                                 <TextInput
@@ -215,7 +215,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
                                 <AutoCompleteInput
@@ -233,7 +233,7 @@ export const PersonalDetails = () => {
                                     }}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
                                 {kycSummaryForm.watch(
@@ -254,7 +254,8 @@ export const PersonalDetails = () => {
                                         }
                                         disabled={
                                             !isSkippingKyc &&
-                                            !!clientData?.userAddresses
+                                            !!clientData?.customerAddresses
+                                                ?.length
                                         }
                                     />
                                 ) : (
@@ -288,7 +289,7 @@ export const PersonalDetails = () => {
                                     maxLength={40}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
                                 <TextInput
@@ -308,7 +309,7 @@ export const PersonalDetails = () => {
                                     autoComplete="off"
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.userAddresses
+                                        !!clientData?.customerAddresses?.length
                                     }
                                 />
 

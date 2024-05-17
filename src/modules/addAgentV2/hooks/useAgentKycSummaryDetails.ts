@@ -15,7 +15,7 @@ import {
     TAgentKycSchema,
 } from 'src/utilities'
 import { useAgentDocs } from '.'
-import { ReverseGenderMap, maxDOB } from '../constant'
+import { maxDOB } from '../constant'
 
 export interface IAddAgentV2 {
     userId: string
@@ -115,10 +115,10 @@ export const useAgentKycSummaryDetails = () => {
             dateOfBirth: AgentData?.dob ?? maxDOB,
             fullName: fullName ?? '',
             panNo: AgentData?.panNumber ?? '',
-            gender:
-                ReverseGenderMap[
-                    (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
-                ] ?? 'm',
+            gender: AgentData?.gender,
+            // ReverseGenderMap[
+            //     (AgentData?.gender as keyof typeof ReverseGenderMap) ?? 'm'
+            // ] ?? 'm',
             isCommunicationAddSame: AgentData?.iscommunicationaddsame ?? false,
             education: AgentData?.education ?? '',
             euin: AgentData?.euin ?? '',

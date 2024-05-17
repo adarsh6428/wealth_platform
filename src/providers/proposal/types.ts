@@ -34,7 +34,8 @@ export interface IDefaultValue {
 }
 
 export interface ILocalPForm extends IPForm {
-    onChange: () => void
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onChange: (e?: any) => void
 }
 
 export interface IPForm {
@@ -168,4 +169,21 @@ export interface IPartialSaveForm {
     PControlId: string
     PValue: TProposalFormSchema[keyof TProposalFormSchema]
     PCaption: Nullable<string>
+}
+
+export interface ISaveProposalPayload {
+    id: number
+    proposaldata: string
+    stepid: number
+    proposaluniqueid: string
+    createddate: Date
+    updateddate: Date
+    isdeleted: boolean
+    createdby: string
+    updatedby: string
+}
+
+export interface IProposalDataPayload {
+    ControlId: string
+    Value: string
 }

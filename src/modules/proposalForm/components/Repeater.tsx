@@ -11,7 +11,6 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Typography,
 } from '@mui/material'
 import { format, parse } from 'date-fns'
 import {
@@ -55,8 +54,12 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
         //         }),
         //         {}
         //     )
+
         append(values)
         form.reset()
+        repeaterFields?.forEach((field) => {
+            if (field?.ControlId) proposalForm.unregister(field?.ControlId)
+        })
 
         // --default values set logic--
         // const defaultFields = repeaterFields?.reduce(
@@ -106,6 +109,13 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
                         <GenericProposalField
                             key={field.ControlId}
                             {...field}
+                            // onChange={(e) => {
+                            //     proposalForm.setValue(
+                            //         field.ControlId,
+                            //         e?.target?.value
+                            //     )
+                            //     field.onChange()
+                            // }}
                         />
                     ))}
                 </Stack>

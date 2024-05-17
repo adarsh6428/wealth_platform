@@ -19,7 +19,8 @@ export interface IProposalContext {
     handleBulkChangeAction: ({
         fieldIds,
     }: BulkChangeActionProps) => Promise<void>
-    onPartialSaveForm: () => void
+    onPartialSaveForm: ({ activeStep }: { activeStep: number }) => void
+    isSaveFormLoading: boolean
 }
 
 const initialProposal: IProposalContext = {
@@ -27,6 +28,7 @@ const initialProposal: IProposalContext = {
     activeStep: 1,
     handleBulkChangeAction: async () => {},
     onPartialSaveForm: () => {},
+    isSaveFormLoading: false,
 }
 
 export const ProposalContext = createContext<IProposalContext>(initialProposal)

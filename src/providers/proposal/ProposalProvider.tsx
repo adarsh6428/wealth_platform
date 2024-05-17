@@ -2,6 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
+import { useSearchParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -10,6 +11,7 @@ import {
     getProposalFormSchema,
 } from 'src/utilities'
 import { ProposalContext } from '.'
+import { useLoginStore } from '../authUserLogin'
 import { FieldsWithRepeater } from './constants'
 import {
     createDefaultInputValue,
@@ -30,7 +32,7 @@ import {
     IPForm,
     IPQueryConditionMaster,
     IPValue,
-    IPartialSaveForm,
+    ISaveProposalPayload,
 } from './types'
 
 // SavedInfo -> PFProposalFormData
@@ -47,6 +49,11 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         useState<Record<string, string | number>>()
     const [pValueByControlId, setPValueByControlId] =
         useState<Record<string, ILocalPValue[]>>()
+
+    const { loggedInData } = useLoginStore()
+    const [searchParams] = useSearchParams()
+
+    const proposalId = searchParams.get('proposalId')
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -286,9 +293,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         return fieldsByGroupSorted
     }, [handleControlChange, pForm])
 
-    const saveForm = useMutation(
+    const { mutate: saveForm, isLoading: isSaveFormLoading } = useMutation(
         ['saveForm'],
-        (data: IPartialSaveForm[]) => Promise.resolve(true),
+        (data: ISaveProposalPayload) =>
+            authAxios.post(getApiUrl('saveProposalForm'), data),
         {
             onSuccess: () => {
                 console.log('saved')
@@ -297,29 +305,55 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         }
     )
 
-    const onPartialSaveForm = useCallback(() => {
-        const values = form.getValues()
-        if (!pForm) return
-        const pFormByControlId = pForm.reduce(
-            (acc, curr) => ({
-                ...acc,
-                [curr.ControlId]: curr,
-            }),
-            {} as Record<string, IPForm>
-        )
-        const data = Object.entries(values).map(([key, value]) => ({
-            PIId: pFormByControlId[key]?.Id,
-            PControlId: key,
-            PValue: value ?? '',
-            PCaption: pFormByControlId[key]?.Caption,
-        }))
-        saveForm.mutate(data)
-        console.log({ savedData: data })
-    }, [form, pForm, saveForm])
+    const onPartialSaveForm = useCallback(
+        ({ activeStep }: { activeStep: number }) => {
+            const values = form.getValues()
+            // if (!values) return
+            // const pFormByControlId = pForm.reduce(
+            //     (acc, curr) => ({
+            //         ...acc,
+            //         [curr.ControlId]: curr,
+            //     }),
+            //     {} as Record<string, IPForm>
+            // )
+            const proposaldata = JSON.stringify(
+                Object.entries(values).map(([key, value]) => ({
+                    ControlId: key,
+                    Value: value ?? '',
+                }))
+            )
+
+            saveForm(
+                {
+                    id: 0,
+                    proposaldata,
+                    stepid: activeStep,
+                    proposaluniqueid: proposalId ?? '',
+                    createddate: new Date(),
+                    updateddate: new Date(),
+                    isdeleted: false,
+                    createdby: loggedInData?.userid ?? '',
+                    updatedby: loggedInData?.userid ?? '',
+                },
+                {
+                    onSuccess: () => {
+                        if (activeStep !== stepGroups?.length)
+                            setActiveStep((p) => p + 1)
+                    },
+                    onError: (error) => {
+                        if (activeStep !== stepGroups?.length)
+                            setActiveStep((p) => p + 1)
+                    },
+                }
+            )
+            console.log({ savedData: proposaldata })
+        },
+        [form, loggedInData?.userid, proposalId, saveForm, stepGroups?.length]
+    )
 
     const value = useMemo(
         () => ({
-            stepGroups,
+            isSaveFormLoading,
             groupAndRepeaterByPage,
             pages,
             fieldsByParentId,
@@ -329,17 +363,19 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             pFormDefaultValues,
             handleBulkChangeAction,
             onPartialSaveForm,
+            stepGroups,
         }),
         [
-            activeStep,
-            fieldsByParentId,
+            isSaveFormLoading,
             groupAndRepeaterByPage,
-            pFormDefaultValues,
-            pValueByControlId,
             pages,
-            stepGroups,
+            fieldsByParentId,
+            activeStep,
+            pValueByControlId,
+            pFormDefaultValues,
             handleBulkChangeAction,
             onPartialSaveForm,
+            stepGroups,
         ]
     )
     return (

@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import { PLACEHOLDER_VALUE } from 'src/components'
 import { FieldsWithRepeater } from 'src/providers/proposal/constants'
 import { ControlTypeEnum, IPForm } from 'src/providers/proposal/types'
 import { yup } from '..'
@@ -25,7 +26,11 @@ export const getProposalFormSchema = (
             const stringSchema = yup
                 .string()
                 .transform((value) => {
-                    if (!value || value?.toString() === '-1') {
+                    if (
+                        !value ||
+                        value?.toString() === '-1' ||
+                        value === PLACEHOLDER_VALUE
+                    ) {
                         return null
                     }
                     if (Array.isArray(value)) {
@@ -58,7 +63,7 @@ export const getProposalFormSchema = (
                     if (field.MaxLength && field.MaxLength < value.length) {
                         return createError({
                             path,
-                            message: field.MinValueMessage ?? '',
+                            message: field.MaxValueMessage ?? '',
                         })
                     }
 
@@ -74,7 +79,14 @@ export const getProposalFormSchema = (
 
             const numberSchema = yup
                 .number()
-                .transform((value) => (Number.isNaN(value) ? undefined : value))
+                .transform((value) =>
+                    // eslint-disable-next-line no-nested-ternary
+                    value === PLACEHOLDER_VALUE
+                        ? ''
+                        : Number.isNaN(value)
+                          ? undefined
+                          : value
+                )
                 .typeError('')
                 .when({
                     is: () => field.RequiredFieldCondition,

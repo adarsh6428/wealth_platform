@@ -54,6 +54,7 @@ export function QuotationPaymentSuccess({
                     pathname: `/${customerId}/proposal-form`,
                     search: createSearchParams({
                         proposalId: proposalId ?? '',
+                        productId: (productMaster?.ProductId ?? '').toString(),
                     })?.toString(),
                 })
             },

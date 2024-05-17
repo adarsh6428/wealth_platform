@@ -13,6 +13,17 @@ import { ILocalPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
 
+const dummyOptions = [
+    {
+        label: 'No Options',
+        value: 'Y',
+    },
+    {
+        label: 'No options for it',
+        value: 'N',
+    },
+]
+
 export const GenericProposalField = (props: ILocalPForm) => {
     const { pValueByControlId } = useProposalContext()
     const {
@@ -57,7 +68,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
         if (fieldType === 'radio') {
             form.setValue(name, e.target.value) // Radio buttons checked
         }
-        onChange()
+        onChange(e)
     }
     const handleMultiSelectChange = (
         e: SelectChangeEvent<(string | number)[]>
@@ -65,7 +76,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
         const value =
             typeof e.target.value !== 'string' ? e.target.value.join(',') : ''
         form.setValue(name, value)
-        onChange()
+        onChange(e)
     }
     if (!ControlType || VisibleCondition === 0) return
     if (
@@ -81,7 +92,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     disabled={!!disabled}
                     label={label + props.ControlId}
                     name={name}
-                    options={options}
+                    options={options?.length ? options : dummyOptions}
                     variant="dark"
                     placeholder={placeholder}
                     onChange={handleChange}
@@ -92,7 +103,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     disabled={!!disabled}
                     label={(label ?? '') + props.ControlId}
                     name={name}
-                    options={options}
+                    options={options?.length ? options : dummyOptions}
                     placeholder={placeholder}
                     onChange={handleMultiSelectChange}
                 />
@@ -110,7 +121,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     row
                     label={label + props.ControlId}
                     name={name}
-                    options={options}
+                    options={options?.length ? options : dummyOptions}
                     onChange={handleChange}
                 />
             )}
@@ -193,13 +204,13 @@ export const GenericProposalField = (props: ILocalPForm) => {
     )
 }
 
-const dummyOptions = [
-    {
-        label: 'Yes',
-        value: 'Y',
-    },
-    {
-        label: 'No',
-        value: 'N',
-    },
-]
+// const dummyOptions = [
+//     {
+//         label: 'Yes',
+//         value: 'Y',
+//     },
+//     {
+//         label: 'No',
+//         value: 'N',
+//     },
+// ]

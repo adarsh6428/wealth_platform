@@ -8,12 +8,12 @@ import { RepeaterCard } from './RepeaterCard'
 
 export const RenderForm = () => {
     const {
-        setActiveStep,
+        isSaveFormLoading,
         activeStep,
         pages,
         groupAndRepeaterByPage,
-        stepGroups,
         fieldsByParentId,
+        onPartialSaveForm,
     } = useProposalContext()
 
     const [isExpanded, setIsExpanded] = useState<Record<string, boolean>>({})
@@ -78,7 +78,7 @@ export const RenderForm = () => {
             return
         }
 
-        if (activeStep !== stepGroups?.length) setActiveStep((p) => p + 1)
+        onPartialSaveForm({ activeStep })
     }
 
     const handleToggleExpand = (controlId: string, toggle?: boolean) => {
@@ -161,6 +161,7 @@ export const RenderForm = () => {
                 title="Plan Summary"
                 subtitle="Protect Super Life"
                 onClick={handleNext}
+                loading={isSaveFormLoading}
             />
         </>
     )

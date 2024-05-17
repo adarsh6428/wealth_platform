@@ -129,6 +129,14 @@ export const AddAccounts = ({
                                                 ) && (
                                                     <IconButton
                                                         sx={{ p: 0 }}
+                                                        disabled={
+                                                            watch(
+                                                                'bankAccounts'
+                                                            )?.length === 1 ||
+                                                            watch(
+                                                                'primaryBankAccount'
+                                                            ) === index
+                                                        }
                                                         onClick={() => {
                                                             if (
                                                                 watch(
@@ -162,6 +170,19 @@ export const AddAccounts = ({
                                                         <Box
                                                             component="img"
                                                             src="/assets/icons/deleteIcon.svg"
+                                                            sx={{
+                                                                opacity:
+                                                                    watch(
+                                                                        'bankAccounts'
+                                                                    )
+                                                                        ?.length ===
+                                                                        1 ||
+                                                                    watch(
+                                                                        'primaryBankAccount'
+                                                                    ) === index
+                                                                        ? '0.5'
+                                                                        : '1',
+                                                            }}
                                                         />
                                                     </IconButton>
                                                 )}
@@ -243,6 +264,7 @@ export const AddAccounts = ({
                                                             placeholder="Enter Account Number"
                                                             type="number"
                                                             fullWidth
+                                                            maxLength={20}
                                                         />
                                                         <TextInput
                                                             name={`bankAccounts.${index}.ifscCode`}

@@ -280,7 +280,7 @@ const OtherGoals = () => {
                             fontWeight: 800,
                         }}
                     >
-                        Our advisor has
+                        Our advisor has{' '}
                         <span
                             style={{
                                 margin: 0,
@@ -288,7 +288,7 @@ const OtherGoals = () => {
                             }}
                         >
                             top-notch tools
-                        </span>
+                        </span>{' '}
                         for planning your financial goals with optimal returns.
                     </p>
                 </div>

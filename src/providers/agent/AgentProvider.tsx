@@ -11,7 +11,11 @@ export const AgentProvider = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
 
     const { data: agentDetails } = useQuery(
-        ['getAgentUserDetail', userLoggedInData?.userid],
+        [
+            'getAgentUserDetail',
+            userLoggedInData?.userid,
+            userLoggedInData?.loginTime,
+        ],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentUserDetail', {
@@ -27,14 +31,25 @@ export const AgentProvider = () => {
         }
     )
 
+    const agentProfilePhoto = useMemo(
+        () =>
+            agentDetails?.userDocs?.find(({ shortname }) => shortname === 'APP')
+                ?.docpath,
+        [agentDetails?.userDocs]
+    )
+
     const isUserLearning = useMemo(
-        () => !agentDetails || agentDetails?.stagecode === 'STCO',
+        () => agentDetails?.stagecode === 'STCO',
         [agentDetails]
     )
 
     const value = useMemo(
-        () => ({ isUserLearning, agentDetails }),
-        [agentDetails, isUserLearning]
+        () => ({
+            isUserLearning,
+            agentDetails,
+            agentProfilePhoto,
+        }),
+        [agentDetails, agentProfilePhoto, isUserLearning]
     )
     return (
         <AgentContext.Provider value={value}>

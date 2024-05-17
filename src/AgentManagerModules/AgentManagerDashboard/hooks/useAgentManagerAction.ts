@@ -1,44 +1,40 @@
 import { useMemo } from 'react'
-import { IQuickLinks } from 'src/utilities'
-import { usePendingFNAApi } from '.'
-import { usePendingApplicationApi } from './usePendingApplicationApi'
+import { IAgentLabels, IQuickLinks } from 'src/utilities'
+import { useAllAgentApi } from './useAllAgentApi'
+
+const statusMap = {
+    NEW: 'New Lead',
+    ONBD: 'Onboarding Started',
+    DP: 'Documentation Pending',
+    APED: 'Approval Pending',
+} as Record<string, string>
 
 export const useAgentManagerAction = () => {
-    const { data: pendingFnas, isFetching: isPendingFNAFetching } =
-        usePendingFNAApi()
-    const {
-        data: pendingApplications,
-        isFetching: isPendingApplicationFetching,
-    } = usePendingApplicationApi()
-    const { quickLinks } = useMemo(() => {
-        const quickLinks: IQuickLinks[] = [
-            {
-                label: 'Pending Applications',
-                count: pendingApplications?.length ?? 0,
-                data: pendingApplications,
-                isFetching: isPendingApplicationFetching,
-                redirectTo: '/mutual-funds/cart/:BSEStarClientCode', // Note: redirect is not used as of now also bseId is not available here
-            },
-            {
-                label: 'Pending FNA',
-                count: pendingFnas?.length ?? 0,
-                data: pendingFnas,
-                isFetching: isPendingFNAFetching,
-                redirectTo: '/fna',
-            },
-        ]
-        return { quickLinks }
-    }, [
-        isPendingApplicationFetching,
-        isPendingFNAFetching,
-        pendingApplications,
-        pendingFnas,
-    ])
+    const { data, isFetching } = useAllAgentApi({
+        pageName: 'HIRING',
+        stageCode: 'ALL',
+        pageIndex: '0',
+        pageSize: '0',
+    })
+
+    const agentLabels = data?.rowsCount as IAgentLabels[] | undefined
+
+    const quickLinks: IQuickLinks[] = useMemo(
+        () =>
+            agentLabels
+                ?.filter(({ labelCode }) => labelCode in statusMap)
+                ?.map(({ labelCode, labelCount }) => ({
+                    label: statusMap[labelCode],
+                    count: labelCount,
+                    isFetching,
+                    data: null,
+                    redirectTo: `/agent-manager/hiring?category=${labelCode}`,
+                })) ?? [],
+
+        [agentLabels, isFetching]
+    )
 
     return {
         quickLinks,
-        // activityDetails,
-        // pendingActivities,
-        // todoActivities,
     }
 }

@@ -441,7 +441,7 @@ export const AddKycCertiticates = () => {
                             onClick={() => {
                                 setIsTrainginComplete(true)
                             }}
-                            to="https://storage.googleapis.com/summitapp/apk/summitapp.apk"
+                            to="https://play.google.com/store/apps/details?id=com.prudelity.wealthright&hl=en-IN"
                             target="_blank"
                             rel="noopener noreferrer"
                             className={clsx('outlined-btn', {

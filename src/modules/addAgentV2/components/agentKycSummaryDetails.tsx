@@ -227,8 +227,8 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 2"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline2
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(
@@ -250,8 +250,8 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 3"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline3
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(

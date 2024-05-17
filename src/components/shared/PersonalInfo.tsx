@@ -312,7 +312,10 @@ export const PersonalInfo = ({
                                     >
                                         {label}
                                     </Typography>
-                                    <Typography variant="h6">
+                                    <Typography
+                                        variant="h6"
+                                        sx={{ wordBreak: 'break-all' }}
+                                    >
                                         {value && value.length > 0
                                             ? value
                                             : '-'}

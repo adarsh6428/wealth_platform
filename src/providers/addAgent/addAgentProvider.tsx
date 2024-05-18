@@ -64,7 +64,7 @@ export const AddAgentProvider: FC<AddAgentProviderProps> = ({ userType }) => {
         callback: () => {},
     })
     const { userId } = useParams()
-    const { agentLoggedInData } = useAgentOnboardStore()
+    const { loggedInData: agentLoggedInData } = useAgentOnboardStore()
 
     const getAgentDetails = useQuery(
         ['getAgentUserDetailContext'],

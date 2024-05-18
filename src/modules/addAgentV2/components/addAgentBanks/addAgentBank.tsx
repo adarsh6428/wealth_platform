@@ -88,6 +88,9 @@ export const AddAccounts = ({
                                                     ? `1px solid ${theme.palette.info.main}`
                                                     : '',
                                         }}
+                                        onClick={() => {
+                                            setSelectedBankIndex(bank.id ?? 0)
+                                        }}
                                     >
                                         <Stack
                                             flexDirection="row"
@@ -116,9 +119,6 @@ export const AddAccounts = ({
                                                                 'primaryBankAccount',
                                                                 index
                                                             )
-                                                            setSelectedBankIndex(
-                                                                bank.id ?? 0
-                                                            )
                                                         }}
                                                     />
                                                 }
@@ -136,7 +136,28 @@ export const AddAccounts = ({
                                                 <Box
                                                     component="img"
                                                     src="/assets/icons/deleteIcon.svg"
-                                                    onClick={() => {
+                                                    sx={{
+                                                        opacity:
+                                                            watch(
+                                                                'bankAccounts'
+                                                            )?.length === 1 ||
+                                                            bankDetailsForm.watch(
+                                                                'primaryBankAccount'
+                                                            ) === index
+                                                                ? '0.5'
+                                                                : '1',
+                                                    }}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation()
+                                                        if (
+                                                            index <=
+                                                            selectedBankIndex
+                                                        ) {
+                                                            setSelectedBankIndex(
+                                                                selectedBankIndex -
+                                                                    1
+                                                            )
+                                                        }
                                                         if (
                                                             watch(
                                                                 `bankAccounts.${index}.bankRegId`
@@ -147,15 +168,6 @@ export const AddAccounts = ({
                                                                     `bankAccounts.${index}.bankRegId`
                                                                 ) ?? ''
                                                             )
-                                                            if (
-                                                                index <
-                                                                selectedBankIndex
-                                                            ) {
-                                                                setSelectedBankIndex(
-                                                                    selectedBankIndex -
-                                                                        1
-                                                                )
-                                                            }
                                                             return
                                                         }
                                                         bankDetailsForm.setValue(
@@ -177,11 +189,6 @@ export const AddAccounts = ({
                                         <Typography
                                             fontSize={16}
                                             fontWeight={700}
-                                            onClick={() =>
-                                                setSelectedBankIndex(
-                                                    bank.id ?? 0
-                                                )
-                                            }
                                         >
                                             {bank.bankAccountHolder ||
                                                 `Add New Bank Account`}
@@ -281,6 +288,7 @@ export const AddAccounts = ({
                                             type="number"
                                             autoComplete="off"
                                             disabled={isBankVerified}
+                                            maxLength={20}
                                         />
                                     </Grid>
                                     <Grid item xs={12} md={6}>
@@ -295,7 +303,7 @@ export const AddAccounts = ({
                                             disabled={isBankVerified}
                                         />
                                     </Grid>
-                                    <Grid item xs={12} md={6}>
+                                    {/* <Grid item xs={12} md={6}>
                                         <TextInput
                                             key={`${selectedBankIndex} bankName`}
                                             label="Bank Name *"
@@ -303,7 +311,7 @@ export const AddAccounts = ({
                                             autoComplete="off"
                                             disabled={isBankVerified}
                                         />
-                                    </Grid>
+                                    </Grid> */}
                                 </Grid>
                                 <Stack
                                     direction={isMobile ? 'column' : 'row'}

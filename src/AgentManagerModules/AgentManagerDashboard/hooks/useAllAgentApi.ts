@@ -25,7 +25,7 @@ export const useAllAgentApi = ({
     Omit<IAgentMasterPayload, 'loggedUserID'>,
     'stageCode' | 'pageIndex' | 'pageSize'
 >) => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     return useQuery({
         queryKey: [QUERY_KEY, pageName, stageCode, pageIndex, pageSize],
         queryFn: () =>

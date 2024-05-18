@@ -17,7 +17,7 @@ export const UnitBreakDown = ({
     highlightId,
 }: IUnitBreakdownData) => {
     const { formatCurrency } = useCountryContext()
-    const { holdingDetails } = useHoldingsContext()
+    const { nav } = useHoldingsContext()
     return (
         <Stack>
             <Stack
@@ -58,10 +58,7 @@ export const UnitBreakDown = ({
                                 Applicable NAV
                             </Typography>
                             <Typography variant="body2">
-                                {formatCurrency(holdingDetails?.nav ?? 0, {
-                                    maximumFractionDigits: 2,
-                                })}{' '}
-                                ({format(new Date(), 'dd MMM, yy')})
+                                {nav} ({format(new Date(), 'dd MMM, yy')})
                             </Typography>
                         </Stack>
                         <Divider
@@ -106,9 +103,16 @@ export const UnitBreakDown = ({
                                             width="40%"
                                             textAlign="end"
                                         >
-                                            {formatCurrency(amount, {
-                                                maximumFractionDigits: 2,
-                                            })}
+                                            {formatCurrency(
+                                                Math.trunc(
+                                                    (amount ?? 0) * 100
+                                                ) / 100,
+                                                {
+                                                    // roundingMode: 'trunc', // can it when all browsers support it
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}
                                         </Typography>
                                     </Stack>
                                 )

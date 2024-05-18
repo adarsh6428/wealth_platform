@@ -48,7 +48,7 @@ interface AllAgentUser {
 }
 
 export const useUpdateBulkStatus = () => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
 
     const saveAdminBulkStatus = useMutation(
         ['updateUserStatusinBulk'],

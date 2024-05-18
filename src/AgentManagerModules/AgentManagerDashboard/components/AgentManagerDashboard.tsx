@@ -1,6 +1,7 @@
 import { Container, Stack } from '@mui/material'
 import { AgentManagerEfficiency } from '.'
 import { AgentManagerActionItem } from './AgentManagerActionItem'
+import { AgentManagerOtherBusiness } from './AgentManagerOtherBusiness'
 import { AgentManagerPipeLine } from './AgentMangerPipeLine'
 
 export const AgentManagerDashboard = () => (
@@ -9,8 +10,8 @@ export const AgentManagerDashboard = () => (
             <AgentManagerActionItem />
             <AgentManagerEfficiency />
             <AgentManagerPipeLine />
-            {/* <AgentMangerInsuranceBusiness />
-            <AgentManagerOtherBusiness /> */}
+            {/* <AgentMangerInsuranceBusiness /> */}
+            <AgentManagerOtherBusiness />
         </Stack>
     </Container>
 )

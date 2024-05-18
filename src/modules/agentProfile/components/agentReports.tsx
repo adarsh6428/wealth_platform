@@ -16,7 +16,7 @@ import { useLoginStore } from 'src/providers'
 
 export const AgentReports = () => {
     const navigate = useNavigate()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     return (
         <Container sx={{ px: 0 }}>

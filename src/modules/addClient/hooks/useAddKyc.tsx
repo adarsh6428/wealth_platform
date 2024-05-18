@@ -77,7 +77,7 @@ export const useAddKyc = () => {
     }>()
     const isOtpSent =
         searchParam.get('otpSent') && sendOtpResponse?.mobileNumber
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { updateErrorMessage } = useAddClientContext()
     const [searchParams] = useSearchParams()
     const form = useForm<IKYCForm>({
@@ -109,7 +109,6 @@ export const useAddKyc = () => {
             })
         ),
     })
-    console.log(form.getValues('panCardNumber'))
 
     const [ipAddress, setIpAddress] = useState<string>('')
     useEffect(() => {

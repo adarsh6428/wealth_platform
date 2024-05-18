@@ -45,7 +45,7 @@ export function Holdings() {
     const [showShareDialog, setShowShareDialog] = useState(false)
     const [isShowingTransactions, setIsShowingTransactions] = useState(false)
     const theme = useTheme()
-    const { symbol } = useCountryContext()
+    const { formatCurrency } = useCountryContext()
     const { customerId } = useParams()
     const {
         holdings,
@@ -188,19 +188,40 @@ export function Holdings() {
                                         variant="h5"
                                         lineHeight={theme.spacing(4)}
                                     >
-                                        {symbol}
-                                        {holdingSummaryValues.totalValue}
+                                        {formatCurrency(
+                                            Math.trunc(
+                                                (holdingSummaryValues?.totalValue ??
+                                                    0) * 100
+                                            ) / 100,
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            }
+                                        )}
                                     </Typography>
                                     <Typography
                                         variant="caption"
                                         sx={{
                                             lineHeight: theme.spacing(3),
-                                            color: theme.palette.common
-                                                .lightGreen,
+                                            color:
+                                                holdingSummaryValues?.amountChange >=
+                                                0
+                                                    ? theme.palette.common
+                                                          .lightGreen
+                                                    : theme.palette.error.main,
                                         }}
                                     >
-                                        {symbol}
-                                        {holdingSummaryValues.amountChange} | 1D
+                                        {formatCurrency(
+                                            Math.trunc(
+                                                (holdingSummaryValues?.amountChange ??
+                                                    0) * 100
+                                            ) / 100,
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2,
+                                            }
+                                        )}{' '}
+                                        | 1D
                                     </Typography>
                                 </Stack>
                                 <Stack
@@ -217,9 +238,15 @@ export function Holdings() {
                                                 lineHeight: theme.spacing(3),
                                             }}
                                         >
-                                            {symbol}
-                                            {holdingSummaryValues.investedValue.toFixed(
-                                                2
+                                            {formatCurrency(
+                                                Math.trunc(
+                                                    (holdingSummaryValues?.investedValue ??
+                                                        0) * 100
+                                                ) / 100,
+                                                {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }
                                             )}
                                         </Typography>
                                     </Stack>
@@ -241,11 +268,19 @@ export function Holdings() {
                                                 lineHeight: theme.spacing(3),
                                             }}
                                         >
-                                            {symbol}
-                                            {(
-                                                holdingSummaryValues.totalValue -
-                                                holdingSummaryValues.investedValue
-                                            ).toFixed(2)}
+                                            {formatCurrency(
+                                                Math.trunc(
+                                                    ((holdingSummaryValues.totalValue ??
+                                                        0) -
+                                                        (holdingSummaryValues.investedValue ??
+                                                            0)) *
+                                                        100
+                                                ) / 100,
+                                                {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2,
+                                                }
+                                            )}
                                         </Typography>
                                     </Stack>
                                     <Stack direction="column">
@@ -255,8 +290,13 @@ export function Holdings() {
                                         <Typography
                                             variant="overline"
                                             sx={{
-                                                color: theme.palette.common
-                                                    .lightGreen,
+                                                color:
+                                                    holdingSummaryValues?.xirr >=
+                                                    0
+                                                        ? theme.palette.common
+                                                              .lightGreen
+                                                        : theme.palette.error
+                                                              .main,
                                                 lineHeight: theme.spacing(3),
                                             }}
                                         >
@@ -361,10 +401,20 @@ export function Holdings() {
                                                                         }
                                                                     </Typography>
                                                                     <Typography variant="overline">
-                                                                        {symbol}
-                                                                        {
-                                                                            t.amount
-                                                                        }
+                                                                        {formatCurrency(
+                                                                            Math.trunc(
+                                                                                Number(
+                                                                                    t.amount ??
+                                                                                        0
+                                                                                ) *
+                                                                                    100
+                                                                            ) /
+                                                                                100,
+                                                                            {
+                                                                                minimumFractionDigits: 2,
+                                                                                maximumFractionDigits: 2,
+                                                                            }
+                                                                        )}
                                                                     </Typography>
                                                                 </Stack>
                                                             </Stack>
@@ -426,9 +476,15 @@ export function Holdings() {
                                                         {holding.schemeName}
                                                     </Typography>
                                                     <Typography variant="overline">
-                                                        {symbol}
-                                                        {holding.currentValue.toFixed(
-                                                            2
+                                                        {formatCurrency(
+                                                            Math.trunc(
+                                                                (holding?.currentValue ??
+                                                                    0) * 100
+                                                            ) / 100,
+                                                            {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2,
+                                                            }
                                                         )}
                                                     </Typography>
                                                 </Stack>
@@ -665,7 +721,7 @@ export function Holdings() {
 const HoldingsStyled = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     flex: 1,
-    height: '100dvh',
+    minHeight: '100dvh',
     '.reports': {
         marginTop: 'auto',
         padding: theme.spacing(2),

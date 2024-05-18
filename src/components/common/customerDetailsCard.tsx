@@ -66,7 +66,7 @@ export const CustomerDetailsCard = ({
         dob,
     } = customerDetails
     const theme = useTheme()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const age = differenceInYears(new Date(), new Date(dob ?? new Date()))
     const { ref, inView, entry } = useInView({
         threshold: 0,

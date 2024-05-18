@@ -163,7 +163,14 @@ export const NomineeWrapper = () => {
                     </Typography>
                 )}
             </Stack>
-            <ButtonContainer noBackground={isDesktop}>
+            <ButtonContainer
+                noBackground={isDesktop}
+                sx={{
+                    justifyContent: isDesktop
+                        ? 'flex-end!important'
+                        : 'inherit',
+                }}
+            >
                 <LoadingButton
                     loading={addUpdateNominee.isLoading}
                     onClick={handleValidateAndNext}
@@ -171,6 +178,7 @@ export const NomineeWrapper = () => {
                     fullWidth
                     variant="contained"
                     disabled={activeNominees.length === 0}
+                    sx={{ maxWidth: isDesktop ? '350px' : 'inherit' }}
                 >
                     {isNomineeAuthenticatedResp
                         ? 'Save Progress'

@@ -1,5 +1,7 @@
 import { useTheme } from '@mui/material'
+import { useEffect, useState } from 'react'
 import { useAgentContext } from 'src/providers'
+import { UrlToBase64 } from 'src/utilities'
 import { ReportFooter } from './ReportFooter'
 
 export const FnaReportPage7 = () => {
@@ -137,8 +139,23 @@ const Header = () => {
 }
 
 const AgentDetails = () => {
-    const { agentDetails } = useAgentContext()
+    const { agentDetails, agentProfilePhoto } = useAgentContext()
     const theme = useTheme()
+    const [profilePhotoBase64, setProfilePhotoBase64] = useState<string>()
+
+    useEffect(() => {
+        if (!agentProfilePhoto) return
+        ;(async () => {
+            try {
+                const base64Image = await UrlToBase64(agentProfilePhoto)
+                if (!base64Image) return
+                setProfilePhotoBase64(base64Image)
+            } catch (error) {
+                console.log(error)
+            }
+        })()
+    }, [agentProfilePhoto])
+
     return (
         <div
             style={{
@@ -181,7 +198,10 @@ const AgentDetails = () => {
                         }}
                     >
                         <img
-                            src="/assets/images/dummy-photo.jpg"
+                            src={
+                                profilePhotoBase64 ||
+                                '/assets/images/addLead.png'
+                            }
                             alt="agent"
                             style={{
                                 alignSelf: 'center',

@@ -1,5 +1,5 @@
-import { AxiosError, AxiosResponse } from 'axios'
-import { useMemo, useState } from 'react'
+import { AxiosResponse } from 'axios'
+import { useMemo } from 'react'
 import { useQuery } from 'react-query'
 import { Outlet } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
@@ -8,11 +8,14 @@ import { AgentContext } from '.'
 import { useLoginStore } from '..'
 
 export const AgentProvider = () => {
-    const [agentDetails, setAgentDetails] = useState<IagentDetails>()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
-    const getAgentDetails = useQuery(
-        ['getAgentUserDetail', userLoggedInData?.userid],
+    const { data: agentDetails } = useQuery(
+        [
+            'getAgentUserDetail',
+            userLoggedInData?.userid,
+            userLoggedInData?.loginTime,
+        ],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentUserDetail', {
@@ -21,24 +24,32 @@ export const AgentProvider = () => {
                 })
             ),
         {
-            onSuccess: (res) => {
-                setAgentDetails(res.data.response)
-            },
-            onError: (error: AxiosError) => {
-                console.error(error)
-            },
+            onError: (error) => console.error(error),
+            select: (res) => res.data.response as IagentDetails,
+            placeholderData: undefined,
             enabled: !!userLoggedInData?.userid,
         }
     )
 
+    const agentProfilePhoto = useMemo(
+        () =>
+            agentDetails?.userDocs?.find(({ shortname }) => shortname === 'APP')
+                ?.docpath,
+        [agentDetails?.userDocs]
+    )
+
     const isUserLearning = useMemo(
-        () => !agentDetails || agentDetails?.stagecode === 'STCO',
+        () => agentDetails?.stagecode === 'STCO',
         [agentDetails]
     )
 
     const value = useMemo(
-        () => ({ isUserLearning, agentDetails, setAgentDetails }),
-        [agentDetails, isUserLearning]
+        () => ({
+            isUserLearning,
+            agentDetails,
+            agentProfilePhoto,
+        }),
+        [agentDetails, agentProfilePhoto, isUserLearning]
     )
     return (
         <AgentContext.Provider value={value}>

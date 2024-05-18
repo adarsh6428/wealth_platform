@@ -6,23 +6,32 @@ import { useHoldingsContext } from 'src/providers'
 interface AmountUnitSectionProps {
     setIsUnitSelected: (value: React.SetStateAction<boolean>) => void
     isUnitSelected: boolean
+    isFieldSwitchDisabled?: boolean
 }
 
 export const AmountUnitSection = ({
     isUnitSelected,
     setIsUnitSelected,
+    isFieldSwitchDisabled = false,
 }: AmountUnitSectionProps) => {
     const form = useFormContext()
-    const { holdingDetails } = useHoldingsContext()
+    const { nav } = useHoldingsContext()
     return (
         <Stack
             justifyContent="space-between"
             direction="row"
             alignItems="center"
+            gap={2}
         >
             <Button
                 fullWidth
-                onClick={() => setIsUnitSelected((p) => !p)}
+                onClick={() => {
+                    if (isFieldSwitchDisabled) return
+                    form.setValue('amount', '')
+                    form.setValue('units', '')
+                    form.clearErrors()
+                    setIsUnitSelected((p) => !p)
+                }}
                 variant="text"
                 sx={{
                     color: 'common.white',
@@ -33,13 +42,15 @@ export const AmountUnitSection = ({
                     pl: 0,
                 }}
                 endIcon={
-                    <Box
-                        component="img"
-                        src="/assets/icons/switch_left.svg"
-                        sx={{
-                            transform: isUnitSelected ? 'scale(1,-1)' : '',
-                        }}
-                    />
+                    isFieldSwitchDisabled ? null : (
+                        <Box
+                            component="img"
+                            src="/assets/icons/switch_left.svg"
+                            sx={{
+                                transform: isUnitSelected ? 'scale(1,-1)' : '',
+                            }}
+                        />
+                    )
                 }
             >
                 {isUnitSelected ? 'Unit' : 'Amount'}
@@ -60,12 +71,8 @@ export const AmountUnitSection = ({
                     size="small"
                     label=""
                     onChangeAction={(value) => {
-                        form.setValue(
-                            'amount',
-                            Math.trunc(
-                                Number(value) * (holdingDetails?.nav ?? 0)
-                            )
-                        )
+                        form.setValue('amount', Math.trunc(Number(value) * nav))
+                        form.setValue('units', !value ? '' : Number(value))
                     }}
                     inputProps={{
                         inputMode: 'numeric',
@@ -74,8 +81,6 @@ export const AmountUnitSection = ({
                         },
                     }}
                     type="number"
-                    allowDecimal
-                    decimalPlaces={3}
                 />
             ) : (
                 <CurrencyInput
@@ -92,15 +97,10 @@ export const AmountUnitSection = ({
                     disabled={form.watch('allRedeem')}
                     label=""
                     name="amount"
-                    allowDecimal
-                    decimalPlaces={2}
                     onChangeAction={(value) => {
                         form.setValue(
                             'units',
-                            Math.round(
-                                (Number(value) / (holdingDetails?.nav ?? 0)) *
-                                    100
-                            ) / 100
+                            Math.round((Number(value) / nav) * 100) / 100
                         )
                     }}
                 />

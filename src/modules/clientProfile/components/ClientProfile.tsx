@@ -26,12 +26,15 @@ import {
 } from '@mui/material'
 import { differenceInDays } from 'date-fns'
 import { useState } from 'react'
+import { useMutation } from 'react-query'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { Header } from 'src/components'
-import { FnaReport } from 'src/modules/fnaV2/components/FnaReportPdf'
-import { useFnaReport } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
+import { useViewPort } from 'src/hooks'
+import { authAxios, getApiUrl } from 'src/http'
+import { getFnaScoreColor } from 'src/modules/fnaV2/helper'
 import { useCustomerContext, useGlobalContext } from 'src/providers'
-import { IFnaInput } from 'src/utilities'
+import { IFnaInput, handleDownloadFile } from 'src/utilities'
 import { ClientPortfolio, RhythmChart } from '.'
 import { useClientProfile } from '..'
 
@@ -147,11 +150,27 @@ const FnaProfile = ({
     score,
 }: IFnaProfileProps) => {
     const { customerData } = useCustomerContext()
-    const { handleGeneratePDF, isGeneratingPdf, refs } = useFnaReport()
-    const getFnaScoreColor = () => {
-        if (score < 4) return 'error.main'
-        if (score >= 4 && score < 7) return 'error.dark'
-        if (score >= 7) return 'common.lightGreen'
+    const { fnaReportLink } = useCustomerContext()
+    const { mutate: sendMessage } = useMutation(['sendMessage'], async () =>
+        authAxios.post(getApiUrl('sendMessage'), {
+            messagetype: 'FNADETAILS',
+            uniqueid: customerData?.customerId,
+            isEmail: true,
+            isWhatsApp: true,
+        })
+    )
+    const handleDownloadReport = async () => {
+        if (!fnaReportLink) return
+        toast.info(
+            `Financial Assessment Report is being generated. It'll be shared to ${customerData?.firstName || 'customer'} and downloaded to your device once generated`
+        )
+        try {
+            sendMessage()
+            const blob = await fetch(fnaReportLink).then((r) => r.blob())
+            handleDownloadFile(blob, 'fna-report')
+        } catch (error) {
+            console.log(error)
+        }
     }
     const getFnaIcon = (value: 'surplus' | 'deficit' | 'none') => {
         switch (value) {
@@ -179,6 +198,7 @@ const FnaProfile = ({
             icon: getFnaIcon(lifeProtection),
         },
     ]
+    const { isDesktop } = useViewPort()
     return (
         <Stack
             bgcolor="background.paper"
@@ -189,7 +209,6 @@ const FnaProfile = ({
             gap={2}
             p={2}
         >
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack
                 direction="row"
                 justifyContent="space-between"
@@ -200,7 +219,7 @@ const FnaProfile = ({
                 </Typography>
                 <Stack direction="row" sx={{ whiteSpace: 'nowrap' }}>
                     <Typography
-                        color={getFnaScoreColor()}
+                        color={getFnaScoreColor(score)}
                         fontSize={36}
                         fontWeight={900}
                     >
@@ -242,7 +261,7 @@ const FnaProfile = ({
                         FUTURE PLANNING {futurePlanning ? 'DONE' : 'PENDING'}!
                     </Typography>
                 </Stack>
-                <Stack gap={1.5}>
+                <Stack gap={1.5} flexDirection={isDesktop ? 'row' : 'column'}>
                     {score > 6 && (
                         <Link
                             to={`/${customerData?.customerId}/fna/financial-analysis`}
@@ -274,7 +293,7 @@ const FnaProfile = ({
                     <Button
                         variant="outlined"
                         fullWidth
-                        onClick={() => handleGeneratePDF(false)}
+                        onClick={handleDownloadReport}
                     >
                         SHARE FINANCIAL HEALTH REPORT
                     </Button>
@@ -361,7 +380,7 @@ export const ClientProfile = () => {
             // helperText: `${portfolioDummyData.investments.done.length} Done`,
             icon: <AccountBalanceWalletOutlined />,
             onClickEvent: () =>
-                navigate(`/mutual-funds/holdings/${customerData?.customerId}`),
+                navigate(`/mutual-funds/holdings/${customerId}`),
         },
         // {
         //     text: 'Fixed Deposits',
@@ -386,7 +405,7 @@ export const ClientProfile = () => {
         new Date(),
         new Date(fnaInput?.updatedAt ?? new Date())
     )
-
+    const { isMobile } = useViewPort()
     return (
         <Container sx={{ px: 0 }}>
             <Stack>
@@ -466,7 +485,10 @@ export const ClientProfile = () => {
                         variant="text"
                         fullWidth
                         color="secondary"
-                        sx={{ height: 20, pb: 3 }}
+                        sx={{
+                            height: isMobile ? 20 : '',
+                            pb: isMobile ? 3 : '',
+                        }}
                     >
                         <Button onClick={handleShowRhythmChart} variant="text">
                             Rhythm Chart

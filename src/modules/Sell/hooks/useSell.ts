@@ -51,7 +51,7 @@ export const useSell = () => {
         ONGOING: null,
         STARTNEW: null,
     })
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
 
     const getLeadData = useQueries(

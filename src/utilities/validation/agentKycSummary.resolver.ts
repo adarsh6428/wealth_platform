@@ -4,6 +4,7 @@ import { IAgentInfo } from 'src/providers/addAgent'
 import {
     Nullable,
     aadhaarRegex,
+    addressLineRegex,
     arnRegex,
     euinRegex,
     nameRegex,
@@ -13,9 +14,12 @@ import {
 } from '..'
 
 const addressResolver = yup.object().shape({
-    line1: yup.string().required('Required field'),
-    line2: yup.string().required('Required field'),
-    line3: yup.string(),
+    line1: yup
+        .string()
+        .matches(addressLineRegex, 'Enter Valid line 1')
+        .required('Required field'),
+    line2: yup.string().matches(addressLineRegex, 'Enter Valid line 2'),
+    line3: yup.string().matches(addressLineRegex, 'Enter Valid line 3'),
     state: yup.string().required('Required field'),
     city: yup.string().required('Required field'),
     pinCode: yup

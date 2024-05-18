@@ -43,6 +43,7 @@ import {
     AgentRatings,
     AgentReports,
     AgentSales,
+    Productivity,
 } from './modules/agentProfile'
 import {
     ClientDetails,
@@ -109,7 +110,6 @@ import {
 } from './modules/mutualFunds'
 
 import { AuthStatus } from './modules/static'
-import Goals from './pages/goals'
 import {
     AddClientProvider,
     AgentManagerAuthProvider,
@@ -123,7 +123,6 @@ import {
     FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
-    GoalsProvider,
     HealthMemberProvider,
     HealthProvider,
     HoldingsProvider,
@@ -185,6 +184,12 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/productivity"
+                                                        element={
+                                                            <Productivity />
                                                         }
                                                     />
                                                     <Route
@@ -564,15 +569,6 @@ function App() {
                                                         }
                                                     />
                                                 </Route>
-                                                <Route
-                                                    element={<GoalsProvider />}
-                                                >
-                                                    <Route
-                                                        path="/:customerId/goals"
-                                                        element={<Goals />}
-                                                    />
-                                                </Route>
-
                                                 <Route
                                                     element={<HealthProvider />}
                                                 >

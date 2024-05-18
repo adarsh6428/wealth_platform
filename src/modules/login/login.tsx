@@ -29,8 +29,8 @@ export default function Login() {
         userLoggedInData,
         sendAgentOTP,
         verifyAgentOtp,
+        handleVerifyOtp,
     } = useLogin()
-
     return (
         <FormProvider {...loginForm}>
             <form onSubmit={onFormSubmit}>
@@ -62,6 +62,7 @@ export default function Login() {
                                                 name="mobileNumber"
                                                 label="Phone Number"
                                                 variant="dark"
+                                                numericOnly
                                                 maxLength={10}
                                             />
                                             <LoadingButton
@@ -90,17 +91,33 @@ export default function Login() {
                                                 />
                                             </InputWrapper>
 
-                                            <LoadingButton
-                                                loading={
-                                                    verifyAgentOtp?.isLoading
-                                                }
-                                                color="info"
-                                                variant="contained"
-                                                type="submit"
-                                                disabled={otp.length !== 6}
-                                            >
-                                                Login
-                                            </LoadingButton>
+                                            {!isOtpSent && (
+                                                <LoadingButton
+                                                    loading={
+                                                        verifyAgentOtp?.isLoading
+                                                    }
+                                                    color="info"
+                                                    variant="contained"
+                                                    type="submit"
+                                                    disabled={otp.length !== 6}
+                                                >
+                                                    Login
+                                                </LoadingButton>
+                                            )}
+
+                                            {isOtpSent && (
+                                                <LoadingButton
+                                                    loading={
+                                                        verifyAgentOtp?.isLoading
+                                                    }
+                                                    color="info"
+                                                    variant="contained"
+                                                    onClick={handleVerifyOtp}
+                                                    disabled={otp.length !== 6}
+                                                >
+                                                    Login
+                                                </LoadingButton>
+                                            )}
                                         </>
                                     )}
                                 </Card>

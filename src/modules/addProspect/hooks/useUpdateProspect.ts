@@ -39,7 +39,7 @@ export const useUpdateProspect = () => {
     const [isDateTimeSaved, setIsDateTimeSaved] = useState<boolean>(false)
     const [searchParams, setSearchParams] = useSearchParams()
 
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { setIsAddClientOpen } = useAddClientContext()
 
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {

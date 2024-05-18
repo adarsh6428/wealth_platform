@@ -64,7 +64,7 @@ export const CurrencyInput: FC<
                 }}
                 onChange={(e) => {
                     if (!e.target.value) {
-                        setValue(name, e.target.value)
+                        field.onChange(e.target.value)
                         onChangeAction?.(e.target.value)
                         return
                     }
@@ -72,15 +72,16 @@ export const CurrencyInput: FC<
                         allowDecimal &&
                         getDecimalRegex(decimalPlaces).test(e.target.value)
                     ) {
-                        setValue(name, e.target.value)
+                        field.onChange(e.target.value)
                         onChangeAction?.(e.target.value)
                         return
                     }
                     if (!allowDecimal && numberRegex.test(e.target.value)) {
-                        setValue(name, Math.abs(Number(e.target.value)))
+                        field.onChange(Math.abs(Number(e.target.value)))
                         onChangeAction?.(Math.abs(Number(e.target.value)))
                         return
                     }
+                    field.onChange(field.value)
                     setValue(name, field.value)
                     onChangeAction?.(field.value)
                 }}

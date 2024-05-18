@@ -5,7 +5,7 @@ import { useAgentManagerStore } from 'src/providers'
 
 const QUERY_KEY = 'agentActivities'
 export const useAgentActivitiesApi = ({ date }: { date: Date }) => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     return useQuery({
         queryKey: [QUERY_KEY, date],
         queryFn: () =>

@@ -45,7 +45,7 @@ export const useKycSummaryDetails = () => {
     const [searchParam, setSearchParam] = useSearchParams()
 
     const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId, setCustomerId } = useCustomerStore()
     const custId = customerId ?? undefined
     const nameArray = [
@@ -167,7 +167,7 @@ export const useKycSummaryDetails = () => {
                                         index
                                     ]?.customerAddressId?.toString() ?? '',
                                 addressLine1: address.line1,
-                                addressLine2: address.line2,
+                                addressLine2: address.line2 ?? '',
                                 addressLine3: address.line3 ?? '',
                                 addressLine4: '',
                                 addressLine5: '',

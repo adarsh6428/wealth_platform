@@ -1,24 +1,6 @@
 import { useTheme } from '@mui/material'
-import {
-    BarControllerChartOptions,
-    BarElement,
-    CategoryScale,
-    ChartData,
-    Chart as ChartJS,
-    CoreChartOptions,
-    DatasetChartOptions,
-    ElementChartOptions,
-    Legend,
-    LinearScale,
-    PluginChartOptions,
-    ScaleChartOptions,
-    Title,
-    Tooltip,
-} from 'chart.js'
-import ChartDataLabels from 'chartjs-plugin-datalabels'
-import { _DeepPartialObject } from 'node_modules/chart.js/dist/types/utils'
-import { Bar } from 'react-chartjs-2'
 import { useCountryContext, useFnaGoalContext } from 'src/providers'
+import { BarChart } from './BarChart'
 import { ReportFooter } from './ReportFooter'
 
 export const FnaReportPage2 = () => {
@@ -100,9 +82,9 @@ const Header = () => {
     )
 }
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
+// ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
-const labels = ['Rent', 'EMIs', 'Expenses', 'Investments']
+// const labels = ['Rent', 'EMIs', 'Expenses', 'Investments']
 
 const FinancialChart = () => {
     const { formatCurrency } = useCountryContext()
@@ -128,61 +110,61 @@ const FinancialChart = () => {
         suggestedExpense,
         suggestedInvestment,
     ]
-    const options: _DeepPartialObject<
-        CoreChartOptions<'bar'> &
-            ElementChartOptions<'bar'> &
-            PluginChartOptions<'bar'> &
-            DatasetChartOptions<'bar'> &
-            ScaleChartOptions<'bar'> &
-            BarControllerChartOptions
-    > = {
-        responsive: true,
-        color: '#fff',
-        scales: {
-            y: {
-                ticks: {
-                    // display: false,
+    // const options: _DeepPartialObject<
+    //     CoreChartOptions<'bar'> &
+    //         ElementChartOptions<'bar'> &
+    //         PluginChartOptions<'bar'> &
+    //         DatasetChartOptions<'bar'> &
+    //         ScaleChartOptions<'bar'> &
+    //         BarControllerChartOptions
+    // > = {
+    //     responsive: true,
+    //     color: '#fff',
+    //     scales: {
+    //         y: {
+    //             ticks: {
+    //                 // display: false,
 
-                    color: 'white',
-                },
-            },
-            x: {
-                min: -100,
-                ticks: {
-                    color: 'white',
-                },
-            },
-        },
-        plugins: {
-            tooltip: {
-                enabled: false,
-            },
-            datalabels: {
-                formatter: (value) =>
-                    new Intl.NumberFormat('en-US', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 0,
-                        notation: 'compact',
-                    }).format(value),
-                display: true,
-                color: '#fff',
-                anchor: 'end',
-                align: 'end',
-            },
-            legend: {
-                display: false,
-            },
-            title: {
-                display: false,
-            },
+    //                 color: 'white',
+    //             },
+    //         },
+    //         x: {
+    //             min: -100,
+    //             ticks: {
+    //                 color: 'white',
+    //             },
+    //         },
+    //     },
+    //     plugins: {
+    //         tooltip: {
+    //             enabled: false,
+    //         },
+    //         datalabels: {
+    //             formatter: (value) =>
+    //                 new Intl.NumberFormat('en-US', {
+    //                     minimumFractionDigits: 0,
+    //                     maximumFractionDigits: 0,
+    //                     notation: 'compact',
+    //                 }).format(value),
+    //             display: true,
+    //             color: '#fff',
+    //             anchor: 'end',
+    //             align: 'end',
+    //         },
+    //         legend: {
+    //             display: false,
+    //         },
+    //         title: {
+    //             display: false,
+    //         },
 
-            // colors: {
-            //     enabled: true,
-            //     forceOverride: true,
-            // },
-        },
-    }
-    const data: ChartData<'bar', number[], string> = {
+    //         // colors: {
+    //         //     enabled: true,
+    //         //     forceOverride: true,
+    //         // },
+    //     },
+    // }
+    const data = {
         labels: ['Rent', 'EMIs', 'Expenses', 'Investments'],
         datasets: [
             {
@@ -273,11 +255,12 @@ const FinancialChart = () => {
                         All values in ₹
                     </p>
                 </div>
-                <Bar
+                {/* <Bar
                     options={options}
                     data={data}
                     plugins={[ChartDataLabels]}
-                />
+                /> */}
+                <BarChart data={data} />
             </div>
             <div
                 style={{

@@ -1,6 +1,7 @@
 import { differenceInYears } from 'date-fns'
 import { useState } from 'react'
-import { useMutation } from 'react-query'
+import { useMutation, useQueryClient } from 'react-query'
+import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { calculateInvestment } from 'src/modules/goalsV2/goals.calculation'
 import { useCustomerContext, useLoginStore } from 'src/providers'
@@ -10,7 +11,8 @@ import { RetirementQuestions } from '../constants/fnaV2.constants'
 import { calculateFNA, calculateFNAScore } from '../helper'
 
 export const useFnaInfo = () => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { customerId } = useParams()
     const {
         postUserFNA,
         retirementData,
@@ -18,10 +20,13 @@ export const useFnaInfo = () => {
         fnaForm,
         retirementForm,
         allFna,
+        handleGeneratePDF,
+        setIsGeneratingPdf,
     } = useFnaGoalContext()
     const [showFnaPreview, setShowFnaPreview] = useState(false)
     const [showScore, setShowScore] = useState(false)
     const { customerData } = useCustomerContext()
+    const queryClient = useQueryClient()
 
     const onRetirementSubmit = (values: TRetirementSchema) => {
         const age = differenceInYears(
@@ -138,7 +143,20 @@ export const useFnaInfo = () => {
                 custFNAScore: score.totalScore,
                 custFNAComplPercent: (score.totalScore / 10) * 100,
             }
-            postUserFNA?.mutate(postBody)
+            postUserFNA?.mutate(postBody, {
+                onSuccess: () => {
+                    setIsGeneratingPdf(true)
+                    queryClient
+                        .refetchQueries(['getCustomerFNAs', customerId])
+                        .then(() =>
+                            // using setTimeout to execute pdf generation after state is updated
+                            setTimeout(() =>
+                                handleGeneratePDF({ customerShare: true })
+                            )
+                        )
+                        .catch(() => setIsGeneratingPdf(false))
+                },
+            })
 
             handleSubmitRetirementGoal()
 

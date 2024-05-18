@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { FnaSteps } from 'src/providers'
 import { Goal, IClientGoals, Nullable } from 'src/utilities'
 
 export interface IClientFna {
@@ -72,8 +71,7 @@ export const useRecommendations = () => {
                     resData?.custFNAList?.map((fna) => ({
                         customerId,
                         fnaId: fna?.fnaId,
-                        fnaName: FnaSteps.find((item) => item.id === fna?.fnaId)
-                            ?.title,
+                        fnaName: fna?.fnaId,
                         inputJson: fna?.input,
                         outputJson: fna?.output,
                         fNAScore: fna?.score ?? 0,

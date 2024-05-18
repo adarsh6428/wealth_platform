@@ -35,7 +35,7 @@ export const AgentManagerActivities = () => {
     }, [data])
 
     return (
-        <Stack gap={2}>
+        <Stack gap={2} height="100%">
             <Box display="flex" gap={1}>
                 {/* <CalendarToday /> */}
                 <Typography variant="h5" fontWeight={800}>

@@ -39,7 +39,6 @@ export const CustomerAuthorisation = () => {
         verifyOTPAPIResponse,
         timeRemaining,
         isOtpSent,
-        customerData,
         purchaseOrder,
         selectedTab,
         setSelectedTab,
@@ -125,21 +124,29 @@ export const CustomerAuthorisation = () => {
             <TransactionSuccess
                 open={openTransactionDialog}
                 verifyOTPAPIResponse={verifyOTPAPIResponse}
-                customerData={customerData}
+                customerName={
+                    MFCartResponse?.[parseInt(selectedTab, 10)]?.customerName
+                }
+                emailId={MFCartResponse?.[parseInt(selectedTab, 10)]?.emailId}
             />
             <Stack sx={{ px: 2, flex: 1 }}>
                 <Card className="profile-box" sx={{ p: 2, my: 2 }}>
                     <Stack direction="row">
                         <Box component="div" className="avatar-container">
                             <Box>
-                                {!!customerData?.fullName &&
-                                    getInitials(customerData.fullName)}
+                                {!!MFCartResponse?.[parseInt(selectedTab, 10)]
+                                    ?.customerName &&
+                                    getInitials(
+                                        MFCartResponse?.[
+                                            parseInt(selectedTab, 10)
+                                        ]?.customerName
+                                    )}
                             </Box>
                         </Box>
                         <Stack sx={{ ml: 2, justifyContent: 'center' }}>
                             <Typography fontWeight="bold" variant="h6">
-                                {!!customerData?.fullName &&
-                                    customerData.fullName}
+                                {!!MFCartResponse?.[0]?.customerName &&
+                                    MFCartResponse?.[0]?.customerName}
                             </Typography>
                             <Typography variant="caption">
                                 {!!MFCartResponse &&

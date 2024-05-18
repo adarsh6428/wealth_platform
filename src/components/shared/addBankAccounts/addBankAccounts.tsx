@@ -129,6 +129,14 @@ export const AddAccounts = ({
                                                 ) && (
                                                     <IconButton
                                                         sx={{ p: 0 }}
+                                                        disabled={
+                                                            watch(
+                                                                'bankAccounts'
+                                                            )?.length === 1 ||
+                                                            watch(
+                                                                'primaryBankAccount'
+                                                            ) === index
+                                                        }
                                                         onClick={() => {
                                                             if (
                                                                 watch(
@@ -162,6 +170,19 @@ export const AddAccounts = ({
                                                         <Box
                                                             component="img"
                                                             src="/assets/icons/deleteIcon.svg"
+                                                            sx={{
+                                                                opacity:
+                                                                    watch(
+                                                                        'bankAccounts'
+                                                                    )
+                                                                        ?.length ===
+                                                                        1 ||
+                                                                    watch(
+                                                                        'primaryBankAccount'
+                                                                    ) === index
+                                                                        ? '0.5'
+                                                                        : '1',
+                                                            }}
                                                         />
                                                     </IconButton>
                                                 )}
@@ -231,18 +252,19 @@ export const AddAccounts = ({
                                                     fullWidth
                                                     textOnly
                                                 /> */}
-                                                        <TextInput
+                                                        {/* <TextInput
                                                             name={`bankAccounts.${index}.bankName`}
                                                             label="Bank Name*"
                                                             placeholder="Enter Bank Name"
                                                             uppercaseOnly
-                                                        />
+                                                        /> */}
                                                         <TextInput
                                                             name={`bankAccounts.${index}.bankAccountNumber`}
                                                             label="Account Number*"
                                                             placeholder="Enter Account Number"
                                                             type="number"
                                                             fullWidth
+                                                            maxLength={20}
                                                         />
                                                         <TextInput
                                                             name={`bankAccounts.${index}.ifscCode`}

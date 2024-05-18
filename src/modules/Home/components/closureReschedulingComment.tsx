@@ -113,7 +113,7 @@ const SecondaryComment = ({
     messageLogs: IMessageLogs[]
     activity?: IActivityDetails | undefined
 }) => {
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     return (
         <Card>
             <Timeline

@@ -37,7 +37,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
         useState<null | HTMLElement>(null)
     const [openMenu, setOpenMenu] = useState<string>('')
 
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
     const { openFilePreview } = useGlobalContext()
 

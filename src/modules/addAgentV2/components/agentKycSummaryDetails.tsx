@@ -65,7 +65,7 @@ export const AgentKycSummaryDetails = () => {
             <KycSummaryDetailsStyled>
                 <Grid container spacing={2} display="flex" className="cls11">
                     <FormProvider {...kycSummaryForm}>
-                        <Grid item md={8}>
+                        <Grid item xs={12} md={10} lg={8}>
                             <Grid padding="16px 0px 0px 0px">
                                 <Grid item md={7}>
                                     <Typography
@@ -174,15 +174,15 @@ export const AgentKycSummaryDetails = () => {
                                                     options={[
                                                         {
                                                             label: 'Male',
-                                                            value: 'm',
+                                                            value: 'Male',
                                                         },
                                                         {
                                                             label: 'Female',
-                                                            value: 'f',
+                                                            value: 'Female',
                                                         },
                                                         {
                                                             label: 'Transgender',
-                                                            value: 't',
+                                                            value: 'Transgender',
                                                         },
                                                     ]}
                                                 />
@@ -201,6 +201,7 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line1"
+                                                    maxLength={40}
                                                     label="Line 1 *"
                                                     disabled={
                                                         !!AgentData
@@ -214,17 +215,20 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line2"
-                                                    label="Line 2 *"
+                                                    maxLength={40}
+                                                    label="Line 2"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline2
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(
@@ -233,6 +237,8 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
 
@@ -240,11 +246,12 @@ export const AgentKycSummaryDetails = () => {
                                                 <TextInput
                                                     fullWidth
                                                     name="addresses.0.line3"
+                                                    maxLength={40}
                                                     label="Line 3"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline3
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(
@@ -253,6 +260,8 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -365,6 +374,7 @@ export const AgentKycSummaryDetails = () => {
                                                         )
                                                     }
                                                     autoComplete="off"
+                                                    maxLength={6}
                                                 />
                                             </Grid>
                                         </Grid>
@@ -456,6 +466,9 @@ export const AgentKycSummaryDetails = () => {
                                                                     ''
                                                                 )
                                                             }
+                                                            kycSummaryForm.trigger(
+                                                                'addresses.1'
+                                                            )
                                                         },
                                                     }
                                                 )}
@@ -492,7 +505,10 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
+                                                    maxLength={40}
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -504,8 +520,11 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
-                                                    label="Line 2 *"
+                                                    maxLength={40}
+                                                    label="Line 2"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
 
                                                 <TextInput
@@ -518,8 +537,11 @@ export const AgentKycSummaryDetails = () => {
                                                     disabled={
                                                         isCommunicationAddSame
                                                     }
+                                                    maxLength={40}
                                                     label="Line 3"
                                                     autoComplete="off"
+                                                    multiline
+                                                    maxRows={2}
                                                 />
 
                                                 <AutoCompleteInput
@@ -562,6 +584,7 @@ export const AgentKycSummaryDetails = () => {
                                                             isCommunicationAddSame
                                                         }
                                                         autoComplete="off"
+                                                        alphabetsOnly
                                                     />
                                                 )}
 
@@ -576,7 +599,9 @@ export const AgentKycSummaryDetails = () => {
                                                         isCommunicationAddSame
                                                     }
                                                     label="City *"
+                                                    alphabetsOnly
                                                     autoComplete="off"
+                                                    maxLength={40}
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -591,6 +616,7 @@ export const AgentKycSummaryDetails = () => {
                                                     }
                                                     label="Pin Code *"
                                                     autoComplete="off"
+                                                    maxLength={6}
                                                 />
                                             </>
                                         )}

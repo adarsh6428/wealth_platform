@@ -86,7 +86,7 @@ export const useActivityReschedulingClosure = ({
     const [activityClosureSchedule, setActivityClosureSchedule] = useState<
         IMessageLogs[]
     >([])
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
 
     const [AgentData, setAgentData] =
@@ -178,7 +178,7 @@ export const useActivityComment = ({
     activeComment,
     setActiveComment,
 }: IuseActivityComment) => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     const userId = agentLoggedInData?.userid
     const [commentText, setCommentText] = useState('')
     const [activityComments, setActivityComments] =

@@ -14,6 +14,7 @@ import {
     IDocumentDialogProps,
 } from 'src/components'
 import { BackdropLoader } from 'src/components/loaders'
+import { useSession } from 'src/hooks'
 import { GlobalContext, IGlobalContext } from './context'
 
 const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
@@ -67,6 +68,7 @@ declare global {
 }
 
 export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
+    useSession()
     const navigate = useNavigate()
     const location = useLocation()
     const [ConfirmationDialogProps, setConfirmationDialogProps] = useState<

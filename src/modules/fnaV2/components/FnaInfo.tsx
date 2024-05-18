@@ -15,8 +15,6 @@ import { FnaPreview, FnaScore } from '.'
 import { FnaV2Constants } from '../constants/fnaV2.constants'
 import { useFnaInfo } from '../hooks/useFnaInfo'
 import { FnaGroup } from './FnaGroup'
-import { FnaReport } from './FnaReportPdf'
-import { useFnaReport } from './FnaReportPdf/useFnaReport'
 import { RetirementFNA } from './RetirementFNA'
 
 export const FnaInfo = () => {
@@ -28,11 +26,6 @@ export const FnaInfo = () => {
         TFNAGroupName,
         IFNAGroup | IInvestingAttitudeGroup,
     ][]
-    const {
-        isGeneratingPdf,
-        refs,
-        handleGeneratePDF: handleDownload,
-    } = useFnaReport()
     const navigate = useNavigate()
     const {
         retirementData,
@@ -53,7 +46,6 @@ export const FnaInfo = () => {
     if (!fnaForm || !retirementForm) return
     return (
         <Container disableGutters={isMobile}>
-            <FnaReport refs={refs} isGeneratingPdf={isGeneratingPdf} />
             <Stack ref={ref}>
                 <Header
                     options={{
@@ -74,11 +66,7 @@ export const FnaInfo = () => {
                 />
                 <Container>
                     <FormProvider {...fnaForm}>
-                        <FnaScore
-                            open={showScore && !isGeneratingPdf}
-                            setOpen={setShowScore}
-                            onShareClick={handleDownload}
-                        />
+                        <FnaScore open={showScore} setOpen={setShowScore} />
                         <Stack pt={2} spacing={2}>
                             {showFnaPreview ? (
                                 <FnaPreview retirementData={retirementData} />
@@ -104,34 +92,30 @@ export const FnaInfo = () => {
                             )}
                         </Stack>
                     </FormProvider>
-                    <Stack
-                        direction="column"
-                        gap={2}
-                        py={2}
-                        bgcolor={
-                            showFnaPreview
-                                ? 'background.paper'
-                                : 'background.default'
-                        }
-                    >
-                        <Button
-                            onClick={handleNext}
-                            fullWidth
-                            variant="contained"
-                        >
-                            Calculate Score
-                        </Button>
-                        {!showFnaPreview && (
-                            <Button
-                                onClick={handlePreview}
-                                fullWidth
-                                variant="outlined"
-                            >
-                                See Preview
-                            </Button>
-                        )}
-                    </Stack>
                 </Container>
+                <Stack
+                    direction="column"
+                    gap={2}
+                    p={2}
+                    bgcolor={
+                        showFnaPreview
+                            ? 'background.paper'
+                            : 'background.default'
+                    }
+                >
+                    <Button onClick={handleNext} fullWidth variant="contained">
+                        Calculate Score
+                    </Button>
+                    {!showFnaPreview && (
+                        <Button
+                            onClick={handlePreview}
+                            fullWidth
+                            variant="outlined"
+                        >
+                            See Preview
+                        </Button>
+                    )}
+                </Stack>
             </Stack>
         </Container>
     )

@@ -1,5 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -9,20 +9,20 @@ import {
     Header,
     LoadingAnimation,
 } from 'src/components'
-import { useCountryContext } from 'src/providers'
-import { SystematicFormCard, useSystematicWithdrawal } from '..'
+import { useViewPort } from 'src/hooks'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
+import { CutOffTimings, SystematicFormCard, useSystematicWithdrawal } from '..'
 import { UnitBreakDown } from './UnitBreakDown'
 
 export function SystematicWithdrawalPlan() {
     const { formatCurrency } = useCountryContext()
     const navigate = useNavigate()
-
+    const { nav, holdingDetails } = useHoldingsContext()
     const {
         form,
         handleSubmit,
         bankAccountOptions,
         exitLoadData,
-        holdingDetails,
         isUnitSelected,
         setIsUnitSelected,
         postToCart,
@@ -32,6 +32,7 @@ export function SystematicWithdrawalPlan() {
         installmentRange,
         amountRange,
         isAPIsLoading,
+        isAllowed,
     } = useSystematicWithdrawal()
 
     const unitsBreakdownData = useMemo(
@@ -40,37 +41,32 @@ export function SystematicWithdrawalPlan() {
                 id: 'locked',
                 label: 'Locked Units',
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalLockedUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalLockedUnits ?? 0) * nav,
             },
             {
                 id: 'redemption',
                 label: 'For Redemption',
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalAvailableUnits ?? 0) * nav,
             },
             {
                 id: 'total',
                 label: 'Total Units',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
         [
             exitLoadData?.totalAvailableUnits,
             exitLoadData?.totalLockedUnits,
             exitLoadData?.totalRemainingUnits,
-            holdingDetails?.nav,
+            nav,
         ]
     )
+    const { isDesktop } = useViewPort()
 
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -92,7 +88,7 @@ export function SystematicWithdrawalPlan() {
                         className="hide-scrollbars"
                         onSubmit={handleSubmit}
                     >
-                        <Stack height="100%" gap={2} p={2}>
+                        <Stack height="100%" gap={2} p={2} mb={16}>
                             <Stack>
                                 <Stack
                                     direction="row"
@@ -106,10 +102,10 @@ export function SystematicWithdrawalPlan() {
                                     <Typography variant="caption">
                                         Min.{' '}
                                         {isUnitSelected
-                                            ? (
+                                            ? Math.ceil(
                                                   amountRange.minimumAmount /
-                                                  (holdingDetails?.nav ?? 1)
-                                              ).toFixed(2)
+                                                      (holdingDetails?.nav ?? 1)
+                                              )
                                             : formatCurrency(
                                                   amountRange.minimumAmount
                                               )}
@@ -125,6 +121,10 @@ export function SystematicWithdrawalPlan() {
                                         exitLoad={exitLoad}
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
+                                        cardType="SWP"
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>
@@ -132,9 +132,20 @@ export function SystematicWithdrawalPlan() {
                                 unitsBreakdownData={unitsBreakdownData}
                                 highlightId="redemption"
                             />
+                            <CutOffTimings mb={2.5} />
                         </Stack>
-                        <ButtonContainer sx={{ position: 'fixed !important' }}>
-                            <Stack direction="column" gap={1} width="100%">
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed !important',
+                                width: isDesktop ? '1150px' : '100%',
+                                left: isDesktop ? 'auto' : 0,
+                            }}
+                        >
+                            <Stack
+                                direction={isDesktop ? 'row' : 'column'}
+                                gap={1}
+                                width="100%"
+                            >
                                 <DropDown
                                     name="bankAccount"
                                     options={bankAccountOptions}
@@ -153,13 +164,13 @@ export function SystematicWithdrawalPlan() {
                                     fullWidth
                                     variant="outlined"
                                 >
-                                    SEND AUTHORIZATION LINK
+                                    START SYSTEMATIC WITHDRAWAL
                                 </LoadingButton>
                             </Stack>
                         </ButtonContainer>
                     </Box>
                 </FormProvider>
             )}
-        </>
+        </Container>
     )
 }

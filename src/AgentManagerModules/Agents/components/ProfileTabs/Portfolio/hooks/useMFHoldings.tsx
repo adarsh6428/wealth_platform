@@ -26,7 +26,6 @@ interface IMfHoldings {
 export const useMFHoldings = () => {
     const [searchParams] = useSearchParams()
     const [agentMFHoldings, setAgentMFHoldings] = useState<IMfHoldings[]>([])
-    const [currentCustomerNames, setCurrentCustomerNames] = useState<string>('')
     const [currentCustomerId, setCurrentCustomerId] = useState<string>('')
 
     const getAgentMFHoldings = useQuery(
@@ -148,7 +147,6 @@ export const useMFHoldings = () => {
 
         {
             onSuccess: (res) => {
-                // console.log(res.data)
                 const resData: IHoldings = res?.data.response
                 setHoldingsResp(resData)
             },
@@ -160,7 +158,6 @@ export const useMFHoldings = () => {
         holdings?.relatedCustomerTransactionsAndHoldings?.find(
             (item) => item.clientCode === currentCustomerId
         )
-    // console.log(currentCustomerId)
 
     const { transactions, userHoldings, holdingSummaryValues } = useMemo(() => {
         let userHoldings: Holding[] = []
@@ -224,8 +221,6 @@ export const useMFHoldings = () => {
     const customerNames = extractCustomerNames(
         holdings?.relatedCustomerTransactionsAndHoldings ?? []
     )
-
-    console.log(customerNames)
 
     return {
         holdings,

@@ -24,12 +24,12 @@ import { ISWPData } from '../type'
 
 export const useSystematicWithdrawal = () => {
     const [swpData, setSwpData] = useState<ISWPData[]>()
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const { sendAuthLink } = useMutualFundsContext()
-    const { userLoggedInData } = useLoginStore()
-    const { holdingDetails, holdingBySchemeCodeAndFolioNo } =
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { holdingDetails, holdingBySchemeCodeAndFolioNo, nav } =
         useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
@@ -41,14 +41,24 @@ export const useSystematicWithdrawal = () => {
 
     const filteredSwpData = useMemo(() => {
         const maxAmountAvailable =
-            (exitLoadData?.totalAvailableUnits ?? 0) *
-            (holdingDetails?.nav ?? 0)
+            (exitLoadData?.totalAvailableUnits ?? 0) * nav
         return (swpData ?? [])?.filter(
             ({ aswpMinimumInstallmentAmount, aswpMaximumInstallmentAmount }) =>
                 maxAmountAvailable >= aswpMinimumInstallmentAmount &&
                 maxAmountAvailable <= aswpMaximumInstallmentAmount
         )
-    }, [exitLoadData?.totalAvailableUnits, holdingDetails?.nav, swpData])
+    }, [exitLoadData?.totalAvailableUnits, nav, swpData])
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit = !filteredSwpData.some(
+            ({ aswpMultiplierUnits }) => aswpMultiplierUnits === 999999
+        )
+        const amount = !filteredSwpData.some(
+            ({ aswpMultiplierAmount }) => aswpMultiplierAmount === 999999
+        )
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [filteredSwpData, isUnitSelectedState])
 
     const getSTPData = useQuery(
         ['getSWPDataBySchemeCode', schemeCode],
@@ -87,20 +97,18 @@ export const useSystematicWithdrawal = () => {
             }
         )
         const maxAmountAvailable =
-            Math.trunc(
-                (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 1) *
-                    100
-            ) / 100
+            Math.trunc((exitLoadData?.totalAvailableUnits ?? 0) * nav * 100) /
+            100
+        const maximumAmount = Math.min(range.maximumAmount, maxAmountAvailable)
         return {
             minimumAmount: range.minimumAmount,
-            maximumAmount: Math.min(range.maximumAmount, maxAmountAvailable),
+            maximumAmount,
+            maxUnits:
+                maximumAmount === range.maximumAmount
+                    ? Math.trunc((maximumAmount / nav) * 100) / 100
+                    : exitLoadData?.totalAvailableUnits ?? 0,
         }
-    }, [
-        exitLoadData?.totalAvailableUnits,
-        filteredSwpData,
-        holdingDetails?.nav,
-    ])
+    }, [exitLoadData?.totalAvailableUnits, filteredSwpData, nav])
 
     const form = useForm({
         mode: 'all',
@@ -110,18 +118,9 @@ export const useSystematicWithdrawal = () => {
                 swps: filteredSwpData,
                 maxAmount: amountRange.maximumAmount,
                 minAmount: amountRange.minimumAmount,
-                maxUnits:
-                    Math.trunc(
-                        (amountRange.maximumAmount /
-                            (holdingDetails?.nav ?? 0)) *
-                            100
-                    ) / 100, // TODO: aswpMaximumInstallmentUnits is incorrect from BE
+                maxUnits: amountRange.maxUnits, // TODO: aswpMaximumInstallmentUnits is incorrect from BE
                 minUnits:
-                    Math.trunc(
-                        (amountRange.minimumAmount /
-                            (holdingDetails?.nav ?? 0)) *
-                            100
-                    ) / 100, // TODO: aswpMinimumInstallmentUnits is incorrect from BE
+                    Math.trunc((amountRange.minimumAmount / nav) * 100) / 100, // TODO: aswpMinimumInstallmentUnits is incorrect from BE
             })
         ),
     })
@@ -221,7 +220,6 @@ export const useSystematicWithdrawal = () => {
         handleSubmit,
         bankAccountOptions,
         exitLoadData,
-        holdingDetails,
         isUnitSelected,
         setIsUnitSelected,
         postToCart,
@@ -230,6 +228,7 @@ export const useSystematicWithdrawal = () => {
         dateOptions,
         installmentRange,
         amountRange,
+        isAllowed,
         isAPIsLoading:
             getSTPData.isLoading || holdingBySchemeCodeAndFolioNo?.isLoading,
     }

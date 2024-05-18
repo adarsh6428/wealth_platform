@@ -1,11 +1,12 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Stack, Typography, styled } from '@mui/material'
+import { Box, Container, Stack, Typography, styled } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { ButtonContainer, Header, LoadingAnimation } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { CutOffTimings } from '..'
 import { SelectNewFund } from './SelectNewFund'
 import { SystematicFormCard } from './SystematicFormCard'
@@ -16,6 +17,7 @@ import { useSystematicTransfer } from './hooks/useSystematicTransfer'
 export const SystematicTransferPlan = () => {
     const { formatCurrency } = useCountryContext()
     const navigate = useNavigate()
+    const { nav } = useHoldingsContext()
     const {
         form,
         handleSwitchSubmit,
@@ -41,6 +43,7 @@ export const SystematicTransferPlan = () => {
         installmentRange,
         amountRange,
         isAPIsLoading,
+        isAllowed,
     } = useSystematicTransfer()
 
     const handleNext = useCallback(() => {
@@ -80,12 +83,10 @@ export const SystematicTransferPlan = () => {
                 id: 'total',
                 label: 'Total',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
-        [exitLoadData?.totalRemainingUnits, holdingDetails?.nav]
+        [exitLoadData?.totalRemainingUnits, nav]
     )
 
     const onBack = useCallback(() => {
@@ -109,41 +110,158 @@ export const SystematicTransferPlan = () => {
         onBack,
         shouldOverride: true,
     })
+    const { isDesktop } = useViewPort()
 
+    const isUnitDisplay = useMemo(
+        () =>
+            isAllowed.amount && isAllowed.unit
+                ? isUnitSelected
+                : isAllowed.unit,
+        [isAllowed.amount, isAllowed.unit, isUnitSelected]
+    )
     return (
-        <Stack minHeight="100dvh">
-            <Header
-                options={{
-                    text: {
-                        title: 'Systematic Transfer Plan',
-                        subtitle:
-                            holdingDetails?.bseschememaster?.schemename ?? '',
-                    },
-                    iconAction: {
-                        primary: onBack,
-                    },
-                }}
-            />
-            {isAPIsLoading ? (
-                <LoadingAnimation />
-            ) : (
-                <FormProvider {...form}>
-                    <StyledForm component="form" className="hide-scrollbars">
-                        {activeStep === 'review' &&
-                            currentFund &&
-                            selectedFund && (
-                                <Stack flex={1}>
-                                    <SystematicTransferInitiate
-                                        toFund={selectedFund}
-                                        fromFund={currentFund}
-                                        exitLoad={exitLoad}
-                                        setActiveStep={setActiveStep}
-                                    />
-                                    <ButtonContainer>
+        <Container sx={{ px: 0 }}>
+            <Stack minHeight="100dvh">
+                <Header
+                    options={{
+                        text: {
+                            title: 'Systematic Transfer Plan',
+                            subtitle:
+                                holdingDetails?.bseschememaster?.schemename ??
+                                '',
+                        },
+                        iconAction: {
+                            primary: onBack,
+                        },
+                    }}
+                />
+                {isAPIsLoading ? (
+                    <LoadingAnimation />
+                ) : (
+                    <FormProvider {...form}>
+                        <StyledForm
+                            component="form"
+                            className="hide-scrollbars"
+                        >
+                            {activeStep === 'review' &&
+                                currentFund &&
+                                selectedFund && (
+                                    <Stack flex={1}>
+                                        <SystematicTransferInitiate
+                                            toFund={selectedFund}
+                                            fromFund={currentFund}
+                                            exitLoad={exitLoad}
+                                            setActiveStep={setActiveStep}
+                                        />
+                                        <ButtonContainer>
+                                            <Stack
+                                                direction="column"
+                                                gap={1}
+                                                width="100%"
+                                            >
+                                                <LoadingButton
+                                                    key="sendAuthLink"
+                                                    loading={
+                                                        postToCart.isLoading
+                                                    }
+                                                    onClick={handleNext}
+                                                    fullWidth
+                                                    variant="outlined"
+                                                >
+                                                    START SYSTEMATIC TRANSFER
+                                                </LoadingButton>
+                                            </Stack>
+                                        </ButtonContainer>
+                                    </Stack>
+                                )}
+                            {activeStep === 'selection' && (
+                                <SelectNewFund
+                                    title="Transfer"
+                                    selectedFund={selectedFundId}
+                                    currentFund={currentFund}
+                                    funds={fundsToDisplay}
+                                    hasMore={hasMore}
+                                    loadMore={loadMore}
+                                    onCardClick={handleSelectFund}
+                                    onSearchChange={onSearchChange}
+                                    search={search}
+                                    handleNext={handleNext}
+                                />
+                            )}
+                            {activeStep === 'initial' && (
+                                <>
+                                    <Stack height="100%" gap={2} p={2}>
+                                        <Stack>
+                                            <Stack
+                                                direction="row"
+                                                justifyContent="space-between"
+                                                alignItems="center"
+                                                sx={{ mb: 1 }}
+                                            >
+                                                <Typography variant="h4">
+                                                    Syst. Transfers
+                                                </Typography>
+                                                <Typography variant="caption">
+                                                    Min.{' '}
+                                                    {isUnitDisplay
+                                                        ? (
+                                                              amountRange.minimumAmount /
+                                                              (holdingDetails?.nav ??
+                                                                  1)
+                                                          ).toFixed(2)
+                                                        : formatCurrency(
+                                                              amountRange.minimumAmount
+                                                          )}
+                                                </Typography>
+                                            </Stack>
+                                            <Stack direction="row">
+                                                <SystematicFormCard
+                                                    exitLoad={exitLoad}
+                                                    setIsUnitSelected={
+                                                        setIsUnitSelected
+                                                    }
+                                                    options={{
+                                                        installmentRange,
+                                                        frequencyOptions,
+                                                        dateOptions,
+                                                    }}
+                                                    cardType="STP"
+                                                    isUnitSelected={
+                                                        isUnitDisplay
+                                                    }
+                                                    isFieldSwitchDisabled={
+                                                        !isAllowed.amount ||
+                                                        !isAllowed.unit
+                                                    }
+                                                />
+                                            </Stack>
+                                        </Stack>
+                                        <UnitBreakDown
+                                            unitsBreakdownData={
+                                                unitsBreakdownData
+                                            }
+                                            highlightId="total"
+                                        />
+                                    </Stack>
+                                    <CutOffTimings mb={10} px={2} />
+                                    <ButtonContainer
+                                        sx={{
+                                            position: 'fixed !important',
+                                            width: isDesktop
+                                                ? '1150px'
+                                                : '100%',
+                                            left: isDesktop ? 'auto' : 0,
+                                        }}
+                                    >
                                         <Stack
-                                            direction="column"
+                                            direction="row"
                                             gap={1}
                                             width="100%"
+                                            sx={{
+                                                justifyContent: isDesktop
+                                                    ? 'flex-end !important'
+                                                    : 'inherit',
+                                            }}
                                         >
                                             <LoadingButton
                                                 key="sendAuthLink"
@@ -151,99 +269,23 @@ export const SystematicTransferPlan = () => {
                                                 onClick={handleNext}
                                                 fullWidth
                                                 variant="outlined"
+                                                sx={{
+                                                    maxWidth: isDesktop
+                                                        ? '250px'
+                                                        : 'inherit',
+                                                }}
                                             >
-                                                Send Authorization Link
+                                                Next Step
                                             </LoadingButton>
                                         </Stack>
                                     </ButtonContainer>
-                                </Stack>
+                                </>
                             )}
-                        {activeStep === 'selection' && (
-                            <SelectNewFund
-                                title="Transfer"
-                                selectedFund={selectedFundId}
-                                currentFund={currentFund}
-                                funds={fundsToDisplay}
-                                hasMore={hasMore}
-                                loadMore={loadMore}
-                                onCardClick={handleSelectFund}
-                                onSearchChange={onSearchChange}
-                                search={search}
-                                handleNext={handleNext}
-                            />
-                        )}
-                        {activeStep === 'initial' && (
-                            <>
-                                <Stack height="100%" gap={2} p={2}>
-                                    <Stack>
-                                        <Stack
-                                            direction="row"
-                                            justifyContent="space-between"
-                                            alignItems="center"
-                                            sx={{ mb: 1 }}
-                                        >
-                                            <Typography variant="h4">
-                                                Syst. Transfers
-                                            </Typography>
-                                            <Typography variant="caption">
-                                                Min.{' '}
-                                                {isUnitSelected
-                                                    ? (
-                                                          amountRange.minimumAmount /
-                                                          (holdingDetails?.nav ??
-                                                              1)
-                                                      ).toFixed(2)
-                                                    : formatCurrency(
-                                                          amountRange.minimumAmount
-                                                      )}
-                                            </Typography>
-                                        </Stack>
-                                        <Stack direction="row">
-                                            <SystematicFormCard
-                                                exitLoad={exitLoad}
-                                                isUnitSelected={isUnitSelected}
-                                                setIsUnitSelected={
-                                                    setIsUnitSelected
-                                                }
-                                                options={{
-                                                    installmentRange,
-                                                    frequencyOptions,
-                                                    dateOptions,
-                                                }}
-                                            />
-                                        </Stack>
-                                    </Stack>
-                                    <UnitBreakDown
-                                        unitsBreakdownData={unitsBreakdownData}
-                                        highlightId="total"
-                                    />
-                                </Stack>
-                                <CutOffTimings mb={10} px={2} />
-                                <ButtonContainer
-                                    sx={{ position: 'fixed !important' }}
-                                >
-                                    <Stack
-                                        direction="column"
-                                        gap={1}
-                                        width="100%"
-                                    >
-                                        <LoadingButton
-                                            key="sendAuthLink"
-                                            loading={postToCart.isLoading}
-                                            onClick={handleNext}
-                                            fullWidth
-                                            variant="outlined"
-                                        >
-                                            Next Step
-                                        </LoadingButton>
-                                    </Stack>
-                                </ButtonContainer>
-                            </>
-                        )}
-                    </StyledForm>
-                </FormProvider>
-            )}
-        </Stack>
+                        </StyledForm>
+                    </FormProvider>
+                )}
+            </Stack>
+        </Container>
     )
 }
 

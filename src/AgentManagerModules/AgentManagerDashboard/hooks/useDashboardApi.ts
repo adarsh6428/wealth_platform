@@ -16,7 +16,7 @@ export const useDashboardApi = ({
     searchUserid = '',
     sectionName,
 }: Omit<IDashboardAPIPayload, 'loggedUserID'>) => {
-    const { agentLoggedInData } = useAgentManagerStore()
+    const { loggedInData: agentLoggedInData } = useAgentManagerStore()
     return useQuery({
         queryKey: [
             QUERY_KEY,

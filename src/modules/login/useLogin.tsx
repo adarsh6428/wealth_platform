@@ -2,9 +2,15 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { AxiosResponse } from 'axios'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useMutation } from 'react-query'
+import { authAxios, getApiUrl } from 'src/http'
 import { IUserLoginAPIData, useLoginAuth, useLoginStore } from 'src/providers'
-import { Nullable, indianPhoneNumberRegex, yup } from 'src/utilities'
+import {
+    ITokenDetails,
+    Nullable,
+    indianPhoneNumberRegex,
+    yup,
+} from 'src/utilities'
 
 export interface ILoginForm {
     mobileNumber: string
@@ -12,7 +18,6 @@ export interface ILoginForm {
 }
 
 export const useLogin = () => {
-    const navigate = useNavigate()
     const [otp, setOtp] = useState<string>('')
     const [isOtpSent, setIsOtpSent] = useState<boolean>(false)
     const [timeRemaining, setTimeRemaining] = useState(0)
@@ -25,7 +30,7 @@ export const useLogin = () => {
     const [showFace, setShowFace] = useState(false)
 
     const { sendAgentOTP, verifyAgentOtp } = useLoginAuth()
-    const { updateLoginTime, userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData, setLoggedInData } = useLoginStore()
 
     const loginForm = useForm({
         defaultValues: {
@@ -48,22 +53,12 @@ export const useLogin = () => {
 
     const handleVerifyOtp = () => {
         if (verifyAgentOtp?.isLoading || otp.length !== 6) return
-        verifyAgentOtp?.mutate(
-            {
-                otp,
-                refId: loginApiResp?.refId ?? '',
-                otpScreen: 'APP',
-                userId: loginApiResp?.userid ?? '',
-            },
-            {
-                onSuccess: (res) => {
-                    if (res.data.response === 'Verified') {
-                        navigate('/')
-                        // if u want show userID in url ${loginApiResp?.userid}
-                    }
-                },
-            }
-        )
+        verifyAgentOtp?.mutate({
+            otp,
+            refId: loginApiResp?.refId ?? '',
+            otpScreen: 'APP',
+            userId: loginApiResp?.userid ?? '',
+        })
     }
     const otpSuccessCallback = (res: AxiosResponse) => {
         if (res.data.response?.userid) {
@@ -84,10 +79,6 @@ export const useLogin = () => {
     }
 
     const onFormSubmit = loginForm.handleSubmit((data) => {
-        if (isOtpSent) {
-            handleVerifyOtp()
-            return
-        }
         sendAgentOTP?.mutate(
             {
                 mobileNumber: data.mobileNumber ?? '',
@@ -97,7 +88,29 @@ export const useLogin = () => {
                 onSuccess: otpSuccessCallback,
             }
         )
+        setOtp('')
     })
+
+    const getToken = useMutation(
+        'getTokenUser',
+        () =>
+            authAxios.get(
+                getApiUrl('getTokenUser', {
+                    userId: userLoggedInData?.userid ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const response = res.data?.response as ITokenDetails
+                if (!userLoggedInData || !response) return
+                setLoggedInData({
+                    ...userLoggedInData,
+                    loginTime: new Date(),
+                    tokenDetails: response,
+                })
+            },
+        }
+    )
 
     const initiateTouchId = () => {
         window.flutter_inappwebview
@@ -105,7 +118,7 @@ export const useLogin = () => {
             .then((res: boolean) => {
                 console.log('initiateTouchIdRes', res)
                 if (res) {
-                    updateLoginTime()
+                    getToken.mutate()
                 }
             })
     }
@@ -116,7 +129,7 @@ export const useLogin = () => {
             .then((res: boolean) => {
                 console.log('InitiateFaceIdRes', res)
                 if (res) {
-                    updateLoginTime()
+                    getToken.mutate()
                 }
             })
             .finally(() => setShowFace(false))

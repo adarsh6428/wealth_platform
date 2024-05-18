@@ -21,12 +21,14 @@ export const CheckboxInput = ({
 }: ICheckBoxInputProps) => {
     const { control, register } = useFormContext()
     const {
+        field,
         fieldState: { error },
     } = useController({ name, control })
     return (
         <InputWrapper error={!!error} helperText={error?.message}>
             <FormControlLabel
                 label={label}
+                checked={field.value}
                 control={<Checkbox {...checkboxProps} />}
                 {...register(name)}
                 {...formControlProps}

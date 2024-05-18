@@ -1,3 +1,5 @@
+import { makeBase64 } from '.'
+
 export const handleLaunchPhone = (phoneNo: string) => {
     window.flutter_inappwebview
         ?.callHandler('openPhone', phoneNo)
@@ -29,6 +31,25 @@ export const handleShareFile = (file: unknown) => {
             console.log('Successfully shared file')
         })
         .catch((error: unknown) => console.log(error))
+}
+
+export const handleDownloadFile = async (fileBlob: Blob, fileName: string) => {
+    if (window.flutter_inappwebview) {
+        const fileToDownload = new File([fileBlob], fileName, {
+            type: 'application/pdf',
+        })
+        const pdfBase64 = await makeBase64(fileToDownload)
+        handleDownloadOnFlutter(pdfBase64, `${fileName}-${Date.now()}`)
+        return
+    }
+    const url = window.URL.createObjectURL(fileBlob)
+    const a = document.createElement('a')
+    a.style.display = 'none'
+    a.href = url
+    a.download = fileName
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
 }
 
 export const handleDownloadOnFlutter = (file: unknown, fileName: string) => {

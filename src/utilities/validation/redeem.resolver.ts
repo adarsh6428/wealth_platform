@@ -26,7 +26,10 @@ export const redeemMFResolver = ({
                       .number()
                       .required('Required field')
                       .min(minAmount)
-                      .max(maxAmount, 'Amount cannot be more than Total Amount')
+                      .max(
+                          maxAmount,
+                          `Amount cannot be more than ${maxAmount.toFixed(2)}`
+                      )
                       .test(
                           'amount',
                           `Amount should be in multiple of ${amountMultiplier}`,

@@ -24,7 +24,6 @@ import {
     useExitLoad,
     useExitLoadData,
 } from '../..'
-import { MIN_VALUES } from '../constant'
 
 const LIMIT = 50
 export const useSwitch = () => {
@@ -34,7 +33,7 @@ export const useSwitch = () => {
     const [activeStep, setActiveStep] = useState<
         'initial' | 'selection' | 'review'
     >('initial')
-    const [isUnitSelected, setIsUnitSelected] = useState(false)
+    const [isUnitSelectedState, setIsUnitSelected] = useState(false)
     const [exitLoadDetails, setExitLoadDetails] =
         useState<Nullable<IExitLoadDetail[]>>(null)
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -42,13 +41,29 @@ export const useSwitch = () => {
     const [page, setPage] = useState<number>(1)
 
     const { sendAuthLink } = useMutualFundsContext()
-    const { userLoggedInData } = useLoginStore()
-    const { holdingDetails } = useHoldingsContext()
+    const { loggedInData: userLoggedInData } = useLoginStore()
+    const { holdingDetails, nav } = useHoldingsContext()
     const { BSEStarClientCode, schemeCode, folioNumber, customerId } =
         useParams()
     const { exitLoadData } = useExitLoadData({
         exitLoadDetails,
     })
+
+    const { isAllowed, isUnitSelected } = useMemo(() => {
+        const unit =
+            holdingDetails?.bseschememaster?.minimumredemptionquantity !==
+            999999
+
+        const amount =
+            holdingDetails?.bseschememaster?.redemptionamountminimum !== 999999
+
+        const isUnitSelected = unit && amount ? isUnitSelectedState : unit
+        return { isAllowed: { unit, amount }, isUnitSelected }
+    }, [
+        holdingDetails?.bseschememaster?.minimumredemptionquantity,
+        holdingDetails?.bseschememaster?.redemptionamountminimum,
+        isUnitSelectedState,
+    ])
 
     const form = useForm({
         mode: 'all',
@@ -61,13 +76,17 @@ export const useSwitch = () => {
                 // unitsMultiplier:
                 //     holdingDetails?.bseschememaster?.redemptionqtymultiplier ??
                 //     0,
-                maxAmount: Math.trunc(
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                        (holdingDetails?.nav ?? 0)
-                ),
-                minAmount: MIN_VALUES.minAmount,
+                maxAmount:
+                    Math.trunc(
+                        (exitLoadData?.totalAvailableUnits ?? 0) * nav * 100
+                    ) / 100,
+                minAmount:
+                    holdingDetails?.bseschememaster?.redemptionamountminimum ??
+                    0,
                 maxUnits: exitLoadData?.totalAvailableUnits ?? 1,
-                minUnits: MIN_VALUES.minUnits,
+                minUnits:
+                    holdingDetails?.bseschememaster
+                        ?.minimumredemptionquantity ?? 0,
             })
         ),
     })
@@ -211,7 +230,7 @@ export const useSwitch = () => {
         () =>
             funds?.filter(
                 ({ fundName, mStarID }) =>
-                    fundName.includes(search) &&
+                    fundName.toLowerCase().includes(search.toLowerCase()) &&
                     holdingDetails?.mstarId !== mStarID
             ),
         [funds, holdingDetails?.mstarId, search]
@@ -246,6 +265,7 @@ export const useSwitch = () => {
         [setSelectedFundId]
     )
     return {
+        isAllowed,
         form,
         handleSwitchSubmit,
         exitLoadData,

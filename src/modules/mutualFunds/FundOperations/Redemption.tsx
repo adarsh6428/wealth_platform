@@ -1,5 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import { Box, Stack, Typography } from '@mui/material'
+import { Box, Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -9,7 +9,8 @@ import {
     Header,
     LoadingAnimation,
 } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { useViewPort } from 'src/hooks'
+import { useCountryContext, useHoldingsContext } from 'src/providers'
 import { useRedemption } from '..'
 import { AmountUnitCard } from './AmountUnitCard'
 import { UnitBreakDown } from './UnitBreakDown'
@@ -17,8 +18,9 @@ import { UnitBreakDown } from './UnitBreakDown'
 export function Redemption() {
     const navigate = useNavigate()
     const { formatCurrency } = useCountryContext()
-
+    const { nav } = useHoldingsContext()
     const {
+        isAllowed,
         form,
         handleRedemptionSubmit,
         bankAccountOptions,
@@ -37,37 +39,32 @@ export function Redemption() {
                 id: 'locked',
                 label: 'Locked Units',
                 unitVal: exitLoadData?.totalLockedUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalLockedUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalLockedUnits ?? 0) * nav,
             },
             {
                 id: 'redemption',
                 label: 'For Redemption',
                 unitVal: exitLoadData?.totalAvailableUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+
+                amount: (exitLoadData?.totalAvailableUnits ?? 0) * nav,
             },
             {
                 id: 'total',
                 label: 'Total Units',
                 unitVal: exitLoadData?.totalRemainingUnits ?? 0,
-                amount:
-                    (exitLoadData?.totalRemainingUnits ?? 0) *
-                    (holdingDetails?.nav ?? 0),
+                amount: (exitLoadData?.totalRemainingUnits ?? 0) * nav,
             },
         ],
         [
             exitLoadData?.totalAvailableUnits,
             exitLoadData?.totalLockedUnits,
             exitLoadData?.totalRemainingUnits,
-            holdingDetails?.nav,
+            nav,
         ]
     )
-
+    const { isDesktop } = useViewPort()
     return (
-        <>
+        <Container sx={{ px: 0 }}>
             <Header
                 options={{
                     text: {
@@ -120,6 +117,9 @@ export function Redemption() {
                                         exitLoadData={exitLoadData}
                                         isUnitSelected={isUnitSelected}
                                         setIsUnitSelected={setIsUnitSelected}
+                                        isFieldSwitchDisabled={
+                                            !isAllowed.amount || !isAllowed.unit
+                                        }
                                     />
                                 </Stack>
                             </Stack>
@@ -128,8 +128,18 @@ export function Redemption() {
                                 highlightId="redemption"
                             />
                         </Stack>
-                        <ButtonContainer sx={{ position: 'fixed !important' }}>
-                            <Stack direction="column" gap={1} width="100%">
+                        <ButtonContainer
+                            sx={{
+                                position: 'fixed !important',
+                                width: isDesktop ? '1150px' : '100%',
+                                left: isDesktop ? 'auto' : 0,
+                            }}
+                        >
+                            <Stack
+                                direction={isDesktop ? 'row' : 'column'}
+                                gap={1}
+                                width="100%"
+                            >
                                 <DropDown
                                     name="bankAccount"
                                     options={bankAccountOptions}
@@ -149,13 +159,13 @@ export function Redemption() {
                                     fullWidth
                                     variant="outlined"
                                 >
-                                    SEND AUTHORIZATION LINK
+                                    REDEEM FROM FUND
                                 </LoadingButton>
                             </Stack>
                         </ButtonContainer>
                     </Box>
                 </FormProvider>
             )}
-        </>
+        </Container>
     )
 }

@@ -33,7 +33,7 @@ export const Comments = ({
     setCommentText: React.Dispatch<SetStateAction<string>>
 }) => {
     const { openFilePreview } = useGlobalContext()
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const userId = userLoggedInData?.userid
     const [commentMenuAnchorEl, setCommentMenuAnchorEl] =
         useState<null | HTMLElement>(null)

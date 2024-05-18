@@ -1,5 +1,5 @@
 import { useMutation } from 'react-query'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 
@@ -41,6 +41,7 @@ interface KYCStatus {
 
 export const useKYCStatus = () => {
     const { customerId } = useParams()
+    const navigate = useNavigate()
     const { isLoading, mutate } = useMutation(['getKYCStatus'], () =>
         authAxios.get(
             getApiUrl('getKYCStatus', {
@@ -57,7 +58,7 @@ export const useKYCStatus = () => {
                         ele.status === '02' || ele.status === '07'
                 )
                 if (statusKra) {
-                    window.location.href = productLink // Navigate if KYC is verified
+                    navigate(productLink) // Navigate if KYC is verified
                 } else {
                     toast.warn(
                         `PAN ${res.result?.kraStatus?.pan ? res.result?.kraStatus?.pan : ''} is not KRA KYC Verified.`

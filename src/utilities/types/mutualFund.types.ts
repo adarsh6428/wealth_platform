@@ -70,6 +70,7 @@ export interface ICart {
 export interface IMFResp {
     mobile: string
     emailId: string
+    customerName: string
     cartList: ICart[]
 }
 

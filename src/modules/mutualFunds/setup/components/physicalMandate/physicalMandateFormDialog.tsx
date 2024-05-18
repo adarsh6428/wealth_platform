@@ -10,9 +10,9 @@ import {
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Document, Page } from 'react-pdf'
-import { Link } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
+import { handleDownloadFile } from 'src/utilities'
 
 export const PhysicalMandateForm = ({
     isAddingPhysicalMandate,
@@ -39,13 +39,17 @@ export const PhysicalMandateForm = ({
             })
                 .then(async (res) => {
                     const temp = await res.blob()
-                    const url = URL.createObjectURL(temp)
                     setPdfBlob(temp)
                 })
                 .catch((err) => console.log(err))
         }
         getPdf()
     }, [formLink])
+
+    const handleDownload = () => {
+        if (!pdfBlob) return
+        handleDownloadFile(pdfBlob, 'mandate-form')
+    }
 
     return (
         <Dialog
@@ -125,18 +129,9 @@ export const PhysicalMandateForm = ({
                         <Divider sx={{ color: 'common.white', flex: 1 }} />
                         <Divider sx={{ color: 'common.white', flex: 1 }} />
                     </Stack>
-                    <Link
-                        to={formLink}
-                        target="_blank"
-                        style={{
-                            textDecoration: 'none',
-                            width: '100%',
-                        }}
-                    >
-                        <Button variant="text" fullWidth>
-                            Download to your device
-                        </Button>
-                    </Link>
+                    <Button variant="text" fullWidth onClick={handleDownload}>
+                        Download to your device
+                    </Button>
                 </Stack>
             </ButtonContainer>
         </Dialog>

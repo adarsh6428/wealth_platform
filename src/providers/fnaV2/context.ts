@@ -2,6 +2,7 @@ import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import { UseMutationResult, UseQueryResult } from 'react-query'
+import { GeneratePDFArgs } from 'src/modules/fnaV2/components/FnaReportPdf/useFnaReport'
 import {
     GoalsSchema,
     TGoalSchemaKey,
@@ -44,6 +45,13 @@ export interface IFnaGoalContext {
     handleDeleteGoals: () => Promise<void>
     getClientFna?: UseQueryResult<AxiosResponse>
     selectedLifeStage?: string
+    handleGeneratePDF: ({
+        download,
+        customerShare,
+        share,
+    }: GeneratePDFArgs) => Promise<void>
+    isGeneratingPdf: boolean
+    setIsGeneratingPdf: React.Dispatch<React.SetStateAction<boolean>>
 }
 export const FnaGoalContext = createContext<IFnaGoalContext>({
     isAddRetirementOptionsOpen: false,
@@ -58,6 +66,9 @@ export const FnaGoalContext = createContext<IFnaGoalContext>({
     setSkippedGoals: () => {},
     onGoalsSubmit: () => {},
     handleDeleteGoals: async () => {},
+    handleGeneratePDF: async () => {},
+    isGeneratingPdf: false,
+    setIsGeneratingPdf: () => {},
 })
 
 export const useFnaGoalContext = () => useContext(FnaGoalContext)

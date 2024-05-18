@@ -89,7 +89,7 @@ export const useCommentProspect = () => {
         [setDocs]
     )
 
-    const { userLoggedInData } = useLoginStore()
+    const { loggedInData: userLoggedInData } = useLoginStore()
 
     const postProspectComment = () => {
         postComment.mutate({

@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './constants'
+import { API_BASE_URL, BASE_URL } from './constants'
 
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
@@ -8,6 +8,14 @@ const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
 
 const routes = (apiArgs?: ApiArgs) => ({
+    // AUTH
+    getAgentManagerLogin: `${BASE_URL}/api/ValidateUser`,
+    validateUser: `${BASE_URL}/api/ValidateUser`,
+    refreshToken: `${BASE_URL}/api/RefreshToken/${apiArgs?.refreshToken}`,
+    verifyUserOtpV2: `${BASE_URL}/api/verifyuserotp`,
+    getTokenUser: `${BASE_URL}/api/GenerateTokenByUserId/USERID/${apiArgs?.userId}`,
+    getTokenCustomer: `${BASE_URL}/api/GenerateTokenByUserId/CUSTOMERID/${apiArgs?.userId}`,
+
     // CUSTOMER
     getGoalForCustomer: `${CUSTOMER_BASE_URL}/${apiArgs?.customerId}/goals`,
     getCustomerAllDetails: `${CUSTOMER_BASE_URL}/GetCustomerAllDetails/${apiArgs?.customerId}`,
@@ -106,7 +114,6 @@ const routes = (apiArgs?: ApiArgs) => ({
     getAllUserMaster: `${AGENT_MANAGER_BASE_URL}/GetALLUserMaster`,
     getRoleMasterData: `${AGENT_MANAGER_BASE_URL}/GetRoleMasterByUserID/${apiArgs?.userid}`,
     saveAgentUserMaster: `${AGENT_MANAGER_BASE_URL}/SaveUserMaster`,
-    getAgentOnboardLogin: `${AGENT_MANAGER_BASE_URL}/ValidateUser`,
     getOTPvalidation: `${AGENT_MANAGER_BASE_URL}/VerifyOTP/${apiArgs?.otp}/${apiArgs?.refId}/${apiArgs?.otpScreen}`,
     verifyUserOtp: `${AGENT_MANAGER_BASE_URL}/VerifyUserOTP`,
     getAgentUserDetail: `${AGENT_MANAGER_BASE_URL}/GetUserDetails/${apiArgs?.searchText}/${apiArgs?.searchType}`,
@@ -130,6 +137,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     getUserActivityAssignee: `${AGENT_MANAGER_BASE_URL}/GetUserActivityAssignee`,
     getActivityUserReportees: `${AGENT_MANAGER_BASE_URL}/GetActivityUserReportees`,
     getUserProfilePerformance: `${AGENT_MANAGER_BASE_URL}/GetMyUserProfilePerformance/${apiArgs?.userId}`,
+    getTopPerformingAgents: `${AGENT_MANAGER_BASE_URL}TopPerformingAgent/${apiArgs?.userId}/${apiArgs?.month}`,
+    getAgentPerformance: `${AGENT_MANAGER_BASE_URL}/GetAgentPerformanceByUserId/${apiArgs?.userId}/${apiArgs?.month}`,
 
     // COMMON
     getRhythmChartData: `${COMMON_BASE_URL}/PullJourneyLog`,
@@ -145,6 +154,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     agentOtpVerification: `${COMMON_BASE_URL}/VerifyKYCOTP/${apiArgs?.otp}/${apiArgs?.refId}`,
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
+    getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

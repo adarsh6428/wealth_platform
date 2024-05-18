@@ -4,6 +4,7 @@ import {
     AutocompleteValue,
     TextField,
 } from '@mui/material'
+import { useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
 import { LabelWithValue } from 'src/utilities'
 import { InputWrapper } from '.'
@@ -22,7 +23,7 @@ export function AutoCompleteInput<
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
         placeholder?: string
-        onChangeAction?: (value: AutocompleteValue<A, B, C, D>) => void
+        onChangeAction?: (value: AutocompleteValue<A, B, C, D> | null) => void
     }
 ) {
     const {
@@ -39,6 +40,7 @@ export function AutoCompleteInput<
         field,
         fieldState: { error },
     } = useController({ name, control })
+    const [open, setOpen] = useState<boolean>(false)
 
     const localOptions = options?.map((option) => option?.value) as readonly A[]
     const localLabels = options?.reduce(
@@ -56,6 +58,10 @@ export function AutoCompleteInput<
             fullWidth
         >
             <Autocomplete
+                open={open}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
+                onClose={() => setOpen(false)}
                 sx={{
                     '& .MuiInputBase-root': {
                         backgroundColor:
@@ -81,6 +87,13 @@ export function AutoCompleteInput<
                     paper: {
                         elevation: 10,
                         sx: { backgroundColor: 'primary.dark' },
+                    },
+                    clearIndicator: {
+                        onClick: () => {
+                            field.onChange(null)
+                            onChangeAction?.(null)
+                            setOpen(true)
+                        },
                     },
                 }}
                 {...rest}

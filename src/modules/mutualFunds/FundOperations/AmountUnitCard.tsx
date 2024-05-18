@@ -17,6 +17,7 @@ interface IAmountUnitCard {
     exitLoadData: Nullable<IExitLoadData>
     setIsUnitSelected: (value: React.SetStateAction<boolean>) => void
     isUnitSelected: boolean
+    isFieldSwitchDisabled?: boolean
 }
 
 export const AmountUnitCard = ({
@@ -25,9 +26,10 @@ export const AmountUnitCard = ({
     exitLoadData,
     isUnitSelected,
     setIsUnitSelected,
+    isFieldSwitchDisabled,
 }: IAmountUnitCard) => {
     const { formatCurrency } = useCountryContext()
-    const { holdingDetails } = useHoldingsContext()
+    const { nav } = useHoldingsContext()
     const form = useFormContext()
     const checkboxChangeHandler = () => {
         const allRedeem = form.getValues('allRedeem')
@@ -36,18 +38,21 @@ export const AmountUnitCard = ({
             form.setValue('units', exitLoadData?.totalAvailableUnits ?? 0)
             form.setValue(
                 'amount',
-                Math.trunc(
-                    (exitLoadData?.totalAvailableUnits ?? 0) *
-                        (holdingDetails?.nav ?? 0)
-                )
+                Number(
+                    Math.trunc(
+                        (exitLoadData?.totalAvailableUnits ?? 0) * nav * 100
+                    ) / 100
+                ) // To match value with Backend
             )
             form.clearErrors()
             return
         }
         form.setValue('allRedeem', false)
-        form.setValue('units', 0)
-        form.setValue('amount', 0)
+        form.setValue('units', '')
+        form.setValue('amount', '')
+        form.clearErrors()
     }
+
     return (
         <Card
             sx={{
@@ -60,6 +65,7 @@ export const AmountUnitCard = ({
         >
             <Stack justifyContent="space-between" direction="column" gap={1}>
                 <AmountUnitSection
+                    isFieldSwitchDisabled={isFieldSwitchDisabled}
                     isUnitSelected={isUnitSelected}
                     setIsUnitSelected={setIsUnitSelected}
                 />
@@ -93,14 +99,19 @@ export const AmountUnitCard = ({
                             {isUnitSelected
                                 ? `${form.watch('units') || 0} U`
                                 : formatCurrency(form.watch('amount') ?? 0, {
+                                      minimumFractionDigits: 2,
                                       maximumFractionDigits: 2,
                                   })}
                         </Typography>
                         <Typography variant="caption" textAlign="end">
                             Exit Load:{' '}
-                            {formatCurrency(exitLoad, {
-                                maximumFractionDigits: 2,
-                            })}
+                            {formatCurrency(
+                                Math.trunc((exitLoad ?? 0) * 100) / 100,
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                }
+                            )}
                         </Typography>
                     </Stack>
                 </Stack>

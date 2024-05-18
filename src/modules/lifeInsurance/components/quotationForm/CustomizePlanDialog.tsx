@@ -1,33 +1,25 @@
 import { ArrowBack, InfoOutlined } from '@mui/icons-material'
 import { Dialog } from '@mui/material'
-import { FC, PropsWithChildren } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { DarkPaper, FormStepper, Header } from 'src/components'
+import { DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
+import { useCustomerContext } from 'src/providers'
+import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
+import { QuotationSummary } from '..'
 import {
-    EInsuranceSteps,
-    useLifeInsuranceQuotationContext,
-} from 'src/providers/lifeInsuranceQuotation'
-import { PremiumBreakUpDialog } from './components/PremiumBreakUpDialog'
-import { ProductInformation } from './components/ProductInformation'
-import { PlanDetailsForm } from './planDetails'
+    CheckPlanOptions,
+    PremiumBreakUpDialog,
+    ProductInformation,
+} from './components'
 
-interface Props {}
-
-const insuranceSteps = [
-    'Plan Details',
-    'Additional Details',
-] as EInsuranceSteps[]
-
-export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
-    const { activeStep, setActiveStep } = useLifeInsuranceQuotationContext()
+export const CustomizePlanDialog = () => {
     const { isMobile } = useViewPort()
+    const { showSummary } = useLifeInsuranceQuotationContext()
 
     return (
         <Dialog PaperComponent={DarkPaper} open fullScreen={isMobile}>
-            <PlanFormHeader />
             <PremiumBreakUpDialog />
-            <FormStepper
+            {/* <FormStepper
                 // disableNext
                 showControls
                 variant="secondary"
@@ -37,13 +29,20 @@ export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
                     value: step,
                 }))}
                 activeStep={activeStep}
-            />
-            {activeStep === EInsuranceSteps.planDetails && <PlanDetailsForm />}
+            /> */}
+            {/* {activeStep === EInsuranceSteps.planDetails && <PlanDetailsForm />} */}
             {/* {activeStep === EInsuranceSteps.personalDetails && (
                 <PersonalDetails />
             )} */}
-            {activeStep === EInsuranceSteps.additionalDetails && (
-                <ProductInformation />
+            {/* {activeStep === EInsuranceSteps.additionalDetails && ( */}
+            {showSummary ? (
+                <QuotationSummary />
+            ) : (
+                <>
+                    <PlanFormHeader />
+                    <CheckPlanOptions />
+                    <ProductInformation />
+                </>
             )}
         </Dialog>
     )
@@ -51,13 +50,17 @@ export const CustomizePlanDialog: FC<PropsWithChildren<Props>> = () => {
 
 export const PlanFormHeader = () => {
     const navigate = useNavigate()
-
+    const { customerData, userAge } = useCustomerContext()
+    const { productMaster } = useLifeInsuranceQuotationContext()
+    const smokingStatus = customerData?.smokingStatus
+        ? 'Smoking'
+        : 'Non Smoking'
     return (
         <Header
             options={{
                 text: {
-                    title: 'Protect Super Life',
-                    subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                    title: productMaster?.ProductName ?? 'Life insurance Plan',
+                    subtitle: `${customerData?.firstName} ${customerData?.lastName ?? ''} - ${userAge}${customerData?.gender?.toUpperCase()} - ${smokingStatus}`,
                 },
                 icon: {
                     primary: <ArrowBack />,

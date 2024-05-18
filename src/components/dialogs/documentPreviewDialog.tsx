@@ -1,31 +1,27 @@
 import { Close } from '@mui/icons-material'
 import { Box, Dialog, IconButton, Stack, Typography } from '@mui/material'
-import { Nullable } from 'src/utilities'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 
 export interface IDocumentDialogProps {
     open: boolean
     onClose: () => void
     files: {
-        custDocId: number
-        customerId: string
-        shortname: string
-        docName: string
-        type: string[]
-        label: string
-        isocrchecked: boolean
-        persontype: Nullable<string>
-        extension: Nullable<string>
-        docpath: string
-        addeddate: string
-        customer: Nullable<string>
+        id: string | number
+        path: string
     }[]
+    resetGoBack?: () => void
 }
 export function DocumentPreviewDialog({
     open,
     onClose,
-
     files: docs,
+    resetGoBack,
 }: IDocumentDialogProps) {
+    useOverrideFlutterBack({
+        onBack: onClose,
+        shouldOverride: open,
+        defaultBack: resetGoBack,
+    })
     return (
         <Dialog open={open}>
             <Stack direction="column" padding={2}>
@@ -37,10 +33,10 @@ export function DocumentPreviewDialog({
                 </Box>
                 {docs.map((doc) => (
                     <Box
-                        key={doc.custDocId}
+                        key={doc.id}
                         padding={2}
                         component="img"
-                        src={doc.docpath}
+                        src={doc.path}
                     />
                 ))}
             </Stack>

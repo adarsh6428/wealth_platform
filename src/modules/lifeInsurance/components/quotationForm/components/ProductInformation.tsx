@@ -1,9 +1,10 @@
 import { Container, Stack, Typography } from '@mui/material'
 import { useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { DropDown } from 'src/components'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy'
 import { useLifeInsuranceQuotationContext } from 'src/providers/lifeInsuranceQuotation'
+import { IGenerateBI } from 'src/providers/lifeInsuranceQuotation/generateBI.type'
 import { QuotationFooter } from '.'
 import { FundsTable } from './FundsTable'
 import { GenericPlanFields } from './GenericPlanFields'
@@ -18,8 +19,10 @@ export const ProductInformation = () => {
         fundStrategyOptions,
         reverseCalcFields,
         staticFields,
+        postGenerateBI,
+        generateBIError,
+        setShowSummary,
     } = useLifeInsuranceQuotationContext()
-    const navigate = useNavigate()
     const { lifeInsuranceOffers } = useLifePolicyContext()
     const { policyId } = useParams()
     const selectedPolicy = useMemo(
@@ -29,10 +32,26 @@ export const ProductInformation = () => {
             ),
         [lifeInsuranceOffers, policyId]
     )
-
+    const handleNext = () => {
+        postGenerateBI?.mutate(undefined, {
+            onSuccess: (res) => {
+                const { response }: { response: IGenerateBI } = res.data
+                if (response?.status === 'Success') {
+                    setShowSummary(true)
+                }
+            },
+        })
+    }
     return (
-        <Container sx={{ p: 0, height: '100dvh' }}>
-            <Stack mx={2} my={2}>
+        <Container
+            sx={{
+                p: 0,
+                height: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
+            <Stack mx={2} my={2} flex={1}>
                 <Stack p={2} bgcolor="background.paper" borderRadius={4}>
                     <Typography mb={1.5} variant="h5">
                         Plan Details
@@ -40,20 +59,6 @@ export const ProductInformation = () => {
                     {sequencedFields?.map((props) => (
                         <GenericPlanFields key={props.id} {...props} />
                     ))}
-                    {fundsTableData && (
-                        <FundsTable
-                            fundsTableData={fundsTableData}
-                            totalFund={totalFund}
-                        />
-                    )}
-                    {!!fundStrategyOptions.length && (
-                        <DropDown
-                            label="Fund Strategy"
-                            name="ddlFundStrategy"
-                            options={fundStrategyOptions}
-                            // check onchange functionality FuddlFundStrategye();
-                        />
-                    )}
                     {reverseCalcFields && (
                         <ReverseCalFields
                             reverseCalFields={reverseCalcFields}
@@ -62,12 +67,37 @@ export const ProductInformation = () => {
                     {staticFields?.map((props) => (
                         <GenericPlanFields key={props.id} {...props} />
                     ))}
+                    {fundStrategyOptions?.length > 1 && (
+                        <DropDown
+                            label="Fund Strategy"
+                            name="ddlFundStrategy"
+                            options={fundStrategyOptions}
+                            variant="dark"
+
+                            // check onchange functionality FuddlFundStrategye();
+                        />
+                    )}
+                    {fundsTableData && (
+                        <FundsTable
+                            fundsTableData={fundsTableData}
+                            totalFund={totalFund}
+                        />
+                    )}
                 </Stack>
                 <Riders />
+                <Typography variant="body2" my={2} color="error">
+                    {generateBIError.map((msg) => (
+                        <>
+                            {msg} <br />
+                        </>
+                    ))}
+                </Typography>
             </Stack>
             <QuotationFooter
+                loading={postGenerateBI?.isLoading}
+                btnContent="Next"
                 amount={selectedPolicy?.modalPremWithTax}
-                onClick={() => navigate('summary')}
+                onClick={!postGenerateBI?.isLoading ? handleNext : undefined}
             />
         </Container>
     )

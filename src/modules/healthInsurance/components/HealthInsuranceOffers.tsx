@@ -78,11 +78,8 @@ export const HealthInsuranceOffers = () => {
         useHealthApiRequest()
 
     const filteredAndSortedData: HealthProductCard[] = healthProductSuggestion
-        .filter(
-            (offer) =>
-                offer.ProductName?.toLowerCase().includes(
-                    searchValue.toLowerCase()
-                )
+        .filter((offer) =>
+            offer.ProductName?.toLowerCase().includes(searchValue.toLowerCase())
         )
         .sort((a, b) => {
             if (sortCriteria === 'Sum Assured - High to Low') {
@@ -184,7 +181,7 @@ export const HealthInsuranceOffers = () => {
                         <Button
                             variant="contained"
                             sx={{
-                                background: '#1CC7F4',
+                                background: theme.palette.common.lightThemeBlue,
                                 color: theme.palette.common.black,
                             }}
                         >

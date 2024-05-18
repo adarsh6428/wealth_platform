@@ -7,11 +7,11 @@ import { useMutation, useQuery } from 'react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useFlutterLoopBack } from 'src/hooks/useFlutterLoopBack'
 import { authAxios, getApiUrl } from 'src/http'
-import { useCustomerContext } from 'src/providers'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { mandateRegistrationResolver, yup } from 'src/utilities'
+import { useCustomerContext, useLoginStore } from 'src/providers'
+import { useMFSetupFormContext } from 'src/providers/mutualFunds'
+import { Nullable, mandateRegistrationResolver, yup } from 'src/utilities'
 
-interface IAddMandate {
+export interface IAddMandate {
     customerID: string
     bseClientRegistrationId: string
     bseRegMandateId: string | null
@@ -47,7 +47,11 @@ export interface IMandateDetail {
     mandateStatus: string
     bseRegisteredMandateid: number
     mandateId: number
-    customerBankId: string
+    customerBankId: number
+    mandateFormUrl: string
+    authUrl: string
+    mandateSignedFormUrl: Nullable<string>
+    isMandateUploadedToBse: boolean
 }
 
 interface IBankAccount {
@@ -63,18 +67,21 @@ interface IBankAccount {
 }
 
 export const useMandateRegistration = () => {
+    const { addMandate, bseClientDetails, minorDetails } =
+        useMFSetupFormContext()
     const [isDetailEditable, setIsDetailEditable] = useState(false)
     const { customerData, getCustomer } = useCustomerContext()
     const [isAddingNewBankAccount, setIsAddingNewBankAccount] = useState(false)
     const [mandates, setMandates] = useState<IMandateDetail[]>([])
     const { customerId } = useParams()
-    const [searchParam] = useSearchParams()
-    const bseClientRegistrationId = searchParam.get('bseId') ?? ''
+    const [searchParams] = useSearchParams()
+    const bseClientRegistrationId =
+        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
 
-    const { setMandateDetails, setShowMandateResult } = useMutualFundsContext()
-    const { mandateRegistrationSchema } = mandateRegistrationResolver(
-        isAddingNewBankAccount
-    )
+    const { loggedInData: userLoggedInData } = useLoginStore()
+
+    const { setShowMandateResult } = useMFSetupFormContext()
+    const { mandateRegistrationSchema } = mandateRegistrationResolver()
     const { handleExternalSiteRedirect } = useFlutterLoopBack(() => {
         getMandatesFromBse.refetch()
         setIsDetailEditable(false)
@@ -82,19 +89,37 @@ export const useMandateRegistration = () => {
         mandateRegistrationForm.reset()
     })
 
+    const { customer, bankAccountOptions } = useMemo(() => {
+        const customer =
+            bseClientDetails?.investingFor.toUpperCase() === 'MINOR'
+                ? minorDetails
+                : customerData
+
+        const bankAccountOptions = customer?.bankDetails?.map((bank) => ({
+            label: `${bank.bankAccountNo.slice(-4)}`,
+            value: bank.customerBankdetailsId.toString(),
+        }))
+        return { bankAccountOptions, customer }
+    }, [bseClientDetails?.investingFor, customerData, minorDetails])
+
     type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
     const mandateRegistrationForm = useForm<TMandateFormSchema>({
+        mode: 'all',
         resolver: yupResolver(mandateRegistrationSchema),
         defaultValues: {
-            name: '',
-            maxLimit: 0,
+            mandatename: '',
+            amount: 0,
             // frequency: frequencyOptions[0].label,
-            startDate: new Date(),
-            endDate: addDays(new Date(), 1),
-            paymentMethod: '',
+            startdate: new Date(),
+            enddate: addDays(new Date(), 1),
+            mandatetype: '',
             bankAccount: '',
-            newAccount: null,
-            id: null,
+            // newAccount: null,
+            bseRegisteredMandateid: null,
+            netBankingAuthUrl: null,
+            mandateFormUrl: null,
+            signedCopyUrl: null,
+            mandateSignedFormUrl: null,
         },
     })
 
@@ -116,24 +141,6 @@ export const useMandateRegistration = () => {
         }
     )
 
-    const addMandate = useMutation(
-        ['addMandate'],
-        (data: IAddMandate) => authAxios.post(getApiUrl('addMandate'), data),
-        {
-            onSuccess: (res) => {
-                const resData = res.data.response
-                if (window.flutter_inappwebview) {
-                    handleExternalSiteRedirect(resData.responseString)
-                    return
-                }
-                window.open(resData.responseString, '_blank')
-                setIsDetailEditable(false)
-                mandateRegistrationForm.reset()
-                getMandatesFromBse.refetch()
-            },
-        }
-    )
-
     const addBankAccounts = useMutation(
         ['postBankAccounts'],
         (values: IBankAccount) =>
@@ -148,57 +155,68 @@ export const useMandateRegistration = () => {
             },
         }
     )
-    const { watch } = mandateRegistrationForm
 
-    const handleAddBankAccount = () => {
-        if (watch('newAccount'))
-            addBankAccounts.mutate({
-                customerId: customerId ?? '',
-                bankDetails: [
-                    {
-                        accHolderName: watch('newAccount.accHolderName'),
-                        bankAccountNo: watch('newAccount.accountNumber'),
-                        bankName: watch('newAccount.bankName'),
-                        ifscCode: watch('newAccount.ifscCode'),
-                        isPrimary: false,
-                    },
-                ],
-            })
-    }
+    // const handleAddBankAccount = () => {
+    //     if (watch('newAccount'))
+    //         addBankAccounts.mutate({
+    //             customerId: customerId ?? '',
+    //             bankDetails: [
+    //                 {
+    //                     accHolderName: watch('newAccount.accHolderName'),
+    //                     bankAccountNo: watch('newAccount.accountNumber'),
+    //                     bankName: watch('newAccount.bankName'),
+    //                     ifscCode: watch('newAccount.ifscCode'),
+    //                     isPrimary: false,
+    //                 },
+    //             ],
+    //         })
+    // }
 
     const onMandateFormSubmit = mandateRegistrationForm.handleSubmit(
         (values) => {
             // setActiveFundSetupStep(EFundSetupSteps.nomineeDetails)
-            addMandate.mutate(
-                {
-                    customerID: customerId ?? '',
-                    bseClientRegistrationId,
-                    addedBy: null,
-                    amount: values.maxLimit,
-                    customer_bankdetailId: values.bankAccount,
-                    bseRegMandateId: values.id?.toString() ?? null,
-                    endDate: format(values.endDate, 'yyyy-MM-dd'),
-                    isDeleted: false,
-                    mandateName: values.name,
-                    mandateType: values.paymentMethod,
-                    startDate: format(values.startDate, 'yyyy-MM-dd'),
-                },
-                {
-                    onSuccess: () => {
-                        setMandateDetails(values)
+            if (!mandateRegistrationForm.watch('mandateFormUrl')) {
+                addMandate.mutate(
+                    {
+                        customerID: customerId ?? '',
+                        bseClientRegistrationId,
+                        addedBy: userLoggedInData?.userid ?? '',
+                        amount: values.amount,
+                        customer_bankdetailId: values.bankAccount,
+                        bseRegMandateId:
+                            values.bseRegisteredMandateid?.toString() ?? null,
+                        endDate: format(values.enddate, 'yyyy-MM-dd'),
+                        isDeleted: false,
+                        mandateName: values.mandatename,
+                        mandateType: values.mandatetype,
+                        startDate: format(values.startdate, 'yyyy-MM-dd'),
                     },
-                }
-            )
-        }
-    )
+                    {
+                        onSuccess: (res) => {
+                            const resData: IMandateDetail = res.data.response
+                            if (
+                                resData.authUrl &&
+                                resData.mandatetype.toLowerCase() === 'n'
+                            ) {
+                                setIsDetailEditable(false)
 
-    const bankAccountOptions = useMemo(
-        () =>
-            customerData.bankDetails?.map((bank) => ({
-                label: `${bank.bankName}${bank.bankAccountNo.slice(-4)}`,
-                value: bank.customerBankdetailsId,
-            })),
-        [customerData]
+                                if (window.flutter_inappwebview) {
+                                    handleExternalSiteRedirect(resData.authUrl)
+                                    return
+                                }
+                                window.open(resData.authUrl, '_blank')
+                            }
+                            // mandateRegistrationForm.reset()
+
+                            getMandatesFromBse
+                                .refetch()
+                                .then(() => setIsDetailEditable(false))
+                        },
+                    }
+                )
+            }
+        },
+        (err) => console.log(err)
     )
 
     return {
@@ -208,7 +226,7 @@ export const useMandateRegistration = () => {
         setIsAddingNewBankAccount,
         bankAccountOptions,
         mandates,
-        handleAddBankAccount,
+        // handleAddBankAccount,
         isDetailEditable,
         setIsDetailEditable,
         addMandate,

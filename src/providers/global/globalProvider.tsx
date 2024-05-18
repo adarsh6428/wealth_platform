@@ -13,6 +13,8 @@ import {
     IConfirmationDialogProps,
     IDocumentDialogProps,
 } from 'src/components'
+import { BackdropLoader } from 'src/components/loaders'
+import { useSession } from 'src/hooks'
 import { GlobalContext, IGlobalContext } from './context'
 
 const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
@@ -26,10 +28,16 @@ const initialConfirmationModalState: Omit<IConfirmationDialogProps, 'onClose'> =
             confirmation: {
                 variant: 'darkOutlined',
                 color: 'primary',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
             cancel: {
                 variant: 'contained',
                 color: 'info',
+                sx: {
+                    fontSize: '0.875rem',
+                },
             },
         },
         typographyProps: {
@@ -50,7 +58,7 @@ declare global {
     interface Window {
         goBack: () => void
 
-        onBackToApp?: () => void
+        onBackToApp?: (res: string) => void
         flutter_inappwebview?: {
             postMessage: (message: string) => void
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,16 +68,27 @@ declare global {
 }
 
 export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
+    useSession()
     const navigate = useNavigate()
     const location = useLocation()
     const [ConfirmationDialogProps, setConfirmationDialogProps] = useState<
         Omit<IConfirmationDialogProps, 'onClose'>
     >(initialConfirmationModalState)
 
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [location.pathname])
+
+    const [showBackDrop, setShowBackDrop] = useState(false)
+
     const [documentDialogPreviewProps, setDocumentDialogPreviewProps] =
         useState<Omit<IDocumentDialogProps, 'onClose'>>(
             initialDocumentDialogState
         )
+
+    const setShowFullScreenLoader = useCallback((show: boolean) => {
+        setShowBackDrop(show)
+    }, [])
 
     const confirmBeforeAction: IGlobalContext['confirmBeforeAction'] =
         useCallback((onConfirm, options) => {
@@ -121,8 +140,9 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
         () => ({
             confirmBeforeAction,
             openFilePreview,
+            setShowFullScreenLoader,
         }),
-        [confirmBeforeAction, openFilePreview]
+        [confirmBeforeAction, openFilePreview, setShowFullScreenLoader]
     )
 
     return (
@@ -136,6 +156,7 @@ export const GlobalProvider: FC<PropsWithChildren> = ({ children }) => {
                 {...documentDialogPreviewProps}
                 onClose={onDocumentDialogClose}
             />
+            <BackdropLoader open={showBackDrop} />
         </GlobalContext.Provider>
     )
 }

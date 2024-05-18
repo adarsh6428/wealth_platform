@@ -2,9 +2,10 @@ import { ArrowBack } from '@mui/icons-material'
 import { Box, IconButton, Stack, Typography } from '@mui/material'
 import React from 'react'
 
-interface IHeaderProps {
+export interface IHeaderProps {
     disableBack?: boolean
     centerAligned?: boolean
+    variant?: 'primary' | 'secondary'
     options?: {
         icon?: {
             primary?: React.ReactNode
@@ -24,12 +25,13 @@ interface IHeaderProps {
 export const Header: React.FC<IHeaderProps> = ({
     disableBack = false,
     centerAligned = true,
+    variant = 'primary',
     options,
 }) => (
     <Stack
         direction="row"
         alignItems="center"
-        justifyContent="space-between"
+        justifyContent={variant === 'primary' ? 'space-between' : 'flex-start'}
         textAlign={centerAligned ? 'center' : 'start'}
         bgcolor="common.black"
         padding="5px"
@@ -37,17 +39,48 @@ export const Header: React.FC<IHeaderProps> = ({
         top={0}
         zIndex={100}
     >
-        {!disableBack && (
+        {variant === 'primary' && !disableBack && (
             <IconButton onClick={options?.iconAction?.primary}>
                 {options?.icon?.primary ?? <ArrowBack />}
             </IconButton>
         )}
-        <Stack padding={1}>
-            <Typography variant="h6">{options?.text?.title}</Typography>
-            <Typography variant="body2" fontSize={11}>
+        <Stack
+            padding={1}
+            alignItems={
+                disableBack || variant === 'secondary' ? 'flex-start' : 'center'
+            }
+            maxWidth="80%"
+            flex={1}
+        >
+            <Typography
+                sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '100%',
+                }}
+                variant="h6"
+            >
+                {options?.text?.title}
+            </Typography>
+            <Typography
+                sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '100%',
+                }}
+                variant="body2"
+                fontSize={11}
+            >
                 {options?.text?.subtitle}
             </Typography>
         </Stack>
+        {variant === 'secondary' && (
+            <IconButton onClick={options?.iconAction?.primary}>
+                {options?.icon?.primary}
+            </IconButton>
+        )}
         {options?.icon ? (
             <IconButton onClick={options?.iconAction?.secondary}>
                 {options?.icon.secondary}

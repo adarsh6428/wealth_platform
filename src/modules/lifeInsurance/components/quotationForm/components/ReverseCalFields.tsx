@@ -1,11 +1,5 @@
-import {
-    FormControlLabel,
-    Grid,
-    Stack,
-    Switch,
-    Typography,
-} from '@mui/material'
-import { useMemo } from 'react'
+import { Grid, Stack, Switch, Typography } from '@mui/material'
+import { useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { DropDown } from 'src/components'
 import { IGenericInsuranceField } from 'src/providers/lifeInsuranceQuotation'
@@ -18,10 +12,21 @@ interface IReverseCalFieldsProps {
 export const ReverseCalFields = ({
     reverseCalFields,
 }: IReverseCalFieldsProps) => {
-    const { register } = useFormContext()
-    const [selectedOption, isRightSelected] = useWatch({
-        name: ['Premium-dropdown', 'Premium'],
+    const { register, unregister } = useFormContext()
+    const [selectedOption] = useWatch({
+        name: ['Premium-dropdown'],
     })
+    const [checked, setChecked] = useState(false)
+
+    const onChangeSwitch = (
+        event: React.ChangeEvent<HTMLInputElement>,
+        value: boolean
+    ) => {
+        setChecked(value)
+        reverseCalFields.forEach(({ id }) =>
+            id === selectedField.id ? register(id) : unregister(id)
+        )
+    }
 
     const dropDownOptions = reverseCalFields.map(({ id, label }) => ({
         label,
@@ -30,10 +35,10 @@ export const ReverseCalFields = ({
     const selectedField = useMemo(
         () =>
             reverseCalFields.length < 3
-                ? reverseCalFields[isRightSelected ? 1 : 0]
+                ? reverseCalFields[checked ? 1 : 0]
                 : reverseCalFields.find(({ id }) => selectedOption === id) ??
                   reverseCalFields[0],
-        [isRightSelected, reverseCalFields, selectedOption]
+        [checked, reverseCalFields, selectedOption]
     )
 
     return (
@@ -47,11 +52,7 @@ export const ReverseCalFields = ({
                         </Typography>
                     </Grid>
                     <Grid item xs={2}>
-                        <FormControlLabel
-                            label=""
-                            control={<Switch />}
-                            {...register('Premium')}
-                        />
+                        <Switch checked={checked} onChange={onChangeSwitch} />
                     </Grid>
                     <Grid item xs={5}>
                         <Typography variant="body2" fontWeight={700}>

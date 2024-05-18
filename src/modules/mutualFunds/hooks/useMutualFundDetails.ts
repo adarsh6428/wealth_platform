@@ -1,11 +1,8 @@
-import { AxiosResponse } from 'axios'
 import { differenceInMonths, differenceInYears } from 'date-fns'
-import { useMemo, useState } from 'react'
-import { useQuery } from 'react-query'
+import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
-import { authAxios, getApiUrl } from 'src/http'
 import { useMutualFundsContext } from 'src/providers'
-import { IFundInfo, IRiskProfile, Nullable } from 'src/utilities'
+import { IRiskProfile } from 'src/utilities'
 import { TGraphTabs, TTechnicalDetailsTabs } from '..'
 
 interface IFundDetailsToDisplay {
@@ -38,26 +35,8 @@ export const useMutualFundDetails = ({
     selectedTechnicalDetailsTab,
     selectedGraphTab,
 }: IFundDetailsProps) => {
-    const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>()
-
     const { fundId } = useParams()
-    const { funds } = useMutualFundsContext()
-
-    const getMutualFundDetails = useQuery(
-        ['getMutualFundDetails'],
-        (): Promise<AxiosResponse> =>
-            authAxios.get(
-                getApiUrl('getMutualFundDetails', { fundId: fundId ?? '' })
-            ),
-
-        {
-            onSuccess: (res) => {
-                setFundDetails(res?.data.response)
-            },
-            onError: (error) => console.log(error),
-            enabled: !fundDetails && !!fundId,
-        }
-    )
+    const { funds, fundDetails } = useMutualFundsContext()
 
     const expenseRatio = replaceZeroWithDash(
         Number(fundDetails?.netExpenseRatio ?? 0)
@@ -73,199 +52,243 @@ export const useMutualFundDetails = ({
         new Date(fundDetails?.inceptionDate as string)
     )}y ${months}m`
 
-    const riskProfile = funds?.find((fund) => fund.mStarID === fundId)
-        ?.indianRiskLevel
-    const riskometerAngle = useMemo(
-        () =>
-            Number(
-                riskProfile?.toLowerCase() === 'very low risk'
-                    ? 30
-                    : riskProfile?.toLowerCase() === 'low to moderate risk'
-                      ? 60
-                      : riskProfile?.toLowerCase() === 'moderate risk'
-                        ? 90
-                        : riskProfile?.toLowerCase() === 'moderately high risk'
-                          ? 150
-                          : riskProfile?.toLowerCase() === 'very high risk'
-                            ? 180
-                            : 0
-            ),
-        [riskProfile]
-    )
-    const alphaValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.alpha1yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.alpha3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.alpha5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.alpha10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.alpha15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.alpha20yr
-                                  : 0
-                )
-            ),
-        [
-            fundDetails?.alpha10yr,
-            fundDetails?.alpha15yr,
-            fundDetails?.alpha1yr,
-            fundDetails?.alpha20yr,
-            fundDetails?.alpha3yr,
-            fundDetails?.alpha5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
-    const betaValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.beta1yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.beta3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.beta5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.beta10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.beta15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.beta20yr
-                                  : 0
-                )
-            ),
-        [
-            fundDetails?.beta10yr,
-            fundDetails?.beta15yr,
-            fundDetails?.beta1yr,
-            fundDetails?.beta20yr,
-            fundDetails?.beta3yr,
-            fundDetails?.beta5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
-    const trackingErrorValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.trackingerror10yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.trackingerror3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.trackingerror5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.trackingerror10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.trackingerror15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.trackingerror20yr
-                                  : 0
-                )
-            ),
-        [
-            fundDetails?.trackingerror10yr,
-            fundDetails?.trackingerror15yr,
-            fundDetails?.trackingerror20yr,
-            fundDetails?.trackingerror3yr,
-            fundDetails?.trackingerror5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
-    const treynorRatioValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.treynorratio1yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.treynorratio3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.treynorratio5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.treynorratio10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.treynorratio15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.treynorratio20yr
-                                  : 0
-                )
-            ),
-        [
-            fundDetails?.treynorratio10yr,
-            fundDetails?.treynorratio15yr,
-            fundDetails?.treynorratio1yr,
-            fundDetails?.treynorratio20yr,
-            fundDetails?.treynorratio3yr,
-            fundDetails?.treynorratio5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
+    const riskProfile = funds?.find(
+        (fund) => fund.mStarID === fundId
+    )?.indianRiskLevel
+    const riskometerAngle = useMemo(() => {
+        switch (riskProfile?.toLowerCase()) {
+            case 'very low risk':
+                return 30
 
-    const sharpeRatioValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.sharperatio1yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.sharperatio3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.sharperatio5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.sharperatio10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.sharperatio15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.sharperatio20yr
-                                  : 0
+            case 'low to moderate risk':
+                return 60
+
+            case 'moderate risk':
+                return 90
+
+            case 'moderately high risk':
+                return 150
+
+            case 'very high risk':
+                return 180
+
+            default:
+                return 0
+        }
+    }, [riskProfile])
+    const alphaValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha1yr ?? 0))
+
+            case '3Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha3yr ?? 0))
+
+            case '5Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha5yr ?? 0))
+
+            case '10Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha10yr ?? 0))
+
+            case '15Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha15yr ?? 0))
+
+            case '20Y':
+                return replaceZeroWithDash(Number(fundDetails?.alpha20yr ?? 0))
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.alpha10yr,
+        fundDetails?.alpha15yr,
+        fundDetails?.alpha1yr,
+        fundDetails?.alpha20yr,
+        fundDetails?.alpha3yr,
+        fundDetails?.alpha5yr,
+        selectedTechnicalDetailsTab,
+    ])
+    const betaValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta1yr ?? 0))
+
+            case '3Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta3yr ?? 0))
+
+            case '5Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta5yr ?? 0))
+
+            case '10Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta10yr ?? 0))
+
+            case '15Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta15yr ?? 0))
+
+            case '20Y':
+                return replaceZeroWithDash(Number(fundDetails?.beta20yr ?? 0))
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.beta10yr,
+        fundDetails?.beta15yr,
+        fundDetails?.beta1yr,
+        fundDetails?.beta20yr,
+        fundDetails?.beta3yr,
+        fundDetails?.beta5yr,
+        selectedTechnicalDetailsTab,
+    ])
+
+    const trackingErrorValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror1yr ?? 0)
                 )
-            ),
-        [
-            fundDetails?.sharperatio10yr,
-            fundDetails?.sharperatio15yr,
-            fundDetails?.sharperatio1yr,
-            fundDetails?.sharperatio20yr,
-            fundDetails?.sharperatio3yr,
-            fundDetails?.sharperatio5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
-    const standardDeviationValue = useMemo(
-        () =>
-            replaceZeroWithDash(
-                Number(
-                    selectedTechnicalDetailsTab === '1Y'
-                        ? fundDetails?.stddev1yr
-                        : selectedTechnicalDetailsTab === '3Y'
-                          ? fundDetails?.stddev3yr
-                          : selectedTechnicalDetailsTab === '5Y'
-                            ? fundDetails?.stddev5yr
-                            : selectedTechnicalDetailsTab === '10Y'
-                              ? fundDetails?.stddev10yr
-                              : selectedTechnicalDetailsTab === '15Y'
-                                ? fundDetails?.stddev15yr
-                                : selectedTechnicalDetailsTab === '20Y'
-                                  ? fundDetails?.stddev20yr
-                                  : 0
+
+            case '3Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror3yr ?? 0)
                 )
-            ),
-        [
-            fundDetails?.stddev10yr,
-            fundDetails?.stddev15yr,
-            fundDetails?.stddev1yr,
-            fundDetails?.stddev20yr,
-            fundDetails?.stddev3yr,
-            fundDetails?.stddev5yr,
-            selectedTechnicalDetailsTab,
-        ]
-    )
+
+            case '5Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror5yr ?? 0)
+                )
+
+            case '10Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror10yr ?? 0)
+                )
+
+            case '15Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror15yr ?? 0)
+                )
+
+            case '20Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.trackingerror20yr ?? 0)
+                )
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.trackingerror10yr,
+        fundDetails?.trackingerror15yr,
+        fundDetails?.trackingerror1yr,
+        fundDetails?.trackingerror20yr,
+        fundDetails?.trackingerror3yr,
+        fundDetails?.trackingerror5yr,
+        selectedTechnicalDetailsTab,
+    ])
+
+    const treynorRatioValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(Number(fundDetails?.treynorratio1yr))
+
+            case '3Y':
+                return replaceZeroWithDash(Number(fundDetails?.treynorratio3yr))
+
+            case '5Y':
+                return replaceZeroWithDash(Number(fundDetails?.treynorratio5yr))
+
+            case '10Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.treynorratio10yr)
+                )
+
+            case '15Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.treynorratio15yr)
+                )
+
+            case '20Y':
+                return replaceZeroWithDash(
+                    Number(fundDetails?.treynorratio20yr)
+                )
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.treynorratio10yr,
+        fundDetails?.treynorratio15yr,
+        fundDetails?.treynorratio1yr,
+        fundDetails?.treynorratio20yr,
+        fundDetails?.treynorratio3yr,
+        fundDetails?.treynorratio5yr,
+        selectedTechnicalDetailsTab,
+    ])
+
+    const sharpeRatioValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio1yr))
+
+            case '3Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio3yr))
+
+            case '5Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio5yr))
+
+            case '10Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio10yr))
+
+            case '15Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio15yr))
+
+            case '20Y':
+                return replaceZeroWithDash(Number(fundDetails?.sharperatio20yr))
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.sharperatio10yr,
+        fundDetails?.sharperatio15yr,
+        fundDetails?.sharperatio1yr,
+        fundDetails?.sharperatio20yr,
+        fundDetails?.sharperatio3yr,
+        fundDetails?.sharperatio5yr,
+        selectedTechnicalDetailsTab,
+    ])
+    const standardDeviationValue = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev1yr))
+
+            case '3Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev3yr))
+
+            case '5Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev5yr))
+
+            case '10Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev10yr))
+
+            case '15Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev15yr))
+
+            case '20Y':
+                return replaceZeroWithDash(Number(fundDetails?.stddev20yr))
+
+            default:
+                return replaceZeroWithDash(0)
+        }
+    }, [
+        fundDetails?.stddev10yr,
+        fundDetails?.stddev15yr,
+        fundDetails?.stddev1yr,
+        fundDetails?.stddev20yr,
+        fundDetails?.stddev3yr,
+        fundDetails?.stddev5yr,
+        selectedTechnicalDetailsTab,
+    ])
 
     const rating = replaceZeroWithDash(Number(fundDetails?.ratingOverall || 0))
     const low52Week = replaceZeroWithDash(Number(fundDetails?.nAV52wkLow))
@@ -280,176 +303,173 @@ export const useMutualFundDetails = ({
     // ?
     // ,[selectedGraphTab])
 
-    const fundDetailsToDisplay: IFundDetailsToDisplay = useMemo(
-        () =>
-            selectedTechnicalDetailsTab === '1Y'
-                ? {
-                      low: low52Week,
-                      high: high52Week,
-                      fundAge,
-                      rating,
-                      investmentTypes,
-                      alpha: alphaValue,
-                      beta: betaValue,
-                      trackingError: trackingErrorValue,
-                      treynorRatio: treynorRatioValue,
-                      sharpeRatio: sharpeRatioValue,
-                      standardDeviation: standardDeviationValue,
-                      minInvestmentLumpSum:
-                          fundDetails?.minimumLumpsumInvestment,
-                      minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                      exitLoad: 1,
-                      expenseRatio,
-                      riskometerAngle,
-                      riskProfileText: riskProfile,
-                  }
-                : selectedTechnicalDetailsTab === '3Y'
-                  ? {
-                        low: low52Week,
-                        high: high52Week,
-                        fundAge,
-                        rating,
-                        investmentTypes,
-                        alpha: alphaValue,
-                        beta: betaValue,
-                        trackingError: trackingErrorValue,
-                        treynorRatio: treynorRatioValue,
-                        sharpeRatio: sharpeRatioValue,
-                        standardDeviation: standardDeviationValue,
-                        minInvestmentLumpSum:
-                            fundDetails?.minimumLumpsumInvestment,
-                        minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                        exitLoad: 1.5,
-                        expenseRatio,
-                        riskometerAngle,
-                        riskProfileText: riskProfile,
-                    }
-                  : selectedTechnicalDetailsTab === '5Y'
-                    ? {
-                          low: low52Week,
-                          high: high52Week,
-                          fundAge,
-                          rating,
-                          investmentTypes,
-                          alpha: alphaValue,
-                          beta: betaValue,
-                          trackingError: trackingErrorValue,
-                          treynorRatio: treynorRatioValue,
-                          sharpeRatio: sharpeRatioValue,
-                          standardDeviation: standardDeviationValue,
-                          minInvestmentLumpSum:
-                              fundDetails?.minimumLumpsumInvestment,
-                          minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                          exitLoad: 2,
-                          expenseRatio,
-                          riskometerAngle,
-                          riskProfileText: riskProfile,
-                      }
-                    : selectedTechnicalDetailsTab === '10Y'
-                      ? {
-                            low: low52Week,
-                            high: high52Week,
-                            fundAge,
-                            rating,
-                            investmentTypes,
-                            alpha: alphaValue,
-                            beta: betaValue,
-                            trackingError: trackingErrorValue,
-                            treynorRatio: treynorRatioValue,
-                            sharpeRatio: sharpeRatioValue,
-                            standardDeviation: standardDeviationValue,
-                            minInvestmentLumpSum:
-                                fundDetails?.minimumLumpsumInvestment,
-                            minInvestmentSIP: fundDetails?.minimumSipInvestment,
-                            exitLoad: 2.5,
-                            expenseRatio,
-                            riskometerAngle,
-                            riskProfileText: riskProfile,
-                        }
-                      : selectedTechnicalDetailsTab === '15Y'
-                        ? {
-                              low: low52Week,
-                              high: high52Week,
-                              fundAge,
-                              rating,
-                              investmentTypes,
-                              alpha: alphaValue,
-                              beta: betaValue,
-                              trackingError: trackingErrorValue,
-                              treynorRatio: treynorRatioValue,
-                              sharpeRatio: sharpeRatioValue,
-                              standardDeviation: standardDeviationValue,
-                              minInvestmentLumpSum:
-                                  fundDetails?.minimumLumpsumInvestment,
-                              minInvestmentSIP:
-                                  fundDetails?.minimumSipInvestment,
-                              exitLoad: 3,
-                              expenseRatio,
-                              riskometerAngle,
-                              riskProfileText: riskProfile,
-                          }
-                        : selectedTechnicalDetailsTab === '20Y'
-                          ? {
-                                low: low52Week,
-                                high: high52Week,
-                                fundAge,
-                                rating,
-                                investmentTypes,
-                                alpha: alphaValue,
-                                beta: betaValue,
-                                trackingError: trackingErrorValue,
-                                treynorRatio: treynorRatioValue,
-                                sharpeRatio: sharpeRatioValue,
-                                standardDeviation: standardDeviationValue,
-                                minInvestmentLumpSum:
-                                    fundDetails?.minimumLumpsumInvestment,
-                                minInvestmentSIP:
-                                    fundDetails?.minimumSipInvestment,
-                                exitLoad: 3.5,
-                                expenseRatio,
-                                riskometerAngle,
-                                riskProfileText: riskProfile,
-                            }
-                          : {
-                                low: low52Week,
-                                high: high52Week,
-                                fundAge,
-                                rating,
-                                investmentTypes,
-                                alpha: alphaValue,
-                                beta: betaValue,
-                                trackingError: trackingErrorValue,
-                                treynorRatio: treynorRatioValue,
-                                sharpeRatio: sharpeRatioValue,
-                                standardDeviation: standardDeviationValue,
-                                minInvestmentLumpSum:
-                                    fundDetails?.minimumLumpsumInvestment,
-                                minInvestmentSIP:
-                                    fundDetails?.minimumSipInvestment,
-                                exitLoad: 0,
-                                expenseRatio,
-                                riskometerAngle,
-                                riskProfileText: riskProfile,
-                            },
-        [
-            alphaValue,
-            betaValue,
-            expenseRatio,
-            fundAge,
-            fundDetails?.minimumLumpsumInvestment,
-            fundDetails?.minimumSipInvestment,
-            high52Week,
-            investmentTypes,
-            low52Week,
-            rating,
-            riskProfile,
-            riskometerAngle,
-            selectedTechnicalDetailsTab,
-            sharpeRatioValue,
-            standardDeviationValue,
-            trackingErrorValue,
-            treynorRatioValue,
-        ]
-    )
+    const fundDetailsToDisplay: IFundDetailsToDisplay = useMemo(() => {
+        switch (selectedTechnicalDetailsTab) {
+            case '1Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 1,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            case '3Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 1.5,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            case '5Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 2,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            case '10Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 2.5,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            case '15Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 3,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            case '20Y':
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 3.5,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+
+            default:
+                return {
+                    low: low52Week,
+                    high: high52Week,
+                    fundAge,
+                    rating,
+                    investmentTypes,
+                    alpha: alphaValue,
+                    beta: betaValue,
+                    trackingError: trackingErrorValue,
+                    treynorRatio: treynorRatioValue,
+                    sharpeRatio: sharpeRatioValue,
+                    standardDeviation: standardDeviationValue,
+                    minInvestmentLumpSum: fundDetails?.minimumLumpsumInvestment,
+                    minInvestmentSIP: fundDetails?.minimumSipInvestment,
+                    exitLoad: 0,
+                    expenseRatio,
+                    riskometerAngle,
+                    riskProfileText: riskProfile,
+                }
+        }
+    }, [
+        alphaValue,
+        betaValue,
+        expenseRatio,
+        fundAge,
+        fundDetails?.minimumLumpsumInvestment,
+        fundDetails?.minimumSipInvestment,
+        high52Week,
+        investmentTypes,
+        low52Week,
+        rating,
+        riskProfile,
+        riskometerAngle,
+        selectedTechnicalDetailsTab,
+        sharpeRatioValue,
+        standardDeviationValue,
+        trackingErrorValue,
+        treynorRatioValue,
+    ])
     return { fundDetails, fundDetailsToDisplay }
 }

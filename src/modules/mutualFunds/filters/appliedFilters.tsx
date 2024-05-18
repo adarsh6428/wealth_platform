@@ -8,7 +8,7 @@ export const AppliedFilters = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const { filterOptions, setFilterOptions } = useMutualFundsContext()
     const counts = Object.entries(filterOptions).map(([key, value]) => ({
-        name: key,
+        name: key === 'subCategory' ? 'Sub Category' : key,
         count: value?.length as number,
     }))
     const { goalId } = useParams()
@@ -16,6 +16,15 @@ export const AppliedFilters = () => {
         GoalsSchema[goalId as keyof typeof GoalsSchema]?.title ?? goalId
 
     const { confirmBeforeAction } = useGlobalContext()
+
+    const removeFiltersOnly = () => {
+        setSearchParams(
+            { sortBy: searchParams.get('sortBy') ?? 'returns' },
+            {
+                replace: true,
+            }
+        )
+    }
 
     return (
         <AppliedFiltersStyled direction="column">
@@ -28,9 +37,11 @@ export const AppliedFilters = () => {
                         if (searchParams.get('recommended') === 'true') {
                             confirmBeforeAction(
                                 () => {
-                                    setSearchParams(undefined, {
-                                        replace: true,
-                                    })
+                                    // setSearchParams(undefined, {
+                                    //     replace: true,
+                                    // })
+                                    removeFiltersOnly()
+
                                     setFilterOptions({
                                         Category: [],
                                         subCategory: [],
@@ -65,7 +76,7 @@ export const AppliedFilters = () => {
                                 }
                             )
                         } else {
-                            setSearchParams(undefined, { replace: true })
+                            removeFiltersOnly()
                             setFilterOptions({
                                 Category: [],
                                 subCategory: [],
@@ -91,7 +102,7 @@ export const AppliedFilters = () => {
                             label={
                                 <Typography
                                     variant="overline"
-                                    textTransform="inherit"
+                                    textTransform="capitalize"
                                 >
                                     {name}: {count}
                                 </Typography>

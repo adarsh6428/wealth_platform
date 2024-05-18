@@ -1,12 +1,11 @@
-import { useCallback, useState } from 'react'
-import { UseFormReturn } from 'react-hook-form'
+import { useCallback, useMemo, useState } from 'react'
+import { UseFormReturn, useWatch } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
 import { Input, OptionLevel, OptionMaster, PtPptMaster } from 'src/utilities'
 import { IDynamicDropdown } from '../types'
 
 interface IUseLoadOptions {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturn<any, any, undefined>
+    form: UseFormReturn
     fields: Record<string, boolean>
     mainProduct?: Input
     pptSeq: number
@@ -26,6 +25,11 @@ export const useLoadOptions = ({
     form,
     masters,
 }: IUseLoadOptions) => {
+    const [formPTValue] = useWatch({
+        control: form.control,
+        name: ['@PR_PT'],
+    })
+
     const [searchParams] = useSearchParams()
     const [dynamicDropdowns, setDynamicDropdowns] =
         useState<IDynamicDropdown[]>()
@@ -109,8 +113,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) => n.OptionParent?.includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.includes(element)
                             ).length > 0
                     )
 
@@ -178,9 +182,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             ).length > 0
                     )
 
@@ -219,11 +222,8 @@ export const useLoadOptions = ({
                         const v = filt.filter(
                             (n, i) =>
                                 n.OptionParent === null ||
-                                parIds.filter(
-                                    (element) =>
-                                        n.OptionParent?.split(',').includes(
-                                            element
-                                        )
+                                parIds.filter((element) =>
+                                    n.OptionParent?.split(',').includes(element)
                                 ).length > 0
                         )
 
@@ -239,9 +239,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n, i) =>
                             n.OptionParent === null ||
-                            parIds.filter(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.filter((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             ).length > 0
                     )
 
@@ -253,9 +252,8 @@ export const useLoadOptions = ({
                 const v = filt.filter(
                     (n, i) =>
                         n.OptionParent === null ||
-                        parIds.filter(
-                            (element) =>
-                                n.OptionParent?.split(',').includes(element)
+                        parIds.filter((element) =>
+                            n.OptionParent?.split(',').includes(element)
                         ).length > 0
                 )
                 const result = v.map((a) => [a.OptionId, a.OptionName])
@@ -293,9 +291,8 @@ export const useLoadOptions = ({
                     const v = filt.filter(
                         (n) =>
                             n.OptionParent === null ||
-                            parIds.some(
-                                (element) =>
-                                    n.OptionParent?.split(',').includes(element)
+                            parIds.some((element) =>
+                                n.OptionParent?.split(',').includes(element)
                             )
                     )
                     const result = v.map((a) => [a.OptionId, a.OptionName])
@@ -310,9 +307,8 @@ export const useLoadOptions = ({
                 const v = filt.filter(
                     (n) =>
                         n.OptionParent === null ||
-                        parIds.some(
-                            (element) =>
-                                n.OptionParent?.split(',').includes(element)
+                        parIds.some((element) =>
+                            n.OptionParent?.split(',').includes(element)
                         )
                 )
 
@@ -327,15 +323,15 @@ export const useLoadOptions = ({
     // Load Product Sub Option by using Level, Sender and next Change Level
     const LoadSubOptions = useCallback(
         (lvl: number, Sender: string, ChangeLevel: number) => {
-            const PT = !fields.txtPT ? form.getValues('ddlPT') : '0'
-            const PPT = !fields.txtPPT ? form.getValues('ddlPPT') : '0'
+            const PT = !fields.txtPT ? form.getValues('@PR_PT') : '0'
+            const PPT = !fields.txtPPT ? form.getValues('@PR_PPT') : '0'
             const nolevels = masters[0].OptionLevel?.length ?? 0
             let Parent = ''
 
             let levl = lvl
             while (levl > 1) {
                 Parent = Parent.concat(
-                    form.getValues(`ddlOpt${Number(levl - 2)}`)
+                    form.getValues(`@PR_OPTION_${Number(levl - 1)}`)
                 ).concat(',')
                 levl = Number(levl) - 1
             }
@@ -345,7 +341,7 @@ export const useLoadOptions = ({
                     ? FilterOptions(lvl, '', '0', '0', Sender, 0)
                     : FilterOptions(lvl, Parent, PT, PPT, Sender, ChangeLevel)
 
-            // const dlProd = form.getValues(`ddlOPT${Number(lvl) - 1}`)
+            // const dlProd = form.getValues(`ddlOPT${Number(lvl) - 1}`) // unused
             // const txtOpt = form.getValues(`txtOption${Number(lvl) - 1}`)
 
             // const divProd = form.getValues(`divoption${Number(lvl) - 1}`)
@@ -357,7 +353,7 @@ export const useLoadOptions = ({
                 if (productId !== '40009') {
                     // LoadPTValue() // Load PT Value
                 }
-                return []
+                return null
                 // eslint-disable-next-line no-else-return
             } else if (json?.length === 0) {
                 // disable & hide fields logicnolevels
@@ -387,37 +383,144 @@ export const useLoadOptions = ({
         ]
     )
 
+    // check if options for a dropdown depend on a pt value
+    const checkOptionDependentOnPT = useCallback(
+        (OptionLevelId: number) => {
+            const opList = masters[0].OptionMaster.filter(
+                (n) => n.OptionLevelId === OptionLevelId
+            ).map((p) => p.OptionId)
+            const isPTDependent = masters[0].PtPptMaster.some(
+                (n) =>
+                    n.OptionId != null && opList.some((q) => n.OptionId === q)
+            )
+            return isPTDependent
+        },
+        [masters]
+    )
+
     // Bind Product Option
     const LoadOptionMaster = useCallback(() => {
+        function OptionSelectChange(id: { id: string; value: string }) {
+            if (id.value === undefined) return
+            const OptionId = id.value
+            const lvl = Number(id.id.replace('@PR_OPTION_', ''))
+
+            const opList = masters[0].OptionMaster?.find(
+                (n) => n.OptionId.toString() === OptionId
+            )
+
+            const options = LoadSubOptions(lvl + 1, 'Option', lvl)
+            if (options == null) return
+
+            if (opList == null || opList.InputFieldType == null) {
+                setDynamicDropdowns((prev) =>
+                    prev?.map((dropdown) => {
+                        if (
+                            dropdown.id === `@PR_OPTION_${(lvl + 1).toString()}`
+                        ) {
+                            return { ...dropdown, options }
+                        }
+                        return dropdown
+                    })
+                )
+                return
+            }
+
+            const createInputField = (lvl: number, fieldType: string) => {
+                setDynamicDropdowns((prev) =>
+                    prev?.map((dropdown) => {
+                        if (dropdown.id === `@PR_OPTION_${lvl.toString()}`) {
+                            const { onChange, options, ...rest } = dropdown
+                            return {
+                                ...rest,
+                                fieldType,
+                            }
+                        }
+                        return dropdown
+                    })
+                )
+            }
+
+            switch (opList.InputFieldType.toUpperCase()) {
+                case 'DOB':
+                    createInputField(lvl, 'dob')
+                    return
+                case 'STRING':
+                    createInputField(lvl, 'text')
+                    return
+                case 'CHECKBOX':
+                    createInputField(lvl, 'checkbox')
+                    return
+                default:
+                    createInputField(lvl, 'number')
+            }
+        }
         const json = masters[0].OptionLevel ?? []
 
         const dynamicControl = json.map(
-            ({ ProductId, OptionLevelName }, index) => {
-                const getText = '' // HelpText
-                if (ProductId === 40009) {
-                    const id = `ddlOpt${index}`
-                    const label = OptionLevelName
-                    const options = LoadSubOptions(
-                        Number(index + 1),
-                        'Default',
-                        0
-                    )
-                    return {
-                        fieldType: 'dropdown' as const,
-                        id,
-                        label,
-                        options,
-                    }
-                }
-                const id = `ddlOpt${index}`
-                const options = LoadSubOptions(Number(index + 1), 'Default', 0)
+            ({ OptionLevelName, OptionLevelId }, index) => {
+                const id = `@PR_OPTION_${OptionLevelId}`
+                const options =
+                    LoadSubOptions(OptionLevelId, 'Default', 0) ?? []
                 const label = OptionLevelName
-                return { fieldType: 'dropdown' as const, id, label, options }
+                const isPTDependent = checkOptionDependentOnPT(OptionLevelId)
+                return {
+                    level: OptionLevelId,
+                    fieldType: 'dropdown' as const,
+                    id,
+                    isPTDependent,
+                    label,
+                    options,
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    onChange: (e: { target: any; type?: any }) => {
+                        form.register(id).onChange(e)
+                        OptionSelectChange({
+                            id,
+                            value: e?.target?.value?.toString(),
+                        })
+                    },
+                }
             }
         )
         setDynamicDropdowns(dynamicControl)
-    }, [LoadSubOptions, masters])
-    console.log({ dynamicDropdowns })
+    }, [LoadSubOptions, checkOptionDependentOnPT, form, masters])
 
-    return { LoadOptionMaster, LoadSubOptions, FilterOptions, dynamicDropdowns }
+    // ---MOVE THIS LOGIC TO checkOptionDependentOnPT function---
+    // const OptionOnPtPPt = () => {
+    //     const PTFormula = form.getValues('ddlPT')
+    //     const OptionParent = masters[0].PtPptMaster.filter(
+    //         (master) => master.PTFormula === PTFormula && !!master.OptionId
+    //     )
+    //     if (OptionParent.length) {
+    //         const a = ''
+    //     }
+    // }
+
+    const filteredDynamicDropdowns = useMemo(
+        () =>
+            dynamicDropdowns
+                ?.map((field) => {
+                    if (formPTValue !== undefined && field.isPTDependent) {
+                        const options = LoadSubOptions(field.level, 'PT', 0)
+                        return { ...field, options: options ?? [] }
+                    }
+                    return field
+                })
+                .filter(({ options, id, fieldType }) => {
+                    if (options?.length || fieldType !== 'dropdown') {
+                        return true
+                    }
+                    form.unregister(id) // remove from form
+                    return false
+                }),
+        [LoadSubOptions, dynamicDropdowns, form, formPTValue]
+    )
+
+    return {
+        LoadOptionMaster,
+        LoadSubOptions,
+        FilterOptions,
+        setDynamicDropdowns,
+        dynamicDropdowns: filteredDynamicDropdowns,
+    }
 }

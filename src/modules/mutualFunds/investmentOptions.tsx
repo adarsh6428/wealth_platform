@@ -1,11 +1,10 @@
-import { Add, InfoOutlined, OpenInNewOutlined } from '@mui/icons-material'
+import { Add, InfoOutlined } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Button,
     Container,
     Divider,
     Fab,
-    IconButton,
     Stack,
     Tab,
     Typography,
@@ -24,7 +23,10 @@ import {
 import { useCountryContext, useGlobalContext } from 'src/providers'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { LabelWithValue } from 'src/utilities'
+import { FREQUENCIES_WITHOUT_DATE } from '.'
+import { CutOffTimings } from './CutOffTimings'
 import {
+    IFolioDetails,
     useInvestmentOptions,
     useMinimumSipLumpsum,
     useSIPInstallmentRange,
@@ -39,8 +41,15 @@ interface IFormProps {
         folioOptions?: LabelWithValue<string | number>[]
         goalOptions: LabelWithValue<string>[]
     }
+    folios: IFolioDetails[] | undefined
+    filteredMandateAmount: number
 }
-const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
+const InvestmentForm = ({
+    selectedTab,
+    dropdownOptions,
+    folios,
+    filteredMandateAmount,
+}: IFormProps) => {
     const { currencyToWords, symbol } = useCountryContext()
     const formData = useFormContext()
     const numberToWords = currencyToWords.convert(
@@ -53,20 +62,31 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
         maximumSipAmount,
     } = useMinimumSipLumpsum()
 
-    const { maximumInstallmentNo, minimumInstallmentNo } =
-        useSIPInstallmentRange()
-    const { confirmBeforeAction } = useGlobalContext()
-    const { fundId } = useParams()
-    const { funds } = useMutualFundsContext()
     const amount = useWatch({ name: 'amount' })
-
-    const fund = funds?.find((fund) => fund.mStarID === fundId)
+    const { maximumInstallmentNo, minimumInstallmentNo } =
+        useSIPInstallmentRange({
+            amount,
+            frequency: formData?.watch('frequency'),
+        })
+    const { confirmBeforeAction } = useGlobalContext()
+    const { goalId: urlGoalId } = useParams()
+    const goalId =
+        urlGoalId === 'undefined' || !urlGoalId ? undefined : urlGoalId
+    const { fundDetails } = useMutualFundsContext()
 
     const minimumAmount =
         selectedTab === 'SIP' ? minimumSipAmount : minimumLumpsumAmount
     const maximumAmount =
         selectedTab === 'SIP' ? maximumSipAmount : maximumLumpsumAmount
 
+    const selectedFolio = useWatch({ control: formData.control, name: 'folio' })
+
+    const isGoalsDropdownDisabled = useMemo(
+        () =>
+            goalId !== undefined ||
+            !!folios?.find((folio) => folio.id === selectedFolio)?.goal,
+        [folios, goalId, selectedFolio]
+    )
     return (
         <Stack>
             <Stack direction="column" gap={1}>
@@ -80,13 +100,35 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                     label="Amount"
                     variant="light"
                     fullWidth
+                    placeholder="Enter Amount"
+                    autoComplete="off"
                 />
-                {(amount > maximumAmount || amount < minimumAmount) && (
-                    <Typography color="error" variant="caption">
-                        Amount must be between {minimumAmount} and{' '}
-                        {maximumAmount}
-                    </Typography>
-                )}
+                {maximumAmount !== 0
+                    ? // SIP
+                      (amount > maximumAmount ||
+                          amount < minimumAmount ||
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
+                          <Typography color="error" variant="caption">
+                              Amount must be between {minimumAmount} and{' '}
+                              {filteredMandateAmount || maximumAmount}
+                          </Typography>
+                      )
+                    : // Lumpsum
+                      (amount < minimumAmount ||
+                          (filteredMandateAmount > 0 &&
+                              amount > filteredMandateAmount)) && (
+                          <Typography color="error" variant="caption">
+                              {!!filteredMandateAmount &&
+                                  amount > filteredMandateAmount &&
+                                  ` Amount must be between ${minimumAmount} and 
+                                ${filteredMandateAmount}`}
+                              {((!!filteredMandateAmount &&
+                                  amount < filteredMandateAmount) ||
+                                  amount < minimumAmount) &&
+                                  `Amount must be greater than ${minimumAmount}`}
+                          </Typography>
+                      )}
                 {!!formData.watch('amount') && (
                     <Typography variant="h6" fontSize={11}>
                         {numberToWords}
@@ -102,26 +144,47 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                         dropdownOptions?.sipFrequencyOptions
                                             ?.length === 0
                                     }
-                                    sx={{ backgroundColor: 'background.paper' }}
                                     name="frequency"
                                     options={
                                         dropdownOptions?.sipFrequencyOptions
                                     }
                                     label="SIP Frequency"
+                                    placeholder="Frequency"
+                                    onChange={(e) => {
+                                        formData.register('date').onChange(e)
+                                        if (
+                                            FREQUENCIES_WITHOUT_DATE.includes(
+                                                formData
+                                                    ?.watch('frequency')
+                                                    ?.toUpperCase()
+                                            )
+                                        ) {
+                                            formData.setValue('date', null)
+                                        }
+                                    }}
                                 />
                             </Stack>
 
-                            <Stack flex={1}>
-                                <DropDown
-                                    disabled={
-                                        formData.watch('frequency') === ''
-                                    }
-                                    sx={{ backgroundColor: 'background.paper' }}
-                                    name="date"
-                                    options={dropdownOptions?.sipDateOptions}
-                                    label="SIP Date"
-                                />
-                            </Stack>
+                            {!FREQUENCIES_WITHOUT_DATE.includes(
+                                formData?.watch('frequency')?.toUpperCase()
+                            ) && (
+                                <Stack flex={1}>
+                                    <DropDown
+                                        disabled={
+                                            formData.watch('frequency') ===
+                                                '' ||
+                                            !dropdownOptions?.sipDateOptions
+                                                ?.length
+                                        }
+                                        name="date"
+                                        options={
+                                            dropdownOptions?.sipDateOptions
+                                        }
+                                        label="SIP Date"
+                                        placeholder=" Date"
+                                    />
+                                </Stack>
+                            )}
                         </Stack>
 
                         <TextInput
@@ -129,6 +192,13 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             label="Number of Installments"
                             type="number"
                             variant="light"
+                            placeholder="Enter Number of installments"
+                            onChangeAction={(value) =>
+                                formData.setValue(
+                                    'installments',
+                                    !value ? '' : Number(value)
+                                )
+                            }
                         />
                         <Typography variant="caption">
                             ( Min {minimumInstallmentNo} , Max{' '}
@@ -136,38 +206,47 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                         </Typography>
                     </>
                 )}
-                <DropDown
+                {/* <DropDown
                     label="Dividend"
-                    options={[
-                        {
-                            label: 'Growth',
-                            value: 'Z',
-                        },
-                        {
-                            label: 'Dividend Reinvestment',
-                            value: 'Y',
-                        },
-                        {
-                            label: 'Dividend Payout',
-                            value: 'N',
-                        },
-                    ]}
+                    placeholder="Select dividend option"
+                    options={dividendReinvestmentOptions}
                     name="dividendreinestmentflag"
-                />
+                /> */}
 
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
                     <Stack width="80%">
                         <DropDown
-                            sx={{ backgroundColor: 'background.paper' }}
+                            variant="light"
+                            placeholder="Select Folio"
                             name="folio"
                             options={dropdownOptions?.folioOptions ?? []}
                             label="Folio"
+                            disabled={
+                                (dropdownOptions?.folioOptions?.length ?? 0) <=
+                                1
+                            }
                             hiddenOptions={[
                                 {
                                     label: 'New Folio Requested',
                                     value: 0,
                                 },
                             ]}
+                            onChange={(e) => {
+                                formData.register('folio').onChange(e)
+                                const selectedFolio = e.target.value
+                                if (goalId) return
+                                const goalForSelectedFolio = folios?.find(
+                                    (folio) =>
+                                        folio.folionumber === selectedFolio
+                                )?.goal
+                                formData.setValue(
+                                    'goal',
+                                    dropdownOptions?.goalOptions?.find(
+                                        (goal) =>
+                                            goalForSelectedFolio === goal.value
+                                    )?.value
+                                )
+                            }}
                         />
                     </Stack>
                     <Stack direction="row" gap={3} alignSelf="end">
@@ -179,10 +258,10 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             sx={{ p: 0 }}
                             onClick={() => {
                                 confirmBeforeAction(
-                                    () => formData?.setValue('folio', 0),
+                                    () => formData?.setValue('folio', '0'),
                                     {
                                         title: 'Are you sure you want to register this purchase in a new folio?',
-                                        description: `${fund?.fundName} SIP of ${formData?.watch(
+                                        description: `${fundDetails?.fundName} SIP of ${formData?.watch(
                                             'amount'
                                         )} / month`,
                                         confirmText: 'Create New Folio',
@@ -220,9 +299,9 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                     </Stack>
                 </Stack>
                 <Stack direction="row" alignItems="center" width="100%" gap={2}>
-                    <Stack width="80%">
+                    <Stack flex={1}>
                         <DropDown
-                            sx={{ backgroundColor: 'background.paper' }}
+                            placeholder="Select Mandate"
                             name="mandate"
                             options={dropdownOptions?.mandateOptions}
                             label="Mandate"
@@ -234,7 +313,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                             ]}
                         />
                     </Stack>
-                    <Stack direction="row" gap={3} alignSelf="end">
+                    {/* <Stack direction="row" gap={3} alignSelf="end">
                         <Divider
                             sx={{ height: 50, alignSelf: 'end' }}
                             orientation="vertical"
@@ -246,7 +325,7 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                     () => formData?.setValue('mandate', 0),
                                     {
                                         title: 'Are you sure you want to register this purchase in a new mandate?',
-                                        description: `${fund?.fundName} SIP of ${formData?.watch(
+                                        description: `${fundDetails?.fundName} SIP of ${formData?.watch(
                                             'amount'
                                         )} / month`,
                                         confirmText: 'Create New Mandate',
@@ -278,45 +357,51 @@ const InvestmentForm = ({ selectedTab, dropdownOptions }: IFormProps) => {
                                 <Add />
                             </Fab>
                         </Stack>
-                    </Stack>
+                    </Stack> */}
                 </Stack>
                 <DropDown
-                    sx={{ backgroundColor: 'background.paper' }}
+                    variant="light"
                     name="goal"
+                    placeholder="Enter Goal"
                     options={dropdownOptions?.goalOptions}
                     label="Goal / Financial Security Link"
+                    disabled={isGoalsDropdownDisabled}
                 />
             </Stack>
-            <Stack direction="row" justifyContent="space-between" pt={5}>
+            <CutOffTimings />
+            {/* <Stack direction="row" justifyContent="space-between" pt={5}>
                 <Typography variant="overline" textTransform="inherit">
                     Check NAV Disclaimer
                 </Typography>
                 <IconButton>
                     <OpenInNewOutlined />
                 </IconButton>
-            </Stack>
+            </Stack> */}
         </Stack>
     )
 }
 
 export function InvestmentOptions() {
-    const { fundId } = useParams()
     const theme = useTheme()
-    const { funds, investmentOptionsDetails } = useMutualFundsContext()
+    const { fundDetails, investmentOptionsDetails } = useMutualFundsContext()
 
-    const fund = funds?.find((fund) => fund.mStarID === fundId)
     const {
         sipForm,
         lumpsumForm,
         sipFrequencyOptions,
         sipDateOptions,
         mandates,
-        folios,
         selectedTab,
         setSelectedTab,
         addToMutualFundCart,
-        handleSubmit,
+        // handleSubmit,
         goalOptions,
+        folioOptions,
+        folios,
+        filteredMandateAmount,
+        investingAmount,
+        customerId,
+        bseId,
     } = useInvestmentOptions()
     const navigate = useNavigate()
 
@@ -325,7 +410,14 @@ export function InvestmentOptions() {
         [lumpsumForm, selectedTab, sipForm]
     )
     return (
-        <Container disableGutters>
+        <Container
+            disableGutters
+            sx={{
+                minHeight: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+        >
             <Header
                 options={{
                     text: {
@@ -346,9 +438,10 @@ export function InvestmentOptions() {
                         bgcolor={theme.palette.background.paper}
                     >
                         <Typography p={2} variant="h6">
-                            {fund?.fundName}
+                            {fundDetails?.fundName}
                         </Typography>
                         <TabList
+                            variant="fullWidth"
                             textColor="secondary"
                             indicatorColor="secondary"
                             onChange={(_, newValue: 'SIP' | 'Lumpsum') =>
@@ -369,7 +462,7 @@ export function InvestmentOptions() {
                             }}
                         >
                             {!!investmentOptionsDetails?.sips.length && (
-                                <Tab value="SIP" label="Start SIP " />
+                                <Tab value="SIP" label="Start SIP" />
                             )}
                             {!!investmentOptionsDetails?.lumpsums.length && (
                                 <Tab
@@ -387,13 +480,17 @@ export function InvestmentOptions() {
                             >
                                 <InvestmentForm
                                     selectedTab={selectedTab}
+                                    folios={folios}
                                     dropdownOptions={{
                                         sipFrequencyOptions,
                                         sipDateOptions,
                                         mandateOptions: mandates,
-                                        folioOptions: folios,
+                                        folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -406,13 +503,17 @@ export function InvestmentOptions() {
                             >
                                 <InvestmentForm
                                     selectedTab={selectedTab}
+                                    folios={folios}
                                     dropdownOptions={{
                                         sipFrequencyOptions,
                                         sipDateOptions,
                                         mandateOptions: mandates,
-                                        folioOptions: folios,
+                                        folioOptions: folioOptions ?? [],
                                         goalOptions,
                                     }}
+                                    filteredMandateAmount={
+                                        filteredMandateAmount?.amount ?? 0
+                                    }
                                 />
                             </TabPanel>
                         </FormProvider>
@@ -429,15 +530,21 @@ export function InvestmentOptions() {
                         variant="outlined"
                         color="secondary"
                         fullWidth
+                        disabled={
+                            filteredMandateAmount &&
+                            filteredMandateAmount.amount !== undefined &&
+                            filteredMandateAmount.amount < investingAmount
+                        }
                     >
                         Add to Cart
                     </Button>
                     <Button
-                        onClick={form?.handleSubmit(handleSubmit)}
+                        href={`/${customerId}/mutual-funds/cart/${bseId}`}
+                        // onClick={form?.handleSubmit(handleSubmit)}
                         variant="contained"
                         fullWidth
                     >
-                        Invest Now
+                        Go to Cart
                     </Button>
                 </ButtonContainer>
             )}

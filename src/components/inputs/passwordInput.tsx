@@ -1,15 +1,20 @@
 import { VisibilityOffOutlined, VisibilityOutlined } from '@mui/icons-material'
-import { IconButton, OutlinedInput, OutlinedInputProps } from '@mui/material'
+import {
+    IconButton,
+    OutlinedInput,
+    OutlinedInputProps,
+    useTheme,
+} from '@mui/material'
 import { FC, useState } from 'react'
 import { useController, useFormContext } from 'react-hook-form'
+import { numberRegex } from 'src/utilities'
 import { InputWrapper } from '.'
 
 interface IPasswordInputProps extends OutlinedInputProps {
     maxLength?: number
     tooltip?: string
+    uppercaseOnly?: boolean
 }
-
-const numberRegex = /^[\s\d]*$/
 
 export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     label,
@@ -17,8 +22,11 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
     maxLength = 0,
     tooltip,
     type,
+    uppercaseOnly,
+    disabled,
     ...props
 }) => {
+    const theme = useTheme()
     const { control, register } = useFormContext()
     const [showPassword, setShowPassword] = useState(false)
     const {
@@ -39,41 +47,49 @@ export const PasswordInput: FC<IPasswordInputProps & { tooltip?: string }> = ({
                     register(name).onBlur?.(e)
                     setShowPassword(true)
                 }}
-                type={showPassword ? 'password' : type ?? 'text'}
+                type={showPassword ? 'password' : 'text'}
                 endAdornment={
                     <IconButton
-                        onClick={() =>
+                        disabled={disabled}
+                        onClick={() => {
+                            if (disabled) {
+                                return
+                            }
                             setShowPassword((prev: boolean) => !prev)
-                        }
+                        }}
                     >
                         {showPassword ? (
-                            <VisibilityOffOutlined />
+                            <VisibilityOffOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
                         ) : (
-                            <VisibilityOutlined />
+                            <VisibilityOutlined
+                                sx={{ color: theme.palette.info.light }}
+                            />
                         )}
                     </IconButton>
                 }
                 value={field?.value ?? ''}
                 onChange={(e) => {
+                    let value = e.target.value.trimStart()
                     if (type === 'number') {
-                        if (numberRegex.test(e.target.value)) {
-                            if (
-                                maxLength &&
-                                e.target.value.length >= maxLength
-                            ) {
-                                return field.onChange(
-                                    e.target.value.slice(0, maxLength)
-                                )
-                            }
-                            return field.onChange(e.target.value)
-                        }
-                        e.preventDefault()
-                        return
+                        if (!numberRegex.test(value) && value !== '')
+                            return field.onChange(field.value)
                     }
-                    field.onChange(e.target.value)
+                    if (maxLength && e.target.value.length >= maxLength) {
+                        value = value.slice(0, maxLength)
+                    }
+                    if (uppercaseOnly) {
+                        value = value.toUpperCase()
+                    }
+                    return field.onChange(value)
                 }}
-                inputProps={{ maxLength }}
+                inputProps={{
+                    maxLength,
+                    inputMode: type === 'number' ? 'numeric' : 'text',
+                }}
                 {...props}
+                disabled={disabled}
             />
         </InputWrapper>
     )

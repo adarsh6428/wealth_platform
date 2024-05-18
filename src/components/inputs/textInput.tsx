@@ -1,7 +1,19 @@
 import { OutlinedInput, OutlinedInputProps } from '@mui/material'
 import { FC, useState } from 'react'
-import { useController, useFormContext } from 'react-hook-form'
-import { maskString } from 'src/utilities'
+import {
+    ControllerRenderProps,
+    FieldValues,
+    useController,
+    useFormContext,
+} from 'react-hook-form'
+import {
+    alphaNumericRegex,
+    alphabetsRegex,
+    alphabetsnospaceRegex,
+    getDecimalRegex,
+    maskString,
+    numberRegex,
+} from 'src/utilities'
 import { InputWrapper, InputWrapperProps } from '.'
 
 type ITextInputProps = OutlinedInputProps & {
@@ -11,6 +23,21 @@ type ITextInputProps = OutlinedInputProps & {
     variant?: 'light' | 'dark'
     tooltip?: InputWrapperProps['tooltip']
     maxLength?: number
+    alphabetsOnly?: boolean
+    alphabetsnospaceOnly?: boolean
+    formControlProps?: InputWrapperProps['formControlProps']
+    fullWidth?: boolean
+    onChangeAction?: (
+        value: string | number,
+        {
+            onChange,
+        }: {
+            onChange: ControllerRenderProps<FieldValues, string>['onChange']
+        }
+    ) => void
+    alphaNumericOnly?: boolean
+    allowDecimal?: boolean
+    decimalPlaces?: number
 }
 export const TextInput: FC<ITextInputProps> = ({
     label,
@@ -19,7 +46,15 @@ export const TextInput: FC<ITextInputProps> = ({
     variant = 'dark',
     tooltip,
     maxLength,
-    // type,
+    formControlProps,
+    fullWidth,
+    type,
+    onChangeAction,
+    alphabetsOnly = false,
+    alphabetsnospaceOnly = false,
+    alphaNumericOnly = false,
+    allowDecimal,
+    decimalPlaces,
     ...props
 }) => {
     const [isInputFocused, setIsInputFocused] = useState(false)
@@ -36,10 +71,11 @@ export const TextInput: FC<ITextInputProps> = ({
             label={label}
             error={!!error}
             helperText={error?.message}
+            formControlProps={formControlProps}
+            fullWidth
         >
             <OutlinedInput
                 {...register(name, {
-                    // valueAsNumber: type === 'number',
                     setValueAs: (value) =>
                         uppercaseOnly ? value?.toUpperCase() : value,
                 })}
@@ -50,7 +86,7 @@ export const TextInput: FC<ITextInputProps> = ({
                             : 'background.paper',
                     fontSize: 16,
                     fontWeight: 400,
-                    height: 50,
+                    borderRadius: '8px',
                 }}
                 onBlur={(e) => {
                     register(name).onBlur?.(e)
@@ -63,15 +99,44 @@ export const TextInput: FC<ITextInputProps> = ({
                         : field?.value ?? ''
                 }
                 onChange={(e) => {
-                    if (maxLength && e.target.value.length >= maxLength) {
-                        return field.onChange(
-                            e.target.value.slice(0, maxLength)
-                        )
-                    }
+                    let value = e.target.value.trimStart()
 
-                    field.onChange(e)
+                    if (
+                        type === 'number' &&
+                        (allowDecimal
+                            ? !getDecimalRegex(decimalPlaces).test(value)
+                            : !numberRegex.test(value)) &&
+                        value !== ''
+                    ) {
+                        field.onChange(field.value)
+                        onChangeAction?.(field.value, {
+                            onChange: field.onChange,
+                        })
+                        return
+                    }
+                    if (maxLength && e.target.value.length >= maxLength) {
+                        value = value.slice(0, maxLength)
+                    }
+                    if (uppercaseOnly) {
+                        value = value.toUpperCase()
+                    }
+                    if (alphabetsOnly) {
+                        value = value.replace(alphabetsRegex, '')
+                    }
+                    if (alphabetsnospaceOnly) {
+                        value = value.replace(alphabetsnospaceRegex, '')
+                    }
+                    if (alphaNumericOnly) {
+                        value = value.replace(alphaNumericRegex, '')
+                    }
+                    field.onChange(value)
+                    onChangeAction?.(value, { onChange: field.onChange })
                 }}
-                inputProps={{ maxLength }}
+                inputProps={{
+                    maxLength,
+                    inputMode: type === 'number' ? 'numeric' : 'text',
+                }}
+                type="text"
                 {...props}
             />
         </InputWrapper>

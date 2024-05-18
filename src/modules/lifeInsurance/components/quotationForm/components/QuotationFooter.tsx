@@ -1,5 +1,7 @@
 import { InfoOutlined } from '@mui/icons-material'
-import { Button, IconButton, Stack, Typography } from '@mui/material'
+import { LoadingButton } from '@mui/lab'
+import { IconButton, Stack, Typography } from '@mui/material'
+import React from 'react'
 import { ButtonContainer } from 'src/components'
 import {
     useCountryContext,
@@ -9,15 +11,17 @@ import {
 interface BottomButtonProps {
     amount?: number
     onClick?: () => void
-    btnText?: string
+    btnContent?: React.ReactNode
+    loading?: boolean
 }
 
 export const QuotationFooter = ({
     amount,
     onClick,
-    btnText = 'Next',
+    btnContent = 'Next',
+    loading = false,
 }: BottomButtonProps) => {
-    const { symbol } = useCountryContext()
+    const { formatCurrency } = useCountryContext()
     const { setOpenPremiumBreakDialog } = useLifeInsuranceQuotationContext()
     return (
         <ButtonContainer sx={{ pl: 1.5 }}>
@@ -33,9 +37,12 @@ export const QuotationFooter = ({
                             gap={1}
                             variant="h6"
                         >
-                            {symbol}
-                            {amount == null ? ' -' : Math.round(amount / 12)} /
-                            M
+                            {amount !== undefined
+                                ? formatCurrency(amount, {
+                                      notation: 'compact',
+                                  })
+                                : '-'}
+                            / M
                         </Typography>
                         <Typography
                             fontSize={11}
@@ -49,15 +56,16 @@ export const QuotationFooter = ({
                     <Typography variant="body2">Payable Premium</Typography>
                 </Stack>
             </Stack>
-            <Button
+            <LoadingButton
+                loading={loading}
                 type="submit"
                 onClick={onClick}
                 className="button"
                 variant="contained"
-                size="small"
+                // size="small"
             >
-                {btnText}
-            </Button>
+                {btnContent}
+            </LoadingButton>
         </ButtonContainer>
     )
 }

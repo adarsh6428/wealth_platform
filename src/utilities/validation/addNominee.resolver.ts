@@ -1,22 +1,28 @@
 import { maxDOB } from 'src/modules/addClient/constant'
-import { panRegex, yup } from '..'
+import { fullNameRegex, panRegex, yup } from '..'
 
-const nomineeSchema = yup.object().shape({
-    name: yup.string().required('Name is required'),
+export const nomineeSchema = yup.object().shape({
+    name: yup
+        .string()
+        .required('Name is required')
+        .matches(fullNameRegex, 'Name should only contain letters'),
     relation: yup.string().required('Relationship is required'),
     dob: yup.date().required('Date of birth is required'),
-    guardianName: yup.string().when(['dob'], {
-        is: (dob: Date) => dob > maxDOB,
-        then: (schema) =>
-            schema.required('Guardian name is required if nominee is minor'),
-    }),
-    guardianPan: yup
+    guardianName: yup
         .string()
         .nullable()
         .when(['dob'], {
             is: (dob: Date) => dob > maxDOB,
-            then: (schema) => schema.matches(panRegex, 'Invalid PAN number'),
+            then: (schema) =>
+                schema
+                    .required('Guardian name is required if nominee is minor')
+                    .matches(fullNameRegex, 'Name should only contain letters'),
         }),
+    guardianPan: yup
+        .string()
+        .transform((originalValue) => originalValue || undefined)
+        .matches(panRegex, 'Invalid PAN number')
+        .nullable(),
     pan: yup
         .string()
         .required('PAN Number is required')
@@ -25,11 +31,10 @@ const nomineeSchema = yup.object().shape({
         .number()
         .required('Share is required')
         .max(100, 'Share cannot be more than 100%')
-        .min(0, 'Should be atleast 0%'),
+        .min(1, 'Should be atleast 1%'),
     id: yup.number().required(),
     nomineeId: yup.string().nullable(),
     isActive: yup.boolean(),
-    isAuthenticated: yup.boolean(),
 })
 export const addNomineeSchema = yup.object().shape({
     nominees: yup
@@ -44,6 +49,8 @@ export const addNomineeSchema = yup.object().shape({
                 .reduce((acc, curr) => acc + Number(curr.share), 0)
             return totalShare === 100
         }),
+    isAuthenticated: yup.boolean(),
+    returnUrl: yup.string().nullable(),
 })
 
 export type TNomineeDetailsFormSchema = yup.InferType<typeof addNomineeSchema>

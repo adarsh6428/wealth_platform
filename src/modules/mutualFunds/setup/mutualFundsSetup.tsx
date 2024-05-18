@@ -1,18 +1,15 @@
-import { InfoOutlined } from '@mui/icons-material'
-import { Box } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
-import { FormStepper, Header } from 'src/components'
+import { Container } from '@mui/material'
+import { useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useViewPort } from 'src/hooks'
 import {
     EFundSetupSteps,
-    useMutualFundsContext,
+    useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
 import { MutualFundsSetupStatus } from '.'
-import {
-    FatcaRegistration,
-    MandateRegistration,
-    MutualFundsAccountSetup,
-    NomineeDetails,
-} from './components'
+import { InvestingAccountWrapper } from './InvestingAccountWrapper'
+import { FatcaRegistration, MandateRegistration } from './components'
+import { NomineeWrapper } from './components/nominee'
 
 export const fundSetupSteps = [
     'Investing Account Details',
@@ -21,53 +18,42 @@ export const fundSetupSteps = [
     'FATCA',
 ] as EFundSetupSteps[]
 export const FundSetupForm = () => {
-    const {
-        activeFundSetupStep,
-        setActiveFundSetupStep,
-        isMutualFundSetupComplete,
-    } = useMutualFundsContext()
-    const navigate = useNavigate()
+    const { activeFundSetupStep } = useMFSetupFormContext()
+    const [searchParam] = useSearchParams()
+    const userType = searchParam.get('investingFor')
+    const { isMobile } = useViewPort()
+
+    const filteredFundSetupSteps = useMemo(() => {
+        const userTypeSteps = {
+            self: fundSetupSteps,
+            minor: fundSetupSteps.filter(
+                (step) => step !== EFundSetupSteps.nomineeDetails
+            ),
+            joint: fundSetupSteps,
+        }
+
+        return (
+            userTypeSteps[userType as keyof typeof userTypeSteps] ??
+            fundSetupSteps
+        )
+    }, [userType])
+
     return (
-        <Box>
-            <MutualFundsSetupStatus isPending={!isMutualFundSetupComplete} />
-            <Header
-                options={{
-                    icon: {
-                        secondary: <InfoOutlined />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Mutual Fund Setup',
-                        subtitle: 'Rohan Vikram Sharma',
-                    },
-                }}
-            />
-            <FormStepper
-                showControls
-                variant="secondary"
-                onChange={(step: EFundSetupSteps) =>
-                    setActiveFundSetupStep(step)
-                }
-                activeStep={activeFundSetupStep}
-                steps={fundSetupSteps.map((steps) => ({
-                    label: steps,
-                    value: steps,
-                }))}
-            />
+        <Container disableGutters={isMobile} sx={{ height: '100dvh' }}>
+            <MutualFundsSetupStatus />
+
             {activeFundSetupStep === EFundSetupSteps.accountSetup && (
-                <MutualFundsAccountSetup />
+                <InvestingAccountWrapper />
             )}
             {activeFundSetupStep === EFundSetupSteps.nomineeDetails && (
-                <NomineeDetails />
-            )}
-            {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
-                <MandateRegistration />
+                <NomineeWrapper />
             )}
             {activeFundSetupStep === EFundSetupSteps.fatcaRegistration && (
                 <FatcaRegistration />
             )}
-        </Box>
+            {activeFundSetupStep === EFundSetupSteps.mandateRegistration && (
+                <MandateRegistration />
+            )}
+        </Container>
     )
 }

@@ -1,7 +1,8 @@
 import { LabelWithValue } from 'src/utilities'
 
 export interface IDynamicDropdown extends IGenericInsuranceField {
-    fieldType: 'dropdown'
+    level: number
+    isPTDependent: boolean
 }
 export interface IGenericInsuranceField {
     fieldType: string

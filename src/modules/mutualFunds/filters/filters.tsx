@@ -1,8 +1,8 @@
 import { Button, OutlinedInput, Stack } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
 import {
-    AutoCompleteInput,
     ButtonContainer,
+    CustomAutoComplete,
     MultiSelectInput,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -36,7 +36,7 @@ export const Filters = (handleParamsOnApplyFilter: {
 
     return (
         <Stack height="100%">
-            <Stack p={2}>
+            <Stack p={2} pl={isDesktop ? 0 : 'inherit'}>
                 <MultiSelectInput
                     label="Category"
                     options={categoryOptions}
@@ -46,10 +46,11 @@ export const Filters = (handleParamsOnApplyFilter: {
                         setFilterOptions({
                             ...filterOptions,
                             Category: event.target.value as string[],
+                            subCategory: [],
                         })
                     }}
                 />
-                <AutoCompleteInput
+                <CustomAutoComplete
                     limitTags={2}
                     label="Sub Category"
                     options={subCategoryOptions}
@@ -90,7 +91,7 @@ export const Filters = (handleParamsOnApplyFilter: {
                     }}
                 />
 
-                <AutoCompleteInput
+                <CustomAutoComplete
                     limitTags={1}
                     label="AMC"
                     options={amcFilterOptions}

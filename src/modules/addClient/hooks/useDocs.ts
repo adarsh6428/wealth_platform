@@ -1,12 +1,14 @@
 import { AxiosResponse } from 'axios'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from 'react-query'
 import { useSearchParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import {
     EAddClientSteps,
     IClientInfo,
     useAddClientContext,
+    useCustomerContext,
 } from 'src/providers'
 import {
     IArtifacts,
@@ -15,18 +17,57 @@ import {
     Nullable,
     makeBase64,
 } from 'src/utilities'
+import { useCustomerStore } from '.'
+import { IDocs } from '../components'
 
-export const useDocs = ({
-    setUploadedDocs,
-}: {
-    setUploadedDocs: React.Dispatch<
-        React.SetStateAction<Nullable<IUploadedDocs>>
-    >
-}) => {
-    const [searchParam] = useSearchParams()
-    const customerId = searchParam.get('id')
-    const { clientData, setClientData, isSkippingKyc, setActiveStep } =
-        useAddClientContext()
+export const useDocs = () => {
+    const { customerId, setAddClientStepStore } = useCustomerStore()
+    const [searchParam, setSearchParam] = useSearchParams()
+    const [uploadedDocs, setUploadedDocs] = useState<Nullable<IUploadedDocs>>({
+        customerId,
+    })
+
+    const {
+        clientData,
+        setClientData,
+        isSkippingKyc,
+        setActiveStep,
+        setIsAddClientOpen,
+        setForwardAction,
+        updateErrorMessage,
+        setIsStepperNextDisable,
+        requiredDocsFormat,
+    } = useAddClientContext()
+
+    const { getCustomer } = useCustomerContext()
+
+    const documentFields = useMemo(
+        () =>
+            requiredDocsFormat?.reduce(
+                (
+                    acc: {
+                        mandatory: IArtifacts[]
+                        notMandatory: IArtifacts[]
+                    },
+                    curr: IArtifacts
+                ) => {
+                    if (curr.ismandatory) {
+                        return { ...acc, mandatory: [...acc.mandatory, curr] }
+                    }
+                    return { ...acc, notMandatory: [...acc.notMandatory, curr] }
+                },
+                { mandatory: [], notMandatory: [] }
+            ),
+        [requiredDocsFormat]
+    )
+
+    const handleUploadDialog = useCallback(
+        (type: string) => {
+            searchParam.set('upload', type)
+            setSearchParam(searchParam)
+        },
+        [searchParam, setSearchParam]
+    )
 
     const handleSetUploadedDocs = useCallback(
         async ({ img, value }: { img: File; value: IArtifacts }) => {
@@ -41,6 +82,7 @@ export const useDocs = ({
                     artifacts: [
                         ...(p?.artifacts ?? []),
                         {
+                            custDocID: 0,
                             imagefile: base64File.slice(
                                 base64File.indexOf(',') + 1
                             ),
@@ -101,11 +143,14 @@ export const useDocs = ({
 
         {
             onSuccess: (res) => {
+                setClientData((prev) =>
+                    // if (!prev) return null
+                    ({
+                        ...(prev as IClientInfo),
+                        docs: res?.data?.response,
+                    })
+                )
                 handleGetRequiredDocument()
-                setClientData({
-                    ...clientData!,
-                    docs: res?.data?.response,
-                })
             },
             onError: (err) => console.log(err),
             enabled: !clientData?.docs && !!customerId,
@@ -114,41 +159,149 @@ export const useDocs = ({
 
     const sendDocs = useMutation(
         ['submitDocs'],
-        (data: Nullable<ISendUploadedDocs>) =>
-            authAxios.post(getApiUrl('submitDocs'), data),
+        (
+            data: Nullable<
+                ISendUploadedDocs & {
+                    isSaveAndExit: boolean
+                }
+            >
+        ) => authAxios.post(getApiUrl('submitDocs'), data),
         {
-            onSuccess: () => {
-                getFetchedDocuments.refetch()
-                setActiveStep(EAddClientSteps.addBankAccounts)
+            onSuccess: (_, payload) => {
+                if (payload?.isSaveAndExit) {
+                    setIsAddClientOpen(false)
+                    getFetchedDocuments.refetch()
+                    return
+                }
+                getFetchedDocuments.refetch().then(() => {
+                    if (areRequiredDocsUploaded) {
+                        setActiveStep(EAddClientSteps.addBankAccounts)
+                    }
+                })
+                toast.success('Documents uploaded successfully')
+                getCustomer.refetch()
             },
             onError: (err) => console.log(err),
         }
     )
 
-    const handleUploadDocument = (docs: Nullable<IUploadedDocs>) => {
-        if (!docs?.artifacts) {
-            setActiveStep(EAddClientSteps.addBankAccounts)
+    const handleUploadDocument = useCallback(
+        (docs: Nullable<IUploadedDocs>, isSaveAndExit: boolean = false) => {
+            if (!docs?.artifacts) {
+                setActiveStep(EAddClientSteps.addBankAccounts)
+                return
+            }
+
+            const docsToUpload = docs?.artifacts?.flatMap((doc) => {
+                if (doc.type.length === 1) {
+                    return {
+                        ...doc,
+                        type: doc.type[0],
+                    }
+                }
+                const docsArray = doc.type.map((type) => ({ ...doc, type }))
+                return docsArray
+            })
+            sendDocs.mutate({
+                customerId: docs.customerId,
+                artifacts: docsToUpload,
+                isSaveAndExit,
+            })
+        },
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [sendDocs.mutate, setActiveStep]
+    )
+
+    const onSaveAndExit = () => {
+        setAddClientStepStore(EAddClientSteps.addDoc)
+        if (uploadedDocs?.artifacts) {
+            handleUploadDocument(uploadedDocs, true)
             return
         }
-        const docsToUpload = docs.artifacts.flatMap((doc) => {
-            if (doc.type.length === 1) {
-                return {
-                    ...doc,
-                    type: doc.type[0],
+        setIsAddClientOpen(false)
+    }
+
+    const fetchedDocsFormat: IDocs[] | undefined = useMemo(
+        () =>
+            clientData?.docs?.reduce((acc: IDocs[], current) => {
+                const foundRepeatingObj = acc?.some(
+                    (obj) => obj.shortname === current.shortname
+                )
+                if (foundRepeatingObj) {
+                    const result = acc?.map((doc) => {
+                        if (
+                            doc.shortname === current.shortname &&
+                            !doc.type.includes(current.type)
+                        ) {
+                            return {
+                                ...doc,
+                                type: [...doc.type, current.type],
+                            }
+                        }
+                        return doc
+                    })
+
+                    return result
                 }
-            }
-            const docsArray = doc.type.map((type) => ({ ...doc, type }))
-            return docsArray
+                return [...acc, { ...current, type: [current.type] }]
+            }, []),
+        [clientData]
+    )
+
+    const areRequiredDocsUploaded = useMemo(
+        () =>
+            documentFields?.mandatory.every((doc) => {
+                if (doc?.doclabel === 'both') {
+                    return (
+                        clientData?.docs?.some(
+                            (fetchedDoc) =>
+                                fetchedDoc.shortname === doc.subtypevalue &&
+                                fetchedDoc.label === 'front'
+                        ) &&
+                        clientData?.docs?.some(
+                            (fetchedDoc) =>
+                                fetchedDoc.shortname === doc.subtypevalue &&
+                                fetchedDoc.label === 'back'
+                        )
+                    )
+                }
+                return clientData?.docs?.some(
+                    (fetchedDoc) => fetchedDoc.shortname === doc.subtypevalue
+                )
+            }),
+        [documentFields?.mandatory, clientData?.docs]
+    )
+
+    useEffect(() => {
+        setForwardAction({
+            callback: () => handleUploadDocument(uploadedDocs, false),
         })
 
-        sendDocs.mutate({
-            customerId: docs.customerId,
-            artifacts: docsToUpload,
-        })
-    }
+        return () => {
+            setForwardAction({
+                callback: () => {},
+            })
+        }
+    }, [handleUploadDocument, setForwardAction, uploadedDocs])
+
+    useEffect(() => {
+        setIsStepperNextDisable(!areRequiredDocsUploaded)
+        return () => {
+            setIsStepperNextDisable(false)
+        }
+    }, [areRequiredDocsUploaded, setIsStepperNextDisable])
+
     return {
+        uploadedDocs,
         handleGetRequiredDocument,
         handleUploadDocument,
         handleSetUploadedDocs,
+        onSaveAndExit,
+        documentFields,
+        areRequiredDocsUploaded,
+        isApiCalling: sendDocs.isLoading,
+        handleUploadDialog,
+        isFetchingDocs: getFetchedDocuments.isFetching,
     }
 }

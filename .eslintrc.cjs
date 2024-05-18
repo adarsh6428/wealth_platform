@@ -39,6 +39,7 @@ module.exports = {
         'react/no-unstable-nested-components': 'off',
         'consistent-return': 'off',
         'react/jsx-key': 'error',
+        'no-nested-ternary': 'warn',
     },
     settings: {
         'import/resolver': {

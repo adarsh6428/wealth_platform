@@ -405,6 +405,18 @@ export const CustomiseHealthPlan = () => {
                                     {addon}
                                 </Button>
                             ))}
+                            <Button color="info" variant="contained">
+                                Personal Accident
+                            </Button>
+                            <Button
+                                variant="contained"
+                                sx={{
+                                    background:
+                                        theme.palette.common.lightThemeBlue,
+                                }}
+                            >
+                                Critical Illness
+                            </Button>
                         </Box>
 
                         <DividerElement />
@@ -560,7 +572,7 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         fontSize: '11px',
         fontWeight: '700',
         padding: theme.spacing(0.5),
-        background: '#268653',
+        background: theme.palette.common.greenWarm,
         borderRadius: theme.spacing(0.5),
     },
     '.footer-container': {

@@ -1,4 +1,4 @@
-/* eslint-disable no-var */
+/* eslint-disable */
 var websiteUrl = window.location.origin + '/'
 var AgeCount = 0
 var CompanyID = $('#HdnCompanyId').val()

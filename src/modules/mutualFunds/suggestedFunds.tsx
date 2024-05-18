@@ -1,9 +1,6 @@
-import { Close, InfoOutlined, Search, Star } from '@mui/icons-material'
+import { Close, InfoOutlined, Search } from '@mui/icons-material'
 import {
-    Box,
     Button,
-    Card,
-    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -17,11 +14,17 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ButtonContainer, DarkPaper, Header } from 'src/components'
+import {
+    ButtonContainer,
+    DarkPaper,
+    Header,
+    LoadingAnimation,
+} from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
 import { IFilterOptionsProps, IFundDetails } from 'src/utilities'
 import { GoalsSchema } from '../goalsV2/goals.constants'
+import { FundCard } from './FundCard'
 import { sortOptions } from './dummyData'
 import { AppliedFilters, Filters, SortBy } from './filters'
 import { useSuggestedFunds } from './hooks'
@@ -100,67 +103,13 @@ const RenderFunds = ({ fund }: { fund: IFundDetails }) => {
     const { customerId, goalId } = useParams()
     return (
         <Link
-            to={`/${customerId}/mutual-funds/${goalId}/${fund?.mStarID}/details`}
+            to={`/${customerId}/mutual-funds${
+                goalId ? `/${goalId}` : ''
+            }/${fund?.mStarID}/details`}
             key={fund?.mStarID}
             style={{ textDecoration: 'none' }}
         >
-            <Card className="fund-card">
-                <Stack direction="row" justifyContent="space-between" gap={2}>
-                    <Stack direction="row" gap={2}>
-                        <Box
-                            height="45px"
-                            minWidth="45px"
-                            borderRadius={2}
-                            bgcolor="background.default"
-                        />
-                        <Typography
-                            variant="overline"
-                            textTransform="inherit"
-                            lineHeight={2}
-                            sx={{
-                                wordBreak: 'break-word',
-                            }}
-                        >
-                            {fund.fundName}
-                        </Typography>
-                    </Stack>
-                    <Stack direction="column" gap={1}>
-                        <Typography variant="h6" textAlign="end">
-                            {' '}
-                            {Number(fund.return1Yr).toFixed(1)}%
-                        </Typography>
-                        <Typography
-                            textAlign="end"
-                            variant="subtitle2"
-                            fontSize={11}
-                        >
-                            1Y CAGR
-                        </Typography>
-                    </Stack>
-                </Stack>
-                <Stack direction="row" justifyContent="space-between">
-                    <Typography variant="body1" fontSize={11}>
-                        Exp. Ratio&nbsp;
-                        {fund.netExpenseRatio}%
-                    </Typography>
-                    <Stack direction="row">
-                        {Array.from(
-                            {
-                                length: Number(fund.ratingOverall),
-                            },
-                            (_, index) => (
-                                <Star
-                                    key={(fund?.mStarID ?? 0) + index}
-                                    fontSize="small"
-                                    sx={{
-                                        color: 'common.yellow',
-                                    }}
-                                />
-                            )
-                        )}
-                    </Stack>
-                </Stack>
-            </Card>
+            <FundCard fund={fund} cardProps={{ className: 'fund-card' }} />
         </Link>
     )
 }
@@ -243,7 +192,7 @@ export function SuggestedMutualFunds() {
 
                     text: {
                         title: 'Suggested Mutual Funds',
-                        subtitle: `Goal: ${goalName}`,
+                        subtitle: goalName ? `Goal: ${goalName}` : '',
                     },
                 }}
             />
@@ -269,19 +218,21 @@ export function SuggestedMutualFunds() {
                             Search
                         </Typography>
                         <Stack
-                            display="flex"
-                            flexDirection="row"
-                            justifyContent="space-between"
-                            alignItems="center"
+                        // display="flex"
+                        // flexDirection="row"
+                        // justifyContent="space-between"
+                        // alignItems="center"
                         >
                             <Typography
                                 display={isDesktop ? 'flex' : 'none'}
                                 flex={1}
                                 variant="h4"
                                 fontWeight={800}
+                                sx={{ pb: isDesktop ? 2 : 'inherit' }}
                             >
                                 All Mutual Funds
                             </Typography>
+
                             <Stack
                                 flex={1}
                                 display="flex"
@@ -289,7 +240,25 @@ export function SuggestedMutualFunds() {
                                 gap={2}
                             >
                                 <TextField
-                                    sx={{ flex: 1 }}
+                                    sx={{
+                                        flex: 1,
+                                        '.MuiOutlinedInput-notchedOutline': {
+                                            border: `1px solid ${theme.palette.grey[500]}`,
+                                        },
+                                        width: isDesktop
+                                            ? 'max-content'
+                                            : 'inherit',
+                                    }}
+                                    InputProps={{
+                                        endAdornment: (
+                                            <Search fontSize="large" />
+                                        ),
+                                        sx: {
+                                            backgroundColor:
+                                                theme.palette.common.black,
+                                            borderRadius: 3,
+                                        },
+                                    }}
                                     placeholder="Search Mutual Funds"
                                     value={searchParam.get('search') ?? ''}
                                     onChange={(e) => {
@@ -302,25 +271,17 @@ export function SuggestedMutualFunds() {
                                         })
                                         if (limit !== 20) setLimit(20)
                                     }}
-                                    InputProps={{
-                                        endAdornment: (
-                                            <Search fontSize="large" />
-                                        ),
-                                        style: {
-                                            backgroundColor:
-                                                theme.palette.common.black,
-                                            border: '2px solid grey',
-                                            borderRadius: 14,
-                                        },
-                                    }}
                                 />
 
                                 <Select
                                     sx={{
                                         display: isDesktop ? 'flex' : 'none',
                                         flex: 1,
+                                        backgroundColor:
+                                            theme.palette.background.paper,
+                                        borderRadius: 4,
                                     }}
-                                    label="Sort By"
+                                    // label="Sort By"
                                     value={searchParam.get('sortBy') ?? ''}
                                     onChange={(e) => {
                                         const np = new URLSearchParams(
@@ -356,10 +317,7 @@ export function SuggestedMutualFunds() {
                         </Typography>
                         {getRecommendedMutualFunds.isLoading ||
                         applyMFFilters.isLoading ? (
-                            <CircularProgress
-                                color="secondary"
-                                sx={{ justifySelf: 'center' }}
-                            />
+                            <LoadingAnimation />
                         ) : (
                             <>
                                 {paginatedFunds.map((fund) => (

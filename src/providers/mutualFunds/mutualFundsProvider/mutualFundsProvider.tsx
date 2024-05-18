@@ -10,56 +10,38 @@ import {
 } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
+import { FREQUENCIES_WITHOUT_DATE } from 'src/modules/mutualFunds'
+import { useLoginStore } from 'src/providers'
 import {
+    IAddToCartRequest,
     ICart,
     ICartDetails,
     IFilterOptions,
     IFundDetails,
+    IFundInfo,
     IInvestmentOptionsDetails,
-    ISendOTP,
+    IMFResp,
     IUnselectCart,
-    IVerifyOTP,
-    mandateRegistrationResolver,
-    yup,
+    Nullable,
 } from 'src/utilities'
-import { EFundSetupSteps, MutualFundsContext } from './context'
+import { MutualFundsContext } from './context'
 
-export type TMandateFormSchema = yup.InferType<typeof mandateRegistrationSchema>
-
-interface IAddToCartRequest {
-    customerid?: string
-    mstarid?: string
-    type: string
-    amount: number
-    sipdate?: number
-    sipfreq?: string
-    noOfInstallments: number
-    folionumber: string
-    mandateid?: number
-    goalorfinancialsecuritylink: string
-    dividendreinestmentflag: string
-    orderType: string
-    allRedeem: boolean
-}
-const { mandateRegistrationSchema } = mandateRegistrationResolver()
 export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const [isMutualFundSetupComplete, setIsMutualFundSetupComplete] =
         useState(false)
-    const [sendOTPAPIResponse, setSendOTPAPIResponse] = useState<ISendOTP>()
-    const [verifyOTPAPIResponse, setVerifyOTPAPIResponse] =
-        useState<IVerifyOTP>()
-    const [MFCartResponse, setMFCartResponse] = useState<ICart[]>([])
+
+    const [MFCartResponse, setMFCartResponse] = useState<IMFResp[]>([])
     const [mutualFundsCart, setMutualFundsCart] = useState<ICart[]>([])
-    const [isFundSetupStatusOpen, setIsFundSetupStatusOpen] = useState(true)
+
     const [searchParam, setSearchParam] = useSearchParams()
     const [investmentOptionsDetails, setInvestmentOptionsDetails] =
         useState<IInvestmentOptionsDetails>()
 
-    const [mandateDetails, setMandateDetails] = useState<TMandateFormSchema>(
-        {} as TMandateFormSchema
-    )
+    const [fundDetails, setFundDetails] = useState<Nullable<IFundInfo>>(null)
+
+    const { loggedInData: userLoggedInData } = useLoginStore()
     const navigate = useNavigate()
-    const [showMandateResult, setShowMandateResult] = useState(false)
+
     const [filterOptions, setFilterOptions] = useState<IFilterOptions>({
         Category: searchParam.get('Category')?.split(',') || [],
         subCategory:
@@ -94,17 +76,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 })) || [],
     })
 
-    const activeFundSetupStep = (searchParam.get('activeStep') ??
-        EFundSetupSteps.accountSetup) as EFundSetupSteps
-
-    const setActiveFundSetupStep = useCallback(
-        (step: EFundSetupSteps) => {
-            const param = new URLSearchParams(searchParam)
-            param.set('activeStep', step)
-            setSearchParam(param)
-        },
-        [searchParam, setSearchParam]
-    )
     const { pathname } = useLocation()
 
     const [funds, setFunds] = useState<IFundDetails[]>([])
@@ -114,17 +85,22 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const bseId = searchParam.get('bseId')
 
     const getMFCart = useQuery(
-        ['getMFCart'],
+        ['getMFCartByBseId', customerId, BSEStarClientCode ?? bseId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
-                getApiUrl('getMFCart', { customerId: customerId ?? '' })
+                getApiUrl('getMFCartByBseId', {
+                    BSEStarClientCode: BSEStarClientCode ?? bseId ?? '',
+                })
             ),
         {
             onSuccess: (res) => {
                 setMutualFundsCart(res?.data?.response)
             },
             onError: (error) => console.log(error),
-            enabled: pathname.includes('cart') && !!customerId,
+            enabled:
+                pathname.includes('cart') &&
+                !!customerId &&
+                (!!BSEStarClientCode || !!bseId),
         }
     )
 
@@ -134,7 +110,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             authAxios.get(
                 getApiUrl('sendAuthenticationLink', {
                     customerId: customerId ?? '',
-                    BSEStarClientCode: bseId ?? '',
+                    BSEStarClientCode: BSEStarClientCode ?? bseId ?? '',
                 })
             ),
 
@@ -170,30 +146,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         }
     )
 
-    const sendOtp = useMutation(
-        ['sendOtp'],
-        (data: ISendOTP) => authAxios.post(getApiUrl('sendOtp'), data),
-        {
-            onSuccess: (res) => {
-                if (res.data.statusMsg === 'Success') {
-                    setSendOTPAPIResponse(res.data.response)
-                }
-            },
-            onError: (error) => console.log(error),
-        }
-    )
-
-    const VerifyOtp = useMutation(
-        ['VerifyOtp'],
-        (data: IVerifyOTP) => authAxios.post(getApiUrl('VerifyOtp'), data),
-        {
-            onSuccess: (res) => {
-                setVerifyOTPAPIResponse(res.data)
-                navigate('/CustomerAuthorisation/TransactionSuccess')
-            },
-            onError: (error) => console.log(error),
-        }
-    )
     const postToCart = useMutation(
         ['addToCart'],
         (data: IAddToCartRequest) =>
@@ -262,11 +214,13 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const getRecommendedMutualFunds = useQuery(
         ['getRecommendedMutualFunds', { customerId, goalId }],
         (): Promise<AxiosResponse> =>
-            authAxios.get(
+            authAxios.post(
                 getApiUrl('getRecommendedMutualFunds', {
                     customerId: customerId ?? '',
-                    goalId: goalId ?? '',
-                })
+                }),
+                {
+                    goalId: goalId ?? null,
+                }
             ),
         {
             onSuccess: (res) => {
@@ -290,21 +244,22 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                     new Set(resData?.map((fund) => fund.indianRiskLevel))
                 )
 
-                setFilterOptions({
-                    Category: appliedCategoryOptions || [],
-                    subCategory:
-                        appliedSubCategoryOptions?.map((subCategory) => ({
-                            label: subCategory,
-                            value: subCategory,
-                        })) || [],
-                    risk: searchParam.get('risk') ? appliedRiskOptions : [],
-                    rating: appliedRatingOptions,
-                    AMC:
-                        appliedAMCOptions?.map((amc) => ({
-                            label: amc,
-                            value: amc,
-                        })) || [],
-                })
+                if (searchParam.get('recommended') === 'true')
+                    setFilterOptions({
+                        Category: appliedCategoryOptions || [],
+                        subCategory:
+                            appliedSubCategoryOptions?.map((subCategory) => ({
+                                label: subCategory,
+                                value: subCategory,
+                            })) || [],
+                        risk: searchParam.get('risk') ? appliedRiskOptions : [],
+                        rating: appliedRatingOptions,
+                        AMC:
+                            appliedAMCOptions?.map((amc) => ({
+                                label: amc,
+                                value: amc,
+                            })) || [],
+                    })
                 const params = new URLSearchParams(searchParam)
                 params.set('Category', appliedCategoryOptions?.join(',') ?? '')
                 params.set(
@@ -315,6 +270,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 params.set('risk', appliedRiskOptions?.join(',') ?? '')
                 params.set('rating', appliedRatingOptions?.join(',') ?? '')
                 params.set('AMC', appliedAMCOptions.join(','))
+                params.set('sortBy', 'returns')
                 setSearchParam(params, { replace: true })
             },
             onError: (error) => {
@@ -323,8 +279,8 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             },
             enabled:
                 !!customerId &&
-                !!goalId &&
-                (searchParam.get('recommended') === 'true' || !funds.length),
+                !!goalId && // this condition will be removed in future
+                searchParam.get('recommended') === 'true',
         }
     )
 
@@ -334,21 +290,35 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             //     const currentCart = prevCart || []
             //     return [...currentCart, values]
             // })
+            const agentId = userLoggedInData?.userid ?? ''
+
             postToCart.mutate(
                 {
+                    agentId,
                     customerid: customerId,
                     mstarid: fundId,
+                    bseregistrationid: values.bseregistrationid,
                     type: values?.investmentType,
                     amount: values?.formValues?.amount,
-                    sipdate: Number(values?.formValues?.date?.slice(-2)),
+                    sipdate: FREQUENCIES_WITHOUT_DATE.includes(
+                        values?.formValues?.frequency?.toUpperCase() ?? ''
+                    )
+                        ? undefined
+                        : Number(values?.formValues?.date) || undefined,
                     sipfreq: values?.formValues?.frequency,
                     goalorfinancialsecuritylink: values?.formValues?.goal,
-                    folionumber: values?.formValues?.folio.toString(),
+                    folioId:
+                        values.formValues?.folio.toString() === '0'
+                            ? null
+                            : values?.formValues?.folio.toString(),
                     mandateid: Number(values?.formValues?.mandate),
                     noOfInstallments: Number(values?.formValues?.installments),
                     dividendreinestmentflag:
                         values.formValues.dividendreinestmentflag,
-                    orderType: 'Purchase',
+                    orderType: values?.formValues?.orderType
+                        ? values?.formValues?.orderType
+                        : 'Purchase',
+                    folionumber: values?.folioNumber || null,
                     allRedeem: false,
                 },
                 {
@@ -356,31 +326,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
                 }
             )
         },
-        [customerId, fundId, postToCart]
-    )
-    const sendOtpCustomerAuth = useCallback(
-        (values: ISendOTP) => {
-            sendOtp.mutate({
-                customerId: customerId ?? '',
-                cartIds: values.cartIds,
-            })
-        },
-        [customerId, sendOtp]
-    )
-
-    const verifyOtpCustomerAuth = useCallback(
-        (values: IVerifyOTP) => {
-            VerifyOtp.mutate({
-                type: values.type ?? '',
-                otp: values.otp ?? '',
-                otpRefId: values.otpRefId ?? 0,
-                cartIds: values.cartIds,
-                bseStarClientCode: values.bseStarClientCode,
-                emailId: values.emailId,
-                phoneNo: values.phoneNo,
-            })
-        },
-        [VerifyOtp]
+        [customerId, fundId, postToCart, userLoggedInData?.userid]
     )
 
     const removeFromCart = useCallback(
@@ -419,6 +365,21 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
         [unselectMFCart]
     )
 
+    const getMutualFundDetails = useQuery(
+        ['getMutualFundDetails'],
+        (): Promise<AxiosResponse> =>
+            authAxios.get(
+                getApiUrl('getMutualFundDetails', { fundId: fundId ?? '' })
+            ),
+        {
+            onSuccess: (res) => {
+                setFundDetails(res?.data.response)
+            },
+            onError: (error) => console.log(error),
+            enabled: !!fundId,
+        }
+    )
+
     const getInvestmentOptionsDetails = useQuery(
         ['getSipLumpsumDetails', { fundId }],
         (): Promise<AxiosResponse> =>
@@ -436,10 +397,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
 
     const value = useMemo(
         () => ({
-            mandateDetails,
-            setMandateDetails,
-            showMandateResult,
-            setShowMandateResult,
+            fundDetails,
             addToCart,
             mutualFundsCart,
             removeFromCart,
@@ -448,14 +406,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             unSelectMFCartForAuth,
             sendAuthLink,
             getMutualFundCartDetailsForAuth,
-            sendOtpCustomerAuth,
-            verifyOtpCustomerAuth,
-            sendOTPAPIResponse,
-            verifyOTPAPIResponse,
-            activeFundSetupStep,
-            setActiveFundSetupStep,
-            isFundSetupStatusOpen,
-            setIsFundSetupStatusOpen,
             isMutualFundSetupComplete,
             setIsMutualFundSetupComplete,
             funds,
@@ -466,8 +416,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             setFilterOptions,
         }),
         [
-            mandateDetails,
-            showMandateResult,
+            fundDetails,
             addToCart,
             mutualFundsCart,
             removeFromCart,
@@ -476,13 +425,6 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
             unSelectMFCartForAuth,
             sendAuthLink,
             getMutualFundCartDetailsForAuth,
-            sendOtpCustomerAuth,
-            verifyOtpCustomerAuth,
-            sendOTPAPIResponse,
-            verifyOTPAPIResponse,
-            activeFundSetupStep,
-            setActiveFundSetupStep,
-            isFundSetupStatusOpen,
             isMutualFundSetupComplete,
             funds,
             investmentOptionsDetails,

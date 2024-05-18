@@ -1,6 +1,7 @@
 import { Close } from '@mui/icons-material'
 import { Dialog } from '@mui/material'
 import { DarkPaper, FormStepper, Header } from 'src/components'
+import { useViewPort } from 'src/hooks'
 import { EMinorAccountSetupSteps, useMFSetupFormContext } from 'src/providers'
 import { MinorDetailsAndDocs } from '.'
 import { MinorBankAccountDetails } from './minorBankDetails'
@@ -22,8 +23,23 @@ export const MinorAccountSetup = ({
     activeStep,
 }: IMinorAccountSetupProps) => {
     const { setMinorDetails } = useMFSetupFormContext()
+    const { isMobile } = useViewPort()
     return (
-        <Dialog open={isAddingForMinor} fullScreen PaperComponent={DarkPaper}>
+        <Dialog
+            open={isAddingForMinor}
+            // fullScreen
+            PaperComponent={DarkPaper}
+            PaperProps={{
+                sx: {
+                    maxHeight: '100%',
+                    height: '100%',
+                    m: 0,
+                },
+            }}
+            fullWidth
+            maxWidth="md"
+            fullScreen={isMobile}
+        >
             <Header
                 disableBack
                 centerAligned={false}
@@ -52,7 +68,9 @@ export const MinorAccountSetup = ({
                 }))}
             />
             {activeStep === EMinorAccountSetupSteps.detailsAndDocs && (
-                <MinorDetailsAndDocs />
+                <MinorDetailsAndDocs
+                    setIsAddingForMinor={setIsAddingForMinor}
+                />
             )}
             {activeStep === EMinorAccountSetupSteps.addBankAccount && (
                 <MinorBankAccountDetails

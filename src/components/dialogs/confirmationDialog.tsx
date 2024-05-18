@@ -1,12 +1,13 @@
 import {
     Button,
+    ButtonProps,
     Dialog,
     Stack,
     Typography,
-    ButtonProps,
     TypographyProps,
 } from '@mui/material'
-import { FC } from 'react'
+import { FC, PropsWithChildren } from 'react'
+import { useOverrideFlutterBack } from 'src/hooks/useOverrideFlutterBack'
 import { SlideUpTransition } from '../animations'
 
 export interface IConfirmationDialogProps {
@@ -15,6 +16,7 @@ export interface IConfirmationDialogProps {
     description?: string
     cancelText: string
     confirmText: string
+    icon?: React.ReactNode
     onConfirm: () => void
     onClose: () => void
     buttonProps?: {
@@ -26,9 +28,13 @@ export interface IConfirmationDialogProps {
         title?: TypographyProps
         description?: TypographyProps
     }
+    resetGoBack?: () => void
+    children?: React.ReactNode
 }
 
-export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
+export const ConfirmationDialog: FC<
+    PropsWithChildren<IConfirmationDialogProps>
+> = ({
     open,
     description,
     cancelText = 'Cancel',
@@ -38,42 +44,60 @@ export const ConfirmationDialog: FC<IConfirmationDialogProps> = ({
     typographyProps,
     onClose,
     onConfirm,
-}) => (
-    <Dialog
-        onClose={onClose}
-        TransitionComponent={SlideUpTransition}
-        open={open}
-        PaperProps={{
-            sx: {
-                borderRadius: 5,
-            },
-        }}
-    >
-        <Stack p={2} gap={2}>
-            <Typography {...typographyProps?.title}>{title}</Typography>
-            <Typography {...typographyProps?.description}>
-                {description}
-            </Typography>
-            <Stack gap={2}>
-                <Button
-                    onClick={() => {
-                        onClose()
-                        onConfirm()
-                    }}
-                    sx={{ color: 'common.white' }}
-                    {...buttonProps?.confirmation}
-                >
-                    {confirmText}
-                </Button>
-                <Button
-                    variant={buttonProps?.cancel?.variant}
-                    color={buttonProps?.cancel?.color}
-                    onClick={onClose}
-                    sx={{ color: 'common.white' }}
-                >
-                    {cancelText}
-                </Button>
+    icon,
+    children,
+    resetGoBack,
+}) => {
+    useOverrideFlutterBack({
+        onBack: onClose,
+        shouldOverride: open,
+        defaultBack: resetGoBack,
+    })
+    return (
+        <Dialog
+            onClose={onClose}
+            TransitionComponent={SlideUpTransition}
+            open={open}
+            PaperProps={{
+                sx: {
+                    borderRadius: 5,
+                },
+            }}
+        >
+            <Stack p={2} gap={2}>
+                <Stack justifyContent="center" alignItems="center">
+                    {icon}
+                </Stack>
+                <Typography {...typographyProps?.title}>{title}</Typography>
+                <Typography {...typographyProps?.description}>
+                    {description}
+                </Typography>
+                {children}
+                <Stack gap={2}>
+                    <Button
+                        onClick={() => {
+                            onClose()
+                            onConfirm()
+                        }}
+                        sx={{ color: 'common.white', fontSize: '0.875rem' }}
+                        {...buttonProps?.confirmation}
+                    >
+                        {confirmText}
+                    </Button>
+                    <Button
+                        variant={buttonProps?.cancel?.variant}
+                        color={buttonProps?.cancel?.color}
+                        onClick={onClose}
+                        sx={{
+                            color: 'common.white',
+                            ...buttonProps?.cancel?.sx,
+                            fontSize: '0.875rem',
+                        }}
+                    >
+                        {cancelText}
+                    </Button>
+                </Stack>
             </Stack>
-        </Stack>
-    </Dialog>
-)
+        </Dialog>
+    )
+}

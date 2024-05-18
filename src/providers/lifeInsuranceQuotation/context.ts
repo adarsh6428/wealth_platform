@@ -1,10 +1,8 @@
+import { AxiosResponse } from 'axios'
 import { createContext, useContext } from 'react'
-import {
-    InputValue,
-    LabelWithValue,
-    Nullable,
-    ProductInputResponse,
-} from 'src/utilities'
+import { UseMutationResult } from 'react-query'
+import { InputOutputFields, LabelWithValue, ProductMaster } from 'src/utilities'
+import { IGenerateBI } from './generateBI.type'
 import {
     IDynamicDropdown,
     IFundsTableData,
@@ -18,26 +16,6 @@ export enum EInsuranceSteps {
 export interface ILifeInsuranceContext {
     activeStep: EInsuranceSteps
     setActiveStep: (step: EInsuranceSteps) => void
-    productInputResponse: Nullable<ProductInputResponse>
-    masters: Partial<
-        Pick<
-            InputValue,
-            | 'OptionMaster'
-            | 'OptionLevel'
-            | 'PtPptMasters'
-            | 'DynamicKeywordList'
-            | 'InputOutputFields'
-            | 'Modes'
-            | 'Funds'
-            | 'Riders'
-            | 'RiderDetails'
-            | 'FundStrategy'
-            | 'ReverseCalcIO'
-        > & { InputKeywordDependency: never[] }
-    >[]
-    policyTermOptions: LabelWithValue<string | number>[]
-    premiumPaymentTermOptions: LabelWithValue<string>[]
-    modeListOptions: LabelWithValue<number>[]
     dynamicDropdowns: IDynamicDropdown[] | undefined
     dynamicFields: IGenericInsuranceField[]
     fundsTableData: IFundsTableData | undefined
@@ -45,30 +23,47 @@ export interface ILifeInsuranceContext {
     fundStrategyOptions: LabelWithValue<string | number>[]
     reverseCalcFields?: IGenericInsuranceField[]
     sequencedFields: IGenericInsuranceField[]
-    riders: LabelWithValue<number>[]
+    riderWithFields: {
+        id: string
+        label: string
+        description: string
+        fields: IGenericInsuranceField[]
+    }[]
     staticFields: IGenericInsuranceField[]
     setOpenPremiumBreakDialog: React.Dispatch<React.SetStateAction<boolean>>
     openPremiumBreakDialog: boolean
+    onQuotationFormSubmit: () => void
+    postGenerateBI?: UseMutationResult<AxiosResponse, unknown, void>
+    generateBIError: string[]
+    productMaster?: ProductMaster
+    generatedBI?: IGenerateBI
+    setShowSummary: React.Dispatch<React.SetStateAction<boolean>>
+    showSummary: boolean
+    GetPPTList: (id: number) => void
+    GetModeOnPPT: () => void
+    inputFieldsMaster: InputOutputFields | undefined
 }
 export const LifeInsuranceQuotationContext =
     createContext<ILifeInsuranceContext>({
         activeStep: EInsuranceSteps.planDetails,
         setActiveStep: () => {},
-        productInputResponse: null,
-        masters: [],
-        policyTermOptions: [],
-        premiumPaymentTermOptions: [],
-        modeListOptions: [],
         dynamicDropdowns: undefined,
         dynamicFields: [],
         fundsTableData: undefined,
         totalFund: 0,
         fundStrategyOptions: [],
         sequencedFields: [],
-        riders: [],
+        riderWithFields: [],
         staticFields: [],
         setOpenPremiumBreakDialog: () => {},
         openPremiumBreakDialog: false,
+        onQuotationFormSubmit: () => {},
+        generateBIError: [],
+        setShowSummary: () => {},
+        showSummary: false,
+        GetPPTList: () => {},
+        GetModeOnPPT: () => {},
+        inputFieldsMaster: undefined,
     })
 export const useLifeInsuranceQuotationContext = () =>
     useContext(LifeInsuranceQuotationContext)

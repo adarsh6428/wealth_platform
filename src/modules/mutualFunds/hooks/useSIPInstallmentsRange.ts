@@ -1,39 +1,27 @@
 import { useMemo } from 'react'
-import { FieldValues, UseFormReturn } from 'react-hook-form'
 import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { ISipDetails } from 'src/utilities'
+import { getSipInstallment } from '../mutualfund.helpers'
 
-export const useSIPInstallmentRange = () => {
+interface UseSIPInstallmentRangeProps {
+    amount?: number
+    frequency?: string
+}
+
+export const useSIPInstallmentRange = ({
+    amount,
+    frequency,
+}: UseSIPInstallmentRangeProps) => {
     const { investmentOptionsDetails } = useMutualFundsContext()
-    const { minimumInstallmentNo, maximumInstallmentNo } = useMemo(() => {
-        const sip = investmentOptionsDetails?.sips?.reduce(
-            (prev, curr: ISipDetails) => ({
-                minimumInstallmentNo:
-                    prev.minimumInstallmentNo <
-                    curr.sipminimuminstallmentnumbers
-                        ? prev.minimumInstallmentNo
-                        : curr.sipminimuminstallmentnumbers,
-                maximumInstallmentNo:
-                    prev.maximumInstallmentNo >
-                    curr.sipmaximuminstallmentnumbers
-                        ? prev.maximumInstallmentNo
-                        : curr.sipmaximuminstallmentnumbers,
+    const { minimumInstallmentNo, maximumInstallmentNo } = useMemo(
+        () =>
+            getSipInstallment({
+                sips: investmentOptionsDetails?.sips,
+                amount,
+                frequency,
             }),
-            {
-                minimumInstallmentNo:
-                    investmentOptionsDetails?.sips[0]
-                        ?.sipminimuminstallmentnumbers ?? 0,
-                maximumInstallmentNo:
-                    investmentOptionsDetails?.sips[0]
-                        ?.sipmaximuminstallmentnumbers ?? 0,
-            }
-        )
 
-        return {
-            minimumInstallmentNo: sip?.minimumInstallmentNo ?? 0,
-            maximumInstallmentNo: sip?.maximumInstallmentNo ?? 0,
-        }
-    }, [investmentOptionsDetails])
+        [amount, frequency, investmentOptionsDetails?.sips]
+    )
 
     return {
         minimumInstallmentNo,

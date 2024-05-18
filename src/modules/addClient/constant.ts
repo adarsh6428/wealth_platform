@@ -1,26 +1,31 @@
-import { countryMasters } from 'src/utilities/masters'
+import { addDays, subDays } from 'date-fns'
 
 export const today = new Date()
-export const maxDOB = new Date(today.setFullYear(today.getFullYear() - 18))
+export const tomorrow = addDays(today, 1)
+const yesterday = subDays(today, 1)
+export const maxDOB = new Date(
+    yesterday.setFullYear(yesterday.getFullYear() - 18)
+)
 
 export const GenderMap = {
     f: 'female',
     m: 'male',
-    t: 'transgender',
+    o: 'transgender',
 }
 
 export const ReverseGenderMap = {
-    female: 'f',
-    male: 'm',
-    transgender: 't',
+    Female: 'f',
+    Male: 'm',
+    Transgender: 'o',
 }
 
-export const CustomAddressCountryMasters = countryMasters.map((country) => {
-    if (country.label === 'India') {
-        return {
-            ...country,
-            value: 'India',
-        }
-    }
-    return country
-})
+export const COUNTRY_INDIA = 'India'
+
+export const AllowedTypes = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'application/pdf',
+]
+
+export const ProfileShortName = 'CPHO'

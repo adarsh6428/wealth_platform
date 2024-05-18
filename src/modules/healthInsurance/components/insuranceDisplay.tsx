@@ -146,7 +146,8 @@ export const InsuranceDisplay = () => {
                                         size={60}
                                         variant="determinate"
                                         sx={{
-                                            color: '#268653',
+                                            color: theme.palette.common
+                                                .greenWarm,
                                         }}
                                         value={60}
                                     />
@@ -225,7 +226,8 @@ export const InsuranceDisplay = () => {
                                         size={60}
                                         variant="determinate"
                                         sx={{
-                                            color: '#268653',
+                                            color: theme.palette.common
+                                                .greenWarm,
                                         }}
                                         value={80}
                                     />

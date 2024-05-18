@@ -9,9 +9,11 @@ export interface IGlobalContext {
     openFilePreview: (
         options?: Partial<Omit<IDocumentDialogProps, 'onClose' | 'open'>>
     ) => void
+    setShowFullScreenLoader: (show: boolean) => void
 }
 export const GlobalContext = createContext<IGlobalContext>({
     confirmBeforeAction: () => {},
     openFilePreview: () => {},
+    setShowFullScreenLoader: () => {},
 })
 export const useGlobalContext = () => useContext(GlobalContext)

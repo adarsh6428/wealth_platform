@@ -35,7 +35,7 @@ export const DateInput: FC<TDateInputProps> = ({
         >
             <DatePicker
                 format="dd/MM/yyyy"
-                value={field.value ? new Date(field.value) : field.value}
+                value={field.value ? new Date(field.value) : null}
                 {...register(name)}
                 onChange={(date) => {
                     field.onChange(date)
@@ -51,6 +51,7 @@ export const DateInput: FC<TDateInputProps> = ({
                                     variant === 'light'
                                         ? theme.palette.background.paper
                                         : theme.palette.background.default,
+                                borderRadius: '8px',
                             }),
                         },
                     },

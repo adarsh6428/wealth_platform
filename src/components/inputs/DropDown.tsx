@@ -8,6 +8,7 @@ type IDropDownProps = Omit<SelectProps, 'children' | 'variant'> & {
     options?: LabelWithValue<string | number>[]
     hiddenOptions?: LabelWithValue[]
     variant?: 'light' | 'dark'
+    fullwidth?: boolean
 }
 export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     label,
@@ -16,7 +17,9 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
     tooltip,
     placeholder,
     hiddenOptions,
+    fullWidth,
     variant = 'light',
+    sx,
     ...props
 }) => {
     const { control, register } = useFormContext()
@@ -33,6 +36,7 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
             label={label}
             error={!!error}
             helperText={error?.message}
+            fullWidth
         >
             <Select
                 {...register(name)}
@@ -46,6 +50,8 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                         value === 'supersecretdefaultvalue'
                             ? alpha(theme.palette.common.white, 0.5)
                             : 'common.white',
+                    borderRadius: '8px',
+                    ...sx,
                 }}
                 {...props}
                 value={value}
@@ -70,7 +76,9 @@ export const DropDown: FC<IDropDownProps & { tooltip?: string }> = ({
                             )
                                 ? 'none'
                                 : 'flex',
+                            backgroundColor: 'primary.dark',
                         }}
+                        disabled={option?.disabled}
                         key={option.value}
                         value={option.value}
                     >

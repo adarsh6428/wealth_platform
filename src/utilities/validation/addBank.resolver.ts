@@ -1,12 +1,9 @@
-import { bankAccountRegex, ifscRegex, micrCodeRegex, nameRegex, yup } from '..'
+import { bankAccountRegex, ifscRegex, yup } from '..'
 
 const bankAccountSchema = yup.object().shape({
-    bankName: yup.string().required('Required field'),
-    preferredCommunicationMode: yup.string().required('Required field'),
-    bankAccountHolder: yup
-        .string()
-        .required('Required field')
-        .matches(nameRegex, 'Enter valid name'),
+    id: yup.number(),
+    bankAccountHolder: yup.string(),
+    bankName: yup.string(),
     bankAccountNumber: yup
         .string()
         .required('Required field')
@@ -15,23 +12,23 @@ const bankAccountSchema = yup.object().shape({
         .string()
         .required('Required field')
         .matches(ifscRegex, 'Invalid IFSC code'),
-    isPrimary: yup.boolean(),
-    micrCode: yup
+    isPrimary: yup
+        .boolean()
+        .transform((originalValue) => originalValue || false),
+
+    bankRegId: yup.string().nullable(),
+    isSaveDisabled: yup.boolean(),
+    isVerified: yup.boolean(),
+    accType: yup
         .string()
-        .matches(micrCodeRegex, 'Invalid MICR Code')
-        .nullable(),
-    accountType: yup.string().required('Required field'),
-    bankAddress: yup.string(),
-    branchPin: yup.string(),
-    country: yup.string(),
-    state: yup.string(),
-    city: yup.string(),
-    bankEmail: yup.string(),
-    id: yup.number().required(),
+        .required('Required field')
+        .transform((value) =>
+            value === 'supersecretdefaultvalue' ? null : value
+        ),
 })
 
 export const addBankSchema = yup.object().shape({
-    bankAccounts: yup.array().of(bankAccountSchema),
+    bankAccounts: yup.array().of(bankAccountSchema).min(1),
     primaryBankAccount: yup.number(),
 })
 export type TBankAccountSchema = yup.InferType<typeof bankAccountSchema>

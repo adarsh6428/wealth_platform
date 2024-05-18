@@ -8,6 +8,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { startOfDay, subYears } from 'date-fns'
 import { FormProvider, useController } from 'react-hook-form'
 import {
     ButtonContainer,
@@ -21,7 +22,8 @@ import { makeBase64 } from 'src/utilities'
 import {
     countryMasters,
     emailPhoneBelongsToMasters,
-    taxStatusMasters,
+    minorTaxStatusMasters,
+    occupationCodeMasters,
 } from 'src/utilities/masters'
 import { useMinorDetailsAndDocs } from '..'
 
@@ -56,10 +58,10 @@ const genderOptions = [
         label: 'Transgender',
         value: 't',
     },
-    {
-        label: 'Other',
-        value: 'o',
-    },
+    // {
+    //     label: 'Other',
+    //     value: 'o',
+    // },
 ]
 
 const documentTypeOptions = [
@@ -81,11 +83,16 @@ const documentTypeOptions = [
     },
 ]
 
-export const MinorDetailsAndDocs = () => {
+export const MinorDetailsAndDocs = ({
+    setIsAddingForMinor,
+}: {
+    setIsAddingForMinor: React.Dispatch<React.SetStateAction<boolean>>
+}) => {
     const {
         minorAccountDetailsForm,
         handleMinorDetailsSubmit,
         addMinorCustomer,
+        setDocument,
     } = useMinorDetailsAndDocs()
 
     const {
@@ -94,6 +101,9 @@ export const MinorDetailsAndDocs = () => {
         name: 'document',
         control: minorAccountDetailsForm.control,
     })
+
+    const minDate = subYears(new Date(), 18)
+    const formattedMinDate = startOfDay(minDate)
 
     return (
         <Stack>
@@ -116,6 +126,7 @@ export const MinorDetailsAndDocs = () => {
                         label="PAN Card Number"
                         variant="light"
                         maxLength={10}
+                        uppercaseOnly
                         placeholder="Enter PAN Card Number"
                     />
                     <DropDown
@@ -129,11 +140,14 @@ export const MinorDetailsAndDocs = () => {
                         name="dob"
                         label="Date of Birth"
                         disableFuture
+                        minDate={formattedMinDate}
                     />
                     <PhoneInput
                         type="number"
                         name="phoneNo"
                         label="Phone Number"
+                        numericOnly
+                        maxLength={10}
                     />
                     <DropDown
                         label="Phone Number belongs to"
@@ -160,8 +174,14 @@ export const MinorDetailsAndDocs = () => {
                         placeholder="Select Country of Residence"
                     />
                     <DropDown
+                        options={occupationCodeMasters}
+                        label="Occupation"
+                        name="occupation"
+                        placeholder="Select Occupation"
+                    />
+                    <DropDown
                         placeholder="Select Tax Status"
-                        options={taxStatusMasters}
+                        options={minorTaxStatusMasters}
                         label="Tax Status"
                         name="taxStatus"
                         variant="light"
@@ -211,6 +231,7 @@ export const MinorDetailsAndDocs = () => {
                                     const base64File = await makeBase64(
                                         e.target.files[0]
                                     )
+                                    setDocument(base64File)
                                     minorAccountDetailsForm.setValue(
                                         'document',
                                         base64File
@@ -235,8 +256,12 @@ export const MinorDetailsAndDocs = () => {
                 </Stack>
             </FormProvider>
             <ButtonContainer>
-                <Button variant="outlined" fullWidth>
-                    Save and Exit
+                <Button
+                    onClick={() => setIsAddingForMinor(false)}
+                    variant="outlined"
+                    fullWidth
+                >
+                    Continue Later
                 </Button>
                 <Button
                     onClick={handleMinorDetailsSubmit}

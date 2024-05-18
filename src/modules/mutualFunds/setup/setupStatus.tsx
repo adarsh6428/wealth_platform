@@ -1,29 +1,250 @@
-import { Close } from '@mui/icons-material'
+/* eslint-disable no-nested-ternary */
+import { CheckCircle, Close } from '@mui/icons-material'
 import {
     Box,
     Button,
+    Card,
+    CardActionArea,
+    Chip,
     Dialog,
-    Divider,
     Fab,
+    IconButton,
     Stack,
     Typography,
 } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { Fragment } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useMutualFundsContext } from 'src/providers/mutualFunds'
-import { fundSetupSteps } from './mutualFundsSetup'
+import {
+    useCountryContext,
+    useCustomerContext,
+    useGlobalContext,
+} from 'src/providers'
+import {
+    EFundSetupSteps,
+    fundStepStatusParam,
+    useMFSetupFormContext,
+} from 'src/providers/mutualFunds'
 
-interface IProps {
-    isPending: boolean
+const getColor = (type: string) => {
+    const colorMap = {
+        error: 'error.main',
+        success: 'success.light',
+        warning: 'warning.light',
+    }
+    return colorMap[type as keyof typeof colorMap] ?? colorMap.error
 }
-export const MutualFundsSetupStatus: React.FC<IProps> = ({
-    isPending = true,
-}: IProps) => {
+
+interface IProps {}
+export const MutualFundsSetupStatus: React.FC<IProps> = () => {
+    const { customerData } = useCustomerContext()
+    const { formatCurrency } = useCountryContext()
+    const [searchParams] = useSearchParams()
+    const isFundSetupStatusOpen = searchParams.get('stat') !== 'false'
+    const {
+        setActiveFundSetupStep,
+        bseClientDetails,
+        jointAccountHolderDetails,
+        minorDetails,
+        setOpenNomineeAuthentication,
+    } = useMFSetupFormContext()
     const navigate = useNavigate()
-    const { isFundSetupStatusOpen, setIsFundSetupStatusOpen } =
-        useMutualFundsContext()
     const { isMobile } = useViewPort()
+    const [searchParam] = useSearchParams()
+    const { confirmBeforeAction } = useGlobalContext()
+    const goalId = searchParam.get('goalId')
+    const fundId = searchParam.get('fundId')
+
+    const handleClose = () => {
+        confirmBeforeAction(
+            () => {
+                navigate('/', { replace: true })
+            },
+            {
+                title: 'Exit Mutual Fund Setup',
+                description: 'Are you sure you want to exit Mutual Fund Setup?',
+                confirmText: 'Proceed Home',
+                cancelText: 'Cancel',
+            }
+        )
+    }
+
+    const users = [
+        customerData,
+        minorDetails,
+        ...(jointAccountHolderDetails ?? []),
+    ]
+
+    const fatcaEligibleUsers = users.filter((user) =>
+        bseClientDetails?.eligibleFatcaDeclarationCustomerIds?.includes(
+            user?.customerId ?? ''
+        )
+    )
+
+    const fatcaDescription = (
+        bseClientDetails?.isFatcDeclarationDone ? fatcaEligibleUsers : []
+    ).map(
+        (user) =>
+            `${user?.fullName} ${
+                customerData?.customerId === user?.customerId
+                    ? '(First Holder)'
+                    : ''
+            }`
+    )
+
+    // const mandateDescription =
+    //     !bseClientDetails?.isMandateRegistrationDone ||
+    //     !bseClientDetails.mandataregistrations.length
+    //         ? []
+    //         : [
+    //               `Up to ${formatCurrency(
+    //                   bseClientDetails?.mandataregistrations?.[0]?.amount ?? 0
+    //               )}`,
+    //               'As and when presented',
+    //               `From ${
+    //                   customerData?.bankDetails.find(
+    //                       (bank) =>
+    //                           bank.customerBankdetailsId.toString() ===
+    //                           bseClientDetails?.mandataregistrations?.[0]
+    //                               ?.customerBankId
+    //                   )?.bankName ?? 'bank'
+    //               }  ${
+    //                   customerData?.bankDetails
+    //                       .find(
+    //                           (bank) =>
+    //                               bank.customerBankdetailsId.toString() ===
+    //                               bseClientDetails?.mandataregistrations?.[0]
+    //                                   ?.customerBankId
+    //                       )
+    //                       ?.bankAccountNo?.slice(-4) ?? '0000'
+    //               }`,
+    //           ]
+
+    const setupSteps = {
+        [EFundSetupSteps.accountSetup]: {
+            title: 'Investing Account Details',
+            description: bseClientDetails?.investingFor
+                ? [customerData?.fullName]
+                : [],
+            disabled: false,
+            hidden: false,
+            value: EFundSetupSteps.accountSetup,
+            onClick: () => {
+                const editAcc = !bseClientDetails?.investingFor
+                    ? 'true'
+                    : 'false'
+
+                setActiveFundSetupStep(EFundSetupSteps.accountSetup, {
+                    editAcc,
+                    [fundStepStatusParam]: 'false',
+                })
+            },
+            status: {
+                type: !bseClientDetails?.investingFor
+                    ? 'error'
+                    : bseClientDetails?.isCustomerAuthenticated
+                      ? 'success'
+                      : 'warning',
+                message: !bseClientDetails?.investingFor
+                    ? 'Pending'
+                    : bseClientDetails?.isCustomerAuthenticated
+                      ? 'Verified'
+                      : 'Authentication Pending',
+            },
+        },
+        [EFundSetupSteps.nomineeDetails]: {
+            title: 'Nominee Details',
+            description: bseClientDetails?.nominees.map(
+                (item) =>
+                    `${item.nomineeName} (${item.relationshipwithcustomer})`
+            ),
+            disabled: !bseClientDetails?.investingFor,
+            hidden: bseClientDetails?.investingFor.toLowerCase() === 'minor',
+            value: EFundSetupSteps.nomineeDetails,
+            onClick: () => {
+                setActiveFundSetupStep(EFundSetupSteps.nomineeDetails, {
+                    [fundStepStatusParam]: 'false',
+                })
+                if (bseClientDetails?.isClientAuthenticated) {
+                    setOpenNomineeAuthentication(true)
+                    return
+                }
+                setOpenNomineeAuthentication(false)
+            },
+            status: {
+                type: !bseClientDetails?.nominees.length
+                    ? 'error'
+                    : !bseClientDetails?.isNomineeAuthenticated
+                      ? 'warning'
+                      : 'success',
+                message: !bseClientDetails?.nominees.length
+                    ? 'Pending'
+                    : !bseClientDetails?.isNomineeAuthenticated
+                      ? 'Authentication Pending'
+                      : 'Verified',
+            },
+        },
+        [EFundSetupSteps.fatcaRegistration]: {
+            title: 'FATCA Declaration',
+            disabled: !bseClientDetails?.isCustomerAuthenticated,
+            //  ||
+            // (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+            //     !bseClientDetails.isNomineeAuthenticated),
+            hidden: false,
+            value: EFundSetupSteps.fatcaRegistration,
+            description: fatcaDescription,
+            onClick: () => {
+                setActiveFundSetupStep(EFundSetupSteps.fatcaRegistration, {
+                    [fundStepStatusParam]: 'false',
+                })
+            },
+            status: {
+                type: !bseClientDetails?.isFatcDeclarationDone
+                    ? 'error'
+                    : 'success',
+                message: !bseClientDetails?.isFatcDeclarationDone
+                    ? 'Pending'
+                    : 'Completed',
+            },
+        },
+        // [EFundSetupSteps.mandateRegistration]: {
+        //     title: 'Mandate Registration',
+        //     disabled: !bseClientDetails?.isCustomerAuthenticated,
+        //     // ||
+        //     // (bseClientDetails.investingFor.toLowerCase() !== 'minor' &&
+        //     //     !bseClientDetails.isNomineeAuthenticated),
+        //     value: EFundSetupSteps.mandateRegistration,
+        //     hidden: false,
+        //     description: mandateDescription,
+        //     onClick: () => {
+        //         setActiveFundSetupStep(EFundSetupSteps.mandateRegistration, {
+        //             [fundStepStatusParam]: 'false',
+        //         })
+        //     },
+        //     status: {
+        //         type: !bseClientDetails?.isMandateRegistrationDone
+        //             ? 'error'
+        //             : 'success',
+        //         message: !bseClientDetails?.isMandateRegistrationDone
+        //             ? 'Pending'
+        //             : 'Completed',
+        //     },
+        // },
+    }
+
+    const isBSERegistrationComplete =
+        bseClientDetails?.isCustomerAuthenticated &&
+        bseClientDetails.isNomineeAuthenticated &&
+        bseClientDetails?.isFatcDeclarationDone &&
+        bseClientDetails?.isMandateRegistrationDone
+
+    const navLink = fundId
+        ? `/${customerData?.customerId}/mutual-funds${
+              goalId ? `/${goalId}` : ''
+          }/${fundId}/invest?bseId=${bseClientDetails?.bseRegistrationId}`
+        : `/${customerData?.customerId}/mutual-funds/cart/${bseClientDetails?.bseRegistrationId}`
+
     return (
         <Dialog
             open={isFundSetupStatusOpen}
@@ -39,88 +260,323 @@ export const MutualFundsSetupStatus: React.FC<IProps> = ({
                     },
                     text: {
                         title: 'Mutual Fund Setup',
-                        subtitle: 'Rohan Vikram Sharma',
+                        subtitle: customerData?.fullName,
                     },
                     iconAction: {
-                        secondary: () => setIsFundSetupStatusOpen(false),
+                        secondary: () => {
+                            handleClose()
+                        },
                     },
                 }}
             />
             <Stack p={2} direction="column" gap={2}>
-                <Stack
-                    p={2}
-                    bgcolor="background.paper"
-                    border="1px solid"
-                    borderColor="info.main"
-                    justifyContent="center"
-                    alignItems="center"
-                    borderRadius={4}
-                    gap={1}
-                >
-                    <Fab
-                        sx={{
-                            height: 70,
-                            width: 70,
-                            backgroundColor: isPending
-                                ? 'error.dark'
-                                : 'common.incomeLeft',
-                        }}
-                    >
-                        <Box
-                            component="img"
-                            src="/assets/icons/emergency_icon.svg"
-                        />
-                    </Fab>
-                    <Typography variant="overline" fontSize={16}>
-                        {isPending
-                            ? 'MUTUAL FUND SETUP PENDING'
-                            : 'MUTUAL FUND SETUP COMPLETED'}
-                    </Typography>
-                </Stack>
-                {isPending && (
-                    <Typography variant="h5" fontWeight={800}>
-                        Before first Mutual Fund purchase, following steps are
-                        to be completed ...
-                    </Typography>
-                )}
-                {fundSetupSteps.map((step, index) => (
-                    <Stack key={step} direction="column" gap={2}>
-                        <Stack direction="row" gap={2} alignItems="center">
-                            <Fab
+                <Typography variant="h5" fontWeight={800}>
+                    Before first Mutual Fund purchase, following 4 steps are to
+                    be completed ...
+                </Typography>
+
+                {Object.entries(setupSteps)
+                    .filter(([_, step]) => !step.hidden)
+                    .map(([key, step], index) => (
+                        <Fragment key={key}>
+                            {key === EFundSetupSteps.fatcaRegistration && (
+                                <Typography variant="body2" fontWeight={700}>
+                                    Post completion of step 1 and 2 ↓
+                                </Typography>
+                            )}
+                            <Card
                                 sx={{
-                                    zIndex: 0,
-                                    backgroundColor: 'info.main',
-                                    height: 40,
-                                    width: 40,
+                                    borderRadius: 4,
+                                    opacity: step.disabled ? 0.5 : 1,
+                                    // border:
+                                    //     step.value === activeFundSetupStep
+                                    //         ? '1px solid'
+                                    //         : 'none',
+                                    borderColor: 'info.light',
                                 }}
                             >
-                                <Typography variant="h6" fontWeight={800}>
-                                    {index + 1}
-                                </Typography>
-                            </Fab>
-                            <Typography variant="h6" fontWeight={800}>
-                                {step}
-                            </Typography>
-                        </Stack>
-                        {index !== fundSetupSteps.length - 1 && (
-                            <Divider sx={{ borderColor: 'info.main' }} />
-                        )}
-                    </Stack>
+                                <CardActionArea
+                                    disabled={step.disabled}
+                                    onClick={step.onClick}
+                                >
+                                    <Stack gap={2} p={2}>
+                                        <Stack
+                                            direction="row"
+                                            gap={2}
+                                            alignItems="center"
+                                            justifyContent="space-between"
+                                        >
+                                            <Fab
+                                                sx={{
+                                                    zIndex: 0,
+                                                    backgroundColor:
+                                                        step.status.type ===
+                                                        'error'
+                                                            ? 'info.dark'
+                                                            : 'success.light',
+
+                                                    height: 40,
+                                                    width: 40,
+                                                }}
+                                            >
+                                                {step.status.type ===
+                                                'error' ? (
+                                                    <Typography
+                                                        variant="h6"
+                                                        fontWeight={800}
+                                                    >
+                                                        {index + 1}
+                                                    </Typography>
+                                                ) : (
+                                                    <CheckCircle />
+                                                )}
+                                            </Fab>
+                                            <Chip
+                                                size="small"
+                                                sx={{
+                                                    bgcolor: getColor(
+                                                        step.status.type
+                                                    ),
+                                                }}
+                                                label={
+                                                    <Typography
+                                                        variant="caption"
+                                                        fontWeight={700}
+                                                        textTransform="uppercase"
+                                                    >
+                                                        {step.status.message}
+                                                    </Typography>
+                                                }
+                                            />
+                                        </Stack>
+                                        <Stack
+                                            direction="row"
+                                            justifyContent="space-between"
+                                            alignItems="center"
+                                        >
+                                            <Typography
+                                                variant="h6"
+                                                fontSize={18}
+                                            >
+                                                {step.title}
+                                            </Typography>
+                                            <IconButton
+                                                sx={{
+                                                    p: 0,
+                                                }}
+                                            >
+                                                <Box
+                                                    component="img"
+                                                    src="/assets/icons/arrow_right_alt.svg"
+                                                />
+                                            </IconButton>
+                                        </Stack>
+                                        {!!step.description?.length && (
+                                            <Stack gap={1}>
+                                                {step.description.map(
+                                                    (item) => (
+                                                        <Typography
+                                                            key={item}
+                                                            variant="body2"
+                                                        >
+                                                            {item}
+                                                        </Typography>
+                                                    )
+                                                )}
+                                            </Stack>
+                                        )}
+                                    </Stack>
+                                </CardActionArea>
+                            </Card>
+                        </Fragment>
+                    ))}
+                <MandateRegistrationStatus />
+            </Stack>
+            {isBSERegistrationComplete && (
+                <ButtonContainer>
+                    <Button href={navLink} fullWidth>
+                        Purchase Funds
+                    </Button>
+                </ButtonContainer>
+            )}
+        </Dialog>
+    )
+}
+
+const MandateRegistrationStatus = () => {
+    const { customerData } = useCustomerContext()
+    const { formatCurrency } = useCountryContext()
+    const { bseClientDetails, setActiveFundSetupStep } = useMFSetupFormContext()
+    const mandates = bseClientDetails?.mandataregistrations.map((mandate) => ({
+        ...mandate,
+        description: [
+            `Up to ${formatCurrency(mandate?.amount ?? 0)} | As and when presented`,
+            `From ${
+                customerData?.bankDetails.find(
+                    (bank) =>
+                        bank.customerBankdetailsId.toString() ===
+                        mandate?.customerBankId
+                )?.bankName ?? 'bank'
+            }  ${
+                customerData?.bankDetails
+                    .find(
+                        (bank) =>
+                            bank.customerBankdetailsId.toString() ===
+                            mandate?.customerBankId
+                    )
+                    ?.bankAccountNo?.slice(-4) ?? '0000'
+            }`,
+        ],
+    }))
+    return (
+        <Stack
+            gap={2}
+            sx={{
+                opacity: !bseClientDetails?.isCustomerAuthenticated ? 0.5 : 1,
+            }}
+        >
+            <Typography variant="h5">Mandate Registrations</Typography>
+            <Button
+                disabled={!bseClientDetails?.isCustomerAuthenticated}
+                fullWidth
+                onClick={() =>
+                    setActiveFundSetupStep(
+                        EFundSetupSteps.mandateRegistration,
+                        {
+                            [fundStepStatusParam]: 'false',
+                        }
+                    )
+                }
+            >
+                View / Add Mandate
+            </Button>
+            <Stack gap={1}>
+                {mandates?.map((mandate, index) => (
+                    <Card
+                        key={mandate.mandateId}
+                        sx={{
+                            borderRadius: 4,
+                            // opacity: !bseClientDetails?.isCustomerAuthenticated
+                            //     ? 0.5
+                            //     : 1,
+                            border:
+                                mandate?.mandateStatus?.toUpperCase() !==
+                                'APPROVED'
+                                    ? '1px solid'
+                                    : 'none',
+                            borderColor: 'info.light',
+                        }}
+                    >
+                        <CardActionArea
+                            disabled={
+                                !bseClientDetails?.isCustomerAuthenticated
+                            }
+                            onClick={() =>
+                                setActiveFundSetupStep(
+                                    EFundSetupSteps.mandateRegistration,
+                                    {
+                                        [fundStepStatusParam]: 'false',
+                                    }
+                                )
+                            }
+                        >
+                            <Stack gap={2} p={2}>
+                                <Stack
+                                    direction="row"
+                                    gap={2}
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    <Fab
+                                        sx={{
+                                            zIndex: 0,
+                                            backgroundColor:
+                                                mandate?.mandateStatus?.toUpperCase() !==
+                                                'APPROVED'
+                                                    ? 'info.dark'
+                                                    : 'success.light',
+
+                                            height: 40,
+                                            width: 40,
+                                        }}
+                                    >
+                                        {mandate?.mandateStatus?.toUpperCase() !==
+                                        'APPROVED' ? (
+                                            <Typography
+                                                variant="h6"
+                                                fontWeight={800}
+                                            >
+                                                {index + 1}
+                                            </Typography>
+                                        ) : (
+                                            <CheckCircle />
+                                        )}
+                                    </Fab>
+                                    <Chip
+                                        size="small"
+                                        sx={{
+                                            bgcolor: getColor(
+                                                mandate?.mandateStatus?.toUpperCase() ===
+                                                    'APPROVED'
+                                                    ? 'success'
+                                                    : 'error'
+                                            ),
+                                        }}
+                                        label={
+                                            <Typography
+                                                variant="caption"
+                                                fontWeight={700}
+                                                textTransform="uppercase"
+                                            >
+                                                {mandate?.mandateStatus?.toUpperCase() ===
+                                                'APPROVED'
+                                                    ? 'Completed'
+                                                    : 'Pending'}
+                                            </Typography>
+                                        }
+                                    />
+                                </Stack>
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    alignItems="center"
+                                >
+                                    <Typography
+                                        variant="h6"
+                                        fontSize={18}
+                                        textTransform="capitalize"
+                                    >
+                                        {mandate.mandatename}
+                                    </Typography>
+                                    <IconButton
+                                        sx={{
+                                            p: 0,
+                                        }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/arrow_right_alt.svg"
+                                        />
+                                    </IconButton>
+                                </Stack>
+                                {mandate?.mandateStatus?.toUpperCase() ===
+                                    'APPROVED' && (
+                                    <Stack gap={1}>
+                                        {mandate?.description.map((item) => (
+                                            <Typography
+                                                key={item}
+                                                variant="body2"
+                                            >
+                                                {item}
+                                            </Typography>
+                                        ))}
+                                    </Stack>
+                                )}
+                            </Stack>
+                        </CardActionArea>
+                    </Card>
                 ))}
             </Stack>
-            <ButtonContainer>
-                <Button
-                    onClick={() =>
-                        isPending
-                            ? setIsFundSetupStatusOpen(false)
-                            : navigate('/mutual-funds')
-                    }
-                    variant="contained"
-                    fullWidth
-                >
-                    {isPending ? ' Start Setup' : 'Continue With Purchase'}
-                </Button>
-            </ButtonContainer>
-        </Dialog>
+        </Stack>
     )
 }

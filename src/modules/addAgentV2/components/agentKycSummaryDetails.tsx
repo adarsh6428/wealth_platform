@@ -174,15 +174,15 @@ export const AgentKycSummaryDetails = () => {
                                                     options={[
                                                         {
                                                             label: 'Male',
-                                                            value: 'm',
+                                                            value: 'Male',
                                                         },
                                                         {
                                                             label: 'Female',
-                                                            value: 'f',
+                                                            value: 'Female',
                                                         },
                                                         {
                                                             label: 'Transgender',
-                                                            value: 't',
+                                                            value: 'Transgender',
                                                         },
                                                     ]}
                                                 />

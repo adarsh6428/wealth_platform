@@ -209,6 +209,7 @@ export const useAgentKycSummaryDetails = () => {
                 firstName,
                 middleName,
                 lastName,
+                education: values?.education ?? '',
                 arn: values?.arn ?? '',
                 euin: values?.euin ?? '',
                 iskyc: true,

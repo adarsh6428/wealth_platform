@@ -89,15 +89,15 @@ export const AgentProfile = () => {
             (address) => address.addressType === 'Permanent'
         ) ?? {}
 
-    if (permanentAddress) {
+    if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
-            .filter(([key]) => addressFields?.includes(key))
-            ?.map(([key, value]) =>
-                key === 'stateName'
+            .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
+            .map(([key, value]) =>
+                key === 'statename'
                     ? stateMasters.find((item) => item.value === value)?.label
                     : value
             )
-            ?.join(', ')
+            .join(', ')
     } else {
         fullAddress = 'Not Available'
     }
@@ -215,8 +215,9 @@ export const AgentProfile = () => {
                             <Divider className="divider" />
 
                             <List className="agent-profile-info" dense>
-                                {sidebarProfileInfo.map((info) => (
-                                    <ListItem key={info.text} disableGutters>
+                                {sidebarProfileInfo.map((info, index) => (
+                                    // eslint-disable-next-line react/no-array-index-key
+                                    <ListItem key={index} disableGutters>
                                         <ListItemIcon>{info.icon}</ListItemIcon>
                                         <ListItemText
                                             className="light-text"

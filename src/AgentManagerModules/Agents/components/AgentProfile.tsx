@@ -128,7 +128,7 @@ export const AgentProfile = () => {
                 ),
             text: `${calculateAge(
                 agentDetailAPI?.dob ?? ''
-            )}, ${agentDetailAPI?.gender?.toUpperCase()}`,
+            )}, ${agentDetailAPI?.gender}`,
         },
         {
             icon: <CakeOutlined className="white-icon" />,

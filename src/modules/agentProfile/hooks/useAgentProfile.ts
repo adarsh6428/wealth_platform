@@ -38,6 +38,7 @@ export const useAgentProfile = () => {
                 setAgentPerformanceData(response)
             },
             onError: (error) => console.error(error),
+            enabled: !!userLoggedInData?.userid,
         }
     )
 

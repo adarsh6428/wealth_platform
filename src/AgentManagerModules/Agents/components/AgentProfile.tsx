@@ -215,8 +215,9 @@ export const AgentProfile = () => {
                             <Divider className="divider" />
 
                             <List className="agent-profile-info" dense>
-                                {sidebarProfileInfo.map((info) => (
-                                    <ListItem key={info.text} disableGutters>
+                                {sidebarProfileInfo.map((info, index) => (
+                                    // eslint-disable-next-line react/no-array-index-key
+                                    <ListItem key={index} disableGutters>
                                         <ListItemIcon>{info.icon}</ListItemIcon>
                                         <ListItemText
                                             className="light-text"

@@ -89,15 +89,15 @@ export const AgentProfile = () => {
             (address) => address.addressType === 'Permanent'
         ) ?? {}
 
-    if (permanentAddress) {
+    if (Object.keys(permanentAddress).length > 0) {
         fullAddress = Object.entries(permanentAddress)
-            .filter(([key]) => addressFields?.includes(key))
-            ?.map(([key, value]) =>
-                key === 'stateName'
+            .filter(([key, value]) => addressFields.includes(key) && value) // Check if key is in addressFields and value is not empty
+            .map(([key, value]) =>
+                key === 'statename'
                     ? stateMasters.find((item) => item.value === value)?.label
                     : value
             )
-            ?.join(', ')
+            .join(', ')
     } else {
         fullAddress = 'Not Available'
     }

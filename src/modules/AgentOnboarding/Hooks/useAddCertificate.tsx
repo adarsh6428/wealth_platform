@@ -273,19 +273,19 @@ export const useAddCertificates = () => {
                 .forEach((otherData, index) => {
                     const existingName = otherData.label || ''
 
-                    if (!existingOtherSubtypes.has(existingName)) {
-                        const newOtherSubtype: FileData = {
-                            name: `Additional Certificate ${index + 1}`,
-                            subtype: 'other',
-                            file: otherData.docpath || '',
-                            fileName: otherData.label || '',
-                            userDocId: otherData.userDocId || 0,
-                            isRequired: false,
-                        }
-
-                        updatedFilesData.push(newOtherSubtype)
-                        existingOtherSubtypes.add(existingName)
+                    // if (!existingOtherSubtypes.has(existingName)) {
+                    const newOtherSubtype: FileData = {
+                        name: `Additional Certificate ${index + 1}`,
+                        subtype: 'other',
+                        file: otherData.docpath || '',
+                        fileName: otherData.label || '',
+                        userDocId: otherData.userDocId || 0,
+                        isRequired: false,
                     }
+
+                    updatedFilesData.push(newOtherSubtype)
+                    existingOtherSubtypes.add(existingName)
+                    // }
                 })
 
             return updatedFilesData

@@ -143,13 +143,14 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
         },
         [theme.breakpoints.up('xl')]: {
             marginTop: theme.spacing(8),
+            marginBottom: theme.spacing(8),
         },
     },
     '.login-page-container': {
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',
-        gap: 40,
+        gap: theme.spacing(4),
         padding: theme.spacing(2),
         '.custom-form': {
             marginTop: theme.spacing(6),
@@ -160,18 +161,17 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
         '& .logo': {
             width: 80,
             marginTop: theme.spacing(6),
-            [theme.breakpoints.up('md')]: {
+            [theme.breakpoints.up('xl')]: {
                 marginTop: theme.spacing(12),
             },
         },
         '& .form-page-title': {
             fontWeight: 900,
             textAlign: 'center',
-            marginBottom: theme.spacing(2),
         },
         '& .login-form-container, & form': {
             minWidth: '40%',
-            minHeight: 250,
+            // minHeight: 250,
             justifyContent: 'space-between',
             display: 'flex',
             flexDirection: 'column',

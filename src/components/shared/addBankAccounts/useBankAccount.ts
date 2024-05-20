@@ -226,79 +226,96 @@ export const useBankAccounts = ({
     }
 
     const handleVerifyAccount = (index: number) => {
-        getIFSCVerification.mutate(
-            bankDetailsForm.watch(`bankAccounts.${index}.ifscCode`),
-            {
-                onSuccess: (res) => {
-                    const resData = res.data.response.result
-                    bankDetailsForm.setValue(
-                        `bankAccounts.${index}.bankName`,
-                        resData.bank
-                    )
-                    bankAccountVerification.mutate(
-                        {
-                            accountHolderName: 'NA',
-                            accountNo:
-                                bankDetailsForm.getValues(
-                                    `bankAccounts.${index}.bankAccountNumber`
-                                ) ?? '',
-                            ifscCode:
-                                bankDetailsForm.getValues(
-                                    `bankAccounts.${index}.ifscCode`
-                                ) ?? '',
-                        },
-                        {
-                            onSuccess: (res) => {
-                                const resData: IBankVerificationRes =
-                                    res?.data?.response
-                                if (resData?.bankTxnStatus) {
-                                    toast.success(
-                                        res?.data?.response?.bankResponse
-                                    )
-                                    bankDetailsForm.setValue(
-                                        `bankAccounts.${index}.bankAccountHolder`,
-                                        resData.accountName
-                                    )
-
-                                    bankDetailsForm.setValue(
-                                        `bankAccounts.${index}.isVerified`,
-                                        true
-                                    )
-                                    bankDetailsForm.setValue(
-                                        `bankAccounts.${index}.isSaveDisabled`,
-                                        false
-                                    )
-                                    bankDetailsForm.resetField(
-                                        `bankAccounts.${index}.bankAccountNumber`,
-                                        {
-                                            defaultValue: resData.accountNumber,
-                                            keepDirty: false,
-                                        }
-                                    )
-                                    bankDetailsForm.resetField(
-                                        `bankAccounts.${index}.ifscCode`,
-                                        {
-                                            defaultValue: resData.ifsc,
-                                            keepDirty: false,
-                                        }
-                                    )
-                                    handleSaveBank(index)
-                                } else {
-                                    toast.error(
-                                        res?.data?.response?.bankResponse
-                                    )
-                                }
-                            },
-                        }
-                    )
-                },
-                onError: () => {
-                    bankDetailsForm.setError(`bankAccounts.${index}.ifscCode`, {
-                        message: 'Invalid IFSC Code',
-                    })
-                },
-            }
+        const currentBankAcc = bankDetailsForm.watch(
+            `bankAccounts.${index}.bankAccountNumber`
         )
+        const checkExisting =
+            (bankDetailsForm
+                .watch('bankAccounts')
+                ?.filter((item) => item.bankAccountNumber === currentBankAcc)
+                .length ?? 0) > 1
+
+        if (checkExisting) {
+            toast('Account Number Already Exists')
+        } else {
+            getIFSCVerification.mutate(
+                bankDetailsForm.watch(`bankAccounts.${index}.ifscCode`),
+                {
+                    onSuccess: (res) => {
+                        const resData = res.data.response.result
+                        bankDetailsForm.setValue(
+                            `bankAccounts.${index}.bankName`,
+                            resData.bank
+                        )
+                        bankAccountVerification.mutate(
+                            {
+                                accountHolderName: 'NA',
+                                accountNo:
+                                    bankDetailsForm.getValues(
+                                        `bankAccounts.${index}.bankAccountNumber`
+                                    ) ?? '',
+                                ifscCode:
+                                    bankDetailsForm.getValues(
+                                        `bankAccounts.${index}.ifscCode`
+                                    ) ?? '',
+                            },
+                            {
+                                onSuccess: (res) => {
+                                    const resData: IBankVerificationRes =
+                                        res?.data?.response
+                                    if (resData?.bankTxnStatus) {
+                                        toast.success(
+                                            res?.data?.response?.bankResponse
+                                        )
+                                        bankDetailsForm.setValue(
+                                            `bankAccounts.${index}.bankAccountHolder`,
+                                            resData.accountName
+                                        )
+
+                                        bankDetailsForm.setValue(
+                                            `bankAccounts.${index}.isVerified`,
+                                            true
+                                        )
+                                        bankDetailsForm.setValue(
+                                            `bankAccounts.${index}.isSaveDisabled`,
+                                            false
+                                        )
+                                        bankDetailsForm.resetField(
+                                            `bankAccounts.${index}.bankAccountNumber`,
+                                            {
+                                                defaultValue:
+                                                    resData.accountNumber,
+                                                keepDirty: false,
+                                            }
+                                        )
+                                        bankDetailsForm.resetField(
+                                            `bankAccounts.${index}.ifscCode`,
+                                            {
+                                                defaultValue: resData.ifsc,
+                                                keepDirty: false,
+                                            }
+                                        )
+                                        handleSaveBank(index)
+                                    } else {
+                                        toast.error(
+                                            res?.data?.response?.bankResponse
+                                        )
+                                    }
+                                },
+                            }
+                        )
+                    },
+                    onError: () => {
+                        bankDetailsForm.setError(
+                            `bankAccounts.${index}.ifscCode`,
+                            {
+                                message: 'Invalid IFSC Code',
+                            }
+                        )
+                    },
+                }
+            )
+        }
     }
 
     const handleSubmit = (action: 'exit' | 'next') => {

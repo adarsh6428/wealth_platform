@@ -18,15 +18,10 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, useState } from 'react'
-import { AutoCompleteInput, DarkPaper, InputWrapper } from 'src/components'
+import { DarkPaper, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
-import { IHealthContext } from 'src/utilities'
-import {
-    InsurerFilterOptions,
-    SumAssuredOptions,
-    WaitingPeriodOptions,
-} from '../health.constants'
+import { SumAssuredOptions, WaitingPeriodOptions } from '../health.constants'
 
 interface HealthInsuranceFilterProps {
     onCloseDialog: () => void
@@ -37,11 +32,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
 }) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
-    const {
-        healthFilterValues,
-        setHealthFilterValues,
-        healthCoverageSelection,
-    } = useHealthContext() as IHealthContext
+    const { healthFilterValues, setHealthFilterValues } = useHealthContext()
 
     const [isLabelExpanded, setIsLabelExpanded] = useState({
         isAssuredExpanded: false,
@@ -49,16 +40,13 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
         isInsurerExpanded: false,
     })
 
+    // TODO: Fix filters value
+
     const handleResetValues = () => {
         setHealthFilterValues(() => ({
             sumAssured: 'Any',
             waitingPeriod: 'Any',
-            insurer: [
-                {
-                    label: 'Any',
-                    value: 'Any',
-                },
-            ],
+            insurer: ['Any'],
         }))
     }
 
@@ -91,7 +79,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                 border={0}
             >
                 <Typography variant="h6" flex={1} className="text-content">
-                    Filter - {healthCoverageSelection} Health Coverage
+                    Filter - Health Coverage
                 </Typography>
 
                 <IconButton onClick={() => onCloseDialog()}>
@@ -306,7 +294,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                     </Box>
                 )}
 
-                {isLabelExpanded.isAssuredExpanded ||
+                {/* {isLabelExpanded.isAssuredExpanded ||
                 isLabelExpanded.isWaitingPeriodExpanded ? null : (
                     <Box sx={{ marginTop: 3 }}>
                         <Card className="collapse-card">
@@ -331,7 +319,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                             />
                         </Card>
                     </Box>
-                )}
+                )} */}
 
                 {/* Filter Buttons */}
                 <Stack className="footer-buttons">

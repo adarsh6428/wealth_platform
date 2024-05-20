@@ -23,9 +23,6 @@ export const HealthProvider: React.FC = () => {
         [selectedFeatures]
     )
 
-    const [healthCoverageSelection, setHealthCoverageSelection] =
-        useState<string>('')
-
     const [apiHeaderData, setApiHeaderData] = useState<ApiSetObjectState>({
         APIKey: 'E91EF981169447A56C620FA9366A6C73EDECB9CA8555BAC01E41D8599A4E540A0F2EEC134AF82C59BA88A14DCBB87C193E3809F10E42D2C9373115B670A19895',
         PolicyDetails: [
@@ -117,12 +114,7 @@ export const HealthProvider: React.FC = () => {
         useState<IFilterHealthValues>({
             sumAssured: 'Any',
             waitingPeriod: 'Any',
-            insurer: [
-                {
-                    label: 'Any',
-                    value: 'Any',
-                },
-            ],
+            insurer: ['Any'],
         })
 
     const value = useMemo(
@@ -131,8 +123,6 @@ export const HealthProvider: React.FC = () => {
             setActiveStep,
             selectedFeatures,
             handleCheckboxChange,
-            healthCoverageSelection,
-            setHealthCoverageSelection,
             apiHeaderData,
             setApiHeaderData,
             healthFilterValues,
@@ -142,7 +132,6 @@ export const HealthProvider: React.FC = () => {
             activeStep,
             selectedFeatures,
             handleCheckboxChange,
-            healthCoverageSelection,
             apiHeaderData,
             healthFilterValues,
         ]

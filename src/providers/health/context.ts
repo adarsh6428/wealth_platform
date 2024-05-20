@@ -14,14 +14,12 @@ const initialHealthContext: IHealthContext = {
     setActiveStep: () => {},
     selectedFeatures: [],
     handleCheckboxChange: () => {},
-    healthCoverageSelection: '',
-    setHealthCoverageSelection: () => {},
     apiHeaderData: {},
     setApiHeaderData: () => {},
     healthFilterValues: {
         sumAssured: 'Any',
         waitingPeriod: 'Any',
-        insurer: [{ label: 'Any', value: 'Any' }],
+        insurer: ['Any'],
     },
     setHealthFilterValues: () => {},
 }

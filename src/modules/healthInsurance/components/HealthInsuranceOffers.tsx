@@ -48,7 +48,6 @@ export const HealthInsuranceOffers = () => {
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
     const { setActiveStep, selectedFeatures } = useHealthContext()
     const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
-    const { healthCoverageSelection } = useHealthContext()
     // const [healthOffers, setHealthOffers] = useState(HealthOffersAPI)
     const [sortCriteria, setSortCriteria] = useState<string | null>(null)
 
@@ -117,7 +116,7 @@ export const HealthInsuranceOffers = () => {
                         secondary: () => handleShowFeaturePreferencesTab(),
                     },
                     text: {
-                        title: `${healthCoverageSelection} Health Coverage`,
+                        title: `Health Coverage`,
                         subtitle: '7 members',
                     },
                 }}

@@ -16,25 +16,25 @@ import {
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers/health'
+import { useCustomerContext } from 'src/providers'
 import { diseases } from '../health.constants'
 
 export function HealthCoverage() {
     const theme = useTheme()
     const navigate = useNavigate()
     const { isDesktop } = useViewPort()
-    const { customerId } = useParams()
-    const { healthCoverageSelection } = useHealthContext() as {
-        healthCoverageSelection: string
-    }
+    const { customerId, insuranceType } = useParams()
+    const { customerData } = useCustomerContext()
+
+    console.log(customerData)
 
     return (
         <>
             <Header
                 options={{
                     text: {
-                        title: `${healthCoverageSelection} Health Coverage`,
-                        subtitle: 'Rohan Sharma - 32M - Mumbai',
+                        title: `${insuranceType} Health Coverage`,
+                        subtitle: `${customerData?.firstName} ${customerData?.lastName} - 32M - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName}`,
                     },
                     icon: {
                         secondary: <MoreVert />,

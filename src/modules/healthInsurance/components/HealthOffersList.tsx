@@ -63,11 +63,13 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                         </Grid>
                         <Grid xs={6} item>
                             <Typography className="card-features">
-                                {`${healthOffer.ProductFeatures.find(
-                                    (feature) =>
-                                        feature.SubFeatureID === '26' &&
-                                        feature.FeatureID === '20'
-                                )?.LongDescription} Waiting Period`}
+                                {`${
+                                    healthOffer.ProductFeatures.find(
+                                        (feature) =>
+                                            feature.SubFeatureID === '26' &&
+                                            feature.FeatureID === '20'
+                                    )?.LongDescription
+                                } Waiting Period`}
                             </Typography>
                         </Grid>
                     </Grid>

@@ -70,7 +70,6 @@ import {
     HealthInsuranceOffers,
     HealthMemberStepper,
     HealthPlanDetails,
-    InsuranceDisplay,
     PremiumBreakup,
     ProposalForm,
 } from './modules/healthInsurance'
@@ -530,10 +529,16 @@ function App() {
                                                 <Route
                                                     element={<HealthProvider />}
                                                 >
-                                                    <Route
+                                                    {/* <Route
                                                         path="/:customerId/health-insurance"
                                                         element={
                                                             <InsuranceDisplay />
+                                                        }
+                                                    /> */}
+                                                    <Route
+                                                        path="/:customerId/health-insurance/:insuranceType/coverage"
+                                                        element={
+                                                            <HealthCoverage />
                                                         }
                                                     />
                                                     <Route
@@ -558,12 +563,6 @@ function App() {
                                                         path="/:customerId/health-insurance/premium-breakup"
                                                         element={
                                                             <PremiumBreakup />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/coverage"
-                                                        element={
-                                                            <HealthCoverage />
                                                         }
                                                     />
                                                     <Route

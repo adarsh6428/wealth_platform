@@ -3,7 +3,6 @@ import SickOutlinedIcon from '@mui/icons-material/SickOutlined'
 import { Box, Button, Drawer, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useHealthContext } from 'src/providers/health'
 
 export interface IDrawerProps {
     modalBtnCaption?: string
@@ -16,7 +15,6 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
     const [open, setOpen] = useState(false)
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const { setHealthCoverageSelection } = useHealthContext()
 
     const openDialog = () => {
         setOpen(true)
@@ -26,8 +24,7 @@ export default function InsuranceFix2Display(props: IDrawerProps) {
     }
 
     const handleHealthCoverageSelection = (coverage: string) => {
-        setHealthCoverageSelection(coverage)
-        navigate(`/${customerId}/health-insurance/coverage`)
+        navigate(`/${customerId}/health-insurance/coverage`) // TODO: Update the URL
     }
 
     return (

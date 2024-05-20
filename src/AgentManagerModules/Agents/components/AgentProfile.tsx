@@ -30,7 +30,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAgentDetails } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
 import { useAgentBoardingContext } from 'src/providers'
-import { convertTimestamp } from 'src/utilities'
+import { calculateAge, convertTimestamp } from 'src/utilities'
 import { stateMasters } from 'src/utilities/masters'
 import {
     ProfileBankDetails,
@@ -51,26 +51,6 @@ export const AgentProfile = () => {
     const [searchParams] = useSearchParams()
     const { agentDetailAPI } = useAgentBoardingContext()
     const { setSearchText } = useAgentDetails()
-
-    const calculateAge = (date: string) => {
-        const birthDateObject = new Date(date)
-        const today = new Date()
-
-        let calculatedAge = today.getFullYear() - birthDateObject.getFullYear()
-
-        if (
-            today <
-            new Date(
-                today.getFullYear(),
-                birthDateObject.getMonth(),
-                birthDateObject.getDate()
-            )
-        ) {
-            calculatedAge -= 1
-        }
-
-        return calculatedAge
-    }
 
     let fullAddress = ''
     const addressFields = [

@@ -32,7 +32,7 @@ export const HealthPlanDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const { setActiveStep, healthCoverageSelection } = useHealthContext()
+    const { setActiveStep } = useHealthContext()
     const [openMenus, setOpenMenus] = useState<boolean>(true)
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] = useState(0)
 
@@ -95,11 +95,11 @@ export const HealthPlanDetails = () => {
                     },
                     text: {
                         title: 'Plan Details',
-                        subtitle: `Rohan's ${healthCoverageSelection} Health Coverage`,
+                        subtitle: `Rohan's Health Coverage`,
                     },
                 }}
             />
-
+            {/* // TODO: Fix the ternary condition */}
             {customProductSuggestion.isLoading ? (
                 <Box className="loader">
                     <CircularProgress

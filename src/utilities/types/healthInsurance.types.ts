@@ -64,7 +64,7 @@ export interface ProductSuggestionResponse {
 export interface IFilterHealthValues {
     sumAssured: string
     waitingPeriod: string
-    insurer: { label: string; value: string }[]
+    insurer: string[]
 }
 
 export interface IHealthContext {
@@ -72,8 +72,6 @@ export interface IHealthContext {
     setActiveStep: (step: HealthInsuranceSteps) => void
     selectedFeatures: string[]
     handleCheckboxChange: (title: string) => void
-    healthCoverageSelection: string
-    setHealthCoverageSelection: (selection: string) => void
     apiHeaderData: object
     setApiHeaderData: React.Dispatch<React.SetStateAction<ApiSetObjectState>>
     healthFilterValues: IFilterHealthValues

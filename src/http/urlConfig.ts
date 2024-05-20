@@ -6,6 +6,7 @@ const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
+const HEALTH_BASE_URL = API_BASE_URL.health
 
 const routes = (apiArgs?: ApiArgs) => ({
     // AUTH
@@ -105,6 +106,11 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
+
+    // Health
+    healthGetProductSuggestion: `${HEALTH_BASE_URL}/NSureServices.svc/GetProductSuggestion`,
+    healthProductInput: `${HEALTH_BASE_URL}/NsureServices.svc/ProductInput?ProductID=${apiArgs?.productID}`,
+
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

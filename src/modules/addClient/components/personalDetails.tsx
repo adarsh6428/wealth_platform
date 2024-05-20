@@ -179,6 +179,7 @@ export const PersonalDetails = () => {
                                         !isSkippingKyc &&
                                         !!clientData?.customerAddresses?.length
                                     }
+                                    addressInput
                                 />
                                 <TextInput
                                     variant="light"
@@ -199,6 +200,7 @@ export const PersonalDetails = () => {
                                         !isSkippingKyc &&
                                         !!clientData?.customerAddresses?.length
                                     }
+                                    addressInput
                                 />
                                 <TextInput
                                     variant="light"
@@ -217,6 +219,7 @@ export const PersonalDetails = () => {
                                         !isSkippingKyc &&
                                         !!clientData?.customerAddresses?.length
                                     }
+                                    addressInput
                                 />
                                 <AutoCompleteInput
                                     variant="light"
@@ -431,6 +434,7 @@ export const PersonalDetails = () => {
                                     placeholder="Enter Line 1 "
                                     multiline
                                     maxRows={2}
+                                    addressInput
                                 />
                                 <TextInput
                                     variant="light"
@@ -443,6 +447,7 @@ export const PersonalDetails = () => {
                                     placeholder="Enter Line 2 "
                                     multiline
                                     maxRows={2}
+                                    addressInput
                                 />
                                 <TextInput
                                     variant="light"
@@ -453,6 +458,7 @@ export const PersonalDetails = () => {
                                     placeholder="Enter Line 3 "
                                     multiline
                                     maxRows={2}
+                                    addressInput
                                 />
                                 <AutoCompleteInput
                                     variant="light"

@@ -23,7 +23,7 @@ import { Document, Page } from 'react-pdf'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
-import { Header, TextInput } from 'src/components'
+import { Header, PhoneInput, TextInput } from 'src/components'
 import { useAgentContext } from 'src/providers'
 import { emailRegex, isPDF, phoneRegex, yup } from 'src/utilities'
 import { convertTimestamp } from 'src/utilities/helpers/dateStdToReqFormat'
@@ -344,19 +344,22 @@ export function AgentInfo() {
                         </Stack>
 
                         <FormProvider {...AgentInfoForm}>
-                            <TextInput
-                                label="Phone"
-                                name="phone"
-                                placeholder="Enter Phone"
-                                className="agent-contact-form-input"
-                                maxLength={10}
-                            />
-                            <TextInput
-                                label="Email"
-                                name="email"
-                                placeholder="Enter Email"
-                                className="agent-contact-form-input"
-                            />
+                            <Stack>
+                                <PhoneInput
+                                    label="Phone"
+                                    name="phone"
+                                    placeholder="Enter Phone"
+                                    className="agent-contact-form-input"
+                                    numericOnly
+                                    maxLength={10}
+                                />
+                                <TextInput
+                                    label="Email"
+                                    name="email"
+                                    placeholder="Enter Email"
+                                    className="agent-contact-form-input"
+                                />
+                            </Stack>
 
                             <Box sx={{ pt: 2, pb: 1 }}>
                                 <Typography fontSize={24} fontWeight={800}>

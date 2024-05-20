@@ -137,7 +137,7 @@ export const ProfileBankDetails = () => {
                                         </Typography>
                                     </Grid>
 
-                                    <Grid xs={6} item>
+                                    {/* <Grid xs={6} item>
                                         <Typography
                                             variant="body2"
                                             className="details-item"
@@ -149,7 +149,7 @@ export const ProfileBankDetails = () => {
                                                 item.preferredCommunicationmode
                                             )}
                                         </Typography>
-                                    </Grid>
+                                    </Grid> */}
                                 </Grid>
                             </Stack>
                         )

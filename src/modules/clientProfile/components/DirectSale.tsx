@@ -39,6 +39,7 @@ export const DirectSale = () => {
                     icon: <Support />,
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    disabled: true,
                 },
             ],
         },
@@ -51,6 +52,7 @@ export const DirectSale = () => {
                     icon: <Groups2Outlined />,
                     link: `/${customerData?.customerId}/mutual-funds`,
                     onClick: () => {},
+                    disabled: false,
                 },
             ],
         },
@@ -68,12 +70,14 @@ export const DirectSale = () => {
                     ),
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    disabled: true,
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    disabled: true,
                 },
                 {
                     name: 'Personal Accident',
@@ -85,6 +89,7 @@ export const DirectSale = () => {
                     ),
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('HEALTH'),
+                    disabled: true,
                 },
             ],
         },
@@ -97,6 +102,7 @@ export const DirectSale = () => {
                     icon: <DirectionsCarOutlined />,
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
+                    disabled: true,
                 },
                 {
                     name: 'Bike Insurance',
@@ -108,6 +114,7 @@ export const DirectSale = () => {
                     ),
                     link: '',
                     onClick: () => getLifeRedirectUrl.mutate('MOTOR'),
+                    disabled: true,
                 },
             ],
         },
@@ -168,7 +175,14 @@ export const DirectSale = () => {
                         {saleItems.productItem.map((product) =>
                             product?.link === '' ? (
                                 <Card
-                                    sx={{ p: 1.8, borderRadius: 4 }}
+                                    sx={{
+                                        p: 1.8,
+                                        borderRadius: 4,
+                                        opacity: product.disabled ? 0.5 : 1,
+                                        pointerEvents: product.disabled
+                                            ? 'none'
+                                            : 'auto',
+                                    }}
                                     key={product.name}
                                     onClick={() => {
                                         product?.onClick()

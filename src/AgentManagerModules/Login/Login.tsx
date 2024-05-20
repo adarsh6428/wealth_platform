@@ -30,96 +30,95 @@ export const AdminLogin = () => {
             <Box className="login-page-container">
                 <FormProvider {...agentManagerLoginForm}>
                     <CountrySelect />
-                    <Box className="custom-form">
-                        <Typography variant="h3" className="form-page-title">
-                            Login to
-                            <br />
-                            WealthRight
-                        </Typography>
-                        <form
-                            className="login-form-container"
-                            onSubmit={onFormSubmit}
-                            autoComplete="off"
-                        >
-                            {isOtpSent ? (
-                                <>
-                                    <Typography variant="body1">
-                                        A 6-digit OTP has been sent across to
-                                        your login email address.
-                                    </Typography>
-                                    <MuiOtpInput
-                                        TextFieldsProps={{
-                                            type: 'number',
-                                            className: 'input-otp',
-                                        }}
-                                        length={6}
-                                        value={otp}
-                                        onChange={setOtp}
-                                        gap={1}
-                                    />
-                                    {isOtpSent && !!timeRemaining && (
-                                        <Typography
-                                            variant="body2"
-                                            align="center"
-                                        >
-                                            {`Resend available in ${timeRemaining} 
+                    <Typography
+                        variant="h3"
+                        className="form-page-title"
+                        sx={{ mt: 5 }}
+                    >
+                        Login to
+                        <br />
+                        WealthRight
+                    </Typography>
+                    <form
+                        className="login-form-container"
+                        onSubmit={onFormSubmit}
+                        autoComplete="off"
+                    >
+                        {isOtpSent ? (
+                            <>
+                                <Typography variant="body1">
+                                    A 6-digit OTP has been sent across to your
+                                    login email address.
+                                </Typography>
+                                <MuiOtpInput
+                                    TextFieldsProps={{
+                                        type: 'number',
+                                        className: 'input-otp',
+                                    }}
+                                    length={6}
+                                    value={otp}
+                                    onChange={setOtp}
+                                    gap={1}
+                                />
+                                {isOtpSent && !!timeRemaining && (
+                                    <Typography variant="body2" align="center">
+                                        {`Resend available in ${timeRemaining} 
                                         seconds`}
-                                        </Typography>
-                                    )}
-                                    {isOtpSent && timeRemaining === 0 && (
-                                        <Button
-                                            variant="text"
-                                            color="info"
-                                            type="submit"
-                                        >
-                                            Resend Otp
-                                        </Button>
-                                    )}
-                                    <LoadingButton
-                                        loading={verifyAgentOtp?.isLoading}
-                                        variant="contained"
-                                        className="submit-btn"
-                                        onClick={handleVerifyOtp}
-                                        disabled={otp.length !== 6}
-                                    >
-                                        Login
-                                    </LoadingButton>
-                                </>
-                            ) : (
-                                <>
-                                    <TextInput
-                                        label="Username / Email Address"
-                                        name="userId"
-                                        className="input-dark-bg"
-                                        placeholder="Enter Username / Email Address"
-                                        readOnly
-                                        onFocus={(e) =>
-                                            e.target.removeAttribute('readonly')
-                                        }
-                                    />
-                                    <PasswordInput
-                                        name="password"
-                                        label="Password"
-                                        className="input-dark-bg"
-                                        placeholder="Enter Password"
-                                        maxLength={20}
-                                        readOnly
-                                        onFocus={(e) =>
-                                            e.target.removeAttribute('readonly')
-                                        }
-                                    />
-                                    <LoadingButton
-                                        loading={sendAgentOTP?.isLoading}
-                                        className="submit-btn"
-                                        variant="contained"
+                                    </Typography>
+                                )}
+                                {isOtpSent && timeRemaining === 0 && (
+                                    <Button
+                                        variant="text"
+                                        color="info"
                                         type="submit"
                                     >
-                                        Send OTP
-                                    </LoadingButton>
-                                </>
-                            )}
-                        </form>
-                    </Box>
+                                        Resend Otp
+                                    </Button>
+                                )}
+                                <LoadingButton
+                                    loading={verifyAgentOtp?.isLoading}
+                                    variant="contained"
+                                    className="submit-btn"
+                                    onClick={handleVerifyOtp}
+                                    disabled={otp.length !== 6}
+                                >
+                                    Login
+                                </LoadingButton>
+                            </>
+                        ) : (
+                            <>
+                                <TextInput
+                                    label="Username / Email Address"
+                                    name="userId"
+                                    className="input-dark-bg"
+                                    placeholder="Enter Username / Email Address"
+                                    readOnly
+                                    onFocus={(e) =>
+                                        e.target.removeAttribute('readonly')
+                                    }
+                                />
+                                <PasswordInput
+                                    name="password"
+                                    label="Password"
+                                    className="input-dark-bg"
+                                    placeholder="Enter Password"
+                                    maxLength={20}
+                                    readOnly
+                                    onFocus={(e) =>
+                                        e.target.removeAttribute('readonly')
+                                    }
+                                />
+                                <LoadingButton
+                                    loading={sendAgentOTP?.isLoading}
+                                    className="submit-btn"
+                                    variant="contained"
+                                    type="submit"
+                                >
+                                    Send OTP
+                                </LoadingButton>
+                            </>
+                        )}
+                    </form>
                 </FormProvider>
             </Box>
         </AgentOnboardingLoginStyles>

@@ -97,7 +97,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             repeaterFieldIds
         )
 
-        setPFormDefaultValues(defaultValues)
+        setPFormDefaultValues({ ...defaultValues, ...defaultValuesInputField })
         const savedInfo = initialData?.PFProposalFormData
         const savedValues = createSavedInfoByControlId(
             savedInfo,
@@ -206,7 +206,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                             (item) => item.StepGroupID === curr.StepGroupID
                         )
                 )
-                .sort((a, b) => a.Sequence - b.Sequence)
+                .sort((a, b) => a.StepGroupID - b.StepGroupID)
                 .map(({ StepGroupID, StepGroupName }) => ({
                     label: StepGroupName,
                     value: StepGroupID,

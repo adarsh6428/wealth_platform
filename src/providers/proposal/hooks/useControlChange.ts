@@ -77,7 +77,7 @@ export const useControlChange = ({
         ) => {
             let updatedPFormObj = pFormObj
 
-            if (!queryMasterList) return updatedPFormObj
+            if (!queryMasterList?.length) return updatedPFormObj
 
             const onHide = (queryMaster: IPQueryConditionMaster) => {
                 updatedPFormObj.show[queryMaster.ControlIdAction] = false

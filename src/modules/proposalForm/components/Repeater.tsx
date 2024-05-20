@@ -26,10 +26,19 @@ import { dateFormatRegex, getProposalFormSchema } from 'src/utilities'
 import { GenericProposalField } from '.'
 
 export const Repeater = ({ ControlId, Caption }: IPForm) => {
-    const { fieldsByParentId, handleBulkChangeAction } = useProposalContext()
+    const { fieldsByParentId, handleBulkChangeAction, pFormDefaultValues } =
+        useProposalContext()
     const repeaterFields = fieldsByParentId?.[ControlId]
     const proposalForm = useFormContext()
+    const defaultValues = repeaterFields?.reduce(
+        (acc, { ControlId }) => ({
+            ...acc,
+            [ControlId]: pFormDefaultValues?.[ControlId] ?? '',
+        }),
+        {}
+    )
     const form = useForm({
+        defaultValues,
         resolver: yupResolver(
             getProposalFormSchema(repeaterFields, [], FieldTypeArray)
         ),
@@ -45,21 +54,22 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
     const handleAddBtn = form.handleSubmit(async (values) => {
         // const isValid = await form.trigger()
         // if (!isValid) return
-        // const fields = repeaterFields
-        //     ?.filter(({ VisibleCondition }) => !!VisibleCondition)
-        //     ?.reduce(
-        //         (acc, { ControlId }) => ({
-        //             ...acc,
-        //             [ControlId]: form.getValues(ControlId),
-        //         }),
-        //         {}
-        //     )
+        const visibleFieldValues = repeaterFields
+            ?.filter(({ VisibleCondition }) => !!VisibleCondition)
+            ?.reduce(
+                (acc, { ControlId }) => ({
+                    ...acc,
+                    [ControlId]: values[ControlId],
+                }),
+                {}
+            )
 
-        append(values)
+        append(visibleFieldValues)
         form.reset()
-        repeaterFields?.forEach((field) => {
-            if (field?.ControlId) proposalForm.unregister(field?.ControlId)
-        })
+        // proposalForm.setValue
+        // repeaterFields?.forEach((field) => {
+        //     if (field?.ControlId) proposalForm.unregister(field?.ControlId)
+        // })
 
         // --default values set logic--
         // const defaultFields = repeaterFields?.reduce(
@@ -69,13 +79,13 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
         //     }),
         //     {}
         // )
-        // const fieldIds = Object.entries(defaultFields ?? {}).map(
-        //     ([key, value]) => {
-        //         form.setValue(key, undefined)
-        //         return key
-        //     }
-        // )
-        // handleBulkChangeAction({ fieldIds })
+        const fieldIds = Object.entries(defaultValues ?? {}).map(
+            ([key, value]) => {
+                proposalForm.setValue(key, value)
+                return key
+            }
+        )
+        handleBulkChangeAction({ fieldIds })
     })
     const onDelete = (index: number) => {
         remove(index)
@@ -93,6 +103,7 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
             }
 
             form.setValue(key, parsedValue)
+            proposalForm.setValue(key, parsedValue)
             return key
         })
         handleBulkChangeAction({ fieldIds })
@@ -109,13 +120,13 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
                         <GenericProposalField
                             key={field.ControlId}
                             {...field}
-                            // onChange={(e) => {
-                            //     proposalForm.setValue(
-                            //         field.ControlId,
-                            //         e?.target?.value
-                            //     )
-                            //     field.onChange()
-                            // }}
+                            onChange={(e) => {
+                                proposalForm.setValue(
+                                    field.ControlId,
+                                    e?.target?.value
+                                )
+                                field.onChange()
+                            }}
                         />
                     ))}
                 </Stack>

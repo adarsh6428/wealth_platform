@@ -69,10 +69,10 @@ export const RenderForm = () => {
 
     const handleNext = async () => {
         const isCurrentStepValid = await form?.trigger(currentStepFormFields)
-        form.handleSubmit(
-            (data) => console.log({ formSubmitData: data }),
-            (err) => console.log({ formSubmitError: err })
-        )()
+        // form.handleSubmit(
+        //     (data) => console.log({ formSubmitData: data }),
+        //     (err) => console.log({ formSubmitError: err })
+        // )()
         if (!isCurrentStepValid) {
             triggerExpand()
             return

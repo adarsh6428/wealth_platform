@@ -7,6 +7,7 @@ import {
     useFormContext,
 } from 'react-hook-form'
 import {
+    addressInputLineRegex,
     alphaNumericRegex,
     alphabetsRegex,
     alphabetsnospaceRegex,
@@ -25,6 +26,7 @@ type ITextInputProps = OutlinedInputProps & {
     maxLength?: number
     alphabetsOnly?: boolean
     alphabetsnospaceOnly?: boolean
+    addressInput?: boolean
     formControlProps?: InputWrapperProps['formControlProps']
     fullWidth?: boolean
     onChangeAction?: (
@@ -53,6 +55,7 @@ export const TextInput: FC<ITextInputProps> = ({
     alphabetsOnly = false,
     alphabetsnospaceOnly = false,
     alphaNumericOnly = false,
+    addressInput = false,
     allowDecimal,
     decimalPlaces,
     ...props
@@ -128,6 +131,9 @@ export const TextInput: FC<ITextInputProps> = ({
                     }
                     if (alphaNumericOnly) {
                         value = value.replace(alphaNumericRegex, '')
+                    }
+                    if (addressInput) {
+                        value = value.replace(addressInputLineRegex, '')
                     }
                     field.onChange(value)
                     onChangeAction?.(value, { onChange: field.onChange })

@@ -18,7 +18,7 @@ import {
 import { useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useSearchParams } from 'react-router-dom'
-import { DropDown, TextInput } from 'src/components'
+import { DropDown, PhoneInput, TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useRoleMasterData, useSaveUserData } from '..'
 
@@ -111,11 +111,13 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         alphabetsOnly
                                         maxLength={50}
                                     />
-                                    <TextInput
-                                        name="phone"
+                                    <PhoneInput
                                         label="Phone *"
+                                        name="phone"
                                         placeholder="Enter Phone"
                                         className="input-dark-bg"
+                                        variant="dark"
+                                        numericOnly
                                         maxLength={10}
                                     />
                                     <TextInput
@@ -125,7 +127,6 @@ export const OnboardNewAgentDialog: React.FC<OnboardNewAgentDialogProps> = ({
                                         className="input-dark-bg"
                                         maxLength={50}
                                     />
-
                                     <Typography variant="body2">
                                         Onboarding link will be sent on the
                                         above contact details.

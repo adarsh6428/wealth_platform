@@ -25,7 +25,7 @@ interface FileData {
 }
 
 export const ProfileCertificates = () => {
-    const maxCertificatesLength = 5
+    const maxCertificatesLength = 10
     const { agentDetailAPI } = useAgentBoardingContext()
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
@@ -71,7 +71,7 @@ export const ProfileCertificates = () => {
         setFilesData((prevFilesData) => {
             const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `certificate ${newCertificateNumber + 1}`,
+                name: `Certificate ${newCertificateNumber - 2}`,
                 subtype: 'other',
                 file: '',
                 fileName: '',
@@ -230,12 +230,12 @@ export const ProfileCertificates = () => {
 
             ;(agentDetailAPI?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
-                .forEach((otherData) => {
+                .forEach((otherData, index) => {
                     const existingName = otherData.label || ''
 
                     if (!existingOtherSubtypes.has(existingName)) {
                         const newOtherSubtype: FileData = {
-                            name: `certificate ${otherData.userDocId}`,
+                            name: `certificate ${index + 1}`,
                             subtype: 'other',
                             file: otherData.docpath || '',
                             fileName: otherData.label || '',

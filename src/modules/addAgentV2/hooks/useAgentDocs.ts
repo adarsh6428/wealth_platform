@@ -209,6 +209,7 @@ export const useAgentDocs = () => {
                 getFetchedAgentDocuments.refetch().then(() => {
                     setActiveStep(EAddAgentSteps.addBankAccounts)
                 })
+                setUploadedDocs(null)
             },
             onError: (err) => console.log(err),
         }

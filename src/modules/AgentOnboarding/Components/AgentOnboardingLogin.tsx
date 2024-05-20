@@ -137,7 +137,13 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
         },
     },
     '.country-select': {
-        marginTop: theme.spacing(4),
+        marginTop: theme.spacing(2),
+        [theme.breakpoints.up('md')]: {
+            marginTop: theme.spacing(4),
+        },
+        [theme.breakpoints.up('xl')]: {
+            marginTop: theme.spacing(8),
+        },
     },
     '.login-page-container': {
         display: 'flex',
@@ -147,6 +153,9 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
         padding: theme.spacing(2),
         '.custom-form': {
             marginTop: theme.spacing(6),
+            [theme.breakpoints.up('xl')]: {
+                marginTop: theme.spacing(16),
+            },
         },
         '& .logo': {
             width: 80,

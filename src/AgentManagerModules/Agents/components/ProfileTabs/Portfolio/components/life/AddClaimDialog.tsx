@@ -13,7 +13,7 @@ import {
     useTheme,
 } from '@mui/material'
 import { FormProvider } from 'react-hook-form'
-import { TextInput } from 'src/components'
+import { PhoneInput, TextInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { PortfolioItem } from '.'
 import { useAddClaimForm } from '../../hooks'
@@ -99,11 +99,13 @@ export const AddClaimDialog: React.FC<IPortfolioDetailsDrawerProps> = ({
                                             placeholder="Enter Relationship with insured"
                                             className="claim-input"
                                         />
-                                        <TextInput
+                                        <PhoneInput
                                             label="Phone number of nominee"
                                             name="phoneNumberNominee"
                                             placeholder="Enter Phone number of nomineee"
                                             className="claim-input"
+                                            numericOnly
+                                            maxLength={10}
                                         />
                                     </Stack>
                                     <Typography

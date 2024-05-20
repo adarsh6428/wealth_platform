@@ -90,7 +90,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
             {fieldType === 'dropdown' && (
                 <DropDown
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     options={options?.length ? options : dummyOptions}
                     variant="dark"
@@ -101,7 +101,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
             {fieldType === 'multiseldropdown' && (
                 <MultiSelectInputV2
                     disabled={!!disabled}
-                    label={(label ?? '') + props.ControlId}
+                    label={label ?? ''}
                     name={name}
                     options={options?.length ? options : dummyOptions}
                     placeholder={placeholder}
@@ -111,7 +111,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
             {fieldType === 'checkbox' && (
                 <CheckboxInput
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     onChange={handleChange}
                 />
@@ -119,7 +119,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
             {fieldType === 'radio' && (
                 <RadioButtons
                     row
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     options={options?.length ? options : dummyOptions}
                     onChange={handleChange}
@@ -128,7 +128,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
             {fieldType === 'dob' && (
                 <DateInput
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     disableFuture
                 />
@@ -137,7 +137,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                 <DateInput
                     placeholder={placeholder}
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                 />
             )}
@@ -145,7 +145,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                 <DateInput
                     placeholder={placeholder}
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                 />
             )}
@@ -153,7 +153,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                 <TextInput
                     placeholder={placeholder}
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     type="number"
                     // onChange={handleChange}
@@ -167,7 +167,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                 <TextInput
                     placeholder={placeholder}
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     type="number"
                     // onChange={handleChange}
@@ -181,7 +181,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                 <TextInput
                     placeholder={placeholder}
                     disabled={!!disabled}
-                    label={label + props.ControlId}
+                    label={label}
                     name={name}
                     type="text"
                     // onChange={handleChange}

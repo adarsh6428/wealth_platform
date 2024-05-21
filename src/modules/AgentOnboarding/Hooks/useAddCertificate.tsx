@@ -262,16 +262,16 @@ export const useAddCertificates = () => {
                 return fileData
             })
 
-            const existingOtherSubtypes = new Set(
-                updatedFilesData
-                    .filter((fileData) => fileData.subtype === 'other')
-                    .map((fileData) => fileData.name)
-            )
+            // const existingOtherSubtypes = new Set(
+            //     updatedFilesData
+            //         .filter((fileData) => fileData.subtype === 'other')
+            //         .map((fileData) => fileData.name)
+            // )
 
             ;(AgentData?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
                 .forEach((otherData, index) => {
-                    const existingName = otherData.label || ''
+                    // const existingName = otherData.label || ''
 
                     // if (!existingOtherSubtypes.has(existingName)) {
                     const newOtherSubtype: FileData = {
@@ -284,7 +284,7 @@ export const useAddCertificates = () => {
                     }
 
                     updatedFilesData.push(newOtherSubtype)
-                    existingOtherSubtypes.add(existingName)
+                    // existingOtherSubtypes.add(existingName)
                     // }
                 })
 

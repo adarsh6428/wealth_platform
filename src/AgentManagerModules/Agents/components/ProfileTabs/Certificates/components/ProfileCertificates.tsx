@@ -222,30 +222,30 @@ export const ProfileCertificates = () => {
                 return fileData
             })
 
-            const existingOtherSubtypes = new Set(
-                updatedFilesData
-                    .filter((fileData) => fileData.subtype === 'other')
-                    .map((fileData) => fileData.name)
-            )
+            // const existingOtherSubtypes = new Set(
+            //     updatedFilesData
+            //         .filter((fileData) => fileData.subtype === 'other')
+            //         .map((fileData) => fileData.name)
+            // )
 
             ;(agentDetailAPI?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
                 .forEach((otherData, index) => {
-                    const existingName = otherData.label || ''
+                    // const existingName = otherData.label || ''
 
-                    if (!existingOtherSubtypes.has(existingName)) {
-                        const newOtherSubtype: FileData = {
-                            name: `certificate ${index + 1}`,
-                            subtype: 'other',
-                            file: otherData.docpath || '',
-                            fileName: otherData.label || '',
-                            userDocId: otherData.userDocId || 0,
-                            isRequired: false,
-                        }
-
-                        updatedFilesData.push(newOtherSubtype)
-                        existingOtherSubtypes.add(existingName)
+                    // if (!existingOtherSubtypes.has(existingName)) {
+                    const newOtherSubtype: FileData = {
+                        name: `certificate ${index + 1}`,
+                        subtype: 'other',
+                        file: otherData.docpath || '',
+                        fileName: otherData.label || '',
+                        userDocId: otherData.userDocId || 0,
+                        isRequired: false,
                     }
+
+                    updatedFilesData.push(newOtherSubtype)
+                    // existingOtherSubtypes.add(existingName)
+                    // }
                 })
 
             return updatedFilesData

@@ -1,24 +1,100 @@
-import { ArrowBack, ArrowForward, InfoOutlined } from '@mui/icons-material'
+import {
+    ArrowBack,
+    ArrowDropDownOutlined,
+    ArrowForward,
+    Close,
+    InfoOutlined,
+} from '@mui/icons-material'
 import {
     Box,
+    Button,
     Card,
     Container,
+    Dialog,
     Divider,
+    IconButton,
     LinearProgress,
+    Menu,
+    MenuItem,
+    Slider,
     Stack,
     Typography,
+    linearProgressClasses,
     styled,
+    useTheme,
 } from '@mui/material'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useLoginStore } from 'src/providers'
-import { useAgentProfile } from '..'
 import { BeltStars } from './BeltStars'
 
 export const AgentProfilePerformanceTier = () => {
+    const theme = useTheme()
     const navigate = useNavigate()
-    const { loggedInData: userLoggedInData } = useLoginStore()
-    const { profilePerformanceRes } = useAgentProfile()
+    const [anchorProspectEl, setAnchorProspectEl] =
+        useState<null | HTMLElement>(null)
+    const handleProspectMeunClick = (
+        event: React.MouseEvent<HTMLButtonElement>
+    ) => {
+        setAnchorProspectEl(event.currentTarget)
+    }
+    const prospectMenuOpen = Boolean(anchorProspectEl)
+    const [contentShow, setContentShow] = useState<boolean>(false)
+    const [currentMenuItem, setCurrentMenuItem] = useState<
+        'white' | 'black' | 'green' | 'yellow'
+    >('white')
+    const handleProspectMenuClose = () => {
+        setAnchorProspectEl(null)
+    }
+    const handleProspectMenuSelect = (
+        val: 'white' | 'black' | 'green' | 'yellow'
+    ) => {
+        setCurrentMenuItem(val)
+        handleProspectMenuClose()
+    }
+    const Pparameter = [
+        {
+            parameterName: 'Sales',
+        },
+        {
+            parameterName: 'Training',
+        },
+        {
+            parameterName: 'Ticket Size',
+        },
+        {
+            parameterName: 'Client’s Rating',
+        },
+        {
+            parameterName: 'Persistency',
+        },
+    ]
+    const marks = [
+        {
+            value: 20,
+            label: 'White',
+        },
+        {
+            value: 40,
+            label: 'Green',
+        },
+        {
+            value: 60,
+            label: 'Yellow',
+        },
+        {
+            value: 80,
+            label: 'Black',
+        },
+    ]
+
+    function valuetext(value: number) {
+        return `${value}°C`
+    }
+
+    const handleContentShow = () => {
+        setContentShow(!contentShow)
+    }
     return (
         <AgentProfilePerformanceTierStyles>
             <Header
@@ -40,94 +116,13 @@ export const AgentProfilePerformanceTier = () => {
             </Card>
 
             <Container>
-                {/* <Stack className="content-between">
-                    <Typography variant="h5">Performance Ranking</Typography>
-                </Stack> */}
-
-                {/* <Box
-                    sx={{ p: 3 }}
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/sales`
-                        )
-                    }
-                >
-                    <Box sx={{ textAlign: 'center', mb: -16 }}>
-                        <SemiPerformanceProgress
-                            size={280}
-                            progressValue={parseInt(
-                                profilePerformanceRes?.performanceValue ?? '',
-                                10
-                            )}
-                            maxValue={40}
-                            thickness={2}
-                        />
-                    </Box>
-                    <Box className="blackBoard-btn">
-                        <Typography variant="h6">
-                            {profilePerformanceRes?.performanceType}
-                        </Typography>
-                    </Box>
-                </Box> */}
-
-                {/* <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
-                    <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card>
-
-                <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
-                    <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card>
-
-                <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
-                    <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card> */}
-
                 <Stack>
                     <Stack className="content-between">
                         <Typography variant="h5">
                             Performance Ranking
                         </Typography>
                     </Stack>
-                    <Stack flexDirection="row">
+                    <Stack flexDirection="row" sx={{ pt: 2 }}>
                         <Box
                             component="img"
                             src="/assets/images/cone-left.svg"
@@ -168,35 +163,114 @@ export const AgentProfilePerformanceTier = () => {
                         />
                     </Stack>
                 </Stack>
-
+                <Box sx={{ px: 2, pt: 2 }}>
+                    <Slider
+                        aria-label="Custom marks"
+                        defaultValue={20}
+                        // eslint-disable-next-line react/jsx-no-bind
+                        getAriaValueText={valuetext}
+                        step={10}
+                        valueLabelDisplay="auto"
+                        marks={marks}
+                        sx={{}}
+                    />
+                </Box>
                 <Stack className="content-between">
                     <Typography variant="h5">Performance Parameters</Typography>
                 </Stack>
-
-                <Box>
-                    <Stack direction="row" justifyContent="space-between">
-                        <Stack
-                            direction="row"
-                            alignItems="center"
-                            gap={1}
-                            py={1}
-                        >
-                            <InfoOutlined className="east-icon" />
-                            <Typography textTransform="capitalize">
-                                Sales
-                            </Typography>
+                {Pparameter.map((item, index) => (
+                    <Box key={item?.parameterName}>
+                        <Stack direction="row" justifyContent="space-between">
+                            <Stack
+                                direction="row"
+                                alignItems="center"
+                                gap={1}
+                                py={1}
+                            >
+                                <InfoOutlined
+                                    className="east-icon"
+                                    onClick={handleContentShow}
+                                />
+                                <Typography textTransform="capitalize">
+                                    {item.parameterName}
+                                </Typography>
+                            </Stack>
+                            <LinearProgress
+                                variant="determinate"
+                                value={56}
+                                sx={{ width: '100px', pt: 1, mt: 2 }}
+                            />
                         </Stack>
-                        <LinearProgress
-                            variant="determinate"
-                            value={56}
-                            sx={{ width: '100px', pt: 1, mt: 2 }}
-                        />
-                    </Stack>
-                    <Divider />
-                </Box>
+                        <Divider />
+                        {index < Pparameter.length - 2 && <Divider />}
+                    </Box>
+                ))}
             </Container>
-            <Box sx={{ p: 2.5, mt: 2 }}>
-                <Typography>Tier Benefits</Typography>
+
+            <Box sx={{ p: 2.5 }}>
+                <Stack>
+                    <Typography>Tier Benefits</Typography>
+                    <Box>
+                        <Button
+                            onClick={handleProspectMeunClick}
+                            variant="text"
+                            sx={{
+                                textTransform: 'inherit',
+                                color: 'white',
+                                fontSize: '1.2em',
+                            }}
+                        >
+                            {(currentMenuItem === 'white' && 'White Belt') ||
+                                (currentMenuItem === 'green' && 'Green Belt') ||
+                                (currentMenuItem === 'yellow' &&
+                                    'Yellow Belt') ||
+                                (currentMenuItem === 'black' && 'Black Belt')}
+                            {'  '}
+                            <ArrowDropDownOutlined
+                                sx={{ color: 'info.main' }}
+                            />
+                        </Button>
+                        <Menu
+                            anchorEl={anchorProspectEl}
+                            open={prospectMenuOpen}
+                            onClose={handleProspectMenuClose}
+                            MenuListProps={{
+                                sx: {
+                                    backgroundColor: 'primary.dark',
+                                },
+                            }}
+                        >
+                            <MenuItem
+                                onClick={() =>
+                                    handleProspectMenuSelect('white')
+                                }
+                            >
+                                White Belt
+                            </MenuItem>
+                            <MenuItem
+                                onClick={() =>
+                                    handleProspectMenuSelect('green')
+                                }
+                            >
+                                Green Belt
+                            </MenuItem>
+                            <MenuItem
+                                onClick={() =>
+                                    handleProspectMenuSelect('yellow')
+                                }
+                            >
+                                Yellow Belt
+                            </MenuItem>
+                            <MenuItem
+                                onClick={() =>
+                                    handleProspectMenuSelect('black')
+                                }
+                            >
+                                Black Belt
+                            </MenuItem>
+                        </Menu>
+                    </Box>
+                </Stack>
                 <Box>
                     <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
                         <Box
@@ -216,6 +290,7 @@ export const AgentProfilePerformanceTier = () => {
                     </Stack>
                     <Divider />
                 </Box>
+
                 <Box>
                     <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
                         <Box
@@ -236,6 +311,48 @@ export const AgentProfilePerformanceTier = () => {
                     <Divider />
                 </Box>
             </Box>
+
+            <Dialog
+                open={contentShow}
+                onClose={handleContentShow}
+                PaperProps={{
+                    style: {
+                        padding: theme.spacing(3),
+                        borderRadius: theme.spacing(2),
+                        background: theme.palette.primary.dark,
+                    },
+                }}
+            >
+                <Stack flexDirection="row" justifyContent="space-between">
+                    <Typography variant="h4" sx={{ pt: 0.5 }}>
+                        Activity Management
+                    </Typography>
+                    <IconButton onClick={handleContentShow}>
+                        <Close />
+                    </IconButton>
+                </Stack>
+                <Typography sx={{ opacity: 0.5 }}>
+                    Considerations for this score are...
+                </Typography>
+                <Box>
+                    <Typography sx={{ py: 1 }}>
+                        Number of policies / SIP sold vs target.
+                    </Typography>
+                    <Divider />
+                </Box>
+                <Box>
+                    <Typography sx={{ py: 1 }}>
+                        Number of client created (KYC)
+                    </Typography>
+                    <Divider />
+                </Box>
+                <Box>
+                    <Typography sx={{ py: 1 }}>
+                        Cold lead to warm lead (client creation) to conversion
+                        rate
+                    </Typography>
+                </Box>
+            </Dialog>
         </AgentProfilePerformanceTierStyles>
     )
 }
@@ -249,5 +366,26 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     },
     '.east-icon': {
         color: theme.palette.info.light,
+    },
+    [`& .${linearProgressClasses.colorPrimary}`]: {
+        backgroundColor: '#1B4753',
+    },
+    [`& .${linearProgressClasses.bar}`]: {
+        borderRadius: 5,
+        backgroundColor: 'green',
+    },
+    '.MuiLinearProgress-root': {
+        borderRadius: 20,
+        height: '8px',
+    },
+    '.MuiSlider-track': {
+        height: '16px',
+    },
+    '.MuiSlider-rail': {
+        height: '16px',
+    },
+    '.MuiSlider-mark': {
+        height: '16px',
+        backgroundColor: 'white',
     },
 }))

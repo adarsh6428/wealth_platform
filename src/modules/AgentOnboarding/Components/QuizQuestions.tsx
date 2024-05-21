@@ -340,7 +340,7 @@ export const OnboardingSuccessDialog = ({ open }: { open: boolean }) => {
 const OnboardingSuccessDialogStyles = styled(Stack)(({ theme }) => ({
     gap: theme.spacing(2),
     alignItems: 'center',
-    padding: '100px 0',
+    padding: '60px 0',
     '.big-tick-icon': {
         padding: theme.spacing(4),
         background: theme.palette.common.lightGreen,

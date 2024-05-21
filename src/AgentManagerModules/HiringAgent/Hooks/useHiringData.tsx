@@ -269,9 +269,10 @@ export const useMasterAgentData = () => {
                 )
                 setAgentRowsCount(res.data.response.rowsCount)
             },
-            enabled: ['/agent-manager/hiring', '/agent-manager/my-agents'].some(
-                (path) => location.pathname.includes(path)
-            ),
+            enabled:
+                ['/agent-manager/hiring', '/agent-manager/my-agents'].some(
+                    (path) => location.pathname.includes(path)
+                ) && !!agentLoggedInData?.userid,
         }
     )
 

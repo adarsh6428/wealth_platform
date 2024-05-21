@@ -1,10 +1,20 @@
-import { Box, Container, Stack, styled, useTheme } from '@mui/material'
-import { SetStateAction, useState } from 'react'
+import {
+    Box,
+    Card,
+    Checkbox,
+    Container,
+    FormControlLabel,
+    Stack,
+    Typography,
+    styled,
+    useTheme,
+} from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { DropDown, Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { calculateAge } from 'src/utilities'
+import { diseases } from '../health.constants'
 
 export function HealthCoverage() {
     const theme = useTheme()
@@ -16,7 +26,8 @@ export function HealthCoverage() {
         customerData?.dob ?? ''
     )}${customerData?.gender.split('')[0].toUpperCase()} - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName}`
 
-    const form = useFormContext()
+    const { control, handleSubmit, watch, setValue, getValues } =
+        useFormContext()
 
     const proposerInsuredOptions = [
         {
@@ -25,17 +36,33 @@ export function HealthCoverage() {
         },
     ]
 
-    const [selectedProposer, setSelectedProposer] = useState(
-        proposerInsuredOptions[0]?.value ?? ''
-    )
+    // TODO: Work on fixing the logic for the form
+    // const handleDiseaseChange = (value: string) => {
+    //     const currentDiseases = getValues('InsuredMembersDiseases')
+    //     const isSelected = currentDiseases?.some(
+    //         (disease: string) => disease === value
+    //     )
 
-    const handleDropdownChange = (e: {
-        target: { value: SetStateAction<string> }
-    }) => {
-        setSelectedProposer(e.target.value)
-    }
+    //     console.log(isSelected, currentDiseases)
 
-    console.log(form.watch())
+    //     if (isSelected) {
+    //         setValue(
+    //             'InsuredMembersDiseases',
+    //             currentDiseases.filter((disease: string) => disease !== value)
+    //         )
+    //     } else {
+    //         const diseaseToAdd = diseases.find(
+    //             (disease) => disease.label === value
+    //         )?.value
+
+    //         setValue('InsuredMembersDiseases', [
+    //             ...(currentDiseases ?? ''),
+    //             diseaseToAdd,
+    //         ])
+    //     }
+    // }
+
+    // console.log(watch())
 
     return (
         <HealthCoverageStyles>
@@ -60,13 +87,53 @@ export function HealthCoverage() {
                         label="Proposer & Insured"
                         options={proposerInsuredOptions}
                     />
-                    {/* <Checkboxlist></Checkboxlist> */}
-                    {/* <CheckboxInput
-                        color="info"
-                        onChange={checkboxChangeHandler}
-                        label={type === 'switch' ? 'Switch All' : 'Redeem All'}
-                        name="allRedeem"
-                    /> */}
+                    <Box>
+                        <Typography variant="body1" fontWeight={700}>
+                            To-be insured member suffering from any of the
+                            following diseases?
+                        </Typography>
+                        <Card sx={{ p: 1 }}>
+                            {diseases.map((dis, i) => (
+                                <Box
+                                    key={dis.value}
+                                    display="flex"
+                                    alignItems="center"
+                                    borderTop={
+                                        i === 0 ? 0 : '1px solid #E2E8F0;'
+                                    }
+                                    py={0.5}
+                                >
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                value={dis.value}
+                                                checked={watch(
+                                                    'InsuredMembersDiseases'
+                                                )?.some(
+                                                    (disease: {
+                                                        value: number
+                                                    }) =>
+                                                        disease.value ===
+                                                        dis.value
+                                                )}
+                                                // onChange={() =>
+                                                //     handleDiseaseChange(
+                                                //         dis.label
+                                                //     )
+                                                // }
+                                            />
+                                        }
+                                        label={dis.label}
+                                        sx={{
+                                            '& .MuiButtonBase-root': {
+                                                color: 'common.white',
+                                            },
+                                        }}
+                                    />
+                                </Box>
+                            ))}
+                        </Card>
+                    </Box>
                 </Stack>
 
                 {/* <Card

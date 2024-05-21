@@ -23,7 +23,7 @@ const insurerGroupSchema = yup.object().shape({
 
 export const healthFormSetup = yup.object().shape({
     proposerInsured: yup.string().required('Message is required'),
-    InsuredMembersDiseases: yup.array().of(diseaseSchema).min(1),
+    InsuredMembersDiseases: yup.array().of(yup.string()).min(1),
     insurerMemberGroup: yup
         .array()
         .of(insurerGroupSchema)

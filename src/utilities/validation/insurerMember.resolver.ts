@@ -1,5 +1,7 @@
 import * as yup from 'yup'
 
+// TODO: delete file
+
 const insurerMemberSchema = yup.object().shape({
     isActive: yup.boolean(),
     label: yup.string(),

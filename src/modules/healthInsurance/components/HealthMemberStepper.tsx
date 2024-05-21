@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { FormStepper, Header } from 'src/components'
 import {
     EHealthInsuranceMemberSteps,
-    useHealthInsuranceMemberContext,
+    useHealthContext,
 } from 'src/providers/health'
 import { HealthMemberCover } from '.'
 import HealthInsuranceOtherDetails from './HealthInsuranceOtherDetails'
@@ -14,7 +14,7 @@ export const HealthInsuranceMemberSteps = [
 ] as EHealthInsuranceMemberSteps[]
 
 export function HealthMemberStepper() {
-    const { activeStep, setActiveStep } = useHealthInsuranceMemberContext()
+    const { activeStep, setActiveStep } = useHealthContext()
     const navigate = useNavigate()
 
     return (

@@ -16,12 +16,11 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
-import { HealthInsuranceSteps } from 'src/utilities'
 import { ProductRiderMap } from '../health.constants'
 import { useHealthApiRequest } from '../hooks'
 
@@ -30,7 +29,7 @@ export const CustomiseHealthPlan = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { isDesktop } = useViewPort()
-    const { setActiveStep, apiHeaderData } = useHealthContext()
+    const { apiHeaderData } = useHealthContext()
 
     const [sumAssured, setSumAssured] = useState<number>(10000000)
 
@@ -56,8 +55,6 @@ export const CustomiseHealthPlan = () => {
     const healthOfferPlan = healthProductSuggestion.find(
         (item) => item.ProductID.toString() === productID
     )
-
-    useEffect(() => setActiveStep(HealthInsuranceSteps.customisePlan))
 
     const Content1 = (
         <>

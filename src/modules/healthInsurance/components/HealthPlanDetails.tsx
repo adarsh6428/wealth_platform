@@ -20,11 +20,9 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useHealthContext } from 'src/providers/health'
-import { HealthInsuranceSteps } from 'src/utilities'
 import { useHealthApiRequest } from '../hooks'
 import { CashLessHospitalComponent } from './CashLessHospitals'
 
@@ -32,7 +30,6 @@ export const HealthPlanDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
-    const { setActiveStep } = useHealthContext()
     const [openMenus, setOpenMenus] = useState<boolean>(true)
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] = useState(0)
 
@@ -78,10 +75,6 @@ export const HealthPlanDetails = () => {
     const healthOfferPlan = healthProductSuggestion.find(
         (item) => item.ProductID.toString() === productID
     )
-
-    useEffect(() => {
-        setActiveStep(HealthInsuranceSteps.planDetails)
-    }, [setActiveStep])
 
     return (
         <HealthPlanDetailsStyle>

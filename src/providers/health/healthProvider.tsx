@@ -1,11 +1,15 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import { HealthInsuranceSteps, IFilterHealthValues } from 'src/utilities'
-import { ApiSetObjectState, HealthContext } from './context'
+import { IFilterHealthValues } from 'src/utilities'
+import {
+    ApiSetObjectState,
+    EHealthInsuranceMemberSteps,
+    HealthContext,
+} from './context'
 
 export const HealthProvider: React.FC = () => {
-    const [activeStep, setActiveStep] = useState<HealthInsuranceSteps>(
-        HealthInsuranceSteps.offersList
+    const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
+        EHealthInsuranceMemberSteps.insureMember
     )
 
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])

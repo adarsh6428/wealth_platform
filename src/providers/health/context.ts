@@ -1,5 +1,10 @@
 import { createContext, useContext } from 'react'
-import { HealthInsuranceSteps, IHealthContext } from 'src/utilities'
+import { IFilterHealthValues } from 'src/utilities'
+
+export enum EHealthInsuranceMemberSteps {
+    insureMember = 'Member to Insure',
+    otherDetails = 'Other Details',
+}
 
 export interface ApiSetObjectState {
     APIKey: string
@@ -9,8 +14,21 @@ export interface ApiSetObjectState {
     }>
 }
 
+export interface IHealthContext {
+    activeStep: EHealthInsuranceMemberSteps
+    setActiveStep: (step: EHealthInsuranceMemberSteps) => void
+    selectedFeatures: string[]
+    handleCheckboxChange: (title: string) => void
+    apiHeaderData: object
+    setApiHeaderData: React.Dispatch<React.SetStateAction<ApiSetObjectState>>
+    healthFilterValues: IFilterHealthValues
+    setHealthFilterValues: React.Dispatch<
+        React.SetStateAction<IFilterHealthValues>
+    >
+}
+
 const initialHealthContext: IHealthContext = {
-    activeStep: HealthInsuranceSteps.offersList,
+    activeStep: EHealthInsuranceMemberSteps.insureMember,
     setActiveStep: () => {},
     selectedFeatures: [],
     handleCheckboxChange: () => {},

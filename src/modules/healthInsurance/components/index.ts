@@ -1,5 +1,6 @@
 export * from './CustomiseHealthPlan'
 export * from './HealthCoverage'
+export * from './HealthForm'
 export * from './HealthInsuranceOffers'
 export * from './HealthMemberCover'
 export * from './HealthMemberStepper'

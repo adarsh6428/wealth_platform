@@ -16,10 +16,7 @@ import { Fragment } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import {
-    EHealthInsuranceMemberSteps,
-    useHealthInsuranceMemberContext,
-} from 'src/providers'
+import { EHealthInsuranceMemberSteps, useHealthContext } from 'src/providers'
 import { insurerCoverMemberSchema } from 'src/utilities/validation/insurerMember.resolver'
 import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
 import { calculateAge, useHealthApiValues } from '../hooks'
@@ -66,7 +63,7 @@ export function HealthMemberCover() {
         form.setValue('insurerMemberGroup', currentValues)
     }
 
-    const { setActiveStep } = useHealthInsuranceMemberContext()
+    const { setActiveStep } = useHealthContext()
 
     interface InsuredInput {
         key: string

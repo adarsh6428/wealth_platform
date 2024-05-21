@@ -67,6 +67,7 @@ import { FnaReportV2 } from './modules/fnaV2/components/FnaReportPdf/FnaReportV2
 import {
     CustomiseHealthPlan,
     HealthCoverage,
+    HealthForm,
     HealthInsuranceOffers,
     HealthMemberStepper,
     HealthPlanDetails,
@@ -112,7 +113,6 @@ import {
     FixedDepositProvider,
     FnaGoalProvider,
     GlobalProvider,
-    HealthMemberProvider,
     HealthProvider,
     HoldingsProvider,
     LifeInsurancePolicyProvider,
@@ -536,11 +536,21 @@ function App() {
                                                         }
                                                     /> */}
                                                     <Route
-                                                        path="/:customerId/health-insurance/:insuranceType/coverage"
-                                                        element={
-                                                            <HealthCoverage />
-                                                        }
-                                                    />
+                                                        element={<HealthForm />}
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/coverage"
+                                                            element={
+                                                                <HealthCoverage />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/coverage-steps"
+                                                            element={
+                                                                <HealthMemberStepper />
+                                                            }
+                                                        />
+                                                    </Route>
                                                     <Route
                                                         path="/:customerId/health-insurance/plans"
                                                         element={
@@ -571,18 +581,11 @@ function App() {
                                                             <ProposalForm />
                                                         }
                                                     />
-                                                    <Route
+                                                    {/* <Route
                                                         element={
                                                             <HealthMemberProvider />
                                                         }
-                                                    >
-                                                        <Route
-                                                            path="/:customerId/health-insurance/coverage-steps"
-                                                            element={
-                                                                <HealthMemberStepper />
-                                                            }
-                                                        />
-                                                    </Route>
+                                                    ></Route> */}
                                                 </Route>
                                             </Route>
                                         </Route>

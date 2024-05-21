@@ -1,5 +1,3 @@
-import { ApiSetObjectState } from 'src/providers'
-
 export interface ProductFeature {
     FeaturesName: string
     FeatureID: string
@@ -65,24 +63,4 @@ export interface IFilterHealthValues {
     sumAssured: string
     waitingPeriod: string
     insurer: string[]
-}
-
-export interface IHealthContext {
-    activeStep: HealthInsuranceSteps
-    setActiveStep: (step: HealthInsuranceSteps) => void
-    selectedFeatures: string[]
-    handleCheckboxChange: (title: string) => void
-    apiHeaderData: object
-    setApiHeaderData: React.Dispatch<React.SetStateAction<ApiSetObjectState>>
-    healthFilterValues: IFilterHealthValues
-    setHealthFilterValues: React.Dispatch<
-        React.SetStateAction<IFilterHealthValues>
-    >
-}
-
-export enum HealthInsuranceSteps {
-    offersList = 'Health Offers List',
-    planDetails = 'Health Plan Details',
-    customisePlan = 'Customise Plan',
-    premiumBreakup = 'Premium Breakup',
 }

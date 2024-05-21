@@ -23,13 +23,13 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { SetStateAction, useEffect, useState } from 'react'
+import { SetStateAction, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header, InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
 // import { useHealthApiRequest } from '../hooks'
-import { HealthInsuranceSteps, HealthProductCard } from 'src/utilities'
+import { HealthProductCard } from 'src/utilities'
 import { useHealthApiRequest } from '../hooks'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
@@ -46,7 +46,7 @@ export const HealthInsuranceOffers = () => {
     const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
         useState<boolean>(false)
     const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
-    const { setActiveStep, selectedFeatures } = useHealthContext()
+    const { selectedFeatures } = useHealthContext()
     const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
     // const [healthOffers, setHealthOffers] = useState(HealthOffersAPI)
     const [sortCriteria, setSortCriteria] = useState<string | null>(null)
@@ -99,10 +99,6 @@ export const HealthInsuranceOffers = () => {
     const handleShowFeaturePreferencesTab = () => {
         setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
     }
-
-    useEffect(() => {
-        setActiveStep(HealthInsuranceSteps.offersList)
-    }, [setActiveStep])
 
     return (
         <HealthInsuranceOffersStyle>

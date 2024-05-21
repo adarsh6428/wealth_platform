@@ -7,18 +7,11 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useHealthContext } from 'src/providers/health'
-import { HealthInsuranceSteps } from 'src/utilities'
 
 export const PremiumBreakup = () => {
     const navigate = useNavigate()
-
-    const { setActiveStep } = useHealthContext()
-
-    useEffect(() => setActiveStep(HealthInsuranceSteps.premiumBreakup))
 
     return (
         <Container sx={{ px: 0 }}>

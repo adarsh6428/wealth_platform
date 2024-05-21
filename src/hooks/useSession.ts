@@ -9,6 +9,8 @@ import {
 } from 'src/providers'
 import { ITokenDetails } from 'src/utilities'
 
+const MAX_TIMEOUT = 2147483647
+
 export const useSession = () => {
     const storeToUse = () => {
         switch (true) {
@@ -54,12 +56,14 @@ export const useSession = () => {
     useEffect(() => {
         const store = storeToUse()
         const tokenDetails = store.getState().loggedInData?.tokenDetails
-        if (!tokenDetails) return
+        if (!tokenDetails || MAX_TIMEOUT < Number(tokenDetails?.expiresIn))
+            return
         const timer = setTimeout(
             () => {
                 refreshTokenMutate(tokenDetails.refreshToken)
             },
             Number(tokenDetails?.expiresIn) * 1000 - 30 * 1000 // 30 seconds before expiry
+            // 2147483647 is max value for setTimeout current value on PROD is 2591970000
         )
 
         return () => clearTimeout(timer)

@@ -129,7 +129,6 @@ export function AddAgentDetail() {
                                     label="Phone *"
                                     name="mobileNo"
                                     placeholder="Enter phone number"
-                                    type="number"
                                     variant="dark"
                                     numericOnly
                                     maxLength={10}

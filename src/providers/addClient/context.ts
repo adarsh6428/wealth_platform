@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { UseQueryResult } from 'react-query'
 import { IFormStepperProps } from 'src/components'
 import { IArtifacts, Nullable } from 'src/utilities'
 import { addClientCallBack, forwardActionCallback } from '.'
@@ -159,6 +160,7 @@ export interface IAddLeadContext {
     >
     profilePhoto: string
     resetToKyc: () => void
+    getCustomer?: Pick<UseQueryResult, 'isSuccess' | 'isLoading'>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: 'client',

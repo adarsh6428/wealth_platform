@@ -256,6 +256,10 @@ export const AddClientProvider = () => {
 
     const value = useMemo(
         () => ({
+            getCustomer: {
+                isSuccess: getCustomer.isSuccess,
+                isLoading: getCustomer.isLoading,
+            },
             userType,
             isAddClientOpen,
             isStepperNextDisable,
@@ -287,7 +291,8 @@ export const AddClientProvider = () => {
             resetToKyc,
         }),
         [
-            userType,
+            getCustomer.isSuccess,
+            getCustomer.isLoading,
             isAddClientOpen,
             isStepperNextDisable,
             activeStep,

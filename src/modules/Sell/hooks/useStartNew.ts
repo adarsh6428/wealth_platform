@@ -45,10 +45,8 @@ export const useStartNew = ({
                     (item) =>
                         item.tag === 'Propspect' &&
                         (currentMenuItem === 'active'
-                            ? item.statuscode === 'NACT' ||
-                              item.statuscode === 'UNTR'
-                            : item.statuscode === 'PARL' ||
-                              item.statuscode === 'MSCH')
+                            ? ['NACT', 'UNTR', 'INST'].includes(item.statuscode)
+                            : ['PARL', 'MSCH'].includes(item.statuscode))
                 )
                 ?.filter((lead) => {
                     const searchByName = lead?.fullName

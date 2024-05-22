@@ -25,7 +25,7 @@ interface FileData {
 }
 
 export const ProfileCertificates = () => {
-    const maxCertificatesLength = 5
+    const maxCertificatesLength = 10
     const { agentDetailAPI } = useAgentBoardingContext()
     const [formCertificateNumber, setFormCertificateNumber] =
         useState<number>(0)
@@ -71,7 +71,7 @@ export const ProfileCertificates = () => {
         setFilesData((prevFilesData) => {
             const newCertificateNumber = prevFilesData.length
             const newCertificate = {
-                name: `certificate ${newCertificateNumber + 1}`,
+                name: `Certificate ${newCertificateNumber - 2}`,
                 subtype: 'other',
                 file: '',
                 fileName: '',
@@ -222,30 +222,30 @@ export const ProfileCertificates = () => {
                 return fileData
             })
 
-            const existingOtherSubtypes = new Set(
-                updatedFilesData
-                    .filter((fileData) => fileData.subtype === 'other')
-                    .map((fileData) => fileData.name)
-            )
+            // const existingOtherSubtypes = new Set(
+            //     updatedFilesData
+            //         .filter((fileData) => fileData.subtype === 'other')
+            //         .map((fileData) => fileData.name)
+            // )
 
             ;(agentDetailAPI?.userDocs || [])
                 .filter((userDoc) => userDoc.shortname === 'other')
-                .forEach((otherData) => {
-                    const existingName = otherData.label || ''
+                .forEach((otherData, index) => {
+                    // const existingName = otherData.label || ''
 
-                    if (!existingOtherSubtypes.has(existingName)) {
-                        const newOtherSubtype: FileData = {
-                            name: `certificate ${otherData.userDocId}`,
-                            subtype: 'other',
-                            file: otherData.docpath || '',
-                            fileName: otherData.label || '',
-                            userDocId: otherData.userDocId || 0,
-                            isRequired: false,
-                        }
-
-                        updatedFilesData.push(newOtherSubtype)
-                        existingOtherSubtypes.add(existingName)
+                    // if (!existingOtherSubtypes.has(existingName)) {
+                    const newOtherSubtype: FileData = {
+                        name: `certificate ${index + 1}`,
+                        subtype: 'other',
+                        file: otherData.docpath || '',
+                        fileName: otherData.label || '',
+                        userDocId: otherData.userDocId || 0,
+                        isRequired: false,
                     }
+
+                    updatedFilesData.push(newOtherSubtype)
+                    // existingOtherSubtypes.add(existingName)
+                    // }
                 })
 
             return updatedFilesData

@@ -174,15 +174,15 @@ export const AgentKycSummaryDetails = () => {
                                                     options={[
                                                         {
                                                             label: 'Male',
-                                                            value: 'm',
+                                                            value: 'Male',
                                                         },
                                                         {
                                                             label: 'Female',
-                                                            value: 'f',
+                                                            value: 'Female',
                                                         },
                                                         {
                                                             label: 'Transgender',
-                                                            value: 't',
+                                                            value: 'Transgender',
                                                         },
                                                     ]}
                                                 />
@@ -217,6 +217,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -227,8 +228,8 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 2"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline2
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(
@@ -239,6 +240,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
                                             </Grid>
 
@@ -250,8 +252,8 @@ export const AgentKycSummaryDetails = () => {
                                                     label="Line 3"
                                                     disabled={
                                                         !!AgentData
-                                                            ?.userAddresses?.[0]
-                                                            ?.addressline3
+                                                            ?.userAddresses
+                                                            ?.length
                                                     }
                                                     onChangeAction={(value) =>
                                                         syncAddress(
@@ -262,6 +264,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
                                             </Grid>
                                             <Grid item md={12} xs={12}>
@@ -509,6 +512,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
                                                 <TextInput
                                                     fullWidth
@@ -525,6 +529,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
 
                                                 <TextInput
@@ -542,6 +547,7 @@ export const AgentKycSummaryDetails = () => {
                                                     autoComplete="off"
                                                     multiline
                                                     maxRows={2}
+                                                    addressInput
                                                 />
 
                                                 <AutoCompleteInput

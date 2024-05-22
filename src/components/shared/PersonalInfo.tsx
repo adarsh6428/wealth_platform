@@ -312,7 +312,10 @@ export const PersonalInfo = ({
                                     >
                                         {label}
                                     </Typography>
-                                    <Typography variant="h6">
+                                    <Typography
+                                        variant="h6"
+                                        sx={{ wordBreak: 'break-all' }}
+                                    >
                                         {value && value.length > 0
                                             ? value
                                             : '-'}
@@ -408,10 +411,16 @@ export const PersonalInfo = ({
                                                 bank.customerBankdetailsId.toString()
                                             )
                                         }}
+                                        disabled={bank.isPrimary}
                                     >
                                         <Box
                                             component="img"
                                             src="/assets/icons/deleteIcon.svg"
+                                            sx={{
+                                                opacity: bank.isPrimary
+                                                    ? '0.5'
+                                                    : '1',
+                                            }}
                                         />
                                     </IconButton>
                                 </Stack>

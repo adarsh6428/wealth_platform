@@ -79,10 +79,6 @@ export const useLogin = () => {
     }
 
     const onFormSubmit = loginForm.handleSubmit((data) => {
-        if (isOtpSent) {
-            handleVerifyOtp()
-            return
-        }
         sendAgentOTP?.mutate(
             {
                 mobileNumber: data.mobileNumber ?? '',
@@ -92,6 +88,7 @@ export const useLogin = () => {
                 onSuccess: otpSuccessCallback,
             }
         )
+        setOtp('')
     })
 
     const getToken = useMutation(

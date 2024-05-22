@@ -83,8 +83,8 @@ export const ExistingRecord = () => {
                                 component="img"
                                 borderRadius="50%"
                                 src={profilePhoto}
-                                height={75}
-                                width={75}
+                                height={60}
+                                width={60}
                                 sx={{ objectFit: 'cover' }}
                             />
                         </Box>

@@ -12,7 +12,9 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
+import { addYears, subDays } from 'date-fns'
 import { Fragment } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -26,6 +28,8 @@ import {
     fundStepStatusParam,
     useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
+import { AddMandateFormDialog } from './components'
+import { useMandateRegistration } from './hooks'
 
 const getColor = (type: string) => {
     const colorMap = {
@@ -402,7 +406,6 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         </Dialog>
     )
 }
-
 const MandateRegistrationStatus = () => {
     const { customerData } = useCustomerContext()
     const { formatCurrency } = useCountryContext()
@@ -428,6 +431,36 @@ const MandateRegistrationStatus = () => {
             }`,
         ],
     }))
+
+    const {
+        mandateRegistrationForm,
+        onMandateFormSubmit,
+        isAddingNewBankAccount,
+        setIsAddingNewBankAccount,
+        bankAccountOptions,
+        // mandates,
+        // handleAddBankAccount,
+        isDetailEditable,
+        setIsDetailEditable,
+        addMandate,
+        getMandatesFromBse,
+    } = useMandateRegistration()
+    const futureDate = addYears(new Date(), 40)
+    const endDate = subDays(futureDate, 1)
+    const resetForm = () =>
+        mandateRegistrationForm.reset({
+            mandatename: '',
+            amount: 0,
+            startdate: new Date(),
+            enddate: endDate,
+            mandatetype: '',
+            bankAccount: '',
+            bseRegisteredMandateid: null,
+            mandateFormUrl: null,
+            netBankingAuthUrl: null,
+            signedCopyUrl: null,
+            mandateSignedFormUrl: null,
+        })
     return (
         <Stack
             gap={2}
@@ -437,19 +470,39 @@ const MandateRegistrationStatus = () => {
         >
             <Typography variant="h5">Mandate Registrations</Typography>
             <Button
-                disabled={!bseClientDetails?.isCustomerAuthenticated}
+                // disabled={!bseClientDetails?.isCustomerAuthenticated}
                 fullWidth
-                onClick={() =>
-                    setActiveFundSetupStep(
-                        EFundSetupSteps.mandateRegistration,
-                        {
-                            [fundStepStatusParam]: 'false',
-                        }
-                    )
-                }
+                // onClick={() =>
+                //     setActiveFundSetupStep(
+                //         EFundSetupSteps.mandateRegistration,
+                //         {
+                //             [fundStepStatusParam]: 'false',
+                //         }
+                //     )
+                // }
+                onClick={() => {
+                    setIsDetailEditable(true)
+                    resetForm()
+                }}
             >
-                View / Add Mandate
+                Add Mandate
             </Button>
+            <FormProvider {...mandateRegistrationForm}>
+                <Stack component="form" className="form-container">
+                    <AddMandateFormDialog
+                        onMandateFormSubmit={onMandateFormSubmit}
+                        open={isDetailEditable}
+                        onClose={() => setIsDetailEditable(false)}
+                        isAddingNewBankAccount={isAddingNewBankAccount}
+                        setIsAddingNewBankAccount={setIsAddingNewBankAccount}
+                        bankAccountOptions={bankAccountOptions}
+                        // handleAddBankAccount={handleAddBankAccount}
+                        isLoading={addMandate.isLoading}
+                        setIsDetailEditable={setIsDetailEditable}
+                        getMandatesFromBse={getMandatesFromBse}
+                    />
+                </Stack>
+            </FormProvider>
             <Stack gap={1}>
                 {mandates?.map((mandate, index) => (
                     <Card

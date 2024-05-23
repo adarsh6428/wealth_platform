@@ -29,3 +29,5 @@ export const getDecimalRegex = (decimalPlaces?: number) =>
     decimalPlaces != null
         ? new RegExp(`^\\d*\\.?\\d{0,${decimalPlaces}}$`)
         : decimalRegex
+// Regular expression to match val.something= and capture 'something'
+export const queryValChangeRegex = /val\.([a-zA-Z0-9_]+)=/g

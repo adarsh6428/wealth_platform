@@ -1,7 +1,7 @@
 /* eslint-disable no-eval */
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import { UseFormReturn } from 'react-hook-form'
-import { TProposalFormSchema } from 'src/utilities'
+import { TProposalFormSchema, queryValChangeRegex } from 'src/utilities'
 import { FieldsWithRepeater } from '../constants'
 import { createPFormObjForQuery } from '../helpers'
 import {
@@ -35,7 +35,8 @@ export const useControlChange = ({
     pValueByControlId,
     setPValueByControlId,
 }: IUseControlChange) => {
-    const { handleControlChange, queryMasterListExecution } = useMemo(() => {
+    const { handleControlChange, handleBulkChangeAction } = useMemo(() => {
+        // to execute the query
         const handleQueryExecution = (
             pFormObj: IPFormObj,
             query: string,
@@ -69,6 +70,8 @@ export const useControlChange = ({
             }
             return { updatedDataObj: pFormObj, result }
         }
+
+        // to prepare for execution
         const queryMasterListExecution = (
             ControlId: string,
             pFormObj: IPFormObj,
@@ -159,22 +162,33 @@ export const useControlChange = ({
             })
             return updatedPFormObj
         }
+
+        // for single field change
         const handleControlChange = (ControlId: string) => {
             const queryMasterList = pQueryConditionMasterObj?.[ControlId]
-            if (!queryMasterList) return
+            if (!queryMasterList?.length) return
             const values = form.getValues()
-            let pFormObj = createPFormObjForQuery({
+            const initialPFormObj = createPFormObjForQuery({
                 pForm,
                 values,
                 pValueByControlId,
             })
 
-            pFormObj = queryMasterListExecution(
+            const pFormObj = queryMasterListExecution(
                 ControlId,
-                pFormObj,
+                JSON.parse(JSON.stringify(initialPFormObj)),
                 queryMasterList,
                 pFormDefaultValues
             )
+            // on change trigger test
+            // if (ControlId === 'DrdGender') {
+            //     if (initialPFormObj.val.Drd_PayerGender === 'M') {
+            //         pFormObj.val.Drd_PayerGender = 'F'
+            //     } else {
+            //         pFormObj.val.Drd_PayerGender = 'M'
+            //     }
+            // }
+
             const updatedFormData = pForm?.map((field) => {
                 const key = field.ControlId
 
@@ -193,8 +207,9 @@ export const useControlChange = ({
                 keepErrors: true,
                 keepTouched: true,
             })
+            let updatedPValueByControlId = pValueByControlId
             if (pValueByControlId) {
-                const updatedPValueByControlId = Object.entries(
+                updatedPValueByControlId = Object.entries(
                     pValueByControlId
                 )?.reduce(
                     (acc, [key, value]) => ({
@@ -211,43 +226,47 @@ export const useControlChange = ({
                 setPValueByControlId(updatedPValueByControlId)
             }
             setPForm(updatedFormData)
-        }
-        return {
-            handleControlChange,
-            queryMasterListExecution,
-        }
-    }, [
-        form,
-        pForm,
-        pFormDefaultValues,
-        pQueryConditionMasterObj,
-        pValueByControlId,
-        setPForm,
-        setPValueByControlId,
-    ])
 
-    /**
-     * @description This function will take the fieldIds and will execute the query master list for each field
-     * @param fieldIds - if field Ids is not passed, then it will take all the fields with repeater
-     * @param 'Param' - suffix 'Param' arguments are initially undefined, but can be passed to override the default values
-     */
-    const handleBulkChangeAction = useCallback(
-        async ({
+            // logic to fire change handlers for the fields whose value is updated in query condition master execution
+            const matches = [] as string[]
+            queryMasterList.forEach((item) => {
+                // Execute the regular expression on the input string
+                let match = queryValChangeRegex.exec(item.Query)
+                while (match !== null) {
+                    // match[1] contains the part we're interested in
+                    const controlId = match[1]
+                    if (
+                        initialPFormObj.val[controlId] !==
+                        pFormObj.val[controlId]
+                    ) {
+                        matches.push(controlId)
+                    }
+                    match = queryValChangeRegex.exec(item.Query)
+                }
+            })
+
+            const uniqueContorlIds = [...new Set(matches)]
+            if (!uniqueContorlIds.length) return
+            handleBulkChangeAction({
+                fieldIds: uniqueContorlIds,
+                pFormParam: updatedFormData,
+                pValueByControlIdParam: updatedPValueByControlId,
+            })
+        }
+
+        /**
+         * @description This function will take the fieldIds and will execute the query master list for each field
+         * @param fieldIds - if field Ids is not passed, then it will take all the fields with repeater
+         * @param 'Param' - suffix 'Param' arguments are initially undefined, but can be passed to override the default values
+         */
+        const handleBulkChangeAction = async ({
             fieldIds,
-            pFormParam,
-            pQueryConditionMasterParam,
-            pFormDefaultValuesParam,
-            pValueByControlIdParam,
+            pFormParam = pForm,
+            pQueryConditionMasterParam = pQueryConditionMasterObj,
+            pFormDefaultValuesParam = pFormDefaultValues,
+            pValueByControlIdParam = pValueByControlId,
         }: BulkChangeActionProps) => {
-            const localPForm = pFormParam ?? pForm
-            const localPQueryConditionMasterObj =
-                pQueryConditionMasterParam ?? pQueryConditionMasterObj
-            const localPFormDefaultValues =
-                pFormDefaultValuesParam ?? pFormDefaultValues
-            const localPValueByControlId =
-                pValueByControlIdParam ?? pValueByControlId
-
-            const fields = localPForm?.filter((item) =>
+            const fields = pFormParam?.filter((item) =>
                 fieldIds
                     ? fieldIds?.includes(item.ControlId)
                     : item.VisibleCondition !== 0 &&
@@ -256,28 +275,28 @@ export const useControlChange = ({
 
             const values = form.getValues()
             let pFormObj = createPFormObjForQuery({
-                pForm: localPForm,
+                pForm: pFormParam,
                 values,
-                pValueByControlId: localPValueByControlId,
+                pValueByControlId: pValueByControlIdParam,
             })
 
             fields?.forEach((field) => {
                 const queryMasterList =
-                    localPQueryConditionMasterObj?.[field.ControlId]
+                    pQueryConditionMasterParam?.[field.ControlId]
                 if (queryMasterList) {
                     try {
                         pFormObj = queryMasterListExecution(
                             field.ControlId,
                             pFormObj,
                             queryMasterList,
-                            localPFormDefaultValues
+                            pFormDefaultValuesParam
                         )
                     } catch (error) {
                         console.log('error in bulk change', error)
                     }
                 }
             })
-            const updatedFormData = localPForm?.map((field) => {
+            const updatedFormData = pFormParam?.map((field) => {
                 const key = field.ControlId
 
                 const VisibleCondition = pFormObj.show[key] ? 1 : 0
@@ -291,10 +310,13 @@ export const useControlChange = ({
                 }
             })
 
-            form.reset(pFormObj.val, { keepErrors: true, keepTouched: true })
-            if (localPValueByControlId) {
+            form.reset(pFormObj.val, {
+                keepErrors: true,
+                keepTouched: true,
+            })
+            if (pValueByControlIdParam) {
                 const updatedPValueByControlId = Object.entries(
-                    localPValueByControlId
+                    pValueByControlIdParam
                 )?.reduce(
                     (acc, [key, value]) => ({
                         ...acc,
@@ -311,17 +333,21 @@ export const useControlChange = ({
             }
             console.log({ length: fields?.length, pFormObj })
             setPForm(updatedFormData)
-        },
-        [
-            form,
-            pForm,
-            pFormDefaultValues,
-            pQueryConditionMasterObj,
-            pValueByControlId,
-            queryMasterListExecution,
-            setPForm,
-            setPValueByControlId,
-        ]
-    )
+        }
+
+        return {
+            handleControlChange,
+            handleBulkChangeAction,
+        }
+    }, [
+        form,
+        pForm,
+        pFormDefaultValues,
+        pQueryConditionMasterObj,
+        pValueByControlId,
+        setPForm,
+        setPValueByControlId,
+    ])
+
     return { handleBulkChangeAction, handleControlChange }
 }

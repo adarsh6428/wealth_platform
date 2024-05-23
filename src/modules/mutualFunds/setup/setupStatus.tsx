@@ -12,7 +12,9 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { Fragment } from 'react'
+import { addYears, subDays } from 'date-fns'
+import { Fragment, useState } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
 import { useViewPort } from 'src/hooks'
@@ -26,6 +28,9 @@ import {
     fundStepStatusParam,
     useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
+import { TMandateFormSchema } from 'src/utilities'
+import { AddMandateFormDialog } from './components'
+import { useMandateRegistration } from './hooks'
 
 const getColor = (type: string) => {
     const colorMap = {
@@ -402,32 +407,60 @@ export const MutualFundsSetupStatus: React.FC<IProps> = () => {
         </Dialog>
     )
 }
-
 const MandateRegistrationStatus = () => {
     const { customerData } = useCustomerContext()
     const { formatCurrency } = useCountryContext()
     const { bseClientDetails, setActiveFundSetupStep } = useMFSetupFormContext()
-    const mandates = bseClientDetails?.mandataregistrations.map((mandate) => ({
+    const {
+        mandateRegistrationForm,
+        onMandateFormSubmit,
+        isAddingNewBankAccount,
+        setIsAddingNewBankAccount,
+        bankAccountOptions,
+        mandates,
+        // handleAddBankAccount,
+        isDetailEditable,
+        setIsDetailEditable,
+        addMandate,
+        getMandatesFromBse,
+    } = useMandateRegistration()
+    const futureDate = addYears(new Date(), 40)
+    const endDate = subDays(futureDate, 1)
+    const resetForm = () =>
+        mandateRegistrationForm.reset({
+            mandatename: '',
+            amount: 0,
+            startdate: new Date(),
+            enddate: endDate,
+            mandatetype: '',
+            bankAccount: '',
+            bseRegisteredMandateid: null,
+            mandateFormUrl: null,
+            netBankingAuthUrl: null,
+            signedCopyUrl: null,
+            mandateSignedFormUrl: null,
+        })
+    const filterMandates = mandates.map((mandate) => ({
         ...mandate,
         description: [
             `Up to ${formatCurrency(mandate?.amount ?? 0)} | As and when presented`,
             `From ${
                 customerData?.bankDetails.find(
                     (bank) =>
-                        bank.customerBankdetailsId.toString() ===
-                        mandate?.customerBankId
+                        bank.customerBankdetailsId === mandate?.customerBankId
                 )?.bankName ?? 'bank'
             }  ${
                 customerData?.bankDetails
                     .find(
                         (bank) =>
-                            bank.customerBankdetailsId.toString() ===
+                            bank.customerBankdetailsId ===
                             mandate?.customerBankId
                     )
                     ?.bankAccountNo?.slice(-4) ?? '0000'
             }`,
         ],
     }))
+    const [checkAprroval, setCheckAprroval] = useState(false)
     return (
         <Stack
             gap={2}
@@ -437,21 +470,42 @@ const MandateRegistrationStatus = () => {
         >
             <Typography variant="h5">Mandate Registrations</Typography>
             <Button
-                disabled={!bseClientDetails?.isCustomerAuthenticated}
+                // disabled={!bseClientDetails?.isCustomerAuthenticated}
                 fullWidth
-                onClick={() =>
-                    setActiveFundSetupStep(
-                        EFundSetupSteps.mandateRegistration,
-                        {
-                            [fundStepStatusParam]: 'false',
-                        }
-                    )
-                }
+                // onClick={() =>
+                //     setActiveFundSetupStep(
+                //         EFundSetupSteps.mandateRegistration,
+                //         {
+                //             [fundStepStatusParam]: 'false',
+                //         }
+                //     )
+                // }
+                onClick={() => {
+                    setIsDetailEditable(true)
+                    resetForm()
+                }}
             >
-                View / Add Mandate
+                Add Mandate
             </Button>
+            <FormProvider {...mandateRegistrationForm}>
+                <Stack component="form" className="form-container">
+                    <AddMandateFormDialog
+                        onMandateFormSubmit={onMandateFormSubmit}
+                        open={isDetailEditable}
+                        onClose={() => setIsDetailEditable(false)}
+                        isAddingNewBankAccount={isAddingNewBankAccount}
+                        setIsAddingNewBankAccount={setIsAddingNewBankAccount}
+                        bankAccountOptions={bankAccountOptions}
+                        // handleAddBankAccount={handleAddBankAccount}
+                        isLoading={addMandate.isLoading}
+                        setIsDetailEditable={setIsDetailEditable}
+                        getMandatesFromBse={getMandatesFromBse}
+                        isAprroved={checkAprroval}
+                    />
+                </Stack>
+            </FormProvider>
             <Stack gap={1}>
-                {mandates?.map((mandate, index) => (
+                {filterMandates?.map((mandate, index) => (
                     <Card
                         key={mandate.mandateId}
                         sx={{
@@ -468,17 +522,41 @@ const MandateRegistrationStatus = () => {
                         }}
                     >
                         <CardActionArea
-                            disabled={
-                                !bseClientDetails?.isCustomerAuthenticated
-                            }
-                            onClick={() =>
-                                setActiveFundSetupStep(
-                                    EFundSetupSteps.mandateRegistration,
-                                    {
-                                        [fundStepStatusParam]: 'false',
-                                    }
+                            onClick={() => {
+                                setCheckAprroval(
+                                    mandate?.mandateStatus?.toUpperCase() ===
+                                        'APPROVED'
                                 )
-                            }
+                                setIsDetailEditable(true)
+                                if (
+                                    mandate.mandatetype.toLowerCase() === 'x' &&
+                                    !mandate.mandateSignedFormUrl
+                                ) {
+                                    const formValues: TMandateFormSchema = {
+                                        mandatename: mandate.mandatename,
+                                        amount: mandate.amount,
+                                        startdate: new Date(mandate.startdate),
+                                        enddate: new Date(mandate.enddate),
+                                        bankAccount:
+                                            customerData?.bankDetails
+                                                ?.find(
+                                                    (bank) =>
+                                                        bank.customerBankdetailsId.toString() ===
+                                                        mandate.customerBankId.toString()
+                                                )
+                                                ?.customerBankdetailsId.toString() ??
+                                            '',
+                                        mandatetype: mandate.mandatetype,
+
+                                        bseRegisteredMandateid:
+                                            mandate.bseRegisteredMandateid,
+                                        mandateFormUrl: mandate.mandateFormUrl,
+                                        mandateSignedFormUrl:
+                                            mandate.mandateSignedFormUrl,
+                                    }
+                                    mandateRegistrationForm.reset(formValues)
+                                }
+                            }}
                         >
                             <Stack gap={2} p={2}>
                                 <Stack

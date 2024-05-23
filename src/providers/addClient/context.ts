@@ -25,6 +25,7 @@ interface IPanDetails {
 }
 
 export interface IClientInfo {
+    Customertype?: 'Prospect' | 'Lead' | 'Customer'
     aadhaarLinked?: boolean
     aadhaarMatch?: boolean
     customerId?: string

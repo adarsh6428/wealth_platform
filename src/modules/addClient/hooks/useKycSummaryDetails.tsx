@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
@@ -9,6 +10,7 @@ import {
     EAddClientSteps,
     useAddClientContext,
     useCountryContext,
+    useGlobalContext,
     useLoginStore,
 } from 'src/providers'
 import {
@@ -17,7 +19,12 @@ import {
     kycSummaryResolver,
 } from 'src/utilities'
 import { TaxStatusMastersToUse } from 'src/utilities/masters'
-import { IAddClient, IAddressesProps, useCustomerStore } from '.'
+import {
+    IAddClient,
+    IAddressesProps,
+    confirmationDialogConfig,
+    useCustomerStore,
+} from '.'
 import { ReverseGenderMap } from '../constant'
 
 interface IUpdateCustomerAddressData {
@@ -38,6 +45,7 @@ interface IUpdateCustomerAddressData {
 }
 
 export const useKycSummaryDetails = () => {
+    const { confirmBeforeAction } = useGlobalContext()
     const {
         clientData,
         setClientData,
@@ -164,12 +172,59 @@ export const useKycSummaryDetails = () => {
                     ...resData,
                 }))
             },
+            onError: () => {
+                setActiveStep(EAddClientSteps.personalDetails)
+            },
         }
+    )
+
+    const checkAadhaarPanMatch = useMutation(
+        ['checkAadhaarPanMatch'],
+        (data: { pan: string; aadhaar: string }) =>
+            authAxios.get(getApiUrl('checkAadhaarPanMatch', data))
     )
 
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit(async (values) => {
+                if (clientData?.Customertype === 'Prospect') {
+                    try {
+                        await checkAadhaarPanMatch.mutateAsync({
+                            pan: values.pan,
+                            aadhaar: values.aadhaar?.toString(),
+                        })
+                    } catch (error) {
+                        if (
+                            (error as AxiosError<{ statusCode: number }>)
+                                ?.response?.data?.statusCode === 400
+                        ) {
+                            confirmBeforeAction(() => {}, {
+                                title: 'Cannot proceed further as PAN & Aadhaar Card details are not matching!',
+                                confirmText: 'Change Details',
+                                icon: confirmationDialogConfig.icon,
+                                typographyProps: {
+                                    title: {
+                                        textAlign: 'center',
+                                        variant: 'h5',
+                                    },
+                                },
+                                buttonProps: {
+                                    cancel: {
+                                        sx: {
+                                            display: 'none',
+                                        },
+                                    },
+                                    confirmation: {
+                                        sx: {
+                                            bgcolor: 'common.redWarning',
+                                        },
+                                    },
+                                },
+                            })
+                        }
+                        return
+                    }
+                }
                 const nameParts = values?.fullName?.split(' ') ?? []
                 const fullName = nameParts.join(' ')
                 const firstName = nameParts[0]

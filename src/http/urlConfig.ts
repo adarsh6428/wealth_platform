@@ -155,6 +155,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
+    checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

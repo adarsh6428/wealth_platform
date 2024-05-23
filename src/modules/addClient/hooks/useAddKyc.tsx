@@ -23,7 +23,7 @@ import {
 import { getIpAddress } from 'src/utilities/helpers/getIPAddress'
 import { useCustomerStore } from '.'
 
-const confirmationDialogConfig: Pick<
+export const confirmationDialogConfig: Pick<
     IConfirmationDialogProps,
     'icon' | 'buttonProps' | 'typographyProps'
 > = {

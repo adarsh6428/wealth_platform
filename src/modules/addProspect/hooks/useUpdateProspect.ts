@@ -4,7 +4,9 @@ import { useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import {
+    EAddClientSteps,
     useAddClientContext,
     useCustomerContext,
     useLoginStore,
@@ -38,9 +40,9 @@ export const useUpdateProspect = () => {
     const [isParkForLaterOpen, setIsParkForLaterOpen] = useState<boolean>(false)
     const [isDateTimeSaved, setIsDateTimeSaved] = useState<boolean>(false)
     const [searchParams, setSearchParams] = useSearchParams()
-
+    const { setCustomerId, setAddClientStepStore } = useCustomerStore()
     const { loggedInData: userLoggedInData } = useLoginStore()
-    const { setIsAddClientOpen } = useAddClientContext()
+    const { setIsAddClientOpen, setActiveStep } = useAddClientContext()
 
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
         setTabValue(newValue)
@@ -314,15 +316,17 @@ export const useUpdateProspect = () => {
                 {
                     onSuccess: () => {
                         navigate(-1)
-                        searchParams.set(
-                            'aadharNumb',
-                            customerData?.aadharNumber ?? ''
-                        )
-                        searchParams.set(
-                            'panNumb',
-                            customerData?.panNumber ?? ''
-                        )
-                        setSearchParams(searchParams)
+                        // searchParams.set(
+                        //     'aadharNumb',
+                        //     customerData?.aadharNumber ?? ''
+                        // )
+                        // searchParams.set(
+                        //     'panNumb',
+                        //     customerData?.panNumber ?? ''
+                        // )
+                        setCustomerId(customerId ?? '')
+                        setAddClientStepStore(EAddClientSteps.personalDetails)
+                        setActiveStep(EAddClientSteps.personalDetails)
                         setIsAddClientOpen(true)
                     },
                 }

@@ -115,7 +115,11 @@ export function MandateRegistration() {
                                                         'x' &&
                                                     !mandate.mandateSignedFormUrl
                                                 ) {
-                                                    setIsDetailEditable(true)
+                                                    // setIsDetailEditable(true)
+                                                    setIsDetailEditable(
+                                                        mandate.mandateStatus.toLowerCase() !==
+                                                            'approved'
+                                                    )
                                                     const formValues: TMandateFormSchema =
                                                         {
                                                             mandatename:

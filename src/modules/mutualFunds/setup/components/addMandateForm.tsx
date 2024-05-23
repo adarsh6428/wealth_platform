@@ -252,7 +252,7 @@ export const AddMandateFormDialog = ({
                     }}
                     loading={isLoading}
                 >
-                    Add Mandate
+                    Save Mandate
                 </LoadingButton>
             </ButtonContainer>
         </Dialog>

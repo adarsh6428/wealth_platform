@@ -28,6 +28,7 @@ import {
     fundStepStatusParam,
     useMFSetupFormContext,
 } from 'src/providers/mutualFunds'
+import { TMandateFormSchema } from 'src/utilities'
 import { AddMandateFormDialog } from './components'
 import { useMandateRegistration } from './hooks'
 
@@ -410,35 +411,13 @@ const MandateRegistrationStatus = () => {
     const { customerData } = useCustomerContext()
     const { formatCurrency } = useCountryContext()
     const { bseClientDetails, setActiveFundSetupStep } = useMFSetupFormContext()
-    const mandates = bseClientDetails?.mandataregistrations.map((mandate) => ({
-        ...mandate,
-        description: [
-            `Up to ${formatCurrency(mandate?.amount ?? 0)} | As and when presented`,
-            `From ${
-                customerData?.bankDetails.find(
-                    (bank) =>
-                        bank.customerBankdetailsId.toString() ===
-                        mandate?.customerBankId
-                )?.bankName ?? 'bank'
-            }  ${
-                customerData?.bankDetails
-                    .find(
-                        (bank) =>
-                            bank.customerBankdetailsId.toString() ===
-                            mandate?.customerBankId
-                    )
-                    ?.bankAccountNo?.slice(-4) ?? '0000'
-            }`,
-        ],
-    }))
-
     const {
         mandateRegistrationForm,
         onMandateFormSubmit,
         isAddingNewBankAccount,
         setIsAddingNewBankAccount,
         bankAccountOptions,
-        // mandates,
+        mandates,
         // handleAddBankAccount,
         isDetailEditable,
         setIsDetailEditable,
@@ -461,6 +440,27 @@ const MandateRegistrationStatus = () => {
             signedCopyUrl: null,
             mandateSignedFormUrl: null,
         })
+    const filterMandates = mandates.map((mandate) => ({
+        ...mandate,
+        description: [
+            `Up to ${formatCurrency(mandate?.amount ?? 0)} | As and when presented`,
+            `From ${
+                customerData?.bankDetails.find(
+                    (bank) =>
+                        bank.customerBankdetailsId === mandate?.customerBankId
+                )?.bankName ?? 'bank'
+            }  ${
+                customerData?.bankDetails
+                    .find(
+                        (bank) =>
+                            bank.customerBankdetailsId ===
+                            mandate?.customerBankId
+                    )
+                    ?.bankAccountNo?.slice(-4) ?? '0000'
+            }`,
+        ],
+    }))
+    console.log(filterMandates, '=>')
     return (
         <Stack
             gap={2}
@@ -504,7 +504,7 @@ const MandateRegistrationStatus = () => {
                 </Stack>
             </FormProvider>
             <Stack gap={1}>
-                {mandates?.map((mandate, index) => (
+                {filterMandates?.map((mandate, index) => (
                     <Card
                         key={mandate.mandateId}
                         sx={{
@@ -521,17 +521,37 @@ const MandateRegistrationStatus = () => {
                         }}
                     >
                         <CardActionArea
-                            disabled={
-                                !bseClientDetails?.isCustomerAuthenticated
-                            }
-                            onClick={() =>
-                                setActiveFundSetupStep(
-                                    EFundSetupSteps.mandateRegistration,
-                                    {
-                                        [fundStepStatusParam]: 'false',
+                            onClick={() => {
+                                if (
+                                    mandate.mandatetype.toLowerCase() === 'x' &&
+                                    !mandate.mandateSignedFormUrl
+                                ) {
+                                    setIsDetailEditable(true)
+                                    const formValues: TMandateFormSchema = {
+                                        mandatename: mandate.mandatename,
+                                        amount: mandate.amount,
+                                        startdate: new Date(mandate.startdate),
+                                        enddate: new Date(mandate.enddate),
+                                        bankAccount:
+                                            customerData?.bankDetails
+                                                ?.find(
+                                                    (bank) =>
+                                                        bank.customerBankdetailsId.toString() ===
+                                                        mandate.customerBankId.toString()
+                                                )
+                                                ?.customerBankdetailsId.toString() ??
+                                            '',
+                                        mandatetype: mandate.mandatetype,
+
+                                        bseRegisteredMandateid:
+                                            mandate.bseRegisteredMandateid,
+                                        mandateFormUrl: mandate.mandateFormUrl,
+                                        mandateSignedFormUrl:
+                                            mandate.mandateSignedFormUrl,
                                     }
-                                )
-                            }
+                                    mandateRegistrationForm.reset(formValues)
+                                }
+                            }}
                         >
                             <Stack gap={2} p={2}>
                                 <Stack

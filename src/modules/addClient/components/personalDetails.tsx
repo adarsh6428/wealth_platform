@@ -750,7 +750,9 @@ export const PersonalDetails = () => {
                 <LoadingButton
                     onClick={onSummaryDetailsSubmit}
                     variant="contained"
-                    loading={isApiLoading}
+                    loading={
+                        isApiLoading || kycSummaryForm.formState.isSubmitting
+                    }
                     fullWidth
                     sx={{
                         fontSize: '0.875rem',

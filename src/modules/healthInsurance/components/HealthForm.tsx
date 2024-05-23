@@ -1,12 +1,14 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useTheme } from '@mui/material'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Outlet } from 'react-router-dom'
 import { healthFormSetup } from 'src/utilities/validation/health.resolver'
+import { insureGroup } from '../health.constants'
 
 export const HealthForm = () => {
-    const theme = useTheme()
     const form = useForm({
+        defaultValues: {
+            insurerMemberGroup: insureGroup,
+        },
         resolver: yupResolver(healthFormSetup),
     })
 

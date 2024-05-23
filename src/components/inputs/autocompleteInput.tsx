@@ -2,6 +2,7 @@ import {
     Autocomplete,
     AutocompleteProps,
     AutocompleteValue,
+    Checkbox,
     TextField,
 } from '@mui/material'
 import { useState } from 'react'
@@ -23,6 +24,7 @@ export function AutoCompleteInput<
         variant?: 'light' | 'dark'
         options?: LabelWithValue<A>[]
         placeholder?: string
+        includeCheckboxes?: boolean
         onChangeAction?: (value: AutocompleteValue<A, B, C, D> | null) => void
     }
 ) {
@@ -32,6 +34,7 @@ export function AutoCompleteInput<
         name = '',
         label,
         placeholder,
+        includeCheckboxes,
         onChangeAction,
         ...rest
     } = props
@@ -80,6 +83,19 @@ export function AutoCompleteInput<
                     field.onChange(value)
                     onChangeAction?.(value)
                 }}
+                renderOption={(props, option, { selected }) => (
+                    <li
+                        style={{
+                            margin: 0,
+                            padding: includeCheckboxes ? 0 : '12px',
+                        }}
+                        key={option}
+                        {...props}
+                    >
+                        {includeCheckboxes && <Checkbox checked={selected} />}
+                        {localLabels?.[option as string | number] ?? ''}
+                    </li>
+                )}
                 renderInput={(params) => (
                     <TextField {...params} placeholder={placeholder} />
                 )}

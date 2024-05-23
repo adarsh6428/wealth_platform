@@ -1,8 +1,8 @@
 import { yup } from '..'
 
-const diseaseSchema = yup.object().shape({
-    name: yup.string(),
-})
+// const diseaseSchema = yup.object().shape({
+//     name: yup.string(),
+// })
 
 const insurerMemberSchema = yup.object().shape({
     isActive: yup.boolean(),
@@ -48,6 +48,7 @@ export const healthFormSetup = yup.object().shape({
                 })
             }
         ),
+    coverType: yup.string().required('Cover Type is required'),
     // Is 1 selected or multiple?
 })
 

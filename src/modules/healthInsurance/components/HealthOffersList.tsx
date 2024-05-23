@@ -1,4 +1,4 @@
-import MoreVertIcon from '@mui/icons-material/MoreVert'
+import { MoreVert } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -9,14 +9,20 @@ import {
     useTheme,
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
-import { HealthProductCard } from 'src/utilities'
 
-interface HealthOffersListProps {
-    filteredOfferList: HealthProductCard[]
+interface IProductInfo {
+    ProductName: string
+    ShortForm: string
+    ProductId: number
+    RiderId: number
+    CoverageType: string
+    CalculationType: string
 }
 
-export const HealthOffersList: React.FC<HealthOffersListProps> = ({
+export const HealthOffersList = ({
     filteredOfferList,
+}: {
+    filteredOfferList: IProductInfo[]
 }) => {
     const theme = useTheme()
     const navigate = useNavigate()
@@ -28,11 +34,11 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                 <Card
                     onClick={() =>
                         navigate(
-                            `/${customerId}/health-insurance/health-plan-details?productID=${healthOffer.ProductID}`
+                            `/${customerId}/health-insurance/health-plan-details?productID=${healthOffer.ProductId}`
                         )
                     }
                     className="feature-health-card"
-                    key={healthOffer.SuggestionCode}
+                    key={healthOffer.ProductId}
                 >
                     <Stack className="card-title-block">
                         <Box
@@ -48,27 +54,24 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                             {healthOffer.ProductName}
                         </Typography>
 
-                        <MoreVertIcon />
+                        <MoreVert />
                     </Stack>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         <Grid xs={6} item>
                             <Typography className="card-features">
-                                {
-                                    healthOffer.ProductFeatures.find(
-                                        (feature) => feature.FeatureID === '17'
-                                    )?.LongDescription
-                                }
+                                {healthOffer.ShortForm}
                             </Typography>
                         </Grid>
                         <Grid xs={6} item>
                             <Typography className="card-features">
                                 {`${
-                                    healthOffer.ProductFeatures.find(
-                                        (feature) =>
-                                            feature.SubFeatureID === '26' &&
-                                            feature.FeatureID === '20'
-                                    )?.LongDescription
+                                    healthOffer.CoverageType
+                                    // healthOffer.ProductFeatures.find(
+                                    //     (feature) =>
+                                    //         feature.SubFeatureID === '26' &&
+                                    //         feature.FeatureID === '20'
+                                    // )?.LongDescription
                                 } Waiting Period`}
                             </Typography>
                         </Grid>
@@ -84,7 +87,7 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                 color: theme.palette.common.white,
                             }}
                         >
-                            {`Sum Assured - ₹${healthOffer.FinalPremiumTable[0].MODAL_PREM.toLocaleString()}`}
+                            {`Sum Assured - ₹${healthOffer.RiderId}`}
                         </Button>
                         <Button
                             sx={{
@@ -107,17 +110,14 @@ export const HealthOffersList: React.FC<HealthOffersListProps> = ({
                                         lineHeight: '24px',
                                     }}
                                 >
-                                    {`₹${healthOffer.FinalPremiumTable[0].MODAL_PREM.toLocaleString()} / M`}
+                                    {`₹${healthOffer.ProductId} / M`}
                                 </Typography>
                                 <Typography
                                     sx={{
                                         fontSize: 11,
                                     }}
                                 >
-                                    {`₹${(
-                                        healthOffer.FinalPremiumTable[0]
-                                            .MODAL_PREM * 12
-                                    ).toLocaleString()} / Y`}
+                                    {`₹${healthOffer.ProductName} / Y`}
                                 </Typography>
                             </Stack>
                         </Button>

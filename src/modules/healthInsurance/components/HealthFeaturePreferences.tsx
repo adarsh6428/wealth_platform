@@ -1,5 +1,6 @@
 import { Close } from '@mui/icons-material'
 import {
+    Box,
     Button,
     Checkbox,
     Dialog,
@@ -9,8 +10,9 @@ import {
     Paper,
     Stack,
     Typography,
-    useTheme,
+    styled,
 } from '@mui/material'
+import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers/health'
 import { HealthFeaturesPreferencesList } from '../health.constants'
@@ -22,7 +24,7 @@ interface HealthFeaturePreferencesProps {
 export const HealthFeaturePreferences: React.FC<
     HealthFeaturePreferencesProps
 > = ({ onCloseDialog }) => {
-    const theme = useTheme()
+    const { insuranceType } = useParams()
     const { isMobile, isDesktop } = useViewPort()
 
     const { selectedFeatures, handleCheckboxChange } = useHealthContext()
@@ -44,108 +46,115 @@ export const HealthFeaturePreferences: React.FC<
                 paddingBottom: isDesktop ? '0' : '72px',
             }}
         >
-            <DialogTitle
-                component={Stack}
-                direction="row"
-                alignItems="center"
-                gap={2}
-                justifyContent="flex-end"
-                position="sticky"
-                top={0}
-                zIndex={100}
-                sx={{
-                    p: 1,
-                    backgroundColor: theme.palette.common.black,
-                }}
-                border={0}
-            >
-                <Stack flex={1}>
-                    <Typography variant="h6" className="text-content">
-                        Features Preferences
-                    </Typography>
-                    <Typography variant="body2" className="text-content">
-                        Health Coverage
-                    </Typography>
-                </Stack>
+            <FeaturePreferencesStyle>
+                <DialogTitle component={Stack} className="dialog-title">
+                    <Stack flex={1}>
+                        <Typography variant="h6" className="text-content">
+                            {`${insuranceType} Features Preferences`}
+                        </Typography>
+                        <Typography variant="body2" className="text-content">
+                            Health Coverage
+                        </Typography>
+                    </Stack>
 
-                <IconButton onClick={() => onCloseDialog()}>
-                    <Close />
-                </IconButton>
-            </DialogTitle>
+                    <IconButton onClick={() => onCloseDialog()}>
+                        <Close />
+                    </IconButton>
+                </DialogTitle>
 
-            {HealthFeaturesPreferencesList.map((feature) => (
-                <Stack
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        flexDirection: 'row',
-                        padding: '20px',
-                    }}
-                    key={feature.id}
-                >
-                    <label
-                        htmlFor={`checkbox-${feature.title}`}
-                        style={{ flex: '1' }}
+                {HealthFeaturesPreferencesList.map((feature) => (
+                    <Stack className="label-content" key={feature.id}>
+                        <label
+                            htmlFor={`checkbox-${feature.title}`}
+                            style={{ flex: '1' }}
+                        >
+                            <Stack sx={{ gap: 1 }}>
+                                <Typography fontSize={16} fontWeight={700}>
+                                    {feature.title}
+                                </Typography>
+                                <Typography fontSize={14} fontWeight={400}>
+                                    {feature.subtitle}
+                                </Typography>
+                            </Stack>
+                        </label>
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    id={`checkbox-${feature.title}`}
+                                    color="secondary"
+                                    checked={selectedFeatures.includes(
+                                        feature.title
+                                    )}
+                                />
+                            }
+                            sx={{
+                                '& .MuiButtonBase-root': {
+                                    color: 'common.white',
+                                },
+                                marginRight: 0,
+                            }}
+                            label=""
+                            labelPlacement="start"
+                            onChange={() => handleCheckboxChange(feature.title)}
+                        />
+                    </Stack>
+                ))}
+
+                <Stack className="footer-container">
+                    <Button
+                        color="info"
+                        variant="contained"
+                        onClick={onCloseDialog}
                     >
-                        <Stack sx={{ display: 'flex', gap: 1 }}>
-                            <Typography fontSize={16} fontWeight={700}>
-                                {feature.title}
-                            </Typography>
-                            <Typography fontSize={14} fontWeight={400}>
-                                {feature.subtitle}
-                            </Typography>
-                        </Stack>
-                    </label>
-
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                id={`checkbox-${feature.title}`}
-                                color="secondary"
-                                checked={selectedFeatures.includes(
-                                    feature.title
-                                )}
-                            />
-                        }
-                        sx={{
-                            '& .MuiButtonBase-root': { color: 'common.white' },
-                            marginRight: 0,
-                        }}
-                        label=""
-                        labelPlacement="start"
-                        onChange={() => handleCheckboxChange(feature.title)}
-                    />
+                        Apply Preferences
+                    </Button>
                 </Stack>
-            ))}
-
-            <Stack
-                sx={{
-                    gap: 1.5,
-                    position: isDesktop ? 'relative' : 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: isDesktop
-                        ? ''
-                        : theme.palette.common.black,
-                    padding: 2,
-                    justifyContent: isDesktop ? 'flex-end' : 'center',
-                    marginTop: isDesktop ? 2 : 0,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                }}
-            >
-                <Button
-                    sx={{
-                        flex: isDesktop ? 'none' : '1',
-                    }}
-                    variant="contained"
-                    color="info"
-                    onClick={onCloseDialog}
-                >
-                    Apply Preferences
-                </Button>
-            </Stack>
+            </FeaturePreferencesStyle>
         </Dialog>
     )
 }
+
+export const FeaturePreferencesStyle = styled(Box)(({ theme }) => ({
+    '.dialog-title': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing(2),
+        justifyContent: 'flex-end',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+        padding: theme.spacing(1),
+        backgroundColor: theme.palette.common.black,
+        border: 0,
+    },
+    '.label-content': {
+        alignItems: 'flex-start',
+        flexDirection: 'row',
+        padding: theme.spacing(2.5),
+    },
+    '.footer-container': {
+        gap: theme.spacing(1.5),
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: theme.spacing(2),
+        alignItems: 'center',
+        flexDirection: 'row',
+        backgroundColor: theme.palette.common.black,
+        marginTop: 0,
+        justifyContent: 'center',
+        position: 'fixed',
+        [theme.breakpoints.up('md')]: {
+            backgroundColor: '',
+            marginTop: theme.spacing(2),
+            justifyContent: 'flex-end',
+            position: 'relative',
+        },
+        '& button': {
+            flex: 1,
+            [theme.breakpoints.up('md')]: {
+                flex: 'none',
+            },
+        },
+    },
+}))

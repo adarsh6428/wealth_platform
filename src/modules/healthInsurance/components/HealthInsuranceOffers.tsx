@@ -1,14 +1,15 @@
-import { Close } from '@mui/icons-material'
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
-import EditNoteIcon from '@mui/icons-material/EditNote'
-import OpenInFullIcon from '@mui/icons-material/OpenInFull'
-import SearchIcon from '@mui/icons-material/Search'
-import ShareIcon from '@mui/icons-material/Share'
+import {
+    CategoryOutlined,
+    Close,
+    EditNote,
+    OpenInFull,
+    Search,
+    Share,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
     Card,
-    CircularProgress,
     Collapse,
     Container,
     Divider,
@@ -23,150 +24,69 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { SetStateAction, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Header, InputWrapper } from 'src/components'
+import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers/health'
 // import { useHealthApiRequest } from '../hooks'
-import { HealthProductCard } from 'src/utilities'
-import { useHealthApiRequest } from '../hooks'
+import { useOffersList } from '../hooks'
+import { HealthHeader } from './Common'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
 import { HealthOffersList } from './HealthOffersList'
 
 export const HealthInsuranceOffers = () => {
     const theme = useTheme()
-    const navigate = useNavigate()
     const { isDesktop } = useViewPort()
 
-    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
-    const [searchValue, setSearchValue] = useState<string>('')
-    const [isSortDialogOpen, setIsSortDialogOpen] = useState<boolean>(false)
-    const [isFeaturePreferenceDialogOpen, setIsFeaturePreferenceDialogOpen] =
-        useState<boolean>(false)
-    const [isFilterDialogOpen, setIsFilterDialogOpen] = useState<boolean>(false)
-    const { selectedFeatures } = useHealthContext()
-    const [showFeaturePrefencesTab, setShowFeaturePrefencesTab] = useState(true)
-    // const [healthOffers, setHealthOffers] = useState(HealthOffersAPI)
-    const [sortCriteria, setSortCriteria] = useState<string | null>(null)
+    const {
+        sortCriteria,
+        handleSortDialog,
+        selectedFeatures,
+        isSearchExpanded,
+        isSortDialogOpen,
+        handleSearchInput,
+        handleFilterDialog,
+        isFilterDialogOpen,
+        handleSortCriteria,
+        handleSearchIconClick,
+        filteredAndSortedData,
+        showFeaturePrefencesTab,
+        isFeaturePreferenceDialogOpen,
+        handleDialogFeaturePreferences,
+        handleShowFeaturePreferencesTab,
+    } = useOffersList()
 
-    const handleSearchIconClick = () => {
-        setIsSearchExpanded(!isSearchExpanded)
-    }
+    // const { healthProductSuggestion, customProductSuggestion } =
+    //     useHealthApiRequest()
 
-    const handleSearchInput = (event: {
-        target: { value: SetStateAction<string> }
-    }) => {
-        setSearchValue(event.target.value)
-    }
-
-    const handleSortDialog = () => {
-        setIsSortDialogOpen(!isSortDialogOpen)
-    }
-
-    const handleDialogFeaturePreferences = (setting: boolean) => {
-        setIsFeaturePreferenceDialogOpen(setting)
-    }
-
-    const handleFilterDialog = (setting: boolean) => {
-        setIsFilterDialogOpen(setting)
-    }
-
-    const { healthProductSuggestion, customProductSuggestion } =
-        useHealthApiRequest()
-
-    const filteredAndSortedData: HealthProductCard[] = healthProductSuggestion
-        .filter((offer) =>
-            offer.ProductName?.toLowerCase().includes(searchValue.toLowerCase())
-        )
-        .sort((a, b) => {
-            if (sortCriteria === 'Sum Assured - High to Low') {
-                console.log('Sum Assured')
-            } else if (sortCriteria === 'Premium - Low to High') {
-                return (
-                    a.FinalPremiumTable[0].MODAL_PREM -
-                    b.FinalPremiumTable[0].MODAL_PREM
-                )
-            }
-            return 0
-        })
-
-    const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setSortCriteria(event.target.value)
-    }
-
-    const handleShowFeaturePreferencesTab = () => {
-        setShowFeaturePrefencesTab(!showFeaturePrefencesTab)
-    }
+    // console.log(healthProductSuggestion)
 
     return (
         <HealthInsuranceOffersStyle>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <EditNoteIcon />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                        secondary: () => handleShowFeaturePreferencesTab(),
-                    },
-                    text: {
-                        title: `Health Coverage`,
-                        subtitle: '7 members',
-                    },
-                }}
+            <HealthHeader
+                secondary={<EditNote />}
+                secondaryAction={handleShowFeaturePreferencesTab}
             />
             <Container sx={{ marginBottom: isDesktop ? '0' : '72px' }}>
                 {showFeaturePrefencesTab ? (
-                    <Card
-                        sx={{
-                            p: 2,
-                            mt: 2,
-                            gap: 2,
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            borderRadius: 3.5,
-                        }}
-                    >
-                        <Box>
-                            <CategoryOutlinedIcon
-                                sx={{
-                                    width: 24,
-                                    height: 24,
-                                    objectFit: 'cover',
-                                    objectPosition: 'center',
-                                }}
-                            />
-                        </Box>
-
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                flex: 1,
-                            }}
-                        >
-                            <Typography
-                                variant="body1"
-                                fontWeight="bold"
-                                fontSize={16}
-                            >
-                                Feature Preferences
-                            </Typography>
-                            <Typography variant="body2" fontSize={11}>
-                                {selectedFeatures.length} Selected
-                            </Typography>
+                    <Card className="feature-health-card">
+                        <Stack className="card-content">
+                            <CategoryOutlined fontSize="medium" />
+                            <Stack className="card-typography">
+                                <Typography variant="body1" fontWeight="bold">
+                                    Feature Preferences
+                                </Typography>
+                                <Typography variant="body2" fontSize={11}>
+                                    {selectedFeatures.length} Selected
+                                </Typography>
+                            </Stack>
+                            <Box>
+                                <OpenInFull
+                                    onClick={() =>
+                                        handleDialogFeaturePreferences(true)
+                                    }
+                                />
+                            </Box>
                         </Stack>
-
-                        <Box>
-                            <OpenInFullIcon
-                                onClick={() =>
-                                    handleDialogFeaturePreferences(true)
-                                }
-                            />
-                        </Box>
                     </Card>
                 ) : (
                     <Box className="button-grid">
@@ -185,8 +105,10 @@ export const HealthInsuranceOffers = () => {
                     </Box>
                 )}
 
-                {customProductSuggestion.isLoading ? (
-                    // !true ? (
+                {/*
+// TODO: API loader
+*/}
+                {/* {customProductSuggestion.isLoading ? (
                     <Box className="loader">
                         <CircularProgress
                             sx={{
@@ -194,57 +116,52 @@ export const HealthInsuranceOffers = () => {
                             }}
                         />
                     </Box>
-                ) : (
-                    <>
-                        <Stack className="searchSectionOffers">
-                            <Typography
-                                variant="body1"
-                                className="search-title"
-                            >
-                                {healthProductSuggestion.length} result found!
-                            </Typography>
-                            <IconButton
-                                type="button"
-                                sx={{ p: '10px' }}
-                                onClick={handleSearchIconClick}
-                            >
-                                <SearchIcon />
-                            </IconButton>
-                            <IconButton type="button" sx={{ p: '10px' }}>
-                                <ShareIcon />
-                            </IconButton>
+                ) : ( */}
+                <>
+                    <Stack className="searchSectionOffers">
+                        <Typography variant="body1" className="search-title">
+                            {filteredAndSortedData.length} result found!
+                        </Typography>
+                        <IconButton
+                            type="button"
+                            sx={{ p: '10px' }}
+                            onClick={handleSearchIconClick}
+                        >
+                            <Search />
+                        </IconButton>
+                        <IconButton type="button" sx={{ p: '10px' }}>
+                            <Share />
+                        </IconButton>
+                    </Stack>
+                    <Collapse in={isSearchExpanded}>
+                        <Stack>
+                            <InputWrapper label="Search">
+                                <OutlinedInput
+                                    type="text"
+                                    sx={{
+                                        backgroundColor:
+                                            theme.palette.background.paper,
+                                        borderRadius: 1.5,
+                                    }}
+                                    onChange={handleSearchInput}
+                                    endAdornment={<Search color="secondary" />}
+                                    placeholder="Search"
+                                />
+                            </InputWrapper>
                         </Stack>
-                        <Collapse in={isSearchExpanded}>
-                            <Stack>
-                                <InputWrapper label="Search">
-                                    <OutlinedInput
-                                        type="text"
-                                        sx={{
-                                            backgroundColor:
-                                                theme.palette.background.paper,
-                                            borderRadius: 1.5,
-                                        }}
-                                        onChange={handleSearchInput}
-                                        endAdornment={
-                                            <SearchIcon color="secondary" />
-                                        }
-                                        placeholder="Search"
-                                    />
-                                </InputWrapper>
-                            </Stack>
-                        </Collapse>
+                    </Collapse>
 
-                        {filteredAndSortedData.length > 0 ? (
-                            <HealthOffersList
-                                filteredOfferList={filteredAndSortedData}
-                            />
-                        ) : (
-                            <Typography className="not-search-found">
-                                Found no result
-                            </Typography>
-                        )}
-                    </>
-                )}
+                    {filteredAndSortedData.length > 0 ? (
+                        <HealthOffersList
+                            filteredOfferList={filteredAndSortedData}
+                        />
+                    ) : (
+                        <Typography className="not-search-found">
+                            Found no result
+                        </Typography>
+                    )}
+                </>
+                {/* )} */}
 
                 <Stack className="filter-buttons-container">
                     <Button
@@ -314,7 +231,7 @@ export const HealthInsuranceOffers = () => {
                             }}
                         />
 
-                        <Divider sx={{ background: theme.palette.divider }} />
+                        <Divider sx={{ backgroundColor: 'divider' }} />
 
                         <FormControlLabel
                             value="Premium - Low to High"
@@ -331,19 +248,19 @@ export const HealthInsuranceOffers = () => {
                     </RadioGroup>
                 </Drawer>
 
-                {isFeaturePreferenceDialogOpen && (
+                {isFeaturePreferenceDialogOpen ? (
                     <HealthFeaturePreferences
                         onCloseDialog={() =>
                             handleDialogFeaturePreferences(false)
                         }
                     />
-                )}
+                ) : null}
 
-                {isFilterDialogOpen && (
+                {isFilterDialogOpen ? (
                     <HealthInsuranceFilters
                         onCloseDialog={() => handleFilterDialog(false)}
                     />
-                )}
+                ) : null}
             </Container>
         </HealthInsuranceOffersStyle>
     )
@@ -369,12 +286,25 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
             flex: 1,
         },
     },
+    '.feature-preference-tab': {
+        padding: theme.spacing(2),
+        marginTop: theme.spacing(2),
+        gap: theme.spacing(2),
+        borderRadius: theme.spacing(3.5),
+    },
     '.feature-health-card': {
         borderRadius: theme.spacing(2),
-        padding: theme.spacing(1.5),
+        padding: theme.spacing(2),
         marginTop: theme.spacing(2),
-        display: 'flex',
-        flexDirection: 'column',
+        '& .card-content': {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing(1.5),
+        },
+        '& .card-typography': {
+            flexDirection: 'column',
+            flex: 1,
+        },
     },
     '.card-title-block': {
         display: 'flex',
@@ -413,7 +343,7 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
         left: 0,
         right: 0,
         backgroundColor: theme.palette.common.black,
-        padding: theme.spacing(2),
+        padding: theme.spacing(1),
         justifyContent: 'center',
         marginTop: 0,
         alignItems: 'center',

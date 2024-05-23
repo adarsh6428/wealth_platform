@@ -1,0 +1,38 @@
+import { useNavigate, useParams } from 'react-router-dom'
+import { Header } from 'src/components'
+import { useCustomerContext } from 'src/providers'
+import { calculateAge } from '../../hooks'
+
+export const HealthHeader = ({
+    secondary,
+    secondaryAction,
+}: {
+    secondary?: React.ReactNode
+    secondaryAction?: () => void
+}) => {
+    const navigate = useNavigate()
+    const { insuranceType } = useParams()
+    const { customerData } = useCustomerContext()
+
+    const headerText = `${customerData?.firstName} ${customerData?.lastName} - ${calculateAge(
+        customerData?.dob ?? ''
+    )}${customerData?.gender.split('')[0].toUpperCase()} - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName}`
+
+    return (
+        <Header
+            options={{
+                text: {
+                    title: `${insuranceType} Health Coverage`,
+                    subtitle: headerText,
+                },
+                icon: {
+                    secondary,
+                },
+                iconAction: {
+                    primary: () => navigate(-1),
+                    secondary: secondaryAction,
+                },
+            }}
+        />
+    )
+}

@@ -545,18 +545,18 @@ function App() {
                                                             }
                                                         />
                                                         <Route
-                                                            path="/:customerId/health-insurance/coverage-steps"
+                                                            path="/:customerId/health-insurance/:insuranceType/coverage-steps"
                                                             element={
                                                                 <HealthMemberStepper />
                                                             }
                                                         />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/plans"
+                                                            element={
+                                                                <HealthInsuranceOffers />
+                                                            }
+                                                        />
                                                     </Route>
-                                                    <Route
-                                                        path="/:customerId/health-insurance/plans"
-                                                        element={
-                                                            <HealthInsuranceOffers />
-                                                        }
-                                                    />
                                                     <Route
                                                         path="/:customerId/health-insurance/health-plan-details"
                                                         element={

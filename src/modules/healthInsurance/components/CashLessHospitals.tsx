@@ -175,11 +175,11 @@ export const CashLessHospitalComponent = () => {
     )
 }
 
-const HealthCashlessHospitalStyle = styled(Box)(() => ({
+const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
     '.cashless-title-container': {
         display: 'flex',
         alignItems: 'center',
-        gap: 2,
+        gap: theme.spacing(2),
         flexDirection: 'row',
     },
     '.cashless-dialog-title-container': {

@@ -1,11 +1,10 @@
-import { MoreVert } from '@mui/icons-material'
-import { useNavigate } from 'react-router-dom'
-import { FormStepper, Header } from 'src/components'
+import { FormStepper } from 'src/components'
 import {
     EHealthInsuranceMemberSteps,
     useHealthContext,
 } from 'src/providers/health'
 import { HealthMemberCover } from '.'
+import { HealthHeader } from './Common'
 import HealthInsuranceOtherDetails from './HealthInsuranceOtherDetails'
 
 export const HealthInsuranceMemberSteps = [
@@ -15,36 +14,23 @@ export const HealthInsuranceMemberSteps = [
 
 export function HealthMemberStepper() {
     const { activeStep, setActiveStep } = useHealthContext()
-    const navigate = useNavigate()
 
     return (
         <>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <MoreVert />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Indemnity Health Coverage',
-                        subtitle: 'Rohan Sharma - 32M - Mumbai',
-                    },
-                }}
-            />
+            <HealthHeader />
             <FormStepper
-                disableNext={
-                    activeStep !== EHealthInsuranceMemberSteps.insureMember ||
-                    !HealthInsuranceMemberSteps?.length
-                }
                 variant="primary"
+                activeStep={activeStep}
                 onChange={(step) => setActiveStep(step)}
+                showControls
                 steps={HealthInsuranceMemberSteps.map((step) => ({
                     label: step,
                     value: step,
                 }))}
-                activeStep={activeStep}
+                disableNext={
+                    activeStep !== EHealthInsuranceMemberSteps.insureMember ||
+                    !HealthInsuranceMemberSteps?.length
+                }
             />
             {activeStep === EHealthInsuranceMemberSteps.insureMember && (
                 <HealthMemberCover />

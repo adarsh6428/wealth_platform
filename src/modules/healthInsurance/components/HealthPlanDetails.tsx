@@ -1,3 +1,4 @@
+import { FileDownloadOutlined } from '@mui/icons-material'
 import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
@@ -7,7 +8,6 @@ import SlideshowIcon from '@mui/icons-material/Slideshow'
 import {
     Box,
     Button,
-    CircularProgress,
     Collapse,
     Container,
     Divider,
@@ -23,13 +23,14 @@ import {
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useHealthApiRequest } from '../hooks'
+import { useCustomerContext } from 'src/providers'
 import { CashLessHospitalComponent } from './CashLessHospitals'
 
 export const HealthPlanDetails = () => {
     const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
+    const { customerData } = useCustomerContext()
     const [openMenus, setOpenMenus] = useState<boolean>(true)
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] = useState(0)
 
@@ -70,12 +71,35 @@ export const HealthPlanDetails = () => {
     const searchParams = new URLSearchParams(location.search)
     const productID = searchParams.get('productID')
 
-    const { healthProductSuggestion, customProductSuggestion } =
-        useHealthApiRequest()
-    const healthOfferPlan = healthProductSuggestion.find(
-        (item) => item.ProductID.toString() === productID
-    )
+    // const { healthProductSuggestion, customProductSuggestion } =
+    //     useHealthApiRequest()
+    // const healthOfferPlan = healthProductSuggestion.find(
+    //     (item) => item.ProductID.toString() === productID
+    // )
 
+    const healthOfferPlan = {
+        ProductName: 'Health Insurance',
+        coPay: '24L',
+        waitingPeriod: '1 Month',
+        ProductFeatures: [
+            {
+                FeatureID: 'abc',
+                FeaturesName: 'Test 1',
+                Description: 'Text for Test 1',
+            },
+            {
+                FeatureID: 'def',
+                FeaturesName: 'Test 2',
+                Description: 'Text for Test 2',
+            },
+            {
+                FeatureID: 'ghi',
+                FeaturesName: 'Test 3',
+                Description: 'Text for Test 3',
+            },
+        ],
+        modalPrem: 15000,
+    }
     return (
         <HealthPlanDetailsStyle>
             <Header
@@ -88,43 +112,32 @@ export const HealthPlanDetails = () => {
                     },
                     text: {
                         title: 'Plan Details',
-                        subtitle: `Rohan's Health Coverage`,
+                        subtitle: `${customerData?.firstName}'s Health Coverage`,
                     },
                 }}
             />
-            {/* // TODO: Fix the ternary condition */}
-            {customProductSuggestion.isLoading ? (
-                <Box className="loader">
-                    <CircularProgress
-                        sx={{
-                            color: theme.palette.common.white,
-                        }}
-                    />
-                </Box>
-            ) : healthOfferPlan ? (
+            {/* // TODO: Fix the ternary condition
+             */}
+            {
+                // customProductSuggestion.isLoading ? (
+                //     <Box className="loader">
+                //         <CircularProgress
+                //             sx={{
+                //                 color: theme.palette.common.white,
+                //             }}
+                //         />
+                //     </Box>
+                // ) :
                 <Container sx={{ px: 0 }}>
                     <Box sx={{ padding: '20px' }}>
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                flexDirection: 'row',
-                                gap: 2,
-                            }}
-                        >
+                        <Stack className="product-header-img">
                             <Box
                                 component="img"
                                 sx={{ borderRadius: 1 }}
                                 src="https://picsum.photos/100/50"
                             />
 
-                            <Typography
-                                variant="body1"
-                                fontSize={16}
-                                lineHeight={1.5}
-                                fontWeight={700}
-                                flex={1}
-                            >
+                            <Typography variant="h6" flex={1}>
                                 {healthOfferPlan?.ProductName}
                             </Typography>
                         </Stack>
@@ -135,12 +148,7 @@ export const HealthPlanDetails = () => {
                                     Co-pay
                                 </Typography>
                                 <Typography className="plan-features bold">
-                                    {
-                                        healthOfferPlan?.ProductFeatures.find(
-                                            (feature) =>
-                                                feature.FeatureID === '21'
-                                        )?.LongDescription
-                                    }
+                                    {healthOfferPlan.coPay}
                                 </Typography>
                             </Grid>
 
@@ -149,13 +157,7 @@ export const HealthPlanDetails = () => {
                                     Waiting Period
                                 </Typography>
                                 <Typography className="plan-features bold">
-                                    {
-                                        healthOfferPlan?.ProductFeatures.find(
-                                            (feature) =>
-                                                feature.SubFeatureID === '26' &&
-                                                feature.FeatureID === '20'
-                                        )?.LongDescription
-                                    }
+                                    {healthOfferPlan.waitingPeriod}
                                 </Typography>
                             </Grid>
                         </Grid>
@@ -168,14 +170,11 @@ export const HealthPlanDetails = () => {
                         <Divider
                             variant="middle"
                             orientation="vertical"
-                            sx={{ backgroundColor: theme.palette.divider }}
+                            sx={{ backgroundColor: 'divider' }}
                             flexItem
                         />
                         <IconButton className="action-buttons">
-                            <Box
-                                component="img"
-                                src="/assets/images/downloadOutlined.svg"
-                            />
+                            <FileDownloadOutlined />
                         </IconButton>
                     </Stack>
                     <Box className="floating-box">
@@ -239,29 +238,27 @@ export const HealthPlanDetails = () => {
                                 </IconButton>
                             </Stack>
 
-                            {healthOfferPlan?.ProductFeatures.map((item) =>
-                                item.FeaturePresent === '1' ? (
-                                    <Collapse
-                                        className="collapse-item"
-                                        key={item.FeatureID}
-                                        in={openMenus}
-                                    >
-                                        <Stack className="plan-details">
-                                            <IconButton className="customIconButton">
-                                                <CheckIcon className="collapse-item" />
-                                            </IconButton>
-                                            <Box flex="1">
-                                                <Typography className="product-feature-subtitle">
-                                                    {item.FeaturesName}
-                                                </Typography>
-                                                <Typography className="product-feature-description">
-                                                    {item.Description}
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </Collapse>
-                                ) : null
-                            )}
+                            {healthOfferPlan?.ProductFeatures.map((item) => (
+                                <Collapse
+                                    className="collapse-item"
+                                    key={item.FeatureID}
+                                    in={openMenus}
+                                >
+                                    <Stack className="plan-details">
+                                        <IconButton className="customIconButton">
+                                            <CheckIcon className="collapse-item" />
+                                        </IconButton>
+                                        <Box flex="1">
+                                            <Typography className="product-feature-subtitle">
+                                                {item.FeaturesName}
+                                            </Typography>
+                                            <Typography className="product-feature-description">
+                                                {item.Description}
+                                            </Typography>
+                                        </Box>
+                                    </Stack>
+                                </Collapse>
+                            ))}
                         </CustomTabPanel>
 
                         <CustomTabPanel value={isPlanDetailsTabIndex} index={1}>
@@ -275,31 +272,28 @@ export const HealthPlanDetails = () => {
                                 </Typography>
                             </Stack>
 
-                            {healthOfferPlan?.ProductFeatures.map((item) =>
-                                item.ProductSummary_Class === '1' &&
-                                item.FeaturePresent === '1' ? (
-                                    <Stack
-                                        className="plan-details"
-                                        key={item.FeatureID}
-                                    >
-                                        <IconButton className="customIconButton">
-                                            <CheckIcon
-                                                sx={{
-                                                    fontSize: '16px',
-                                                }}
-                                            />
-                                        </IconButton>
-                                        <Box flex="1">
-                                            <Typography className="product-feature-subtitle">
-                                                {item.FeaturesName}
-                                            </Typography>
-                                            <Typography className="product-feature-description">
-                                                {item.Description}
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                ) : null
-                            )}
+                            {healthOfferPlan?.ProductFeatures.map((item) => (
+                                <Stack
+                                    className="plan-details"
+                                    key={item.FeatureID}
+                                >
+                                    <IconButton className="customIconButton">
+                                        <CheckIcon
+                                            sx={{
+                                                fontSize: '16px',
+                                            }}
+                                        />
+                                    </IconButton>
+                                    <Box flex="1">
+                                        <Typography className="product-feature-subtitle">
+                                            {item.FeaturesName}
+                                        </Typography>
+                                        <Typography className="product-feature-description">
+                                            {item.Description}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            ))}
 
                             <Typography
                                 variant="h6"
@@ -309,27 +303,24 @@ export const HealthPlanDetails = () => {
                                 What&apos;s Not Covered
                             </Typography>
 
-                            {healthOfferPlan?.ProductFeatures.map((item) =>
-                                item.ProductSummary_Class === '2' &&
-                                item.FeaturePresent === '1' ? (
-                                    <Stack
-                                        className="plan-details"
-                                        key={item.FeatureID}
-                                    >
-                                        <IconButton className="customIconButton">
-                                            <CloseIcon className="collapse-item" />
-                                        </IconButton>
-                                        <Box flex="1">
-                                            <Typography className="product-feature-subtitle">
-                                                {item.FeaturesName}
-                                            </Typography>
-                                            <Typography className="product-feature-description">
-                                                {item.Description}
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                ) : null
-                            )}
+                            {healthOfferPlan?.ProductFeatures.map((item) => (
+                                <Stack
+                                    className="plan-details"
+                                    key={item.FeatureID}
+                                >
+                                    <IconButton className="customIconButton">
+                                        <CloseIcon className="collapse-item" />
+                                    </IconButton>
+                                    <Box flex="1">
+                                        <Typography className="product-feature-subtitle">
+                                            {item.FeaturesName}
+                                        </Typography>
+                                        <Typography className="product-feature-description">
+                                            {item.Description}
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            ))}
                         </CustomTabPanel>
 
                         <CustomTabPanel value={isPlanDetailsTabIndex} index={2}>
@@ -348,26 +339,29 @@ export const HealthPlanDetails = () => {
                                 )
                             }
                         >
-                            {`PURCHASE AT ₹${healthOfferPlan?.FinalPremiumTable[0].MODAL_PREM.toLocaleString()} / M`}
+                            {`PURCHASE AT ₹${healthOfferPlan?.modalPrem.toLocaleString()} / M`}
                         </Button>
                         <Typography className="footersubtitle">
-                            {healthOfferPlan.FinalPremiumTable[0].MODAL_PREM !==
-                            undefined
+                            {healthOfferPlan?.modalPrem !== undefined
                                 ? `₹${(
-                                      healthOfferPlan.FinalPremiumTable[0]
-                                          .MODAL_PREM * 12
+                                      healthOfferPlan.modalPrem * 12
                                   ).toLocaleString()} / YEAR`
                                 : ''}
                         </Typography>
                     </Stack>
                 </Container>
-            ) : null}
+            }
         </HealthPlanDetailsStyle>
     )
 }
 
 const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
     background: theme.palette.background.paper,
+    '.product-header-img': {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing(2),
+    },
     '.customIconButton': {
         padding: '8px',
         backgroundColor: theme.palette.info.main,

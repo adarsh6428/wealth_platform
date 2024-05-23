@@ -1,51 +1,51 @@
-import * as yup from 'yup'
+// import * as yup from 'yup'
 
-// TODO: delete file
+// // TODO: delete file
 
-const insurerMemberSchema = yup.object().shape({
-    isActive: yup.boolean(),
-    label: yup.string(),
-    dob: yup.string().when(['isActive'], {
-        is: (isActive: boolean) => isActive,
-        then: (schema) => schema.required('Required Field'),
-    }),
-    memberType: yup.string(),
-})
+// const insurerMemberSchema = yup.object().shape({
+//     isActive: yup.boolean(),
+//     label: yup.string(),
+//     dob: yup.string().when(['isActive'], {
+//         is: (isActive: boolean) => isActive,
+//         then: (schema) => schema.required('Required Field'),
+//     }),
+//     memberType: yup.string(),
+// })
 
-const insurerGroupSchema = yup.object().shape({
-    insurerCategory: yup.string(),
-    label: yup.string(),
-    isActive: yup.boolean(),
-    insurerMember: yup.array().of(insurerMemberSchema),
-})
+// const insurerGroupSchema = yup.object().shape({
+//     insurerCategory: yup.string(),
+//     label: yup.string(),
+//     isActive: yup.boolean(),
+//     insurerMember: yup.array().of(insurerMemberSchema),
+// })
 
-export const insurerCoverMemberSchema = yup.object().shape({
-    insurerMemberGroup: yup
-        .array()
-        .of(insurerGroupSchema)
-        .test(
-            'atLeastOneActiveCheckbox',
-            'At least 1 Member needs to be Selected',
-            (value) => {
-                if (!value || value.length === 0) {
-                    return false
-                }
+// export const insurerCoverMemberSchema = yup.object().shape({
+//     insurerMemberGroup: yup
+//         .array()
+//         .of(insurerGroupSchema)
+//         .test(
+//             'atLeastOneActiveCheckbox',
+//             'At least 1 Member needs to be Selected',
+//             (value) => {
+//                 if (!value || value.length === 0) {
+//                     return false
+//                 }
 
-                return value.every((group) => {
-                    if (
-                        !group.isActive ||
-                        !group.insurerMember ||
-                        group.insurerMember.length === 0
-                    ) {
-                        return true
-                    }
+//                 return value.every((group) => {
+//                     if (
+//                         !group.isActive ||
+//                         !group.insurerMember ||
+//                         group.insurerMember.length === 0
+//                     ) {
+//                         return true
+//                     }
 
-                    return group.insurerMember.some((member) => member.isActive)
-                })
-            }
-        ),
-})
+//                     return group.insurerMember.some((member) => member.isActive)
+//                 })
+//             }
+//         ),
+// })
 
-export type TInsurerMemberFormSchema = yup.InferType<
-    typeof insurerCoverMemberSchema
->
+// export type TInsurerMemberFormSchema = yup.InferType<
+//     typeof insurerCoverMemberSchema
+// >

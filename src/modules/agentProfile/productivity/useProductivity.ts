@@ -39,6 +39,7 @@ export const useProductivity = () => {
                 setTopAgentsData({ ...response, agentPerformances })
             },
             onError: (error) => console.error(error),
+            enabled: !!loggedInData?.userid,
         }
     )
     const getAgentPerformance = useQuery(
@@ -57,6 +58,7 @@ export const useProductivity = () => {
                 setAgentPerformanceData(response)
             },
             onError: (error) => console.error(error),
+            enabled: !!loggedInData?.userid,
         }
     )
 

@@ -32,6 +32,7 @@ export const Analytics = () => {
                 setAgentPerformanceData(response)
             },
             onError: (error) => console.error(error),
+            enabled: !!loggedInData?.userid,
         }
     )
 

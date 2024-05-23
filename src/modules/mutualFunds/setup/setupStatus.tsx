@@ -13,7 +13,7 @@ import {
     Typography,
 } from '@mui/material'
 import { addYears, subDays } from 'date-fns'
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, DarkPaper, Header } from 'src/components'
@@ -460,7 +460,7 @@ const MandateRegistrationStatus = () => {
             }`,
         ],
     }))
-    console.log(filterMandates, '=>')
+    const [checkAprroval, setCheckAprroval] = useState(false)
     return (
         <Stack
             gap={2}
@@ -500,6 +500,7 @@ const MandateRegistrationStatus = () => {
                         isLoading={addMandate.isLoading}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
+                        isAprroved={checkAprroval}
                     />
                 </Stack>
             </FormProvider>
@@ -522,11 +523,15 @@ const MandateRegistrationStatus = () => {
                     >
                         <CardActionArea
                             onClick={() => {
+                                setCheckAprroval(
+                                    mandate?.mandateStatus?.toUpperCase() ===
+                                        'APPROVED'
+                                )
+                                setIsDetailEditable(true)
                                 if (
                                     mandate.mandatetype.toLowerCase() === 'x' &&
                                     !mandate.mandateSignedFormUrl
                                 ) {
-                                    setIsDetailEditable(true)
                                     const formValues: TMandateFormSchema = {
                                         mandatename: mandate.mandatename,
                                         amount: mandate.amount,

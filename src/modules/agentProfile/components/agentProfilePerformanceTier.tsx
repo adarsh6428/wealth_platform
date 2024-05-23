@@ -28,6 +28,8 @@ import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
 import { BeltStars } from './BeltStars'
 
+type TBeltName = 'white' | 'black' | 'green' | 'yellow'
+
 export const AgentProfilePerformanceTier = () => {
     const theme = useTheme()
     const navigate = useNavigate()
@@ -40,9 +42,7 @@ export const AgentProfilePerformanceTier = () => {
     }
     const prospectMenuOpen = Boolean(anchorProspectEl)
     const [contentShow, setContentShow] = useState<boolean>(false)
-    const [currentMenuItem, setCurrentMenuItem] = useState<
-        'white' | 'black' | 'green' | 'yellow'
-    >('white')
+    const [currentMenuItem, setCurrentMenuItem] = useState<TBeltName>('white')
     const handleProspectMenuClose = () => {
         setAnchorProspectEl(null)
     }
@@ -93,8 +93,15 @@ export const AgentProfilePerformanceTier = () => {
     }
 
     const handleContentShow = () => {
-        setContentShow(!contentShow)
+        setContentShow((contentShow) => !contentShow)
     }
+    const beltNameMap: Record<TBeltName, string> = {
+        white: 'White Belt',
+        black: 'Black Belt',
+        green: 'Green Belt',
+        yellow: 'Yellow Belt',
+    }
+    const beltName = beltNameMap[currentMenuItem]
     return (
         <AgentProfilePerformanceTierStyles>
             <Header
@@ -220,12 +227,13 @@ export const AgentProfilePerformanceTier = () => {
                                 fontSize: '1.2em',
                             }}
                         >
-                            {(currentMenuItem === 'white' && 'White Belt') ||
+                            {/* {(currentMenuItem === 'white' && 'White Belt') ||
                                 (currentMenuItem === 'green' && 'Green Belt') ||
                                 (currentMenuItem === 'yellow' &&
                                     'Yellow Belt') ||
                                 (currentMenuItem === 'black' && 'Black Belt')}
-                            {'  '}
+                            {'  '} */}
+                            {beltName}{' '}
                             <ArrowDropDownOutlined
                                 sx={{ color: 'info.main' }}
                             />

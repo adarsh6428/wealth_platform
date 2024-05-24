@@ -500,7 +500,7 @@ const MandateRegistrationStatus = () => {
                         isLoading={addMandate.isLoading}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
-                        isAprroved={checkAprroval}
+                        isApproved={checkAprroval}
                     />
                 </Stack>
             </FormProvider>

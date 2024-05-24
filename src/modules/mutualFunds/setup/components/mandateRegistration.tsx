@@ -10,7 +10,7 @@ import {
     useMFSetupFormContext,
 } from 'src/providers'
 import { TMandateFormSchema } from 'src/utilities'
-import { AddMandateFormDialog, paymentOptions } from '.'
+import { paymentOptions } from '.'
 import { IMandateDetail, useMandateRegistration } from '..'
 import { MandateRegistrationSuccess } from '../..'
 
@@ -83,7 +83,7 @@ export function MandateRegistration() {
             <MandateRegistrationSuccess isPending />
             <FormProvider {...mandateRegistrationForm}>
                 <Stack component="form" className="form-container">
-                    <AddMandateFormDialog
+                    {/* <AddMandateFormDialog
                         onMandateFormSubmit={onMandateFormSubmit}
                         open={isDetailEditable}
                         onClose={() => setIsDetailEditable(false)}
@@ -95,7 +95,7 @@ export function MandateRegistration() {
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
                         isAprroved
-                    />
+                    /> */}
                     <Typography pb={2} fontSize={18} fontWeight={800}>
                         Let &apos;s setup a mandate for seamless mutual fund
                         transactions.

@@ -39,7 +39,7 @@ interface AddMandateFormDialogProps {
         e?: React.BaseSyntheticEvent | undefined
     ) => Promise<void>
     isLoading: boolean
-    isAprroved: boolean
+    isApproved: boolean
 }
 export const AddMandateFormDialog = ({
     open,
@@ -52,7 +52,7 @@ export const AddMandateFormDialog = ({
     getMandatesFromBse,
     onMandateFormSubmit,
     isLoading,
-    isAprroved,
+    isApproved,
 }: AddMandateFormDialogProps) => {
     const { watch, trigger } = useFormContext()
     const { isMobile } = useViewPort()
@@ -97,14 +97,14 @@ export const AddMandateFormDialog = ({
                     label="Mandate Name"
                     placeholder="Enter Mandate Name"
                     fullWidth
-                    disabled={watch('mandateFormUrl') || isAprroved}
+                    disabled={watch('mandateFormUrl') || isApproved}
                 />
                 <CurrencyInput
                     type="number"
                     variant="light"
                     name="amount"
                     label="Maximum Limit"
-                    disabled={watch('mandateFormUrl') || isAprroved}
+                    disabled={watch('mandateFormUrl') || isApproved}
                     inputProps={{
                         maxLength: 8,
                     }}
@@ -132,7 +132,7 @@ export const AddMandateFormDialog = ({
                         name="enddate"
                         label="End Date"
                         disablePast
-                        disabled={watch('mandateFormUrl') || isAprroved}
+                        disabled={watch('mandateFormUrl') || isApproved}
                     />
                 </Stack>
                 <Stack
@@ -149,7 +149,7 @@ export const AddMandateFormDialog = ({
                             options={bankAccountOptions || []}
                             placeholder="Select Bank Account"
                             variant="light"
-                            disabled={watch('mandateFormUrl') || isAprroved}
+                            disabled={watch('mandateFormUrl') || isApproved}
                         />
                     </Stack>
                     {/* <Stack direction="row" gap={3} alignSelf="end">
@@ -221,7 +221,7 @@ export const AddMandateFormDialog = ({
                         name="mandatetype"
                         options={paymentOptions}
                         variant="light"
-                        disabled={watch('mandateFormUrl') || isAprroved}
+                        disabled={watch('mandateFormUrl') || isApproved}
                         placeholder="Select Payment Method"
                         onChange={(e) => {
                             mandateForm.register('mandatetype').onChange(e)
@@ -238,7 +238,7 @@ export const AddMandateFormDialog = ({
                         formLink={watch('mandateFormUrl')}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
-                        isApproved={isAprroved}
+                        isApproved={isApproved}
                     />
                 )}
             </Stack>
@@ -255,7 +255,7 @@ export const AddMandateFormDialog = ({
                     }}
                     loading={isLoading}
                     disabled={
-                        isAprroved || !!mandateForm.watch('mandateFormUrl')
+                        isApproved || !!mandateForm.watch('mandateFormUrl')
                     }
                 >
                     Save Mandate

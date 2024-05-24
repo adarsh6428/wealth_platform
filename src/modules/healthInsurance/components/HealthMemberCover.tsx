@@ -16,8 +16,9 @@ import { FormProvider, useFormContext } from 'react-hook-form'
 import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { EHealthInsuranceMemberSteps, useHealthContext } from 'src/providers'
+import { calculateAge } from 'src/utilities'
 import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
-import { calculateAge, useHealthApiValues } from '../hooks'
+import { useHealthApiValues } from '../hooks'
 
 export function HealthMemberCover() {
     const { isDesktop } = useViewPort()
@@ -316,9 +317,8 @@ export function HealthMemberCover() {
 
 const MemberCoverStyle = styled(Box)(({ theme }) => ({
     '.heading-title': {
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
-        fontSize: '20px',
+        padding: theme.spacing(0, 2),
+        fontSize: theme.spacing(2.5),
         fontWeight: '700',
     },
     '.form-title-card': {
@@ -326,13 +326,10 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '',
-        padding: theme.spacing(1),
+        backgroundColor: 'none',
         borderRadius: theme.spacing(2),
-        marginTop: theme.spacing(1),
-        marginBottom: theme.spacing(1),
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+        margin: theme.spacing(1, 0),
+        padding: theme.spacing(1, 2),
     },
     '.date-group': {
         maxWidth: '200px',
@@ -351,12 +348,11 @@ const MemberCoverStyle = styled(Box)(({ theme }) => ({
     },
     '.cover-form-container': {
         marginTop: theme.spacing(2),
-        paddingLeft: theme.spacing(2),
-        paddingRight: theme.spacing(2),
+        padding: theme.spacing(0, 2),
     },
     '.error-text': {
         color: '#ED4D46',
-        fontSize: '14px',
+        fontSize: theme.spacing(1.75),
     },
     '.footer-next-button': {
         position: 'fixed',

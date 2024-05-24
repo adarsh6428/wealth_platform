@@ -273,7 +273,7 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
         alignItems: 'center',
         justifyContent: 'space-between',
         '.search-title': {
-            fontSize: '24',
+            fontSize: theme.spacing(3),
             fontWeight: 700,
             lineHeight: 1.5,
             flex: 1,
@@ -305,14 +305,14 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
         flexDirection: 'row',
         gap: theme.spacing(2),
         '.card-title-block-heading': {
-            fontSize: 16,
+            fontSize: theme.spacing(2),
             lineHeight: 1.5,
             fontWeight: 700,
             flex: 1,
         },
     },
     '.card-features': {
-        fontSize: '14px',
+        fontSize: theme.spacing(1.75),
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         display: '-webkit-box',
@@ -326,8 +326,7 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
     },
     '.not-search-found': {
         textAlign: 'center',
-        marginTop: '2em',
-        marginBottom: '2em',
+        margin: theme.spacing(4, 0),
     },
     '.filter-buttons-container': {
         gap: theme.spacing(1.5),
@@ -351,9 +350,9 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
     '.button-grid': {
         display: 'flex',
         justifyContent: 'flex-start',
-        marginTop: '16px',
+        marginTop: theme.spacing(2),
         width: '100%',
-        gap: '16px',
+        gap: theme.spacing(2),
         overflowX: 'auto',
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': {
@@ -364,8 +363,8 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
         },
         '& button': {
             flex: 'none',
-            padding: '10px 20px',
-            fontSize: '14px',
+            padding: theme.spacing(1.25, 2.5),
+            fontSize: theme.spacing(1.75),
             '&:hover': {
                 background: theme.palette.background.default,
             },

@@ -146,7 +146,7 @@ export const FeaturePreferencesStyle = styled(Box)(({ theme }) => ({
         justifyContent: 'center',
         position: 'fixed',
         [theme.breakpoints.up('md')]: {
-            backgroundColor: '',
+            backgroundColor: 'none',
             marginTop: theme.spacing(2),
             justifyContent: 'flex-end',
             position: 'relative',

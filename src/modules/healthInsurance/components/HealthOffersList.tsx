@@ -1,13 +1,5 @@
 import { MoreVert } from '@mui/icons-material'
-import {
-    Box,
-    Button,
-    Card,
-    Grid,
-    Stack,
-    Typography,
-    useTheme,
-} from '@mui/material'
+import { Box, Button, Card, Grid, Stack, Typography } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 
 interface IProductInfo {
@@ -24,7 +16,6 @@ export const HealthOffersList = ({
 }: {
     filteredOfferList: IProductInfo[]
 }) => {
-    const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
 
@@ -32,6 +23,7 @@ export const HealthOffersList = ({
         <>
             {filteredOfferList.map((healthOffer) => (
                 <Card
+                    // TODO: Update URL
                     onClick={() =>
                         navigate(
                             `/${customerId}/health-insurance/health-plan-details?productID=${healthOffer.ProductId}`
@@ -84,7 +76,7 @@ export const HealthOffersList = ({
                                 borderRadius: 2,
                                 fontSize: '11px',
                                 fontWeight: '700',
-                                color: theme.palette.common.white,
+                                color: 'common.white',
                             }}
                         >
                             {`Sum Assured - ₹${healthOffer.RiderId}`}
@@ -92,8 +84,8 @@ export const HealthOffersList = ({
                         <Button
                             sx={{
                                 borderRadius: 6,
-                                color: theme.palette.common.white,
-                                background: '#1B4753',
+                                color: 'common.white',
+                                backgroundColor: 'primary.dark',
                             }}
                         >
                             <Stack

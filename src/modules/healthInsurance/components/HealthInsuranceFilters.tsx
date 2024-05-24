@@ -175,7 +175,7 @@ const HealthFilterStyle = styled(Box)(({ theme }) => ({
         border: 0,
     },
     '.filter-title': {
-        fontSize: '14px',
+        fontSize: theme.spacing(1.75),
         fontWeight: '700',
         lineHeight: theme.spacing(2),
     },
@@ -185,7 +185,7 @@ const HealthFilterStyle = styled(Box)(({ theme }) => ({
         flexDirection: 'column',
     },
     '.collapse-flex': {
-        padding: '8px 16px 8px 16px',
+        padding: theme.spacing(1, 2),
         display: 'flex',
         flexDirection: 'row',
         gap: 0,
@@ -195,7 +195,7 @@ const HealthFilterStyle = styled(Box)(({ theme }) => ({
     '.filter-input-label': {
         fontWeight: 'normal',
         flex: 1,
-        fontSize: '16px',
+        fontSize: theme.spacing(2),
     },
     '.footer-buttons': {
         background: theme.palette.common.black,

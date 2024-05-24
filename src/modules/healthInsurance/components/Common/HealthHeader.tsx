@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
-import { calculateAge } from '../../hooks'
+import { calculateAge } from 'src/utilities'
 
 export const HealthHeader = ({
     customTitle,

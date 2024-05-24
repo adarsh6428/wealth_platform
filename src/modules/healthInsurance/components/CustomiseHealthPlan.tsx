@@ -1,4 +1,4 @@
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import { InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -128,7 +128,10 @@ export const CustomiseHealthPlan = () => {
                     </Stack>
 
                     <Card className="customise-plan-card">
-                        <Typography className="customise-plan-card-title">
+                        <Typography
+                            variant="h4"
+                            className="customise-plan-card-title"
+                        >
                             Plan Details
                         </Typography>
 
@@ -136,7 +139,7 @@ export const CustomiseHealthPlan = () => {
                             <OutlinedInput
                                 type="text"
                                 sx={{
-                                    background: '#1B4753',
+                                    backgroundColor: 'primary.dark',
                                 }}
                                 onChange={handleSumAssuredInput}
                                 value={`₹ ${sumAssured.toLocaleString(
@@ -145,26 +148,10 @@ export const CustomiseHealthPlan = () => {
                             />
                         </InputWrapper>
 
-                        <Typography
-                            sx={{
-                                marginTop: '16px',
-                                fontWeight: '700',
-                            }}
-                        >
-                            Plan Term
-                        </Typography>
+                        <Typography variant="h6">Plan Term</Typography>
 
                         <RadioGroup
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                flexWrap: 'nowrap',
-                                textAlign: 'center',
-                                padding: '12px',
-                                marginTop: '8px',
-                                borderRadius: '8px',
-                                backgroundColor: '#1B4753',
-                            }}
+                            className="plan-term-container"
                             name="plan-term"
                         >
                             <FormControlLabel
@@ -206,7 +193,10 @@ export const CustomiseHealthPlan = () => {
                     </Card>
 
                     <Card className="customise-plan-card">
-                        <Typography className="customise-plan-card-title">
+                        <Typography
+                            variant="h4"
+                            className="customise-plan-card-title"
+                        >
                             Riders
                         </Typography>
 
@@ -377,11 +367,14 @@ export const CustomiseHealthPlan = () => {
                     </Card>
 
                     <Card className="customise-plan-card">
-                        <Typography className="customise-plan-card-title">
+                        <Typography
+                            variant="h4"
+                            className="customise-plan-card-title"
+                        >
                             Add-ons
                         </Typography>
 
-                        <Box className="button-grid">
+                        <Stack className="button-grid">
                             {/* {healthOfferPlan?.AddOns.map((addon) => (
                                 <Button
                                     color="info"
@@ -412,7 +405,7 @@ export const CustomiseHealthPlan = () => {
                             >
                                 Critical Illness
                             </Button>
-                        </Box>
+                        </Stack>
 
                         <DividerElement />
 
@@ -472,7 +465,7 @@ export const CustomiseHealthPlan = () => {
                                 </Typography>
                             </Stack>
 
-                            <Typography fontWeight={700}>
+                            <Typography variant="h6">
                                 Health Recharge
                             </Typography>
                             <Typography fontSize={14} sx={{ marginTop: '5px' }}>
@@ -521,21 +514,18 @@ export const CustomiseHealthPlan = () => {
                             padding: 0,
                         }}
                     >
-                        <InfoOutlinedIcon />
+                        <InfoOutlined />
                     </IconButton>
                     <Box sx={{ flex: 1 }}>
-                        <Stack
-                            sx={{
-                                display: 'flex',
-                                gap: 1,
-                                flexDirection: 'row',
-                                alignItems: 'flex-end',
-                            }}
-                        >
-                            <Typography fontSize="14px">₹13,403 / M</Typography>
-                            <Typography fontSize="10px">(inc.taxes)</Typography>
+                        <Stack className="footer-text">
+                            <Typography variant="body2">₹13,403 / M</Typography>
+                            <Typography variant="body2" fontSize="11px">
+                                (inc.taxes)
+                            </Typography>
                         </Stack>
-                        <Typography fontSize="11px">Payable Premium</Typography>
+                        <Typography variant="body2" fontSize="11px">
+                            Payable Premium
+                        </Typography>
                     </Box>
                     <Button
                         variant="contained"
@@ -552,16 +542,26 @@ export const CustomiseHealthPlan = () => {
 
 const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
     '.customise-plan-card': {
-        borderRadius: '18px',
-        padding: '15px',
-        marginTop: '16px',
+        borderRadius: theme.spacing(2.25),
+        padding: theme.spacing(2),
+        marginTop: theme.spacing(2),
         display: 'flex',
         flexDirection: 'column',
     },
     '.customise-plan-card-title': {
-        fontSize: '24px',
+        fontSize: theme.spacing(3),
         fontWeight: '700',
         lineHeight: '34px',
+    },
+    '.plan-term-container': {
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        textAlign: 'center',
+        padding: theme.spacing(1.5),
+        marginTop: theme.spacing(1),
+        borderRadius: theme.spacing(1),
+        backgroundColor: theme.palette.primary.dark,
     },
     '.side-text': {
         fontSize: '11px',
@@ -571,34 +571,39 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         borderRadius: theme.spacing(0.5),
     },
     '.footer-container': {
-        gap: '8px',
+        gap: theme.spacing(1),
         position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
+        bottom: theme.spacing(0),
+        left: theme.spacing(0),
+        right: theme.spacing(0),
         backgroundColor: theme.palette.common.black,
-        padding: '16px',
+        padding: theme.spacing(2),
         justifyContent: 'center',
-        marginTop: 0,
+        marginTop: theme.spacing(0),
         alignItems: 'center',
         flexDirection: 'row',
         [theme.breakpoints.up('md')]: {
             position: 'relative',
-            backgroundColor: '',
+            backgroundColor: 'none',
             justifyContent: 'flex-end',
+        },
+        '& .footer-text': {
+            gap: theme.spacing(1),
+            flexDirection: 'row',
+            alignItems: 'flex-end',
         },
     },
     '.page-title-block': {
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'row',
-        gap: '16px',
+        gap: theme.spacing(2),
         marginTop: theme.spacing(2),
         '& .img-filler': {
             width: 100,
             height: 50,
             background: theme.palette.common.black,
-            borderRadius: '8px',
+            borderRadius: theme.spacing(1),
         },
     },
     '.card-checkbox-grid': {
@@ -608,11 +613,11 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         justifyContent: 'space-between',
     },
     '.button-grid': {
-        display: 'flex',
+        flexDirection: 'row',
         justifyContent: 'flex-start',
-        marginTop: '16px',
+        marginTop: theme.spacing(2),
         width: '100%',
-        gap: '16px',
+        gap: theme.spacing(1),
         overflowX: 'auto',
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': {
@@ -623,8 +628,8 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         },
         '& button': {
             flex: 'none',
-            padding: '10px 20px',
-            fontSize: '14px',
+            padding: theme.spacing(1.25, 2.5),
+            fontSize: theme.spacing(1.75),
             '&:hover': {
                 background: theme.palette.background.default,
             },

@@ -39,7 +39,7 @@ export const useOffersList = () => {
         offer.ProductName?.toLowerCase().includes(searchValue.toLowerCase())
     ).sort((a, b) => {
         if (sortCriteria === 'Sum Assured - High to Low') {
-            console.log('Sum Assured')
+            // TODO: Write logic for sorting data of Sum Assured
         } else if (sortCriteria === 'Premium - Low to High') {
             return a.ProductId - b.ProductId
         }

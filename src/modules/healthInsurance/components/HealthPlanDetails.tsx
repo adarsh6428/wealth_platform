@@ -1,10 +1,12 @@
-import { FileDownloadOutlined } from '@mui/icons-material'
-import CheckIcon from '@mui/icons-material/Check'
-import CloseIcon from '@mui/icons-material/Close'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ShareIcon from '@mui/icons-material/Share'
-import SlideshowIcon from '@mui/icons-material/Slideshow'
+import {
+    Check,
+    Close,
+    ExpandLess,
+    ExpandMore,
+    FileDownloadOutlined,
+    Share,
+    Slideshow,
+} from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -105,7 +107,7 @@ export const HealthPlanDetails = () => {
             <Header
                 options={{
                     icon: {
-                        secondary: <ShareIcon />,
+                        secondary: <Share />,
                     },
                     iconAction: {
                         primary: () => navigate(-1),
@@ -165,7 +167,7 @@ export const HealthPlanDetails = () => {
 
                     <Stack className="action-buttons-container">
                         <IconButton className="action-buttons">
-                            <SlideshowIcon />
+                            <Slideshow />
                         </IconButton>
                         <Divider
                             variant="middle"
@@ -231,9 +233,9 @@ export const HealthPlanDetails = () => {
                                 </Typography>
                                 <IconButton onClick={() => handleMenuToggle()}>
                                     {openMenus ? (
-                                        <ExpandLessIcon />
+                                        <ExpandLess />
                                     ) : (
-                                        <ExpandMoreIcon />
+                                        <ExpandMore />
                                     )}
                                 </IconButton>
                             </Stack>
@@ -246,7 +248,7 @@ export const HealthPlanDetails = () => {
                                 >
                                     <Stack className="plan-details">
                                         <IconButton className="customIconButton">
-                                            <CheckIcon className="collapse-item" />
+                                            <Check className="collapse-item" />
                                         </IconButton>
                                         <Box flex="1">
                                             <Typography className="product-feature-subtitle">
@@ -278,7 +280,7 @@ export const HealthPlanDetails = () => {
                                     key={item.FeatureID}
                                 >
                                     <IconButton className="customIconButton">
-                                        <CheckIcon
+                                        <Check
                                             sx={{
                                                 fontSize: '16px',
                                             }}
@@ -309,7 +311,7 @@ export const HealthPlanDetails = () => {
                                     key={item.FeatureID}
                                 >
                                     <IconButton className="customIconButton">
-                                        <CloseIcon className="collapse-item" />
+                                        <Close className="collapse-item" />
                                     </IconButton>
                                     <Box flex="1">
                                         <Typography className="product-feature-subtitle">
@@ -363,7 +365,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         gap: theme.spacing(2),
     },
     '.customIconButton': {
-        padding: '8px',
+        padding: theme.spacing(1),
         backgroundColor: theme.palette.info.main,
         borderRadius: '50%',
         color: theme.palette.common.white,
@@ -372,29 +374,33 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         justifyContent: 'center',
     },
     '.collapse-item': {
-        fontSize: '16px',
+        fontSize: theme.spacing(2),
     },
     '.action-buttons-container': {
         display: 'flex',
         flexDirection: 'row',
         borderRadius: theme.spacing(1),
-        marginLeft: '20px',
-        marginRight: '20px',
-        background: '#1B4753',
+        margin: theme.spacing(0, 2.5),
+        backgroundColor: theme.palette.primary.dark,
+        '.action-buttons': {
+            flex: 1,
+            color: theme.palette.common.white,
+            borderRadius: theme.spacing(0),
+        },
     },
     '.tabs': {
-        marginTop: '8px',
+        marginTop: theme.spacing(),
         borderBottom: `2px solid ${theme.palette.common.white}`,
     },
     '.tab-panel': {
-        padding: '0 20px',
+        padding: theme.spacing(0, 2.5),
     },
     '.product-feature-subtitle': {
         fontWeight: 700,
         lineHeight: '24px',
     },
     '.product-feature-description': {
-        fontSize: '14px',
+        fontSize: theme.spacing(1.75),
         lineHeight: '24px',
         fontWeight: 400,
     },
@@ -425,7 +431,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         },
     },
     '.plan-features': {
-        fontSize: '14px',
+        fontSize: theme.spacing(1.75),
         fontWeight: '400',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
@@ -436,21 +442,16 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
             fontWeight: '700',
         },
     },
-    '.action-buttons': {
-        flex: 1,
-        color: theme.palette.common.white,
-        borderRadius: 0,
-    },
     '.footer-container': {
-        gap: '12px',
+        gap: theme.spacing(0.75),
         position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
+        bottom: theme.spacing(0),
+        left: theme.spacing(0),
+        right: theme.spacing(0),
         backgroundColor: theme.palette.common.black,
-        padding: '16px',
+        padding: theme.spacing(2),
         justifyContent: 'center',
-        marginTop: 0,
+        marginTop: theme.spacing(0),
         alignItems: 'center',
         flexDirection: 'column',
         [theme.breakpoints.up('md')]: {

@@ -1,6 +1,4 @@
-import BorderColorOutlinedIcon from '@mui/icons-material/BorderColorOutlined'
-import CloseIcon from '@mui/icons-material/Close'
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
+import { BorderColorOutlined, Close, SearchOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -65,7 +63,7 @@ export const CashLessHospitalComponent = () => {
                     {HospitalsInArea.length} Hospitals in your area
                 </Typography>
                 <IconButton onClick={handleModalDialog}>
-                    <BorderColorOutlinedIcon />
+                    <BorderColorOutlined />
                 </IconButton>
             </Stack>
 
@@ -81,7 +79,7 @@ export const CashLessHospitalComponent = () => {
                 onChange={handleSearchChange}
                 endAdornment={
                     <IconButton>
-                        <SearchOutlinedIcon />
+                        <SearchOutlined />
                     </IconButton>
                 }
             />
@@ -122,7 +120,7 @@ export const CashLessHospitalComponent = () => {
                                 color: theme.palette.grey[500],
                             }}
                         >
-                            <CloseIcon />
+                            <Close />
                         </IconButton>
                     </Stack>
                 </DialogTitle>
@@ -138,7 +136,7 @@ export const CashLessHospitalComponent = () => {
                         onChange={handlePinCodeChange}
                         endAdornment={
                             <IconButton>
-                                <SearchOutlinedIcon />
+                                <SearchOutlined />
                             </IconButton>
                         }
                     />
@@ -173,18 +171,17 @@ const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
     },
     '.hospital-name': {
         fontWeight: '700',
-        lineHeight: '24px',
+        lineHeight: theme.spacing(3),
     },
     '.hospital-address': {
         fontWeight: '400',
-        lineHeight: '24px',
+        lineHeight: theme.spacing(3),
         color: '#AAA',
     },
     '.divider': {
-        marginTop: '15px',
-        marginBottom: '15px',
+        margin: theme.spacing(2, 0),
     },
     '.search-address': {
-        marginBottom: '15px',
+        marginBottom: theme.spacing(2),
     },
 }))

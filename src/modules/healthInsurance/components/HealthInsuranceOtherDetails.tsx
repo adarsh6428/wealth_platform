@@ -186,17 +186,14 @@ const HealthOtherDetailsStyle = styled(Box)(({ theme }) => ({
     },
     '.other-select-dropdown': {
         backgroundColor: theme.palette.background.paper,
-        borderRadius: '10px',
-        padding: '5px',
-        paddingLeft: '15px',
-        paddingRight: '15px',
+        borderRadius: theme.spacing(1.25),
+        padding: theme.spacing(1, 2),
     },
     '.other-form-radio-element': {
         '& .MuiButtonBase-root': {
             color: theme.palette.common.white,
         },
-        paddingTop: theme.spacing(1),
-        paddingBottom: theme.spacing(1),
+        padding: theme.spacing(1, 0),
     },
     '.footer-btn': {
         position: 'fixed',

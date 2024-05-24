@@ -500,42 +500,54 @@ const MandateRegistrationStatus = () => {
                         isLoading={addMandate.isLoading}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
-                        isAprroved={checkAprroval}
+                        isApproved={checkAprroval}
                     />
                 </Stack>
             </FormProvider>
             <Stack gap={1}>
-                {filterMandates?.map((mandate, index) => (
-                    <Card
-                        key={mandate.mandateId}
-                        sx={{
-                            borderRadius: 4,
-                            // opacity: !bseClientDetails?.isCustomerAuthenticated
-                            //     ? 0.5
-                            //     : 1,
-                            border:
-                                mandate?.mandateStatus?.toUpperCase() !==
-                                'APPROVED'
-                                    ? '1px solid'
-                                    : 'none',
-                            borderColor: 'info.light',
-                        }}
-                    >
-                        <CardActionArea
-                            onClick={() => {
-                                setCheckAprroval(
-                                    mandate?.mandateStatus?.toUpperCase() ===
-                                        'APPROVED'
-                                )
-                                setIsDetailEditable(true)
-                                if (
-                                    mandate.mandatetype.toLowerCase() === 'x' &&
-                                    !mandate.mandateSignedFormUrl
-                                ) {
+                {filterMandates
+                    ?.sort((a, b) =>
+                        a.mandateStatus.toUpperCase() === 'APPROVED' ? -1 : 1
+                    )
+                    .map((mandate, index) => (
+                        <Card
+                            key={mandate.mandateId}
+                            sx={{
+                                borderRadius: 4,
+                                // opacity: !bseClientDetails?.isCustomerAuthenticated
+                                //     ? 0.5
+                                //     : 1,
+                                border:
+                                    mandate?.mandateStatus?.toUpperCase() !==
+                                    'APPROVED'
+                                        ? '1px solid'
+                                        : 'none',
+                                borderColor: 'info.light',
+                            }}
+                        >
+                            <CardActionArea
+                                onClick={() => {
+                                    setCheckAprroval(
+                                        mandate?.mandateStatus?.toUpperCase() ===
+                                            'APPROVED'
+                                    )
+                                    setIsDetailEditable(true)
+
                                     const formValues: TMandateFormSchema = {
                                         mandatename: mandate.mandatename,
                                         amount: mandate.amount,
-                                        startdate: new Date(mandate.startdate),
+
+                                        // startdate: new Date(
+                                        //     mandate.startdate
+                                        // ),
+
+                                        startdate:
+                                            mandate?.mandateStatus?.toUpperCase() ===
+                                                'APPROVED' ||
+                                            mandate?.mandateFormUrl
+                                                ? new Date(mandate.startdate)
+                                                : new Date(),
+
                                         enddate: new Date(mandate.enddate),
                                         bankAccount:
                                             customerData?.bankDetails
@@ -555,105 +567,102 @@ const MandateRegistrationStatus = () => {
                                             mandate.mandateSignedFormUrl,
                                     }
                                     mandateRegistrationForm.reset(formValues)
-                                }
-                            }}
-                        >
-                            <Stack gap={2} p={2}>
-                                <Stack
-                                    direction="row"
-                                    gap={2}
-                                    alignItems="center"
-                                    justifyContent="space-between"
-                                >
-                                    <Fab
-                                        sx={{
-                                            zIndex: 0,
-                                            backgroundColor:
-                                                mandate?.mandateStatus?.toUpperCase() !==
-                                                'APPROVED'
-                                                    ? 'info.dark'
-                                                    : 'success.light',
-
-                                            height: 40,
-                                            width: 40,
-                                        }}
+                                }}
+                            >
+                                <Stack gap={2} p={2}>
+                                    <Stack
+                                        direction="row"
+                                        gap={2}
+                                        alignItems="center"
+                                        justifyContent="space-between"
                                     >
-                                        {mandate?.mandateStatus?.toUpperCase() !==
-                                        'APPROVED' ? (
-                                            <Typography
-                                                variant="h6"
-                                                fontWeight={800}
-                                            >
-                                                {index + 1}
-                                            </Typography>
-                                        ) : (
-                                            <CheckCircle />
-                                        )}
-                                    </Fab>
-                                    <Chip
-                                        size="small"
-                                        sx={{
-                                            bgcolor: getColor(
-                                                mandate?.mandateStatus?.toUpperCase() ===
+                                        <Fab
+                                            sx={{
+                                                zIndex: 0,
+                                                backgroundColor:
+                                                    mandate?.mandateStatus?.toUpperCase() !==
                                                     'APPROVED'
-                                                    ? 'success'
-                                                    : 'error'
-                                            ),
-                                        }}
-                                        label={
-                                            <Typography
-                                                variant="caption"
-                                                fontWeight={700}
-                                                textTransform="uppercase"
-                                            >
-                                                {mandate?.mandateStatus?.toUpperCase() ===
-                                                'APPROVED'
-                                                    ? 'Completed'
-                                                    : 'Pending'}
-                                            </Typography>
-                                        }
-                                    />
-                                </Stack>
-                                <Stack
-                                    direction="row"
-                                    justifyContent="space-between"
-                                    alignItems="center"
-                                >
-                                    <Typography
-                                        variant="h6"
-                                        fontSize={18}
-                                        textTransform="capitalize"
-                                    >
-                                        {mandate.mandatename}
-                                    </Typography>
-                                    <IconButton
-                                        sx={{
-                                            p: 0,
-                                        }}
-                                    >
-                                        <Box
-                                            component="img"
-                                            src="/assets/icons/arrow_right_alt.svg"
+                                                        ? 'info.dark'
+                                                        : 'success.light',
+
+                                                height: 40,
+                                                width: 40,
+                                            }}
+                                        >
+                                            {mandate?.mandateStatus?.toUpperCase() !==
+                                            'APPROVED' ? (
+                                                <Typography
+                                                    variant="h6"
+                                                    fontWeight={800}
+                                                >
+                                                    {index + 1}
+                                                </Typography>
+                                            ) : (
+                                                <CheckCircle />
+                                            )}
+                                        </Fab>
+                                        <Chip
+                                            size="small"
+                                            sx={{
+                                                bgcolor: getColor(
+                                                    mandate?.mandateStatus?.toUpperCase() ===
+                                                        'APPROVED'
+                                                        ? 'success'
+                                                        : 'error'
+                                                ),
+                                            }}
+                                            label={
+                                                <Typography
+                                                    variant="caption"
+                                                    fontWeight={700}
+                                                    textTransform="uppercase"
+                                                >
+                                                    {mandate?.mandateStatus?.toUpperCase() ===
+                                                    'APPROVED'
+                                                        ? 'Completed'
+                                                        : 'Pending'}
+                                                </Typography>
+                                            }
                                         />
-                                    </IconButton>
-                                </Stack>
-                                {mandate?.mandateStatus?.toUpperCase() ===
-                                    'APPROVED' && (
-                                    <Stack gap={1}>
-                                        {mandate?.description.map((item) => (
-                                            <Typography
-                                                key={item}
-                                                variant="body2"
-                                            >
-                                                {item}
-                                            </Typography>
-                                        ))}
                                     </Stack>
-                                )}
-                            </Stack>
-                        </CardActionArea>
-                    </Card>
-                ))}
+                                    <Stack
+                                        direction="row"
+                                        justifyContent="space-between"
+                                        alignItems="center"
+                                    >
+                                        <Typography
+                                            variant="h6"
+                                            fontSize={18}
+                                            textTransform="capitalize"
+                                        >
+                                            {mandate.mandatename}
+                                        </Typography>
+                                        <IconButton sx={{ p: 0 }}>
+                                            <Box
+                                                component="img"
+                                                src="/assets/icons/arrow_right_alt.svg"
+                                            />
+                                        </IconButton>
+                                    </Stack>
+                                    {mandate?.mandateStatus?.toUpperCase() ===
+                                        'APPROVED' && (
+                                        <Stack gap={1}>
+                                            {mandate?.description.map(
+                                                (item) => (
+                                                    <Typography
+                                                        key={item}
+                                                        variant="body2"
+                                                    >
+                                                        {item}
+                                                    </Typography>
+                                                )
+                                            )}
+                                        </Stack>
+                                    )}
+                                </Stack>
+                            </CardActionArea>
+                        </Card>
+                    ))}
             </Stack>
         </Stack>
     )

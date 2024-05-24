@@ -532,40 +532,41 @@ const MandateRegistrationStatus = () => {
                                             'APPROVED'
                                     )
                                     setIsDetailEditable(true)
-                                    if (
-                                        mandate.mandatetype.toLowerCase() ===
-                                            'x' &&
-                                        !mandate.mandateSignedFormUrl
-                                    ) {
-                                        const formValues: TMandateFormSchema = {
-                                            mandatename: mandate.mandatename,
-                                            amount: mandate.amount,
-                                            startdate: new Date(
-                                                mandate.startdate
-                                            ),
-                                            enddate: new Date(mandate.enddate),
-                                            bankAccount:
-                                                customerData?.bankDetails
-                                                    ?.find(
-                                                        (bank) =>
-                                                            bank.customerBankdetailsId.toString() ===
-                                                            mandate.customerBankId.toString()
-                                                    )
-                                                    ?.customerBankdetailsId.toString() ??
-                                                '',
-                                            mandatetype: mandate.mandatetype,
 
-                                            bseRegisteredMandateid:
-                                                mandate.bseRegisteredMandateid,
-                                            mandateFormUrl:
-                                                mandate.mandateFormUrl,
-                                            mandateSignedFormUrl:
-                                                mandate.mandateSignedFormUrl,
-                                        }
-                                        mandateRegistrationForm.reset(
-                                            formValues
-                                        )
+                                    const formValues: TMandateFormSchema = {
+                                        mandatename: mandate.mandatename,
+                                        amount: mandate.amount,
+
+                                        // startdate: new Date(
+                                        //     mandate.startdate
+                                        // ),
+
+                                        startdate:
+                                            mandate?.mandateStatus?.toUpperCase() ===
+                                                'APPROVED' ||
+                                            mandate?.mandateFormUrl
+                                                ? new Date(mandate.startdate)
+                                                : new Date(),
+
+                                        enddate: new Date(mandate.enddate),
+                                        bankAccount:
+                                            customerData?.bankDetails
+                                                ?.find(
+                                                    (bank) =>
+                                                        bank.customerBankdetailsId.toString() ===
+                                                        mandate.customerBankId.toString()
+                                                )
+                                                ?.customerBankdetailsId.toString() ??
+                                            '',
+                                        mandatetype: mandate.mandatetype,
+
+                                        bseRegisteredMandateid:
+                                            mandate.bseRegisteredMandateid,
+                                        mandateFormUrl: mandate.mandateFormUrl,
+                                        mandateSignedFormUrl:
+                                            mandate.mandateSignedFormUrl,
                                     }
+                                    mandateRegistrationForm.reset(formValues)
                                 }}
                             >
                                 <Stack gap={2} p={2}>

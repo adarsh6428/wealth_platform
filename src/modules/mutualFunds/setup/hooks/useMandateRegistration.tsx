@@ -137,7 +137,10 @@ export const useMandateRegistration = () => {
 
                 setMandates(resData)
             },
-            enabled: !!bseClientRegistrationId && !mandates?.length,
+            enabled:
+                !!bseClientRegistrationId &&
+                !mandates?.length &&
+                !!bseClientDetails?.registeredOnBse,
         }
     )
 

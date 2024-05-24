@@ -238,6 +238,7 @@ export const AddMandateFormDialog = ({
                         formLink={watch('mandateFormUrl')}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
+                        isApproved={isAprroved}
                     />
                 )}
             </Stack>
@@ -253,7 +254,9 @@ export const AddMandateFormDialog = ({
                         onMandateFormSubmit()
                     }}
                     loading={isLoading}
-                    disabled={isAprroved}
+                    disabled={
+                        isAprroved || !!mandateForm.watch('mandateFormUrl')
+                    }
                 >
                     Save Mandate
                 </LoadingButton>

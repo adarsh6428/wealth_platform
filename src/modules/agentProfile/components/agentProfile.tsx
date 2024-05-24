@@ -149,11 +149,11 @@ export const AgentMainProfile = () => {
                         </Typography>
                         <Typography
                             variant="body2"
-                            // onClick={() =>
-                            //     navigate(
-                            //         `/${userLoggedInData?.userid}/agent-profile/performance-tier`
-                            //     )
-                            // }
+                            onClick={() =>
+                                navigate(
+                                    `/${userLoggedInData?.userid}/agent-profile/performance-tier`
+                                )
+                            }
                         >
                             <East className="east-icon" />
                         </Typography>

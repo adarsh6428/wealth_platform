@@ -94,6 +94,7 @@ export function MandateRegistration() {
                         isLoading={addMandate.isLoading}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
+                        isAprroved={false}
                     />
                     <Typography pb={2} fontSize={18} fontWeight={800}>
                         Let &apos;s setup a mandate for seamless mutual fund
@@ -115,7 +116,11 @@ export function MandateRegistration() {
                                                         'x' &&
                                                     !mandate.mandateSignedFormUrl
                                                 ) {
-                                                    setIsDetailEditable(true)
+                                                    // setIsDetailEditable(true)
+                                                    setIsDetailEditable(
+                                                        mandate.mandateStatus.toLowerCase() !==
+                                                            'approved'
+                                                    )
                                                     const formValues: TMandateFormSchema =
                                                         {
                                                             mandatename:

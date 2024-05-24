@@ -68,7 +68,7 @@ export const ExistingRecord = () => {
                     <Typography variant="h4" sx={{ fontWeight: 800 }} mt={2.5}>
                         Existing Record Found!
                     </Typography>
-                    <Typography variant="body1" my={2}>
+                    <Typography variant="body1" my={2} sx={{ opacity: 0.5 }}>
                         For the provided PAN ({clientData?.panNumber}) and
                         Aadhaar ({clientData?.aadharNumber})
                     </Typography>
@@ -95,7 +95,10 @@ export const ExistingRecord = () => {
                     <Stack gap={1} mb={2}>
                         {clientData?.customerFamily ? (
                             <>
-                                <Typography variant="body1">
+                                <Typography
+                                    variant="body1"
+                                    sx={{ opacity: 0.6 }}
+                                >
                                     Family Member To
                                 </Typography>
                                 <Typography variant="h6">
@@ -105,7 +108,9 @@ export const ExistingRecord = () => {
                         ) : null}
                     </Stack>
                     <Stack gap={1} mb={2}>
-                        <Typography variant="body1">Added On</Typography>
+                        <Typography variant="body1" sx={{ opacity: 0.6 }}>
+                            Added On
+                        </Typography>
                         <Typography variant="h6">
                             {clientData?.addedOn
                                 ? format(
@@ -122,7 +127,9 @@ export const ExistingRecord = () => {
                         alignItems="center"
                     >
                         <Stack gap={1} mb={2}>
-                            <Typography variant="body1">Added By</Typography>
+                            <Typography variant="body1" sx={{ opacity: 0.6 }}>
+                                Added By
+                            </Typography>
                             <Typography variant="h6">
                                 {clientData?.addedByName || 'Not Found'}
                             </Typography>

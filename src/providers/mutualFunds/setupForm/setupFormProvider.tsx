@@ -184,7 +184,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
                     ...resData,
                     eligibleFatcaDeclarationCustomerIds,
                 })
-                if (resData?.registeredOnBse) {
+                if (resData?.registeredOnBse && bseId) {
                     queryClient.refetchQueries('getMandateDetailsFromBSEId')
                 }
                 // handleResetToLastStep(resData)

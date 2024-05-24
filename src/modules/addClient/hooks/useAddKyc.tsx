@@ -150,11 +150,13 @@ export const useAddKyc = () => {
                         resData?.customerType?.toUpperCase() === 'PROSPECT' ||
                         resData?.customerType?.toUpperCase() === 'PROPSPECT' // note: expected typo in the response from BE
                     ) {
-                        setActiveStep(EAddClientSteps.personalDetails)
-                    } else {
-                        searchParam.set('existing', 'true')
+                        // setActiveStep(EAddClientSteps.personalDetails)
+                        searchParam.set('existing', 'PROSPECT')
                         setSearchParam(searchParam)
+                        return
                     }
+                    searchParam.set('existing', 'LEAD')
+                    setSearchParam(searchParam)
                     return
                 }
                 setOtp('')

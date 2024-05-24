@@ -21,9 +21,10 @@ export const ExistingRecord = () => {
     const { clientData } = useAddClientContext()
     const { agentDetails } = useAgentContext()
     const [searchParam, setSearchParam] = useSearchParams()
+    const existing = searchParam.get('existing')
     const isOpen = useMemo(
-        () => searchParam.get('existing') === 'true',
-        [searchParam]
+        () => ['PROSPECT', 'LEAD', 'CUSTOMER'].includes(existing ?? ''),
+        [existing]
     )
     const handleClose = () => {
         searchParam.delete('existing')
@@ -66,11 +67,13 @@ export const ExistingRecord = () => {
                         <Close />
                     </IconButton>
                     <Typography variant="h4" sx={{ fontWeight: 800 }} mt={2.5}>
-                        Existing Record Found!
+                        Existing{' '}
+                        {existing === 'PROSPECT' ? 'Prospect' : 'Record'} Found!
                     </Typography>
                     <Typography variant="body1" my={2} sx={{ opacity: 0.5 }}>
-                        For the provided PAN ({clientData?.panNumber}) and
-                        Aadhaar ({clientData?.aadharNumber})
+                        For the provided PAN ({clientData?.panNumber}){' '}
+                        {!!clientData?.aadharNumber &&
+                            `and Aadhaar (${clientData?.aadharNumber})`}
                     </Typography>
                     <Stack
                         direction="row"

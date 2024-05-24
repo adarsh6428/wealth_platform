@@ -1,14 +1,5 @@
 import { LoadingButton } from '@mui/lab'
-import {
-    Button,
-    Card,
-    CardProps,
-    CircularProgress,
-    Fab,
-    Stack,
-    Typography,
-    styled,
-} from '@mui/material'
+import { Card, CardProps, Fab, Stack, Typography, styled } from '@mui/material'
 import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { FC, useState } from 'react'
@@ -26,8 +17,16 @@ export const PhysicalMandateVerification: FC<
         formLink: string
         setIsDetailEditable: React.Dispatch<React.SetStateAction<boolean>>
         getMandatesFromBse: UseQueryResult<AxiosResponse, unknown>
+        isApproved: boolean
     }
-> = ({ formLink, setIsDetailEditable, getMandatesFromBse, sx, ...props }) => {
+> = ({
+    formLink,
+    setIsDetailEditable,
+    getMandatesFromBse,
+    isApproved,
+    sx,
+    ...props
+}) => {
     const [isAddingPhysicalMandate, setIsAddingPhysicalMandate] =
         useState(false)
     const { handleSubmit, setValue, watch, reset } =
@@ -69,7 +68,6 @@ export const PhysicalMandateVerification: FC<
             }
         )
     })
-
     return (
         <Card sx={{ p: 2, display: 'grid', gap: 2, mt: 2, ...sx }} {...props}>
             <PhysicalMandateForm
@@ -105,6 +103,9 @@ export const PhysicalMandateVerification: FC<
                                     setIsAddingPhysicalMandate(true)
                                 }
                             }}
+                            disabled={
+                                isApproved || !!watch('mandateSignedFormUrl')
+                            }
                         >
                             Generate and Share Form
                         </LoadingButton>
@@ -124,16 +125,23 @@ export const PhysicalMandateVerification: FC<
                         <Typography pl={2} variant="body1">
                             Upload signed version once client shares back.
                         </Typography>
-                        <Button
-                            disabled={!watch('mandateFormUrl')}
+                        <LoadingButton
+                            disabled={
+                                !watch('mandateFormUrl') ||
+                                isApproved ||
+                                !!watch('mandateSignedFormUrl')
+                            }
                             variant="contained"
                             component="label"
+                            loading={uploadPhysicalMandate.isLoading}
+                            sx={{
+                                '&.Mui-disabled': {
+                                    backgroundColor: '#757575 !important',
+                                    color: '#bdbdbd !important',
+                                },
+                            }}
                         >
-                            {uploadPhysicalMandate.isLoading ? (
-                                <CircularProgress size={25} color="secondary" />
-                            ) : (
-                                'Upload Signed Photocopy'
-                            )}
+                            Upload Signed Photocopy
                             <VisuallyHiddenInput
                                 id="upload-signed-photocopy"
                                 type="file"
@@ -197,7 +205,7 @@ export const PhysicalMandateVerification: FC<
                                     }
                                 }}
                             />
-                        </Button>
+                        </LoadingButton>
                     </Stack>
                 </Stack>
             </Stack>

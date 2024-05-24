@@ -300,7 +300,13 @@ export const useKycSummaryDetails = () => {
 
                             if (resData?.isAlreadyExits) {
                                 setCustomerId(customerId)
-                                searchParam.set('existing', 'true')
+                                searchParam.set(
+                                    'existing',
+                                    resData?.CustomerType?.toUpperCase() ===
+                                        'PROSPECT'
+                                        ? 'PROSPECT'
+                                        : 'CUSTOMER'
+                                )
                                 setSearchParam(searchParam)
                                 return
                             }

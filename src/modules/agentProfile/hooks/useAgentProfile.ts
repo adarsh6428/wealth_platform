@@ -6,18 +6,31 @@ import { useLoginStore } from 'src/providers'
 import { Nullable } from 'src/utilities'
 import { IAgentPerformanceData } from '../productivity/types'
 
+interface IAgentPerformanceParameter {
+    agentID: string
+    parametername: string
+    totalTarget: number
+    totalCompleted: number
+    score: number
+}
+
 interface IProfilePerformanceRes {
-    longestSalesEndDate: string
-    longestSalesStartDate: string
-    longestSalesStreak: string
     performanceType: string
     performanceValue: string
     totalEarning: string
+    longestSalesStreak: string
+    longestSalesStartDate: string
+    longestSalesEndDate: string
+}
+
+interface IMasterProfilePerformance {
+    beltCalculations: IAgentPerformanceParameter[]
+    userPerformanceDetails: IProfilePerformanceRes
 }
 export const useAgentProfile = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
     const [profilePerformanceRes, setProfilePerformanceRes] =
-        useState<IProfilePerformanceRes | null>(null)
+        useState<IMasterProfilePerformance | null>(null)
 
     const [agentPerformanceData, setAgentPerformanceData] =
         useState<Nullable<IAgentPerformanceData>>(null)

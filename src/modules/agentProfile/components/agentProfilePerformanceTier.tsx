@@ -23,85 +23,39 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useAgentProfilePerf } from '../hooks'
 import { BeltStars } from './BeltStars'
-
-type TBeltName = 'white' | 'black' | 'green' | 'yellow'
 
 export const AgentProfilePerformanceTier = () => {
     const theme = useTheme()
     const navigate = useNavigate()
-    const [anchorProspectEl, setAnchorProspectEl] =
-        useState<null | HTMLElement>(null)
-    const handleProspectMeunClick = (
-        event: React.MouseEvent<HTMLButtonElement>
-    ) => {
-        setAnchorProspectEl(event.currentTarget)
-    }
-    const prospectMenuOpen = Boolean(anchorProspectEl)
-    const [contentShow, setContentShow] = useState<boolean>(false)
-    const [currentMenuItem, setCurrentMenuItem] = useState<TBeltName>('white')
-    const handleProspectMenuClose = () => {
-        setAnchorProspectEl(null)
-    }
-    const handleProspectMenuSelect = (
-        val: 'white' | 'black' | 'green' | 'yellow'
-    ) => {
-        setCurrentMenuItem(val)
-        handleProspectMenuClose()
-    }
-    const Pparameter = [
-        {
-            parameterName: 'Sales',
-        },
-        {
-            parameterName: 'Training',
-        },
-        {
-            parameterName: 'Ticket Size',
-        },
-        {
-            parameterName: 'Client’s Rating',
-        },
-        {
-            parameterName: 'Persistency',
-        },
-    ]
-    const marks = [
-        {
-            value: 20,
-            label: 'White',
-        },
-        {
-            value: 40,
-            label: 'Green',
-        },
-        {
-            value: 60,
-            label: 'Yellow',
-        },
-        {
-            value: 80,
-            label: 'Black',
-        },
-    ]
+    const {
+        marks,
+        beltName,
+        getBgColor,
+        contentShow,
+        apiBeltData,
+        beltNameMap,
+        beltNameColor,
+        currentMenuItem,
+        dataTierBenefits,
+        anchorProspectEl,
+        prospectMenuOpen,
+        handleContentShow,
+        setCurrentMenuItem,
+        profilePerformanceRes,
+        handleProspectMeunClick,
+        handleProspectMenuClose,
+        handleProspectMenuSelect,
+    } = useAgentProfilePerf()
 
-    function valuetext(value: number) {
-        return `${value}°C`
-    }
+    useEffect(() => {
+        setCurrentMenuItem(apiBeltData ?? 'White-Belt')
+    }, [apiBeltData, setCurrentMenuItem])
 
-    const handleContentShow = () => {
-        setContentShow((contentShow) => !contentShow)
-    }
-    const beltNameMap: Record<TBeltName, string> = {
-        white: 'White Belt',
-        black: 'Black Belt',
-        green: 'Green Belt',
-        yellow: 'Yellow Belt',
-    }
-    const beltName = beltNameMap[currentMenuItem]
     return (
         <AgentProfilePerformanceTierStyles>
             <Header
@@ -114,6 +68,7 @@ export const AgentProfilePerformanceTier = () => {
                     },
                 }}
             />
+            {/* // TODO: What about this? */}
             <Card sx={{ px: '14px', py: '10px' }}>
                 <Stack flexDirection="row" justifyContent="space-between">
                     <ArrowBack className="back-next-arrow" />
@@ -150,9 +105,13 @@ export const AgentProfilePerformanceTier = () => {
                                         sx={{ width: '24px', height: '24px' }}
                                         component="img"
                                         src="/assets/images/editor_choice.svg"
+                                        // TODO: Yellow icon
                                     />
-                                    <Typography variant="h4" color="yellow">
-                                        Yellow Belt
+                                    <Typography
+                                        variant="h4"
+                                        color={beltNameColor[apiBeltData]}
+                                    >
+                                        {beltNameMap[apiBeltData]}
                                     </Typography>
                                 </Stack>
                                 <Typography
@@ -162,7 +121,7 @@ export const AgentProfilePerformanceTier = () => {
                                     Since 1-May-24
                                 </Typography>
                             </Stack>
-                            <BeltStars />
+                            <BeltStars color={beltNameColor[apiBeltData]} />
                         </Card>
                         <Box
                             component="img"
@@ -172,153 +131,141 @@ export const AgentProfilePerformanceTier = () => {
                 </Stack>
                 <Box sx={{ px: 2, pt: 2 }}>
                     <Slider
-                        aria-label="Custom marks"
-                        defaultValue={20}
-                        // eslint-disable-next-line react/jsx-no-bind
-                        getAriaValueText={valuetext}
-                        step={10}
-                        valueLabelDisplay="auto"
+                        value={parseFloat(
+                            profilePerformanceRes?.userPerformanceDetails
+                                .performanceValue ?? ''
+                        )}
                         marks={marks}
-                        sx={{}}
                     />
                 </Box>
                 <Stack className="content-between">
                     <Typography variant="h5">Performance Parameters</Typography>
                 </Stack>
-                {Pparameter.map((item, index) => (
-                    <Box key={item?.parameterName}>
-                        <Stack direction="row" justifyContent="space-between">
-                            <Stack
-                                direction="row"
-                                alignItems="center"
-                                gap={1}
-                                py={1}
-                            >
+                {profilePerformanceRes?.beltCalculations?.map((item, index) => (
+                    <Box key={item.parametername}>
+                        <Stack
+                            py={1.5}
+                            direction="row"
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Stack direction="row" alignItems="center" gap={1}>
                                 <InfoOutlined
-                                    className="east-icon"
                                     onClick={handleContentShow}
+                                    sx={{ color: 'info.main' }}
                                 />
                                 <Typography textTransform="capitalize">
-                                    {item.parameterName}
+                                    {item.parametername}
                                 </Typography>
                             </Stack>
                             <LinearProgress
                                 variant="determinate"
-                                value={56}
-                                sx={{ width: '100px', pt: 1, mt: 2 }}
+                                value={
+                                    (item.totalCompleted / item.totalTarget ??
+                                        0) * 100
+                                }
+                                sx={{
+                                    width: '100px',
+                                    '& .MuiLinearProgress-bar': {
+                                        backgroundColor: getBgColor(
+                                            item.totalCompleted,
+                                            item.totalTarget
+                                        ),
+                                    },
+                                }}
                             />
                         </Stack>
-                        <Divider />
-                        {index < Pparameter.length - 2 && <Divider />}
+                        {index <
+                            (profilePerformanceRes?.beltCalculations?.length ??
+                                0) -
+                                1 && <Divider />}
                     </Box>
                 ))}
-            </Container>
+                <Stack mt={3} gap={2}>
+                    <Stack>
+                        <Typography variant="body1">Tier Benefits</Typography>
+                        <Box>
+                            <Button
+                                onClick={handleProspectMeunClick}
+                                variant="text"
+                                className="no-background-menu"
+                            >
+                                {beltName}
+                                <ArrowDropDownOutlined
+                                    sx={{ color: 'info.main' }}
+                                />
+                            </Button>
+                            <Menu
+                                anchorEl={anchorProspectEl}
+                                open={prospectMenuOpen}
+                                onClose={handleProspectMenuClose}
+                                MenuListProps={{
+                                    sx: {
+                                        backgroundColor: 'primary.dark',
+                                    },
+                                }}
+                            >
+                                <MenuItem
+                                    onClick={() =>
+                                        handleProspectMenuSelect('White-Belt')
+                                    }
+                                >
+                                    White Belt
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() =>
+                                        handleProspectMenuSelect('Green-Belt')
+                                    }
+                                >
+                                    Green Belt
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() =>
+                                        handleProspectMenuSelect('Yellow-Belt')
+                                    }
+                                >
+                                    Yellow Belt
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() =>
+                                        handleProspectMenuSelect('Black-Belt')
+                                    }
+                                >
+                                    Black Belt
+                                </MenuItem>
+                            </Menu>
+                        </Box>
+                    </Stack>
 
-            <Box sx={{ p: 2.5 }}>
-                <Stack>
-                    <Typography>Tier Benefits</Typography>
-                    <Box>
-                        <Button
-                            onClick={handleProspectMeunClick}
-                            variant="text"
-                            sx={{
-                                textTransform: 'inherit',
-                                color: 'white',
-                                fontSize: '1.2em',
-                            }}
-                        >
-                            {/* {(currentMenuItem === 'white' && 'White Belt') ||
-                                (currentMenuItem === 'green' && 'Green Belt') ||
-                                (currentMenuItem === 'yellow' &&
-                                    'Yellow Belt') ||
-                                (currentMenuItem === 'black' && 'Black Belt')}
-                            {'  '} */}
-                            {beltName}{' '}
-                            <ArrowDropDownOutlined
-                                sx={{ color: 'info.main' }}
-                            />
-                        </Button>
-                        <Menu
-                            anchorEl={anchorProspectEl}
-                            open={prospectMenuOpen}
-                            onClose={handleProspectMenuClose}
-                            MenuListProps={{
-                                sx: {
-                                    backgroundColor: 'primary.dark',
-                                },
-                            }}
-                        >
-                            <MenuItem
-                                onClick={() =>
-                                    handleProspectMenuSelect('white')
-                                }
-                            >
-                                White Belt
-                            </MenuItem>
-                            <MenuItem
-                                onClick={() =>
-                                    handleProspectMenuSelect('green')
-                                }
-                            >
-                                Green Belt
-                            </MenuItem>
-                            <MenuItem
-                                onClick={() =>
-                                    handleProspectMenuSelect('yellow')
-                                }
-                            >
-                                Yellow Belt
-                            </MenuItem>
-                            <MenuItem
-                                onClick={() =>
-                                    handleProspectMenuSelect('black')
-                                }
-                            >
-                                Black Belt
-                            </MenuItem>
-                        </Menu>
-                    </Box>
+                    <Stack gap={2} mb={3}>
+                        {dataTierBenefits
+                            .filter((item) =>
+                                item.applicable.includes(currentMenuItem)
+                            )
+                            .map((item) => (
+                                <Stack
+                                    key={item.name}
+                                    flexDirection="row"
+                                    gap={2}
+                                >
+                                    <Box
+                                        component="img"
+                                        src="/assets/icons/award_star.svg"
+                                        alt="award_star"
+                                    />
+                                    <Stack gap={1}>
+                                        <Typography variant="h5">
+                                            {item.name}
+                                        </Typography>
+                                        <Typography sx={{ opacity: 0.7 }}>
+                                            {item.info}
+                                        </Typography>
+                                    </Stack>
+                                </Stack>
+                            ))}
+                    </Stack>
                 </Stack>
-                <Box>
-                    <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
-                        <Box
-                            component="img"
-                            src="/assets/icons/award_star.svg"
-                            alt="award_star"
-                        />
-                        <Box>
-                            <Typography variant="h5">
-                                Higher commission rates
-                            </Typography>
-                            <Typography pt={1} sx={{ opacity: 0.7 }}>
-                                You enjoy a high commission structure that
-                                rewards your hard work and dedication.
-                            </Typography>
-                        </Box>
-                    </Stack>
-                    <Divider />
-                </Box>
-
-                <Box>
-                    <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
-                        <Box
-                            component="img"
-                            src="/assets/icons/award_star.svg"
-                            alt="award_star"
-                        />
-                        <Box>
-                            <Typography variant="h5">
-                                Higher commission rates
-                            </Typography>
-                            <Typography pt={1} sx={{ opacity: 0.7 }}>
-                                You enjoy a high commission structure that
-                                rewards your hard work and dedication.
-                            </Typography>
-                        </Box>
-                    </Stack>
-                    <Divider />
-                </Box>
-            </Box>
+            </Container>
 
             <Dialog
                 open={contentShow}
@@ -378,10 +325,6 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     [`& .${linearProgressClasses.colorPrimary}`]: {
         backgroundColor: '#1B4753',
     },
-    [`& .${linearProgressClasses.bar}`]: {
-        borderRadius: 5,
-        backgroundColor: 'green',
-    },
     '.MuiLinearProgress-root': {
         borderRadius: 20,
         height: '8px',
@@ -395,5 +338,12 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     '.MuiSlider-mark': {
         height: '16px',
         backgroundColor: 'white',
+    },
+    '.no-background-menu': {
+        textTransform: 'inherit',
+        color: 'white',
+        fontSize: '1.2em',
+        padding: 0,
+        marginTop: theme.spacing(0.5),
     },
 }))

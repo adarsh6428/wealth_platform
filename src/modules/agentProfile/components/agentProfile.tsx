@@ -196,7 +196,7 @@ export const AgentMainProfile = () => {
                                     Since 1-May-24
                                 </Typography>
                             </Stack>
-                            <BeltStars />
+                            <BeltStars color="yellow" />
                         </Card>
                         <Box
                             component="img"

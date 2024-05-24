@@ -94,7 +94,7 @@ export function MandateRegistration() {
                         isLoading={addMandate.isLoading}
                         setIsDetailEditable={setIsDetailEditable}
                         getMandatesFromBse={getMandatesFromBse}
-                        isAprroved={false}
+                        isAprroved
                     />
                     <Typography pb={2} fontSize={18} fontWeight={800}>
                         Let &apos;s setup a mandate for seamless mutual fund

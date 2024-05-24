@@ -193,74 +193,67 @@ export const HealthInsuranceOffers = () => {
                         },
                     }}
                 >
-                    <Stack
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            gap: theme.spacing(2),
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Typography
-                            variant="h4"
-                            sx={{ flex: 1, fontWeight: '700' }}
+                    <HealthSortDialogStyles>
+                        <Stack className="sort-title-container">
+                            <Typography
+                                variant="h4"
+                                sx={{ flex: 1, fontWeight: '700' }}
+                            >
+                                Sort By
+                            </Typography>
+                            <IconButton
+                                onClick={handleSortDialog}
+                                type="button"
+                            >
+                                <Close />
+                            </IconButton>
+                        </Stack>
+
+                        <RadioGroup
+                            name="sort-group"
+                            value={sortCriteria}
+                            onChange={handleSortCriteria}
                         >
-                            Sort By
-                        </Typography>
-                        <IconButton onClick={handleSortDialog} type="button">
-                            <Close />
-                        </IconButton>
-                    </Stack>
+                            <FormControlLabel
+                                value="Sum Assured - High to Low"
+                                control={<Radio color="secondary" />}
+                                label="Sum Assured - High to Low"
+                                sx={{
+                                    '& .MuiButtonBase-root': {
+                                        color: 'common.white',
+                                    },
+                                    marginRight: 0,
+                                    padding: '8px 0',
+                                }}
+                            />
 
-                    <RadioGroup
-                        name="sort-group"
-                        value={sortCriteria}
-                        onChange={handleSortCriteria}
-                    >
-                        <FormControlLabel
-                            value="Sum Assured - High to Low"
-                            control={<Radio color="secondary" />}
-                            label="Sum Assured - High to Low"
-                            sx={{
-                                '& .MuiButtonBase-root': {
-                                    color: 'common.white',
-                                },
-                                marginRight: 0,
-                                padding: '8px 0',
-                            }}
-                        />
+                            <Divider sx={{ backgroundColor: 'divider' }} />
 
-                        <Divider sx={{ backgroundColor: 'divider' }} />
-
-                        <FormControlLabel
-                            value="Premium - Low to High"
-                            control={<Radio color="secondary" />}
-                            label="Premium - Low to High"
-                            sx={{
-                                '& .MuiButtonBase-root': {
-                                    color: 'common.white',
-                                },
-                                marginRight: 0,
-                                padding: '8px 0',
-                            }}
-                        />
-                    </RadioGroup>
+                            <FormControlLabel
+                                value="Premium - Low to High"
+                                control={<Radio color="secondary" />}
+                                label="Premium - Low to High"
+                                sx={{
+                                    '& .MuiButtonBase-root': {
+                                        color: 'common.white',
+                                    },
+                                    marginRight: 0,
+                                    padding: '8px 0',
+                                }}
+                            />
+                        </RadioGroup>
+                    </HealthSortDialogStyles>
                 </Drawer>
 
-                {isFeaturePreferenceDialogOpen ? (
-                    <HealthFeaturePreferences
-                        onCloseDialog={() =>
-                            handleDialogFeaturePreferences(false)
-                        }
-                    />
-                ) : null}
+                <HealthFeaturePreferences
+                    isDialogOpen={isFeaturePreferenceDialogOpen}
+                    onCloseDialog={() => handleDialogFeaturePreferences(false)}
+                />
 
-                {isFilterDialogOpen ? (
-                    <HealthInsuranceFilters
-                        onCloseDialog={() => handleFilterDialog(false)}
-                    />
-                ) : null}
+                <HealthInsuranceFilters
+                    isDialogOpen={isFilterDialogOpen}
+                    onCloseDialog={() => handleFilterDialog(false)}
+                />
             </Container>
         </HealthInsuranceOffersStyle>
     )
@@ -377,5 +370,15 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
                 background: theme.palette.background.default,
             },
         },
+    },
+}))
+
+const HealthSortDialogStyles = styled(Box)(({ theme }) => ({
+    '.sort-title-container': {
+        display: 'flex',
+        flexDirection: 'row',
+        gap: theme.spacing(2),
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
 }))

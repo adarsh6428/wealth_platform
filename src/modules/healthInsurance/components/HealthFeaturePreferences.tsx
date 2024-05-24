@@ -18,12 +18,13 @@ import { useHealthContext } from 'src/providers/health'
 import { HealthFeaturesPreferencesList } from '../health.constants'
 
 interface HealthFeaturePreferencesProps {
+    isDialogOpen: boolean
     onCloseDialog: () => void
 }
 
 export const HealthFeaturePreferences: React.FC<
     HealthFeaturePreferencesProps
-> = ({ onCloseDialog }) => {
+> = ({ isDialogOpen, onCloseDialog }) => {
     const { insuranceType } = useParams()
     const { isMobile, isDesktop } = useViewPort()
 
@@ -35,7 +36,7 @@ export const HealthFeaturePreferences: React.FC<
             PaperComponent={Paper}
             maxWidth="md"
             fullScreen={isMobile}
-            open
+            open={isDialogOpen}
             onClose={onCloseDialog}
             sx={{
                 '& .MuiDialog-paper': {

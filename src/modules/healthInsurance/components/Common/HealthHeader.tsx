@@ -4,9 +4,11 @@ import { useCustomerContext } from 'src/providers'
 import { calculateAge } from '../../hooks'
 
 export const HealthHeader = ({
+    customTitle,
     secondary,
     secondaryAction,
 }: {
+    customTitle?: string
     secondary?: React.ReactNode
     secondaryAction?: () => void
 }) => {
@@ -22,7 +24,7 @@ export const HealthHeader = ({
         <Header
             options={{
                 text: {
-                    title: `${insuranceType} Health Coverage`,
+                    title: customTitle ?? `${insuranceType} Health Coverage`,
                     subtitle: headerText,
                 },
                 icon: {

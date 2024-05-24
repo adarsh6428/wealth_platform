@@ -16,21 +16,20 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment, SetStateAction, useState } from 'react'
-import { ApiSetObjectState, useHealthContext } from 'src/providers'
 import { HospitalsInArea } from '../health.constants'
 
 export const CashLessHospitalComponent = () => {
     const theme = useTheme()
     const [searchInput, setSearchInput] = useState<string>('')
 
-    const { apiHeaderData } = useHealthContext()
+    // const { apiHeaderData } = useHealthContext()
 
-    const pinObject = (apiHeaderData as ApiSetObjectState)?.PolicyDetails.find(
-        (item: { key: string; value: string }) => item.key === '@PINCODE'
-    )
+    // const pinObject = (apiHeaderData as ApiSetObjectState)?.PolicyDetails.find(
+    //     (item: { key: string; value: string }) => item.key === '@PINCODE'
+    // )
 
     const [userPinCode, setUserPinCode] = useState<number | undefined>(
-        pinObject ? Number(pinObject.value) : undefined
+        undefined
     )
 
     const handleSearchChange = (event: {
@@ -62,21 +61,20 @@ export const CashLessHospitalComponent = () => {
     return (
         <HealthCashlessHospitalStyle>
             <Stack className="cashless-title-container">
-                <Typography
-                    variant="h6"
-                    className="plan-desc-title"
-                    gutterBottom
-                >
-                    {HospitalsInArea.length} hospitals in your area
+                <Typography variant="h6" gutterBottom>
+                    {HospitalsInArea.length} Hospitals in your area
                 </Typography>
                 <IconButton onClick={handleModalDialog}>
                     <BorderColorOutlinedIcon />
                 </IconButton>
             </Stack>
 
-            <Typography>Search Hospitals</Typography>
+            <Typography mt={2} mb={0.5}>
+                Search Hospitals
+            </Typography>
 
             <OutlinedInput
+                fullWidth
                 type="text"
                 placeholder="search"
                 className="search-address"
@@ -90,10 +88,10 @@ export const CashLessHospitalComponent = () => {
 
             {filteredHospitals.map((hospital) => (
                 <Fragment key={hospital.id}>
-                    <Typography className="hospital-name">
+                    <Typography variant="body2" className="hospital-name">
                         {hospital.name}
                     </Typography>
-                    <Typography className="hospital-address">
+                    <Typography variant="body2" className="hospital-address">
                         {hospital.address}
                     </Typography>
                     <Divider className="divider" />
@@ -112,21 +110,15 @@ export const CashLessHospitalComponent = () => {
                 <DialogTitle fontSize={20}>
                     <Stack
                         sx={{
-                            display: 'flex',
                             flexDirection: 'row',
                             justifyContent: 'space-between',
                         }}
                     >
-                        <Typography fontSize={20} fontWeight={700}>
-                            Nearby Hospitals
-                        </Typography>
+                        <Typography variant="h5">Nearby Hospitals</Typography>
                         <IconButton
-                            aria-label="close"
                             onClick={handleModalDialog}
                             sx={{
-                                position: 'absolute',
-                                right: 8,
-                                top: 8,
+                                p: 0,
                                 color: theme.palette.grey[500],
                             }}
                         >
@@ -135,7 +127,9 @@ export const CashLessHospitalComponent = () => {
                     </Stack>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>PIN Code</Typography>
+                    <Typography variant="body2" mb={0.5}>
+                        PIN Code
+                    </Typography>
                     <OutlinedInput
                         type="text"
                         placeholder="PIN Code"
@@ -149,26 +143,15 @@ export const CashLessHospitalComponent = () => {
                         }
                     />
 
-                    <Stack
-                        sx={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            marginTop: 2,
-                            gap: 2,
-                        }}
-                    >
+                    <Box mt={2}>
                         <Button
                             fullWidth
                             onClick={handleModalDialog}
-                            sx={{
-                                color: 'common.white',
-                                backgroundColor: '#1B4753',
-                            }}
+                            variant="contained"
                         >
                             Update Location
                         </Button>
-                    </Stack>
+                    </Box>
                 </DialogContent>
             </Dialog>
         </HealthCashlessHospitalStyle>
@@ -177,10 +160,11 @@ export const CashLessHospitalComponent = () => {
 
 const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
     '.cashless-title-container': {
-        display: 'flex',
         alignItems: 'center',
+        justifyContent: 'space-between',
         gap: theme.spacing(2),
         flexDirection: 'row',
+        marginTop: theme.spacing(2),
     },
     '.cashless-dialog-title-container': {
         display: 'flex',
@@ -188,14 +172,13 @@ const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
         justifyContent: 'space-between',
     },
     '.hospital-name': {
-        fontSize: '14px',
         fontWeight: '700',
         lineHeight: '24px',
     },
     '.hospital-address': {
-        fontSize: '14px',
         fontWeight: '400',
         lineHeight: '24px',
+        color: '#AAA',
     },
     '.divider': {
         marginTop: '15px',

@@ -31,7 +31,7 @@ export const HealthProvider: React.FC = () => {
         APIKey: 'E91EF981169447A56C620FA9366A6C73EDECB9CA8555BAC01E41D8599A4E540A0F2EEC134AF82C59BA88A14DCBB87C193E3809F10E42D2C9373115B670A19895',
         PolicyDetails: [
             {
-                key: '@PR_ID',
+                key: '@PR_ID', // product id
                 value: '10006',
             },
             {

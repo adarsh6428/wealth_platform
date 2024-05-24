@@ -17,12 +17,12 @@ import {
     useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Header, InputWrapper } from 'src/components'
+import { useNavigate, useParams } from 'react-router-dom'
+import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
 import { ProductRiderMap } from '../health.constants'
-import { useHealthApiRequest } from '../hooks'
+import { HealthHeader } from './Common'
 
 export const CustomiseHealthPlan = () => {
     const theme = useTheme()
@@ -45,46 +45,54 @@ export const CustomiseHealthPlan = () => {
             (item) => item.key === '@COVERAGETYPE'
         )?.value || ''
 
-    console.log(selectedCoverType)
+    // const location = useLocation()
+    // const searchParams = new URLSearchParams(location.search)
+    // const productID = searchParams.get('productID')
 
-    const location = useLocation()
-    const searchParams = new URLSearchParams(location.search)
-    const productID = searchParams.get('productID')
-
-    const { healthProductSuggestion } = useHealthApiRequest()
-    const healthOfferPlan = healthProductSuggestion.find(
-        (item) => item.ProductID.toString() === productID
-    )
+    // const { healthProductSuggestion } = useHealthApiRequest()
+    // const healthOfferPlan = healthProductSuggestion.find(
+    //     (item) => item.ProductID.toString() === productID
+    // )
 
     const Content1 = (
         <>
-            <Typography>1Y Term</Typography>
-            <Typography sx={{ fontWeight: '700', marginTop: '8px' }}>
+            <Typography variant="body1">1Y Term</Typography>
+            <Typography variant="h6" mt={1}>
                 ₹12,492
             </Typography>
-            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
+            <Typography variant="body2" sx={{ fontSize: '11px' }}>
+                yearly
+            </Typography>
         </>
     )
 
     const Content2 = (
         <>
-            <Typography>2Y Term</Typography>
-            <Typography sx={{ marginTop: '8px', fontWeight: '700' }}>
+            <Typography variant="body1">2Y Term</Typography>
+            <Typography variant="h6" mt={1}>
                 ₹21,301
             </Typography>
-            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
-            <Typography sx={{ fontSize: '11px' }}>₹2,300 OFF</Typography>
+            <Typography variant="body2" sx={{ fontSize: '11px' }}>
+                yearly
+            </Typography>
+            <Typography variant="body2" sx={{ fontSize: '11px' }}>
+                ₹2,300 OFF
+            </Typography>
         </>
     )
 
     const Content3 = (
         <>
-            <Typography>3Y Term</Typography>
-            <Typography sx={{ fontWeight: '700', marginTop: '8px' }}>
+            <Typography variant="body1">3Y Term</Typography>
+            <Typography variant="h6" mt={1}>
                 ₹32,103
             </Typography>
-            <Typography sx={{ fontSize: '11px' }}>yearly</Typography>
-            <Typography sx={{ fontSize: '11px' }}>₹3,500 OFF</Typography>
+            <Typography variant="body2" sx={{ fontSize: '11px' }}>
+                yearly
+            </Typography>
+            <Typography variant="body2" sx={{ fontSize: '11px' }}>
+                ₹3,500 OFF
+            </Typography>
         </>
     )
 
@@ -100,20 +108,7 @@ export const CustomiseHealthPlan = () => {
 
     return (
         <HealthCashlessHospitalStyle>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <InfoOutlinedIcon />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Customise Plan',
-                        subtitle: 'Rohan Sharma - 32M - Mumbai',
-                    },
-                }}
-            />
+            <HealthHeader customTitle="Customise Plan" />
             <Container
                 sx={{
                     marginBottom: isDesktop ? '0' : '80px',
@@ -127,13 +122,7 @@ export const CustomiseHealthPlan = () => {
                             src="https://picsum.photos/100/50"
                         />
 
-                        <Typography
-                            variant="body1"
-                            fontSize={16}
-                            lineHeight={1.5}
-                            fontWeight={700}
-                            flex={1}
-                        >
+                        <Typography variant="h6" flex={1}>
                             Family Health Protector
                         </Typography>
                     </Stack>
@@ -393,7 +382,7 @@ export const CustomiseHealthPlan = () => {
                         </Typography>
 
                         <Box className="button-grid">
-                            {healthOfferPlan?.AddOns.map((addon) => (
+                            {/* {healthOfferPlan?.AddOns.map((addon) => (
                                 <Button
                                     color="info"
                                     key={addon}
@@ -401,15 +390,24 @@ export const CustomiseHealthPlan = () => {
                                 >
                                     {addon}
                                 </Button>
-                            ))}
+                            ))} */}
+                            {/* <Chip
+                                label="Personal Accident"
+                                sx={{ fontSize: '16px', height: '40px' }}
+                                color="info"
+                            />
+                            <Chip
+                                label="Critical Illness"
+                                sx={{ fontSize: '16px', height: '40px' }}
+                                color="primary"
+                            /> */}
                             <Button color="info" variant="contained">
                                 Personal Accident
                             </Button>
                             <Button
                                 variant="contained"
                                 sx={{
-                                    background:
-                                        theme.palette.common.lightThemeBlue,
+                                    backgroundColor: 'common.lightThemeBlue',
                                 }}
                             >
                                 Critical Illness

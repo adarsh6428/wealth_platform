@@ -29,10 +29,12 @@ import {
 } from '../health.constants'
 
 interface HealthInsuranceFilterProps {
+    isDialogOpen: boolean
     onCloseDialog: () => void
 }
 
 export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
+    isDialogOpen,
     onCloseDialog,
 }) => {
     const theme = useTheme()
@@ -66,7 +68,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
             PaperComponent={DarkPaper}
             maxWidth="md"
             fullScreen={isMobile}
-            open
+            open={isDialogOpen}
             onClose={onCloseDialog}
             sx={{
                 '& .MuiDialog-paper': { margin: '0', height: '100%' },

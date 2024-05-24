@@ -124,7 +124,7 @@ export const useMandateRegistration = () => {
     })
 
     const getMandatesFromBse = useQuery(
-        ['getMandateDetailsFromBSEId'],
+        ['getMandateDetailsFromBSEId', bseClientRegistrationId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getMandateDetailsFromBSEId', {

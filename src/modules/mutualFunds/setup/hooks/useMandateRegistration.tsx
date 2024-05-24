@@ -76,7 +76,7 @@ export const useMandateRegistration = () => {
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
     const bseClientRegistrationId =
-        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
+        searchParams.get('bseId') || bseClientDetails?.bseRegistrationId || ''
 
     const { loggedInData: userLoggedInData } = useLoginStore()
 

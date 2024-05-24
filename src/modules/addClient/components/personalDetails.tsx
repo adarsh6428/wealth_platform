@@ -49,6 +49,19 @@ export const PersonalDetails = () => {
         setValue(`addresses.${index}.countryName`, value)
         resetField(`addresses.${index}.state`)
     }
+
+    const clientPermanentAddress = clientData?.customerAddresses?.find(
+        (address) =>
+            address.addressType === 'Permanent' || address.addressType === null
+    )
+
+    // const clientCommunicationAddress = clientData?.customerAddresses?.find(
+    //     (address) =>
+    //         clientData?.isCommunicationAddSame
+    //             ? address.addressType === 'Permanent'
+    //             : address.addressType === 'Communication'
+    // )
+
     const isCommunicationAddSame =
         kycSummaryForm.getValues('isCommunicationAddSame') || false
     const syncAddress = useCallback(
@@ -177,7 +190,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.addressLine1
                                     }
                                     addressInput
                                 />
@@ -198,7 +211,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.addressLine2
                                     }
                                     addressInput
                                 />
@@ -217,7 +230,7 @@ export const PersonalDetails = () => {
                                     maxRows={2}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.addressLine3
                                     }
                                     addressInput
                                 />
@@ -236,7 +249,7 @@ export const PersonalDetails = () => {
                                     }}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.countryName
                                     }
                                 />
                                 {kycSummaryForm.watch(
@@ -257,8 +270,7 @@ export const PersonalDetails = () => {
                                         }
                                         disabled={
                                             !isSkippingKyc &&
-                                            !!clientData?.customerAddresses
-                                                ?.length
+                                            !!clientPermanentAddress?.stateName
                                         }
                                     />
                                 ) : (
@@ -274,6 +286,10 @@ export const PersonalDetails = () => {
                                                 'state',
                                                 (value ?? '')?.toString()
                                             )
+                                        }
+                                        disabled={
+                                            !isSkippingKyc &&
+                                            !!clientPermanentAddress?.stateName
                                         }
                                     />
                                 )}
@@ -292,7 +308,7 @@ export const PersonalDetails = () => {
                                     maxLength={40}
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.cityName
                                     }
                                 />
                                 <TextInput
@@ -312,7 +328,7 @@ export const PersonalDetails = () => {
                                     autoComplete="off"
                                     disabled={
                                         !isSkippingKyc &&
-                                        !!clientData?.customerAddresses?.length
+                                        !!clientPermanentAddress?.pinCode
                                     }
                                 />
 

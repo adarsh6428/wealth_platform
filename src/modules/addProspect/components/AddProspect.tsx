@@ -72,7 +72,7 @@ export const AddProspectPage = () => {
         handleSaveProspectAsClient,
     } = useUpdateProspect()
 
-    const { getComments } = useCommentProspect()
+    const { getComments, prospectComments } = useCommentProspect()
 
     const {
         formState: { isValid },
@@ -152,7 +152,7 @@ export const AddProspectPage = () => {
                                 }}
                             />
                             <Tab
-                                label="Comments"
+                                label={`Comments (${prospectComments?.length ?? 0})`}
                                 value="2"
                                 sx={{ flex: 1, color: 'common.white', py: 2.5 }}
                             />

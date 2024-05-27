@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { PropsWithChildren, useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useMutation, useQuery } from 'react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { LoadingAnimation } from 'src/components'
 import { authAxios, getApiUrl } from 'src/http'
 import {
@@ -51,9 +51,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         useState<Record<string, ILocalPValue[]>>()
 
     const { loggedInData } = useLoginStore()
-    const [searchParams] = useSearchParams()
-
-    const proposalId = searchParams.get('proposalId')
+    const { proposalId } = useParams()
 
     const hiddenGroups: string[] = useMemo(
         () =>
@@ -110,8 +108,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         })
     }
 
-    const getInitalProposalValues = useQuery(
-        ['getProposalFormData'],
+    const getInitialProposalValues = useQuery(
+        ['getProposalFormData', proposalId],
         () =>
             authAxios.post(
                 getApiUrl('getProposalFormData', {
@@ -186,6 +184,19 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 })
             },
             onError: (error) => console.log(error),
+        }
+    )
+    const getAllPFProposalFormData = useQuery(
+        ['getAllPFProposalFormData', proposalId],
+        () =>
+            authAxios.get(
+                getApiUrl('getAllPFProposalFormData', {
+                    proposalId: 'P0000000002',
+                })
+            ),
+        {
+            onError: (error) => console.log(error),
+            enabled: !!proposalId,
         }
     )
 
@@ -381,7 +392,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     return (
         <ProposalContext.Provider value={value}>
             {/* <Button onClick={onPartialSaveForm}>save</Button> */}
-            {getInitalProposalValues?.isLoading && <LoadingAnimation />}
+            {getInitialProposalValues?.isLoading && <LoadingAnimation />}
             <FormProvider {...form}>{children}</FormProvider>
         </ProposalContext.Provider>
     )

@@ -129,6 +129,24 @@ export interface IPValue {
     DisplaySequence: number
     StepID: number
 }
+
+export interface ISavedProposalFormData {
+    pfProposalFormDataList: PfProposalFormDataList[]
+    pfUploadDocsDetailsList: Nullable<Array<unknown>>
+}
+
+export interface PfProposalFormDataList {
+    id: number
+    proposaldata: string
+    stepid: number
+    proposaluniqueid: string
+    createddate: Date
+    updateddate: Date
+    isdeleted: boolean
+    createdby: string
+    updatedby: string
+}
+
 export interface ISavedInfo {
     PIId: number
     PControlId: string

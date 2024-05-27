@@ -161,6 +161,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/TranscationDetail/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
     saveProposalForm: `${TRANSACTION_BASE_URL}/TranscationDetail/SavePfProposalForm`,
+    getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

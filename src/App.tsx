@@ -287,7 +287,7 @@ function App() {
                                                         element={<HomePage />}
                                                     />
                                                     <Route
-                                                        path="/:customerId/proposal-form"
+                                                        path="/:customerId/proposal-form/:proposalId"
                                                         element={<Proposal />}
                                                     />
 

@@ -49,11 +49,13 @@ export function QuotationPaymentSuccess({
         postSaveApplication.mutate(undefined, {
             onSuccess: (res) => {
                 const response = res.data?.response as ISaveApplication[]
-                const proposalId = response?.[0]?.proposaluniqueid
+                const proposalId = response?.find(
+                    ({ proposaluniqueid }) => !!proposaluniqueid
+                )
+                if (!proposalId) return
                 navigate({
-                    pathname: `/${customerId}/proposal-form`,
+                    pathname: `/${customerId}/proposal-form/${proposalId}`,
                     search: createSearchParams({
-                        proposalId: proposalId ?? '',
                         productId: (productMaster?.ProductId ?? '').toString(),
                     })?.toString(),
                 })

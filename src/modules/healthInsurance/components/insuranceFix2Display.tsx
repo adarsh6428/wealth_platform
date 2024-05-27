@@ -8,6 +8,8 @@ export interface IDrawerProps {
     modalBtnCaption?: string
 }
 
+// TODO: File to be deleted
+
 export default function InsuranceFix2Display(props: IDrawerProps) {
     const { modalBtnCaption } = props
     const theme = useTheme()

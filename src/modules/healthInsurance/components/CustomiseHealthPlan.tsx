@@ -20,7 +20,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { ApiSetObjectState, useHealthContext } from 'src/providers/health'
+import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
 import { ProductRiderMap } from '../health.constants'
 import { HealthHeader } from './Common'
 
@@ -29,7 +29,7 @@ export const CustomiseHealthPlan = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { isDesktop } = useViewPort()
-    const { apiHeaderData } = useHealthContext()
+    const { apiHealthData } = useHealthContext()
 
     const [sumAssured, setSumAssured] = useState<number>(10000000)
 
@@ -41,10 +41,11 @@ export const CustomiseHealthPlan = () => {
     }
 
     const selectedCoverType =
-        (apiHeaderData as ApiSetObjectState).PolicyDetails.find(
+        (apiHealthData as IHealthApiSetObjectState).PolicyDetails.find(
             (item) => item.key === '@COVERAGETYPE'
         )?.value || ''
 
+    // TODO: To update the Customise health plan options
     // const location = useLocation()
     // const searchParams = new URLSearchParams(location.search)
     // const productID = searchParams.get('productID')
@@ -53,7 +54,9 @@ export const CustomiseHealthPlan = () => {
     // const healthOfferPlan = healthProductSuggestion.find(
     //     (item) => item.ProductID.toString() === productID
     // )
+    // TODO: Update the params condition
 
+    // TODO: Update the dropdown options to allow proper option selection & loop elements
     const Content1 = (
         <>
             <Typography variant="body1">1Y Term</Typography>
@@ -154,6 +157,7 @@ export const CustomiseHealthPlan = () => {
                             className="plan-term-container"
                             name="plan-term"
                         >
+                            {/* // TODO: Update the radio buttons */}
                             <FormControlLabel
                                 value="1st"
                                 control={<Radio color="secondary" />}
@@ -224,7 +228,7 @@ export const CustomiseHealthPlan = () => {
                                         {rider.ProductName}
                                     </Typography>
                                     <Typography
-                                        fontSize={14}
+                                        variant="body2"
                                         sx={{ marginTop: '5px' }}
                                     >
                                         Test
@@ -252,7 +256,7 @@ export const CustomiseHealthPlan = () => {
                             <Typography fontWeight={700}>
                                 Enhanced Cover
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography variant="body2" sx={{ marginTop: '5px' }}>
                                 Get guaranteed cumulative bonus, unlimited
                                 reinstatement of sum insured and consumable
                                 cover.
@@ -280,7 +284,7 @@ export const CustomiseHealthPlan = () => {
                             <Typography fontWeight={700}>
                                 Double Cover
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography variant="body2" sx={{ marginTop: '5px' }}>
                                 Get an additional 100% of base sum-insured on
                                 same claim, in single hospitalisation after
                                 exhaustion of base sum insured
@@ -309,7 +313,7 @@ export const CustomiseHealthPlan = () => {
                             <Typography fontWeight={700}>
                                 Family Care Cover
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography variant="body2" sx={{ marginTop: '5px' }}>
                                 Get home care treatment, companion cover and
                                 child care cover
                             </Typography>
@@ -360,7 +364,7 @@ export const CustomiseHealthPlan = () => {
                             <Typography fontWeight={700}>
                                 Preventive Care
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography variant="body2" sx={{ marginTop: '5px' }}>
                                 Get health checkup and vaccination cover
                             </Typography>
                         </Box> */}
@@ -425,6 +429,7 @@ export const CustomiseHealthPlan = () => {
                                 </Typography>
                             </Stack>
 
+                            {/* // TODO: Use proper img for health Product */}
                             <Box
                                 component="img"
                                 src="https://picsum.photos/100/50"
@@ -440,7 +445,10 @@ export const CustomiseHealthPlan = () => {
                             >
                                 Supra Super Topup (I)
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ marginTop: '5px' }}
+                            >
                                 Get an additional 100% of base sum-insured on
                                 same claim, in single hospitalisation after
                                 exhaustion of base sum insured
@@ -468,7 +476,10 @@ export const CustomiseHealthPlan = () => {
                             <Typography variant="h6">
                                 Health Recharge
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ marginTop: '5px' }}
+                            >
                                 Get an additional 100% of base sum-insured on
                                 same claim, in single hospitalisation after
                                 exhaustion of base sum insured
@@ -493,10 +504,13 @@ export const CustomiseHealthPlan = () => {
                                 </Typography>
                             </Stack>
 
-                            <Typography fontWeight={700}>
+                            <Typography variant="body1" fontWeight={700}>
                                 Super Mediclaim - Cancer Indemnity
                             </Typography>
-                            <Typography fontSize={14} sx={{ marginTop: '5px' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ marginTop: '5px' }}
+                            >
                                 Get health checkup and vaccination cover
                             </Typography>
                         </Box>

@@ -17,6 +17,8 @@ export interface INormalDialogProps {
     modalBtnCaption?: string
 }
 
+// TODO: File To be deleted
+
 export function InsuranceFixDialog(props: INormalDialogProps) {
     const { modalBtnCaption } = props
     const theme = useTheme()

@@ -3,9 +3,8 @@ import {
     EHealthInsuranceMemberSteps,
     useHealthContext,
 } from 'src/providers/health'
-import { HealthMemberCover } from '.'
+import { HealthInsuranceOtherDetails, HealthMemberCover } from '.'
 import { HealthHeader } from './Common'
-import HealthInsuranceOtherDetails from './HealthInsuranceOtherDetails'
 
 export const HealthInsuranceMemberSteps = [
     'Member to Insure',

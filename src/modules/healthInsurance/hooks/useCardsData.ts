@@ -3,23 +3,21 @@ import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { ApiSetObjectState, useHealthContext } from 'src/providers'
+import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
 import { ProductSuggestionResponse } from 'src/utilities/types/healthInsurance.types'
 
 export const useHealthApiRequest = () => {
-    const { apiHeaderData } = useHealthContext()
+    const { apiHealthData } = useHealthContext()
     const [healthProductSuggestion, setHealthProductSuggestion] = useState<
         ProductSuggestionResponse['Card']
     >([])
-
-    const [healthProductInput, setHealthProductInput] = useState()
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],
         (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
-                apiHeaderData
+                apiHealthData
             ),
         {
             onSuccess: (res) => {
@@ -38,7 +36,7 @@ export const useHealthApiRequest = () => {
 }
 
 export const useCustomHealthProductRequest = () => {
-    const { apiHeaderData } = useHealthContext()
+    const { apiHealthData } = useHealthContext()
     const [healthProductInput, setHealthProductInput] = useState()
 
     const location = useLocation()
@@ -54,14 +52,14 @@ export const useCustomHealthProductRequest = () => {
                 }),
                 {
                     headers: {
-                        APIKey: (apiHeaderData as ApiSetObjectState)?.APIKey,
+                        APIKey: (apiHealthData as IHealthApiSetObjectState)
+                            ?.APIKey,
                     },
                 }
             ),
 
         {
             onSuccess: (res) => {
-                console.log(res.data.response)
                 setHealthProductInput(res.data)
             },
             onError: (err: AxiosError) => {

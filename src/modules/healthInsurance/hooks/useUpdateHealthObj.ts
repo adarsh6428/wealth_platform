@@ -4,17 +4,17 @@ import { useHealthContext } from 'src/providers/health'
 export type UpdateObjectFn = (key: string, value: string | object | []) => void
 
 export const useHealthApiValues = (): UpdateObjectFn => {
-    const { setApiHeaderData } = useHealthContext()
+    const { setApiHealthData } = useHealthContext()
 
-    const updateObject: UpdateObjectFn = useCallback(
+    const updateHealthObject: UpdateObjectFn = useCallback(
         (key, value) => {
-            setApiHeaderData((prevState) => ({
+            setApiHealthData((prevState) => ({
                 ...prevState,
                 [key]: value,
             }))
         },
-        [setApiHeaderData]
+        [setApiHealthData]
     )
 
-    return updateObject
+    return updateHealthObject
 }

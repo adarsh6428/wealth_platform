@@ -13,48 +13,20 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
-import { Fragment, SetStateAction, useState } from 'react'
+import { Fragment } from 'react'
 import { HospitalsInArea } from '../health.constants'
+import { useCashlessHospital } from '../hooks'
 
 export const CashLessHospitalComponent = () => {
     const theme = useTheme()
-    const [searchInput, setSearchInput] = useState<string>('')
-
-    // const { apiHeaderData } = useHealthContext()
-
-    // const pinObject = (apiHeaderData as ApiSetObjectState)?.PolicyDetails.find(
-    //     (item: { key: string; value: string }) => item.key === '@PINCODE'
-    // )
-
-    const [userPinCode, setUserPinCode] = useState<number | undefined>(
-        undefined
-    )
-
-    const handleSearchChange = (event: {
-        target: { value: SetStateAction<string> }
-    }) => {
-        setSearchInput(event.target.value)
-    }
-
-    const handlePinCodeChange = (event: { target: { value: string } }) => {
-        const inputValue = event.target.value
-        const numericValue = inputValue.replace(/[^\d]/g, '')
-        const truncatedValue = numericValue.slice(0, 6)
-        const parsedValue =
-            truncatedValue === '' ? 0 : parseInt(truncatedValue, 10)
-
-        setUserPinCode(parsedValue)
-    }
-
-    const filteredHospitals = HospitalsInArea.filter((hospital) =>
-        hospital.name.toLowerCase().includes(searchInput.toLowerCase())
-    )
-
-    const [isModalDialogOpen, setIsModalDialogOpen] = useState<boolean>(false)
-
-    const handleModalDialog = () => {
-        setIsModalDialogOpen(!isModalDialogOpen)
-    }
+    const {
+        handlePinCodeDialog,
+        handleSearchChange,
+        filteredHospitals,
+        isModalDialogOpen,
+        userPinCode,
+        handlePinCodeChange,
+    } = useCashlessHospital()
 
     return (
         <HealthCashlessHospitalStyle>
@@ -62,7 +34,7 @@ export const CashLessHospitalComponent = () => {
                 <Typography variant="h6" gutterBottom>
                     {HospitalsInArea.length} Hospitals in your area
                 </Typography>
-                <IconButton onClick={handleModalDialog}>
+                <IconButton onClick={handlePinCodeDialog}>
                     <BorderColorOutlined />
                 </IconButton>
             </Stack>
@@ -103,9 +75,9 @@ export const CashLessHospitalComponent = () => {
                     },
                 }}
                 open={isModalDialogOpen}
-                onClose={handleModalDialog}
+                onClose={handlePinCodeDialog}
             >
-                <DialogTitle fontSize={20}>
+                <DialogTitle>
                     <Stack
                         sx={{
                             flexDirection: 'row',
@@ -114,9 +86,9 @@ export const CashLessHospitalComponent = () => {
                     >
                         <Typography variant="h5">Nearby Hospitals</Typography>
                         <IconButton
-                            onClick={handleModalDialog}
+                            onClick={handlePinCodeDialog}
                             sx={{
-                                p: 0,
+                                padding: 0,
                                 color: theme.palette.grey[500],
                             }}
                         >
@@ -144,7 +116,7 @@ export const CashLessHospitalComponent = () => {
                     <Box mt={2}>
                         <Button
                             fullWidth
-                            onClick={handleModalDialog}
+                            onClick={handlePinCodeDialog}
                             variant="contained"
                         >
                             Update Location

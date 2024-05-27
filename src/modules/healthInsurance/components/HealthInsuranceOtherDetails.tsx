@@ -16,11 +16,11 @@ import { useClientFamily } from 'src/modules/clientProfile'
 import { useCustomerContext } from 'src/providers'
 import { diseases } from '../health.constants'
 
-export default function HealthInsuranceOtherDetails() {
+export const HealthInsuranceOtherDetails = () => {
     const navigate = useNavigate()
     const { customerId, insuranceType } = useParams()
 
-    // const updateObject = useHealthApiValues()
+    // const updateHealthObject = useHealthApiValues()
     // const { apiHeaderData } = useHealthContext()
 
     // const handleCoverTypeChange = (
@@ -28,7 +28,7 @@ export default function HealthInsuranceOtherDetails() {
     // ) => {
     //     const updatedValue = event.target.value
     //     const updatedPolicyDetails = (
-    //         apiHeaderData as ApiSetObjectState
+    //         apiHeaderData as IHealthApiSetObjectState
     //     ).PolicyDetails.map((entry) =>
     //         entry.key === '@COVERAGETYPE'
     //             ? { ...entry, value: updatedValue }
@@ -36,11 +36,12 @@ export default function HealthInsuranceOtherDetails() {
     //     )
 
     //     setSelectedCoverType(updatedValue)
-    //     updateObject('PolicyDetails', updatedPolicyDetails)
+    //     updateHealthObject('PolicyDetails', updatedPolicyDetails)
     // }
 
+    // TODO: Interface IHealthApiSetObjectState
     // const [selectedCoverType, setSelectedCoverType] = useState(
-    //     (apiHeaderData as ApiSetObjectState).PolicyDetails.find(
+    //     (apiHeaderData as IHealthApiSetObjectState).PolicyDetails.find(
     //         (item) => item.key === '@COVERAGETYPE'
     //     )?.value || ''
     // )

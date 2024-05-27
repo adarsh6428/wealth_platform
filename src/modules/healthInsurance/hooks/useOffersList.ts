@@ -35,6 +35,7 @@ export const useOffersList = () => {
         setIsFilterDialogOpen(setting)
     }
 
+    // TODO: Data for Product list, to show data as per the filters
     const filteredAndSortedData = ProductRiderMap.filter((offer) =>
         offer.ProductName?.toLowerCase().includes(searchValue.toLowerCase())
     ).sort((a, b) => {

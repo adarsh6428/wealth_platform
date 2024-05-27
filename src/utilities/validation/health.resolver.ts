@@ -49,7 +49,6 @@ export const healthFormSetup = yup.object().shape({
             }
         ),
     coverType: yup.string().required('Cover Type is required'),
-    // Is 1 selected or multiple?
 })
 
 export type THealthFormSetup = yup.InferType<typeof healthFormSetup>

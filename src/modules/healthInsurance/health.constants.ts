@@ -46,6 +46,7 @@ export const diseases = [
     },
 ]
 
+// TODO: To be removed
 export const ProductRiderMap = [
     {
         ProductName: 'Critical Illness Benefit Rider',
@@ -147,6 +148,7 @@ export const HealthFeaturesPreferencesList = [
     },
 ]
 
+// TODO: to be removed
 export const HospitalsInArea = [
     {
         id: 1,
@@ -338,14 +340,3 @@ export const insureGroup = [
 ]
 
 export const insureGroupAllowDuplicate: string[] = ['child']
-
-export const healthInsuranceSteps = [
-    {
-        id: 'members',
-        label: 'Members to Insure',
-    },
-    {
-        id: 'others',
-        label: 'Other Details',
-    },
-]

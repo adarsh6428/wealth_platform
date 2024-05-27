@@ -70,6 +70,7 @@ export function HealthCoverage() {
                             To-be insured member suffering from any of the
                             following diseases?
                         </Typography>
+                        {/* // TODO: Fix the dieseases value to be sent on API */}
                         <Card sx={{ p: 1 }}>
                             {diseases.map((dis, i) => (
                                 <Box

@@ -6,7 +6,7 @@ export enum EHealthInsuranceMemberSteps {
     otherDetails = 'Other Details',
 }
 
-export interface ApiSetObjectState {
+export interface IHealthApiSetObjectState {
     APIKey: string
     PolicyDetails: Array<{ key: string; value: string }>
     InsuredDetails: Array<{
@@ -19,8 +19,10 @@ export interface IHealthContext {
     setActiveStep: (step: EHealthInsuranceMemberSteps) => void
     selectedFeatures: string[]
     handleCheckboxChange: (title: string) => void
-    apiHeaderData: object
-    setApiHeaderData: React.Dispatch<React.SetStateAction<ApiSetObjectState>>
+    apiHealthData: object
+    setApiHealthData: React.Dispatch<
+        React.SetStateAction<IHealthApiSetObjectState>
+    >
     healthFilterValues: IFilterHealthValues
     setHealthFilterValues: React.Dispatch<
         React.SetStateAction<IFilterHealthValues>
@@ -32,8 +34,8 @@ const initialHealthContext: IHealthContext = {
     setActiveStep: () => {},
     selectedFeatures: [],
     handleCheckboxChange: () => {},
-    apiHeaderData: {},
-    setApiHeaderData: () => {},
+    apiHealthData: {},
+    setApiHealthData: () => {},
     healthFilterValues: {
         sumAssured: 'Any',
         waitingPeriod: 'Any',

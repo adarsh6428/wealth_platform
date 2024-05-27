@@ -22,7 +22,7 @@ import { useHealthApiValues } from '../hooks'
 
 export function HealthMemberCover() {
     const { isDesktop } = useViewPort()
-    const updateObject = useHealthApiValues()
+    const updateHealthObject = useHealthApiValues()
 
     const form = useFormContext()
 
@@ -124,7 +124,8 @@ export function HealthMemberCover() {
                     }
                 })
             }
-            updateObject('InsuredDetails', selectedCheckboxes)
+            // TODO: test the selectedCheckboxes data
+            updateHealthObject('InsuredDetails', selectedCheckboxes)
             setActiveStep(EHealthInsuranceMemberSteps.otherDetails)
         }
     }

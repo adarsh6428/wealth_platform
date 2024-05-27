@@ -7,6 +7,7 @@ import {
     Share,
     Slideshow,
 } from '@mui/icons-material'
+import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
     Button,
@@ -17,7 +18,6 @@ import {
     IconButton,
     Stack,
     Tab,
-    Tabs,
     Typography,
     styled,
     useTheme,
@@ -26,7 +26,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
-import { CashLessHospitalComponent } from './CashLessHospitals'
+import { CashLessHospitalComponent } from './CashlessHospitals'
 
 export const HealthPlanDetails = () => {
     const theme = useTheme()
@@ -34,37 +34,16 @@ export const HealthPlanDetails = () => {
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
     const [openMenus, setOpenMenus] = useState<boolean>(true)
-    const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] = useState(0)
+    const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
+        useState<string>('0')
 
     const handleMenuToggle = () => {
         setOpenMenus(!openMenus)
     }
 
-    interface TabPanelProps {
-        children?: React.ReactNode
-        index: number
-        value: number
-    }
-
-    function CustomTabPanel(props: TabPanelProps) {
-        const { children, value, index, ...other } = props
-
-        return (
-            <div
-                role="tabpanel"
-                className="tab-panel"
-                hidden={value !== index}
-                id={`tabpanel-${index}`}
-                {...other}
-            >
-                {value === index && <Box>{children}</Box>}
-            </div>
-        )
-    }
-
     const handlePlanTabChange = (
         event: React.SyntheticEvent,
-        newValue: number
+        newValue: string
     ) => {
         setIsPlanDetailsTabIndex(newValue)
     }
@@ -120,109 +99,119 @@ export const HealthPlanDetails = () => {
             />
             {/* // TODO: Fix the ternary condition
              */}
-            {
-                // customProductSuggestion.isLoading ? (
-                //     <Box className="loader">
-                //         <CircularProgress
-                //             sx={{
-                //                 color: theme.palette.common.white,
-                //             }}
-                //         />
-                //     </Box>
-                // ) :
-                <Container sx={{ px: 0 }}>
-                    <Box sx={{ padding: '20px' }}>
-                        <Stack className="product-header-img">
-                            <Box
-                                component="img"
-                                sx={{ borderRadius: 1 }}
-                                src="https://picsum.photos/100/50"
-                            />
-
-                            <Typography variant="h6" flex={1}>
-                                {healthOfferPlan?.ProductName}
-                            </Typography>
-                        </Stack>
-
-                        <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                            <Grid item xs={6} component="div">
-                                <Typography className="plan-features">
-                                    Co-pay
-                                </Typography>
-                                <Typography className="plan-features bold">
-                                    {healthOfferPlan.coPay}
-                                </Typography>
-                            </Grid>
-
-                            <Grid item xs={6} component="div">
-                                <Typography className="plan-features">
-                                    Waiting Period
-                                </Typography>
-                                <Typography className="plan-features bold">
-                                    {healthOfferPlan.waitingPeriod}
-                                </Typography>
-                            </Grid>
-                        </Grid>
-                    </Box>
-
-                    <Stack className="action-buttons-container">
-                        <IconButton className="action-buttons">
-                            <Slideshow />
-                        </IconButton>
-                        <Divider
-                            variant="middle"
-                            orientation="vertical"
-                            sx={{ backgroundColor: 'divider' }}
-                            flexItem
+            {/* {customProductSuggestion.isLoading ? (
+                <Box className="loader">
+                    <CircularProgress
+                        sx={{
+                            color: theme.palette.common.white,
+                        }}
+                    />
+                </Box>
+            ) : ( */}
+            <Container sx={{ px: 0 }}>
+                <Box sx={{ padding: '20px' }}>
+                    <Stack className="product-header-img">
+                        <Box
+                            component="img"
+                            sx={{ borderRadius: 1 }}
+                            src="https://picsum.photos/100/50"
                         />
-                        <IconButton className="action-buttons">
-                            <FileDownloadOutlined />
-                        </IconButton>
+
+                        <Typography variant="h6" flex={1}>
+                            {healthOfferPlan?.ProductName}
+                        </Typography>
                     </Stack>
-                    <Box className="floating-box">
-                        <Tabs
-                            value={isPlanDetailsTabIndex}
+
+                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                        {/* // TODO: Loop the features */}
+                        <Grid item xs={6} component="div">
+                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
+                                Co-pay
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                {/* // TODO: Integrate the data */}
+                                {healthOfferPlan.coPay}
+                            </Typography>
+                        </Grid>
+
+                        <Grid item xs={6} component="div">
+                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
+                                Waiting Period
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                {healthOfferPlan.waitingPeriod}
+                            </Typography>
+                        </Grid>
+                    </Grid>
+                </Box>
+
+                <Stack className="action-buttons-container">
+                    <IconButton className="action-buttons">
+                        {/* // TODO: What is onclick? */}
+                        <Slideshow />
+                    </IconButton>
+                    <Divider
+                        variant="middle"
+                        orientation="vertical"
+                        sx={{ backgroundColor: 'divider' }}
+                        flexItem
+                    />
+                    <IconButton className="action-buttons">
+                        <FileDownloadOutlined />
+                    </IconButton>
+                </Stack>
+                <Box className="floating-box">
+                    <TabContext value={isPlanDetailsTabIndex}>
+                        <TabList
                             onChange={handlePlanTabChange}
+                            TabIndicatorProps={{}}
+                            className="tabs"
                             variant="scrollable"
                             scrollButtons={false}
                             textColor="secondary"
                             indicatorColor="secondary"
-                            TabIndicatorProps={{}}
-                            className="tabs"
                         >
                             <Tab
                                 label="Features"
                                 sx={{
                                     fontWeight:
-                                        isPlanDetailsTabIndex !== 0
+                                        isPlanDetailsTabIndex !== '0'
                                             ? '400'
                                             : '700',
                                     color: theme.palette.common.white,
                                 }}
+                                value="0"
                             />
                             <Tab
                                 label="Coverages"
                                 sx={{
                                     fontWeight:
-                                        isPlanDetailsTabIndex !== 1
+                                        isPlanDetailsTabIndex !== '1'
                                             ? '400'
                                             : '700',
                                     color: theme.palette.common.white,
                                 }}
+                                value="1"
                             />
                             <Tab
                                 label="Cashless Hospitals"
                                 sx={{
                                     fontWeight:
-                                        isPlanDetailsTabIndex !== 2
+                                        isPlanDetailsTabIndex !== '2'
                                             ? '400'
                                             : '700',
                                     color: theme.palette.common.white,
                                 }}
+                                value="2"
                             />
-                        </Tabs>
-
-                        <CustomTabPanel value={isPlanDetailsTabIndex} index={0}>
+                        </TabList>
+                        <TabPanel value="0">
                             <Stack className="collapsible-feature-title">
                                 <Typography
                                     variant="h6"
@@ -261,9 +250,9 @@ export const HealthPlanDetails = () => {
                                     </Stack>
                                 </Collapse>
                             ))}
-                        </CustomTabPanel>
+                        </TabPanel>
 
-                        <CustomTabPanel value={isPlanDetailsTabIndex} index={1}>
+                        <TabPanel value="1">
                             <Stack className="collapsible-feature-title">
                                 <Typography
                                     variant="h6"
@@ -323,36 +312,37 @@ export const HealthPlanDetails = () => {
                                     </Box>
                                 </Stack>
                             ))}
-                        </CustomTabPanel>
+                        </TabPanel>
 
-                        <CustomTabPanel value={isPlanDetailsTabIndex} index={2}>
+                        <TabPanel value="2">
                             <CashLessHospitalComponent />
-                        </CustomTabPanel>
-                    </Box>
+                        </TabPanel>
+                    </TabContext>
+                </Box>
 
-                    <Stack className="footer-container">
-                        <Button
-                            sx={{ flex: 1 }}
-                            variant="contained"
-                            color="info"
-                            onClick={() =>
-                                navigate(
-                                    `/${customerId}/health-insurance/customise-health-plan?productID=${productID}`
-                                )
-                            }
-                        >
-                            {`PURCHASE AT ₹${healthOfferPlan?.modalPrem.toLocaleString()} / M`}
-                        </Button>
-                        <Typography className="footersubtitle">
-                            {healthOfferPlan?.modalPrem !== undefined
-                                ? `₹${(
-                                      healthOfferPlan.modalPrem * 12
-                                  ).toLocaleString()} / YEAR`
-                                : ''}
-                        </Typography>
-                    </Stack>
-                </Container>
-            }
+                <Stack className="footer-container">
+                    <Button
+                        sx={{ flex: 1 }}
+                        variant="contained"
+                        color="info"
+                        onClick={() =>
+                            navigate(
+                                `/${customerId}/health-insurance/customise-health-plan?productID=${productID}`
+                            )
+                        }
+                    >
+                        {`PURCHASE AT ₹${healthOfferPlan?.modalPrem.toLocaleString()} / M`}
+                    </Button>
+                    <Typography className="footersubtitle">
+                        {healthOfferPlan?.modalPrem !== undefined
+                            ? `₹${(
+                                  healthOfferPlan.modalPrem * 12
+                              ).toLocaleString()} / YEAR`
+                            : ''}
+                    </Typography>
+                </Stack>
+            </Container>
+            {/* )} */}
         </HealthPlanDetailsStyle>
     )
 }
@@ -428,18 +418,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         paddingBottom: '100px',
         [theme.breakpoints.up('md')]: {
             paddingBottom: '0',
-        },
-    },
-    '.plan-features': {
-        fontSize: theme.spacing(1.75),
-        fontWeight: '400',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        display: '-webkit-box',
-        WebkitLineClamp: '1',
-        WebkitBoxOrient: 'vertical',
-        '&.bold': {
-            fontWeight: '700',
         },
     },
     '.footer-container': {

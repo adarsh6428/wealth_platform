@@ -58,7 +58,7 @@ export const HealthInsuranceOffers = () => {
     // const { healthProductSuggestion, customProductSuggestion } =
     //     useHealthApiRequest()
 
-    // console.log(healthProductSuggestion)
+    // TODO: Needs CORS error fix
 
     return (
         <HealthInsuranceOffersStyle>
@@ -106,8 +106,8 @@ export const HealthInsuranceOffers = () => {
                 )}
 
                 {/*
-// TODO: API loader
-*/}
+                // TODO: API loader
+                */}
                 {/* {customProductSuggestion.isLoading ? (
                     <Box className="loader">
                         <CircularProgress
@@ -123,13 +123,12 @@ export const HealthInsuranceOffers = () => {
                             {filteredAndSortedData.length} result found!
                         </Typography>
                         <IconButton
-                            type="button"
-                            sx={{ p: '10px' }}
+                            sx={{ padding: theme.spacing(1.25) }}
                             onClick={handleSearchIconClick}
                         >
                             <Search />
                         </IconButton>
-                        <IconButton type="button" sx={{ p: '10px' }}>
+                        <IconButton sx={{ padding: theme.spacing(1.25) }}>
                             <Share />
                         </IconButton>
                     </Stack>
@@ -188,8 +187,8 @@ export const HealthInsuranceOffers = () => {
                     sx={{
                         '& .MuiDrawer-paper': {
                             borderRadius: '20px',
-                            padding: '12px',
-                            margin: '16px',
+                            padding: theme.spacing(1.5),
+                            margin: theme.spacing(2),
                         },
                     }}
                 >
@@ -201,10 +200,7 @@ export const HealthInsuranceOffers = () => {
                             >
                                 Sort By
                             </Typography>
-                            <IconButton
-                                onClick={handleSortDialog}
-                                type="button"
-                            >
+                            <IconButton onClick={handleSortDialog}>
                                 <Close />
                             </IconButton>
                         </Stack>
@@ -223,7 +219,7 @@ export const HealthInsuranceOffers = () => {
                                         color: 'common.white',
                                     },
                                     marginRight: 0,
-                                    padding: '8px 0',
+                                    padding: theme.spacing(1, 0),
                                 }}
                             />
 
@@ -374,7 +370,6 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
 
 const HealthSortDialogStyles = styled(Box)(({ theme }) => ({
     '.sort-title-container': {
-        display: 'flex',
         flexDirection: 'row',
         gap: theme.spacing(2),
         justifyContent: 'space-between',

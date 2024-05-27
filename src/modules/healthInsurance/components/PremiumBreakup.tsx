@@ -13,6 +13,8 @@ import { Header } from 'src/components'
 export const PremiumBreakup = () => {
     const navigate = useNavigate()
 
+    // TODO: Integrate APIs
+
     return (
         <Container sx={{ px: 0 }}>
             <Header
@@ -27,66 +29,50 @@ export const PremiumBreakup = () => {
             />
 
             <PremiumBreakupStyle>
-                <Typography className="breakup-title">Product</Typography>
+                <Typography variant="body1" className="breakup-title">
+                    Product
+                </Typography>
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
+                    <Typography variant="body2">
                         Family Health Protector
                     </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹1,250
-                    </Typography>
+                    <Typography variant="h6">₹1,250</Typography>
                 </Stack>
 
                 <Typography className="breakup-title">Riders</Typography>
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
-                        Critical illness
-                    </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹1,250
-                    </Typography>
+                    <Typography variant="body2">Critical illness</Typography>
+                    <Typography variant="h6">₹1,250</Typography>
                 </Stack>
 
                 <Divider className="divider" />
 
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
+                    <Typography variant="body2">
                         Accidental Disability
                     </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹850
-                    </Typography>
+                    <Typography variant="h6">₹850</Typography>
                 </Stack>
 
                 <Typography className="breakup-title">Addons</Typography>
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
+                    <Typography variant="body2">
                         Supra Super Topup (I)
                     </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹1,250
-                    </Typography>
+                    <Typography variant="h6">₹1,250</Typography>
                 </Stack>
 
                 <Divider className="divider" />
 
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
-                        Health Recharge
-                    </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹850
-                    </Typography>
+                    <Typography variant="body2">Health Recharge</Typography>
+                    <Typography variant="h6">₹850</Typography>
                 </Stack>
 
                 <Typography className="breakup-title">Taxes</Typography>
                 <Stack className="breakup-price-detail">
-                    <Typography className="breakup-price-detail-name">
-                        GST
-                    </Typography>
-                    <Typography className="breakup-price-detail-price">
-                        ₹1,250
-                    </Typography>
+                    <Typography variant="body2">GST</Typography>
+                    <Typography variant="h6">₹1,250</Typography>
                 </Stack>
 
                 <Stack className="footer-container">
@@ -108,7 +94,7 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
     paddingRight: theme.spacing(2),
     '.breakup-title': {
         fontWeight: '700',
-        fontSize: '18px',
+        fontSize: theme.spacing(2.25),
         padding: '28px 0 12px 0',
     },
     '.breakup-price-detail': {
@@ -116,23 +102,15 @@ const PremiumBreakupStyle = styled(Card)(({ theme }) => ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: '16px',
-        padding: '4px 0',
-    },
-    '.breakup-price-detail-name': {
-        fontSize: '14px',
-    },
-    '.breakup-price-detail-price': {
-        fontSize: '16px',
-        fontWeight: '700',
+        gap: theme.spacing(2),
+        padding: theme.spacing(0.5, 0),
     },
     '.divider': {
         background: theme.palette.divider,
-        marginTop: '10px',
-        marginBottom: '10px',
+        margin: theme.spacing(1.25, 0),
     },
     '.footer-container': {
-        gap: '12px',
+        gap: theme.spacing(1.5),
         color: theme.palette.common.lightGreen,
         position: 'fixed',
         bottom: 0,

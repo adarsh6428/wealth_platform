@@ -1,20 +1,25 @@
 import { useState } from 'react'
-import { useAgentProfile } from './useAgentProfile'
+import { useQuery } from 'react-query'
+import { authAxios, getApiUrl } from 'src/http'
+import { useLoginStore } from 'src/providers'
+import { IMasterProfilePerformance, TBeltName } from 'src/utilities'
 
-type TBeltName = 'White-Belt' | 'Black-Belt' | 'Green-Belt' | 'Yellow-Belt'
 export const useAgentProfilePerf = () => {
     const [anchorProspectEl, setAnchorProspectEl] =
         useState<null | HTMLElement>(null)
+    const [profilePerformanceRes, setProfilePerformanceRes] =
+        useState<IMasterProfilePerformance | null>(null)
     const handleProspectMeunClick = (
         event: React.MouseEvent<HTMLButtonElement>
     ) => {
         setAnchorProspectEl(event.currentTarget)
     }
+    const { loggedInData } = useLoginStore()
     const prospectMenuOpen = Boolean(anchorProspectEl)
     const [contentShow, setContentShow] = useState<boolean>(false)
-    const { profilePerformanceRes } = useAgentProfile()
-    const apiBeltData = profilePerformanceRes?.userPerformanceDetails
-        .performanceType as TBeltName
+    const apiBeltData =
+        profilePerformanceRes?.userPerformanceDetails.performanceType ??
+        'White-Belt'
     const [currentMenuItem, setCurrentMenuItem] =
         useState<TBeltName>('White-Belt')
     const handleProspectMenuClose = () => {
@@ -48,19 +53,25 @@ export const useAgentProfilePerf = () => {
     const handleContentShow = () => {
         setContentShow((contentShow) => !contentShow)
     }
-    const beltNameMap: Record<TBeltName, string> = {
-        'White-Belt': 'White Belt',
-        'Black-Belt': 'Black Belt',
-        'Green-Belt': 'Green Belt',
-        'Yellow-Belt': 'Yellow Belt',
+    const beltNameMap = {
+        'White-Belt': {
+            name: 'White Belt',
+            color: '#FFFFFF',
+        },
+        'Green-Belt': {
+            name: 'Green Belt',
+            color: '#75FF93',
+        },
+        'Yellow-Belt': {
+            name: 'Yellow Belt',
+            color: '#EBE31C',
+        },
+        'Black-Belt': {
+            name: 'Black Belt',
+            color: '#33BADD',
+        },
     }
-    const beltNameColor: Record<TBeltName, string> = {
-        'White-Belt': 'white',
-        'Black-Belt': '#33BADD',
-        'Green-Belt': 'green',
-        'Yellow-Belt': 'yellow',
-    }
-    const beltName = beltNameMap[currentMenuItem]
+    const beltName = beltNameMap[currentMenuItem].name
 
     const getBgColor = (comp: number, target: number) => {
         let backgroundColor
@@ -79,16 +90,16 @@ export const useAgentProfilePerf = () => {
         {
             name: 'Performance Bonuses',
             info: 'Eligible for lucrative performance bonuses on top of your regular commissions.',
-            applicable: ['White-Belt'],
+            applicable: [
+                'White-Belt',
+                'Green-Belt',
+                'Yellow-Belt',
+                'Black-Belt',
+            ],
         },
         {
             name: 'Higher commission rates',
             info: 'You enjoy a high commission structure that rewards your hard work and dedication.',
-            applicable: ['Green-Belt', 'Yellow-Belt', 'Black-Belt'],
-        },
-        {
-            name: 'Performance Bonuses',
-            info: 'Eligible for lucrative performance bonuses on top of your regular commissions.',
             applicable: ['Green-Belt', 'Yellow-Belt', 'Black-Belt'],
         },
         {
@@ -103,6 +114,38 @@ export const useAgentProfilePerf = () => {
         },
     ]
 
+    const getUserProfilePerformance = useQuery(
+        ['getUserProfilePerformance'],
+        () =>
+            authAxios.get(
+                getApiUrl('getUserProfilePerformance', {
+                    userId: loggedInData?.userid ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setProfilePerformanceRes(res.data.response)
+            },
+            enabled: !!loggedInData?.userid,
+        }
+    )
+
+    // TODO: For parameter info
+    const getPerformanceParameterInfo = useQuery(
+        ['getUserProfilePerformance'],
+        () =>
+            authAxios.get(
+                getApiUrl('getUserProfilePerformance', {
+                    userId: loggedInData?.userid ?? '',
+                })
+            ),
+        {
+            onSuccess: () => {
+                console.log('test')
+            },
+        }
+    )
+
     return {
         marks,
         beltName,
@@ -110,7 +153,6 @@ export const useAgentProfilePerf = () => {
         contentShow,
         apiBeltData,
         beltNameMap,
-        beltNameColor,
         currentMenuItem,
         dataTierBenefits,
         anchorProspectEl,
@@ -121,5 +163,6 @@ export const useAgentProfilePerf = () => {
         handleProspectMeunClick,
         handleProspectMenuClose,
         handleProspectMenuSelect,
+        getUserProfilePerformance,
     }
 }

@@ -9,6 +9,7 @@ import {
     Box,
     Button,
     Card,
+    CircularProgress,
     Container,
     Dialog,
     Divider,
@@ -23,15 +24,19 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
+import { useAgentContext } from 'src/providers'
+import { TBeltName } from 'src/utilities'
+import { BeltStars, EditorChoiceIcon } from '.'
 import { useAgentProfilePerf } from '../hooks'
-import { BeltStars } from './BeltStars'
 
 export const AgentProfilePerformanceTier = () => {
     const theme = useTheme()
     const navigate = useNavigate()
+    const { agentDetails } = useAgentContext()
     const {
         marks,
         beltName,
@@ -39,7 +44,6 @@ export const AgentProfilePerformanceTier = () => {
         contentShow,
         apiBeltData,
         beltNameMap,
-        beltNameColor,
         currentMenuItem,
         dataTierBenefits,
         anchorProspectEl,
@@ -50,6 +54,7 @@ export const AgentProfilePerformanceTier = () => {
         handleProspectMeunClick,
         handleProspectMenuClose,
         handleProspectMenuSelect,
+        getUserProfilePerformance,
     } = useAgentProfilePerf()
 
     useEffect(() => {
@@ -68,7 +73,7 @@ export const AgentProfilePerformanceTier = () => {
                     },
                 }}
             />
-            {/* // TODO: What about this? */}
+            {/* // TODO: To be discussed */}
             <Card sx={{ px: '14px', py: '10px' }}>
                 <Stack flexDirection="row" justifyContent="space-between">
                     <ArrowBack className="back-next-arrow" />
@@ -77,195 +82,203 @@ export const AgentProfilePerformanceTier = () => {
                 </Stack>
             </Card>
 
-            <Container>
-                <Stack>
-                    <Stack className="content-between">
-                        <Typography variant="h5">
-                            Performance Ranking
-                        </Typography>
-                    </Stack>
-                    <Stack flexDirection="row" sx={{ pt: 2 }}>
-                        <Box
-                            component="img"
-                            src="/assets/images/cone-left.svg"
-                        />
-                        <Card
-                            sx={{
-                                flex: 1,
-                                minHeight: 140,
-                                display: 'flex',
-                                p: 2,
-                                borderRadius: 3,
-                                justifyContent: 'space-between',
-                            }}
-                        >
-                            <Stack justifyContent="space-between">
-                                <Stack gap={0.5}>
-                                    <Box
-                                        sx={{ width: '24px', height: '24px' }}
-                                        component="img"
-                                        src="/assets/images/editor_choice.svg"
-                                        // TODO: Yellow icon
-                                    />
-                                    <Typography
-                                        variant="h4"
-                                        color={beltNameColor[apiBeltData]}
-                                    >
-                                        {beltNameMap[apiBeltData]}
-                                    </Typography>
-                                </Stack>
-                                <Typography
-                                    variant="caption"
-                                    sx={{ opacity: 0.5 }}
-                                >
-                                    Since 1-May-24
-                                </Typography>
-                            </Stack>
-                            <BeltStars color={beltNameColor[apiBeltData]} />
-                        </Card>
-                        <Box
-                            component="img"
-                            src="/assets/images/cone-right.svg"
-                        />
-                    </Stack>
-                </Stack>
-                <Box sx={{ px: 2, pt: 2 }}>
-                    <Slider
-                        value={parseFloat(
-                            profilePerformanceRes?.userPerformanceDetails
-                                .performanceValue ?? ''
-                        )}
-                        marks={marks}
-                    />
+            {getUserProfilePerformance.isLoading ? (
+                <Box sx={{ my: 4, textAlign: 'center' }}>
+                    <CircularProgress sx={{ color: 'common.white' }} />
                 </Box>
-                <Stack className="content-between">
-                    <Typography variant="h5">Performance Parameters</Typography>
-                </Stack>
-                {profilePerformanceRes?.beltCalculations?.map((item, index) => (
-                    <Box key={item.parametername}>
-                        <Stack
-                            py={1.5}
-                            direction="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                        >
-                            <Stack direction="row" alignItems="center" gap={1}>
-                                <InfoOutlined
-                                    onClick={handleContentShow}
-                                    sx={{ color: 'info.main' }}
-                                />
-                                <Typography textTransform="capitalize">
-                                    {item.parametername}
-                                </Typography>
-                            </Stack>
-                            <LinearProgress
-                                variant="determinate"
-                                value={
-                                    (item.totalCompleted / item.totalTarget ??
-                                        0) * 100
-                                }
-                                sx={{
-                                    width: '100px',
-                                    '& .MuiLinearProgress-bar': {
-                                        backgroundColor: getBgColor(
-                                            item.totalCompleted,
-                                            item.totalTarget
-                                        ),
-                                    },
-                                }}
-                            />
-                        </Stack>
-                        {index <
-                            (profilePerformanceRes?.beltCalculations?.length ??
-                                0) -
-                                1 && <Divider />}
-                    </Box>
-                ))}
-                <Stack mt={3} gap={2}>
+            ) : (
+                <Container>
                     <Stack>
-                        <Typography variant="body1">Tier Benefits</Typography>
-                        <Box>
-                            <Button
-                                onClick={handleProspectMeunClick}
-                                variant="text"
-                                className="no-background-menu"
-                            >
-                                {beltName}
-                                <ArrowDropDownOutlined
-                                    sx={{ color: 'info.main' }}
-                                />
-                            </Button>
-                            <Menu
-                                anchorEl={anchorProspectEl}
-                                open={prospectMenuOpen}
-                                onClose={handleProspectMenuClose}
-                                MenuListProps={{
-                                    sx: {
-                                        backgroundColor: 'primary.dark',
-                                    },
+                        <Stack className="content-between">
+                            <Typography variant="h5">
+                                Performance Ranking
+                            </Typography>
+                        </Stack>
+                        <Stack flexDirection="row" sx={{ pt: 2 }}>
+                            <Box
+                                component="img"
+                                src="/assets/images/cone-left.svg"
+                            />
+                            <Card
+                                sx={{
+                                    flex: 1,
+                                    minHeight: 140,
+                                    display: 'flex',
+                                    p: 2,
+                                    borderRadius: 3,
+                                    justifyContent: 'space-between',
                                 }}
                             >
-                                <MenuItem
-                                    onClick={() =>
-                                        handleProspectMenuSelect('White-Belt')
-                                    }
-                                >
-                                    White Belt
-                                </MenuItem>
-                                <MenuItem
-                                    onClick={() =>
-                                        handleProspectMenuSelect('Green-Belt')
-                                    }
-                                >
-                                    Green Belt
-                                </MenuItem>
-                                <MenuItem
-                                    onClick={() =>
-                                        handleProspectMenuSelect('Yellow-Belt')
-                                    }
-                                >
-                                    Yellow Belt
-                                </MenuItem>
-                                <MenuItem
-                                    onClick={() =>
-                                        handleProspectMenuSelect('Black-Belt')
-                                    }
-                                >
-                                    Black Belt
-                                </MenuItem>
-                            </Menu>
-                        </Box>
-                    </Stack>
-
-                    <Stack gap={2} mb={3}>
-                        {dataTierBenefits
-                            .filter((item) =>
-                                item.applicable.includes(currentMenuItem)
-                            )
-                            .map((item) => (
-                                <Stack
-                                    key={item.name}
-                                    flexDirection="row"
-                                    gap={2}
-                                >
-                                    <Box
-                                        component="img"
-                                        src="/assets/icons/award_star.svg"
-                                        alt="award_star"
-                                    />
-                                    <Stack gap={1}>
-                                        <Typography variant="h5">
-                                            {item.name}
-                                        </Typography>
-                                        <Typography sx={{ opacity: 0.7 }}>
-                                            {item.info}
+                                <Stack justifyContent="space-between">
+                                    <Stack gap={0.5}>
+                                        <EditorChoiceIcon
+                                            color={
+                                                beltNameMap[apiBeltData]?.color
+                                            }
+                                        />
+                                        <Typography
+                                            variant="h4"
+                                            color={
+                                                beltNameMap[apiBeltData]?.color
+                                            }
+                                        >
+                                            {beltNameMap[apiBeltData]?.name}
                                         </Typography>
                                     </Stack>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{ opacity: 0.5 }}
+                                    >
+                                        {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
+                                    </Typography>
                                 </Stack>
-                            ))}
+                                <BeltStars
+                                    color={beltNameMap[apiBeltData]?.color}
+                                />
+                            </Card>
+                            <Box
+                                component="img"
+                                src="/assets/images/cone-right.svg"
+                            />
+                        </Stack>
                     </Stack>
-                </Stack>
-            </Container>
+                    <Box sx={{ px: 2, pt: 2 }}>
+                        <Slider
+                            value={parseFloat(
+                                profilePerformanceRes?.userPerformanceDetails
+                                    .performanceValue ?? ''
+                            )}
+                            marks={marks}
+                        />
+                    </Box>
+                    <Stack className="content-between">
+                        <Typography variant="h5">
+                            Performance Parameters
+                        </Typography>
+                    </Stack>
+                    {profilePerformanceRes?.beltCalculations?.map(
+                        (item, index) => (
+                            <Box key={item.parametername}>
+                                <Stack
+                                    py={1.5}
+                                    direction="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack
+                                        direction="row"
+                                        alignItems="center"
+                                        gap={1}
+                                    >
+                                        <InfoOutlined
+                                            onClick={handleContentShow}
+                                            sx={{ color: 'info.main' }}
+                                        />
+                                        <Typography textTransform="capitalize">
+                                            {item.parametername}
+                                        </Typography>
+                                    </Stack>
+                                    <LinearProgress
+                                        variant="determinate"
+                                        value={
+                                            (item.totalCompleted /
+                                                item.totalTarget ?? 0) * 100
+                                        }
+                                        sx={{
+                                            width: '100px',
+                                            '& .MuiLinearProgress-bar': {
+                                                backgroundColor: getBgColor(
+                                                    item.totalCompleted,
+                                                    item.totalTarget
+                                                ),
+                                            },
+                                        }}
+                                    />
+                                </Stack>
+                                {index <
+                                    (profilePerformanceRes?.beltCalculations
+                                        ?.length ?? 0) -
+                                        1 && <Divider />}
+                            </Box>
+                        )
+                    )}
+                    <Stack mt={3} gap={2}>
+                        <Stack>
+                            <Typography variant="body1">
+                                Tier Benefits
+                            </Typography>
+                            <Box>
+                                <Button
+                                    onClick={handleProspectMeunClick}
+                                    variant="text"
+                                    className="no-background-menu"
+                                >
+                                    {beltName}
+                                    <ArrowDropDownOutlined
+                                        sx={{ color: 'info.main' }}
+                                    />
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorProspectEl}
+                                    open={prospectMenuOpen}
+                                    onClose={handleProspectMenuClose}
+                                    MenuListProps={{
+                                        sx: {
+                                            backgroundColor: 'primary.dark',
+                                        },
+                                    }}
+                                >
+                                    {Object.entries(beltNameMap).map(
+                                        ([key, value]) => (
+                                            <MenuItem
+                                                key={value.name}
+                                                onClick={() =>
+                                                    handleProspectMenuSelect(
+                                                        key as TBeltName
+                                                    )
+                                                }
+                                            >
+                                                {value.name}
+                                            </MenuItem>
+                                        )
+                                    )}
+                                </Menu>
+                            </Box>
+                        </Stack>
+
+                        <Stack gap={3} mb={3}>
+                            {dataTierBenefits
+                                .filter((item) =>
+                                    item.applicable.includes(currentMenuItem)
+                                )
+                                .map((item) => (
+                                    <Stack
+                                        key={item.name}
+                                        flexDirection="row"
+                                        gap={2}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/award_star.svg"
+                                            alt="award_star"
+                                        />
+                                        <Stack gap={0.25}>
+                                            <Typography variant="h5">
+                                                {item.name}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ opacity: 0.7 }}
+                                            >
+                                                {item.info}
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                ))}
+                        </Stack>
+                    </Stack>
+                </Container>
+            )}
 
             <Dialog
                 open={contentShow}
@@ -278,6 +291,7 @@ export const AgentProfilePerformanceTier = () => {
                     },
                 }}
             >
+                {/* // TODO: Add content from api */}
                 <Stack flexDirection="row" justifyContent="space-between">
                     <Typography variant="h4" sx={{ pt: 0.5 }}>
                         Activity Management

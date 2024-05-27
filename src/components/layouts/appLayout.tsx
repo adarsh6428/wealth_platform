@@ -1,15 +1,11 @@
 import {
     AddCircleOutline,
-    CurrencyRupeeOutlined,
     DashboardOutlined,
-    Handyman,
-    NotificationsNoneOutlined,
     Person,
     School,
     Storefront,
 } from '@mui/icons-material'
 import {
-    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -98,14 +94,14 @@ const HomeHeader = () => {
             </Box>
 
             <Box className="icon-container">
-                <IconButton>
+                {/* <IconButton>
                     <CurrencyRupeeOutlined />
                 </IconButton>
                 <Badge max={99} color="error">
                     <IconButton>
                         <NotificationsNoneOutlined />
                     </IconButton>
-                </Badge>
+                </Badge> */}
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
@@ -130,7 +126,7 @@ const HomeHeader = () => {
                     >
                         My Profile
                     </MenuItem>
-                    <Divider sx={{ my: '0 !important' }} />
+                    {/* <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Settings
                     </MenuItem>
@@ -141,7 +137,7 @@ const HomeHeader = () => {
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Documentation
-                    </MenuItem>
+                    </MenuItem> */}
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleLogoutUser}>
                         Log out
@@ -336,14 +332,14 @@ export function AppLayout() {
                 setIsAddClientOpen(true)
             },
         },
-        {
-            isDisabled: isUserLearning,
-            value: 'Service',
-            icon: <Handyman />,
-            onClick: () => {
-                navigate('/services')
-            },
-        },
+        // {
+        //     isDisabled: isUserLearning,
+        //     value: 'Service',
+        //     icon: <Handyman />,
+        //     onClick: () => {
+        //         navigate('/services')
+        //     },
+        // },
         {
             isDisabled: false,
             value: 'Learn',

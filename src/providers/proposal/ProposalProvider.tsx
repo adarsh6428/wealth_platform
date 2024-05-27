@@ -475,7 +475,8 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
     return (
         <ProposalContext.Provider value={value}>
             {/* <Button onClick={onPartialSaveForm}>save</Button> */}
-            {getInitialProposalValues?.isLoading && <LoadingAnimation />}
+            {(getInitialProposalValues?.isLoading ||
+                getAllPFProposalFormData?.isLoading) && <LoadingAnimation />}
             <FormProvider {...form}>{children}</FormProvider>
         </ProposalContext.Provider>
     )

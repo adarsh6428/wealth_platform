@@ -51,7 +51,7 @@ export function QuotationPaymentSuccess({
                 const response = res.data?.response as ISaveApplication[]
                 const proposalId = response?.find(
                     ({ proposaluniqueid }) => !!proposaluniqueid
-                )
+                )?.proposaluniqueid
                 if (!proposalId) return
                 navigate({
                     pathname: `/${customerId}/proposal-form/${proposalId}`,

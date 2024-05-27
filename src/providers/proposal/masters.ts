@@ -63,7 +63,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: '!val.radio105F || ["H","E","K"].includes(val.Drd_ProposalType ?? "") ||  (@RD_FLAG_70010 != 1 && @RD_FLAG_70015 != 1 && "@PR_PROPOSALTYPE" != "JL")',
         PrevQuery:
             '!$("#radio105F").is(":checked") || ["H","E","K"].contains($("#Drd_ProposalType").val()) ||  (@RD_FLAG_70010 != 1 && @RD_FLAG_70015 != 1 && "@PR_PROPOSALTYPE" != "JL")',
         ProductId: 0,
@@ -101,7 +101,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'show.Drd_DiagnosedForDisorder=false;val.Drd_DiagnosedForDisorder=val.Drd_DGHN ? "Y" : "N";',
         PrevQuery:
             '$("#controldivDrd_DiagnosedForDisorder").hide();$("#controldivDrd_DiagnosedForDisorder input[type=\'radio\'][value=\'" + ($("#radioDrd_DGHN").is(\':checked\') ? "Y" : "N" ) + "\']").prop("checked", true).trigger("change");',
         ProductId: 0,
@@ -309,7 +309,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -322,7 +322,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -335,7 +335,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -348,7 +348,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,

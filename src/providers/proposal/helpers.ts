@@ -138,6 +138,8 @@ export const createPFormObjForQuery = ({
             val: {} as TProposalFormSchema,
         }
     )
+
+    // TODO: key needs to be checked in options
     const options = Object.entries(pValueByControlId ?? {}).reduce(
         (acc, [key, value]) => {
             const showOptionObj = value.reduce(

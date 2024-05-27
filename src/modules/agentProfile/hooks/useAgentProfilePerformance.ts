@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { authAxios, getApiUrl } from 'src/http'
-import { useLoginStore } from 'src/providers'
+import { useAgentContext, useLoginStore } from 'src/providers'
 import { IMasterProfilePerformance, TBeltName } from 'src/utilities'
 
-export const useAgentProfilePerf = () => {
+export const useAgentProfileBeltPerformance = () => {
     const [anchorProspectEl, setAnchorProspectEl] =
         useState<null | HTMLElement>(null)
     const [profilePerformanceRes, setProfilePerformanceRes] =
@@ -15,6 +15,7 @@ export const useAgentProfilePerf = () => {
         setAnchorProspectEl(event.currentTarget)
     }
     const { loggedInData } = useLoginStore()
+    const { agentDetails } = useAgentContext()
     const prospectMenuOpen = Boolean(anchorProspectEl)
     const [contentShow, setContentShow] = useState<boolean>(false)
     const apiBeltData =
@@ -22,6 +23,7 @@ export const useAgentProfilePerf = () => {
         'White-Belt'
     const [currentMenuItem, setCurrentMenuItem] =
         useState<TBeltName>('White-Belt')
+
     const handleProspectMenuClose = () => {
         setAnchorProspectEl(null)
     }
@@ -31,6 +33,68 @@ export const useAgentProfilePerf = () => {
         setCurrentMenuItem(val)
         handleProspectMenuClose()
     }
+    const handleContentShow = () => {
+        setContentShow((contentShow) => !contentShow)
+    }
+
+    // const now = new Date()
+    // const createdDate = new Date(agentDetails?.createdon ?? 0)
+
+    // const [date, setDate] = useState(() => ({
+    //     month: now.getMonth(),
+    //     year: now.getFullYear(),
+    // }))
+
+    // const handleNextMonth = () => {
+    //     setDate((prevDate) => {
+    //         let { month, year } = prevDate
+    //         if (month === 11) {
+    //             month = 0
+    //             year += 1
+    //         } else {
+    //             month += 1
+    //         }
+    //         const nextDate = new Date(year, month)
+    //         if (nextDate > now) {
+    //             return prevDate
+    //         }
+    //         return { month, year }
+    //     })
+    // }
+
+    // const monthNames = [
+    //     'January',
+    //     'February',
+    //     'March',
+    //     'April',
+    //     'May',
+    //     'June',
+    //     'July',
+    //     'August',
+    //     'September',
+    //     'October',
+    //     'November',
+    //     'December',
+    // ]
+
+    // const handlePreviousMonth = () => {
+    //     setDate((prevDate) => {
+    //         let { month, year } = prevDate
+    //         if (month === 0) {
+    //             month = 11
+    //             year -= 1
+    //         } else {
+    //             month -= 1
+    //         }
+    //         const prevDateObj = new Date(year, month)
+    //         console.log(prevDateObj, createdDate)
+    //         if (prevDateObj < createdDate) {
+    //             return prevDate // Do not update if the previous date is before the created date
+    //         }
+    //         return { month, year }
+    //     })
+    // }
+
     const marks = [
         {
             value: 0,
@@ -50,9 +114,6 @@ export const useAgentProfilePerf = () => {
         },
     ]
 
-    const handleContentShow = () => {
-        setContentShow((contentShow) => !contentShow)
-    }
     const beltNameMap = {
         'White-Belt': {
             name: 'White Belt',
@@ -153,6 +214,7 @@ export const useAgentProfilePerf = () => {
         contentShow,
         apiBeltData,
         beltNameMap,
+        agentDetails,
         currentMenuItem,
         dataTierBenefits,
         anchorProspectEl,

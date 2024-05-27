@@ -1,10 +1,4 @@
-import {
-    ArrowBack,
-    ArrowDropDownOutlined,
-    ArrowForward,
-    Close,
-    InfoOutlined,
-} from '@mui/icons-material'
+import { ArrowDropDownOutlined, Close, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
     Button,
@@ -28,15 +22,15 @@ import { format } from 'date-fns'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { useAgentContext } from 'src/providers'
 import { TBeltName } from 'src/utilities'
 import { BeltStars, EditorChoiceIcon } from '.'
-import { useAgentProfilePerf } from '../hooks'
+import { useAgentProfileBeltPerformance } from '../hooks'
 
 export const AgentProfilePerformanceTier = () => {
+    // const now = new Date()
     const theme = useTheme()
     const navigate = useNavigate()
-    const { agentDetails } = useAgentContext()
+
     const {
         marks,
         beltName,
@@ -44,6 +38,7 @@ export const AgentProfilePerformanceTier = () => {
         contentShow,
         apiBeltData,
         beltNameMap,
+        agentDetails,
         currentMenuItem,
         dataTierBenefits,
         anchorProspectEl,
@@ -55,7 +50,7 @@ export const AgentProfilePerformanceTier = () => {
         handleProspectMenuClose,
         handleProspectMenuSelect,
         getUserProfilePerformance,
-    } = useAgentProfilePerf()
+    } = useAgentProfileBeltPerformance()
 
     useEffect(() => {
         setCurrentMenuItem(apiBeltData ?? 'White-Belt')
@@ -73,14 +68,32 @@ export const AgentProfilePerformanceTier = () => {
                     },
                 }}
             />
-            {/* // TODO: To be discussed */}
-            <Card sx={{ px: '14px', py: '10px' }}>
-                <Stack flexDirection="row" justifyContent="space-between">
-                    <ArrowBack className="back-next-arrow" />
-                    <Typography variant="body1">September 2023</Typography>
-                    <ArrowForward className="back-next-arrow" />
-                </Stack>
-            </Card>
+
+            {/* <Stack className="performance-month-container">
+                <IconButton
+                    sx={{ padding: 0 }}
+                    onClick={() => handlePreviousMonth()}
+                    disabled={
+                        date.month === createdDate.getMonth() &&
+                        date.year === createdDate.getFullYear()
+                    }
+                >
+                    <West />
+                </IconButton>
+                <Typography variant="body1">
+                    {monthNames[date.month]} {date.year}
+                </Typography>
+                <IconButton
+                    sx={{ padding: 0 }}
+                    onClick={() => handleNextMonth()}
+                    disabled={
+                        date.month === now.getMonth() &&
+                        date.year === now.getFullYear()
+                    }
+                >
+                    <East />
+                </IconButton>
+            </Stack> */}
 
             {getUserProfilePerformance.isLoading ? (
                 <Box sx={{ my: 4, textAlign: 'center' }}>
@@ -293,14 +306,12 @@ export const AgentProfilePerformanceTier = () => {
             >
                 {/* // TODO: Add content from api */}
                 <Stack flexDirection="row" justifyContent="space-between">
-                    <Typography variant="h4" sx={{ pt: 0.5 }}>
-                        Activity Management
-                    </Typography>
+                    <Typography variant="h4">Activity Management</Typography>
                     <IconButton onClick={handleContentShow}>
                         <Close />
                     </IconButton>
                 </Stack>
-                <Typography sx={{ opacity: 0.5 }}>
+                <Typography sx={{ opacity: 0.5, mt: 2 }}>
                     Considerations for this score are...
                 </Typography>
                 <Box>
@@ -333,9 +344,6 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(0.5),
     },
-    '.east-icon': {
-        color: theme.palette.info.light,
-    },
     [`& .${linearProgressClasses.colorPrimary}`]: {
         backgroundColor: '#1B4753',
     },
@@ -351,13 +359,24 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
     },
     '.MuiSlider-mark': {
         height: '16px',
-        backgroundColor: 'white',
+        backgroundColor: '#33BADD',
     },
+    '.MuiSlider-mark:nth-child(3)': {
+        display: 'none',
+    },
+    '.MuiSlider-thumb': { display: 'none' },
     '.no-background-menu': {
         textTransform: 'inherit',
         color: 'white',
         fontSize: '1.2em',
         padding: 0,
         marginTop: theme.spacing(0.5),
+    },
+    '.performance-month-container': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: theme.spacing(1.5, 2),
+        backgroundColor: theme.palette.primary.dark,
     },
 }))

@@ -36,7 +36,7 @@ import {
     BeltStars,
     EditorChoiceIcon,
     useAgentProfile,
-    useAgentProfilePerf,
+    useAgentProfileBeltPerformance,
 } from '..'
 
 const getColorRank = (value: number) => {
@@ -61,7 +61,7 @@ export const AgentMainProfile = () => {
         useState<boolean>(false)
     const [contentShow, setContentShow] = useState<boolean>(false)
     const { productivityRank, totalAgents } = useAgentProfile()
-    const { apiBeltData, beltNameMap } = useAgentProfilePerf()
+    const { apiBeltData, beltNameMap } = useAgentProfileBeltPerformance()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)

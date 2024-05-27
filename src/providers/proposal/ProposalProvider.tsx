@@ -196,7 +196,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
         () =>
             authAxios.get(
                 getApiUrl('getAllPFProposalFormData', {
-                    proposalId: 'P0000000002',
+                    proposalId: proposalId ?? '',
                 })
             ),
         {

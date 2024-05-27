@@ -109,7 +109,7 @@ export const Calender = ({
                 sx={{
                     width: { xs: '100%' },
                     backgroundColor: theme.palette.background.default,
-                    maxWidth: '50vw',
+                    maxWidth: isDesktop ? '50vw' : '100%',
                 }}
             >
                 {/* <Collapse component={DarkPaper} in={isDetailsExpanded}> */}

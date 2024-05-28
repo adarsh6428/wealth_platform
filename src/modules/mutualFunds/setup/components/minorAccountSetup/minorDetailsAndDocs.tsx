@@ -143,7 +143,6 @@ export const MinorDetailsAndDocs = ({
                         minDate={formattedMinDate}
                     />
                     <PhoneInput
-                        type="number"
                         name="phoneNo"
                         label="Phone Number"
                         numericOnly
@@ -160,6 +159,7 @@ export const MinorDetailsAndDocs = ({
                         label="Email"
                         variant="light"
                         placeholder="Enter Email"
+                        maxLength={50}
                     />
                     <DropDown
                         label="Email belongs to"

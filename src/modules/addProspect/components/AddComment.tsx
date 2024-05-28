@@ -98,7 +98,11 @@ export const ProspectComments = () => {
                 <Stack direction="column" gap={2}>
                     {prospectComments?.map((comment) => {
                         const time = format(
-                            new Date(comment.createdOn),
+                            new Date(
+                                comment.updatedon !== ''
+                                    ? comment.updatedon
+                                    : comment.createdOn
+                            ),
                             'h:mm a'
                         )
 

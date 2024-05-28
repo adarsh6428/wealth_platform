@@ -5,8 +5,8 @@ import {
     Card,
     CircularProgress,
     Container,
-    Dialog,
     Divider,
+    Drawer,
     IconButton,
     LinearProgress,
     Menu,
@@ -25,6 +25,7 @@ import { Header } from 'src/components'
 import { TBeltName } from 'src/utilities'
 import { BeltStars, EditorChoiceIcon } from '.'
 import { useAgentProfileBeltPerformance } from '../hooks'
+import { dataForParams } from '../hooks/ParamData.constant'
 
 export const AgentProfilePerformanceTier = () => {
     // const now = new Date()
@@ -40,6 +41,7 @@ export const AgentProfilePerformanceTier = () => {
         beltNameMap,
         agentDetails,
         currentMenuItem,
+        currentParamInfo,
         dataTierBenefits,
         anchorProspectEl,
         prospectMenuOpen,
@@ -95,7 +97,8 @@ export const AgentProfilePerformanceTier = () => {
                 </IconButton>
             </Stack> */}
 
-            {getUserProfilePerformance.isLoading ? (
+            {getUserProfilePerformance.isLoading ||
+            getUserProfilePerformance.isFetching ? (
                 <Box sx={{ my: 4, textAlign: 'center' }}>
                     <CircularProgress sx={{ color: 'common.white' }} />
                 </Box>
@@ -183,10 +186,18 @@ export const AgentProfilePerformanceTier = () => {
                                         alignItems="center"
                                         gap={1}
                                     >
-                                        <InfoOutlined
-                                            onClick={handleContentShow}
-                                            sx={{ color: 'info.main' }}
-                                        />
+                                        <IconButton
+                                            onClick={() =>
+                                                handleContentShow(
+                                                    item.parametername
+                                                )
+                                            }
+                                            sx={{ p: 0 }}
+                                        >
+                                            <InfoOutlined
+                                                sx={{ color: 'info.main' }}
+                                            />
+                                        </IconButton>
                                         <Typography textTransform="capitalize">
                                             {item.parametername}
                                         </Typography>
@@ -194,8 +205,12 @@ export const AgentProfilePerformanceTier = () => {
                                     <LinearProgress
                                         variant="determinate"
                                         value={
-                                            (item.totalCompleted /
-                                                item.totalTarget ?? 0) * 100
+                                            item.totalCompleted === 0 ||
+                                            item.totalTarget === 0
+                                                ? 0
+                                                : (item.totalCompleted /
+                                                      item.totalTarget ?? 0) *
+                                                  100
                                         }
                                         sx={{
                                             width: '100px',
@@ -293,46 +308,89 @@ export const AgentProfilePerformanceTier = () => {
                 </Container>
             )}
 
-            <Dialog
+            <Drawer
                 open={contentShow}
-                onClose={handleContentShow}
+                onClose={() => handleContentShow('')}
+                anchor="right"
                 PaperProps={{
-                    style: {
-                        padding: theme.spacing(3),
-                        borderRadius: theme.spacing(2),
-                        background: theme.palette.primary.dark,
-                    },
+                    sx: { width: '100%' },
                 }}
             >
-                {/* // TODO: Add content from api */}
-                <Stack flexDirection="row" justifyContent="space-between">
-                    <Typography variant="h4">Activity Management</Typography>
-                    <IconButton onClick={handleContentShow}>
+                <Stack
+                    sx={{
+                        position: 'sticky',
+                        top: 0,
+                        padding: theme.spacing(2),
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        backgroundColor: 'background.paper',
+                    }}
+                >
+                    <Typography variant="h4">{currentParamInfo}</Typography>
+                    <IconButton
+                        sx={{ p: 0.5 }}
+                        onClick={() => handleContentShow('')}
+                    >
                         <Close />
                     </IconButton>
                 </Stack>
-                <Typography sx={{ opacity: 0.5, mt: 2 }}>
-                    Considerations for this score are...
-                </Typography>
-                <Box>
-                    <Typography sx={{ py: 1 }}>
-                        Number of policies / SIP sold vs target.
-                    </Typography>
-                    <Divider />
-                </Box>
-                <Box>
-                    <Typography sx={{ py: 1 }}>
-                        Number of client created (KYC)
-                    </Typography>
-                    <Divider />
-                </Box>
-                <Box>
-                    <Typography sx={{ py: 1 }}>
-                        Cold lead to warm lead (client creation) to conversion
-                        rate
-                    </Typography>
-                </Box>
-            </Dialog>
+
+                <Stack gap={4} px={2} mb={3}>
+                    {dataForParams
+                        .filter((item) => item.name === currentParamInfo)
+                        .map((item) =>
+                            item.contentSection.map((contentSection) => (
+                                <Stack key={contentSection.heading} gap={2}>
+                                    {contentSection.heading !== 'noHeading' ? (
+                                        <Typography variant="h4">
+                                            {contentSection.heading}
+                                        </Typography>
+                                    ) : null}
+
+                                    <Stack gap={1.5}>
+                                        {contentSection.content.map(
+                                            (contentItem) => (
+                                                <>
+                                                    <Stack
+                                                        key={contentItem.title}
+                                                        gap={0.75}
+                                                    >
+                                                        {contentItem.title !==
+                                                        'noTitle' ? (
+                                                            <Typography variant="h6">
+                                                                {
+                                                                    contentItem.title
+                                                                }
+                                                            </Typography>
+                                                        ) : null}
+
+                                                        <Typography variant="body2">
+                                                            {
+                                                                contentItem.description
+                                                            }
+                                                        </Typography>
+                                                    </Stack>
+                                                    <Divider />
+                                                </>
+                                            )
+                                        )}
+                                    </Stack>
+                                </Stack>
+                            ))
+                        )}
+                </Stack>
+                {/* {dataForParams.map((text, index) => (
+                            <>
+                                <ListItem disablePadding sx={{ py: 0.5 }}>
+                                    <ListItemText primary={text} />
+                                </ListItem>
+                                {dataForParams.length !== index + 1 ? (
+                                    <Divider />
+                                ) : null}
+                            </>
+                        ))} */}
+            </Drawer>
         </AgentProfilePerformanceTierStyles>
     )
 }

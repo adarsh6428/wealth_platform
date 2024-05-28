@@ -33,7 +33,10 @@ export const useAgentProfileBeltPerformance = () => {
         setCurrentMenuItem(val)
         handleProspectMenuClose()
     }
-    const handleContentShow = () => {
+    const [currentParamInfo, setCurrentParamInfo] = useState<string>('')
+
+    const handleContentShow = (val: string) => {
+        setCurrentParamInfo(val)
         setContentShow((contentShow) => !contentShow)
     }
 
@@ -191,22 +194,6 @@ export const useAgentProfileBeltPerformance = () => {
         }
     )
 
-    // TODO: For parameter info
-    const getPerformanceParameterInfo = useQuery(
-        ['getUserProfilePerformance'],
-        () =>
-            authAxios.get(
-                getApiUrl('getUserProfilePerformance', {
-                    userId: loggedInData?.userid ?? '',
-                })
-            ),
-        {
-            onSuccess: () => {
-                console.log('test')
-            },
-        }
-    )
-
     return {
         marks,
         beltName,
@@ -216,6 +203,7 @@ export const useAgentProfileBeltPerformance = () => {
         beltNameMap,
         agentDetails,
         currentMenuItem,
+        currentParamInfo,
         dataTierBenefits,
         anchorProspectEl,
         prospectMenuOpen,

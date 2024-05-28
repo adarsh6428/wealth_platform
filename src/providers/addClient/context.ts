@@ -45,12 +45,14 @@ export interface IClientInfo {
     dob: Date
     kycType?: string
     cKycNumber?: string
+    countryOfResidence?: string
     Address?: string
     occupation?: string
     taxStatus?: string
     phoneNoBelongsTo?: string
     emailBelongsTo?: string
     panDetails: IPanDetails
+    parentRelationship?: string
     customerFamily?: string
     addedOn?: string
     addedByName?: string

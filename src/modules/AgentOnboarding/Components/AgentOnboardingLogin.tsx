@@ -194,21 +194,6 @@ export const AgentOnboardingLoginStyles = styled(Box)(({ theme }) => ({
                     outline: 'none',
                 },
             },
-            '& .submit-btn': {
-                padding: '12px',
-                background: theme.palette.info.dark,
-                color: theme.palette.common.white,
-                border: 0,
-                fontSize: '1em',
-                letterSpacing: '0.5px',
-                textTransform: 'uppercase',
-                fontWeight: 700,
-                fontFamily: 'Inter',
-                borderRadius: '32px',
-                '&:disabled': {
-                    backgroundColor: theme.palette.common.darkBlue,
-                },
-            },
         },
     },
 }))

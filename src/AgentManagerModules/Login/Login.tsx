@@ -78,7 +78,6 @@ export const AdminLogin = () => {
                                 <LoadingButton
                                     loading={verifyAgentOtp?.isLoading}
                                     variant="contained"
-                                    className="submit-btn"
                                     onClick={handleVerifyOtp}
                                     disabled={otp.length !== 6}
                                 >
@@ -110,7 +109,6 @@ export const AdminLogin = () => {
                                 />
                                 <LoadingButton
                                     loading={sendAgentOTP?.isLoading}
-                                    className="submit-btn"
                                     variant="contained"
                                     type="submit"
                                 >

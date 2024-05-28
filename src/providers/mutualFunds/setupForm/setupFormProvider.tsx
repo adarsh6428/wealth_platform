@@ -49,6 +49,9 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
     const [availableJointHolders, setAvailableJointHolders] = useState<
         Record<string, IClientInfo>
     >({})
+    const [availableMinorHolders, setAvailableMinorHolders] = useState<
+        Record<string, IClientInfo>
+    >({})
     const [searchParams] = useSearchParams()
     const bseId = searchParams.get('bseId')
     const minorClientId = searchParams.get('minorClientId')
@@ -198,7 +201,6 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             },
         }
     )
-
     const getBSEClientDetailsByCustomerId = useQuery(
         ['getBseDetails', customerId, investingType],
         () =>
@@ -212,7 +214,10 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             onSuccess: (res) => {
                 setBseClientOptions(res.data.response)
             },
-            enabled: !!customerId && investingType?.toLowerCase() === 'joint',
+            enabled:
+                !!customerId &&
+                (investingType?.toLowerCase() === 'joint' ||
+                    investingType?.toLowerCase() === 'minor'),
         }
     )
 
@@ -337,6 +342,39 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
         }))
     )
 
+    const bseOptionForMinor =
+        bseClientOptions?.filter(
+            ({ investingFor }) => investingFor?.toUpperCase() === 'MINOR'
+        ) ?? []
+
+    const minorHolders = bseOptionForMinor?.flatMap(({ minorCustomerId }) =>
+        [minorCustomerId].filter(Boolean)
+    )
+
+    const minorHolderIds = Array.from(new Set(minorHolders))
+    const getAvailableMinorHolderDetails = useQueries(
+        minorHolderIds.map((id) => ({
+            queryKey: ['getCustomerDetails', id, 'minorHolder'],
+            queryFn: (): Promise<AxiosResponse> =>
+                authAxios.get(
+                    getApiUrl('getCustomerDetails', {
+                        customerId: id ?? '',
+                    })
+                ),
+            onSuccess: (res: AxiosResponse) => {
+                const resData = res?.data?.response as IClientInfo
+                setAvailableMinorHolders((prev) => ({
+                    ...prev,
+                    [resData?.customerId ?? '']: resData,
+                }))
+            },
+            enabled:
+                !!minorHolderIds.length &&
+                !availableMinorHolders[id ?? ''] &&
+                investingType?.toLowerCase() === 'minor',
+        }))
+    )
+
     const value = useMemo(
         () => ({
             mandateDetails,
@@ -363,6 +401,8 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             bseClientOptions,
             availableJointHolders,
             setAvailableJointHolders,
+            availableMinorHolders,
+            setAvailableMinorHolders,
         }),
         [
             mandateDetails,
@@ -382,6 +422,7 @@ export const MFSetupFormProvider: FC<PropsWithChildren> = ({ children }) => {
             openNomineeAuthentication,
             bseClientOptions,
             availableJointHolders,
+            availableMinorHolders,
         ]
     )
     return (

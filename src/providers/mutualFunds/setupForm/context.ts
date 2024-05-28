@@ -62,6 +62,7 @@ interface IMFSetupForm {
     setOpenNomineeAuthentication: React.Dispatch<React.SetStateAction<boolean>>
     bseClientOptions: Nullable<IBseClientOption[]>
     availableJointHolders: Record<string, IClientInfo>
+    availableMinorHolders: Record<string, IClientInfo>
     setAvailableJointHolders: React.Dispatch<
         React.SetStateAction<Record<string, IClientInfo>>
     >
@@ -99,6 +100,7 @@ export const MFSetupFormContext = createContext<IMFSetupForm>({
     setOpenNomineeAuthentication: () => {},
     bseClientOptions: null,
     availableJointHolders: {},
+    availableMinorHolders: {},
     setAvailableJointHolders: () => {},
 })
 export const useMFSetupFormContext = () => useContext(MFSetupFormContext)

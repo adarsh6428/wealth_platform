@@ -1,14 +1,11 @@
 import {
     AccountBalanceOutlined,
-    CurrencyRupeeOutlined,
     DashboardOutlined,
     KeyboardArrowDownOutlined,
-    NotificationsNoneOutlined,
     Person,
     PersonAdd,
 } from '@mui/icons-material'
 import {
-    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -39,7 +36,7 @@ import {
 } from 'react-router-dom'
 import { OnboardNewAgentDialog } from 'src/AgentManagerModules'
 import { useViewPort } from 'src/hooks'
-import { useAgentManagerContext } from 'src/providers'
+import { useAgentManagerContext, useAgentManagerStore } from 'src/providers'
 
 interface IProps {
     selectedTab: number
@@ -57,6 +54,7 @@ const AgentManagerHeader = () => {
     const { isDesktop } = useViewPort()
     const location = useLocation()
     const { pathname } = location
+    const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
 
     const [showOnboardAgentDialog, setShowOnboardAgentDialog] = useState(false)
@@ -76,6 +74,24 @@ const AgentManagerHeader = () => {
         searchParams.set('activityList', val)
         setSearchParams(searchParams)
         handleClose()
+    }
+
+    const [anchorHeaderEl, setAnchorHeaderEl] = useState<null | HTMLElement>(
+        null
+    )
+    const headerMenuOpen = Boolean(anchorHeaderEl)
+    const handleHeaderMenuOpen = (
+        event: React.MouseEvent<HTMLButtonElement>
+    ) => {
+        setAnchorHeaderEl(event.currentTarget)
+    }
+    const handleHeaderMenuClose = () => {
+        setAnchorHeaderEl(null)
+    }
+
+    const { reset } = useAgentManagerStore()
+    const handleLogoutUser = () => {
+        reset()
     }
 
     return (
@@ -161,7 +177,8 @@ const AgentManagerHeader = () => {
                             {isDesktop ? 'CREATE NEW ACTIVITY' : <PersonAdd />}
                         </Button>
                     )} */}
-                    <IconButton className="blue-block-bg">
+                    {/* // TODO: TO be used on integrating the functions */}
+                    {/* <IconButton className="blue-block-bg">
                         <CurrencyRupeeOutlined />
                     </IconButton>
                     <Badge
@@ -178,10 +195,24 @@ const AgentManagerHeader = () => {
                         <IconButton className="blue-block-bg">
                             <NotificationsNoneOutlined />
                         </IconButton>
-                    </Badge>
-                    <IconButton className="blue-block-bg">
+                    </Badge> */}
+                    <IconButton
+                        className="blue-block-bg"
+                        onClick={handleHeaderMenuOpen}
+                    >
                         <Person />
                     </IconButton>
+                    <Menu
+                        id="basic-menu"
+                        anchorEl={anchorHeaderEl}
+                        open={headerMenuOpen}
+                        onClose={handleHeaderMenuClose}
+                        MenuListProps={{
+                            'aria-labelledby': 'basic-button',
+                        }}
+                    >
+                        <MenuItem onClick={handleLogoutUser}>Logout</MenuItem>
+                    </Menu>
                 </Box>
 
                 {pathname === '/agent-manager/hiring' && (
@@ -354,7 +385,7 @@ export function AgentManagerLayout() {
             onClick: () => {
                 navigate('/agent-manager/dashboard')
             },
-            disabled: false,
+            disabled: true,
         },
         {
             value: 'Approvals',

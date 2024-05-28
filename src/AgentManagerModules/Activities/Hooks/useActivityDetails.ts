@@ -97,7 +97,7 @@ export const useActivityReschedulingClosure = ({
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentUserDetail', {
-                    searchText: userId ?? '',
+                    searchText: activity?.assignedTo ?? '',
                     searchType: 'USERID',
                 })
             ),
@@ -192,7 +192,7 @@ export const useActivityComment = ({
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getAgentUserDetail', {
-                    searchText: userId ?? '',
+                    searchText: activity?.assignedTo ?? '',
                     searchType: 'USERID',
                 })
             ),

@@ -84,7 +84,6 @@ export const ProspectComments = () => {
             <Stack direction="column" gap={2}>
                 <Stack direction="row" justifyContent="space-between">
                     <Typography variant="h6">
-                        {' '}
                         {prospectComments?.length
                             ? `${prospectComments.length} Comments`
                             : 'No Comments yet'}

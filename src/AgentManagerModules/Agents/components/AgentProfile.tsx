@@ -125,7 +125,6 @@ export const AgentProfile = () => {
     useEffect(() => {
         setSearchText(searchParams.get('agentId') ?? '')
     })
-
     return (
         <AgentProfileStyle>
             <StyledHeader>
@@ -168,6 +167,7 @@ export const AgentProfile = () => {
                                         '/assets/images/addLead.png'
                                     }
                                     alt={agentDetailAPI?.firstName}
+                                    sx={{ width: '80px', height: '80px' }}
                                 />
                             </Stack>
                             <Typography variant="h5" className="user-name">

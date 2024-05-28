@@ -85,7 +85,13 @@ const HomeHeader = () => {
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
                 {!isDesktop && (
-                    <Box component="img" src="/assets/images/logo.svg" />
+                    <IconButton
+                        disableRipple
+                        sx={{ p: 0 }}
+                        onClick={() => navigate('/')}
+                    >
+                        <Box component="img" src="/assets/images/logo.svg" />
+                    </IconButton>
                 )}
                 <Typography variant="h6">
                     {pathname === '/' && 'Home'}
@@ -94,7 +100,9 @@ const HomeHeader = () => {
             </Box>
 
             <Box className="icon-container">
-                {/* <IconButton>
+                {/* 
+                // TODO: To be integrated
+                <IconButton>
                     <CurrencyRupeeOutlined />
                 </IconButton>
                 <Badge max={99} color="error">
@@ -126,7 +134,9 @@ const HomeHeader = () => {
                     >
                         My Profile
                     </MenuItem>
-                    {/* <Divider sx={{ my: '0 !important' }} />
+                    {/* 
+                    // TODO: To be integrated
+                    <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Settings
                     </MenuItem>

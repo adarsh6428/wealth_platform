@@ -24,8 +24,10 @@ export const useAgentManagerLogin = () => {
         },
         resolver: yupResolver(
             yup.object({
-                userId: yup.string().required(),
-                password: yup.string().required(),
+                userId: yup
+                    .string()
+                    .required('Username / Email address is required'),
+                password: yup.string().required('Password is required'),
                 loginUserType: yup.string(),
             })
         ),

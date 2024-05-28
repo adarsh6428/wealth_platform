@@ -48,7 +48,6 @@ export const AuthenticateClient = () => {
             },
         })
     }
-    console.log(bseClientDetails, 'here getBseClientDetails')
     return (
         <Stack sx={{ height: '100dvh' }}>
             <UploadChequeDialog

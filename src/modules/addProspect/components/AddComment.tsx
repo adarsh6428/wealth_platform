@@ -131,7 +131,11 @@ export const ProspectComments = () => {
                                             fontSize={11}
                                             variant="body2"
                                         >
-                                            {dateFormat(comment.createdOn)}
+                                            {dateFormat(
+                                                comment.updatedon !== ''
+                                                    ? comment.updatedon
+                                                    : comment.createdOn
+                                            )}
                                             {', '}
                                             {time}
                                         </Typography>

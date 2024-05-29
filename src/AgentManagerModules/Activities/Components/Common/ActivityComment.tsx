@@ -22,7 +22,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { format, isToday, isYesterday } from 'date-fns'
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { IDocFormat } from 'src/modules/Home'
 import { useAgentManagerStore, useGlobalContext } from 'src/providers'
@@ -77,14 +77,13 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
     }
 
     const dateFormat = (createdOn: string) => {
-        const createdOnDate = createdOn.split('Z')[0]
-        if (isToday(new Date(createdOn))) {
+        if (new Date(createdOn).getDate() === new Date().getDate()) {
             return 'Today'
         }
-        if (isYesterday(new Date(createdOn))) {
+        if (new Date(createdOn).getDate() === new Date().getDate() - 1) {
             return 'Yesterday'
         }
-        return format(new Date(createdOnDate), 'dd MMM')
+        return format(new Date(createdOn), 'dd MMM')
     }
 
     if (getComments.isLoading) return <ActivityLoader />
@@ -110,10 +109,13 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                     {activityComments &&
                         activityComments?.map((comment) => {
                             const time = format(
-                                new Date(comment?.createdOn.split('Z')[0]),
+                                new Date(
+                                    comment?.updatedon !== ''
+                                        ? comment?.updatedon
+                                        : comment?.createdOn
+                                ),
                                 'h:mm a'
                             )
-
                             return (
                                 <Stack
                                     key={`${comment?.createdOn}${comment?.comments}`}
@@ -139,7 +141,11 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                                 fontSize={11}
                                                 variant="body2"
                                             >
-                                                {dateFormat(comment?.createdOn)}
+                                                {dateFormat(
+                                                    comment?.updatedon !== ''
+                                                        ? comment?.updatedon
+                                                        : comment?.createdOn
+                                                )}
                                                 {', '}
                                                 {time}
                                             </Typography>

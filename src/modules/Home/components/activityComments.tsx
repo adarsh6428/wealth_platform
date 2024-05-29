@@ -12,7 +12,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { format, isToday, isYesterday } from 'date-fns'
+import { format } from 'date-fns'
 import { SetStateAction, useState } from 'react'
 import { useGlobalContext, useLoginStore } from 'src/providers'
 import { IComments, Nullable } from 'src/utilities'
@@ -53,14 +53,13 @@ export const Comments = ({
     }
 
     const dateFormat = (createdOn: string) => {
-        const createdOnDate = createdOn.split('Z')[0]
-        if (isToday(new Date(createdOnDate))) {
+        if (new Date(createdOn).getDate() === new Date().getDate()) {
             return 'Today'
         }
-        if (isYesterday(new Date(createdOnDate))) {
+        if (new Date(createdOn).getDate() === new Date().getDate() - 1) {
             return 'Yesterday'
         }
-        return format(new Date(createdOnDate), 'dd MMM')
+        return format(new Date(createdOn), 'dd MMM')
     }
 
     return (
@@ -82,7 +81,11 @@ export const Comments = ({
             <Stack direction="column" gap={2}>
                 {activityComments?.map((comment) => {
                     const time = format(
-                        new Date(comment.createdOn.split('Z')[0]),
+                        new Date(
+                            comment?.updatedon !== ''
+                                ? comment?.updatedon
+                                : comment?.createdOn
+                        ),
                         'h:mm a'
                     )
 
@@ -108,7 +111,11 @@ export const Comments = ({
                                     justifyContent="space-between"
                                 >
                                     <Typography fontSize={11} variant="body2">
-                                        {dateFormat(comment.createdOn)}
+                                        {dateFormat(
+                                            comment?.updatedon !== ''
+                                                ? comment?.updatedon
+                                                : comment?.createdOn
+                                        )}
                                         {', '}
                                         {time}
                                         {/* {date()} {time} */}

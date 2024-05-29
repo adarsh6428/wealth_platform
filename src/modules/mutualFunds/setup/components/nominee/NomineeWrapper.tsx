@@ -8,7 +8,7 @@ import {
     useCustomerContext,
     useMFSetupFormContext,
 } from 'src/providers'
-import { nomineeSchema } from 'src/utilities'
+import { Nullable, TNomineeSchema, nomineeSchema } from 'src/utilities'
 import { NomineeForm } from '.'
 import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'

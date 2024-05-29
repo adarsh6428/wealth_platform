@@ -107,10 +107,10 @@ export const useChequeUpload = (onDialogClose: () => void) => {
                 bseClientDetails?.investingFor?.toLowerCase() === 'minor'
                     ? 'MFChequeUploadMinor'
                     : 'MFChequeUpload',
-            uniqueid:
-                bseClientDetails?.investingFor?.toLowerCase() === 'minor'
-                    ? minorDetails?.customerId
-                    : customerId,
+            uniqueid: customerId,
+            // uniqueid: bseClientDetails?.investingFor?.toLowerCase() === 'minor'
+            //     ? minorDetails?.customerId
+            //     : customerId,
             ipaddress,
             isEmail: true,
             bseClientCode: bseClientDetails?.bseRegistrationId || bseId,

@@ -9,11 +9,11 @@ import {
     Stack,
     Typography,
 } from '@mui/material'
-import { useState } from 'react'
+import { SetStateAction, useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { DateInput, TextInput } from 'src/components'
 import { maxDOB } from 'src/modules/addClient/constant'
-import { TNomineeSchema } from 'src/utilities'
+import { Nullable, TNomineeSchema } from 'src/utilities'
 import { emailPhoneBelongsToMasters } from 'src/utilities/masters'
 import { useNomineeForm } from '../..'
 
@@ -23,6 +23,8 @@ interface INomineeForm {
     onSave: (values: TNomineeSchema) => void
     onDelete: (values: TNomineeSchema) => void
     isEdit: boolean
+    nomineeError: Nullable<TNomineeSchema>
+    setNomineeError: React.Dispatch<SetStateAction<Nullable<TNomineeSchema>>>
 }
 
 export const NomineeForm = ({
@@ -31,10 +33,29 @@ export const NomineeForm = ({
     onSave,
     onDelete,
     isEdit,
+    nomineeError,
+    setNomineeError,
 }: INomineeForm) => {
     const [isNomineeDetailsExpanded, setIsNomineeDetailsExpanded] =
         useState(false)
     const { nomineeForm } = useNomineeForm(nominee)
+
+    useEffect(() => {
+        if (
+            nominee.nomineeId &&
+            nomineeError?.nomineeId &&
+            nominee.nomineeId === nomineeError?.nomineeId
+        ) {
+            setIsNomineeDetailsExpanded(true)
+            setNomineeError(null)
+            nomineeForm.trigger()
+        }
+    }, [
+        nominee.nomineeId,
+        nomineeError?.nomineeId,
+        nomineeForm,
+        setNomineeError,
+    ])
 
     const onSubmit = (values: TNomineeSchema) => {
         // const isAnyFieldDirty = Object.values(

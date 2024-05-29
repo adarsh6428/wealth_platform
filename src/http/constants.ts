@@ -9,7 +9,7 @@ export const BASE_URL = mode === 'prod' ? BASE_URL_PROD : BASE_URL_DEV
 export const API_BASE_URL = {
     mutualFunds: `${BASE_URL}/Mutualfund/api`,
     lifeInsurance: `${BASE_URL}/Life/api`,
-    health: `${BASE_URL_HEALTH}`,
+    health: `${BASE_URL_HEALTH}`, // TODO: Maybe update to port 45687
     userManagement: `${BASE_URL}/Usermgt/api`,
     customer: `${BASE_URL}/Customer/api`,
     common: `${BASE_URL}/Common/api`,

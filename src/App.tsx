@@ -531,6 +531,7 @@ function App() {
                                                     element={<HealthProvider />}
                                                 >
                                                     <Route
+                                                        // TODO: route may not used
                                                         path="/:customerId/health-insurance/:insuranceType"
                                                         element={
                                                             <HealthCoverage />
@@ -549,7 +550,7 @@ function App() {
                                                         }
                                                     />
                                                     {/*
-                                                    // TODO: Update URL
+                                                    // TODO: Update URL to include the plan ID?
                                                     */}
                                                     <Route
                                                         path="/:customerId/health-insurance/health-plan-details"
@@ -573,7 +574,7 @@ function App() {
                                                         }
                                                     />
                                                     <Route
-                                                        path="/health-proposal-form"
+                                                        path="/:customerId/health-insurance/health-proposal-form"
                                                         element={
                                                             <ProposalForm />
                                                         }

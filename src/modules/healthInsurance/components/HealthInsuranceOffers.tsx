@@ -27,7 +27,9 @@ import {
 import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 // import { useHealthApiRequest } from '../hooks'
-import { useOffersList } from '../hooks'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useCustomerContext } from 'src/providers'
+import { useHealthApiRequest, useOffersList } from '../hooks'
 import { HealthHeader } from './Common'
 import { HealthFeaturePreferences } from './HealthFeaturePreferences'
 import { HealthInsuranceFilters } from './HealthInsuranceFilters'
@@ -36,6 +38,9 @@ import { HealthOffersList } from './HealthOffersList'
 export const HealthInsuranceOffers = () => {
     const theme = useTheme()
     const { isDesktop } = useViewPort()
+    const navigate = useNavigate()
+    const { insuranceType } = useParams()
+    const { customerData } = useCustomerContext()
 
     const {
         sortCriteria,
@@ -55,8 +60,8 @@ export const HealthInsuranceOffers = () => {
         handleShowFeaturePreferencesTab,
     } = useOffersList()
 
-    // const { healthProductSuggestion, customProductSuggestion } =
-    //     useHealthApiRequest()
+    const { healthProductSuggestion, customProductSuggestion } =
+        useHealthApiRequest()
 
     // TODO: Needs CORS error fix
 
@@ -64,7 +69,9 @@ export const HealthInsuranceOffers = () => {
         <HealthInsuranceOffersStyle>
             <HealthHeader
                 secondary={<EditNote />}
-                secondaryAction={handleShowFeaturePreferencesTab}
+                secondaryAction={() =>
+                    navigate(`/${customerData?.customerId}/`)
+                }
             />
             <Container sx={{ marginBottom: isDesktop ? '0' : '72px' }}>
                 {showFeaturePrefencesTab ? (

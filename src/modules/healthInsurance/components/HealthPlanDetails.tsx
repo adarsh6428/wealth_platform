@@ -26,7 +26,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
-import { CashLessHospitalComponent } from './CashlessHospitals'
+import { CashlessHospitalComponent } from './CashlessHospitals'
 
 export const HealthPlanDetails = () => {
     const theme = useTheme()
@@ -315,7 +315,7 @@ export const HealthPlanDetails = () => {
                         </TabPanel>
 
                         <TabPanel value="2">
-                            <CashLessHospitalComponent />
+                            <CashlessHospitalComponent />
                         </TabPanel>
                     </TabContext>
                 </Box>

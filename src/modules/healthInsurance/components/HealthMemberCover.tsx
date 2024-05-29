@@ -85,9 +85,9 @@ export function HealthMemberCover() {
                                     ? new Date(member.dob)
                                     : null
                                 const formattedDOB = dob
-                                    ? `${dob.getDate()}/${
+                                    ? `${dob.getDate()}-${
                                           dob.getMonth() + 1
-                                      }/${dob.getFullYear()}`
+                                      }-${dob.getFullYear()}`
                                     : ''
                                 const insuredInputs: InsuredInput[] = [
                                     {
@@ -109,11 +109,12 @@ export function HealthMemberCover() {
                                         value: age < 18 ? 'C' : 'A',
                                     },
                                     {
-                                        key: '@INSUREDRELATIONSHIP',
-                                        value:
-                                            group.label === 'User'
-                                                ? 'SELF'
-                                                : group.label,
+                                        // TODO: New Object is not having the 'INSUREDRELATIONSHIP' to be replaced with @INSURED_RD_CI_SA
+                                        key: '@INSURED_RD_CI_SA',
+                                        value: '',
+                                        // group.label === 'User'
+                                        //     ? 'SELF'
+                                        //     : group.label,
                                     },
                                 ]
                                 selectedCheckboxes.push({
@@ -165,6 +166,7 @@ export function HealthMemberCover() {
                                             label={member.label}
                                         />
 
+                                        {/* // TODO: Min Date for Members? */}
                                         {group.insurerCategory && (
                                             <DateInput
                                                 name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}

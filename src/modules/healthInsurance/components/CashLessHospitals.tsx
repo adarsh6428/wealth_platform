@@ -17,7 +17,7 @@ import { Fragment } from 'react'
 import { HospitalsInArea } from '../health.constants'
 import { useCashlessHospital } from '../hooks'
 
-export const CashLessHospitalComponent = () => {
+export const CashlessHospitalComponent = () => {
     const theme = useTheme()
     const {
         handlePinCodeDialog,

@@ -29,9 +29,25 @@ export const useHealthApiRequest = () => {
         }
     )
 
+    const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
+        useState('')
+    const getProductFeaturesList = useQuery(
+        ['getProductFeaturesList'],
+        () => authAxios.get(getApiUrl('getProductFeaturesList')),
+        {
+            onSuccess: (res) => {
+                console.log(res)
+            },
+        }
+    )
+
+    // const []
+
     return {
         healthProductSuggestion,
         customProductSuggestion,
+        getProductFeaturesList,
+        healthFeaturesPreferencesList,
     }
 }
 

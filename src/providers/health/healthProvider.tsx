@@ -33,7 +33,6 @@ export const HealthProvider = () => {
         [selectedFeatures]
     )
 
-    // TODO : Update Initial Health API Obj
     const [apiHealthData, setApiHealthData] =
         useState<IHealthApiSetObjectState>({
             APIKey: 'E91EF981169447A56C620FA9366A6C73EDECB9CA8555BAC01E41D8599A4E540A0F2EEC134AF82C59BA88A14DCBB87C193E3809F10E42D2C9373115B670A19895',
@@ -56,10 +55,10 @@ export const HealthProvider = () => {
                 },
                 {
                     key: '@PED',
-                    value: 'Y',
+                    value: 'N', // For diseases (N if there is no Disease, Y if the customer has disease)
                 },
                 {
-                    key: '@OPD',
+                    key: '@OPD', // Default N, may change
                     value: 'N',
                 },
                 {
@@ -71,8 +70,8 @@ export const HealthProvider = () => {
                     value: 'N',
                 },
                 {
-                    key: '@ZONE',
-                    value: 'ZONE3',
+                    key: '@ZONE', // Customer Zone
+                    value: 'ZONE3', // TODO: Need master
                 },
                 {
                     key: '@PARENT_AGENCY_ID',
@@ -80,16 +79,29 @@ export const HealthProvider = () => {
                 },
                 {
                     key: '@PR_PT',
-                    value: '2',
+                    value: '1',
                 },
                 {
                     key: '@IS_INDIAN_NATIONAL',
                     value: 'Y',
                 },
+
                 {
                     key: '@FREEZEDATE',
-                    value: '25-07-2023',
+                    value: '25-07-2023', // TODO: Needs to be today's date as (DD-MM-YYYY)
                 },
+                {
+                    key: '@INSURANCETYPE',
+                    value: 'INDM',
+                    // For :insuranceType
+                    // ACC - Accident
+                    // CI - Critical Illness
+                    // INDM - Indemnity
+                },
+                // { // TODO: For Custom Sum Assured (filter)
+                //     "key": "@PR_SA",
+                //     "value": "1000000" // TODO: Custom Sum Assured needs to have minimum value
+                // },
             ],
             // PolicyDetails: [
             //     {
@@ -204,7 +216,10 @@ export const HealthProvider = () => {
 
     const form = useForm({
         defaultValues: {
-            coverType: 'INFF',
+            // TODO: To set default values for form
+            coverType: apiHealthData.PolicyDetails.find(
+                (item) => item.key === '@COVERAGETYPE'
+            )?.value,
             insurerMemberGroup: insureGroup,
         },
         resolver: yupResolver(healthFormSetup),

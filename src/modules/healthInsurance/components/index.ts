@@ -1,4 +1,4 @@
-// export * from './CashlessHospitals'
+export * from './CashlessHospitals'
 export * from './CustomiseHealthPlan'
 export * from './HealthCoverage'
 export * from './HealthFeaturePreferences'

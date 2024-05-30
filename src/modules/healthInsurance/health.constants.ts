@@ -1,3 +1,4 @@
+// TODO: Update to label value @PR_SA
 export const SumAssuredOptions = [
     'Any',
     '5L',
@@ -8,6 +9,7 @@ export const SumAssuredOptions = [
 
 export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
 
+// TODO: To be removed
 export const InsurerFilterOptions = [
     'Any',
     'Aditya Birla',
@@ -98,6 +100,7 @@ export const ProductRiderMap = [
     },
 ]
 
+// TODO: to be removed
 export const HealthFeaturesPreferencesList = [
     {
         id: 1,

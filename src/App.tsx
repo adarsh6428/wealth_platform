@@ -531,7 +531,6 @@ function App() {
                                                     element={<HealthProvider />}
                                                 >
                                                     <Route
-                                                        // TODO: route may not used
                                                         path="/:customerId/health-insurance/:insuranceType"
                                                         element={
                                                             <HealthCoverage />

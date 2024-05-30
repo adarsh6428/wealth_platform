@@ -11,65 +11,79 @@ import {
 } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
-import { DropDown, RadioButtons } from 'src/components'
+import {
+    AutoCompleteInput,
+    DateInput,
+    RadioButtons,
+    TextInput,
+} from 'src/components'
 import { useClientFamily } from 'src/modules/clientProfile'
-import { useCustomerContext } from 'src/providers'
+import {
+    IHealthApiSetObjectState,
+    useCustomerContext,
+    useHealthContext,
+} from 'src/providers'
 import { diseases } from '../health.constants'
+import { useHealthApiValues } from '../hooks'
 
 export const HealthInsuranceOtherDetails = () => {
     const navigate = useNavigate()
     const { customerId, insuranceType } = useParams()
 
-    // const updateHealthObject = useHealthApiValues()
-    // const { apiHeaderData } = useHealthContext()
-
-    // const handleCoverTypeChange = (
-    //     event: React.ChangeEvent<HTMLInputElement>
-    // ) => {
-    //     const updatedValue = event.target.value
-    //     const updatedPolicyDetails = (
-    //         apiHeaderData as IHealthApiSetObjectState
-    //     ).PolicyDetails.map((entry) =>
-    //         entry.key === '@COVERAGETYPE'
-    //             ? { ...entry, value: updatedValue }
-    //             : entry
-    //     )
-
-    //     setSelectedCoverType(updatedValue)
-    //     updateHealthObject('PolicyDetails', updatedPolicyDetails)
-    // }
-
-    // TODO: Interface IHealthApiSetObjectState
-    // const [selectedCoverType, setSelectedCoverType] = useState(
-    //     (apiHeaderData as IHealthApiSetObjectState).PolicyDetails.find(
-    //         (item) => item.key === '@COVERAGETYPE'
-    //     )?.value || ''
-    // )
+    const updateHealthObject = useHealthApiValues()
+    const { apiHealthData } = useHealthContext()
 
     const form = useFormContext()
+
     const { customerData } = useCustomerContext()
     const { familyDetails } = useClientFamily()
+    const formStatus = form.watch('insuredMembersDiseases')
 
     const handleDiseasesSelect = (value: string) => {
-        if (form.watch('InsuredMembersDiseases')?.includes(value)) {
+        const currentObj = formStatus?.find(
+            (item: { diseaseName: string }) => item.diseaseName === value
+        )
+        if (currentObj) {
             form.setValue(
-                'InsuredMembersDiseases',
-                form
-                    .watch('InsuredMembersDiseases')
-                    ?.filter((item: string) => item !== value)
+                'insuredMembersDiseases',
+                formStatus?.filter(
+                    (item: { diseaseName: string }) =>
+                        item.diseaseName !== value
+                )
             )
         } else {
-            form.setValue('InsuredMembersDiseases', [
-                ...(form.watch('InsuredMembersDiseases') ?? []),
-                value,
+            form.setValue('insuredMembersDiseases', [
+                ...(formStatus ?? []),
+                {
+                    diseaseName: value,
+                    diseaseStartMonth: null,
+                    dieasesPrescriptionDetails: '',
+                },
             ])
         }
     }
 
     const handleHealthFormSubmit = () => {
-        form.handleSubmit(() => {
-            navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
-        })()
+        form.handleSubmit(
+            (values) => {
+                // Update the Coverage Type on health obj
+                const updatedValueCoverage = values.coverType
+                const updatedPolicyDetails = (
+                    apiHealthData as IHealthApiSetObjectState
+                ).PolicyDetails.map((entry) =>
+                    entry.key === '@COVERAGETYPE'
+                        ? { ...entry, value: updatedValueCoverage }
+                        : entry
+                )
+
+                // TODO: Sent dieseases & options somewhere?
+                updateHealthObject('PolicyDetails', updatedPolicyDetails)
+                navigate(
+                    `/${customerId}/health-insurance/${insuranceType}/plans`
+                )
+            },
+            (err) => console.log(err)
+        )()
     }
 
     const proposerInsuredOptions = [
@@ -92,11 +106,13 @@ export const HealthInsuranceOtherDetails = () => {
                     <Typography variant="h5">Other Details</Typography>
 
                     <Stack gap={2}>
-                        <DropDown
+                        <AutoCompleteInput
                             name="proposerInsured"
                             label="Proposer & Insured"
                             options={proposerInsuredOptions}
                             placeholder="Proposer & Insured"
+                            variant="light"
+                            multiple
                         />
 
                         <RadioButtons
@@ -105,13 +121,19 @@ export const HealthInsuranceOtherDetails = () => {
                             divider
                             variant="light"
                             options={[
+                                // TODO: to show INDI only if 1 user is selected on Frontend
+                                // TODO: more than 1 selected need to hide the option
+                                {
+                                    label: 'Individual',
+                                    value: 'INDI',
+                                },
                                 {
                                     label: 'Family Floater',
                                     value: 'INFF',
                                 },
                                 {
                                     label: 'Multi - Individual',
-                                    value: 'INDI',
+                                    value: 'INFI',
                                 },
                             ]}
                             sx={{
@@ -130,10 +152,8 @@ export const HealthInsuranceOtherDetails = () => {
                     </Box>
                     <Card sx={{ p: 1 }}>
                         {diseases.map((dis, i) => (
-                            <Box
+                            <Stack
                                 key={dis.value}
-                                display="flex"
-                                alignItems="center"
                                 borderTop={i === 0 ? 0 : '1px solid #E2E8F0;'}
                                 py={0.5}
                             >
@@ -142,26 +162,99 @@ export const HealthInsuranceOtherDetails = () => {
                                         <Checkbox
                                             value={dis.value}
                                             checked={
-                                                !!form
-                                                    .watch(
-                                                        'InsuredMembersDiseases'
-                                                    )
-                                                    ?.includes(dis.label)
+                                                !!formStatus?.find(
+                                                    (item: {
+                                                        diseaseName: string
+                                                    }) =>
+                                                        item.diseaseName ===
+                                                        dis.label
+                                                )
                                             }
                                             onChange={() => {
                                                 handleDiseasesSelect(dis.label)
                                             }}
                                         />
                                     }
+                                    disabled={
+                                        (formStatus?.length > 0 &&
+                                            dis.label === 'None of Above' &&
+                                            !formStatus?.find(
+                                                (item: {
+                                                    diseaseName: string
+                                                }) =>
+                                                    item.diseaseName ===
+                                                    'None of Above'
+                                            )) ||
+                                        (formStatus?.find(
+                                            (item: { diseaseName: string }) =>
+                                                item.diseaseName ===
+                                                'None of Above'
+                                        ) &&
+                                            !(dis.label === 'None of Above'))
+                                    }
                                     label={dis.label}
                                     sx={{
                                         '& .MuiButtonBase-root': {
                                             color: 'common.white',
                                         },
+                                        '& .MuiButtonBase-root.Mui-disabled': {
+                                            color: '#999',
+                                        },
+                                        '& .MuiTypography-body1.Mui-disabled': {
+                                            color: '#999',
+                                        },
                                     }}
                                 />
-                            </Box>
+                                {formStatus?.find(
+                                    (item: { diseaseName: string }) =>
+                                        item.diseaseName === dis.label &&
+                                        item.diseaseName !== 'None of Above'
+                                ) ? (
+                                    <Stack gap={1} mb={2}>
+                                        <DateInput
+                                            name={`insuredMembersDiseases.${formStatus?.findIndex(
+                                                (item: {
+                                                    diseaseName: string
+                                                }) =>
+                                                    item.diseaseName ===
+                                                    dis.label
+                                            )}.diseaseStartMonth`}
+                                            views={['year', 'month']}
+                                            openTo="month"
+                                            placeholder="Select Date"
+                                            label="Select Discussion Date"
+                                            variant="dark"
+                                            maxDate={new Date()}
+                                        />
+                                        <TextInput
+                                            name={`insuredMembersDiseases.${formStatus?.findIndex(
+                                                (item: {
+                                                    diseaseName: string
+                                                }) =>
+                                                    item.diseaseName ===
+                                                    dis.label
+                                            )}.dieasesPrescriptionDetails`}
+                                            label="Precription Details"
+                                            placeholder="Enter some prescription details"
+                                            multiline
+                                            minRows={3}
+                                        />
+                                    </Stack>
+                                ) : null}
+                            </Stack>
                         ))}
+                        {form.formState.errors.insuredMembersDiseases
+                            ?.message ? (
+                            <Typography
+                                variant="body2"
+                                color="common.redWarning"
+                            >
+                                {
+                                    form.formState.errors.insuredMembersDiseases
+                                        ?.message as string
+                                }
+                            </Typography>
+                        ) : null}
                     </Card>
                     <Stack className="footer-btn">
                         <Button

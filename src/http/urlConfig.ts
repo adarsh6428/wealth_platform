@@ -110,6 +110,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     // Health
     healthGetProductSuggestion: `${HEALTH_BASE_URL}/NSureServices.svc/GetProductSuggestion`,
     healthProductInput: `${HEALTH_BASE_URL}/NsureServices.svc/ProductInput?ProductID=${apiArgs?.productID}`,
+    getProductFeaturesList: `${HEALTH_BASE_URL}/NSureServices.svc/FetchFeatureDetails`,
 
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,

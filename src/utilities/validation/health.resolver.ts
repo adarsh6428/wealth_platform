@@ -22,8 +22,33 @@ const insurerGroupSchema = yup.object().shape({
 })
 
 export const healthFormSetup = yup.object().shape({
-    proposerInsured: yup.string().required('Message is required'),
-    InsuredMembersDiseases: yup.array().of(yup.string()).min(1),
+    proposerInsured: yup
+        .array()
+        .of(yup.string())
+        .required('Proposer & Insured is required'),
+    insuredMembersDiseases: yup
+        .array()
+        .of(
+            yup.object().shape({
+                diseaseName: yup.string(),
+                diseaseStartMonth: yup
+                    .date()
+                    .nullable()
+                    .typeError('Select Start sdaMonth')
+                    .when('diseaseName', {
+                        is: (value: string) =>
+                            value && value !== 'None of Above',
+                        then: (schema) => schema.required('Select Start Month'),
+                    }),
+                dieasesPrescriptionDetails: yup.string().when('diseaseName', {
+                    is: (value: string) => value && value !== 'None of Above',
+                    then: (schema) =>
+                        schema.required('Select Diseases Prescriptions'),
+                }),
+            })
+        )
+        .required('Member diseases is required')
+        .min(1),
     insurerMemberGroup: yup
         .array()
         .of(insurerGroupSchema)

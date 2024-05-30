@@ -71,15 +71,14 @@ export const DirectSale = () => {
                             src="/assets/icons/hr_resting.svg"
                         />
                     ),
-                    // TODO: Update the path for Direct Sale page
-                    link: `/${customerData?.customerId}/health-insurance/Indemnity`,
+                    link: `/${customerData?.customerId}/health-insurance/Indemnity/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
-                    link: `/${customerData?.customerId}/health-insurance/Critical Illness`,
+                    link: `/${customerData?.customerId}/health-insurance/Critical Illness/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
@@ -91,7 +90,7 @@ export const DirectSale = () => {
                             src="/assets/icons/personal_injury.svg"
                         />
                     ),
-                    link: `/${customerData?.customerId}/health-insurance/Personal Accident`,
+                    link: `/${customerData?.customerId}/health-insurance/Personal Accident/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },

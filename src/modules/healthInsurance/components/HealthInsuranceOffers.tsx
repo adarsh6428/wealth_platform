@@ -70,7 +70,9 @@ export const HealthInsuranceOffers = () => {
             <HealthHeader
                 secondary={<EditNote />}
                 secondaryAction={() =>
-                    navigate(`/${customerData?.customerId}/`)
+                    navigate(
+                        `/${customerData?.customerId}/health-insurance/${insuranceType}/coverage-steps`
+                    )
                 }
             />
             <Container sx={{ marginBottom: isDesktop ? '0' : '72px' }}>

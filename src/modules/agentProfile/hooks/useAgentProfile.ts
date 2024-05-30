@@ -11,6 +11,7 @@ export const useAgentProfile = () => {
 
     const [agentPerformanceData, setAgentPerformanceData] =
         useState<Nullable<IAgentPerformanceData>>(null)
+    const [prospectCount, setProspectCount] = useState<number>(0)
 
     const getAgentPerformance = useQuery(
         ['getAgentPerformance'],
@@ -32,6 +33,26 @@ export const useAgentProfile = () => {
         }
     )
 
+    const getProspectCount = useQuery(
+        ['GetUserLeadDetails'],
+        () =>
+            authAxios.get(
+                getApiUrl('GetUserLeadDetails', {
+                    userId: userLoggedInData?.userid ?? '',
+                    tabValue: 'STARTNEW',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                const prospectCountData = res.data.response.filter(
+                    (item: { tag: string }) =>
+                        item.tag === 'Propspect' || item.tag === 'Prospect'
+                ).length
+                setProspectCount(prospectCountData)
+            },
+        }
+    )
+
     const productivityRank = useMemo(() => {
         const productivity = agentPerformanceData?.agentPerformances?.find(
             (performance) => performance.category?.toLowerCase() === 'total'
@@ -42,5 +63,6 @@ export const useAgentProfile = () => {
     return {
         productivityRank,
         totalAgents: agentPerformanceData?.totalAgents ?? 0,
+        prospectCount,
     }
 }

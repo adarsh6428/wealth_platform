@@ -155,6 +155,9 @@ export const MutualFundsAccountSetup = () => {
                             availableJointHolders={availableJointHolders}
                         />
                     )}
+                    {searchParams.get('investingFor') === 'minor' && (
+                        <MinorCard />
+                    )}
                 </FormProvider>
 
                 <AccountDetailsCard setIsAddingForMinor={setIsAddingForMinor} />
@@ -471,4 +474,30 @@ const JointHolderCard = (
             <Typography variant="body2">{customer?.emailId}</Typography>
         </Card>
     )
+}
+
+const MinorCard = () => {
+    const { availableMinorHolders } = useMFAccountSetup()
+    const minorHoldersArray = Object.values(availableMinorHolders)
+
+    return minorHoldersArray.length > 0
+        ? minorHoldersArray.map((ele: IClientInfo) => (
+              <Card
+                  sx={{ borderRadius: 4, p: 2, display: 'grid', gap: 1 }}
+                  key={ele.customerId}
+              >
+                  <Typography variant="h6">{ele.fullName}</Typography>
+                  <Typography variant="h6">
+                      {ele.parentRelationship?.toUpperCase()}
+                  </Typography>
+                  <Typography variant="body2">
+                      {differenceInYears(new Date(), new Date(ele.dob))}{' '}
+                      {ele.gender?.toUpperCase()} |{' '}
+                      {countryMasters?.find(
+                          (country) => country?.value === ele.countryOfResidence
+                      )?.label ?? ele.countryOfResidence}
+                  </Typography>
+              </Card>
+          ))
+        : null
 }

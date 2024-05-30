@@ -52,6 +52,7 @@ export const useMFAccountSetup = () => {
         bseClientDetails,
         availableJointHolders,
         jointAccountHolderDetails,
+        availableMinorHolders,
     } = useMFSetupFormContext()
     const userType = searchParam.get('investingFor') ?? ''
     const bseId =
@@ -190,5 +191,6 @@ export const useMFAccountSetup = () => {
         handleAccountSetupSubmit,
         postInvestingAccountDetails,
         availableJointHolders,
+        availableMinorHolders,
     }
 }

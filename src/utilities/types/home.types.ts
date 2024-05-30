@@ -130,6 +130,7 @@ export interface IComments {
     activityScheduleId: string
     createdBy: string
     createdOn: string
+    updatedon: string
     id: string
     lstdocument?: ICommentDoc[]
 }

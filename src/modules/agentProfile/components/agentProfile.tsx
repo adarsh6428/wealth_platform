@@ -1,20 +1,11 @@
-import {
-    Close,
-    ContentCopy,
-    East,
-    InfoOutlined,
-    Public,
-    Star,
-} from '@mui/icons-material'
+import { Close, ContentCopy, East, Star } from '@mui/icons-material'
 import {
     Avatar,
     Box,
     Button,
     Card,
-    Chip,
     Container,
     Dialog,
-    Grid,
     IconButton,
     Link,
     List,
@@ -30,7 +21,7 @@ import {
 import { format } from 'date-fns'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Header, PerformanceProgress } from 'src/components'
+import { Header } from 'src/components'
 import { useAgentContext, useLoginStore } from 'src/providers'
 import {
     BeltStars,
@@ -59,18 +50,20 @@ export const AgentMainProfile = () => {
     const { agentDetails } = useAgentContext()
     const [isProfileDetailsDialogOpen, setIsProfileDetailsDialogOpen] =
         useState<boolean>(false)
-    const [contentShow, setContentShow] = useState<boolean>(false)
-    const { productivityRank, totalAgents } = useAgentProfile()
+    // TODO: To integrate for showing additional info on perf
+    // const [contentShow, setContentShow] = useState<boolean>(false)
+    // const { profilePerformanceRes } = useAgentProfile()
+    const { productivityRank, totalAgents, prospectCount } = useAgentProfile()
     const { apiBeltData, beltNameMap } = useAgentProfileBeltPerformance()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
     }
 
-    const handleContentShow = () => {
-        setContentShow(!contentShow)
-    }
-
+    // TODO: To integrate for showing additional info on perf
+    // const handleContentShow = () => {
+    //     setContentShow(!contentShow)
+    // }
     return (
         <AgentProfileStyles>
             <Header
@@ -119,6 +112,8 @@ export const AgentMainProfile = () => {
                 </Card>
             </Container>
             <Container sx={{ my: 3 }}>
+                {/*
+                // TODO: To be added when integrate the Agent Profile Public Info
                 <Box className="light-card">
                     <Stack flexDirection="row" justifyContent="space-between">
                         <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
@@ -143,7 +138,7 @@ export const AgentMainProfile = () => {
                             <East className="east-icon" />
                         </Typography>
                     </Stack>
-                </Box>
+                </Box> */}
 
                 <Stack>
                     <Stack className="content-between">
@@ -210,7 +205,9 @@ export const AgentMainProfile = () => {
                     </Stack>
                 </Stack>
 
-                {/* <Stack className="content-between">
+                {/*
+                // TODO: Sales to be integrated
+                <Stack className="content-between">
                     <Typography variant="h5">
                         This Month’s Sales Performance
                     </Typography>
@@ -382,7 +379,9 @@ export const AgentMainProfile = () => {
                     </Box> */}
                 </Card>
 
-                {/* <Stack
+                {/*
+                // TODO: Integrate the Targets 
+                <Stack
                     className="content-between"
                     // onClick={() =>
                     //     navigate(
@@ -492,18 +491,18 @@ export const AgentMainProfile = () => {
                     <Typography variant="h5">Prospects</Typography>
                     <Typography
                         variant="body2"
-                        // onClick={() =>
-                        //     navigate(
-                        //         `/${userLoggedInData?.userid}/agent-profile/earning`
-                        //     )
-                        // }
+                        onClick={() =>
+                            navigate(
+                                `/sell?tab=STARTNEW&start-new-tab=prospects`
+                            )
+                        }
                     >
                         <East className="east-icon" />
                     </Typography>
                 </Stack>
                 <Card sx={{ p: 2, borderRadius: 3 }}>
                     <Stack>
-                        <Typography variant="h4">34</Typography>
+                        <Typography variant="h4">{prospectCount}</Typography>
                         <Typography variant="body2" sx={{ fontSize: '14px' }}>
                             Prospects assigned
                         </Typography>
@@ -590,7 +589,7 @@ export const AgentMainProfile = () => {
                     </Typography>
                 </Card> */}
 
-                <Stack className="content-between">
+                {/* <Stack className="content-between">
                     <Typography variant="h5">
                         Sales / Earnings Reports
                     </Typography>
@@ -727,7 +726,7 @@ export const AgentMainProfile = () => {
                             </Stack>
                         </Card>
                     </Grid>
-                </Grid>
+                </Grid> */}
             </Container>
 
             <Dialog
@@ -824,6 +823,8 @@ export const AgentMainProfile = () => {
                 </Button>
             </Dialog>
 
+            {/*
+            // TODO: To be integrated
             <Dialog
                 open={contentShow}
                 onClose={handleContentShow}
@@ -864,7 +865,7 @@ export const AgentMainProfile = () => {
                         CLOSE
                     </Button>
                 </Box>
-            </Dialog>
+            </Dialog> */}
         </AgentProfileStyles>
     )
 }
@@ -879,11 +880,6 @@ const AgentProfileStyles = styled(Box)(({ theme }) => ({
             flexDirection: 'row',
             justifyContent: 'space-between',
             marginBottom: theme.spacing(0.5),
-            '& .title': {
-                // h6
-                fontSize: '18px',
-                fontWeight: 700,
-            },
         },
     },
     '.blue-icon': {

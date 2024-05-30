@@ -103,11 +103,14 @@ export const useChequeUpload = (onDialogClose: () => void) => {
     const { mutate: sendMessage } = useMutation(['sendMessage'], async () => {
         const ipaddress = await getIpAddress()
         return authAxios.post(getApiUrl('sendMessage'), {
-            messagetype: 'MFChequeUpload',
-            uniqueid:
+            messagetype:
                 bseClientDetails?.investingFor?.toLowerCase() === 'minor'
-                    ? minorDetails?.customerId
-                    : customerId,
+                    ? 'MFChequeUploadMinor'
+                    : 'MFChequeUpload',
+            uniqueid: customerId,
+            // uniqueid: bseClientDetails?.investingFor?.toLowerCase() === 'minor'
+            //     ? minorDetails?.customerId
+            //     : customerId,
             ipaddress,
             isEmail: true,
             bseClientCode: bseClientDetails?.bseRegistrationId || bseId,

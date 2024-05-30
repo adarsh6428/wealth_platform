@@ -211,11 +211,6 @@ export const AgentProfilePerformanceTier = () => {
                                         arrow
                                         disableFocusListener
                                         enterTouchDelay={0}
-                                        sx={{
-                                            '&.MuiTooltip-tooltip': {
-                                                // backgroundColor: 'white',
-                                            },
-                                        }}
                                         slotProps={{
                                             popper: {
                                                 sx: {

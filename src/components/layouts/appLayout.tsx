@@ -1,15 +1,11 @@
 import {
     AddCircleOutline,
-    CurrencyRupeeOutlined,
     DashboardOutlined,
-    Handyman,
-    NotificationsNoneOutlined,
     Person,
     School,
     Storefront,
 } from '@mui/icons-material'
 import {
-    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -89,7 +85,13 @@ const HomeHeader = () => {
         <HomeHeaderStyle direction="row">
             <Box className="logo-container">
                 {!isDesktop && (
-                    <Box component="img" src="/assets/images/logo.svg" />
+                    <IconButton
+                        disableRipple
+                        sx={{ p: 0 }}
+                        onClick={() => navigate('/')}
+                    >
+                        <Box component="img" src="/assets/images/logo.svg" />
+                    </IconButton>
                 )}
                 <Typography variant="h6">
                     {pathname === '/' && 'Home'}
@@ -98,6 +100,8 @@ const HomeHeader = () => {
             </Box>
 
             <Box className="icon-container">
+                {/* 
+                // TODO: To be integrated
                 <IconButton>
                     <CurrencyRupeeOutlined />
                 </IconButton>
@@ -105,7 +109,7 @@ const HomeHeader = () => {
                     <IconButton>
                         <NotificationsNoneOutlined />
                     </IconButton>
-                </Badge>
+                </Badge> */}
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
@@ -130,6 +134,8 @@ const HomeHeader = () => {
                     >
                         My Profile
                     </MenuItem>
+                    {/* 
+                    // TODO: To be integrated
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Settings
@@ -141,7 +147,7 @@ const HomeHeader = () => {
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleClose}>
                         Documentation
-                    </MenuItem>
+                    </MenuItem> */}
                     <Divider sx={{ my: '0 !important' }} />
                     <MenuItem sx={{ py: 0.5 }} onClick={handleLogoutUser}>
                         Log out
@@ -336,14 +342,14 @@ export function AppLayout() {
                 setIsAddClientOpen(true)
             },
         },
-        {
-            isDisabled: isUserLearning,
-            value: 'Service',
-            icon: <Handyman />,
-            onClick: () => {
-                navigate('/services')
-            },
-        },
+        // {
+        //     isDisabled: isUserLearning,
+        //     value: 'Service',
+        //     icon: <Handyman />,
+        //     onClick: () => {
+        //         navigate('/services')
+        //     },
+        // },
         {
             isDisabled: false,
             value: 'Learn',

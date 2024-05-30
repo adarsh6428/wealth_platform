@@ -242,3 +242,64 @@ export const dataForParams = [
         ],
     },
 ]
+
+export const performanceMarks = [
+    {
+        value: 0,
+        label: 'White',
+    },
+    {
+        value: 40,
+        label: 'Green',
+    },
+    {
+        value: 60,
+        label: 'Yellow',
+    },
+    {
+        value: 80,
+        label: 'Black',
+    },
+]
+
+export const beltNameMap = {
+    'White-Belt': {
+        name: 'White Belt',
+        color: '#FFFFFF',
+    },
+    'Green-Belt': {
+        name: 'Green Belt',
+        color: '#75FF93',
+    },
+    'Yellow-Belt': {
+        name: 'Yellow Belt',
+        color: '#EBE31C',
+    },
+    'Black-Belt': {
+        name: 'Black Belt',
+        color: '#33BADD',
+    },
+}
+
+export const performanceDataTierBenefits = [
+    {
+        name: 'Performance Bonuses',
+        info: 'Eligible for lucrative performance bonuses on top of your regular commissions.',
+        applicable: ['White-Belt', 'Green-Belt', 'Yellow-Belt', 'Black-Belt'],
+    },
+    {
+        name: 'Higher commission rates',
+        info: 'You enjoy a high commission structure that rewards your hard work and dedication.',
+        applicable: ['Green-Belt', 'Yellow-Belt', 'Black-Belt'],
+    },
+    {
+        name: 'Health and Wellness Programs',
+        info: 'Take advantage of our wellness initiatives, including gym memberships, fitness classes, and health screenings, all designed to support your overall health.',
+        applicable: ['Yellow-Belt', 'Black-Belt'],
+    },
+    {
+        name: 'Company-sponsored Retreats or Events',
+        info: 'Foster camaraderie with your team through company-sponsored retreats, social events, and conferences. Build strong connections while enjoying exclusive experiences.',
+        applicable: ['Black-Belt'],
+    },
+]

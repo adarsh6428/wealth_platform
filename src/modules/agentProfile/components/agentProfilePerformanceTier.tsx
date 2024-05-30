@@ -19,30 +19,29 @@ import {
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
-import { useEffect } from 'react'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Header } from 'src/components'
-import { TBeltName } from 'src/utilities'
+import { TBeltName, getPerformanceProgressBgColor } from 'src/utilities'
 import { BeltStars, EditorChoiceIcon } from '.'
 import { useAgentProfileBeltPerformance } from '../hooks'
-import { dataForParams } from '../hooks/ParamData.constant'
+import {
+    dataForParams,
+    performanceDataTierBenefits,
+    performanceMarks,
+} from '../hooks/PerformanceData.constant'
 
 export const AgentProfilePerformanceTier = () => {
-    // const now = new Date()
     const theme = useTheme()
     const navigate = useNavigate()
 
     const {
-        marks,
-        beltName,
-        getBgColor,
         contentShow,
         apiBeltData,
         beltNameMap,
         agentDetails,
         currentMenuItem,
         currentParamInfo,
-        dataTierBenefits,
         anchorProspectEl,
         prospectMenuOpen,
         handleContentShow,
@@ -54,7 +53,9 @@ export const AgentProfilePerformanceTier = () => {
         getUserProfilePerformance,
     } = useAgentProfileBeltPerformance()
 
-    useEffect(() => {
+    const beltName = beltNameMap[currentMenuItem].name
+
+    useMemo(() => {
         setCurrentMenuItem(apiBeltData ?? 'White-Belt')
     }, [apiBeltData, setCurrentMenuItem])
 
@@ -164,7 +165,7 @@ export const AgentProfilePerformanceTier = () => {
                                 profilePerformanceRes?.userPerformanceDetails
                                     .performanceValue ?? ''
                             )}
-                            marks={marks}
+                            marks={performanceMarks}
                         />
                     </Box>
                     <Stack className="content-between">
@@ -215,10 +216,11 @@ export const AgentProfilePerformanceTier = () => {
                                         sx={{
                                             width: '100px',
                                             '& .MuiLinearProgress-bar': {
-                                                backgroundColor: getBgColor(
-                                                    item.totalCompleted,
-                                                    item.totalTarget
-                                                ),
+                                                backgroundColor:
+                                                    getPerformanceProgressBgColor(
+                                                        item.totalCompleted,
+                                                        item.totalTarget
+                                                    ),
                                             },
                                         }}
                                     />
@@ -275,7 +277,7 @@ export const AgentProfilePerformanceTier = () => {
                         </Stack>
 
                         <Stack gap={3} mb={3}>
-                            {dataTierBenefits
+                            {performanceDataTierBenefits
                                 .filter((item) =>
                                     item.applicable.includes(currentMenuItem)
                                 )
@@ -380,16 +382,6 @@ export const AgentProfilePerformanceTier = () => {
                             ))
                         )}
                 </Stack>
-                {/* {dataForParams.map((text, index) => (
-                            <>
-                                <ListItem disablePadding sx={{ py: 0.5 }}>
-                                    <ListItemText primary={text} />
-                                </ListItem>
-                                {dataForParams.length !== index + 1 ? (
-                                    <Divider />
-                                ) : null}
-                            </>
-                        ))} */}
             </Drawer>
         </AgentProfilePerformanceTierStyles>
     )

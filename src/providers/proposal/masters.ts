@@ -76,7 +76,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery: '!sessionInfo.IsAssistedJourney',
         ProductId: 0,
     },
@@ -114,7 +114,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadMonths_NRI").find(\'span\').remove();',
         ProductId: 0,
@@ -127,7 +127,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadMonths_NRI").removeClass("col-lg-3 col-md-3").addClass("col-lg-2 col-md-2");',
         ProductId: 0,
@@ -140,7 +140,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadMonthsPH_NRI").find(\'span\').remove();',
         ProductId: 0,
@@ -153,7 +153,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadMonthsPH_NRI").removeClass("col-lg-3 col-md-3").addClass("col-lg-2 col-md-2");',
         ProductId: 0,
@@ -166,7 +166,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadYears_NRI").removeClass("col-lg-3 col-md-3").addClass("col-lg-2 col-md-2");',
         ProductId: 0,
@@ -179,7 +179,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery:
             '$("#controldivDrd_StayAbroadYearsPH_NRI").removeClass("col-lg-3 col-md-3").addClass("col-lg-2 col-md-2");',
         ProductId: 0,
@@ -361,7 +361,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -374,7 +374,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -387,7 +387,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -400,7 +400,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -413,7 +413,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";',
         PrevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
         ProductId: 0,
@@ -894,7 +894,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
         PrevQuery: '$("#controldivGrpLAIndiaAbroad").addClass("p-0");',
         ProductId: 0,
     },
@@ -1084,7 +1084,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: 'val.Drd_CountryOfResidence != "IN"?enable.DrdState=true: "";',
+        Query: 'val.Drd_CountryOfResidence != "IN" ? enable.DrdState=true : "";',
         PrevQuery:
             '$("#Drd_CountryOfResidence").val() != "IN"?$("#DrdState").attr("disabled",false): "";',
         ProductId: 0,
@@ -1246,7 +1246,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.Drd_ITAssessee == "Y" && val.Drd_PremiumPaidBy == "PI" ? val.Drd_PremPayerPANForm60 = "PAN"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : val.Drd_ITAssessee == "N" && val.Drd_PremiumPaidBy == "PI" ? val.Drd_PremPayerPANForm60 = "Form60"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : "";',
         PrevQuery:
             '$("#Drd_ITAssessee").val() == "Y" && $("#Drd_PremiumPaidBy").val()== "PI" ? $("#Drd_PremPayerPANForm60").val("PAN").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change") : $("#Drd_ITAssessee").val() == "N" && $("#Drd_PremiumPaidBy").val()== "PI" ? $("#Drd_PremPayerPANForm60").val("Form60").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change") : "";',
         ProductId: 0,
@@ -1259,7 +1259,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.Drd_ITAssessee == "Y" ? val.Drd_Form60 = "N"; enable.Drd_Form60 = false; change("Drd_Form60"); : val.Drd_ITAssessee == "N" ? val.Drd_Form60 = "Y"; enable.Drd_Form60 = false; change("Drd_Form60"); : val.Drd_Form60 = "-1"; enable.Drd_Form60 = true; change("Drd_Form60");',
         PrevQuery:
             '$("#Drd_ITAssessee").val() == "Y" ? $("#Drd_Form60").val("N").attr("selected","selected").attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Drd_ITAssessee").val() == "N" ? $("#Drd_Form60").val("Y").attr("selected","selected").attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Drd_Form60").val("-1").attr("selected","selected").removeAttr("disabled").trigger("onfocus").trigger("change")',
         ProductId: 0,
@@ -1285,7 +1285,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.Drd_ITAssesseePH == "Y" ? val.Drd_Form60PH = "N"; enable.Drd_Form60PH = false; change("Drd_Form60PH"); : val.Drd_ITAssesseePH == "N" ? val.Drd_Form60PH = "Y"; enable.Drd_Form60PH = false; change("Drd_Form60PH"); : val.Drd_Form60PH = "-1"; enable.Drd_Form60PH = true; change("Drd_Form60PH");',
         PrevQuery:
             '$("#Drd_ITAssesseePH").val() == "Y" ? $("#Drd_Form60PH").val("N").attr("selected","selected").attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Drd_ITAssesseePH").val() == "N" ? $("#Drd_Form60PH").val("Y").attr("selected","selected").attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Drd_Form60PH").val("-1").attr("selected","selected").removeAttr("disabled").trigger("onfocus").trigger("change")',
         ProductId: 0,
@@ -1893,7 +1893,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' -- ',
+        Query: 'val.Drd_PremiumPaidBy == "P" ?  change("Drd_PremiumPaidBy");',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="P"?$("#Drd_PremiumPaidBy").trigger("change"):"";',
         ProductId: 0,
@@ -1906,7 +1906,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' val.Drd_PremiumPaidBy == "PI" && val.Drd_ITAssessee == "Y" ? val.Txt_PayerPAN = val.Txt_YesPANNo; enable.Txt_PayerPAN = false; change("Txt_PayerPAN") : val.Drd_PremiumPaidBy == "P" && val.Drd_ITAssesseePH == "Y" ? val.Txt_PayerPAN = val.Txt_YesPANNoPH; enable.Txt_PayerPAN = false; change("Txt_PayerPAN"); : val.Txt_PayerPAN = ""; enable.Txt_PayerPAN = true; change("Txt_PayerPAN");',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" && $("#Drd_ITAssessee").val() == "Y" ? $("#Txt_PayerPAN").val($("#Txt_YesPANNo").val()).attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Drd_PremiumPaidBy").val()=="P" && $("#Drd_ITAssesseePH").val() == "Y" ? $("#Txt_PayerPAN").val($("#Txt_YesPANNoPH").val()).attr("disabled","disabled").trigger("onfocus").trigger("change") : $("#Txt_PayerPAN").val("").removeAttr("disabled").trigger("onfocus").trigger("change")',
         ProductId: 0,
@@ -1919,7 +1919,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_ITAssessee == "Y" ? val.Txt_PayerPAN = val.Txt_YesPANNo; enable.Txt_PayerPAN = false; change("Txt_PayerPAN") : val.Drd_PremiumPaidBy == "P" && val.Drd_ITAssesseePH == "Y" ? val.Txt_PayerPAN = val.Txt_YesPANNoPH; enable.Txt_PayerPAN = false; change("Txt_PayerPAN"); : val.Txt_PayerPAN = ""; enable.Txt_PayerPAN = true; change("Txt_PayerPAN");',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" && $("#Drd_ITAssessee").val() == "Y" ? $("#Txt_PayerPAN").val($("#Txt_YesPANNo").val()).attr("disabled","disabled").trigger("onfocus").trigger("change"): $("#Drd_PremiumPaidBy").val()=="P" && $("#Drd_ITAssesseePH").val() == "Y" ? $("#Txt_PayerPAN").val($("#Txt_YesPANNoPH").val()).attr("disabled","disabled").trigger("onfocus").trigger("change"):$("#Txt_PayerPAN").val("").removeAttr("disabled").trigger("onfocus").trigger("change");',
         ProductId: 0,
@@ -1932,7 +1932,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.ageDrd_PayerDOB = val.ageTxtDOB; enable.ageDrd_PayerDOB = false : val.Drd_PremiumPaidBy == "P" ? val.ageDrd_PayerDOB = val.ageTxtPHDOB; enable.ageDrd_PayerDOB = false : val.ageDrd_PayerDOB = ""; enable.ageDrd_PayerDOB = true;',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#ageDrd_PayerDOB").val($("#ageTxtDOB").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ?$("#ageDrd_PayerDOB").val($("#ageTxtPHDOB").val()).attr("disabled",true).trigger("onfocus"):$("#ageDrd_PayerDOB").val("").removeAttr("disabled");',
         ProductId: 0,
@@ -1945,7 +1945,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_ITAssessee == "Y" ? val.Drd_PremPayerPANForm60 = "PAN"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60") : val.Drd_PremPayerPANForm60 = "Form60"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : val.Drd_PremiumPaidBy == "P" ? val.Drd_ITAssesseePH == "Y" ? val.Drd_PremPayerPANForm60 = "PAN"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60") : val.Drd_PremPayerPANForm60 = "Form60"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : val.Drd_PremiumPaidBy != "P" && val.Drd_PremiumPaidBy != "PI" ? val.Drd_PremPayerPANForm60 = "-1"; enable.Drd_PremPayerPANForm60 = true; change("Drd_PremPayerPANForm60");',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Drd_ITAssessee").val() == "Y" ? $("#Drd_PremPayerPANForm60").val("PAN").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change"):$("#Drd_PremPayerPANForm60").val("Form60").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change"):"";$("#Drd_PremiumPaidBy").val()=="P" ? $("#Drd_ITAssesseePH").val() == "Y" ? $("#Drd_PremPayerPANForm60").val("PAN").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change"):$("#Drd_PremPayerPANForm60").val("Form60").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change"):"";$("#Drd_PremiumPaidBy").val()!="P" && $("#Drd_PremiumPaidBy").val()!="PI" ? $("#Drd_PremPayerPANForm60").val("-1").attr("selected","selected").trigger("change").removeAttr("disabled"):"";',
         ProductId: 0,
@@ -1958,7 +1958,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_PayerDOB = val.TxtDOB; enable.Drd_PayerDOB = false : val.Drd_PremiumPaidBy == "P" ? val.Drd_PayerDOB = val.TxtPHDOB; enable.Drd_PayerDOB = false : val.Drd_PayerDOB = ""; enable.Drd_PayerDOB = true;',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Drd_PayerDOB").val($("#TxtDOB").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ?$("#Drd_PayerDOB").val($("#TxtPHDOB").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PayerDOB").val("").removeAttr("disabled")',
         ProductId: 0,
@@ -1971,7 +1971,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_PayerGender = val.DrdGender; enable.Drd_PayerGender = false : val.Drd_PremiumPaidBy == "P" ? val.Drd_PayerGender = val.DrdPHGender; enable.Drd_PayerGender = false : val.Drd_PayerGender = "-1"; enable.Drd_PayerGender = true;',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Drd_PayerGender").val($("#DrdGender input:checked").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ? $("#Drd_PayerGender").val($("#DrdPHGender input:checked").val()).attr("disabled",true).trigger("onfocus"): $("#Drd_PayerGender").val("-1").attr("selected","selected").removeAttr("disabled").trigger("onfocus");',
         ProductId: 0,
@@ -1984,7 +1984,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Txt_PayerAddress = val.TxtAddress1+ "," + val.TxtAddress2 + "," + val.TxtAddress3 + "," + val.TxtAddress4 + "," + val.TxtPlace + "," + val.TxtCity+ "," + val.TxtPincode); enable.Txt_PayerAddress = false : val.Drd_PremiumPaidBy == "P" ? val.Txt_PayerAddress = val.TxtAddress1PH + "," + val.TxtAddress2PH+ "," + val.TxtAddress3PH+ "," + val.TxtAddress4PH + "," +  val.TxtPlacePH + "," + val.TxtCityPH + "," + val.TxtPincodePH; enable.Txt_PayerAddress = false : val.Txt_PayerAddress = ""; enable.Txt_PayerAddress = true;',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Txt_PayerAddress").val($("#TxtAddress1").val() + "," + $("#TxtAddress2").val() + "," + $("#TxtAddress3").val() + "," + $("#TxtAddress4").val() + "," +  $("#TxtPlace").val() + "," +$("#TxtCity").val() + "," + $("#TxtPincode").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ? $("#Txt_PayerAddress").val($("#TxtAddress1PH").val() + "," + $("#TxtAddress2PH").val() + "," + $("#TxtAddress3PH").val() + "," + $("#TxtAddress4PH").val() + "," +  $("#TxtPlacePH").val() + "," +$("#TxtCityPH").val() + "," + $("#TxtPincodePH").val()).attr("disabled",true).trigger("onfocus"):$("#Txt_PayerAddress").val("").removeAttr("disabled");',
         ProductId: 0,
@@ -1997,7 +1997,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Txt_PayerName = val.TxtFirstName+" "+ val.TxtLastName; enable.Txt_PayerName = false : val.Drd_PremiumPaidBy == "P" ? val.Txt_PayerName = val.TxtPHFirstName+" "+ val.TxtPHLastName; enable.Txt_PayerName = false : val.Txt_PayerName = ""; enable.Txt_PayerName = true;',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Txt_PayerName").val($("#TxtFirstName").val()+" "+$("#TxtLastName").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ?$("#Txt_PayerName").val($("#TxtPHFirstName").val()+" "+$("#TxtPHLastName").val()).attr("disabled",true).trigger("onfocus"):$("#Txt_PayerName").val("").removeAttr("disabled");',
         ProductId: 0,
@@ -2010,7 +2010,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Txt_PayerPAN_NSDL = val.Txt_YesPANNo_NSDL : val.Drd_PremiumPaidBy == "P" ? val.Txt_PayerPAN_NSDL = val.Txt_YesPANNoPH_NSDL : val.Txt_PayerPAN_NSDL = "";',
         PrevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Txt_PayerPAN_NSDL").val($("#Txt_YesPANNo_NSDL").val()) : $("#Drd_PremiumPaidBy").val()=="P" ? $("#Txt_PayerPAN_NSDL").val($("#Txt_YesPANNoPH_NSDL").val()) : $("#Txt_PayerPAN_NSDL").val("") ',
         ProductId: 0,
@@ -2267,7 +2267,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'hide',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '      ---',
+        Query: '##',
         PrevQuery:
             '$("#radio111M").is(":checked") || ($("#radio111F").is(":checked") && @LI_ENTRY_AGE < 18)',
         ProductId: 0,
@@ -6688,7 +6688,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '##',
+        // TODO: ask sweta what is loader-bg
         PrevQuery:
             '$(".loader-bg").is(":visible") || ($("#Txt_NatureOfDuty").val() != ""  && $("#Txt_NatureOfDuty").is(":disabled")) ?"":($("#Drd_Occupation").val() == "H")?$("#Txt_NatureOfDuty").val("Housewife").trigger("onfocus").trigger("change"):($("#Drd_Occupation").val() == "T")? $("#Txt_NatureOfDuty").val("Student").trigger("onfocus").trigger("change"):($("#Drd_Occupation").val() == "R")? $("#Txt_NatureOfDuty").val("Retired").trigger("onfocus").trigger("change"):($("#Drd_Occupation").val() == "U")? $("#Txt_NatureOfDuty").val("Unemployed").trigger("onfocus").trigger("change"):$("#Txt_NatureOfDuty").val("").prop("disabled",false).trigger("onfocus").trigger("change");',
         ProductId: 0,
@@ -6701,7 +6702,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '## || (val.TxtNatureOfDutyPH == "" && enable.TextNatureOfDutyPH == false) ? "":(val.DrdOccupationPH == "H")?val.TxtNatureOfDutyPH = "Housewife"; change("TxtNatureOfDutyPH");(val.DrdOccupationPH == "T")?val.TxtNatureOfDutyPH = "Student"; change("TxtNatureOfDutyPH"): (val.DrdOccupationPH == "R")?val.TxtNatureOfDutyPH = "Retired"; change("TxtNatureOfDutyPH"):(val.DrdOccupationPH == "U")?val.TxtNatureOfDutyPH = "Unemployed"; change("TxtNatureOfDutyPH"):val.TxtNatureOfDutyPH = ""; enable.TextNatureOfDutyPH = true; change("TxtNatureOfDutyPH");',
+        // TODO: ask sweta what is loader-bg
         PrevQuery:
             '$(".loader-bg").is(":visible") || ($("#TxtNatureOfDutyPH").val() != ""  && $("#TxtNatureOfDutyPH").is(":disabled")) ?"":($("#DrdOccupationPH").val() == "H")?$("#TxtNatureOfDutyPH").val("Housewife").trigger("onfocus").trigger("change"):($("#DrdOccupationPH").val() == "T")? $("#TxtNatureOfDutyPH").val("Student").trigger("onfocus").trigger("change"):($("#DrdOccupationPH").val() == "R")? $("#TxtNatureOfDutyPH").val("Retired").trigger("onfocus").trigger("change"):($("#DrdOccupationPH").val() == "U")? $("#TxtNatureOfDutyPH").val("Unemployed").trigger("onfocus").trigger("change"):$("#TxtNatureOfDutyPH").val("").prop("disabled",false).trigger("onfocus").trigger("change");',
         ProductId: 0,
@@ -6961,7 +6963,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: 'val.Drd_ITAssesseePH == "Y" && val.Drd_PremiumPaidBy == "P" ? val.Drd_PremPayerPANForm60 = "PAN"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : val.Drd_ITAssesseePH == "N" && val.Drd_PremiumPaidBy == "P" ? val.Drd_PremPayerPANForm60 = "Form60"; enable.Drd_PremPayerPANForm60 = false; change("Drd_PremPayerPANForm60"); : ""',
         PrevQuery:
             '$(Drd_ITAssesseePH).val() == "Y" && $("#Drd_PremiumPaidBy").val()== "P" ? $("#Drd_PremPayerPANForm60").val("PAN").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change") : $("#Drd_ITAssesseePH").val() == "N" && $("#Drd_PremiumPaidBy").val()== "P" ? $("#Drd_PremPayerPANForm60").val("Form60").attr("selected","selected").attr("disabled",true).trigger("onfocus").trigger("change") : "";',
         ProductId: 0,
@@ -6974,7 +6976,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '0',
-        Query: '--',
+        Query: '(val.Drd_Occupation == "H" || val.Drd_Occupation == "T" || val.Drd_Occupation == "U" || val.Drd_Occupation == "R") && val.Txt_AnnualIncome == "" &&  ## ? val.Txt_AnnualIncome = "0"; change("Txt_AnnualIncome"); : ""',
+        // TODO: ask sweta what is loader-bg
         PrevQuery:
             '($("#Drd_Occupation").val() == "H" || $("#Drd_Occupation").val() == "T" || $("#Drd_Occupation").val() == "U" || $("#Drd_Occupation").val() == "R") && $("#Txt_AnnualIncome").val()=="" && !$(".loader-bg").is(":visible")? $("#Txt_AnnualIncome").val("0").trigger("onfocus").trigger("change"):"";',
         ProductId: 0,
@@ -6987,7 +6990,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '(val.DrdOccupationPH == "H" || val.DrdOccupationPH == "T" || val.DrdOccupationPH == "R" || val.DrdOccupationPH == "U") ? val.Drd_IndustryTypePH = "171"; enable.Drd_IndustryTypePH = false; change("Drd_IndustryTypePH"); :  ## ? "" : val.Drd_IndustryTypePH = "-1"; enable.Drd_IndustryTypePH = true; change("Drd_IndustryTypePH");',
+        // TODO: ask sweta what is loader-bg
         PrevQuery:
             '($("#DrdOccupationPH").val() == "H" || $("#DrdOccupationPH").val() == "T" || $("#DrdOccupationPH").val() == "R" || $("#DrdOccupationPH").val() == "U")? $("#Drd_IndustryTypePH").val("171").attr("selected","selected").attr("disabled","disabled").trigger("onfocus").trigger("change"):$(".loader-bg").is(":visible")?"":$("#Drd_IndustryTypePH").val("-1").attr("selected","selected").removeAttr("disabled").trigger("onfocus").trigger("change");',
         ProductId: 0,
@@ -7000,7 +7004,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '0',
-        Query: '--',
+        Query: '(val.DrdOccupationPH == "H" || val.DrdOccupationPH == "T" || val.DrdOccupationPH == "R" || val.DrdOccupationPH == "U") && val.TxtAnnualIncomePH == "" &&  ## ? val.TxtAnnualIncomePH = "0"; change("TxtAnnualIncomePH"); : ""',
+        // TODO: ask sweta what is loader-bg
         PrevQuery:
             '($("#DrdOccupationPH").val() == "H" || $("#DrdOccupationPH").val() == "T"|| $("#DrdOccupationPH").val() == "R" || $("#DrdOccupationPH").val() == "U") && $("#TxtAnnualIncomePH").val()=="" && !$(".loader-bg").is(":visible")?$("#TxtAnnualIncomePH").val("0").trigger("onfocus").trigger("change"):"";',
         ProductId: 0,
@@ -7271,7 +7276,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: '["H", "E"].includes(val.Drd_ProposalType) ? val.Drd_IPRelation = "Employer"; enable.Drd_IPRelation = false; : val.Drd_ProposalType == "K" ? val.Drd_IPRelation = "Karta"; enable.Drd_IPRelation = false; : ""',
         PrevQuery:
             '["H","E"].contains($("#Drd_ProposalType").val()) ? $("#Drd_IPRelation").val("Employer").attr("disabled",true).trigger("onfocus") :  $("#Drd_ProposalType").val()=="K" ? $("#Drd_IPRelation").val("Karta").attr("disabled",true).trigger("onfocus") : "";',
         ProductId: 0,
@@ -7296,7 +7301,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: '--attr',
         PrevQuery: 'if (!isInit) {',
         ProductId: 0,
     },
@@ -7308,7 +7313,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if ("@PR_ResidenceStatus" == "NGST" && $("#Drd_PCountryOfResidence").val() == "IN" && IsProposerSame) { $("#DrdSameAddress [value=\'N\']").prop("checked", true).trigger("change"); $("#controldivDrdSameAddress").addClass("hide"); } else { if (!(["60001", "60068"].includes("@PR_ParentID".replace(",", "")) && "@PR_ResidenceStatus" !== "I")) { $("#controldivDrdSameAddress").removeClass("hide"); } $("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#Drd_CountryOfResidence").val($("#Drd_PCountryOfResidence").val()) : ""; }',
         ProductId: 0,
@@ -7321,7 +7326,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if ("@PR_ResidenceStatus" == "NGST" && $("#Drd_PCountryOfResidencePH").val() == "IN") { $("#DrdSameAddressPH [value=\'N\']").prop("checked", true).trigger("change"); $("#controldivDrdSameAddressPH").addClass("hide"); $("#Drd_CountryOfResidencePH").removeClass("disabled");} else {$("#controldivDrdSameAddressPH").removeClass("hide");$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#Drd_CountryOfResidencePH").val($("#Drd_PCountryOfResidencePH").val()) : "";}',
         ProductId: 0,
@@ -7334,7 +7339,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: null,
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if (["-1","0"].every(v=> $.map($("#Drd_ExistingBankAcc option") ,function(x) {return x.value;}).indexOf(v) !== -1) && $("#Drd_ExistingBankAcc option").length == 2) {$("#Drd_ExistingBankAcc").val("0").trigger("change"); $("#controldivDrd_ExistingBankAcc").hide();}',
         ProductId: 0,
@@ -7347,7 +7352,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if (["60001", "60068"].includes("@PR_ParentID".replace(",", "")) && "@PR_ResidenceStatus" !== "I") {  $("#DrdIndiaAbroad [value=\'@LA_ABROAD\']").prop("checked", true).trigger("change");$("#DrdIndiaAbroad input[type=\'radio\']").prop("disabled", true); $("#DrdIndiaAbroad label").css({"cursor":"not-allowed"}); $("#Drd_CountryOfResidence option[value=\'@LI_COR\']").prop("selected", true); $("#Drd_CountryOfResidence").addClass("disabled"); $("#controldivDrdSameAddress").addClass("hide");}',
         ProductId: 0,
@@ -7360,7 +7365,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery: 'if (sessionInfo.JourneyType == "AQJ") {',
         ProductId: 0,
     },
@@ -7372,7 +7377,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '--attr',
         PrevQuery:
             'if(!["H","E","K"].contains($("#Drd_ProposalType").val())){$("#DrdPHSalutation").val($("#DrdPHGender :checked").val() == "M" ? "MR" : $("#DrdPHGender :checked").val() == "F" ? "MRS" : "MX"); $("#DrdPHSalutation option").each(function(i){let itemVal=$(this).val(); $(this).removeAttr("hidden").removeAttr("disabled"); if (($("#DrdPHGender :checked").val() == "M" && (["MISS", "MRS", "MX"].includes(itemVal))) || ($("#DrdPHGender :checked").val() == "F" && (["MASTER", "MR", "SIR", "MX"].includes(itemVal))) || ($("#DrdPHGender :checked").val() == "T" && (["MASTER", "MR", "SIR", "MISS", "MRS"].includes(itemVal)))) {$(this).prop("disabled", true).prop("hidden", true);}});}',
         ProductId: 0,
@@ -7385,7 +7390,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if("@PR_ResidenceStatus" == "I"){$("#Txt_PayerAccType option[value=\'NRE\']").remove(); $("#Txt_PayerAccType option[value=\'NRO\']").remove();}',
         ProductId: 0,
@@ -7398,7 +7403,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if("@PR_ResidenceStatus" == "NGST") { if(IsProposerSame){$("#controldivDrdSameAddress").addClass("hide");}else{$("#controldivDrdSameAddressPH").addClass("hide");} }',
         ProductId: 0,
@@ -7411,7 +7416,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if("@PR_ResidenceStatus" == "NGST"){$("#Drd_TypeOfAccount_NRI option[value=\'Savings\']").remove(); $("#Drd_TypeOfAccount_NRI option[value=\'Current\']").remove(); $("#Drd_TypeOfAccount_NRI option[value=\'Other\']").remove(); }',
         ProductId: 0,
@@ -7424,7 +7429,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if("@PR_ResidenceStatus" == "NGST"){$("#Drd_TypeOfAccountPH_NRI option[value=\'Savings\']").remove(); $("#Drd_TypeOfAccountPH_NRI option[value=\'Current\']").remove(); $("#Drd_TypeOfAccountPH_NRI option[value=\'Other\']").remove(); }',
         ProductId: 0,
@@ -7437,7 +7442,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if($("#Drd_CountryOfResidence").val() == "IN") { $("#Drd_CountryIPMailing").val("IN").attr("selected", "selected").attr("disabled", "disabled").trigger("onfocus").trigger("change");   } else if (!isInit)   { $("#Drd_CountryIPMailing").val($("#Drd_CountryOfResidence").val()).attr("selected","selected").removeAttr("disabled").trigger("onfocus").trigger("change");   }',
         ProductId: 0,
@@ -7450,7 +7455,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '--attr',
         PrevQuery:
             'if($("#Drd_DiagnosedBefore60").length){$("#RepeaterFamilyHistory div.card-head.primary-text").text("Give Details of the family members who were diagnosed")}',
         ProductId: 0,
@@ -7463,7 +7468,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if($("#Drd_EIAFLag").val() == \'N\' && sessionInfo.IsAssistedJourney)',
         ProductId: 0,
@@ -7476,7 +7481,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '--attr',
         PrevQuery:
             'if($("#Drd_ITAssessee").val()=="Y"){$("#controldivTxt_YesPANNo").show(); $("#Txt_YesPANNo").parent("div:first").removeClass("xmark-icon exclamation-icon check-icon");$("#Txt_YesPANNo").siblings(\'.message\').text("");   if($("#Txt_YesPANNo").val()=="" && $("#Txt_YesPANNo").is(":disabled")) { $("#Txt_YesPANNo").removeAttr("disabled")}}else{$("#controldivTxt_YesPANNo").hide();$("#Txt_YesPANNo").val("").trigger("change")}',
         ProductId: 0,
@@ -7489,7 +7494,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: ' --',
+        Query: ' --attr',
         PrevQuery:
             'if($("#Drd_ITAssesseePH").val()=="Y"){$("#controldivTxt_YesPANNoPH").show(); $("#Txt_YesPANNoPH").parent("div:first").removeClass("xmark-icon exclamation-icon check-icon"); $("#Txt_YesPANNoPH").siblings(".message").text(""); if($("#Txt_YesPANNoPH").val()==""&&$("#Txt_YesPANNoPH").is(":disabled")){$("#Txt_YesPANNoPH").removeAttr("disabled")}}else{$("#controldivTxt_YesPANNoPH").hide();$("#Txt_YesPANNoPH").val("").trigger("change")}',
         ProductId: 0,
@@ -7502,7 +7507,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: ' ',
-        Query: '--',
+        Query: '--attr',
         PrevQuery:
             'if($("#Drd_StayAbroadYears_NRI").val() == "0"){$("#Drd_StayAbroadMonths_NRI option[value=\'0\']").hide();$("#Drd_StayAbroadMonths_NRI").val("-1").change();} else {$("#Drd_StayAbroadMonths_NRI option[value=\'0\']").show() }',
         ProductId: 0,
@@ -7515,7 +7520,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: ' ',
-        Query: '--',
+        Query: 'val.Drd_StayAbroadYearsPH_NRI == "0" ? show.Drd_StayAbroadMonthsPH_NRI = false; val.Drd_StayAbroadMonthsPH_NRI = "-1"; change("Drd_StayAbroadMonthsPH_NRI"); : show.Drd_StayAbroadMonthsPH_NRI = true;',
         PrevQuery:
             'if($("#Drd_StayAbroadYearsPH_NRI").val() == "0"){$("#Drd_StayAbroadMonthsPH_NRI option[value=\'0\']").hide();$("#Drd_StayAbroadMonthsPH_NRI").val("-1").change();} else {$("#Drd_StayAbroadMonthsPH_NRI option[value=\'0\']").show() }',
         ProductId: 0,
@@ -7554,7 +7559,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         Action: 'attribute',
         PrePopulate: false,
         PrePopulateValue: '',
-        Query: '--',
+        Query: '--attr',
         PrevQuery: 'if(["H","E","K"].contains($("#Drd_ProposalType").val())){',
         ProductId: 0,
     },
@@ -7606,6 +7611,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         Query: ' --',
+        // TODO: need to ask for the value of sessionInfo.IsAssistedJourney
         PrevQuery:
             'if(sessionInfo.IsAssistedJourney == true)    {     $("#Txt_BALICEmpProfileNo").val(sessionInfo.CreatedBy); $("#Txt_BALICEmpProfileNo").prop(\'disabled\', true);    }',
         ProductId: 0,

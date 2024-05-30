@@ -112,13 +112,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             ...savedValues,
         })
     }
-
+    // * to fetch all proposal form data
     const getInitialProposalValues = useQuery(
         ['getProposalFormData', proposalId],
         () =>
             authAxios.post(
                 getApiUrl('getProposalFormData', {
                     productId: '60020',
+                    // TODO: productId will be dynamic in future
                     partnerId: '1',
                     sameProposer: '1',
                 })
@@ -191,6 +192,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             onError: (error) => console.log(error),
         }
     )
+    // * for saved previous data
     const getAllPFProposalFormData = useQuery(
         ['getAllPFProposalFormData', proposalId],
         () =>

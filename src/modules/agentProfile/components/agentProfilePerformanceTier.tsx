@@ -13,9 +13,11 @@ import {
     MenuItem,
     Slider,
     Stack,
+    Tooltip,
     Typography,
     linearProgressClasses,
     styled,
+    tooltipClasses,
     useTheme,
 } from '@mui/material'
 import { format } from 'date-fns'
@@ -203,27 +205,56 @@ export const AgentProfilePerformanceTier = () => {
                                             {item.parametername}
                                         </Typography>
                                     </Stack>
-                                    <LinearProgress
-                                        variant="determinate"
-                                        value={
-                                            item.totalCompleted === 0 ||
-                                            item.totalTarget === 0
-                                                ? 0
-                                                : (item.totalCompleted /
-                                                      item.totalTarget ?? 0) *
-                                                  100
-                                        }
+                                    <Tooltip
+                                        title={`${Math.trunc(item.totalCompleted * 100) / 100} / ${Math.trunc(item.totalTarget * 100) / 100}`}
+                                        placement="left"
+                                        arrow
+                                        disableFocusListener
+                                        enterTouchDelay={0}
                                         sx={{
-                                            width: '100px',
-                                            '& .MuiLinearProgress-bar': {
-                                                backgroundColor:
-                                                    getPerformanceProgressBgColor(
-                                                        item.totalCompleted,
-                                                        item.totalTarget
-                                                    ),
+                                            '&.MuiTooltip-tooltip': {
+                                                // backgroundColor: 'white',
                                             },
                                         }}
-                                    />
+                                        slotProps={{
+                                            popper: {
+                                                sx: {
+                                                    [`& .${tooltipClasses.arrow}`]:
+                                                        {
+                                                            color: 'common.darkBlue',
+                                                        },
+                                                    [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
+                                                        {
+                                                            marginRight: 1,
+                                                            backgroundColor:
+                                                                'common.darkBlue',
+                                                        },
+                                                },
+                                            },
+                                        }}
+                                    >
+                                        <LinearProgress
+                                            variant="determinate"
+                                            value={
+                                                item.totalCompleted === 0 ||
+                                                item.totalTarget === 0
+                                                    ? 0
+                                                    : (item.totalCompleted /
+                                                          item.totalTarget ??
+                                                          0) * 100
+                                            }
+                                            sx={{
+                                                width: '100px',
+                                                '& .MuiLinearProgress-bar': {
+                                                    backgroundColor:
+                                                        getPerformanceProgressBgColor(
+                                                            item.totalCompleted,
+                                                            item.totalTarget
+                                                        ),
+                                                },
+                                            }}
+                                        />
+                                    </Tooltip>
                                 </Stack>
                                 {index <
                                     (profilePerformanceRes?.beltCalculations

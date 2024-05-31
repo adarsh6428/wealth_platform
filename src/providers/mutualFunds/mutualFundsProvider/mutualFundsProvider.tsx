@@ -162,7 +162,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const removeFromMFCart = useMutation(
         ['removeFromMFCart'],
         (id: number) =>
-            authAxios.patch(
+            authAxios.post(
                 getApiUrl('removeFromMFCart', { id: id.toString() })
             ),
 
@@ -178,7 +178,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const selectMFCart = useMutation(
         ['selectMFCart'],
         (cartId: number) =>
-            authAxios.patch(
+            authAxios.post(
                 getApiUrl('selectMFCart', { cartId: cartId.toString() })
             ),
 
@@ -195,7 +195,7 @@ export const MutualFundsProvider: FC<PropsWithChildren> = () => {
     const unselectMFCart = useMutation(
         ['unselectMFCart'],
         (data: IUnselectCart) =>
-            authAxios.patch(
+            authAxios.post(
                 getApiUrl('unselectMFCart', {
                     cartId: data.cartId,
                     user: data.user,

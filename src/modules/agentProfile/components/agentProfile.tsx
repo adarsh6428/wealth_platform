@@ -18,13 +18,17 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useAgentContext, useLoginStore } from 'src/providers'
-
-import { useAgentProfile } from '..'
-import { BeltStars } from './BeltStars'
+import {
+    BeltStars,
+    EditorChoiceIcon,
+    useAgentProfile,
+    useAgentProfileBeltPerformance,
+} from '..'
 
 const getColorRank = (value: number) => {
     switch (true) {
@@ -50,6 +54,7 @@ export const AgentMainProfile = () => {
     // const [contentShow, setContentShow] = useState<boolean>(false)
     // const { profilePerformanceRes } = useAgentProfile()
     const { productivityRank, totalAgents, prospectCount } = useAgentProfile()
+    const { apiBeltData, beltNameMap } = useAgentProfileBeltPerformance()
 
     const handleProfileDialogOpen = () => {
         setIsProfileDetailsDialogOpen(!isProfileDetailsDialogOpen)
@@ -140,8 +145,7 @@ export const AgentMainProfile = () => {
                         <Typography variant="h5">
                             Overall Performance Ranking
                         </Typography>
-                        <Typography
-                            variant="body2"
+                        <IconButton
                             onClick={() =>
                                 navigate(
                                     `/${userLoggedInData?.userid}/agent-profile/performance-tier`
@@ -149,7 +153,7 @@ export const AgentMainProfile = () => {
                             }
                         >
                             <East className="east-icon" />
-                        </Typography>
+                        </IconButton>
                     </Stack>
                     <Stack flexDirection="row">
                         <Box
@@ -173,23 +177,26 @@ export const AgentMainProfile = () => {
                         >
                             <Stack justifyContent="space-between">
                                 <Stack gap={0.5}>
-                                    <Box
-                                        sx={{ width: '24px', height: '24px' }}
-                                        component="img"
-                                        src="/assets/images/editor_choice.svg"
+                                    <EditorChoiceIcon
+                                        color={beltNameMap[apiBeltData]?.color}
                                     />
-                                    <Typography variant="h4" color="yellow">
-                                        Yellow Belt
+                                    <Typography
+                                        variant="h4"
+                                        color={beltNameMap[apiBeltData]?.color}
+                                    >
+                                        {beltNameMap[apiBeltData]?.name}
                                     </Typography>
                                 </Stack>
                                 <Typography
                                     variant="caption"
                                     sx={{ opacity: 0.5 }}
                                 >
-                                    Since 1-May-24
+                                    {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
                                 </Typography>
                             </Stack>
-                            <BeltStars />
+                            <BeltStars
+                                color={beltNameMap[apiBeltData]?.color}
+                            />
                         </Card>
                         <Box
                             component="img"

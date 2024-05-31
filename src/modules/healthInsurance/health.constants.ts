@@ -1,21 +1,28 @@
-// TODO: Update to label value @PR_SA
 export const SumAssuredOptions = [
-    'Any',
-    '5L',
-    '10L',
-    '15L',
-    'Choose Yours (Enter Value)',
+    {
+        label: 'Any',
+        value: 'Any',
+    },
+    {
+        label: '5L',
+        value: '500000',
+    },
+    {
+        label: '10L',
+        value: '1000000',
+    },
+    {
+        label: '15L',
+        value: '1500000',
+    },
+    {
+        label: 'Choose Yours (Enter Value)',
+        value: 'Custom',
+    },
 ]
 
+// TODO: Integrate waiting Period Options
 export const WaitingPeriodOptions = ['Any', '1Y', '2Y', '3Y']
-
-// TODO: To be removed
-export const InsurerFilterOptions = [
-    'Any',
-    'Aditya Birla',
-    'DIGIT',
-    'HDFC ERGO',
-]
 
 export const diseases = [
     {
@@ -151,7 +158,7 @@ export const HealthFeaturesPreferencesList = [
     },
 ]
 
-// TODO: to be removed
+// TODO: to be removed, Need API
 export const HospitalsInArea = [
     {
         id: 1,
@@ -244,102 +251,8 @@ export const HospitalsInArea = [
     },
 ]
 
-export const insureGroup = [
-    {
-        label: 'User',
-        insurerCategory: 'user',
-        isActive: true,
-        insurerMember: [
-            {
-                label: 'You',
-                memberType: 'you',
-                dob: '',
-                isActive: true,
-            },
-            {
-                label: 'Spouse',
-                memberType: 'spouse',
-                dob: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'Children',
-        insurerCategory: 'child',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Son',
-                memberType: 'son',
-                dob: '',
-                isActive: false,
-            },
-            {
-                label: 'Daughter',
-                memberType: 'daughter',
-                dob: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'Parents',
-        insurerCategory: 'parents',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Father',
-                memberType: 'father',
-                dob: '',
-                isActive: false,
-            },
-            {
-                label: 'Mother',
-                memberType: 'mother',
-                dob: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'Grand Parent',
-        insurerCategory: 'grandparent',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Grand Father',
-                memberType: 'gfather',
-                dob: '',
-                isActive: false,
-            },
-            {
-                label: 'Grand Mother',
-                value: 'gmother',
-                dob: '',
-                isActive: false,
-            },
-        ],
-    },
-    {
-        label: 'In-Laws',
-        insurerCategory: 'inlaws',
-        isActive: false,
-        insurerMember: [
-            {
-                label: 'Father in Law',
-                memberType: 'fatherinlaw',
-                dob: '',
-                isActive: false,
-            },
-            {
-                label: 'Mother in Law',
-                memberType: 'motherinlaw',
-                dob: '',
-                isActive: false,
-            },
-        ],
-    },
-]
-
-export const insureGroupAllowDuplicate: string[] = ['child']
+export const insuranceTypeValue = {
+    ACC: 'Personal Accident',
+    CI: 'Critical Illness',
+    INDM: 'Indemnity',
+}

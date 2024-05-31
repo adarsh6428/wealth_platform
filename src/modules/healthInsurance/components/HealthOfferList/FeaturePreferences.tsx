@@ -14,21 +14,21 @@ import {
 } from '@mui/material'
 import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { useHealthContext } from 'src/providers/health'
-import { HealthFeaturesPreferencesList } from '../health.constants'
+import { HealthFeaturesPreferencesList } from '../../health.constants'
 
-interface HealthFeaturePreferencesProps {
+export const HealthFeaturePreferences = ({
+    isDialogOpen,
+    onCloseDialog,
+    selectedFeatures,
+    handleFeaturePreferenceChange,
+}: {
     isDialogOpen: boolean
     onCloseDialog: () => void
-}
-
-export const HealthFeaturePreferences: React.FC<
-    HealthFeaturePreferencesProps
-> = ({ isDialogOpen, onCloseDialog }) => {
+    selectedFeatures: string[]
+    handleFeaturePreferenceChange: (title: string) => void
+}) => {
     const { insuranceType } = useParams()
     const { isMobile, isDesktop } = useViewPort()
-
-    const { selectedFeatures, handleCheckboxChange } = useHealthContext()
 
     return (
         <Dialog
@@ -63,6 +63,7 @@ export const HealthFeaturePreferences: React.FC<
                     </IconButton>
                 </DialogTitle>
 
+                {/* // TODO:Integrate the data from API waiting till CORS error */}
                 {HealthFeaturesPreferencesList.map((feature) => (
                     <Stack className="label-content" key={feature.id}>
                         <label
@@ -96,7 +97,9 @@ export const HealthFeaturePreferences: React.FC<
                             }}
                             label=""
                             labelPlacement="start"
-                            onChange={() => handleCheckboxChange(feature.title)}
+                            onChange={() =>
+                                handleFeaturePreferenceChange(feature.title)
+                            }
                         />
                     </Stack>
                 ))}

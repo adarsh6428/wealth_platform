@@ -17,14 +17,17 @@ import { DateInput } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { EHealthInsuranceMemberSteps, useHealthContext } from 'src/providers'
 import { calculateAge } from 'src/utilities'
-import { insureGroup, insureGroupAllowDuplicate } from '../health.constants'
-import { useHealthApiValues } from '../hooks'
+import {
+    insureGroupAllowDuplicate,
+    useHealthApiValues,
+    useInsureGroup,
+} from '../../hooks'
 
 export function HealthMemberCover() {
-    const { isDesktop } = useViewPort()
-    const updateHealthObject = useHealthApiValues()
-
     const form = useFormContext()
+    const { isDesktop } = useViewPort()
+    const insureGroup = useInsureGroup()
+    const updateHealthObject = useHealthApiValues()
 
     const handleDuplicate = (index: number, i: number) => {
         const currentValues = form.getValues('insurerMemberGroup')
@@ -80,7 +83,7 @@ export function HealthMemberCover() {
                     if (group.isActive && group.insurerMember) {
                         group.insurerMember.forEach((member) => {
                             if (member.isActive) {
-                                const age = calculateAge(member.dob)
+                                const age = calculateAge(member.dob ?? '')
                                 const dob = member.dob
                                     ? new Date(member.dob)
                                     : null
@@ -109,8 +112,7 @@ export function HealthMemberCover() {
                                         value: age < 18 ? 'C' : 'A',
                                     },
                                     {
-                                        // TODO: New Object is not having the 'INSUREDRELATIONSHIP' to be replaced with @INSURED_RD_CI_SA
-                                        key: '@INSURED_RD_CI_SA',
+                                        key: '@INSURED_RD_CI_SA', // Redudant
                                         value: '',
                                         // group.label === 'User'
                                         //     ? 'SELF'
@@ -125,7 +127,7 @@ export function HealthMemberCover() {
                     }
                 })
             }
-            // TODO: test the selectedCheckboxes data
+
             updateHealthObject('InsuredDetails', selectedCheckboxes)
             setActiveStep(EHealthInsuranceMemberSteps.otherDetails)
         }

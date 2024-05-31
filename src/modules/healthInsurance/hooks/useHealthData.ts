@@ -3,14 +3,15 @@ import { useState } from 'react'
 import { useQuery } from 'react-query'
 import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { IHealthApiSetObjectState, useHealthContext } from 'src/providers'
-import { ProductSuggestionResponse } from 'src/utilities/types/healthInsurance.types'
+import { useHealthContext } from 'src/providers'
 
 export const useHealthApiRequest = () => {
-    const { apiHealthData } = useHealthContext()
-    const [healthProductSuggestion, setHealthProductSuggestion] = useState<
-        ProductSuggestionResponse['Card']
-    >([])
+    const {
+        apiHealthData,
+        healthProductSuggestionList,
+        setHealthProductSuggestionList,
+        // setHealthFeaturesPreferencesList,
+    } = useHealthContext()
 
     const customProductSuggestion = useQuery(
         ['healthGetProductSuggestion'],
@@ -21,33 +22,34 @@ export const useHealthApiRequest = () => {
             ),
         {
             onSuccess: (res) => {
-                setHealthProductSuggestion(res.data.Card)
+                setHealthProductSuggestionList(res.data.response.card)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
             },
+            enabled: apiHealthData.InsuredDetails.length > 0,
         }
     )
 
-    const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
-        useState('')
+    // TODO: Move the Card state to health provider
+    // TODO: Cors Error
+
     const getProductFeaturesList = useQuery(
         ['getProductFeaturesList'],
         () => authAxios.get(getApiUrl('getProductFeaturesList')),
         {
             onSuccess: (res) => {
+                // setHealthFeaturesPreferencesList(res.data.response)
                 console.log(res)
             },
         }
     )
 
-    // const []
-
     return {
-        healthProductSuggestion,
+        healthProductSuggestionList,
         customProductSuggestion,
         getProductFeaturesList,
-        healthFeaturesPreferencesList,
+        // healthFeaturesPreferencesList,
     }
 }
 
@@ -68,8 +70,7 @@ export const useCustomHealthProductRequest = () => {
                 }),
                 {
                     headers: {
-                        APIKey: (apiHealthData as IHealthApiSetObjectState)
-                            ?.APIKey,
+                        APIKey: apiHealthData?.APIKey,
                     },
                 }
             ),

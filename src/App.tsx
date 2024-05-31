@@ -524,60 +524,61 @@ function App() {
                                                             <PaymentFailed />
                                                         }
                                                     />
-                                                </Route>
-
-                                                {/* Health Pages */}
-                                                <Route
-                                                    element={<HealthProvider />}
-                                                >
+                                                    {/* Health Pages */}
                                                     <Route
-                                                        path="/:customerId/health-insurance/:insuranceType"
                                                         element={
-                                                            <HealthCoverage />
+                                                            <HealthProvider />
                                                         }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/:insuranceType/coverage-steps"
-                                                        element={
-                                                            <HealthMemberStepper />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/:insuranceType/plans"
-                                                        element={
-                                                            <HealthInsuranceOffers />
-                                                        }
-                                                    />
-                                                    {/*
+                                                    >
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType"
+                                                            element={
+                                                                <HealthCoverage />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/coverage-steps"
+                                                            element={
+                                                                <HealthMemberStepper />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/:insuranceType/plans"
+                                                            element={
+                                                                <HealthInsuranceOffers />
+                                                            }
+                                                        />
+                                                        {/*
                                                     // TODO: Update URL to include the plan ID?
                                                     */}
-                                                    <Route
-                                                        path="/:customerId/health-insurance/health-plan-details"
-                                                        element={
-                                                            <HealthPlanDetails />
-                                                        }
-                                                    />
-                                                    {/*
+                                                        <Route
+                                                            path="/:customerId/health-insurance/health-plan-details"
+                                                            element={
+                                                                <HealthPlanDetails />
+                                                            }
+                                                        />
+                                                        {/*
                                                     // TODO: To include the product id
                                                     */}
-                                                    <Route
-                                                        path="/:customerId/health-insurance/customise-health-plan"
-                                                        element={
-                                                            <CustomiseHealthPlan />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/premium-breakup"
-                                                        element={
-                                                            <PremiumBreakup />
-                                                        }
-                                                    />
-                                                    <Route
-                                                        path="/:customerId/health-insurance/health-proposal-form"
-                                                        element={
-                                                            <ProposalForm />
-                                                        }
-                                                    />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/customise-health-plan"
+                                                            element={
+                                                                <CustomiseHealthPlan />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/premium-breakup"
+                                                            element={
+                                                                <PremiumBreakup />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/health-insurance/health-proposal-form"
+                                                            element={
+                                                                <ProposalForm />
+                                                            }
+                                                        />
+                                                    </Route>
                                                 </Route>
                                             </Route>
                                         </Route>

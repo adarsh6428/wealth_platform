@@ -204,38 +204,41 @@ export const CustomiseHealthPlan = () => {
                             Riders
                         </Typography>
 
-                        {ProductRiderMap.map((rider) =>
-                            rider.CoverageType === selectedCoverType ? (
-                                <Box key={rider.ProductName}>
-                                    <Stack className="card-checkbox-grid">
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox color="secondary" />
-                                            }
-                                            sx={{
-                                                '& .MuiButtonBase-root': {
-                                                    color: 'common.white',
-                                                },
-                                            }}
-                                            label=""
-                                        />
-                                        <Typography className="side-text">
-                                            TO BE CALCULATED
-                                        </Typography>
-                                    </Stack>
+                        {
+                            // TODO: Remove the ProductRiderMap
+                            ProductRiderMap.map((rider) =>
+                                rider.CoverageType === selectedCoverType ? (
+                                    <Box key={rider.ProductName}>
+                                        <Stack className="card-checkbox-grid">
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox color="secondary" />
+                                                }
+                                                sx={{
+                                                    '& .MuiButtonBase-root': {
+                                                        color: 'common.white',
+                                                    },
+                                                }}
+                                                label=""
+                                            />
+                                            <Typography className="side-text">
+                                                TO BE CALCULATED
+                                            </Typography>
+                                        </Stack>
 
-                                    <Typography fontWeight={700}>
-                                        {rider.ProductName}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ marginTop: '5px' }}
-                                    >
-                                        Test
-                                    </Typography>
-                                </Box>
-                            ) : null
-                        )}
+                                        <Typography fontWeight={700}>
+                                            {rider.ProductName}
+                                        </Typography>
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ marginTop: '5px' }}
+                                        >
+                                            Test
+                                        </Typography>
+                                    </Box>
+                                ) : null
+                            )
+                        }
 
                         {/* <Box>
                             <Stack className="card-checkbox-grid">

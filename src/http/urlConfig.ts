@@ -108,7 +108,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
 
     // Health
-    healthGetProductSuggestion: `${HEALTH_BASE_URL}/NSureServices.svc/GetProductSuggestion`,
+    healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
     healthProductInput: `${HEALTH_BASE_URL}/NsureServices.svc/ProductInput?ProductID=${apiArgs?.productID}`,
     getProductFeaturesList: `${HEALTH_BASE_URL}/NSureServices.svc/FetchFeatureDetails`,
 

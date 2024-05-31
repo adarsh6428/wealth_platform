@@ -1,5 +1,10 @@
 import { createContext, useContext } from 'react'
-import { IFilterHealthValues } from 'src/utilities'
+import {
+    IFilterHealthValues,
+    Nullable,
+    ProductSuggestionsData,
+} from 'src/utilities'
+import { healthInitialApiObject } from './healthApiObject'
 
 export enum EHealthInsuranceMemberSteps {
     insureMember = 'Member to Insure',
@@ -18,8 +23,8 @@ export interface IHealthContext {
     activeStep: EHealthInsuranceMemberSteps
     setActiveStep: (step: EHealthInsuranceMemberSteps) => void
     selectedFeatures: string[]
-    handleCheckboxChange: (title: string) => void
-    apiHealthData: object
+    handleFeaturePreferenceChange: (title: string) => void
+    apiHealthData: IHealthApiSetObjectState
     setApiHealthData: React.Dispatch<
         React.SetStateAction<IHealthApiSetObjectState>
     >
@@ -27,14 +32,22 @@ export interface IHealthContext {
     setHealthFilterValues: React.Dispatch<
         React.SetStateAction<IFilterHealthValues>
     >
+    healthProductSuggestionList: Nullable<ProductSuggestionsData[]>
+    setHealthProductSuggestionList: React.Dispatch<
+        React.SetStateAction<Nullable<ProductSuggestionsData[]>>
+    >
+    healthFeaturesPreferencesList: string
+    setHealthFeaturesPreferencesList: React.Dispatch<
+        React.SetStateAction<string>
+    >
 }
 
 const initialHealthContext: IHealthContext = {
     activeStep: EHealthInsuranceMemberSteps.insureMember,
     setActiveStep: () => {},
     selectedFeatures: [],
-    handleCheckboxChange: () => {},
-    apiHealthData: {},
+    handleFeaturePreferenceChange: () => {},
+    apiHealthData: healthInitialApiObject,
     setApiHealthData: () => {},
     healthFilterValues: {
         sumAssured: 'Any',
@@ -42,6 +55,10 @@ const initialHealthContext: IHealthContext = {
         insurer: ['Any'],
     },
     setHealthFilterValues: () => {},
+    healthProductSuggestionList: null,
+    setHealthProductSuggestionList: () => {},
+    healthFeaturesPreferencesList: '',
+    setHealthFeaturesPreferencesList: () => {},
 }
 
 export const HealthContext = createContext<IHealthContext>(initialHealthContext)

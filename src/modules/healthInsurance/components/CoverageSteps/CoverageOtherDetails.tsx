@@ -18,13 +18,9 @@ import {
     TextInput,
 } from 'src/components'
 import { useClientFamily } from 'src/modules/clientProfile'
-import {
-    IHealthApiSetObjectState,
-    useCustomerContext,
-    useHealthContext,
-} from 'src/providers'
-import { diseases } from '../health.constants'
-import { useHealthApiValues } from '../hooks'
+import { useCustomerContext, useHealthContext } from 'src/providers'
+import { diseases } from '../../health.constants'
+import { useHealthApiValues } from '../../hooks'
 
 export const HealthInsuranceOtherDetails = () => {
     const navigate = useNavigate()
@@ -64,26 +60,31 @@ export const HealthInsuranceOtherDetails = () => {
     }
 
     const handleHealthFormSubmit = () => {
-        form.handleSubmit(
-            (values) => {
-                // Update the Coverage Type on health obj
-                const updatedValueCoverage = values.coverType
-                const updatedPolicyDetails = (
-                    apiHealthData as IHealthApiSetObjectState
-                ).PolicyDetails.map((entry) =>
+        form.handleSubmit((values) => {
+            // Update the Coverage Type on health obj
+            // TODO: maybe have to handle data in future, so save in provider
+            const updatedValueCoverage = values.coverType
+            let updatedPolicyDetails = apiHealthData.PolicyDetails.map(
+                (entry) =>
                     entry.key === '@COVERAGETYPE'
                         ? { ...entry, value: updatedValueCoverage }
                         : entry
-                )
+            )
 
-                // TODO: Sent dieseases & options somewhere?
-                updateHealthObject('PolicyDetails', updatedPolicyDetails)
-                navigate(
-                    `/${customerId}/health-insurance/${insuranceType}/plans`
-                )
-            },
-            (err) => console.log(err)
-        )()
+            const isHavingDiseases = values.insuredMembersDiseases.find(
+                (item: { diseaseName: string }) =>
+                    item.diseaseName === 'None of Above'
+            )
+                ? 'N'
+                : 'Y'
+            updatedPolicyDetails = apiHealthData.PolicyDetails.map((entry) =>
+                entry.key === '@PED'
+                    ? { ...entry, value: isHavingDiseases }
+                    : entry
+            )
+            updateHealthObject('PolicyDetails', updatedPolicyDetails)
+            navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
+        })()
     }
 
     const proposerInsuredOptions = [
@@ -121,12 +122,16 @@ export const HealthInsuranceOtherDetails = () => {
                             divider
                             variant="light"
                             options={[
-                                // TODO: to show INDI only if 1 user is selected on Frontend
-                                // TODO: more than 1 selected need to hide the option
-                                {
-                                    label: 'Individual',
-                                    value: 'INDI',
-                                },
+                                // Show INDI when only 1 is selected
+                                ...(apiHealthData.InsuredDetails.length === 1
+                                    ? [
+                                          {
+                                              label: 'Individual',
+                                              value: 'INDI',
+                                          },
+                                      ]
+                                    : []),
+
                                 {
                                     label: 'Family Floater',
                                     value: 'INFF',

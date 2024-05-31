@@ -12,6 +12,7 @@ import {
     styled,
     useTheme,
 } from '@mui/material'
+import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
 import {
@@ -21,45 +22,140 @@ import {
     TextInput,
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
-import { yup } from 'src/utilities'
-import {
-    InsurerFilterOptions,
-    SumAssuredOptions,
-    WaitingPeriodOptions,
-} from '../health.constants'
+import { useHealthContext } from 'src/providers'
+import { IFilterHealthValues, yup } from 'src/utilities'
+import { SumAssuredOptions, WaitingPeriodOptions } from '../../health.constants'
+import { useHealthApiValues } from '../../hooks'
 
-interface HealthInsuranceFilterProps {
-    isDialogOpen: boolean
-    onCloseDialog: () => void
+interface PolicyDetail {
+    key: string
+    value: string
 }
 
-export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
+export const OfferListFilters = ({
     isDialogOpen,
     onCloseDialog,
+    healthFilterValues,
+    setHealthFilterValues,
+    insurerList,
+}: {
+    isDialogOpen: boolean
+    onCloseDialog: () => void
+    healthFilterValues: IFilterHealthValues
+    setHealthFilterValues: React.Dispatch<SetStateAction<IFilterHealthValues>>
+    insurerList: string[]
 }) => {
     const theme = useTheme()
     const { isMobile, isDesktop } = useViewPort()
     const { insuranceType } = useParams()
+    const updateHealthObject = useHealthApiValues()
+    const { apiHealthData } = useHealthContext() // TODO: have to move this obj to offer list hook & update HealthObject
 
     const healthFilterForm = useForm({
-        defaultValues: {
-            sumAssured: 'Any',
-            sumAssuredInput: '1000',
-            waitingPeriod: 'Any',
-            insurer: ['Any'],
-        },
+        defaultValues: healthFilterValues,
         resolver: yupResolver(
             yup.object({
                 sumAssured: yup.string().required(),
                 sumAssuredInput: yup.string(),
                 waitingPeriod: yup.string().required(),
-                insurer: yup.array().of(yup.string()).min(1),
+                insurer: yup.array().of(yup.string()).required().min(1),
             })
         ),
     })
 
     const handleResetValues = () => {
         healthFilterForm.reset()
+    }
+
+    const handleSaveFilters = () => {
+        healthFilterForm.handleSubmit((values) => {
+            const updatePolicyDetails = (newPolicyDetails: PolicyDetail[]) => {
+                updateHealthObject('PolicyDetails', newPolicyDetails)
+                // TODO: Refetch the API if necessary
+            }
+
+            // Sum Assured
+            let sumAssured = '0'
+            const PR_SA_KEY = '@PR_SA'
+            const isPRSAPresent = !!apiHealthData.PolicyDetails.some(
+                (item) => item.key === PR_SA_KEY
+            )
+
+            if (values.sumAssured === 'Any') {
+                if (isPRSAPresent) {
+                    const updatedPolicyDetails =
+                        apiHealthData.PolicyDetails.filter(
+                            (item) => item.key !== PR_SA_KEY
+                        )
+                    updatePolicyDetails(updatedPolicyDetails)
+                }
+            } else {
+                sumAssured =
+                    values.sumAssured === 'Custom'
+                        ? values.sumAssuredInput ?? ''
+                        : values.sumAssured ?? ''
+
+                const updateOrAddPolicyDetail = (
+                    details: PolicyDetail[],
+                    key: string,
+                    value: string
+                ): PolicyDetail[] => {
+                    const detailIndex = details.findIndex(
+                        (item) => item.key === key
+                    )
+                    if (detailIndex !== -1) {
+                        return details.map((item, index) =>
+                            index === detailIndex ? { ...item, value } : item
+                        )
+                    }
+                    return [...details, { key, value }]
+                }
+
+                const updatedPolicyDetails = updateOrAddPolicyDetail(
+                    apiHealthData.PolicyDetails,
+                    PR_SA_KEY,
+                    sumAssured
+                )
+
+                updatePolicyDetails(updatedPolicyDetails)
+                // sumAssured =
+                //     values.sumAssured === 'Custom'
+                //         ? values.sumAssuredInput ?? ''
+                //         : values.sumAssured ?? ''
+
+                // const updateOrAddPolicyDetail = (
+                //     details: { key: string; value: string }[],
+                //     key: string,
+                //     value: string
+                // ) => {
+                //     const detailIndex = details.findIndex(
+                //         (item) => item.key === key
+                //     )
+                //     if (detailIndex !== -1) {
+                //         details[detailIndex].value = value
+                //     } else {
+                //         details.push({ key, value })
+                //     }
+                //     return details
+                // }
+
+                // const updatedPolicyDetails = updateOrAddPolicyDetail(
+                //     [...apiHealthData.PolicyDetails],
+                //     PR_SA_KEY,
+                //     sumAssured
+                // )
+
+                // updatePolicyDetails(updatedPolicyDetails)
+            }
+
+            // Waiting Period
+            // TODO: Add Waiting Period Filter
+
+            // Insurer
+            // TODO: add insurer filter
+
+            setHealthFilterValues(values as IFilterHealthValues)
+        })()
     }
 
     return (
@@ -92,18 +188,15 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                 name="sumAssured"
                                 label="Sum Assured"
                                 variant="light"
-                                options={SumAssuredOptions.map((item) => ({
-                                    label: item,
-                                    value: item,
-                                }))}
+                                options={SumAssuredOptions}
                             />
 
                             {healthFilterForm.watch('sumAssured') ===
-                            'Choose Yours (Enter Value)' ? (
+                            'Custom' ? (
                                 <TextInput
                                     variant="light" // TODO: variant not working
                                     name="sumAssuredInput"
-                                    placeholder="Sum Assured"
+                                    placeholder="Sum Assuredsdad"
                                     sx={{ ml: 4 }}
                                 />
                             ) : null}
@@ -117,19 +210,19 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                                     value: item,
                                 }))}
                             />
-
                             <AutoCompleteInput
                                 multiple
                                 limitTags={3}
                                 variant="light"
                                 label="Insurer"
                                 name="insurer"
-                                options={InsurerFilterOptions.map((item) => ({
-                                    value: item,
-                                    label: item,
-                                }))}
+                                options={['Any', ...insurerList].map(
+                                    (item) => ({
+                                        value: item,
+                                        label: item,
+                                    })
+                                )}
                                 disableCloseOnSelect
-                                // multiple
                             />
                         </Stack>
                     </FormProvider>
@@ -151,7 +244,7 @@ export const HealthInsuranceFilters: React.FC<HealthInsuranceFilterProps> = ({
                     <Button
                         sx={{ flex: 1, backgroundColor: 'info.dark' }}
                         variant="contained"
-                        onClick={() => onCloseDialog()}
+                        onClick={handleSaveFilters}
                     >
                         See Results
                     </Button>

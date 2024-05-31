@@ -1,8 +1,6 @@
 import {
     Check,
     Close,
-    ExpandLess,
-    ExpandMore,
     FileDownloadOutlined,
     Share,
     Slideshow,
@@ -11,7 +9,6 @@ import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
     Button,
-    Collapse,
     Container,
     Divider,
     Grid,
@@ -26,7 +23,8 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
-import { CashlessHospital } from '.'
+import { CashlessHospital } from './CashlessHospitals'
+import { TopFeatures } from './TopFeatures'
 
 export const HealthPlanDetails = () => {
     const theme = useTheme()
@@ -48,6 +46,7 @@ export const HealthPlanDetails = () => {
         setIsPlanDetailsTabIndex(newValue)
     }
 
+    // TODO: Use useParams
     const location = useLocation()
     const searchParams = new URLSearchParams(location.search)
     const productID = searchParams.get('productID')
@@ -58,6 +57,7 @@ export const HealthPlanDetails = () => {
     //     (item) => item.ProductID.toString() === productID
     // )
 
+    // TODO: To be removed
     const healthOfferPlan = {
         ProductName: 'Health Insurance',
         coPay: '24L',
@@ -211,47 +211,14 @@ export const HealthPlanDetails = () => {
                                 value="2"
                             />
                         </TabList>
+                        {/* // TODO: Proper Tab Seperate components */}
                         <TabPanel value="0">
-                            <Stack className="collapsible-feature-title">
-                                <Typography
-                                    variant="h6"
-                                    className="plan-desc-title"
-                                    gutterBottom
-                                >
-                                    Top Features
-                                </Typography>
-                                <IconButton onClick={() => handleMenuToggle()}>
-                                    {openMenus ? (
-                                        <ExpandLess />
-                                    ) : (
-                                        <ExpandMore />
-                                    )}
-                                </IconButton>
-                            </Stack>
-
-                            {healthOfferPlan?.ProductFeatures.map((item) => (
-                                <Collapse
-                                    className="collapse-item"
-                                    key={item.FeatureID}
-                                    in={openMenus}
-                                >
-                                    <Stack className="plan-details">
-                                        <IconButton className="customIconButton">
-                                            <Check className="collapse-item" />
-                                        </IconButton>
-                                        <Box flex="1">
-                                            <Typography className="product-feature-subtitle">
-                                                {item.FeaturesName}
-                                            </Typography>
-                                            <Typography className="product-feature-description">
-                                                {item.Description}
-                                            </Typography>
-                                        </Box>
-                                    </Stack>
-                                </Collapse>
-                            ))}
+                            <TopFeatures
+                                handleMenuToggle={handleMenuToggle}
+                                openMenus={openMenus}
+                                healthOfferPlan={healthOfferPlan}
+                            />
                         </TabPanel>
-
                         <TabPanel value="1">
                             <Stack className="collapsible-feature-title">
                                 <Typography
@@ -313,7 +280,6 @@ export const HealthPlanDetails = () => {
                                 </Stack>
                             ))}
                         </TabPanel>
-
                         <TabPanel value="2">
                             <CashlessHospital />
                         </TabPanel>
@@ -395,7 +361,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         fontWeight: 400,
     },
     '.collapsible-feature-title': {
-        display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(2),
         flexDirection: 'row',

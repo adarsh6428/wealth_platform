@@ -1,26 +1,39 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Outlet } from 'react-router-dom'
-import { insureGroup } from 'src/modules/healthInsurance/health.constants'
-import { IFilterHealthValues, healthFormSetup } from 'src/utilities'
+import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
+import {
+    IFilterHealthValues,
+    Nullable,
+    ProductSuggestionsData,
+    healthFormSetup,
+} from 'src/utilities'
 import { useCustomerContext } from '../customer'
 import {
     EHealthInsuranceMemberSteps,
     HealthContext,
     IHealthApiSetObjectState,
 } from './context'
+import { healthInitialApiObject } from './healthApiObject'
 
 export const HealthProvider = () => {
+    const insureGroup = useInsureGroup()
     const { customerData } = useCustomerContext()
-
+    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
     )
+    const [apiHealthData, setApiHealthData] =
+        useState<IHealthApiSetObjectState>(healthInitialApiObject)
 
-    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
+    const [healthProductSuggestionList, setHealthProductSuggestionList] =
+        useState<Nullable<ProductSuggestionsData[]>>(null)
 
-    const handleCheckboxChange = useCallback(
+    const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
+        useState('')
+
+    const handleFeaturePreferenceChange = useCallback(
         (title: string) => {
             if (selectedFeatures.includes(title)) {
                 setSelectedFeatures((prevSelected) =>
@@ -33,166 +46,8 @@ export const HealthProvider = () => {
         [selectedFeatures]
     )
 
-    const [apiHealthData, setApiHealthData] =
-        useState<IHealthApiSetObjectState>({
-            APIKey: 'E91EF981169447A56C620FA9366A6C73EDECB9CA8555BAC01E41D8599A4E540A0F2EEC134AF82C59BA88A14DCBB87C193E3809F10E42D2C9373115B670A19895',
-            PolicyDetails: [
-                {
-                    key: '@RECOTYPE',
-                    value: 'GRID',
-                },
-                {
-                    key: '@PORTABLITY',
-                    value: 'Y',
-                },
-                {
-                    key: '@CHANNEL_ID',
-                    value: '1',
-                },
-                {
-                    key: '@COVERAGETYPE',
-                    value: 'INFF',
-                },
-                {
-                    key: '@PED',
-                    value: 'N', // For diseases (N if there is no Disease, Y if the customer has disease)
-                },
-                {
-                    key: '@OPD', // Default N, may change
-                    value: 'N',
-                },
-                {
-                    key: '@MATERNITY',
-                    value: 'N',
-                },
-                {
-                    key: '@GLOBALCOVER',
-                    value: 'N',
-                },
-                {
-                    key: '@ZONE', // Customer Zone
-                    value: 'ZONE3', // TODO: Need master
-                },
-                {
-                    key: '@PARENT_AGENCY_ID',
-                    value: '1',
-                },
-                {
-                    key: '@PR_PT',
-                    value: '1',
-                },
-                {
-                    key: '@IS_INDIAN_NATIONAL',
-                    value: 'Y',
-                },
-
-                {
-                    key: '@FREEZEDATE',
-                    value: '25-07-2023', // TODO: Needs to be today's date as (DD-MM-YYYY)
-                },
-                {
-                    key: '@INSURANCETYPE',
-                    value: 'INDM',
-                    // For :insuranceType
-                    // ACC - Accident
-                    // CI - Critical Illness
-                    // INDM - Indemnity
-                },
-                // { // TODO: For Custom Sum Assured (filter)
-                //     "key": "@PR_SA",
-                //     "value": "1000000" // TODO: Custom Sum Assured needs to have minimum value
-                // },
-            ],
-            // PolicyDetails: [
-            //     {
-            //         key: '@PR_ID', // product id
-            //         value: '10006',
-            //     },
-            //     {
-            //         key: '@IS_SINGLE_PRODUCT',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@SUGGESTION_SET',
-            //         value: 'Set0',
-            //     },
-            //     {
-            //         key: '@IS_WORKSITE',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@IS_EMPLOYEE',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@IS_STANDINGINSTRUCTION',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@PR_PT',
-            //         value: '1',
-            //     },
-            //     {
-            //         key: '@INPUT_MODE',
-            //         value: '5',
-            //     },
-            //     {
-            //         key: '@GUARCONTINUITY_DC',
-            //         value: 'Y',
-            //     },
-            //     {
-            //         key: '@PED_REDUCTION',
-            //         value: 'Y',
-            //     },
-            //     {
-            //         key: '@PR_SA',
-            //         value: '2000000',
-            //     },
-            //     {
-            //         key: '@PR_DC',
-            //         value: '1000000',
-            //     },
-            //     {
-            //         key: '@PARENT_AGENCY_ID',
-            //         value: '0',
-            //     },
-            //     {
-            //         key: '@PORTABLITY',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@POSP',
-            //         value: 'N',
-            //     },
-            //     {
-            //         key: '@SOURCINGTYPE',
-            //         value: 'NB',
-            //     },
-            //     {
-            //         key: '@IS_INDIAN_NATIONAL',
-            //         value: 'Y',
-            //     },
-            //     {
-            //         key: '@CHANNEL_ID',
-            //         value: '0',
-            //     },
-            //     {
-            //         key: '@PINCODE',
-            //         value:
-            //             customerData?.customerAddresses.find(
-            //                 (item) => item.addressType === 'Permanent'
-            //             )?.pinCode ?? '',
-            //     },
-            //     {
-            //         key: '@COVERAGETYPE',
-            //         value: 'INFF',
-            //     },
-            // ],
-            InsuredDetails: [],
-        })
-
     // Update the PIN code from Customer profile
-    useEffect(() => {
+    useMemo(() => {
         const updatedPolicyDetails = apiHealthData.PolicyDetails.map(
             (detail) => {
                 if (detail.key === '@PINCODE') {
@@ -228,6 +83,7 @@ export const HealthProvider = () => {
     const [healthFilterValues, setHealthFilterValues] =
         useState<IFilterHealthValues>({
             sumAssured: 'Any',
+            sumAssuredInput: '1000000',
             waitingPeriod: 'Any',
             insurer: ['Any'],
         })
@@ -237,18 +93,24 @@ export const HealthProvider = () => {
             activeStep,
             setActiveStep,
             selectedFeatures,
-            handleCheckboxChange,
+            handleFeaturePreferenceChange,
             apiHealthData,
             setApiHealthData,
             healthFilterValues,
             setHealthFilterValues,
+            healthProductSuggestionList,
+            setHealthProductSuggestionList,
+            healthFeaturesPreferencesList,
+            setHealthFeaturesPreferencesList,
         }),
         [
             activeStep,
             selectedFeatures,
-            handleCheckboxChange,
+            handleFeaturePreferenceChange,
             apiHealthData,
             healthFilterValues,
+            healthProductSuggestionList,
+            healthFeaturesPreferencesList,
         ]
     )
     return (

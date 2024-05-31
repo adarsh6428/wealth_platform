@@ -14,8 +14,8 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment } from 'react'
-import { HospitalsInArea } from '../health.constants'
-import { useCashlessHospital } from '../hooks'
+import { HospitalsInArea } from '../../health.constants'
+import { useCashlessHospital } from '../../hooks'
 
 export const CashlessHospital = () => {
     const theme = useTheme()

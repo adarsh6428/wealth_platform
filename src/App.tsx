@@ -286,10 +286,6 @@ function App() {
                                                         path="/"
                                                         element={<HomePage />}
                                                     />
-                                                    <Route
-                                                        path="/:customerId/proposal-form/:proposalId"
-                                                        element={<Proposal />}
-                                                    />
 
                                                     <Route
                                                         path="/sell"
@@ -495,6 +491,12 @@ function App() {
                                                                 path="/:customerId/life-insurance/policies/:policyId/quotation-form"
                                                                 element={
                                                                     <CustomizePlanDialog />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/:customerId/proposal-form/:proposalId"
+                                                                element={
+                                                                    <Proposal />
                                                                 }
                                                             />
                                                         </Route>

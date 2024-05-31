@@ -4,6 +4,7 @@ import { UseFormReturn } from 'react-hook-form'
 import { useMutation } from 'react-query'
 import { useParams } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
+import { useCustomerStore } from 'src/modules/addClient/hooks'
 import { useCustomerContext } from 'src/providers'
 import { IGenerateBI } from '../generateBI.type'
 
@@ -11,6 +12,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
     const [generatedBI, setGeneratedBI] = useState<IGenerateBI>()
     const [generateBIError, setGenerateBIError] = useState<string[]>([])
     const { customerData } = useCustomerContext()
+    const { setQuotationId } = useCustomerStore()
     const { policyId } = useParams()
 
     const GetBIParams = () => {
@@ -174,6 +176,7 @@ export const useGenerateBI = (form: UseFormReturn) => {
                 const { response }: { response: IGenerateBI } = res.data
                 setGeneratedBI(response)
                 if (response.status === 'Success') {
+                    setQuotationId(response.quotationId)
                     setGenerateBIError([])
                     return
                 }

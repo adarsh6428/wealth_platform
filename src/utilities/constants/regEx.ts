@@ -31,3 +31,4 @@ export const getDecimalRegex = (decimalPlaces?: number) =>
         : decimalRegex
 // Regular expression to match val.something= and capture 'something'
 export const queryValChangeRegex = /val\.([a-zA-Z0-9_]+)=/g
+export const bivaluesRegex = /@[^ ]*/

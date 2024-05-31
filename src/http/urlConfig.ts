@@ -161,6 +161,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     // TRANSACTION
     postSaveApplication: `${TRANSACTION_BASE_URL}/TranscationDetail/SaveApplication?QuotationID=${apiArgs?.quotationId}`,
     saveProposalForm: `${TRANSACTION_BASE_URL}/TranscationDetail/SavePfProposalForm`,
+    getAllBIValuesByQuotationId: `${TRANSACTION_BASE_URL}/GetQuotationDetailsDataOnQuotationId/${apiArgs?.quotationId}`,
     getAllPFProposalFormData: `${TRANSACTION_BASE_URL}/GetAllPFProposalFormData/${apiArgs?.proposalId}`,
     checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
 })

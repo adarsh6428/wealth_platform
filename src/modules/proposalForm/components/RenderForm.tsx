@@ -39,6 +39,7 @@ export const RenderForm = () => {
         [currentStepGroupPages, fieldsByParentId, groupAndRepeaterByPage]
     )
 
+    // *expanding every field that has error at once
     const triggerExpand = useCallback(
         () =>
             currentStepGroupPages?.forEach((page) =>

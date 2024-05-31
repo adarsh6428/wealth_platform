@@ -60,7 +60,11 @@ export const getProposalFormSchema = (
                             message: field.MinValueMessage ?? '',
                         })
                     }
-                    if (field.MaxLength && field.MaxLength < value.length) {
+                    if (
+                        field.MaxLength &&
+                        field.MaxLength < value.length &&
+                        field.ControlType === ControlTypeEnum.Text
+                    ) {
                         return createError({
                             path,
                             message: field.MaxValueMessage ?? '',
@@ -106,7 +110,8 @@ export const getProposalFormSchema = (
                     }
                     if (
                         field.MaxLength &&
-                        field.MaxLength < value.toString().length
+                        field.MaxLength < value.toString().length &&
+                        field.ControlType !== ControlTypeEnum.Text
                     ) {
                         return createError({
                             path,

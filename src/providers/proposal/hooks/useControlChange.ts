@@ -60,7 +60,6 @@ export const useControlChange = ({
             const { show, enable, required, val, options } = pFormObj
             let result = false
             try {
-                console.info('query', query)
                 result = !!eval(query)
             } catch (error) {
                 console.log('error', query, { isAttribute }, error)

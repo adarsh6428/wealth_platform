@@ -13,17 +13,6 @@ import { ILocalPForm } from 'src/providers/proposal/types'
 import { ArrayElement } from 'src/utilities'
 import { FieldTypeMap } from '../constant'
 
-const dummyOptions = [
-    {
-        label: 'No Options',
-        value: 'Y',
-    },
-    {
-        label: 'No options for it',
-        value: 'N',
-    },
-]
-
 export const GenericProposalField = (props: ILocalPForm) => {
     const { pValueByControlId } = useProposalContext()
     const {
@@ -92,7 +81,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     disabled={!!disabled}
                     label={label}
                     name={name}
-                    options={options?.length ? options : dummyOptions}
+                    options={options?.length ? options : []}
                     variant="dark"
                     placeholder={placeholder}
                     onChange={handleChange}
@@ -103,7 +92,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     disabled={!!disabled}
                     label={label ?? ''}
                     name={name}
-                    options={options?.length ? options : dummyOptions}
+                    options={options?.length ? options : []}
                     placeholder={placeholder}
                     onChange={handleMultiSelectChange}
                 />
@@ -121,7 +110,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
                     row
                     label={label}
                     name={name}
-                    options={options?.length ? options : dummyOptions}
+                    options={options?.length ? options : []}
                     onChange={handleChange}
                 />
             )}

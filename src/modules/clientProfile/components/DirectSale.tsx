@@ -72,14 +72,14 @@ export const DirectSale = () => {
                             src="/assets/icons/hr_resting.svg"
                         />
                     ),
-                    link: `/${customerData?.customerId}/health-insurance/Indemnity/coverage-steps`,
+                    link: `/${customerData?.customerId}/health-insurance/INDM/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
                 {
                     name: 'Critical Illness',
                     icon: <SickOutlined />,
-                    link: `/${customerData?.customerId}/health-insurance/Critical Illness/coverage-steps`,
+                    link: `/${customerData?.customerId}/health-insurance/CI/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },
@@ -91,7 +91,7 @@ export const DirectSale = () => {
                             src="/assets/icons/personal_injury.svg"
                         />
                     ),
-                    link: `/${customerData?.customerId}/health-insurance/Personal Accident/coverage-steps`,
+                    link: `/${customerData?.customerId}/health-insurance/ACC/coverage-steps`,
                     onClick: () => {},
                     disabled: true,
                 },

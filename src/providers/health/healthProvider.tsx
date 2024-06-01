@@ -4,34 +4,36 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { Outlet } from 'react-router-dom'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
-    IFilterHealthValues,
     Nullable,
     ProductSuggestionsData,
     healthFormSetup,
 } from 'src/utilities'
-import { useCustomerContext } from '../customer'
 import {
     EHealthInsuranceMemberSteps,
     HealthContext,
     IHealthApiSetObjectState,
 } from './context'
-import { healthInitialApiObject } from './healthApiObject'
+import { useHealthInitialApiObject } from './healthApiObject'
 
 export const HealthProvider = () => {
     const insureGroup = useInsureGroup()
-    const { customerData } = useCustomerContext()
+    const { healthInitialApiObject } = useHealthInitialApiObject()
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
     )
-    const [apiHealthData, setApiHealthData] =
-        useState<IHealthApiSetObjectState>(healthInitialApiObject)
+    const [apiHealthData, setApiHealthData] = useState<
+        Nullable<IHealthApiSetObjectState>
+    >(healthInitialApiObject)
+    console.log(apiHealthData)
 
     const [healthProductSuggestionList, setHealthProductSuggestionList] =
         useState<Nullable<ProductSuggestionsData[]>>(null)
 
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
         useState('')
+
+    // const [selectedProductData, setSelectedProductData] = useState()
 
     const handleFeaturePreferenceChange = useCallback(
         (title: string) => {
@@ -46,47 +48,16 @@ export const HealthProvider = () => {
         [selectedFeatures]
     )
 
-    // Update the PIN code from Customer profile
-    useMemo(() => {
-        const updatedPolicyDetails = apiHealthData.PolicyDetails.map(
-            (detail) => {
-                if (detail.key === '@PINCODE') {
-                    return {
-                        ...detail,
-                        value:
-                            customerData?.customerAddresses.find(
-                                (item) => item.addressType === 'Permanent'
-                            )?.pinCode ?? '400001',
-                    }
-                }
-                return detail
-            }
-        )
-        setApiHealthData((prevState) => ({
-            ...prevState,
-            PolicyDetails: updatedPolicyDetails,
-        }))
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [customerData])
-
     const form = useForm({
         defaultValues: {
             // TODO: To set default values for form
-            coverType: apiHealthData.PolicyDetails.find(
+            coverType: apiHealthData?.PolicyDetails.find(
                 (item) => item.key === '@COVERAGETYPE'
             )?.value,
             insurerMemberGroup: insureGroup,
         },
         resolver: yupResolver(healthFormSetup),
     })
-
-    const [healthFilterValues, setHealthFilterValues] =
-        useState<IFilterHealthValues>({
-            sumAssured: 'Any',
-            sumAssuredInput: '1000000',
-            waitingPeriod: 'Any',
-            insurer: ['Any'],
-        })
 
     const value = useMemo(
         () => ({
@@ -96,8 +67,6 @@ export const HealthProvider = () => {
             handleFeaturePreferenceChange,
             apiHealthData,
             setApiHealthData,
-            healthFilterValues,
-            setHealthFilterValues,
             healthProductSuggestionList,
             setHealthProductSuggestionList,
             healthFeaturesPreferencesList,
@@ -108,7 +77,6 @@ export const HealthProvider = () => {
             selectedFeatures,
             handleFeaturePreferenceChange,
             apiHealthData,
-            healthFilterValues,
             healthProductSuggestionList,
             healthFeaturesPreferencesList,
         ]

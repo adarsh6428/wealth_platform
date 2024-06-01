@@ -14,7 +14,10 @@ import {
 } from '@mui/material'
 import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import { HealthFeaturesPreferencesList } from '../../health.constants'
+import {
+    HealthFeaturesPreferencesList,
+    insuranceTypeValue,
+} from '../../health.constants'
 
 export const HealthFeaturePreferences = ({
     isDialogOpen,
@@ -51,7 +54,7 @@ export const HealthFeaturePreferences = ({
                 <DialogTitle component={Stack} className="dialog-title">
                     <Stack flex={1}>
                         <Typography variant="h6" className="text-content">
-                            {`${insuranceType} Features Preferences`}
+                            {`${insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']} Features Preferences`}
                         </Typography>
                         <Typography variant="body2" className="text-content">
                             Health Coverage
@@ -98,6 +101,7 @@ export const HealthFeaturePreferences = ({
                             label=""
                             labelPlacement="start"
                             onChange={() =>
+                                // TODO: to pass the feature product code, cors error
                                 handleFeaturePreferenceChange(feature.title)
                             }
                         />

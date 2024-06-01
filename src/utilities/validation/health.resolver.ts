@@ -1,9 +1,5 @@
 import { yup } from '..'
 
-// const diseaseSchema = yup.object().shape({
-//     name: yup.string(),
-// })
-
 const insurerMemberSchema = yup.object().shape({
     isActive: yup.boolean(),
     label: yup.string(),
@@ -56,6 +52,7 @@ export const healthFormSetup = yup.object().shape({
             'atLeastOneActiveCheckbox',
             'At least 1 Member needs to be Selected',
             (value) => {
+                // TODO: test the functionality
                 if (!value || value.length === 0) {
                     return false
                 }

@@ -14,9 +14,8 @@ export const useOffersList = () => {
         'Sum Assured - High to Low' | 'Premium - Low to High'
     >('Premium - Low to High')
     const {
+        apiHealthData,
         selectedFeatures,
-        healthFilterValues,
-        setHealthFilterValues,
         healthProductSuggestionList,
         handleFeaturePreferenceChange,
     } = useHealthContext()
@@ -88,16 +87,15 @@ export const useOffersList = () => {
     return {
         insurerList,
         sortCriteria,
+        apiHealthData,
         handleSortDialog,
         selectedFeatures,
         isSearchExpanded,
         isSortDialogOpen,
         handleSearchInput,
         handleFilterDialog,
-        healthFilterValues,
         isFilterDialogOpen,
         handleSortCriteria,
-        setHealthFilterValues,
         handleSearchIconClick,
         filteredAndSortedData,
         showFeaturePrefencesTab,

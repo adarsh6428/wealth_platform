@@ -1,10 +1,5 @@
 import { createContext, useContext } from 'react'
-import {
-    IFilterHealthValues,
-    Nullable,
-    ProductSuggestionsData,
-} from 'src/utilities'
-import { healthInitialApiObject } from './healthApiObject'
+import { Nullable, ProductSuggestionsData } from 'src/utilities'
 
 export enum EHealthInsuranceMemberSteps {
     insureMember = 'Member to Insure',
@@ -13,10 +8,10 @@ export enum EHealthInsuranceMemberSteps {
 
 export interface IHealthApiSetObjectState {
     APIKey: string
-    PolicyDetails: Array<{ key: string; value: string }>
-    InsuredDetails: Array<{
-        InsuredInputs: Array<{ key: string; value: string }>
-    }>
+    PolicyDetails: { key: string; value: string }[]
+    InsuredDetails: {
+        InsuredInputs: { key: string; value: string }[]
+    }[]
 }
 
 export interface IHealthContext {
@@ -24,13 +19,9 @@ export interface IHealthContext {
     setActiveStep: (step: EHealthInsuranceMemberSteps) => void
     selectedFeatures: string[]
     handleFeaturePreferenceChange: (title: string) => void
-    apiHealthData: IHealthApiSetObjectState
+    apiHealthData: Nullable<IHealthApiSetObjectState>
     setApiHealthData: React.Dispatch<
-        React.SetStateAction<IHealthApiSetObjectState>
-    >
-    healthFilterValues: IFilterHealthValues
-    setHealthFilterValues: React.Dispatch<
-        React.SetStateAction<IFilterHealthValues>
+        React.SetStateAction<Nullable<IHealthApiSetObjectState>>
     >
     healthProductSuggestionList: Nullable<ProductSuggestionsData[]>
     setHealthProductSuggestionList: React.Dispatch<
@@ -47,14 +38,8 @@ const initialHealthContext: IHealthContext = {
     setActiveStep: () => {},
     selectedFeatures: [],
     handleFeaturePreferenceChange: () => {},
-    apiHealthData: healthInitialApiObject,
+    apiHealthData: null,
     setApiHealthData: () => {},
-    healthFilterValues: {
-        sumAssured: 'Any',
-        waitingPeriod: 'Any',
-        insurer: ['Any'],
-    },
-    setHealthFilterValues: () => {},
     healthProductSuggestionList: null,
     setHealthProductSuggestionList: () => {},
     healthFeaturesPreferencesList: '',

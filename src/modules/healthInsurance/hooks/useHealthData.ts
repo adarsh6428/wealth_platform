@@ -27,7 +27,7 @@ export const useHealthApiRequest = () => {
             onError: (error: AxiosError) => {
                 console.error(error)
             },
-            enabled: apiHealthData.InsuredDetails.length > 0,
+            enabled: (apiHealthData?.InsuredDetails.length ?? 0) > 0,
         }
     )
 

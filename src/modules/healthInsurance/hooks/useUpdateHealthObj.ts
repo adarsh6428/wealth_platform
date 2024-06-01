@@ -1,5 +1,8 @@
 import { useCallback } from 'react'
-import { useHealthContext } from 'src/providers/health'
+import {
+    IHealthApiSetObjectState,
+    useHealthContext,
+} from 'src/providers/health'
 
 export type UpdateObjectFn = (key: string, value: string | object | []) => void
 
@@ -8,10 +11,13 @@ export const useHealthApiValues = (): UpdateObjectFn => {
 
     const updateHealthObject: UpdateObjectFn = useCallback(
         (key, value) => {
-            setApiHealthData((prevState) => ({
-                ...prevState,
-                [key]: value,
-            }))
+            setApiHealthData(
+                (prevState) =>
+                    ({
+                        ...prevState,
+                        [key]: value,
+                    }) as IHealthApiSetObjectState
+            )
         },
         [setApiHealthData]
     )

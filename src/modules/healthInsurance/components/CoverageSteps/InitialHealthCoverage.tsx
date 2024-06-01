@@ -207,7 +207,7 @@ export function HealthCoverage() {
                         disabled={
                             form.watch('proposerInsured') ===
                                 'supersecretdefaultvalue' ||
-                            !(form.watch('InsuredMembersDiseases')?.length > 0)
+                            !(form.watch('insuredMembersDiseases')?.length > 0)
                         }
                         onClick={() =>
                             navigate(

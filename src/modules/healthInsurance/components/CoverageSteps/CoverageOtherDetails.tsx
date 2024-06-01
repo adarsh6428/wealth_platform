@@ -18,7 +18,11 @@ import {
     TextInput,
 } from 'src/components'
 import { useClientFamily } from 'src/modules/clientProfile'
-import { useCustomerContext, useHealthContext } from 'src/providers'
+import {
+    IHealthApiSetObjectState,
+    useCustomerContext,
+    useHealthContext,
+} from 'src/providers'
 import { diseases } from '../../health.constants'
 import { useHealthApiValues } from '../../hooks'
 
@@ -64,7 +68,7 @@ export const HealthInsuranceOtherDetails = () => {
             // Update the Coverage Type on health obj
             // TODO: maybe have to handle data in future, so save in provider
             const updatedValueCoverage = values.coverType
-            let updatedPolicyDetails = apiHealthData.PolicyDetails.map(
+            let updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
                 (entry) =>
                     entry.key === '@COVERAGETYPE'
                         ? { ...entry, value: updatedValueCoverage }
@@ -77,11 +81,11 @@ export const HealthInsuranceOtherDetails = () => {
             )
                 ? 'N'
                 : 'Y'
-            updatedPolicyDetails = apiHealthData.PolicyDetails.map((entry) =>
+            updatedPolicyDetails = apiHealthData?.PolicyDetails.map((entry) =>
                 entry.key === '@PED'
                     ? { ...entry, value: isHavingDiseases }
                     : entry
-            )
+            ) as IHealthApiSetObjectState['PolicyDetails']
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
             navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
         })()
@@ -123,7 +127,7 @@ export const HealthInsuranceOtherDetails = () => {
                             variant="light"
                             options={[
                                 // Show INDI when only 1 is selected
-                                ...(apiHealthData.InsuredDetails.length === 1
+                                ...(apiHealthData?.InsuredDetails.length === 1
                                     ? [
                                           {
                                               label: 'Individual',

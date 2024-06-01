@@ -107,7 +107,7 @@ export const ProductRiderMap = [
     },
 ]
 
-// TODO: to be removed
+// TODO: to be removed, API Cors error
 export const HealthFeaturesPreferencesList = [
     {
         id: 1,

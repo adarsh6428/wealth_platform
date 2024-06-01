@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Header } from 'src/components'
 import { useCustomerContext } from 'src/providers'
 import { calculateAge } from 'src/utilities'
+import { insuranceTypeValue } from '../../health.constants'
 
 export const HealthHeader = ({
     customTitle,
@@ -14,6 +15,9 @@ export const HealthHeader = ({
 }) => {
     const navigate = useNavigate()
     const { insuranceType } = useParams()
+
+    const insuranceText =
+        insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']
     const { customerData } = useCustomerContext()
 
     const headerText = `${customerData?.firstName} ${customerData?.lastName} - ${calculateAge(
@@ -24,7 +28,7 @@ export const HealthHeader = ({
         <Header
             options={{
                 text: {
-                    title: customTitle ?? `${insuranceType} Health Coverage`,
+                    title: customTitle ?? `${insuranceText} Health Coverage`,
                     subtitle: headerText,
                 },
                 icon: {

@@ -10,9 +10,24 @@ import {
     styled,
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
-import { FinalPremium, ProductSuggestionsData } from 'src/utilities'
+import {
+    FinalPremium,
+    IFeatureList,
+    Nullable,
+    ProductSuggestionsData,
+} from 'src/utilities'
 
-export const OffersCard = ({ data }: { data: ProductSuggestionsData }) => {
+export const OffersCard = ({
+    data,
+    setSelectedProductData,
+    healthFeaturesPreferencesList,
+}: {
+    data: ProductSuggestionsData
+    setSelectedProductData: React.Dispatch<
+        React.SetStateAction<Nullable<ProductSuggestionsData>>
+    >
+    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
+}) => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const maxItems = 4
@@ -20,18 +35,10 @@ export const OffersCard = ({ data }: { data: ProductSuggestionsData }) => {
 
     const premiumData: FinalPremium[] = JSON.parse(data.finalPremiumTable)
     // console.log(premiumData)
+    console.log(healthFeaturesPreferencesList)
 
     return (
-        <OffersCardStyles
-            // TODO: Should the on click be on the card?
-            // TODO: Update URL
-            onClick={() =>
-                navigate(
-                    `/${customerId}/health-insurance/health-plan-details?productID=${data.productID}`
-                )
-            }
-            key={data.productID}
-        >
+        <OffersCardStyles key={data.productID}>
             <Stack className="card-title-block">
                 {/* // TODO: Fix the img */}
                 <Stack gap={2} alignItems="center" flexDirection="row">
@@ -56,15 +63,28 @@ export const OffersCard = ({ data }: { data: ProductSuggestionsData }) => {
             </Stack>
 
             <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                {/* // TODO: Proper naming the card features rather than codes after API integrations */}
                 {limitedFeatures.map((item) => (
                     <Grid key={item} item xs={6} className="card-features">
-                        {item}
+                        {/* // TODO: No data on PAC feature on the feature list */}
+                        {
+                            healthFeaturesPreferencesList?.find(
+                                (featureItem) =>
+                                    featureItem.featureCode === item
+                            )?.featureName
+                        }
                     </Grid>
                 ))}
             </Grid>
 
-            <Stack className="card-buttons-container">
+            <Stack
+                className="card-buttons-container"
+                onClick={() => {
+                    setSelectedProductData(data)
+                    navigate(
+                        `/${customerId}/health-insurance/health-plan-details?suggestionCode=${data.suggestionCode}`
+                    )
+                }}
+            >
                 <Button className="sum-assured-btn">
                     {/* // TODO: Add the sum assured */}
                     Sum Assured - ₹

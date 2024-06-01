@@ -8,25 +8,17 @@ import {
     styled,
 } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import { Header } from 'src/components'
+import { HealthHeader } from './Common'
 
 export const PremiumBreakup = () => {
     const navigate = useNavigate()
 
     // TODO: Integrate APIs
+    // TODO: understand the premium break up thing.. Like do we have to calculate things on frontend & send the data to backend as whole?
 
     return (
         <Container sx={{ px: 0 }}>
-            <Header
-                options={{
-                    text: {
-                        title: 'Premium Break-Up',
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                }}
-            />
+            <HealthHeader customTitle="Premium Break-Up" />
 
             <PremiumBreakupStyle>
                 <Typography variant="body1" className="breakup-title">

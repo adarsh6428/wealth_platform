@@ -23,12 +23,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { InputWrapper } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { IHealthApiSetObjectState, useCustomerContext } from 'src/providers'
+import {
+    HealthFeaturePreferences,
+    OfferListFilters,
+    OffersCard,
+    SortHealthOfferList,
+} from '.'
 import { useHealthApiRequest, useOffersList } from '../../hooks'
 import { HealthHeader } from '../Common'
-import { HealthFeaturePreferences } from './FeaturePreferences'
-import { OfferListFilters } from './FiltersOfferList'
-import { OffersCard } from './OffersCard'
-import { SortHealthOfferList } from './SortDrawer'
 
 export const HealthInsuranceOffers = () => {
     const theme = useTheme()
@@ -51,8 +53,10 @@ export const HealthInsuranceOffers = () => {
         handleSortCriteria,
         handleSearchIconClick,
         filteredAndSortedData,
+        setSelectedProductData,
         showFeaturePrefencesTab,
         handleFeaturePreferenceChange,
+        healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
         // handleShowFeaturePreferencesTab,
@@ -109,7 +113,8 @@ export const HealthInsuranceOffers = () => {
                     </Box>
                 )}
 
-                {customProductSuggestion.isLoading ? (
+                {customProductSuggestion.isLoading ||
+                customProductSuggestion.isFetching ? (
                     <Box className="loader">
                         <CircularProgress
                             sx={{
@@ -163,6 +168,12 @@ export const HealthInsuranceOffers = () => {
                                 <OffersCard
                                     key={`${cardData.productName}${cardData.suggestionCode}`}
                                     data={cardData}
+                                    setSelectedProductData={
+                                        setSelectedProductData
+                                    }
+                                    healthFeaturesPreferencesList={
+                                        healthFeaturesPreferencesList
+                                    }
                                 />
                             ))
                         ) : (
@@ -196,6 +207,9 @@ export const HealthInsuranceOffers = () => {
                     selectedFeatures={selectedFeatures}
                     handleFeaturePreferenceChange={
                         handleFeaturePreferenceChange
+                    }
+                    healthFeaturesPreferencesList={
+                        healthFeaturesPreferencesList
                     }
                 />
 
@@ -247,6 +261,7 @@ const HealthInsuranceOffersStyle = styled(Box)(({ theme }) => ({
         },
         '& .card-typography': {
             flexDirection: 'column',
+            justifyContent: 'space-between',
             flex: 1,
         },
     },

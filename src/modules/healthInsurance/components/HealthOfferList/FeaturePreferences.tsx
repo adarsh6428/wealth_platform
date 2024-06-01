@@ -14,21 +14,21 @@ import {
 } from '@mui/material'
 import { useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
-import {
-    HealthFeaturesPreferencesList,
-    insuranceTypeValue,
-} from '../../health.constants'
+import { IFeatureList, Nullable } from 'src/utilities'
+import { insuranceTypeValue } from '../../health.constants'
 
 export const HealthFeaturePreferences = ({
     isDialogOpen,
     onCloseDialog,
     selectedFeatures,
     handleFeaturePreferenceChange,
+    healthFeaturesPreferencesList,
 }: {
     isDialogOpen: boolean
     onCloseDialog: () => void
     selectedFeatures: string[]
     handleFeaturePreferenceChange: (title: string) => void
+    healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
     const { insuranceType } = useParams()
     const { isMobile, isDesktop } = useViewPort()
@@ -66,29 +66,28 @@ export const HealthFeaturePreferences = ({
                     </IconButton>
                 </DialogTitle>
 
-                {/* // TODO:Integrate the data from API waiting till CORS error */}
-                {HealthFeaturesPreferencesList.map((feature) => (
+                {healthFeaturesPreferencesList?.map((feature) => (
                     <Stack className="label-content" key={feature.id}>
                         <label
-                            htmlFor={`checkbox-${feature.title}`}
-                            style={{ flex: '1' }}
+                            htmlFor={`checkbox-${feature.featureName}`}
+                            style={{ flex: 1 }}
                         >
-                            <Stack sx={{ gap: 1 }}>
-                                <Typography fontSize={16} fontWeight={700}>
-                                    {feature.title}
+                            <Stack gap={0.5}>
+                                <Typography variant="h6">
+                                    {feature.featureName}
                                 </Typography>
-                                <Typography fontSize={14} fontWeight={400}>
-                                    {feature.subtitle}
+                                <Typography variant="body2">
+                                    {feature.description}
                                 </Typography>
                             </Stack>
                         </label>
                         <FormControlLabel
                             control={
                                 <Checkbox
-                                    id={`checkbox-${feature.title}`}
+                                    id={`checkbox-${feature.featureName}`}
                                     color="secondary"
                                     checked={selectedFeatures.includes(
-                                        feature.title
+                                        feature.featureCode
                                     )}
                                 />
                             }
@@ -96,13 +95,13 @@ export const HealthFeaturePreferences = ({
                                 '& .MuiButtonBase-root': {
                                     color: 'common.white',
                                 },
-                                marginRight: 0,
                             }}
                             label=""
                             labelPlacement="start"
                             onChange={() =>
-                                // TODO: to pass the feature product code, cors error
-                                handleFeaturePreferenceChange(feature.title)
+                                handleFeaturePreferenceChange(
+                                    feature.featureCode
+                                )
                             }
                         />
                     </Stack>

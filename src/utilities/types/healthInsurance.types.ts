@@ -91,3 +91,11 @@ export interface IFilterHealthValues {
     waitingPeriod: string
     insurer: string[]
 }
+
+export interface IFeatureList {
+    id: string
+    featureCode: string
+    featureName: string
+    description: string
+    sequence: string
+}

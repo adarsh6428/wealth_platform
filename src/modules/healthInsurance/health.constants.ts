@@ -107,57 +107,6 @@ export const ProductRiderMap = [
     },
 ]
 
-// TODO: to be removed, API Cors error
-export const HealthFeaturesPreferencesList = [
-    {
-        id: 1,
-        title: 'No Co-Pay',
-        subtitle:
-            'Copays are flat fees you pay towards doctor visits or prescriptions at the time of service.',
-    },
-    {
-        id: 2,
-        title: 'No Room Limit',
-        subtitle:
-            'Limit imposed on the coverage of rent and other boarding expenses in the hospital.',
-    },
-    {
-        id: 3,
-        title: 'Health Checkup',
-        subtitle:
-            'Provides medical check-up facilities which are an essential part to stay healthy.',
-    },
-    {
-        id: 4,
-        title: 'Maternity Cover',
-        subtitle:
-            'Maternity expenses towards the delivery of a baby / treatment-related to pregnancy can be covered',
-    },
-    {
-        id: 5,
-        title: 'Critical Illness',
-        subtitle:
-            'Lump sum cash payment if diagnosed with one of the pre determined illnesses.',
-    },
-    {
-        id: 6,
-        title: 'No Claim Bonus',
-        subtitle: 'Rewards for not making a claim in the preceding years.',
-    },
-    {
-        id: 7,
-        title: 'Personal Accident Cover',
-        subtitle:
-            'Provides a comprehensive coverage for all expenses associated with accidents.',
-    },
-    {
-        id: 8,
-        title: 'Ayush Benefit',
-        subtitle:
-            'Provides medical expenses incurred for in-patient treatment taken under Ayurveda.',
-    },
-]
-
 // TODO: to be removed, Need API
 export const HospitalsInArea = [
     {

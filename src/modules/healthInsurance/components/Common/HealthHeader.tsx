@@ -6,10 +6,12 @@ import { insuranceTypeValue } from '../../health.constants'
 
 export const HealthHeader = ({
     customTitle,
+    customSubTitle,
     secondary,
     secondaryAction,
 }: {
     customTitle?: string
+    customSubTitle?: string
     secondary?: React.ReactNode
     secondaryAction?: () => void
 }) => {
@@ -20,7 +22,7 @@ export const HealthHeader = ({
         insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']
     const { customerData } = useCustomerContext()
 
-    const headerText = `${customerData?.firstName} ${customerData?.lastName} - ${calculateAge(
+    const customSubHeaderText = `${customerData?.firstName} ${customerData?.lastName} - ${calculateAge(
         customerData?.dob ?? ''
     )}${customerData?.gender.split('')[0].toUpperCase()} - ${customerData?.customerAddresses.find((item) => item.addressType === 'Permanent')?.cityName}`
 
@@ -29,7 +31,7 @@ export const HealthHeader = ({
             options={{
                 text: {
                     title: customTitle ?? `${insuranceText} Health Coverage`,
-                    subtitle: headerText,
+                    subtitle: customSubTitle ?? customSubHeaderText,
                 },
                 icon: {
                     secondary,

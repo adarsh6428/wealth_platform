@@ -31,30 +31,34 @@ export const CashlessHospital = () => {
     return (
         <HealthCashlessHospitalStyle>
             <Stack className="cashless-title-container">
-                <Typography variant="h6" gutterBottom>
+                <Typography variant="h5">
                     {HospitalsInArea.length} Hospitals in your area
                 </Typography>
-                <IconButton onClick={handlePinCodeDialog}>
+                <IconButton
+                    sx={{ p: 0 }}
+                    onClick={handlePinCodeDialog}
+                    disableRipple
+                >
                     <BorderColorOutlined />
                 </IconButton>
             </Stack>
 
-            <Typography mt={2} mb={0.5}>
-                Search Hospitals
-            </Typography>
+            <Stack mt={2} mb={1} gap={0.5}>
+                <Typography variant="body1">Search Hospitals</Typography>
 
-            <OutlinedInput
-                fullWidth
-                type="text"
-                placeholder="search"
-                className="search-address"
-                onChange={handleSearchChange}
-                endAdornment={
-                    <IconButton>
-                        <SearchOutlined />
-                    </IconButton>
-                }
-            />
+                <OutlinedInput
+                    fullWidth
+                    type="text"
+                    placeholder="search"
+                    className="search-address"
+                    onChange={handleSearchChange}
+                    endAdornment={
+                        <IconButton>
+                            <SearchOutlined />
+                        </IconButton>
+                    }
+                />
+            </Stack>
 
             {filteredHospitals.map((hospital) => (
                 <Fragment key={hospital.id}>
@@ -134,7 +138,6 @@ const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
         justifyContent: 'space-between',
         gap: theme.spacing(2),
         flexDirection: 'row',
-        marginTop: theme.spacing(2),
     },
     '.cashless-dialog-title-container': {
         display: 'flex',
@@ -155,5 +158,6 @@ const HealthCashlessHospitalStyle = styled(Box)(({ theme }) => ({
     },
     '.search-address': {
         marginBottom: theme.spacing(2),
+        backgroundColor: theme.palette.background.paper,
     },
 }))

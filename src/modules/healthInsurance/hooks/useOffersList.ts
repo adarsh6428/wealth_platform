@@ -16,8 +16,10 @@ export const useOffersList = () => {
     const {
         apiHealthData,
         selectedFeatures,
+        setSelectedProductData,
         healthProductSuggestionList,
         handleFeaturePreferenceChange,
+        healthFeaturesPreferencesList,
     } = useHealthContext()
 
     const handleSearchIconClick = () => {
@@ -53,10 +55,21 @@ export const useOffersList = () => {
         BASE_PREM: parseFinalPremiumTable(item),
     }))
 
+    console.log(updatedListData)
+
     const filteredAndSortedData = updatedListData
-        ?.filter((offer) =>
-            offer.productName?.toLowerCase().includes(searchValue.toLowerCase())
-        )
+        ?.filter((offer) => {
+            const matchesSearchValue = offer.productName
+                ?.toLowerCase()
+                .includes(searchValue.toLowerCase())
+
+            // Check if the offer's features include all selected features
+            const matchesSelectedFeatures = selectedFeatures.every((feature) =>
+                offer.features.includes(feature)
+            )
+            // Only include the offer if both conditions are met
+            return matchesSearchValue && matchesSelectedFeatures
+        })
         .sort((a, b) => {
             if (sortCriteria === 'Sum Assured - High to Low') {
                 // TODO: Write logic for sorting data of Sum Assured
@@ -98,8 +111,10 @@ export const useOffersList = () => {
         handleSortCriteria,
         handleSearchIconClick,
         filteredAndSortedData,
+        setSelectedProductData,
         showFeaturePrefencesTab,
         handleFeaturePreferenceChange,
+        healthFeaturesPreferencesList,
         isFeaturePreferenceDialogOpen,
         handleDialogFeaturePreferences,
         handleShowFeaturePreferencesTab,

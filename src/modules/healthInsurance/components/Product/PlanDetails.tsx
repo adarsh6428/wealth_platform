@@ -1,10 +1,4 @@
-import {
-    Check,
-    Close,
-    FileDownloadOutlined,
-    Share,
-    Slideshow,
-} from '@mui/icons-material'
+import { FileDownloadOutlined, Share, Slideshow } from '@mui/icons-material'
 import { TabContext, TabList, TabPanel } from '@mui/lab'
 import {
     Box,
@@ -17,27 +11,21 @@ import {
     Tab,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
 import { useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Header } from 'src/components'
-import { useCustomerContext } from 'src/providers'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useCustomerContext, useHealthContext } from 'src/providers'
+import { CoverageList } from '.'
+import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
 import { TopFeatures } from './TopFeatures'
 
 export const HealthPlanDetails = () => {
-    const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
-    const [openMenus, setOpenMenus] = useState<boolean>(true)
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
         useState<string>('0')
-
-    const handleMenuToggle = () => {
-        setOpenMenus(!openMenus)
-    }
 
     const handlePlanTabChange = (
         event: React.SyntheticEvent,
@@ -47,9 +35,20 @@ export const HealthPlanDetails = () => {
     }
 
     // TODO: Use useParams
-    const location = useLocation()
-    const searchParams = new URLSearchParams(location.search)
-    const productID = searchParams.get('productID')
+    const [searchParams] = useSearchParams()
+    const suggestionCode = searchParams.get('suggestionCode')
+    const { selectedProductData, healthFeaturesPreferencesList } =
+        useHealthContext()
+
+    const planBasePremium = JSON.parse(
+        selectedProductData?.finalPremiumTable ?? '{}'
+    )
+    const featuresList = selectedProductData?.features
+    const coverageList = selectedProductData?.features
+
+    // const location = useLocation()
+    // const searchParams = new URLSearchParams(location.search)
+    // const productID = searchParams.get('productID')
 
     // const { healthProductSuggestion, customProductSuggestion } =
     //     useHealthApiRequest()
@@ -57,47 +56,14 @@ export const HealthPlanDetails = () => {
     //     (item) => item.ProductID.toString() === productID
     // )
 
-    // TODO: To be removed
-    const healthOfferPlan = {
-        ProductName: 'Health Insurance',
-        coPay: '24L',
-        waitingPeriod: '1 Month',
-        ProductFeatures: [
-            {
-                FeatureID: 'abc',
-                FeaturesName: 'Test 1',
-                Description: 'Text for Test 1',
-            },
-            {
-                FeatureID: 'def',
-                FeaturesName: 'Test 2',
-                Description: 'Text for Test 2',
-            },
-            {
-                FeatureID: 'ghi',
-                FeaturesName: 'Test 3',
-                Description: 'Text for Test 3',
-            },
-        ],
-        modalPrem: 15000,
-    }
     return (
         <HealthPlanDetailsStyle>
-            <Header
-                options={{
-                    icon: {
-                        secondary: <Share />,
-                    },
-                    iconAction: {
-                        primary: () => navigate(-1),
-                    },
-                    text: {
-                        title: 'Plan Details',
-                        subtitle: `${customerData?.firstName}'s Health Coverage`,
-                    },
-                }}
+            <HealthHeader
+                customTitle="Plan Details"
+                customSubTitle={`${customerData?.firstName}'s Health Coverage`}
+                secondary={<Share />}
             />
-            {/* // TODO: Fix the ternary condition
+            {/* // TODO: Fix the ternary condition, if we have new product suggestion api
              */}
             {/* {customProductSuggestion.isLoading ? (
                 <Box className="loader">
@@ -109,7 +75,7 @@ export const HealthPlanDetails = () => {
                 </Box>
             ) : ( */}
             <Container sx={{ px: 0 }}>
-                <Box sx={{ padding: '20px' }}>
+                <Box sx={{ padding: 2.5 }}>
                     <Stack className="product-header-img">
                         <Box
                             component="img"
@@ -118,7 +84,7 @@ export const HealthPlanDetails = () => {
                         />
 
                         <Typography variant="h6" flex={1}>
-                            {healthOfferPlan?.ProductName}
+                            {selectedProductData?.productName}
                         </Typography>
                     </Stack>
 
@@ -133,7 +99,7 @@ export const HealthPlanDetails = () => {
                                 sx={{ fontWeight: 700 }}
                             >
                                 {/* // TODO: Integrate the data */}
-                                {healthOfferPlan.coPay}
+                                {/* {healthOfferPlan.coPay} */}
                             </Typography>
                         </Grid>
 
@@ -145,7 +111,7 @@ export const HealthPlanDetails = () => {
                                 variant="body2"
                                 sx={{ fontWeight: 700 }}
                             >
-                                {healthOfferPlan.waitingPeriod}
+                                {/* {healthOfferPlan.waitingPeriod} */}
                             </Typography>
                         </Grid>
                     </Grid>
@@ -166,6 +132,7 @@ export const HealthPlanDetails = () => {
                         <FileDownloadOutlined />
                     </IconButton>
                 </Stack>
+
                 <Box className="floating-box">
                     <TabContext value={isPlanDetailsTabIndex}>
                         <TabList
@@ -184,9 +151,9 @@ export const HealthPlanDetails = () => {
                                         isPlanDetailsTabIndex !== '0'
                                             ? '400'
                                             : '700',
-                                    color: theme.palette.common.white,
                                 }}
                                 value="0"
+                                className="tab"
                             />
                             <Tab
                                 label="Coverages"
@@ -195,9 +162,9 @@ export const HealthPlanDetails = () => {
                                         isPlanDetailsTabIndex !== '1'
                                             ? '400'
                                             : '700',
-                                    color: theme.palette.common.white,
                                 }}
                                 value="1"
+                                className="tab"
                             />
                             <Tab
                                 label="Cashless Hospitals"
@@ -206,79 +173,21 @@ export const HealthPlanDetails = () => {
                                         isPlanDetailsTabIndex !== '2'
                                             ? '400'
                                             : '700',
-                                    color: theme.palette.common.white,
                                 }}
                                 value="2"
+                                className="tab"
                             />
                         </TabList>
-                        {/* // TODO: Proper Tab Seperate components */}
                         <TabPanel value="0">
                             <TopFeatures
-                                handleMenuToggle={handleMenuToggle}
-                                openMenus={openMenus}
-                                healthOfferPlan={healthOfferPlan}
+                                featuresList={featuresList}
+                                healthFeaturesPreferencesList={
+                                    healthFeaturesPreferencesList
+                                }
                             />
                         </TabPanel>
                         <TabPanel value="1">
-                            <Stack className="collapsible-feature-title">
-                                <Typography
-                                    variant="h6"
-                                    className="plan-desc-title"
-                                    gutterBottom
-                                >
-                                    What&apos;s Covered
-                                </Typography>
-                            </Stack>
-
-                            {healthOfferPlan?.ProductFeatures.map((item) => (
-                                <Stack
-                                    className="plan-details"
-                                    key={item.FeatureID}
-                                >
-                                    <IconButton className="customIconButton">
-                                        <Check
-                                            sx={{
-                                                fontSize: '16px',
-                                            }}
-                                        />
-                                    </IconButton>
-                                    <Box flex="1">
-                                        <Typography className="product-feature-subtitle">
-                                            {item.FeaturesName}
-                                        </Typography>
-                                        <Typography className="product-feature-description">
-                                            {item.Description}
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-                            ))}
-
-                            <Typography
-                                variant="h6"
-                                className="plan-desc-title"
-                                gutterBottom
-                            >
-                                What&apos;s Not Covered
-                            </Typography>
-
-                            {healthOfferPlan?.ProductFeatures.map((item) => (
-                                <Stack
-                                    className="plan-details"
-                                    key={item.FeatureID}
-                                >
-                                    <IconButton className="customIconButton">
-                                        <Close className="collapse-item" />
-                                    </IconButton>
-                                    <Box flex="1">
-                                        <Typography className="product-feature-subtitle">
-                                            {item.FeaturesName}
-                                        </Typography>
-                                        <Typography className="product-feature-description">
-                                            {item.Description}
-                                        </Typography>
-                                    </Box>
-                                </Stack>
-                            ))}
+                            <CoverageList coverageList={coverageList} />
                         </TabPanel>
                         <TabPanel value="2">
                             <CashlessHospital />
@@ -293,18 +202,14 @@ export const HealthPlanDetails = () => {
                         color="info"
                         onClick={() =>
                             navigate(
-                                `/${customerId}/health-insurance/customise-health-plan?productID=${productID}`
+                                `/${customerId}/health-insurance/customise-health-plan?productID=${suggestionCode ?? ''}`
                             )
                         }
                     >
-                        {`PURCHASE AT ₹${healthOfferPlan?.modalPrem.toLocaleString()} / M`}
+                        {`Purchase at ₹${planBasePremium[0]?.BASE_PREM.toLocaleString()} / M`}
                     </Button>
                     <Typography className="footersubtitle">
-                        {healthOfferPlan?.modalPrem !== undefined
-                            ? `₹${(
-                                  healthOfferPlan.modalPrem * 12
-                              ).toLocaleString()} / YEAR`
-                            : ''}
+                        {`₹${((planBasePremium[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
                     </Typography>
                 </Stack>
             </Container>
@@ -314,13 +219,13 @@ export const HealthPlanDetails = () => {
 }
 
 const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
-    background: theme.palette.background.paper,
+    // background: theme.palette.background.paper,
     '.product-header-img': {
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.spacing(2),
     },
-    '.customIconButton': {
+    '.list-check-item': {
         padding: theme.spacing(1),
         backgroundColor: theme.palette.info.main,
         borderRadius: '50%',
@@ -333,7 +238,6 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         fontSize: theme.spacing(2),
     },
     '.action-buttons-container': {
-        display: 'flex',
         flexDirection: 'row',
         borderRadius: theme.spacing(1),
         margin: theme.spacing(0, 2.5),
@@ -346,38 +250,37 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
     },
     '.tabs': {
         marginTop: theme.spacing(),
-        borderBottom: `2px solid ${theme.palette.common.white}`,
-    },
-    '.tab-panel': {
-        padding: theme.spacing(0, 2.5),
+        borderBottom: `1px solid ${theme.palette.common.white}`,
+        '& .tab': {
+            fontSize: theme.spacing(1.75),
+            color: theme.palette.common.white,
+        },
+        '& .MuiTabs-indicator': {
+            height: '3px',
+        },
     },
     '.product-feature-subtitle': {
         fontWeight: 700,
-        lineHeight: '24px',
     },
     '.product-feature-description': {
         fontSize: theme.spacing(1.75),
-        lineHeight: '24px',
         fontWeight: 400,
     },
     '.collapsible-feature-title': {
         alignItems: 'center',
-        gap: theme.spacing(2),
+        justifyContent: 'space-between',
         flexDirection: 'row',
+        gap: theme.spacing(2),
     },
     '.plan-details': {
-        display: 'flex',
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: theme.spacing(2),
-        marginTop: theme.spacing(1),
-        marginBottom: theme.spacing(0.5),
     },
     '.plan-desc-title': {
-        marginTop: theme.spacing(3),
+        // marginTop: theme.spacing(3),
         fontSize: theme.spacing(2.5),
         fontWeight: '700',
-        flex: 1,
     },
     '.floating-box': {
         paddingBottom: '100px',
@@ -403,10 +306,10 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         '& button': {
             width: '100%',
         },
-    },
-    '.footersubtitle': {
-        fontSize: '11px',
-        fontWeight: 700,
-        textTransform: 'uppercase',
+        '& .footersubtitle': {
+            fontSize: '11px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+        },
     },
 }))

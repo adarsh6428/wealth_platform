@@ -1,9 +1,12 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useCallback, useMemo, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useQuery } from 'react-query'
 import { Outlet } from 'react-router-dom'
+import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
+    IFeatureList,
     Nullable,
     ProductSuggestionsData,
     healthFormSetup,
@@ -18,23 +21,39 @@ import { useHealthInitialApiObject } from './healthApiObject'
 export const HealthProvider = () => {
     const insureGroup = useInsureGroup()
     const { healthInitialApiObject } = useHealthInitialApiObject()
-    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const [activeStep, setActiveStep] = useState<EHealthInsuranceMemberSteps>(
         EHealthInsuranceMemberSteps.insureMember
     )
     const [apiHealthData, setApiHealthData] = useState<
         Nullable<IHealthApiSetObjectState>
     >(healthInitialApiObject)
-    console.log(apiHealthData)
 
     const [healthProductSuggestionList, setHealthProductSuggestionList] =
         useState<Nullable<ProductSuggestionsData[]>>(null)
+    const [selectedProductData, setSelectedProductData] =
+        useState<Nullable<ProductSuggestionsData>>(null)
 
+    // Get the Features List
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =
-        useState('')
+        useState<Nullable<IFeatureList[]>>(null)
 
-    // const [selectedProductData, setSelectedProductData] = useState()
+    const getProductFeaturesList = useQuery(
+        ['getProductFeaturesList'],
+        () => authAxios.get(getApiUrl('getProductFeaturesList')),
+        {
+            onSuccess: (res) => {
+                const featuresData = res.data.response.features.sort(
+                    (a: { sequence: string }, b: { sequence: string }) =>
+                        parseInt(a.sequence, 10) - parseInt(b.sequence, 10)
+                )
+                setHealthFeaturesPreferencesList(res.data.response.features)
+            },
+            enabled: !healthFeaturesPreferencesList,
+        }
+    )
 
+    // Handle the selected features List
+    const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const handleFeaturePreferenceChange = useCallback(
         (title: string) => {
             if (selectedFeatures.includes(title)) {
@@ -67,6 +86,8 @@ export const HealthProvider = () => {
             handleFeaturePreferenceChange,
             apiHealthData,
             setApiHealthData,
+            selectedProductData,
+            setSelectedProductData,
             healthProductSuggestionList,
             setHealthProductSuggestionList,
             healthFeaturesPreferencesList,
@@ -77,6 +98,7 @@ export const HealthProvider = () => {
             selectedFeatures,
             handleFeaturePreferenceChange,
             apiHealthData,
+            selectedProductData,
             healthProductSuggestionList,
             healthFeaturesPreferencesList,
         ]

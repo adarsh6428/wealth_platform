@@ -31,24 +31,10 @@ export const useHealthApiRequest = () => {
         }
     )
 
-    // TODO: Move the Card state to health provider
-    // TODO: Cors Error
-
-    const getProductFeaturesList = useQuery(
-        ['getProductFeaturesList'],
-        () => authAxios.get(getApiUrl('getProductFeaturesList')),
-        {
-            onSuccess: (res) => {
-                // setHealthFeaturesPreferencesList(res.data.response)
-                console.log(res)
-            },
-        }
-    )
-
     return {
         healthProductSuggestionList,
         customProductSuggestion,
-        getProductFeaturesList,
+        // getProductFeaturesList,
         // healthFeaturesPreferencesList,
     }
 }

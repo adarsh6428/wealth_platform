@@ -755,6 +755,24 @@ export const useActivityDetails = ({
                     },
                 },
             ],
+            MANDATE_APPROVAL_FAILED: [
+                // TODO: Add the redirect to link btn
+                // {
+                //     label: 'Redirect to Link',
+                //     action: () =>
+                //         navigate(
+                //             `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${activity?.otherKeyID}&activeStep=${EFundSetupSteps.mandateRegistration}`
+                //         ),
+                // },
+                {
+                    label: 'Request Scheduling',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+            ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps

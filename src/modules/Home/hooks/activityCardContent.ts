@@ -1,5 +1,10 @@
 import { format, formatDistance, isToday } from 'date-fns'
-import { IActivityDetails, ICustomerAllDetails } from 'src/utilities'
+import {
+    IActivityDetails,
+    ICustomerAllDetails,
+    IGetMandateDetailsById,
+    Nullable,
+} from 'src/utilities'
 
 export const cardActivityTitle = (activityType: string, name: string) => {
     switch (activityType) {
@@ -109,7 +114,8 @@ export const cardActivityDesText = (activityType: string, name: string) => {
 
 export const cardActivitymoreText1 = (
     activity: IActivityDetails,
-    customerData: ICustomerAllDetails
+    customerData: ICustomerAllDetails,
+    mandateDetails?: Nullable<IGetMandateDetailsById>
 ) => {
     switch (activity.activityName) {
         case 'NEW_LEADS_ASSIGNED':
@@ -121,7 +127,23 @@ export const cardActivitymoreText1 = (
                 : ''
             return formattedDate
         }
+        case 'MANDATE_APPROVAL_FAILED': {
+            return `Mandate Name: ${mandateDetails?.mandatename}`
+        }
         default:
             return `Unexcepted Error`
+    }
+}
+
+export const cardActivitymoreText2 = (
+    activity: IActivityDetails,
+    mandateDetails?: Nullable<IGetMandateDetailsById>
+) => {
+    switch (activity.activityName) {
+        case 'MANDATE_APPROVAL_FAILED': {
+            return `Mandate Amount: ${mandateDetails?.amount}`
+        }
+        default:
+            return ``
     }
 }

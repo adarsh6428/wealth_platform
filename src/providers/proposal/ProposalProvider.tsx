@@ -70,12 +70,12 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 ?.map(({ ControlId }) => ControlId),
         [pForm]
     )
-
+   
     const form = useForm<TProposalFormSchema>({
         resolver: yupResolver(getProposalFormSchema(pForm, hiddenGroups)),
         mode: 'all',
     })
-
+  
     const handleResetFormWithDefaultValues = ({
         initialData,
         savedValues,
@@ -127,12 +127,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
             onSuccess: (res) => {
                 const data = JSON.parse(res.data.response)
                 const response = data?.Responce as IInitialProposalData
-                console.log({
-                    proposalFormData: response,
-                })
+                console.log('proposalFormData', response)
                 setInitialData(response)
             },
-            onError: (error) => console.log(error),
+            onError: (error) => console.error(error),
         }
     )
 
@@ -194,7 +192,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     )
                 console.log({ formattedSavedForm })
                 if (!initialData) return
-                const defaultInputFields =
+                const defaultInputFieldsValue =
                     initialData?.PFProductDefualtValue.reduce(
                         (acc, curr) => ({ ...acc, [curr.ControlId]: curr }),
                         {} as Record<string, IDefaultValue>
@@ -202,15 +200,15 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
 
                 const pForm: IPForm[] =
                     initialData?.PFProductMappingFormData?.map((item) => {
-                        if (defaultInputFields[item.ControlId]) {
+                        if (defaultInputFieldsValue[item.ControlId]) {
                             return {
                                 ...item,
-                                EnableCondition: defaultInputFields[
+                                EnableCondition: defaultInputFieldsValue[
                                     item.ControlId
                                 ].IsEditable
                                     ? 1
                                     : 0,
-                                VisibleCondition: defaultInputFields[
+                                VisibleCondition: defaultInputFieldsValue[
                                     item.ControlId
                                 ].Isvisible
                                     ? 1
@@ -224,8 +222,9 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 const pValue: IPValue[] = initialData.PFProductFormValueList
 
                 const pValueByControlId = createPValueByControlId(pValue)
-                const defaultValues = createDefaultPValue(pValueByControlId)
                 setPValueByControlId(pValueByControlId)
+                const defaultValuesByControlId =
+                    createDefaultPValue(pValueByControlId)
                 handleResetFormWithDefaultValues({
                     initialData,
                     pForm,
@@ -245,7 +244,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 handleBulkChangeAction({
                     pFormParam: pForm,
                     pQueryConditionMasterParam: queryConditionMasterByControlId,
-                    pFormDefaultValuesParam: defaultValues,
+                    pFormDefaultValuesParam: defaultValuesByControlId,
                     pValueByControlIdParam: pValueByControlId,
                 })
             },

@@ -17,9 +17,9 @@ export interface IInitialProposalDataOriginal {
     postQuotationData: { [key: string]: string }
 }
 export interface IInitialProposalData {
-    PFProductMappingFormData: IPForm[]
-    PFProductFormValueList: IPValue[]
-    PFQueryConditionMasterData: IPQueryConditionMaster[]
+    PFProductMappingFormData: IPForm[] // contains form fields/ controls
+    PFProductFormValueList: IPValue[] // contains options
+    PFQueryConditionMasterData: IPQueryConditionMaster[] // contains queries
     PFProposalFormData: ISavedInfo[]
     PFProductDefualtValue: IDefaultValue[]
 }

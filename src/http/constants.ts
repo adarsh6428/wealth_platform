@@ -11,7 +11,7 @@ export const API_BASE_URL = {
     userManagement: `${BASE_URL}/Usermgt/api`,
     customer: `${BASE_URL}/Customer/api`,
     common: `${BASE_URL}/Common/api`,
-    transaction: `${BASE_URL}/Transaction/api`,
+    transaction: `${BASE_URL}/Transaction/api/TranscationDetail`,
 }
 
 // const dev = {

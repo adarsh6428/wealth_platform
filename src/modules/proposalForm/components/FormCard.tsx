@@ -28,6 +28,8 @@ export const FormCard = ({
     //     return isValid
     // }, [fieldsByParentId, form, group.ControlId])
     if (!group.VisibleCondition) return
+    // extracting the fields of particular group
+    const currentFields = fieldsByParentId?.[group.ControlId] ?? []
 
     return (
         <Card
@@ -61,7 +63,7 @@ export const FormCard = ({
                     <Typography variant="body2">
                         {group.MainDescription}
                     </Typography>
-                    {fieldsByParentId?.[group.ControlId]?.map((field) =>
+                    {currentFields.map((field) =>
                         field.ControlType ===
                         ControlTypeEnum.RepeaterInGroup ? (
                             <RepeaterCard

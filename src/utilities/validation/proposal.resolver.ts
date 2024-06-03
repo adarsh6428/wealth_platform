@@ -164,12 +164,16 @@ export const getProposalFormSchema = (
                     [field.ControlId]: arraySchema,
                 }
             }
-
-            return {
-                ...acc,
-                [field.ControlId]:
-                    field.Keyword === 'number' ? numberSchema : stringSchema,
+            if (field.ControlType === ControlTypeEnum.Text) {
+                return {
+                    ...acc,
+                    [field.ControlId]:
+                        field.Keyword === 'number'
+                            ? numberSchema
+                            : stringSchema,
+                }
             }
+            return acc
         },
         {} as Record<
             string,

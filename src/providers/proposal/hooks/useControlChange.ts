@@ -40,6 +40,7 @@ export const useControlChange = ({
         const handleQueryExecution = (
             pFormObj: IPFormObj,
             query: string,
+            Id: number,
             isAttribute: boolean = false
         ) => {
             const change = handleControlChange
@@ -60,9 +61,12 @@ export const useControlChange = ({
             const { show, enable, required, val, options } = pFormObj
             let result = false
             try {
+                if (query.includes('##')) throw Error('Invalid Query')
+                if (query.includes('--')) throw Error('Incomplete Query')
+                console.log({ query }, { isAttribute, Id })
                 result = !!eval(query)
             } catch (error) {
-                console.log('error', query, { isAttribute }, error)
+                console.log('error', query, { isAttribute, Id }, error)
                 result = false
             }
             if (!isAttribute) {
@@ -83,31 +87,33 @@ export const useControlChange = ({
             if (!queryMasterList?.length) return updatedPFormObj
 
             const onHide = (queryMaster: IPQueryConditionMaster) => {
-                updatedPFormObj.show[queryMaster.ControlIdAction] = false
-                // if (ControlId === 'Drd_DiagnosedBefore60') debugger
-                const defaultValue =
-                    pFormDefaultValues?.[queryMaster.ControlIdAction]
+                const targetControlId = queryMaster.ControlIdAction
+                updatedPFormObj.show[targetControlId] = false
+                const defaultValue = pFormDefaultValues?.[targetControlId]
                 if (defaultValue !== undefined) {
-                    updatedPFormObj.val[queryMaster.ControlIdAction] =
-                        defaultValue
+                    updatedPFormObj.val[targetControlId] = defaultValue
                 }
             }
             const handleCopy = (queryMaster: IPQueryConditionMaster) => {
+                const targetControlId = queryMaster.ControlIdAction
                 const value = updatedPFormObj.val[ControlId]
                 if (value !== undefined) {
-                    updatedPFormObj.val[queryMaster.ControlIdAction] = value
+                    updatedPFormObj.val[targetControlId] = value
                 }
             }
             queryMasterList.forEach((queryMaster) => {
                 const operationList = queryMaster?.Action?.split('|')
-                const { Query } = queryMaster
+                const { Query, Id } = queryMaster
 
                 const { updatedDataObj, result } = handleQueryExecution(
                     updatedPFormObj,
                     Query,
+                    Id,
                     operationList.includes('attribute')
                 )
-                if (updatedDataObj) updatedPFormObj = updatedDataObj
+                if (updatedDataObj) {
+                    updatedPFormObj = updatedDataObj
+                }
 
                 operationList.forEach((operation) => {
                     if (operation !== 'attribute') {
@@ -266,25 +272,31 @@ export const useControlChange = ({
             pFormDefaultValuesParam = pFormDefaultValues,
             pValueByControlIdParam = pValueByControlId,
         }: BulkChangeActionProps) => {
+            // extracted the controls that need changeAction
             const fields = pFormParam?.filter((item) =>
                 fieldIds
                     ? fieldIds?.includes(item.ControlId)
                     : item.VisibleCondition !== 0 &&
                       FieldsWithRepeater.includes(item.ControlType ?? '')
             )
-
+            // values from the form
             const values = form.getValues()
+
+            // the obj for the query execution (val,enable,etc.)
             let pFormObj = createPFormObjForQuery({
                 pForm: pFormParam,
                 values,
                 pValueByControlId: pValueByControlIdParam,
             })
 
+            // loop through the fields and execute the query master list
             fields?.forEach((field) => {
+                // get the query master list (list of controls affected by current control change) for the field
                 const queryMasterList =
                     pQueryConditionMasterParam?.[field.ControlId]
                 if (queryMasterList) {
                     try {
+                        // updated the pFormObj after executing the query master list
                         pFormObj = queryMasterListExecution(
                             field.ControlId,
                             pFormObj,
@@ -292,7 +304,7 @@ export const useControlChange = ({
                             pFormDefaultValuesParam
                         )
                     } catch (error) {
-                        console.log('error in bulk change', error)
+                        console.error('error in bulk change', error)
                     }
                 }
             })
@@ -309,7 +321,6 @@ export const useControlChange = ({
                     RequiredFieldCondition,
                 }
             })
-
             form.reset(pFormObj.val, {
                 keepErrors: true,
                 keepTouched: true,
@@ -331,7 +342,6 @@ export const useControlChange = ({
                 )
                 setPValueByControlId(updatedPValueByControlId)
             }
-            console.log({ length: fields?.length, pFormObj })
             setPForm(updatedFormData)
         }
 

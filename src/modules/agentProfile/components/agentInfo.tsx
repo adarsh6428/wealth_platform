@@ -119,6 +119,29 @@ export function AgentInfo() {
         setValue(newValue)
     }
 
+    interface DocumentNames {
+        PAN: string
+        ACS: string
+        Voter: string
+        APP: string
+        IGRP: string
+        IC: string
+        MT: string
+        other: string
+        [key: string]: string
+    }
+
+    const documentName: DocumentNames = {
+        PAN: 'PAN Card',
+        ACS: 'Aadhaar Card',
+        Voter: 'Voter ID Card',
+        APP: 'Profile Photo',
+        IGRP: 'IRDAI Agent Pre-Licensing Certificate',
+        IC: 'IC-38 Certification',
+        MT: 'Motor Insurance Agent Exam (MIAE)',
+        other: 'Other Certificate',
+    }
+
     const AgentInfoForm = useForm({
         defaultValues: {
             phone: agentDetails?.mobileNumber ?? '',
@@ -399,7 +422,7 @@ export function AgentInfo() {
                         {agentDetails?.userDocs.map((docs) => (
                             <Box key={docs.userDocId} sx={{ mt: 2 }}>
                                 <Typography variant="button">
-                                    {docs.shortname}
+                                    {documentName[docs.shortname]}
                                 </Typography>
                                 <Card sx={{ p: 1.5, borderRadius: '18px' }}>
                                     <IconButton
@@ -462,7 +485,11 @@ export function AgentInfo() {
                                                     gap={2}
                                                 >
                                                     <Typography variant="body2">
-                                                        {doc.shortname}
+                                                        {
+                                                            documentName[
+                                                                doc.shortname
+                                                            ]
+                                                        }
                                                     </Typography>
                                                     <IconButton
                                                         onClick={

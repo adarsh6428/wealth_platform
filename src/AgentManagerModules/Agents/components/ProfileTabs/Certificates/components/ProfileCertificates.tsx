@@ -300,7 +300,7 @@ export const ProfileCertificates = () => {
                                     disableRipple
                                     onClick={() => handleShowCertificate(index)}
                                 >
-                                    View / Edit Certificate
+                                    View Certificate
                                     <NavigateNextOutlined />
                                 </Button>
                             )}

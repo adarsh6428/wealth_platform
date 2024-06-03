@@ -140,7 +140,7 @@ export const ActivityRequestClosureDialog = ({
                             <Close />
                         </IconButton>
                         <Typography variant="h1" className="dialog-title">
-                            Activity Clossdaure
+                            Activity Closure
                         </Typography>
                         <Typography variant="body2" sx={{ mt: 1 }}>
                             {`${activity?.taskHeading} - ${name}`}

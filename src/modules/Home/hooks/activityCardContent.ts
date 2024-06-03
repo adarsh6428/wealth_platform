@@ -47,6 +47,8 @@ export const cardActivityTitle = (activityType: string, name: string) => {
             return `It's time for a quick catchup with your client - ${name}.`
         case 'MEETING':
             return `Detailed discussion with ${name}.`
+        case 'MANDATE_APPROVAL_FAILED':
+            return `Mutual Fund mandate Approval Failed for ${name}`
         default:
             return `Unexpected Error`
     }
@@ -98,6 +100,8 @@ export const cardActivityDesText = (activityType: string, name: string) => {
             return `Have a general talk with ${name} about their experience with WealthRight, and if they are looking for any financial advisory or needs.`
         case 'MEETING':
             return `You have a detailed discussion planned for today with ${name}.`
+        case 'MANDATE_APPROVAL_FAILED':
+            return `Reach out to the client and recreate a new Mandate`
         default:
             return `Unexcepted Error`
     }

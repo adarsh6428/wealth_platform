@@ -33,9 +33,8 @@ export const OffersCard = ({
     const maxItems = 4
     const limitedFeatures = data.features.slice(0, maxItems)
 
-    const premiumData: FinalPremium[] = JSON.parse(data.finalPremiumTable)
-    // console.log(premiumData)
-    console.log(healthFeaturesPreferencesList)
+    const premiumData: FinalPremium[] = data.finalPremiumTable
+    console.log(premiumData)
 
     return (
         <OffersCardStyles key={data.productID}>
@@ -65,7 +64,6 @@ export const OffersCard = ({
             <Grid container spacing={1} sx={{ marginTop: 2 }}>
                 {limitedFeatures.map((item) => (
                     <Grid key={item} item xs={6} className="card-features">
-                        {/* // TODO: No data on PAC feature on the feature list */}
                         {
                             healthFeaturesPreferencesList?.find(
                                 (featureItem) =>
@@ -86,8 +84,7 @@ export const OffersCard = ({
                 }}
             >
                 <Button className="sum-assured-btn">
-                    {/* // TODO: Add the sum assured */}
-                    Sum Assured - ₹
+                    {`Sum Assured - ₹${parseInt(data.sumAssured, 10).toLocaleString('en-IN')}`}
                 </Button>
                 <Button variant="outlined" className="premium-info-btn">
                     <Stack className="text-cont">
@@ -141,6 +138,7 @@ const OffersCardStyles = styled(Card)(({ theme }) => ({
         marginTop: theme.spacing(3),
         '& .sum-assured-btn': {
             fontSize: '11px',
+            lineHeight: 2,
             borderRadius: theme.spacing(6),
             color: theme.palette.common.white,
             backgroundColor: theme.palette.primary.dark,

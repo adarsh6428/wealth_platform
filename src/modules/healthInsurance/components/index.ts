@@ -1,5 +1,5 @@
 export * from './CoverageSteps'
-export * from './CustomiseHealthPlan'
+export * from './CustomisePlan'
 export * from './HealthOfferList'
 export * from './PremiumBreakup'
 export * from './Product'

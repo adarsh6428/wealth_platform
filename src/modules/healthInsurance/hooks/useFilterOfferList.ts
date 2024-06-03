@@ -16,14 +16,24 @@ export const useFilterOfferList = ({
     const healthFilterForm = useForm({
         defaultValues: {
             sumAssured: 'Any',
-            sumAssuredInput: '1000000',
+            sumAssuredInput: 1000000,
             waitingPeriod: 'Any',
             insurer: ['Any'],
         },
         resolver: yupResolver(
             yup.object({
                 sumAssured: yup.string().required(),
-                sumAssuredInput: yup.string(),
+                sumAssuredInput: yup.number().when('sumAssured', {
+                    is: (value: string) => value === 'Custom',
+                    then: (schema) =>
+                        schema
+                            .required('Enter Sum Assured')
+                            .min(
+                                500000, // TODO: Confirm the minValue
+                                'Sum Assured must be greater than or equal to 500000'
+                            )
+                            .typeError('Enter Sum Assured'),
+                }),
                 waitingPeriod: yup.string().required(),
                 insurer: yup.array().of(yup.string()).required().min(1),
             })
@@ -65,7 +75,7 @@ export const useFilterOfferList = ({
             } else {
                 sumAssured =
                     values.sumAssured === 'Custom'
-                        ? values.sumAssuredInput ?? ''
+                        ? values.sumAssuredInput?.toString() ?? ''
                         : values.sumAssured ?? ''
 
                 const updateOrAddPolicyDetail = (

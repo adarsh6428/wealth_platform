@@ -1,41 +1,3 @@
-// export interface ProductFeature {
-//     FeaturesName: string
-//     FeatureID: string
-//     SubFeatureID: string
-//     FeaturePresent: string
-//     NumInfo: string
-//     SubFeatureName: string
-//     ShortDescription: string | null
-//     LongDescription: string
-//     Description: string
-//     TopFeatures: string
-//     ProductSummary_Class: string
-//     ProductSummary_Order: string
-//     DetailPage_Class: string
-//     DetailPage_Order: string
-//     RoomCategory: string
-// }
-
-// export interface FinalPremiumTable {
-//     BASE_PREM: number
-//     MODAL_PREM_TAX: number
-//     TAX_MP: number
-//     BASE_PREM_UW: number
-//     PT_DISC_AMOUNT: number
-//     WORKSITE_DISC_AMOUNT: number
-//     FAMILY_DISC_AMOUNT: number
-//     MODAL_PREM: number
-//     EMPLOYEE_DISC_AMOUNT: number
-//     TOTAL_PEDREDCHARGE: number
-//     RIDER_PREM_CI: number
-//     RIDER_PREM_OPD: number
-//     TOTAL_RIDER_PREM: number
-//     TOTAL_GCD: number
-//     TOTAL_ADDONS: number
-//     TOTAL_DISCOUNT_AMOUNT: number
-//     TOTAL_OPTIONAL_COVER: number
-// }
-
 export interface ProductSuggestionsData {
     status: string
     productID: number
@@ -50,9 +12,8 @@ export interface ProductSuggestionsData {
     suggestionCode: string
     suggestionName: string
     policyTerm: string
-    finalPremiumTable: string // TODO: JSON parse the string to convert to OBJ
-    BASE_PREM: number // to be counted from FinalPremiumTable
-    // finalPremiumTable: FinalPremium[]
+    sumAssured: string
+    finalPremiumTable: FinalPremium[]
 }
 
 export interface FinalPremium {

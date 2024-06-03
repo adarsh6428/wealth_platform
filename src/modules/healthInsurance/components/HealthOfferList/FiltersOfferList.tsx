@@ -60,6 +60,7 @@ export const OfferListFilters = ({
             <HealthFilterStyle>
                 <DialogTitle component={Stack} className="dialog-title">
                     <Typography variant="h6" flex={1} className="text-content">
+                        {/* // TODO: Fix the insuranceType name */}
                         {`Filter - ${insuranceType} Health Coverage`}
                     </Typography>
 
@@ -79,12 +80,14 @@ export const OfferListFilters = ({
 
                             {healthFilterForm.watch('sumAssured') ===
                             'Custom' ? (
-                                <TextInput
-                                    variant="light" // TODO: variant not working
-                                    name="sumAssuredInput"
-                                    placeholder="Sum Assuredsdad"
-                                    sx={{ ml: 4 }}
-                                />
+                                <Box sx={{ ml: 4 }}>
+                                    <TextInput
+                                        variant="light"
+                                        label="Sum Assured (Custom)"
+                                        name="sumAssuredInput"
+                                        placeholder="Sum Assuredsdad"
+                                    />
+                                </Box>
                             ) : null}
 
                             <DropDown

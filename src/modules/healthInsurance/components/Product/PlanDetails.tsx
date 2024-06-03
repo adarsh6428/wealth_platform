@@ -18,7 +18,7 @@ import { useCustomerContext, useHealthContext } from 'src/providers'
 import { CoverageList } from '.'
 import { HealthHeader } from '../Common'
 import { CashlessHospital } from './CashlessHospitals'
-import { TopFeatures } from './TopFeatures'
+import { TopFeatures } from './Features'
 
 export const HealthPlanDetails = () => {
     const navigate = useNavigate()
@@ -34,15 +34,13 @@ export const HealthPlanDetails = () => {
         setIsPlanDetailsTabIndex(newValue)
     }
 
-    // TODO: Use useParams
     const [searchParams] = useSearchParams()
     const suggestionCode = searchParams.get('suggestionCode')
     const { selectedProductData, healthFeaturesPreferencesList } =
         useHealthContext()
 
-    const planBasePremium = JSON.parse(
-        selectedProductData?.finalPremiumTable ?? '{}'
-    )
+    const planBasePremium = selectedProductData?.finalPremiumTable
+
     const featuresList = selectedProductData?.features
     const coverageList = selectedProductData?.features
 
@@ -90,9 +88,9 @@ export const HealthPlanDetails = () => {
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         {/* // TODO: Loop the features */}
-                        <Grid item xs={6} component="div">
+                        <Grid item xs={12} component="div">
                             <Typography variant="body2" sx={{ opacity: '0.8' }}>
-                                Co-pay
+                                Room Rent Limit
                             </Typography>
                             <Typography
                                 variant="body2"
@@ -105,6 +103,17 @@ export const HealthPlanDetails = () => {
 
                         <Grid item xs={6} component="div">
                             <Typography variant="body2" sx={{ opacity: '0.8' }}>
+                                No Claim Bonus
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                {/* {healthOfferPlan.waitingPeriod} */}
+                            </Typography>
+                        </Grid>
+                        <Grid item xs={6} component="div">
+                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
                                 Waiting Period
                             </Typography>
                             <Typography
@@ -112,6 +121,28 @@ export const HealthPlanDetails = () => {
                                 sx={{ fontWeight: 700 }}
                             >
                                 {/* {healthOfferPlan.waitingPeriod} */}
+                            </Typography>
+                        </Grid>
+                        <Grid item xs={6} component="div">
+                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
+                                Co-Pay
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                {/* {healthOfferPlan.waitingPeriod} */}
+                            </Typography>
+                        </Grid>
+                        <Grid item xs={6} component="div">
+                            <Typography variant="body2" sx={{ opacity: '0.8' }}>
+                                Sum Assured
+                            </Typography>
+                            <Typography
+                                variant="body2"
+                                sx={{ fontWeight: 700 }}
+                            >
+                                {`₹${parseInt(selectedProductData?.sumAssured ?? '', 10).toLocaleString('en-IN')}`}
                             </Typography>
                         </Grid>
                     </Grid>
@@ -206,10 +237,10 @@ export const HealthPlanDetails = () => {
                             )
                         }
                     >
-                        {`Purchase at ₹${planBasePremium[0]?.BASE_PREM.toLocaleString()} / M`}
+                        {`Purchase at ₹${planBasePremium?.[0]?.BASE_PREM.toLocaleString()} / M`}
                     </Button>
                     <Typography className="footersubtitle">
-                        {`₹${((planBasePremium[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
+                        {`₹${((planBasePremium?.[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
                     </Typography>
                 </Stack>
             </Container>

@@ -67,7 +67,7 @@ export const HealthFeaturePreferences = ({
                 </DialogTitle>
 
                 {healthFeaturesPreferencesList?.map((feature) => (
-                    <Stack className="label-content" key={feature.id}>
+                    <Stack className="label-content" key={feature.featureCode}>
                         <label
                             htmlFor={`checkbox-${feature.featureName}`}
                             style={{ flex: 1 }}

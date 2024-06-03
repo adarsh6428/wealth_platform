@@ -9,6 +9,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { useMemo } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -91,18 +92,21 @@ export const HealthInsuranceOtherDetails = () => {
         })()
     }
 
-    const proposerInsuredOptions = [
-        {
-            label: `${customerData?.firstName} (Self)`,
-            value: customerData?.customerId ?? '',
-        },
-        ...familyDetails.flatMap((memberType) =>
-            memberType.value.map((memberInfo) => ({
-                label: memberInfo.name,
-                value: memberInfo.customerId,
-            }))
-        ),
-    ]
+    const proposerInsuredOptions = useMemo(
+        () => [
+            {
+                label: `${customerData?.firstName} (Self)`,
+                value: customerData?.customerId ?? '',
+            },
+            ...familyDetails.flatMap((memberType) =>
+                memberType.value.map((memberInfo) => ({
+                    label: memberInfo.name,
+                    value: memberInfo.customerId,
+                }))
+            ),
+        ],
+        [customerData?.customerId, customerData?.firstName, familyDetails]
+    )
 
     return (
         <HealthOtherDetailsStyle>

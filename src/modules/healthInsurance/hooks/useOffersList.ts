@@ -1,6 +1,5 @@
 import { SetStateAction, useState } from 'react'
 import { useHealthContext } from 'src/providers'
-import { ProductSuggestionsData } from 'src/utilities'
 
 export const useOffersList = () => {
     const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false)
@@ -44,20 +43,7 @@ export const useOffersList = () => {
         setIsFilterDialogOpen(setting)
     }
 
-    const listData = healthProductSuggestionList
-    const parseFinalPremiumTable = (item: ProductSuggestionsData): number => {
-        const finalPremiumTable = JSON.parse(item.finalPremiumTable)
-        return finalPremiumTable[0].BASE_PREM
-    }
-
-    const updatedListData = listData?.map((item) => ({
-        ...item,
-        BASE_PREM: parseFinalPremiumTable(item),
-    }))
-
-    console.log(updatedListData)
-
-    const filteredAndSortedData = updatedListData
+    const filteredAndSortedData = healthProductSuggestionList
         ?.filter((offer) => {
             const matchesSearchValue = offer.productName
                 ?.toLowerCase()
@@ -72,9 +58,14 @@ export const useOffersList = () => {
         })
         .sort((a, b) => {
             if (sortCriteria === 'Sum Assured - High to Low') {
-                // TODO: Write logic for sorting data of Sum Assured
-            } else if (sortCriteria === 'Premium - Low to High') {
-                return a.BASE_PREM - b.BASE_PREM
+                // TODO: test
+                return parseInt(b.sumAssured, 10) - parseInt(a.sumAssured, 10)
+            }
+            if (sortCriteria === 'Premium - Low to High') {
+                return (
+                    a.finalPremiumTable[0].BASE_PREM -
+                    b.finalPremiumTable[0].BASE_PREM
+                )
             }
             return 0
         })
@@ -83,7 +74,6 @@ export const useOffersList = () => {
     const insurerList = Array.from(
         new Set(filteredAndSortedData?.map((item) => item.companyName))
     )
-    // console.log(insurerList)
 
     const handleSortCriteria = (event: React.ChangeEvent<HTMLInputElement>) => {
         setSortCriteria(

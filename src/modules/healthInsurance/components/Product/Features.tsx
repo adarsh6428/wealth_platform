@@ -59,7 +59,6 @@ export const TopFeatures = ({
                                     variant="body1"
                                     className="product-feature-description"
                                 >
-                                    {/* // TODO: Fix the feature description */}
                                     {
                                         healthFeaturesPreferencesList?.find(
                                             (featureItem) =>
@@ -73,6 +72,9 @@ export const TopFeatures = ({
                     ))}
                 </Stack>
             </Collapse>
+
+            {/* // TODO: Additional Features */}
+            {/* // TODO: Value Added Services */}
         </>
     )
 }

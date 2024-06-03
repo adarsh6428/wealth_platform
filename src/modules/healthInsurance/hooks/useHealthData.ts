@@ -6,14 +6,10 @@ import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
 
 export const useHealthApiRequest = () => {
-    const {
-        apiHealthData,
-        healthProductSuggestionList,
-        setHealthProductSuggestionList,
-        // setHealthFeaturesPreferencesList,
-    } = useHealthContext()
+    const { apiHealthData, setHealthProductSuggestionList } = useHealthContext()
 
     const customProductSuggestion = useQuery(
+        // TODO: update the dependency array to refetch
         ['healthGetProductSuggestion'],
         (): Promise<AxiosResponse> =>
             authAxios.post(
@@ -22,7 +18,16 @@ export const useHealthApiRequest = () => {
             ),
         {
             onSuccess: (res) => {
-                setHealthProductSuggestionList(res.data.response.card)
+                const cardsData = res.data.response.card
+
+                const parsedCardsData = cardsData.map(
+                    (card: { finalPremiumTable: string }) => ({
+                        ...card,
+                        finalPremiumTable: JSON.parse(card.finalPremiumTable),
+                    })
+                )
+
+                setHealthProductSuggestionList(parsedCardsData)
             },
             onError: (error: AxiosError) => {
                 console.error(error)
@@ -32,10 +37,7 @@ export const useHealthApiRequest = () => {
     )
 
     return {
-        healthProductSuggestionList,
         customProductSuggestion,
-        // getProductFeaturesList,
-        // healthFeaturesPreferencesList,
     }
 }
 

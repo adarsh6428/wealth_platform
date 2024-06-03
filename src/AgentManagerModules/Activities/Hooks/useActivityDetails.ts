@@ -9,6 +9,7 @@ import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IGetMandateDetailsById,
     IMessageLogs,
     IPostComment,
     IuseActivityComment,
@@ -70,11 +71,37 @@ export const useActivityDetails = ({
         }
     )
 
+    const [mandateDetails, setMandateDetails] =
+        useState<Nullable<IGetMandateDetailsById>>(null)
+    const getMandateDetails = useQuery(
+        ['getMandateRegistrationOnMandateId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getMandateRegistrationOnMandateId', {
+                    mandateId: activity?.otherKeyID ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setMandateDetails(res.data.response)
+            },
+            onError: (err) => {
+                console.log(err)
+            },
+            enabled:
+                !!activity?.id &&
+                activity?.activityName === 'MANDATE_APPROVAL_FAILED',
+        }
+    )
+
     return {
         customerData,
         getCustomer,
         daysRemaining,
         getDividerColor,
+        mandateDetails,
+        isMandateLoading:
+            getMandateDetails.isLoading || getMandateDetails.isFetching,
     }
 }
 

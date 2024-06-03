@@ -79,7 +79,7 @@ export const PlanDetailsHeader = ({
                     value="1st"
                     control={<Radio color="secondary" />}
                     label={<RadioOptionLabel term="1 Year" premium="100000" />}
-                    sx={{ flex: 1 }}
+                    sx={{ flex: 1, m: 0 }}
                     labelPlacement="bottom"
                 />
                 <Divider
@@ -99,7 +99,7 @@ export const PlanDetailsHeader = ({
                             discount="50000"
                         />
                     }
-                    sx={{ flex: 1 }}
+                    sx={{ flex: 1, m: 0 }}
                     labelPlacement="bottom"
                 />
                 <Divider
@@ -119,7 +119,7 @@ export const PlanDetailsHeader = ({
                             discount="100000"
                         />
                     }
-                    sx={{ flex: 1 }}
+                    sx={{ flex: 1, m: 0 }}
                     labelPlacement="bottom"
                 />
             </RadioGroup>

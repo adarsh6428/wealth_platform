@@ -63,42 +63,33 @@ export function AgentInfo() {
     const handleFileDrop = async (files: FileList) => {
         const file = files[0]
 
+        const id = agentDetails?.userDocs.find(
+            (item) => item.shortname === 'APP'
+        )?.userDocId
+
         if (file.size <= 5 * 1024 * 1024) {
             if (
-                file.type === 'application/pdf' ||
                 file.name.toLowerCase().endsWith('.jpg') ||
                 file.name.toLowerCase().endsWith('.jpeg') ||
-                file.name.toLowerCase().endsWith('.png') ||
-                file.name.toLowerCase().endsWith('.pdf')
+                file.name.toLowerCase().endsWith('.png')
             ) {
                 const base64String = await convertFileToBase64(file)
-                deleteAdminDocs.mutate(
-                    {
-                        docId:
-                            agentDetails?.userDocs.find(
-                                (doc) => doc.shortname === 'APP'
-                            )?.userDocId ?? 0,
-                    },
-                    {
-                        onSuccess: () => {
-                            saveAdminDocs.mutate({
-                                userid: agentDetails?.userId ?? '',
-                                artifacts: [
-                                    {
-                                        imagefile: base64String.slice(
-                                            base64String.indexOf(',') + 1
-                                        ),
-                                        type: 'USER_ID_PROOF',
-                                        subtype: 'APP',
-                                        label: file.name,
-                                        isOcrchecked: true,
-                                        contentyype: file.type,
-                                    },
-                                ],
-                            })
+                saveAdminDocs.mutate({
+                    userid: agentDetails?.userId ?? '',
+                    artifacts: [
+                        {
+                            imagefile: base64String.slice(
+                                base64String.indexOf(',') + 1
+                            ),
+                            userDocId: id ?? 0,
+                            type: 'USER_ID_PROOF',
+                            subtype: 'APP',
+                            label: file.name,
+                            isOcrchecked: true,
+                            contentyype: file.type,
                         },
-                    }
-                )
+                    ],
+                })
             } else {
                 toast.error('Invalid File Type')
             }

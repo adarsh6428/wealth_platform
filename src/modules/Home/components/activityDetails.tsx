@@ -125,7 +125,6 @@ export const ActivityDetails = ({
         activityClosureSchedule,
         cardActivitymoreText1,
         cardActivitymoreText2,
-        isMandateApiLoading,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -455,29 +454,14 @@ export const ActivityDetails = ({
                             setOpen={setShowTakeActionOptions}
                             takeActionMasters={takeActionMasters}
                             status={activity?.status ?? ''}
-                            loading={
-                                activity?.activityName ===
-                                    'MANDATE_APPROVAL_FAILED' &&
-                                isMandateApiLoading
-                            }
                         />
                     </Stack>
                     <ButtonContainer>
                         <LoadingButton
-                            loading={
-                                updateActivityStatus.isLoading ||
-                                (activity?.activityName ===
-                                    'MANDATE_APPROVAL_FAILED' &&
-                                    isMandateApiLoading)
-                            }
+                            loading={updateActivityStatus.isLoading}
                             fullWidth
                             onClick={() => setShowTakeActionOptions(true)}
                             variant="contained"
-                            disabled={
-                                activity?.activityName ===
-                                    'MANDATE_APPROVAL_FAILED' &&
-                                isMandateApiLoading
-                            }
                         >
                             {`Take Action
                         (${

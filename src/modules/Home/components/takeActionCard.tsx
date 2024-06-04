@@ -1,11 +1,4 @@
-import {
-    Button,
-    CircularProgress,
-    Divider,
-    Drawer,
-    Stack,
-    Typography,
-} from '@mui/material'
+import { Button, Divider, Drawer, Stack, Typography } from '@mui/material'
 import { Fragment } from 'react'
 import { useViewPort } from 'src/hooks'
 import { TakeActionMasters } from 'src/utilities'
@@ -16,7 +9,6 @@ interface TakeActionCardProps {
     name: string
     takeActionMasters: TakeActionMasters
     status: string
-    loading: boolean
 }
 
 export const TakeActionCard = ({
@@ -25,7 +17,6 @@ export const TakeActionCard = ({
     name,
     takeActionMasters,
     status,
-    loading,
 }: TakeActionCardProps) => {
     const { isMobile } = useViewPort()
     return (
@@ -56,37 +47,32 @@ export const TakeActionCard = ({
             >
                 <Typography variant="h5">Take Action</Typography>
                 <Stack direction="column" gap={1}>
-                    {loading && name === 'MANDATE_APPROVAL_FAILED' ? (
-                        <CircularProgress />
-                    ) : (
-                        takeActionMasters[
-                            name as keyof typeof takeActionMasters
-                        ]?.map((item, index) =>
-                            (status === 'REQUEST_RESCHEDULE' ||
-                                status === 'REQUEST_CLOSURE') &&
-                            (item.label.toLowerCase() ===
-                                'request rescheduling' ||
-                                item.label.toLowerCase() ===
-                                    'request closure') ? (
-                                ''
-                            ) : (
-                                <Fragment key={item.label}>
-                                    {index !== 0 && <Divider />}
-                                    <Button
-                                        variant="text"
-                                        onClick={item.action}
-                                        sx={{
-                                            p: 0,
-                                            color:
-                                                item.label === 'Close Activity'
-                                                    ? 'error.main'
-                                                    : 'info.light',
-                                        }}
-                                    >
-                                        {item.label}
-                                    </Button>
-                                </Fragment>
-                            )
+                    {/* {console.log(loading)} */}
+                    {takeActionMasters[
+                        name as keyof typeof takeActionMasters
+                    ]?.map((item, index) =>
+                        (status === 'REQUEST_RESCHEDULE' ||
+                            status === 'REQUEST_CLOSURE') &&
+                        (item.label.toLowerCase() === 'request rescheduling' ||
+                            item.label.toLowerCase() === 'request closure') ? (
+                            ''
+                        ) : (
+                            <Fragment key={item.label}>
+                                {index !== 0 && <Divider />}
+                                <Button
+                                    variant="text"
+                                    onClick={item.action}
+                                    sx={{
+                                        p: 0,
+                                        color:
+                                            item.label === 'Close Activity'
+                                                ? 'error.main'
+                                                : 'info.light',
+                                    }}
+                                >
+                                    {item.label}
+                                </Button>
+                            </Fragment>
                         )
                     )}
                 </Stack>

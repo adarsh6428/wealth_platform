@@ -206,16 +206,11 @@ export const AgentProfilePerformanceTier = () => {
                                         </Typography>
                                     </Stack>
                                     <Tooltip
-                                        title={`${Math.trunc(item.totalCompleted * 100) / 100} / ${Math.trunc(item.totalTarget * 100) / 100}`}
+                                        title={`${Math.trunc(item.totalCompleted)} / ${Math.trunc(item.totalTarget)}`}
                                         placement="left"
                                         arrow
                                         disableFocusListener
                                         enterTouchDelay={0}
-                                        sx={{
-                                            '&.MuiTooltip-tooltip': {
-                                                // backgroundColor: 'white',
-                                            },
-                                        }}
                                         slotProps={{
                                             popper: {
                                                 sx: {

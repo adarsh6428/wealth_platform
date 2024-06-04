@@ -1,4 +1,4 @@
-import { useMutation } from 'react-query'
+import { useMutation, useQueryClient } from 'react-query'
 import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { useAgentDocs } from 'src/modules/addAgentV2/hooks'
@@ -15,6 +15,7 @@ interface AddDocs {
             label: string
             contentyype: string
             isOcrchecked: true
+            userDocId?: number
         },
     ]
 }
@@ -22,6 +23,7 @@ interface AddDocs {
 export const useAdminDocs = () => {
     const { agentDetailAPI, setAgentDetailAPI } = useAgentBoardingContext()
     const { handleFetchedDocuments } = useAgentDocs()
+    const queryClient = useQueryClient()
     const saveAdminDocs = useMutation(
         ['addAgentDocs'],
         (values: AddDocs) => authAxios.post(getApiUrl('addAgentDocs'), values),
@@ -39,6 +41,7 @@ export const useAdminDocs = () => {
                         userDocs: res.data.response as UserDoc[],
                     }
                 })
+                queryClient.refetchQueries('getAgentUserDetail')
             },
             onError: (err) => {
                 console.log(err)

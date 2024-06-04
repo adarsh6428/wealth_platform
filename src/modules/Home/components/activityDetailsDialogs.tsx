@@ -558,6 +558,7 @@ export const ActivityCommentRoll = ({
                                     type="file"
                                     id="file"
                                     multiple
+                                    accept="image/*"
                                     onChange={(e) => {
                                         handleDocs({
                                             imgList:
@@ -575,7 +576,10 @@ export const ActivityCommentRoll = ({
                                 color="secondary"
                                 sx={{ minWidth: 'auto' }}
                                 onClick={() => postActivityComment()}
-                                disabled={commentText.length === 0}
+                                disabled={
+                                    commentText.length === 0 ||
+                                    commentText.trim() === ''
+                                }
                             >
                                 <SendOutlined />
                             </Button>
@@ -592,7 +596,11 @@ export const ActivityCommentRoll = ({
                     multiline
                     maxRows={4}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && commentText.length > 0) {
+                        if (
+                            e.key === 'Enter' &&
+                            commentText.length > 0 &&
+                            commentText.trim() !== ''
+                        ) {
                             postActivityComment()
                         }
                     }}
@@ -602,7 +610,7 @@ export const ActivityCommentRoll = ({
                         },
                     }}
                 />
-                {docs ? (
+                {docs && docs.length > 0 ? (
                     <Stack
                         bgcolor="transparent"
                         px={2}

@@ -336,6 +336,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                             type="file"
                                             id="file"
                                             multiple
+                                            accept="image/*"
                                             onChange={(e) => {
                                                 handleDocs({
                                                     imgList:
@@ -353,7 +354,10 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                         color="secondary"
                                         sx={{ minWidth: 'auto' }}
                                         onClick={() => postActivityComment()}
-                                        disabled={commentText.length === 0}
+                                        disabled={
+                                            commentText.length === 0 ||
+                                            commentText.trim() === ''
+                                        }
                                     >
                                         <SendOutlined />
                                     </Button>
@@ -372,7 +376,8 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                             onKeyDown={(e) => {
                                 if (
                                     e.key === 'Enter' &&
-                                    commentText?.length > 0
+                                    commentText?.length > 0 &&
+                                    commentText.trim() !== ''
                                 ) {
                                     postActivityComment()
                                 }
@@ -383,7 +388,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                 },
                             }}
                         />
-                        {docs ? (
+                        {docs && docs.length > 0 ? (
                             <Stack
                                 bgcolor="transparent"
                                 px={2}

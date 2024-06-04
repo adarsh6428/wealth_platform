@@ -70,12 +70,14 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                 ?.map(({ ControlId }) => ControlId),
         [pForm]
     )
-   
+
     const form = useForm<TProposalFormSchema>({
         resolver: yupResolver(getProposalFormSchema(pForm, hiddenGroups)),
         mode: 'all',
     })
-  
+
+    console.log('form values', form.getValues())
+
     const handleResetFormWithDefaultValues = ({
         initialData,
         savedValues,
@@ -190,7 +192,10 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                         },
                         {} as Record<string, string | number>
                     )
-                console.log({ formattedSavedForm })
+                console.log(
+                    { formattedSavedForm }
+                    // formattedSavedForm.Txt_PayerName
+                )
                 if (!initialData) return
                 const defaultInputFieldsValue =
                     initialData?.PFProductDefualtValue.reduce(
@@ -406,7 +411,7 @@ export const ProposalProvider = ({ children }: PropsWithChildren) => {
                     },
                 }
             )
-            console.log({ savedData: proposaldata })
+            console.log({ savedData: JSON.parse(proposaldata) })
         },
         [form, loggedInData?.userid, proposalId, saveForm, stepGroups?.length]
     )

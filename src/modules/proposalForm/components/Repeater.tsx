@@ -43,7 +43,10 @@ export const Repeater = ({ ControlId, Caption }: IPForm) => {
             getProposalFormSchema(repeaterFields, [], FieldTypeArray)
         ),
     })
-
+    console.log(
+        'sss',
+        getProposalFormSchema(repeaterFields, [], FieldTypeArray).fields
+    )
     const { fields, append, remove } = useFieldArray({
         name: ControlId,
     })

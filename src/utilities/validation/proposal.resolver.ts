@@ -54,28 +54,29 @@ export const getProposalFormSchema = (
                         field.ControlType === ControlTypeEnum.Radio
                     )
                         return true
-                    if (field.MinLength && field.MinLength > value.length) {
-                        return createError({
-                            path,
-                            message: field.MinValueMessage ?? '',
-                        })
-                    }
-                    if (
-                        field.MaxLength &&
-                        field.MaxLength < value.length &&
-                        field.ControlType === ControlTypeEnum.Text
-                    ) {
-                        return createError({
-                            path,
-                            message: field.MaxValueMessage ?? '',
-                        })
-                    }
+                    if (field.ControlType === ControlTypeEnum.Text) {
+                        if (field.MinLength && field.MinLength > value.length) {
+                            return createError({
+                                path,
+                                message: field.MinValueMessage ?? '',
+                            })
+                        }
+                        if (field.MaxLength && field.MaxLength < value.length) {
+                            return createError({
+                                path,
+                                message: field.MaxValueMessage ?? '',
+                            })
+                        }
 
-                    if (field.RegEx && !new RegExp(field.RegEx).test(value)) {
-                        return createError({
-                            path,
-                            message: field.RegexFailedMessage ?? '',
-                        })
+                        if (
+                            field.RegEx &&
+                            !new RegExp(field.RegEx).test(value)
+                        ) {
+                            return createError({
+                                path,
+                                message: field.RegexFailedMessage ?? '',
+                            })
+                        }
                     }
 
                     return true
@@ -88,7 +89,7 @@ export const getProposalFormSchema = (
                     value === PLACEHOLDER_VALUE
                         ? ''
                         : Number.isNaN(value)
-                          ? undefined
+                          ? ''
                           : value
                 )
                 .typeError('')
@@ -99,24 +100,25 @@ export const getProposalFormSchema = (
                 })
                 .test((value, { createError, path }) => {
                     if (value == null) return true
-                    if (
-                        field.MinLength &&
-                        field.MinLength > value.toString().length
-                    ) {
-                        return createError({
-                            path,
-                            message: `Minimum length can be ${field.MinLength}`,
-                        })
-                    }
-                    if (
-                        field.MaxLength &&
-                        field.MaxLength < value.toString().length &&
-                        field.ControlType !== ControlTypeEnum.Text
-                    ) {
-                        return createError({
-                            path,
-                            message: `Maximum length can be ${field.MaxLength}`,
-                        })
+                    if (field.ControlType === ControlTypeEnum.Text) {
+                        if (
+                            field.MinLength &&
+                            field.MinLength > value.toString().length
+                        ) {
+                            return createError({
+                                path,
+                                message: `Minimum length can be ${field.MinLength}`,
+                            })
+                        }
+                        if (
+                            field.MaxLength &&
+                            field.MaxLength < value.toString().length
+                        ) {
+                            return createError({
+                                path,
+                                message: `Maximum length can be ${field.MaxLength}`,
+                            })
+                        }
                     }
                     return true
                 })
@@ -164,16 +166,28 @@ export const getProposalFormSchema = (
                     [field.ControlId]: arraySchema,
                 }
             }
-            if (field.ControlType === ControlTypeEnum.Text) {
+
+            const nonFreeTextSchema = yup.string().when({
+                is: () => field.RequiredFieldCondition,
+                then: (schema) => schema.required('Required field'),
+                otherwise: (schema) => schema.nullable(),
+            })
+
+            if (field.ControlType !== ControlTypeEnum.Text) {
                 return {
                     ...acc,
-                    [field.ControlId]:
-                        field.Keyword === 'number'
-                            ? numberSchema
-                            : stringSchema,
+                    [field.ControlId]: nonFreeTextSchema,
+                    // [field.ControlId]:
+                    //     field.Keyword === 'number'
+                    //         ? numberSchema
+                    //         : stringSchema,
                 }
             }
-            return acc
+            return {
+                ...acc,
+                [field.ControlId]:
+                    field.Keyword === 'number' ? numberSchema : stringSchema,
+            }
         },
         {} as Record<
             string,

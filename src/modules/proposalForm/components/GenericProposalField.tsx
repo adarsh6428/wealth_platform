@@ -1,4 +1,4 @@
-import { SelectChangeEvent } from '@mui/material'
+import { SelectChangeEvent, Typography } from '@mui/material'
 import { useFormContext } from 'react-hook-form'
 import {
     DateInput,
@@ -76,6 +76,7 @@ export const GenericProposalField = (props: ILocalPForm) => {
         return
     return (
         <>
+            <Typography variant="body2">{`${name} + ${ControlType}`}</Typography>
             {fieldType === 'dropdown' && (
                 <DropDown
                     disabled={!!disabled}

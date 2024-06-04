@@ -61,7 +61,9 @@ export const useControlChange = ({
             const { show, enable, required, val, options } = pFormObj
             let result = false
             try {
-                if (query.includes('##')) throw Error('Invalid Query')
+                if (query.includes('##')) {
+                    throw Error('Invalid Query')
+                }
                 if (query.includes('--')) throw Error('Incomplete Query')
                 console.log({ query }, { isAttribute, Id })
                 result = !!eval(query)
@@ -96,10 +98,16 @@ export const useControlChange = ({
             }
             const handleCopy = (queryMaster: IPQueryConditionMaster) => {
                 const targetControlId = queryMaster.ControlIdAction
-                const value = updatedPFormObj.val[ControlId]
-                if (value !== undefined) {
-                    updatedPFormObj.val[targetControlId] = value
-                }
+                const sourceControlId = queryMaster.PrePopulateValue
+                console.log(
+                    { sourceControlId, targetControlId },
+                    updatedPFormObj.val[sourceControlId ?? ''],
+                    updatedPFormObj.val[targetControlId ?? '']
+                )
+                if (!sourceControlId) return
+                const value = updatedPFormObj.val[sourceControlId]
+                if (value === undefined) return
+                updatedPFormObj.val[targetControlId] = value
             }
             queryMasterList.forEach((queryMaster) => {
                 const operationList = queryMaster?.Action?.split('|')
@@ -288,6 +296,7 @@ export const useControlChange = ({
                 values,
                 pValueByControlId: pValueByControlIdParam,
             })
+            console.log('pFormObj', pFormObj.val)
 
             // loop through the fields and execute the query master list
             fields?.forEach((field) => {
@@ -321,6 +330,11 @@ export const useControlChange = ({
                     RequiredFieldCondition,
                 }
             })
+            console.log(
+                'resetting form inside bulk change action with',
+                pFormObj.val
+            )
+
             form.reset(pFormObj.val, {
                 keepErrors: true,
                 keepTouched: true,

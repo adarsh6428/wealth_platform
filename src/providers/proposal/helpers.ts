@@ -178,7 +178,7 @@ export const createPFormObjForQuery = ({
         },
         {} as Record<string, Record<string, boolean>>
     )
-
+    console.log('localPFormObj', localPFormObj.val)
     const pFormObj: IPFormObj = { ...localPFormObj, options }
     return pFormObj
 }

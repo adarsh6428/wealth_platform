@@ -799,7 +799,7 @@ export const useActivityDetails = ({
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activity?.uniqueID])
+    }, [activity?.uniqueID, mandateDetails])
 
     const cardActivitymoreText1 = (activityType: string) => {
         switch (activityType) {
@@ -851,6 +851,5 @@ export const useActivityDetails = ({
         getClosureScheduleActivity,
         cardActivitymoreText1,
         cardActivitymoreText2,
-        isMandateApiLoading: !mandateDetails,
     }
 }

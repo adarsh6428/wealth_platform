@@ -76,7 +76,7 @@ export const useMandateRegistration = () => {
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
     const bseClientRegistrationId =
-        bseClientDetails?.bseRegistrationId || searchParams.get('bseId') || ''
+        searchParams.get('bseId') || bseClientDetails?.bseRegistrationId || ''
 
     const { loggedInData: userLoggedInData } = useLoginStore()
 
@@ -124,7 +124,7 @@ export const useMandateRegistration = () => {
     })
 
     const getMandatesFromBse = useQuery(
-        ['getMandateDetailsFromBSEId'],
+        ['getMandateDetailsFromBSEId', bseClientRegistrationId],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('getMandateDetailsFromBSEId', {
@@ -137,7 +137,11 @@ export const useMandateRegistration = () => {
 
                 setMandates(resData)
             },
-            enabled: !!bseClientRegistrationId && !mandates?.length,
+            enabled:
+                !!bseClientRegistrationId &&
+                !mandates?.length &&
+                !!bseClientDetails?.registeredOnBse &&
+                !!bseClientDetails?.isNomineeAuthenticated,
         }
     )
 

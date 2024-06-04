@@ -8,7 +8,7 @@ import {
     useCustomerContext,
     useMFSetupFormContext,
 } from 'src/providers'
-import { nomineeSchema } from 'src/utilities'
+import { Nullable, TNomineeSchema, nomineeSchema } from 'src/utilities'
 import { NomineeForm } from '.'
 import { useNomineeWrapper } from '../..'
 import { NomineeShareDialog } from './NomineeShareDialog'
@@ -36,6 +36,8 @@ export const NomineeWrapper = () => {
     } = useNomineeWrapper()
     const { isDesktop } = useViewPort()
 
+    const [nomineeError, setNomineeError] =
+        useState<Nullable<TNomineeSchema>>(null)
     const [isEditNomineeShareOpen, setIsEditNomineeShareOpen] = useState(false)
 
     const totalShare = activeNominees.reduce(
@@ -58,6 +60,7 @@ export const NomineeWrapper = () => {
             .filter(({ nomineeId, isActive }) => nomineeId || isActive)
             .find((nominee) => !nomineeSchema.isValidSync(nominee))
 
+        setNomineeError(invalidForm as TNomineeSchema)
         if (totalShare === 100 && !invalidForm) return handleNext()
         console.log({ invalidForm })
         return false
@@ -125,6 +128,8 @@ export const NomineeWrapper = () => {
                             nominee={nominee}
                             onSave={handleOnSave}
                             onDelete={handleOnDelete}
+                            nomineeError={nomineeError}
+                            setNomineeError={setNomineeError}
                         />
                     ))
                 )}

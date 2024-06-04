@@ -1,23 +1,66 @@
-import { ArrowBack, ArrowForward, StarsOutlined } from '@mui/icons-material'
+import { ArrowDropDownOutlined, Close, InfoOutlined } from '@mui/icons-material'
 import {
     Box,
+    Button,
     Card,
+    CircularProgress,
     Container,
     Divider,
+    Drawer,
     IconButton,
+    LinearProgress,
+    Menu,
+    MenuItem,
+    Slider,
     Stack,
+    Tooltip,
     Typography,
+    linearProgressClasses,
     styled,
+    tooltipClasses,
+    useTheme,
 } from '@mui/material'
+import { format } from 'date-fns'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Header, SemiPerformanceProgress } from 'src/components'
-import { useLoginStore } from 'src/providers'
-import { useAgentProfile } from '..'
+import { Header } from 'src/components'
+import { TBeltName, getPerformanceProgressBgColor } from 'src/utilities'
+import { BeltStars, EditorChoiceIcon } from '.'
+import { useAgentProfileBeltPerformance } from '../hooks'
+import {
+    dataForParams,
+    performanceDataTierBenefits,
+    performanceMarks,
+} from '../hooks/PerformanceData.constant'
 
 export const AgentProfilePerformanceTier = () => {
+    const theme = useTheme()
     const navigate = useNavigate()
-    const { loggedInData: userLoggedInData } = useLoginStore()
-    const { profilePerformanceRes } = useAgentProfile()
+
+    const {
+        contentShow,
+        apiBeltData,
+        beltNameMap,
+        agentDetails,
+        currentMenuItem,
+        currentParamInfo,
+        anchorProspectEl,
+        prospectMenuOpen,
+        handleContentShow,
+        setCurrentMenuItem,
+        profilePerformanceRes,
+        handleProspectMeunClick,
+        handleProspectMenuClose,
+        handleProspectMenuSelect,
+        getUserProfilePerformance,
+    } = useAgentProfileBeltPerformance()
+
+    const beltName = beltNameMap[currentMenuItem].name
+
+    useMemo(() => {
+        setCurrentMenuItem(apiBeltData ?? 'White-Belt')
+    }, [apiBeltData, setCurrentMenuItem])
+
     return (
         <AgentProfilePerformanceTierStyles>
             <Header
@@ -30,129 +73,347 @@ export const AgentProfilePerformanceTier = () => {
                     },
                 }}
             />
-            <Card sx={{ px: '14px', py: '10px' }}>
-                <Stack flexDirection="row" justifyContent="space-between">
-                    <ArrowBack className="back-next-arrow" />
-                    <Typography variant="body1">September 2023</Typography>
-                    <ArrowForward className="back-next-arrow" />
-                </Stack>
-            </Card>
 
-            <Container>
-                <Stack className="content-between">
-                    <Typography variant="h5">Performance Tier</Typography>
-                </Stack>
-
-                <Box
-                    sx={{ p: 3 }}
-                    onClick={() =>
-                        navigate(
-                            `/${userLoggedInData?.userid}/agent-profile/sales`
-                        )
+            {/* <Stack className="performance-month-container">
+                <IconButton
+                    sx={{ padding: 0 }}
+                    onClick={() => handlePreviousMonth()}
+                    disabled={
+                        date.month === createdDate.getMonth() &&
+                        date.year === createdDate.getFullYear()
                     }
                 >
-                    <Box sx={{ textAlign: 'center', mb: -16 }}>
-                        <SemiPerformanceProgress
-                            size={280}
-                            progressValue={parseInt(
-                                profilePerformanceRes?.performanceValue ?? '',
-                                10
+                    <West />
+                </IconButton>
+                <Typography variant="body1">
+                    {monthNames[date.month]} {date.year}
+                </Typography>
+                <IconButton
+                    sx={{ padding: 0 }}
+                    onClick={() => handleNextMonth()}
+                    disabled={
+                        date.month === now.getMonth() &&
+                        date.year === now.getFullYear()
+                    }
+                >
+                    <East />
+                </IconButton>
+            </Stack> */}
+
+            {getUserProfilePerformance.isLoading ||
+            getUserProfilePerformance.isFetching ? (
+                <Box sx={{ my: 4, textAlign: 'center' }}>
+                    <CircularProgress sx={{ color: 'common.white' }} />
+                </Box>
+            ) : (
+                <Container>
+                    <Stack>
+                        <Stack className="content-between">
+                            <Typography variant="h5">
+                                Performance Ranking
+                            </Typography>
+                        </Stack>
+                        <Stack flexDirection="row" sx={{ pt: 2 }}>
+                            <Box
+                                component="img"
+                                src="/assets/images/cone-left.svg"
+                            />
+                            <Card
+                                sx={{
+                                    flex: 1,
+                                    minHeight: 140,
+                                    display: 'flex',
+                                    p: 2,
+                                    borderRadius: 3,
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                <Stack justifyContent="space-between">
+                                    <Stack gap={0.5}>
+                                        <EditorChoiceIcon
+                                            color={
+                                                beltNameMap[apiBeltData]?.color
+                                            }
+                                        />
+                                        <Typography
+                                            variant="h4"
+                                            color={
+                                                beltNameMap[apiBeltData]?.color
+                                            }
+                                        >
+                                            {beltNameMap[apiBeltData]?.name}
+                                        </Typography>
+                                    </Stack>
+                                    <Typography
+                                        variant="caption"
+                                        sx={{ opacity: 0.5 }}
+                                    >
+                                        {`Since ${format(new Date(agentDetails?.createdon ?? 0), 'd-MMM-yyyy')}`}
+                                    </Typography>
+                                </Stack>
+                                <BeltStars
+                                    color={beltNameMap[apiBeltData]?.color}
+                                />
+                            </Card>
+                            <Box
+                                component="img"
+                                src="/assets/images/cone-right.svg"
+                            />
+                        </Stack>
+                    </Stack>
+                    <Box sx={{ px: 2, pt: 2 }}>
+                        <Slider
+                            value={parseFloat(
+                                profilePerformanceRes?.userPerformanceDetails
+                                    .performanceValue ?? ''
                             )}
-                            maxValue={40}
-                            thickness={2}
+                            marks={performanceMarks}
                         />
                     </Box>
-                    <Box className="blackBoard-btn">
-                        <Typography variant="h6">
-                            {profilePerformanceRes?.performanceType}
-                        </Typography>
-                    </Box>
-                </Box>
-
-                <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
                     <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card>
-
-                <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
-                    <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card>
-
-                <Card sx={{ p: 2, mb: 3 }}>
-                    <Stack flexDirection="row" justifyContent="space-between">
-                        <Stack flexDirection="row" gap={1} sx={{ pt: 0.5 }}>
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                            <StarsOutlined className="east-icon" />
-                        </Stack>
-                    </Stack>
-
-                    <Stack className="content-between">
-                        <Typography variant="body2" sx={{ fontSize: '14px' }}>
-                            Green
-                        </Typography>
-                        <Typography>6 to 12 sales</Typography>
-                    </Stack>
-                </Card>
-            </Container>
-            <Card sx={{ p: 2.5 }}>
-                <Typography>Tier Benefits</Typography>
-                <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
-                    <IconButton>
-                        <StarsOutlined className="east-icon" />
-                    </IconButton>
-                    <Box>
                         <Typography variant="h5">
-                            Higher commission rates
+                            Performance Parameters
                         </Typography>
-                        <Typography variant="body2">
-                            You enjoy a high commission structure that rewards
-                            your hard work and dedication.
-                        </Typography>
-                    </Box>
-                </Stack>
-                <Divider />
-                <Stack flexDirection="row" gap={1} sx={{ py: 2 }}>
-                    <IconButton>
-                        <StarsOutlined className="east-icon" />
+                    </Stack>
+                    {profilePerformanceRes?.beltCalculations?.map(
+                        (item, index) => (
+                            <Box key={item.parametername}>
+                                <Stack
+                                    py={1.5}
+                                    direction="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                >
+                                    <Stack
+                                        direction="row"
+                                        alignItems="center"
+                                        gap={1}
+                                    >
+                                        <IconButton
+                                            onClick={() =>
+                                                handleContentShow(
+                                                    item.parametername
+                                                )
+                                            }
+                                            sx={{ p: 0 }}
+                                        >
+                                            <InfoOutlined
+                                                sx={{ color: 'info.main' }}
+                                            />
+                                        </IconButton>
+                                        <Typography textTransform="capitalize">
+                                            {item.parametername}
+                                        </Typography>
+                                    </Stack>
+                                    <Tooltip
+                                        title={`${Math.trunc(item.totalCompleted * 100) / 100} / ${Math.trunc(item.totalTarget * 100) / 100}`}
+                                        placement="left"
+                                        arrow
+                                        disableFocusListener
+                                        enterTouchDelay={0}
+                                        sx={{
+                                            '&.MuiTooltip-tooltip': {
+                                                // backgroundColor: 'white',
+                                            },
+                                        }}
+                                        slotProps={{
+                                            popper: {
+                                                sx: {
+                                                    [`& .${tooltipClasses.arrow}`]:
+                                                        {
+                                                            color: 'common.darkBlue',
+                                                        },
+                                                    [`&.${tooltipClasses.popper}[data-popper-placement*="left"] .${tooltipClasses.tooltip}`]:
+                                                        {
+                                                            marginRight: 1,
+                                                            backgroundColor:
+                                                                'common.darkBlue',
+                                                        },
+                                                },
+                                            },
+                                        }}
+                                    >
+                                        <LinearProgress
+                                            variant="determinate"
+                                            value={
+                                                item.totalCompleted === 0 ||
+                                                item.totalTarget === 0
+                                                    ? 0
+                                                    : (item.totalCompleted /
+                                                          item.totalTarget ??
+                                                          0) * 100
+                                            }
+                                            sx={{
+                                                width: '100px',
+                                                '& .MuiLinearProgress-bar': {
+                                                    backgroundColor:
+                                                        getPerformanceProgressBgColor(
+                                                            item.totalCompleted,
+                                                            item.totalTarget
+                                                        ),
+                                                },
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </Stack>
+                                {index <
+                                    (profilePerformanceRes?.beltCalculations
+                                        ?.length ?? 0) -
+                                        1 && <Divider />}
+                            </Box>
+                        )
+                    )}
+                    <Stack mt={3} gap={2}>
+                        <Stack>
+                            <Typography variant="body1">
+                                Tier Benefits
+                            </Typography>
+                            <Box>
+                                <Button
+                                    onClick={handleProspectMeunClick}
+                                    variant="text"
+                                    className="no-background-menu"
+                                >
+                                    {beltName}
+                                    <ArrowDropDownOutlined
+                                        sx={{ color: 'info.main' }}
+                                    />
+                                </Button>
+                                <Menu
+                                    anchorEl={anchorProspectEl}
+                                    open={prospectMenuOpen}
+                                    onClose={handleProspectMenuClose}
+                                    MenuListProps={{
+                                        sx: {
+                                            backgroundColor: 'primary.dark',
+                                        },
+                                    }}
+                                >
+                                    {Object.entries(beltNameMap).map(
+                                        ([key, value]) => (
+                                            <MenuItem
+                                                key={value.name}
+                                                onClick={() =>
+                                                    handleProspectMenuSelect(
+                                                        key as TBeltName
+                                                    )
+                                                }
+                                            >
+                                                {value.name}
+                                            </MenuItem>
+                                        )
+                                    )}
+                                </Menu>
+                            </Box>
+                        </Stack>
+
+                        <Stack gap={3} mb={3}>
+                            {performanceDataTierBenefits
+                                .filter((item) =>
+                                    item.applicable.includes(currentMenuItem)
+                                )
+                                .map((item) => (
+                                    <Stack
+                                        key={item.name}
+                                        flexDirection="row"
+                                        gap={2}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src="/assets/icons/award_star.svg"
+                                            alt="award_star"
+                                        />
+                                        <Stack gap={0.25}>
+                                            <Typography variant="h5">
+                                                {item.name}
+                                            </Typography>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ opacity: 0.7 }}
+                                            >
+                                                {item.info}
+                                            </Typography>
+                                        </Stack>
+                                    </Stack>
+                                ))}
+                        </Stack>
+                    </Stack>
+                </Container>
+            )}
+
+            <Drawer
+                open={contentShow}
+                onClose={() => handleContentShow('')}
+                anchor="right"
+                PaperProps={{
+                    sx: { width: '100%' },
+                }}
+            >
+                <Stack
+                    sx={{
+                        position: 'sticky',
+                        top: 0,
+                        padding: theme.spacing(2),
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        backgroundColor: 'background.paper',
+                    }}
+                >
+                    <Typography variant="h4">{currentParamInfo}</Typography>
+                    <IconButton
+                        sx={{ p: 0.5 }}
+                        onClick={() => handleContentShow('')}
+                    >
+                        <Close />
                     </IconButton>
-                    <Box>
-                        <Typography variant="h5">
-                            Higher commission rates
-                        </Typography>
-                        <Typography variant="body2">
-                            You enjoy a high commission structure that rewards
-                            your hard work and dedication.
-                        </Typography>
-                    </Box>
                 </Stack>
-                <Divider />
-            </Card>
+
+                <Stack gap={4} px={2} mb={3}>
+                    {dataForParams
+                        .filter((item) => item.name === currentParamInfo)
+                        .map((item) =>
+                            item.contentSection.map((contentSection) => (
+                                <Stack key={contentSection.heading} gap={2}>
+                                    {contentSection.heading !== 'noHeading' ? (
+                                        <Typography variant="h4">
+                                            {contentSection.heading}
+                                        </Typography>
+                                    ) : null}
+
+                                    <Stack gap={1.5}>
+                                        {contentSection.content.map(
+                                            (contentItem) => (
+                                                <>
+                                                    <Stack
+                                                        key={contentItem.title}
+                                                        gap={0.75}
+                                                    >
+                                                        {contentItem.title !==
+                                                        'noTitle' ? (
+                                                            <Typography variant="h6">
+                                                                {
+                                                                    contentItem.title
+                                                                }
+                                                            </Typography>
+                                                        ) : null}
+
+                                                        <Typography variant="body2">
+                                                            {
+                                                                contentItem.description
+                                                            }
+                                                        </Typography>
+                                                    </Stack>
+                                                    <Divider />
+                                                </>
+                                            )
+                                        )}
+                                    </Stack>
+                                </Stack>
+                            ))
+                        )}
+                </Stack>
+            </Drawer>
         </AgentProfilePerformanceTierStyles>
     )
 }
@@ -164,7 +425,39 @@ const AgentProfilePerformanceTierStyles = styled(Box)(({ theme }) => ({
         marginTop: theme.spacing(3),
         marginBottom: theme.spacing(0.5),
     },
-    '.east-icon': {
-        color: theme.palette.info.light,
+    [`& .${linearProgressClasses.colorPrimary}`]: {
+        backgroundColor: '#1B4753',
+    },
+    '.MuiLinearProgress-root': {
+        borderRadius: 20,
+        height: '8px',
+    },
+    '.MuiSlider-track': {
+        height: '16px',
+    },
+    '.MuiSlider-rail': {
+        height: '16px',
+    },
+    '.MuiSlider-mark': {
+        height: '16px',
+        backgroundColor: '#33BADD',
+    },
+    '.MuiSlider-mark:nth-child(3)': {
+        display: 'none',
+    },
+    '.MuiSlider-thumb': { display: 'none' },
+    '.no-background-menu': {
+        textTransform: 'inherit',
+        color: 'white',
+        fontSize: '1.2em',
+        padding: 0,
+        marginTop: theme.spacing(0.5),
+    },
+    '.performance-month-container': {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: theme.spacing(1.5, 2),
+        backgroundColor: theme.palette.primary.dark,
     },
 }))

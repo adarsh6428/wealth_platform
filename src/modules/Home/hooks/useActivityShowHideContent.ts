@@ -26,6 +26,10 @@ export const handleShowHideContent = (activityType: string) => {
         MEETING: {
             moreText1: true,
         },
+        MANDATE_APPROVAL_FAILED: {
+            moreText1: true,
+            moreText2: true,
+        },
     }
 
     return {

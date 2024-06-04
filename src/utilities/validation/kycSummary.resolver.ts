@@ -107,7 +107,9 @@ export const kycSummaryResolver = (isSkippingKyc: boolean) => {
             .required('Required field')
             .matches(emailRegex, 'Invalid email'),
     })
-    return {
-        PersonalDetailFormSchema,
-    }
+    return PersonalDetailFormSchema
 }
+
+export type IPersonalDetailSchema = yup.InferType<
+    ReturnType<typeof kycSummaryResolver>
+>

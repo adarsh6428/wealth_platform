@@ -665,7 +665,6 @@ function App() {
                                                     path="/agent-manager/activities"
                                                     element={<ActivityList />}
                                                 />
-                                                <Route path="/agent-manager/logout" />
                                                 <Route
                                                     path=""
                                                     element={

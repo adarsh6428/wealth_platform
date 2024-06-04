@@ -29,7 +29,7 @@ export const useHomePage = () => {
         ['getAgentActivities', selectedDate],
         () => authAxios.post(getApiUrl('getAgentActivities'), data),
         {
-            enabled: !activityDetails && !!userId && !!selectedDate,
+            enabled: !!userId && !!selectedDate,
             onSuccess: (res) => {
                 const resData = res.data.response
                 setActivityDetails(resData)

@@ -1,4 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup'
+import { AxiosError } from 'axios'
 import { format } from 'date-fns'
 import { useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
@@ -9,11 +10,21 @@ import {
     EAddClientSteps,
     useAddClientContext,
     useCountryContext,
+    useGlobalContext,
     useLoginStore,
 } from 'src/providers'
-import { ESmokingStatus, kycSummaryResolver } from 'src/utilities'
+import {
+    ESmokingStatus,
+    IPersonalDetailSchema,
+    kycSummaryResolver,
+} from 'src/utilities'
 import { TaxStatusMastersToUse } from 'src/utilities/masters'
-import { IAddClient, IAddressesProps, useCustomerStore } from '.'
+import {
+    IAddClient,
+    IAddressesProps,
+    confirmationDialogConfig,
+    useCustomerStore,
+} from '.'
 import { ReverseGenderMap } from '../constant'
 
 interface IUpdateCustomerAddressData {
@@ -34,53 +45,56 @@ interface IUpdateCustomerAddressData {
 }
 
 export const useKycSummaryDetails = () => {
+    const { confirmBeforeAction } = useGlobalContext()
     const {
         clientData,
         setClientData,
         isSkippingKyc,
         setActiveStep,
         setForwardAction,
+        getCustomer,
     } = useAddClientContext()
     const { dialCode } = useCountryContext()
     const [searchParam, setSearchParam] = useSearchParams()
 
-    const { PersonalDetailFormSchema } = kycSummaryResolver(isSkippingKyc)
+    const PersonalDetailFormSchema = kycSummaryResolver(isSkippingKyc)
+    const queryClient = useQueryClient()
     const { loggedInData: userLoggedInData } = useLoginStore()
     const { customerId, setCustomerId } = useCustomerStore()
     const custId = customerId ?? undefined
-    const nameArray = [
-        clientData?.firstName,
-        clientData?.middleName,
-        clientData?.lastName,
-    ]
-    const friendlyNameArray = nameArray.filter((name) => !!name)
 
-    const clientPermanentAddress = clientData?.customerAddresses?.find(
-        (address) =>
-            address.addressType === 'Permanent' || address.addressType === null
-    )
+    const getFormDefaultValues = useCallback(() => {
+        const nameArray = [
+            clientData?.firstName,
+            clientData?.middleName,
+            clientData?.lastName,
+        ]
+        const friendlyNameArray = nameArray.filter((name) => !!name)
 
-    const clientCommunicationAddress = clientData?.customerAddresses?.find(
-        (address) =>
-            clientData?.isCommunicationAddSame
-                ? address.addressType === 'Permanent'
-                : address.addressType === 'Communication'
-    )
+        const clientPermanentAddress = clientData?.customerAddresses?.find(
+            (address) =>
+                address.addressType === 'Permanent' ||
+                address.addressType === null
+        )
 
-    const kycSummaryForm = useForm({
-        mode: 'all',
-        resolver: yupResolver(PersonalDetailFormSchema),
-        defaultValues: {
+        const clientCommunicationAddress = clientData?.customerAddresses?.find(
+            (address) =>
+                clientData?.isCommunicationAddSame
+                    ? address.addressType === 'Permanent'
+                    : address.addressType === 'Communication'
+        )
+
+        const formDefaultValues: IPersonalDetailSchema = {
             smokingStatus:
                 clientData?.smokingStatus === true
                     ? ESmokingStatus.smoker
                     : ESmokingStatus.nonSmoker ?? '',
             pan: clientData?.panNumber ?? '',
             aadhaar: clientData?.aadharNumber ?? '',
-            dateOfBirth: clientData?.dob,
+            dateOfBirth: clientData?.dob as Date,
             fullName: friendlyNameArray.join(' ') ?? '',
             gender: customerId
-                ? clientData?.gender
+                ? (clientData?.gender as string)
                 : ReverseGenderMap[
                       (clientData?.gender as keyof typeof ReverseGenderMap) ??
                           'm'
@@ -91,40 +105,54 @@ export const useKycSummaryDetails = () => {
             emailBelongsTo: clientData?.emailBelongsTo ?? '',
             occupation: clientData?.occupation ?? '',
             taxStatus: clientData?.taxStatus ?? TaxStatusMastersToUse[0].value,
-            isCommunicationAddSame: clientData?.isCommunicationAddSame,
+            isCommunicationAddSame: clientData?.isCommunicationAddSame ?? false,
             addresses: [
                 {
-                    line1: clientPermanentAddress?.addressLine1,
-                    line2: clientPermanentAddress?.addressLine2,
-                    line3: clientPermanentAddress?.addressLine3,
+                    line1: clientPermanentAddress?.addressLine1 ?? '',
+                    line2: clientPermanentAddress?.addressLine2 ?? '',
+                    line3: clientPermanentAddress?.addressLine3 ?? '',
                     state: clientPermanentAddress?.stateName ?? '',
-                    city: clientPermanentAddress?.cityName,
-                    pinCode: clientPermanentAddress?.pinCode,
+                    city: clientPermanentAddress?.cityName ?? '',
+                    pinCode: clientPermanentAddress?.pinCode ?? '',
                     countryName: clientPermanentAddress?.countryName ?? '',
-                    customerAddressId:
-                        clientPermanentAddress?.customerAddressId?.toString(),
+                    customerAddressId: (
+                        clientPermanentAddress?.customerAddressId ?? ''
+                    )?.toString(),
                 },
                 {
-                    line1: clientCommunicationAddress?.addressLine1,
-                    line2: clientCommunicationAddress?.addressLine2,
-                    line3: clientCommunicationAddress?.addressLine3,
+                    line1: clientCommunicationAddress?.addressLine1 ?? '',
+                    line2: clientCommunicationAddress?.addressLine2 ?? '',
+                    line3: clientCommunicationAddress?.addressLine3 ?? '',
                     state: clientCommunicationAddress?.stateName ?? '',
-                    city: clientCommunicationAddress?.cityName,
-                    pinCode: clientCommunicationAddress?.pinCode,
+                    city: clientCommunicationAddress?.cityName ?? '',
+                    pinCode: clientCommunicationAddress?.pinCode ?? '',
                     countryName: clientCommunicationAddress?.countryName ?? '',
-                    customerAddressId:
-                        clientCommunicationAddress?.customerAddressId?.toString(),
+                    customerAddressId: (
+                        clientCommunicationAddress?.customerAddressId ?? ''
+                    )?.toString(),
                 },
             ],
-        },
+        }
+        return formDefaultValues
+    }, [clientData, customerId])
+
+    const kycSummaryForm = useForm({
+        mode: 'all',
+        resolver: yupResolver(PersonalDetailFormSchema),
+        defaultValues: getFormDefaultValues(),
     })
+
+    useEffect(() => {
+        if (!clientData) return
+        kycSummaryForm.reset(getFormDefaultValues())
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [getCustomer?.isSuccess, getFormDefaultValues])
+
     const updateAddresses = useMutation(
         ['updateAddresses'],
         (data: IUpdateCustomerAddressData) =>
             authAxios.put(getApiUrl('updateAddress'), data)
     )
-
-    const queryClient = useQueryClient()
 
     const addAddresses = useMutation(
         ['postAddress'],
@@ -144,12 +172,59 @@ export const useKycSummaryDetails = () => {
                     ...resData,
                 }))
             },
+            onError: () => {
+                setActiveStep(EAddClientSteps.personalDetails)
+            },
         }
+    )
+
+    const checkAadhaarPanMatch = useMutation(
+        ['checkAadhaarPanMatch'],
+        (data: { pan: string; aadhaar: string }) =>
+            authAxios.get(getApiUrl('checkAadhaarPanMatch', data))
     )
 
     const onSummaryDetailsSubmit = useCallback(
         () =>
             kycSummaryForm.handleSubmit(async (values) => {
+                if (clientData?.Customertype === 'Prospect') {
+                    try {
+                        await checkAadhaarPanMatch.mutateAsync({
+                            pan: values.pan,
+                            aadhaar: values.aadhaar?.toString(),
+                        })
+                    } catch (error) {
+                        if (
+                            (error as AxiosError<{ statusCode: number }>)
+                                ?.response?.data?.statusCode === 400
+                        ) {
+                            confirmBeforeAction(() => {}, {
+                                title: 'Cannot proceed further as PAN & Aadhaar Card details are not matching!',
+                                confirmText: 'Change Details',
+                                icon: confirmationDialogConfig.icon,
+                                typographyProps: {
+                                    title: {
+                                        textAlign: 'center',
+                                        variant: 'h5',
+                                    },
+                                },
+                                buttonProps: {
+                                    cancel: {
+                                        sx: {
+                                            display: 'none',
+                                        },
+                                    },
+                                    confirmation: {
+                                        sx: {
+                                            bgcolor: 'common.redWarning',
+                                        },
+                                    },
+                                },
+                            })
+                        }
+                        return
+                    }
+                }
                 const nameParts = values?.fullName?.split(' ') ?? []
                 const fullName = nameParts.join(' ')
                 const firstName = nameParts[0]
@@ -225,7 +300,13 @@ export const useKycSummaryDetails = () => {
 
                             if (resData?.isAlreadyExits) {
                                 setCustomerId(customerId)
-                                searchParam.set('existing', 'true')
+                                searchParam.set(
+                                    'existing',
+                                    resData?.CustomerType?.toUpperCase() ===
+                                        'PROSPECT'
+                                        ? 'PROSPECT'
+                                        : 'CUSTOMER'
+                                )
                                 setSearchParam(searchParam)
                                 return
                             }

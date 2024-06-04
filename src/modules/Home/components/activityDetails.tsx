@@ -124,6 +124,7 @@ export const ActivityDetails = ({
         getClosureScheduleActivity,
         activityClosureSchedule,
         cardActivitymoreText1,
+        cardActivitymoreText2,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -387,7 +388,9 @@ export const ActivityDetails = ({
 
                                 {showHideActivityContent.moreText2 && (
                                     <Typography variant="body1">
-                                        More Details 2
+                                        {cardActivitymoreText2(
+                                            activity?.activityName ?? ''
+                                        )}
                                     </Typography>
                                 )}
 

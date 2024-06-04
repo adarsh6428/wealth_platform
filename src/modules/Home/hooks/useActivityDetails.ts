@@ -8,6 +8,7 @@ import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IGetMandateDetailsById,
     IMessageLogs,
     IPostComment,
     Nullable,
@@ -95,6 +96,29 @@ export const useActivityDetails = ({
                 )
                 setActivityComments(sortedData)
             },
+        }
+    )
+
+    const [mandateDetails, setMandateDetails] =
+        useState<Nullable<IGetMandateDetailsById>>(null)
+    const getMandateDetails = useQuery(
+        ['getMandateRegistrationOnMandateId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getMandateRegistrationOnMandateId', {
+                    mandateId: activity?.otherKeyID ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setMandateDetails(res.data.response)
+            },
+            onError: (err) => {
+                console.log(err)
+            },
+            enabled:
+                !!activity?.id &&
+                activity?.activityName === 'MANDATE_APPROVAL_FAILED',
         }
     )
 
@@ -755,10 +779,27 @@ export const useActivityDetails = ({
                     },
                 },
             ],
+            MANDATE_APPROVAL_FAILED: [
+                {
+                    label: 'Redirect to Link',
+                    action: () =>
+                        navigate(
+                            `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${mandateDetails?.bseclientRegistrationId}&activeStep=${EFundSetupSteps.mandateRegistration}`
+                        ),
+                },
+                {
+                    label: 'Request Scheduling',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+            ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activity?.uniqueID])
+    }, [activity?.uniqueID, mandateDetails])
 
     const cardActivitymoreText1 = (activityType: string) => {
         switch (activityType) {
@@ -771,8 +812,21 @@ export const useActivityDetails = ({
                     : ''
                 return formattedDate
             }
+            case 'MANDATE_APPROVAL_FAILED': {
+                return `Mandate Name: ${mandateDetails?.mandatename ?? ''}`
+            }
             default:
-                return `Unexcepted Error`
+                return ``
+        }
+    }
+
+    const cardActivitymoreText2 = (activityType: string) => {
+        switch (activityType) {
+            case 'MANDATE_APPROVAL_FAILED': {
+                return `Mandate Amount: ${mandateDetails?.amount ?? ''}`
+            }
+            default:
+                return ``
         }
     }
 
@@ -796,5 +850,6 @@ export const useActivityDetails = ({
         activityClosureSchedule,
         getClosureScheduleActivity,
         cardActivitymoreText1,
+        cardActivitymoreText2,
     }
 }

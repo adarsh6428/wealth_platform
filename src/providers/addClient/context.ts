@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { UseQueryResult } from 'react-query'
 import { IFormStepperProps } from 'src/components'
 import { IArtifacts, Nullable } from 'src/utilities'
 import { addClientCallBack, forwardActionCallback } from '.'
@@ -24,6 +25,7 @@ interface IPanDetails {
 }
 
 export interface IClientInfo {
+    Customertype?: 'Prospect' | 'Lead' | 'Customer'
     aadhaarLinked?: boolean
     aadhaarMatch?: boolean
     customerId?: string
@@ -43,12 +45,14 @@ export interface IClientInfo {
     dob: Date
     kycType?: string
     cKycNumber?: string
+    countryOfResidence?: string
     Address?: string
     occupation?: string
     taxStatus?: string
     phoneNoBelongsTo?: string
     emailBelongsTo?: string
     panDetails: IPanDetails
+    parentRelationship?: string
     customerFamily?: string
     addedOn?: string
     addedByName?: string
@@ -159,6 +163,7 @@ export interface IAddLeadContext {
     >
     profilePhoto: string
     resetToKyc: () => void
+    getCustomer?: Pick<UseQueryResult, 'isSuccess' | 'isLoading'>
 }
 export const AddClientContext = createContext<IAddLeadContext>({
     userType: 'client',

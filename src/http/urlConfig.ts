@@ -71,6 +71,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     getCustomerNominees: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/nominee/GetNomineesByBseClientId/${apiArgs?.bseClientCode}`,
     addMandate: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/Mandate/MandateRegistration`,
     getMandateDetailsFromBSEId: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/Mandate/GetMandateDetails/${apiArgs?.clientCode}`,
+    getMandateRegistrationOnMandateId: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/api/GetMandateRegistrationOnMandateId/${apiArgs?.mandateId}`,
     uploadPhysicalMandateForm: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/UploadMandateForm`,
     getBankAccounts: `${MUTUAL_FUNDS_BASE_URL}/MFUploadService/api/GetCustomerBankDetails?CustomerId=${apiArgs?.customerId}`,
     authenticateNominee: `${MUTUAL_FUNDS_BASE_URL}/MFSetup/NomineeAuthentication/${apiArgs?.bseClientCode}`,
@@ -155,6 +156,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     bankAccountVerification: `${COMMON_BASE_URL}/BankAccountVerification`,
     sendMessage: `${COMMON_BASE_URL}/SendMessage`,
     getIFSCVerification: `${COMMON_BASE_URL}/GetIFSCVerificationDetails/${apiArgs?.ifsc}`,
+    checkAadhaarPanMatch: `${COMMON_BASE_URL}/IsAdharPanSamePerson?pannumber=${apiArgs?.pan}&adharnumber=${apiArgs?.aadhaar}`,
 })
 
 export type SupportedApiRoutes = keyof ReturnType<typeof routes>

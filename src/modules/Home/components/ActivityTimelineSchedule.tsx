@@ -8,7 +8,7 @@ import {
 } from '@mui/lab'
 import { Stack, Typography, alpha, useTheme } from '@mui/material'
 import { format } from 'date-fns'
-import { Nullable } from 'src/utilities'
+import { Nullable, getLabelForActivitySchedule } from 'src/utilities'
 
 export const ActivityTimelineSchedule = ({
     scheduleData,
@@ -29,21 +29,14 @@ export const ActivityTimelineSchedule = ({
     for (let i = 0; i < (data?.length ?? 0) / 2; i += 1) {
         const meetingData = {
             rescheduleTime: format(
-                new Date(data?.[i * 2].split('Z')[0] ?? ''),
-                'dd-MMM-yyyy hh:mm a'
+                new Date(data?.[i * 2].replace('Z', '') ?? ''),
+                'dd-MMM-yy hh:mm a'
             ), // time for rescheduled activity
             activityUpdated: format(
-                new Date(data?.[i * 2 + 1].split('Z')[0] ?? ''),
-                'dd-MMM-yyyy'
+                new Date(data?.[i * 2 + 1].replace('Z', '') ?? ''),
+                'dd-MMM-yy'
             ), // when activity was updated by agent
-            info:
-                dataLength === 2
-                    ? 'Original Appointment'
-                    : i === 0
-                      ? 'Latest Reschedule'
-                      : i === Math.floor(dataLength / 2) - 1
-                        ? 'Original Appointment'
-                        : 'Rescheduled',
+            info: getLabelForActivitySchedule(dataLength, i),
         }
         restructuredData = [...(restructuredData ?? []), meetingData]
     }
@@ -55,7 +48,7 @@ export const ActivityTimelineSchedule = ({
                 margin: 0,
             }}
         >
-            {restructuredData.map((item, index) => (
+            {restructuredData?.map((item, index) => (
                 <TimelineItem
                     key={item.activityUpdated}
                     sx={{
@@ -90,7 +83,7 @@ export const ActivityTimelineSchedule = ({
                                     variant="body2"
                                     sx={{ opacity: 0.7 }}
                                 >
-                                    {item.info}
+                                    {item?.info}
                                 </Typography>
                                 <Typography
                                     variant="body2"
@@ -100,14 +93,14 @@ export const ActivityTimelineSchedule = ({
                                     )}
                                     sx={{ fontSize: '11px' }}
                                 >
-                                    {item.activityUpdated}
+                                    {item?.activityUpdated}
                                 </Typography>
                             </Stack>
                             <Typography
                                 variant="body1"
                                 fontWeight={index === 0 ? 700 : 400}
                             >
-                                {item.rescheduleTime}
+                                {item?.rescheduleTime}
                             </Typography>
                         </Stack>
                     </TimelineContent>

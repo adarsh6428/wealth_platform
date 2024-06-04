@@ -54,7 +54,7 @@ export const ReporteeActivityDrawer: React.FC<IReporteeActivityDrawerProps> = ({
         ['getAgentActivities', selectedDate, reporteeAgentActive],
         () => authAxios.post(getApiUrl('getAgentActivities'), data),
         {
-            enabled: !activityDetails && reporteeActivityDrawerOpen,
+            enabled: reporteeActivityDrawerOpen,
             onSuccess: (res) => {
                 const resData = res.data.response
                 setActivityDetails(resData)

@@ -30,7 +30,7 @@ export const ActivityTimelineSchedule = ({
         const meetingData = {
             rescheduleTime: format(
                 new Date(data?.[i * 2].replace('Z', '') ?? ''),
-                'dd-MMM-yy hh:mm a'
+                'dd-MMM-yy, hh:mm a'
             ), // time for rescheduled activity
             activityUpdated: format(
                 new Date(data?.[i * 2 + 1].replace('Z', '') ?? ''),

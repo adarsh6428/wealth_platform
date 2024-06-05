@@ -27,6 +27,7 @@ import {
     ActivityCommentRoll,
     ActivityRequestClosureDialog,
     ActivityRescheduleDialog,
+    ActivityTimelineSchedule,
     ClosureReschedulingComment,
     Comments,
     DeleteCommentAttachmentDialog,
@@ -124,6 +125,7 @@ export const ActivityDetails = ({
         getClosureScheduleActivity,
         activityClosureSchedule,
         cardActivitymoreText1,
+        cardActivitymoreText2,
     } = useActivityDetails({
         activity,
         handleClose,
@@ -377,7 +379,12 @@ export const ActivityDetails = ({
                                     </Stack>
                                 )}
 
-                                {showHideActivityContent.moreText1 && (
+                                {showHideActivityContent.moreText1 &&
+                                activity?.activityName === 'MEETING' ? (
+                                    <ActivityTimelineSchedule
+                                        scheduleData={activity.otherKeyID}
+                                    />
+                                ) : (
                                     <Typography variant="body1">
                                         {cardActivitymoreText1(
                                             activity?.activityName ?? ''
@@ -387,7 +394,9 @@ export const ActivityDetails = ({
 
                                 {showHideActivityContent.moreText2 && (
                                     <Typography variant="body1">
-                                        More Details 2
+                                        {cardActivitymoreText2(
+                                            activity?.activityName ?? ''
+                                        )}
                                     </Typography>
                                 )}
 

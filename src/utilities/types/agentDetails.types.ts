@@ -138,3 +138,31 @@ export interface IDocs {
     journeyapplicable?: string
     docpath?: string
 }
+
+export type TBeltName =
+    | 'White-Belt'
+    | 'Black-Belt'
+    | 'Green-Belt'
+    | 'Yellow-Belt'
+
+interface IAgentPerformanceParameter {
+    agentID: string
+    parametername: string
+    totalTarget: number
+    totalCompleted: number
+    score: number
+}
+
+interface IProfilePerformanceRes {
+    performanceType: TBeltName
+    performanceValue: string
+    totalEarning: string
+    longestSalesStreak: string
+    longestSalesStartDate: string
+    longestSalesEndDate: string
+}
+
+export interface IMasterProfilePerformance {
+    beltCalculations: IAgentPerformanceParameter[]
+    userPerformanceDetails: IProfilePerformanceRes
+}

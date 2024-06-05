@@ -26,6 +26,7 @@ import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { Document, Page } from 'react-pdf'
 import { UseMutationResult } from 'react-query'
 import { DateInput, TextInput } from 'src/components'
 import { tomorrow } from 'src/modules/addClient/constant'
@@ -62,6 +63,7 @@ export const ViewDocBeforeUpload = ({
         }}
     >
         <Stack className="content-between">
+            {/* {console.log(currentViewDoc.name, currentViewDoc.file)} */}
             <Typography variant="h6" className="showDocTitle">
                 {currentViewDoc.name}
             </Typography>
@@ -85,7 +87,22 @@ export const ViewDocBeforeUpload = ({
         </Stack>
 
         <Stack className="dialog-img-center">
-            <Box component="img" src={currentViewDoc.file} maxWidth="360px" />
+            {currentViewDoc.name.endsWith('.pdf') ? (
+                <Document file={currentViewDoc.file}>
+                    <Page
+                        scale={0.7}
+                        pageNumber={1}
+                        renderTextLayer={false}
+                        renderAnnotationLayer={false}
+                    />
+                </Document>
+            ) : (
+                <Box
+                    component="img"
+                    src={currentViewDoc.file}
+                    maxWidth="360px"
+                />
+            )}
         </Stack>
     </DrawerOptionsStyle>
 )
@@ -140,7 +157,7 @@ export const ActivityRequestClosureDialog = ({
                             <Close />
                         </IconButton>
                         <Typography variant="h1" className="dialog-title">
-                            Activity Clossdaure
+                            Activity Closure
                         </Typography>
                         <Typography variant="body2" sx={{ mt: 1 }}>
                             {`${activity?.taskHeading} - ${name}`}
@@ -558,6 +575,7 @@ export const ActivityCommentRoll = ({
                                     type="file"
                                     id="file"
                                     multiple
+                                    accept="image/*,application/pdf"
                                     onChange={(e) => {
                                         handleDocs({
                                             imgList:
@@ -575,7 +593,10 @@ export const ActivityCommentRoll = ({
                                 color="secondary"
                                 sx={{ minWidth: 'auto' }}
                                 onClick={() => postActivityComment()}
-                                disabled={commentText.length === 0}
+                                disabled={
+                                    commentText.length === 0 ||
+                                    commentText.trim() === ''
+                                }
                             >
                                 <SendOutlined />
                             </Button>
@@ -592,7 +613,11 @@ export const ActivityCommentRoll = ({
                     multiline
                     maxRows={4}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && commentText.length > 0) {
+                        if (
+                            e.key === 'Enter' &&
+                            commentText.length > 0 &&
+                            commentText.trim() !== ''
+                        ) {
                             postActivityComment()
                         }
                     }}
@@ -602,7 +627,7 @@ export const ActivityCommentRoll = ({
                         },
                     }}
                 />
-                {docs ? (
+                {docs && docs.length > 0 ? (
                     <Stack
                         bgcolor="transparent"
                         px={2}

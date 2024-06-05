@@ -14,9 +14,11 @@ import {
 } from '@mui/material'
 import { format } from 'date-fns'
 import {
+    ActivityTimelineSchedule,
     cardActivityDesText,
     cardActivityTitle,
     cardActivitymoreText1,
+    cardActivitymoreText2,
     handleShowHideContent,
 } from 'src/modules/Home'
 import {
@@ -33,10 +35,15 @@ export const ActivityContent = ({
 }: {
     activity: IActivityDetails
 }) => {
-    const { customerData, getCustomer, daysRemaining, getDividerColor } =
-        useActivityDetails({
-            activity,
-        })
+    const {
+        customerData,
+        getCustomer,
+        daysRemaining,
+        getDividerColor,
+        mandateDetails,
+    } = useActivityDetails({
+        activity,
+    })
 
     const showHideActivityContent = handleShowHideContent(
         activity?.activityName ?? ''
@@ -235,18 +242,27 @@ export const ActivityContent = ({
                                 </Stack>
                             )}
 
-                            {showHideActivityContent.moreText1 && (
+                            {showHideActivityContent.moreText1 &&
+                            activity?.activityName === 'MEETING' ? (
+                                <ActivityTimelineSchedule
+                                    scheduleData={activity.otherKeyID}
+                                />
+                            ) : (
                                 <Typography variant="body1">
                                     {cardActivitymoreText1(
                                         activity ?? '',
-                                        customerData as ICustomerAllDetails
+                                        customerData as ICustomerAllDetails,
+                                        mandateDetails
                                     )}
                                 </Typography>
                             )}
 
                             {showHideActivityContent.moreText2 && (
                                 <Typography variant="body1">
-                                    More Details 2
+                                    {cardActivitymoreText2(
+                                        activity ?? '',
+                                        mandateDetails
+                                    )}
                                 </Typography>
                             )}
 

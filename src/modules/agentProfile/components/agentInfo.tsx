@@ -20,7 +20,6 @@ import { format } from 'date-fns'
 import { ChangeEvent, Fragment, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { Document, Page } from 'react-pdf'
-import { useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAdminDocs, useUpdateAgent } from 'src/AgentManagerModules'
@@ -42,10 +41,9 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentDetails } = useAgentContext()
-    const queryClient = useQueryClient()
+    const { agentDetails, getAgentDetails } = useAgentContext()
 
-    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
+    const { saveAdminDocs } = useAdminDocs()
     const { updateAgentDetail } = useUpdateAgent()
     const convertFileToBase64 = (file: File): Promise<string> =>
         new Promise((resolve, reject) => {
@@ -95,7 +93,8 @@ export function AgentInfo() {
                     },
                     {
                         onSuccess: () => {
-                            queryClient.refetchQueries('getAgentUserDetail')
+                            toast.success('Profile updated successfully')
+                            getAgentDetails.refetch()
                         },
                     }
                 )

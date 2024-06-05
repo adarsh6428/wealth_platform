@@ -41,9 +41,9 @@ export function AgentInfo() {
     const theme = useTheme()
     const [currentActiveDoc, setCurrentActiveDoc] = useState<number>(0)
     const [showAgentDoc, setShowAgentDoc] = useState<boolean>(false)
-    const { agentDetails } = useAgentContext()
+    const { agentDetails, getAgentDetails } = useAgentContext()
 
-    const { saveAdminDocs, deleteAdminDocs } = useAdminDocs()
+    const { saveAdminDocs } = useAdminDocs()
     const { updateAgentDetail } = useUpdateAgent()
     const convertFileToBase64 = (file: File): Promise<string> =>
         new Promise((resolve, reject) => {
@@ -74,22 +74,30 @@ export function AgentInfo() {
                 file.name.toLowerCase().endsWith('.png')
             ) {
                 const base64String = await convertFileToBase64(file)
-                saveAdminDocs.mutate({
-                    userid: agentDetails?.userId ?? '',
-                    artifacts: [
-                        {
-                            imagefile: base64String.slice(
-                                base64String.indexOf(',') + 1
-                            ),
-                            userDocId: id ?? 0,
-                            type: 'USER_ID_PROOF',
-                            subtype: 'APP',
-                            label: file.name,
-                            isOcrchecked: true,
-                            contentyype: file.type,
+                saveAdminDocs.mutate(
+                    {
+                        userid: agentDetails?.userId ?? '',
+                        artifacts: [
+                            {
+                                imagefile: base64String.slice(
+                                    base64String.indexOf(',') + 1
+                                ),
+                                userDocId: id ?? 0,
+                                type: 'USER_ID_PROOF',
+                                subtype: 'APP',
+                                label: file.name,
+                                isOcrchecked: true,
+                                contentyype: file.type,
+                            },
+                        ],
+                    },
+                    {
+                        onSuccess: () => {
+                            toast.success('Profile updated successfully')
+                            getAgentDetails.refetch()
                         },
-                    ],
-                })
+                    }
+                )
             } else {
                 toast.error('Invalid File Type')
             }

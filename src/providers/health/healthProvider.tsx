@@ -46,13 +46,16 @@ export const HealthProvider = () => {
                     (a: { sequence: string }, b: { sequence: string }) =>
                         parseInt(a.sequence, 10) - parseInt(b.sequence, 10)
                 )
-                setHealthFeaturesPreferencesList(res.data.response.features)
+                setHealthFeaturesPreferencesList(featuresData)
             },
             enabled: !healthFeaturesPreferencesList,
         }
     )
 
-    // Handle the selected features List
+    // TODO: Integrate the productInput API, can find the productID from selectedProductData.productID
+    // TODO: selectedProductData.productID can be used for enabled
+
+    // Handle the selected features preference List
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
     const handleFeaturePreferenceChange = useCallback(
         (title: string) => {

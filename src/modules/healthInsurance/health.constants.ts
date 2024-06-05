@@ -55,58 +55,6 @@ export const diseases = [
     },
 ]
 
-// TODO: To be removed
-export const ProductRiderMap = [
-    {
-        ProductName: 'Critical Illness Benefit Rider',
-        ShortForm: 'CI',
-        ProductId: 10006,
-        RiderId: 20002,
-        CoverageType: 'INDI',
-        CalculationType: 'Aggregate',
-    },
-    {
-        ProductName: 'Critical Illness Benefit Rider',
-        ShortForm: 'CI',
-        ProductId: 10006,
-        RiderId: 20002,
-        CoverageType: 'INFF',
-        CalculationType: 'Aggregate',
-    },
-    {
-        ProductName: 'Criticl Illness Benefit Rider',
-        ShortForm: 'CI',
-        ProductId: 10006,
-        RiderId: 20002,
-        CoverageType: 'INFI',
-        CalculationType: 'Separate',
-    },
-    {
-        ProductName: 'OPD Rider',
-        ShortForm: 'OPD',
-        ProductId: 10006,
-        RiderId: 20003,
-        CoverageType: 'INDI',
-        CalculationType: 'Aggregate',
-    },
-    {
-        ProductName: 'OPD Rider',
-        ShortForm: 'OPD',
-        ProductId: 10006,
-        RiderId: 20003,
-        CoverageType: 'INFF',
-        CalculationType: 'Aggregate',
-    },
-    {
-        ProductName: 'OPD Rider',
-        ShortForm: 'OPD',
-        ProductId: 10006,
-        RiderId: 20003,
-        CoverageType: 'INFI',
-        CalculationType: 'Aggregate',
-    },
-]
-
 // TODO: to be removed, Need API
 export const HospitalsInArea = [
     {

@@ -101,6 +101,7 @@ const routes = (apiArgs?: ApiArgs) => ({
     updateNomineeAuthStatus: `${MUTUAL_FUNDS_BASE_URL}/MF/api/Updatenomineeauthenticationstatus`,
     getSTPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSTPdatabySchemeCode/${apiArgs?.schemeCode}`,
     getSWPDataBySchemeCode: `${MUTUAL_FUNDS_BASE_URL}/MF/api/GetSWPdatabySchemeCode/${apiArgs?.schemeCode}`,
+
     // LIFE INSURANCE
     postLifeInsuranceRecommendations: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/ProductRecomendation`,
     getLifePlanInitialValues: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/InitialValues/${apiArgs?.productId}/${apiArgs?.id}`,
@@ -110,7 +111,7 @@ const routes = (apiArgs?: ApiArgs) => ({
 
     // Health
     healthGetProductSuggestion: `${HEALTH_BASE_URL}/GetProductSuggestion`,
-    healthProductInput: `${HEALTH_BASE_URL}/NsureServices.svc/ProductInput?ProductID=${apiArgs?.productID}`,
+    healthProductInput: `${HEALTH_BASE_URL}/ProductInput?ProductID=${apiArgs?.productID}`,
     getProductFeaturesList: `${HEALTH_BASE_URL}/GetFeatureMaster`,
 
     // AGENT MANAGER

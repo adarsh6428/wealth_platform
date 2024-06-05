@@ -14,11 +14,13 @@ import {
     useTheme,
 } from '@mui/material'
 import { Fragment } from 'react'
-import { HospitalsInArea } from '../../health.constants'
 import { useCashlessHospital } from '../../hooks'
 
 export const CashlessHospital = () => {
     const theme = useTheme()
+
+    // TODO: Integrate the Cashless hospital API
+
     const {
         handlePinCodeDialog,
         handleSearchChange,
@@ -32,7 +34,7 @@ export const CashlessHospital = () => {
         <HealthCashlessHospitalStyle>
             <Stack className="cashless-title-container">
                 <Typography variant="h5">
-                    {HospitalsInArea.length} Hospitals in your area
+                    {filteredHospitals.length} Hospitals in your area
                 </Typography>
                 <IconButton
                     sx={{ p: 0 }}

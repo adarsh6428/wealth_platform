@@ -24,6 +24,7 @@ export const HealthPlanDetails = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { customerData } = useCustomerContext()
+    const [searchParams] = useSearchParams()
     const [isPlanDetailsTabIndex, setIsPlanDetailsTabIndex] =
         useState<string>('0')
 
@@ -34,7 +35,6 @@ export const HealthPlanDetails = () => {
         setIsPlanDetailsTabIndex(newValue)
     }
 
-    const [searchParams] = useSearchParams()
     const suggestionCode = searchParams.get('suggestionCode')
     const { selectedProductData, healthFeaturesPreferencesList } =
         useHealthContext()
@@ -42,8 +42,11 @@ export const HealthPlanDetails = () => {
     const planBasePremium = selectedProductData?.finalPremiumTable
 
     const featuresList = selectedProductData?.features
+
+    // TODO: Check the coverage list
     const coverageList = selectedProductData?.features
 
+    // TODO: Integrate the ProductInput API
     // const location = useLocation()
     // const searchParams = new URLSearchParams(location.search)
     // const productID = searchParams.get('productID')
@@ -150,7 +153,7 @@ export const HealthPlanDetails = () => {
 
                 <Stack className="action-buttons-container">
                     <IconButton className="action-buttons">
-                        {/* // TODO: What is onclick? */}
+                        {/* // TODO: Integrate the brochure */}
                         <Slideshow />
                     </IconButton>
                     <Divider
@@ -160,6 +163,7 @@ export const HealthPlanDetails = () => {
                         flexItem
                     />
                     <IconButton className="action-buttons">
+                        {/* // TODO: Integrate the video of product */}
                         <FileDownloadOutlined />
                     </IconButton>
                 </Stack>
@@ -218,7 +222,12 @@ export const HealthPlanDetails = () => {
                             />
                         </TabPanel>
                         <TabPanel value="1">
-                            <CoverageList coverageList={coverageList} />
+                            <CoverageList
+                                coverageList={coverageList}
+                                healthFeaturesPreferencesList={
+                                    healthFeaturesPreferencesList
+                                }
+                            />
                         </TabPanel>
                         <TabPanel value="2">
                             <CashlessHospital />
@@ -273,6 +282,7 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         borderRadius: theme.spacing(1),
         margin: theme.spacing(0, 2.5),
         backgroundColor: theme.palette.primary.dark,
+        marginBottom: theme.spacing(1),
         '.action-buttons': {
             flex: 1,
             color: theme.palette.common.white,
@@ -280,8 +290,11 @@ const HealthPlanDetailsStyle = styled(Box)(({ theme }) => ({
         },
     },
     '.tabs': {
-        marginTop: theme.spacing(),
         borderBottom: `1px solid ${theme.palette.common.white}`,
+        position: 'sticky',
+        backgroundColor: theme.palette.background.default,
+        top: '66px',
+        zIndex: '1000',
         '& .tab': {
             fontSize: theme.spacing(1.75),
             color: theme.palette.common.white,

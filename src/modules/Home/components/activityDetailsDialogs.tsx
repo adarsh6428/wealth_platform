@@ -26,6 +26,7 @@ import { AxiosResponse } from 'axios'
 import { format } from 'date-fns'
 import { SetStateAction } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
+import { Document, Page } from 'react-pdf'
 import { UseMutationResult } from 'react-query'
 import { DateInput, TextInput } from 'src/components'
 import { tomorrow } from 'src/modules/addClient/constant'
@@ -62,6 +63,7 @@ export const ViewDocBeforeUpload = ({
         }}
     >
         <Stack className="content-between">
+            {/* {console.log(currentViewDoc.name, currentViewDoc.file)} */}
             <Typography variant="h6" className="showDocTitle">
                 {currentViewDoc.name}
             </Typography>
@@ -85,7 +87,22 @@ export const ViewDocBeforeUpload = ({
         </Stack>
 
         <Stack className="dialog-img-center">
-            <Box component="img" src={currentViewDoc.file} maxWidth="360px" />
+            {currentViewDoc.name.endsWith('.pdf') ? (
+                <Document file={currentViewDoc.file}>
+                    <Page
+                        scale={0.7}
+                        pageNumber={1}
+                        renderTextLayer={false}
+                        renderAnnotationLayer={false}
+                    />
+                </Document>
+            ) : (
+                <Box
+                    component="img"
+                    src={currentViewDoc.file}
+                    maxWidth="360px"
+                />
+            )}
         </Stack>
     </DrawerOptionsStyle>
 )
@@ -558,7 +575,7 @@ export const ActivityCommentRoll = ({
                                     type="file"
                                     id="file"
                                     multiple
-                                    accept="image/*"
+                                    accept="image/*,application/pdf"
                                     onChange={(e) => {
                                         handleDocs({
                                             imgList:

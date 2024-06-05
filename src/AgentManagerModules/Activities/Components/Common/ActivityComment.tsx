@@ -336,7 +336,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                             type="file"
                                             id="file"
                                             multiple
-                                            accept="image/*"
+                                            accept="image/*,application/pdf"
                                             onChange={(e) => {
                                                 handleDocs({
                                                     imgList:

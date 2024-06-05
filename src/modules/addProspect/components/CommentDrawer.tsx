@@ -108,7 +108,7 @@ export const CommentDrawer = ({
                                 <VisuallyHiddenInput
                                     type="file"
                                     id="file"
-                                    accept="image/*"
+                                    accept="image/*,application/pdf"
                                     multiple
                                     onChange={(e) => {
                                         handleDocs({

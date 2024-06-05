@@ -135,6 +135,7 @@ export const useActivityDetails = ({
                 setCommentText('')
                 setIsAddCommentOpen(false)
                 setDocs(null)
+                setActiveComment('')
             },
         }
     )
@@ -142,8 +143,11 @@ export const useActivityDetails = ({
     const handleDocs = useCallback(
         ({ imgList }: { imgList: FileList }) => {
             const uploaded = Array.from(imgList).map(async (file) => {
-                if (!file.type.startsWith('image/')) {
-                    toast.error('Only image files are allowed')
+                if (
+                    !file.type.startsWith('image/') &&
+                    file.type !== 'application/pdf'
+                ) {
+                    toast.error('Only image and PDF files are allowed')
                     return null
                 }
                 if (file.size > 5 * 1024 * 1024) {

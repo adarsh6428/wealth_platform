@@ -90,8 +90,15 @@ import Login from './modules/login/login'
 import {
     MotorInsurancePayment,
     MotorOffersList,
+    NewVehicleDetails,
     VehicleDetails,
+    VehicleFuel,
+    VehicleMake,
+    VehicleModel,
     VehicleNumber,
+    VehiclePolicy,
+    VehicleRegistration,
+    VehicleVariant,
 } from './modules/motorInsurance'
 import {
     Cart,
@@ -342,6 +349,50 @@ function App() {
                                                             path="/:customerId/motor-insurance"
                                                             element={
                                                                 <VehicleNumber />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-make"
+                                                            element={
+                                                                <VehicleMake />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-model"
+                                                            element={
+                                                                <VehicleModel />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-variant"
+                                                            element={
+                                                                <VehicleVariant />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-fuel"
+                                                            element={
+                                                                <VehicleFuel />
+                                                            }
+                                                        />
+
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-registration"
+                                                            element={
+                                                                <VehicleRegistration />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/vehicle-policy"
+                                                            element={
+                                                                <VehiclePolicy />
+                                                            }
+                                                        />
+                                                        <Route
+                                                            path="/:customerId/motor-insurance/newvehicle-details"
+                                                            element={
+                                                                <NewVehicleDetails />
                                                             }
                                                         />
                                                         <Route

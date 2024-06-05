@@ -1,7 +1,7 @@
 import { yupResolver } from '@hookform/resolvers/yup'
 import { Button, Card, Container, Stack, Typography } from '@mui/material'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Header, TextInput } from 'src/components'
 import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
 import { yup } from 'src/utilities'
@@ -77,10 +77,14 @@ export const VehicleNumber = () => {
                             </FormProvider>
                         </Stack>
                     </Card>
-
-                    <Typography variant="h6" textAlign="center">
-                        DON&apos;T KNOW NUMBER / NEW CAR?
-                    </Typography>
+                    <Link
+                        to={`/${customerId}/motor-insurance/vehicle-make`}
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                    >
+                        <Typography variant="h6" textAlign="center">
+                            DON&apos;T KNOW NUMBER / NEW CAR?
+                        </Typography>
+                    </Link>
                 </Stack>
             </Container>
         </>

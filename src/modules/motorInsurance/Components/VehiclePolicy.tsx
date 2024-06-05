@@ -1,0 +1,173 @@
+import { yupResolver } from '@hookform/resolvers/yup'
+import {
+    Box,
+    Button,
+    Container,
+    FormControlLabel,
+    Radio,
+    Stack,
+    Typography,
+    useTheme,
+} from '@mui/material'
+import { SetStateAction, useState } from 'react'
+import { FormProvider, useForm } from 'react-hook-form'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ButtonContainer, DateInput, Header } from 'src/components'
+import { useCustomerContext, useMotorInsuranceContext } from 'src/providers'
+import { yup } from 'src/utilities'
+
+export const VehiclePolicy = () => {
+    const navigate = useNavigate()
+    const { insuranceType } = useMotorInsuranceContext()
+    const { customerData } = useCustomerContext()
+    const { customerId } = useParams()
+    const theme = useTheme()
+    const [searchValue, setSearchValue] = useState<string>('')
+    const handleSearchInput = (event: {
+        target: { value: SetStateAction<string> }
+    }) => {
+        setSearchValue(event.target.value)
+    }
+    const form = useForm({
+        defaultValues: {
+            policyExpireDate: null,
+            previousPolicyExpired: 'no',
+            previousClaims: 'no',
+        },
+        resolver: yupResolver(
+            yup.object().shape({
+                policyExpireDate: yup.string().nullable(),
+                previousPolicyExpired: yup
+                    .string()
+                    .required('Comment is required'),
+                previousClaims: yup.string(),
+            })
+        ),
+    })
+
+    return (
+        <>
+            <Header
+                options={{
+                    text: {
+                        title:
+                            insuranceType.length > 0
+                                ? insuranceType
+                                : 'Motor Insurance',
+                        subtitle: `${customerData?.firstName ?? ''} ${customerData?.lastName ?? ''}`,
+                    },
+                    iconAction: {
+                        primary: () => navigate(-1),
+                    },
+                }}
+            />
+
+            <Container>
+                <Box p={1.5} border="1px solid gray" my={2}>
+                    <Typography>Suzuki Fronx Petrol XLA</Typography>
+                </Box>
+
+                <Box>
+                    <Typography variant="h4">Previous Policy</Typography>
+                </Box>
+                <FormProvider {...form}>
+                    <Box>
+                        <Typography variant="h6">
+                            Previous Policy Expired?
+                        </Typography>
+                        <Stack flexDirection="row" gap={2} my={1.5}>
+                            <Box
+                                sx={{
+                                    border: '1px solid gray',
+                                    p: 1,
+                                    width: '100%',
+                                }}
+                            >
+                                <FormControlLabel
+                                    value="yes"
+                                    control={<Radio />}
+                                    label="Yes"
+                                />
+                            </Box>
+                            <Box
+                                sx={{
+                                    border: '1px solid gray',
+                                    p: 1,
+                                    width: '100%',
+                                }}
+                            >
+                                <FormControlLabel
+                                    value="no"
+                                    control={<Radio />}
+                                    label="No"
+                                />
+                            </Box>
+                        </Stack>
+                    </Box>
+
+                    <Box>
+                        <DateInput
+                            label="Policy Expire Date"
+                            name="policyExpireDate"
+                            disableFuture
+                            variant="light"
+                            fullWidth
+                        />
+                    </Box>
+
+                    <Box>
+                        <Typography variant="h6">
+                            Claims made in previous policy?
+                        </Typography>
+                        <Stack flexDirection="row" gap={2} my={1.5}>
+                            <Box
+                                sx={{
+                                    border: '1px solid gray',
+                                    p: 1,
+                                    width: '100%',
+                                }}
+                            >
+                                <FormControlLabel
+                                    value="yes"
+                                    control={<Radio />}
+                                    label="Yes"
+                                />
+                            </Box>
+                            <Box
+                                sx={{
+                                    border: '1px solid gray',
+                                    p: 1,
+                                    width: '100%',
+                                }}
+                            >
+                                <FormControlLabel
+                                    value="no"
+                                    control={<Radio />}
+                                    label="No"
+                                />
+                            </Box>
+                        </Stack>
+                    </Box>
+
+                    <ButtonContainer
+                        sx={{
+                            position: 'fixed',
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            backgroundColor: 'primary.dark',
+                        }}
+                    >
+                        <Button
+                            variant="contained"
+                            href={`/${customerId}/motor-insurance/newvehicle-details`}
+                            fullWidth
+                        >
+                            NEXT
+                        </Button>
+                    </ButtonContainer>
+                </FormProvider>
+            </Container>
+        </>
+    )
+}

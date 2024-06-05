@@ -3,6 +3,7 @@ import { API_BASE_URL, BASE_URL } from './constants'
 type ApiArgs = Record<string, string>
 const MUTUAL_FUNDS_BASE_URL = API_BASE_URL.mutualFunds
 const LIFE_INSURANCE_BASE_URL = API_BASE_URL.lifeInsurance
+const MOTOR_INSURANCE_BASE_URL = API_BASE_URL.motorInsurance
 const AGENT_MANAGER_BASE_URL = API_BASE_URL.userManagement
 const CUSTOMER_BASE_URL = API_BASE_URL.customer
 const COMMON_BASE_URL = API_BASE_URL.common
@@ -106,6 +107,8 @@ const routes = (apiArgs?: ApiArgs) => ({
     postGenerateBI: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateBI`,
     postGenerateMultipleQuote: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GenerateMultipleQuote`,
     getLifeRedirectUrl: `${LIFE_INSURANCE_BASE_URL}/MultiProduct/GetRedirectURL/${apiArgs?.customerId}/${apiArgs?.userId}/${apiArgs?.producttype}`,
+    // MOTOR INSURANCE
+    getProductMaster: `${MOTOR_INSURANCE_BASE_URL}/GetProductMaster/${apiArgs?.vehicleTypeId}`,
     // AGENT MANAGER
     postAgentBankAccounts: `${AGENT_MANAGER_BASE_URL}/Addbankdetails`,
     saveUserAddress: `${AGENT_MANAGER_BASE_URL}/SaveUserAddress`,

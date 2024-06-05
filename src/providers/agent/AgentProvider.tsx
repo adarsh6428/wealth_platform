@@ -1,16 +1,18 @@
 import { AxiosResponse } from 'axios'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from 'react-query'
 import { Outlet } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
-import { IagentDetails } from 'src/utilities'
+import { IagentDetails, Nullable } from 'src/utilities'
 import { AgentContext } from '.'
 import { useLoginStore } from '..'
 
 export const AgentProvider = () => {
     const { loggedInData: userLoggedInData } = useLoginStore()
+    const [agentDetails, setAgentDetails] =
+        useState<Nullable<IagentDetails>>(null)
 
-    const { data: agentDetails } = useQuery(
+    const getAgentDetails = useQuery(
         [
             'getAgentUserDetail',
             userLoggedInData?.userid,
@@ -24,9 +26,12 @@ export const AgentProvider = () => {
                 })
             ),
         {
+            onSuccess: (res) => {
+                setAgentDetails(res.data.response as IagentDetails)
+            },
             onError: (error) => console.error(error),
-            select: (res) => res.data.response as IagentDetails,
-            placeholderData: undefined,
+            // select: (res) => res.data.response as IagentDetails,
+            // placeholderData: undefined,
             enabled: !!userLoggedInData?.userid,
         }
     )
@@ -48,8 +53,9 @@ export const AgentProvider = () => {
             isUserLearning,
             agentDetails,
             agentProfilePhoto,
+            getAgentDetails,
         }),
-        [agentDetails, agentProfilePhoto, isUserLearning]
+        [agentDetails, agentProfilePhoto, getAgentDetails, isUserLearning]
     )
     return (
         <AgentContext.Provider value={value}>

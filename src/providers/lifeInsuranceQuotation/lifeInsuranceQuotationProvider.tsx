@@ -70,8 +70,6 @@ export const LifeInsuranceQuotationProvider: FC<PropsWithChildren> = () => {
         }
     }, [planInitialValues])
 
-    console.log({ mainProduct })
-
     const fetchRDInput = useCallback(
         async (
             RiderIDs: number[],

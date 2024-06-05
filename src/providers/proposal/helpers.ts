@@ -131,11 +131,11 @@ export const updateQueryConditionMasterWithBiValues = ({
 export const createPFormObjForQuery = ({
     pForm,
     values,
-    pValueByControlId,
+    pValueOptionsByControlId,
 }: {
     pForm: IPForm[] | undefined
     values: TProposalFormSchema
-    pValueByControlId: Record<string, ILocalPValue[]> | undefined
+    pValueOptionsByControlId: Record<string, ILocalPValue[]> | undefined
 }) => {
     const localPFormObj = (pForm ?? []).reduce(
         ({ show, enable, required, val }, current) => ({
@@ -165,7 +165,7 @@ export const createPFormObjForQuery = ({
     )
 
     // TODO: key needs to be checked in options
-    const options = Object.entries(pValueByControlId ?? {}).reduce(
+    const options = Object.entries(pValueOptionsByControlId ?? {}).reduce(
         (acc, [key, value]) => {
             const showOptionObj = value.reduce(
                 (acc, curr) => ({

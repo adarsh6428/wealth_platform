@@ -46,7 +46,7 @@ export const FormCard = ({
                 justifyContent="space-between"
             >
                 <Typography my={1} fontSize={18} variant="h6">
-                    {group.Caption}
+                    {`${group.Caption} +  (${group.ControlId})`}
                 </Typography>
                 <IconButton>
                     <ExpandMore

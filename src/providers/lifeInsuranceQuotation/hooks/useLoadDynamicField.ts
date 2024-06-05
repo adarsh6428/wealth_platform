@@ -158,7 +158,5 @@ export const useLoadDynamicField = ({
         setDynamicFields(fields)
     }, [dynamicKeywordList])
 
-    console.log({ dynamicFields })
-
     return { LoadDynamicField, dynamicFields }
 }

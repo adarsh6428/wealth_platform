@@ -1,3 +1,5 @@
+export * from './BeltStars'
+export * from './EditorChoiceIcon'
 export * from './GenerateNewReport'
 export * from './agentEarning'
 export * from './agentInfo'

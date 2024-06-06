@@ -15,6 +15,7 @@ interface AddDocs {
             label: string
             contentyype: string
             isOcrchecked: true
+            userDocId?: number
         },
     ]
 }

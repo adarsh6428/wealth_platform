@@ -140,7 +140,8 @@ export const useMandateRegistration = () => {
             enabled:
                 !!bseClientRegistrationId &&
                 !mandates?.length &&
-                !!bseClientDetails?.registeredOnBse,
+                !!bseClientDetails?.registeredOnBse &&
+                !!bseClientDetails?.isNomineeAuthenticated,
         }
     )
 

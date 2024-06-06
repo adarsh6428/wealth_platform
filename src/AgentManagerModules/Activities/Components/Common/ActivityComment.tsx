@@ -22,7 +22,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
-import { format, isToday, isYesterday } from 'date-fns'
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { IDocFormat } from 'src/modules/Home'
 import { useAgentManagerStore, useGlobalContext } from 'src/providers'
@@ -77,14 +77,13 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
     }
 
     const dateFormat = (createdOn: string) => {
-        const createdOnDate = createdOn.split('Z')[0]
-        if (isToday(new Date(createdOn))) {
+        if (new Date(createdOn).getDate() === new Date().getDate()) {
             return 'Today'
         }
-        if (isYesterday(new Date(createdOn))) {
+        if (new Date(createdOn).getDate() === new Date().getDate() - 1) {
             return 'Yesterday'
         }
-        return format(new Date(createdOnDate), 'dd MMM')
+        return format(new Date(createdOn), 'dd MMM')
     }
 
     if (getComments.isLoading) return <ActivityLoader />
@@ -108,163 +107,191 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                 </Stack>
                 <Stack direction="column" gap={2}>
                     {activityComments &&
-                        activityComments?.map((comment) => {
-                            const time = format(
-                                new Date(comment?.createdOn.split('Z')[0]),
-                                'h:mm a'
-                            )
-
-                            return (
-                                <Stack
-                                    key={`${comment?.createdOn}${comment?.comments}`}
-                                    direction="column"
-                                    gap={0.5}
-                                >
+                        activityComments
+                            ?.sort((a, b) => {
+                                const dateA = new Date(
+                                    a.updatedon !== ''
+                                        ? a.updatedon
+                                        : a.createdOn
+                                ).getTime()
+                                const dateB = new Date(
+                                    b.updatedon !== ''
+                                        ? b.updatedon
+                                        : b.createdOn
+                                ).getTime()
+                                return dateB - dateA
+                            })
+                            ?.map((comment) => {
+                                const time = format(
+                                    new Date(
+                                        comment?.updatedon !== ''
+                                            ? comment?.updatedon
+                                            : comment?.createdOn
+                                    ),
+                                    'h:mm a'
+                                )
+                                return (
                                     <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
+                                        key={`${comment?.createdOn}${comment?.comments}`}
+                                        direction="column"
+                                        gap={0.5}
                                     >
-                                        <Typography variant="h6">
-                                            {comment?.createdBy === userId
-                                                ? 'You'
-                                                : `${AgentData?.firstName} ${AgentData?.lastName}`}
-                                        </Typography>
                                         <Stack
-                                            gap={1}
                                             direction="row"
-                                            alignItems="center"
                                             justifyContent="space-between"
                                         >
-                                            <Typography
-                                                fontSize={11}
-                                                variant="body2"
-                                            >
-                                                {dateFormat(comment?.createdOn)}
-                                                {', '}
-                                                {time}
+                                            <Typography variant="h6">
+                                                {comment?.createdBy === userId
+                                                    ? 'You'
+                                                    : `${AgentData?.firstName} ${AgentData?.lastName}`}
                                             </Typography>
-                                            <IconButton
-                                                onClick={(e) =>
-                                                    handleCommentMenuOpen(
-                                                        e,
-                                                        comment?.id
-                                                    )
-                                                }
-                                                sx={{ p: 0 }}
+                                            <Stack
+                                                gap={1}
+                                                direction="row"
+                                                alignItems="center"
+                                                justifyContent="space-between"
                                             >
-                                                <MoreVert
-                                                    sx={{
-                                                        color: 'info.light',
-                                                    }}
-                                                />
-                                            </IconButton>
-                                            <Menu
-                                                anchorEl={commentMenuAnchorEl}
-                                                open={openMenu === comment?.id}
-                                                onClose={handleCommentMenuClose}
-                                                id={comment?.id}
-                                            >
-                                                <MenuItem
-                                                    onClick={() => {
-                                                        setActiveComment(
+                                                <Typography
+                                                    fontSize={11}
+                                                    variant="body2"
+                                                >
+                                                    {dateFormat(
+                                                        comment?.updatedon !==
+                                                            ''
+                                                            ? comment?.updatedon
+                                                            : comment?.createdOn
+                                                    )}
+                                                    {', '}
+                                                    {time}
+                                                </Typography>
+                                                <IconButton
+                                                    onClick={(e) =>
+                                                        handleCommentMenuOpen(
+                                                            e,
                                                             comment?.id
                                                         )
-                                                        setIsAddCommentOpen(
-                                                            true
-                                                        )
-                                                        setCommentText(
-                                                            comment?.comments
-                                                        )
-                                                    }}
+                                                    }
+                                                    sx={{ p: 0 }}
                                                 >
-                                                    Edit
-                                                </MenuItem>
-                                                <Divider />
-                                                <MenuItem
-                                                    onClick={() => {
-                                                        handleDeleteComment(
-                                                            comment?.id
-                                                        )
-                                                    }}
+                                                    <MoreVert
+                                                        sx={{
+                                                            color: 'info.light',
+                                                        }}
+                                                    />
+                                                </IconButton>
+                                                <Menu
+                                                    anchorEl={
+                                                        commentMenuAnchorEl
+                                                    }
+                                                    open={
+                                                        openMenu === comment?.id
+                                                    }
+                                                    onClose={
+                                                        handleCommentMenuClose
+                                                    }
+                                                    id={comment?.id}
                                                 >
-                                                    Delete
-                                                </MenuItem>
-                                            </Menu>
-                                        </Stack>
-                                    </Stack>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ wordWrap: 'break-word' }}
-                                    >
-                                        {comment?.comments}
-                                    </Typography>
-                                    {comment?.lstdocument?.length ? (
-                                        <Stack
-                                            direction="row"
-                                            gap={1}
-                                            overflow="scroll"
-                                            sx={{
-                                                '::-webkit-scrollbar': {
-                                                    display: 'none',
-                                                },
-                                                'msOverflow-style': 'none',
-                                                scrollbarWidth: 'none',
-                                            }}
-                                        >
-                                            {comment?.lstdocument?.map(
-                                                (doc) => (
-                                                    <Stack
-                                                        key={`${doc?.docfile}${doc?.docname}`}
-                                                        direction="row"
-                                                        gap={1}
-                                                        bgcolor="primary.dark"
-                                                        borderRadius={5}
-                                                        px={2}
-                                                        py={1}
-                                                        alignItems="center"
-                                                        flexWrap="nowrap"
-                                                        whiteSpace="nowrap"
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            setActiveComment(
+                                                                comment?.id
+                                                            )
+                                                            setIsAddCommentOpen(
+                                                                true
+                                                            )
+                                                            setCommentText(
+                                                                comment?.comments
+                                                            )
+                                                        }}
                                                     >
-                                                        <OpenInFullOutlined
-                                                            onClick={() =>
-                                                                openFilePreview(
-                                                                    {
-                                                                        files: [
-                                                                            {
-                                                                                id: 'userDocId',
-                                                                                path: doc?.docfile,
-                                                                            },
-                                                                        ],
-                                                                    }
-                                                                )
-                                                            }
-                                                            color="info"
-                                                            fontSize="small"
-                                                        />
-                                                        <Typography
-                                                            variant="h2"
-                                                            fontSize={11}
-                                                        >
-                                                            {doc?.docname}
-                                                        </Typography>
-                                                        <DeleteOutlineOutlined
-                                                            onClick={() => {
-                                                                handleDeleteCommentAttachment(
-                                                                    doc?.id ??
-                                                                        ''
-                                                                )
-                                                            }}
-                                                            color="info"
-                                                            fontSize="small"
-                                                        />
-                                                    </Stack>
-                                                )
-                                            )}
+                                                        Edit
+                                                    </MenuItem>
+                                                    <Divider />
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleDeleteComment(
+                                                                comment?.id
+                                                            )
+                                                        }}
+                                                    >
+                                                        Delete
+                                                    </MenuItem>
+                                                </Menu>
+                                            </Stack>
                                         </Stack>
-                                    ) : null}
-                                </Stack>
-                            )
-                        })}
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ wordWrap: 'break-word' }}
+                                        >
+                                            {comment?.comments}
+                                        </Typography>
+                                        {comment?.lstdocument?.length ? (
+                                            <Stack
+                                                direction="row"
+                                                gap={1}
+                                                overflow="scroll"
+                                                sx={{
+                                                    '::-webkit-scrollbar': {
+                                                        display: 'none',
+                                                    },
+                                                    'msOverflow-style': 'none',
+                                                    scrollbarWidth: 'none',
+                                                }}
+                                            >
+                                                {comment?.lstdocument?.map(
+                                                    (doc) => (
+                                                        <Stack
+                                                            key={`${doc?.docfile}${doc?.docname}`}
+                                                            direction="row"
+                                                            gap={1}
+                                                            bgcolor="primary.dark"
+                                                            borderRadius={5}
+                                                            px={2}
+                                                            py={1}
+                                                            alignItems="center"
+                                                            flexWrap="nowrap"
+                                                            whiteSpace="nowrap"
+                                                        >
+                                                            <OpenInFullOutlined
+                                                                onClick={() =>
+                                                                    openFilePreview(
+                                                                        {
+                                                                            files: [
+                                                                                {
+                                                                                    id: 'userDocId',
+                                                                                    path: doc?.docfile,
+                                                                                },
+                                                                            ],
+                                                                        }
+                                                                    )
+                                                                }
+                                                                color="info"
+                                                                fontSize="small"
+                                                            />
+                                                            <Typography
+                                                                variant="h2"
+                                                                fontSize={11}
+                                                            >
+                                                                {doc?.docname}
+                                                            </Typography>
+                                                            <DeleteOutlineOutlined
+                                                                onClick={() => {
+                                                                    handleDeleteCommentAttachment(
+                                                                        doc?.id ??
+                                                                            ''
+                                                                    )
+                                                                }}
+                                                                color="info"
+                                                                fontSize="small"
+                                                            />
+                                                        </Stack>
+                                                    )
+                                                )}
+                                            </Stack>
+                                        ) : null}
+                                    </Stack>
+                                )
+                            })}
                 </Stack>
             </Stack>
 
@@ -309,6 +336,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                             type="file"
                                             id="file"
                                             multiple
+                                            accept="image/*,application/pdf"
                                             onChange={(e) => {
                                                 handleDocs({
                                                     imgList:
@@ -326,7 +354,10 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                         color="secondary"
                                         sx={{ minWidth: 'auto' }}
                                         onClick={() => postActivityComment()}
-                                        disabled={commentText.length === 0}
+                                        disabled={
+                                            commentText.length === 0 ||
+                                            commentText.trim() === ''
+                                        }
                                     >
                                         <SendOutlined />
                                     </Button>
@@ -345,7 +376,8 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                             onKeyDown={(e) => {
                                 if (
                                     e.key === 'Enter' &&
-                                    commentText?.length > 0
+                                    commentText?.length > 0 &&
+                                    commentText.trim() !== ''
                                 ) {
                                     postActivityComment()
                                 }
@@ -356,7 +388,7 @@ export const Comments = ({ activity }: { activity: IActivityDetails }) => {
                                 },
                             }}
                         />
-                        {docs ? (
+                        {docs && docs.length > 0 ? (
                             <Stack
                                 bgcolor="transparent"
                                 px={2}

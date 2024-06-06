@@ -108,6 +108,7 @@ export const CommentDrawer = ({
                                 <VisuallyHiddenInput
                                     type="file"
                                     id="file"
+                                    accept="image/*,application/pdf"
                                     multiple
                                     onChange={(e) => {
                                         handleDocs({
@@ -128,7 +129,10 @@ export const CommentDrawer = ({
                                     minWidth: 'auto',
                                 }}
                                 onClick={() => postProspectComment()}
-                                disabled={commentText.length === 0}
+                                disabled={
+                                    commentText.length === 0 ||
+                                    commentText.trim() === ''
+                                }
                             >
                                 <SendOutlined />
                             </Button>
@@ -145,7 +149,11 @@ export const CommentDrawer = ({
                     multiline
                     maxRows={4}
                     onKeyDown={(e) => {
-                        if (e.key === 'Enter' && commentText.length > 0) {
+                        if (
+                            e.key === 'Enter' &&
+                            commentText.length > 0 &&
+                            commentText.trim() !== ''
+                        ) {
                             postProspectComment()
                         }
                     }}
@@ -155,7 +163,7 @@ export const CommentDrawer = ({
                         },
                     }}
                 />
-                {docs ? (
+                {docs && docs.length > 0 ? (
                     <Stack
                         bgcolor="transparent"
                         px={2}

@@ -47,6 +47,7 @@ export const TakeActionCard = ({
             >
                 <Typography variant="h5">Take Action</Typography>
                 <Stack direction="column" gap={1}>
+                    {/* {console.log(loading)} */}
                     {takeActionMasters[
                         name as keyof typeof takeActionMasters
                     ]?.map((item, index) =>

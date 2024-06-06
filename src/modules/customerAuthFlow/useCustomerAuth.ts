@@ -54,7 +54,7 @@ export const useCustomerAuth = () => {
     const selectMFCart = useMutation(
         ['selectMFCart'],
         (cartId: number) =>
-            authAxios.patch(
+            authAxios.post(
                 getApiUrl('selectMFCart', { cartId: cartId.toString() }),
                 undefined,
                 {
@@ -79,7 +79,7 @@ export const useCustomerAuth = () => {
     const unselectMFCart = useMutation(
         ['unselectMFCart'],
         (data: IUnselectCart) =>
-            authAxios.patch(
+            authAxios.post(
                 getApiUrl('unselectMFCart', {
                     cartId: data.cartId,
                     user: data.user,

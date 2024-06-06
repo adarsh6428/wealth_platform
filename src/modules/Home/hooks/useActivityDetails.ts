@@ -2,12 +2,14 @@ import { format, formatDistance, isToday } from 'date-fns'
 import { SetStateAction, useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from 'react-query'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { authAxios, getApiUrl } from 'src/http'
 import { EFundSetupSteps, useLoginStore } from 'src/providers'
 import {
     IActivityDetails,
     IComments,
     ICustomerAllDetails,
+    IGetMandateDetailsById,
     IMessageLogs,
     IPostComment,
     Nullable,
@@ -98,6 +100,29 @@ export const useActivityDetails = ({
         }
     )
 
+    const [mandateDetails, setMandateDetails] =
+        useState<Nullable<IGetMandateDetailsById>>(null)
+    const getMandateDetails = useQuery(
+        ['getMandateRegistrationOnMandateId'],
+        () =>
+            authAxios.get(
+                getApiUrl('getMandateRegistrationOnMandateId', {
+                    mandateId: activity?.otherKeyID ?? '',
+                })
+            ),
+        {
+            onSuccess: (res) => {
+                setMandateDetails(res.data.response)
+            },
+            onError: (err) => {
+                console.log(err)
+            },
+            enabled:
+                !!activity?.id &&
+                activity?.activityName === 'MANDATE_APPROVAL_FAILED',
+        }
+    )
+
     const postComment = useMutation(
         ['pushActivityComment'],
         (data: IPostComment) =>
@@ -110,6 +135,7 @@ export const useActivityDetails = ({
                 setCommentText('')
                 setIsAddCommentOpen(false)
                 setDocs(null)
+                setActiveComment('')
             },
         }
     )
@@ -117,12 +143,28 @@ export const useActivityDetails = ({
     const handleDocs = useCallback(
         ({ imgList }: { imgList: FileList }) => {
             const uploaded = Array.from(imgList).map(async (file) => {
+                if (
+                    !file.type.startsWith('image/') &&
+                    file.type !== 'application/pdf'
+                ) {
+                    toast.error('Only image and PDF files are allowed')
+                    return null
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    toast.error('File Size greater than 5MB')
+                    return null
+                }
                 const toBeConvertedFile = file
                 const base64File = await makeBase64(toBeConvertedFile)
                 return { image: base64File, name: file.name }
             })
+
             Promise.all(uploaded).then((res) => {
-                setDocs(res)
+                const validFiles = res.filter(
+                    (file): file is { image: string; name: string } =>
+                        file !== null
+                )
+                setDocs(validFiles)
             })
         },
         [setDocs]
@@ -755,10 +797,27 @@ export const useActivityDetails = ({
                     },
                 },
             ],
+            MANDATE_APPROVAL_FAILED: [
+                {
+                    label: 'Redirect to Link',
+                    action: () =>
+                        navigate(
+                            `/${activity?.uniqueID}/mutual-funds/setupForm?bseId=${mandateDetails?.bseclientRegistrationId}&activeStep=${EFundSetupSteps.mandateRegistration}`
+                        ),
+                },
+                {
+                    label: 'Request Scheduling',
+                    action: () => handleOpenActivityPostponement(),
+                },
+                {
+                    label: 'Request Closure',
+                    action: () => handleOpenActivityClosure(),
+                },
+            ],
         }
         return { takeActionMasters }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activity?.uniqueID])
+    }, [activity?.uniqueID, mandateDetails])
 
     const cardActivitymoreText1 = (activityType: string) => {
         switch (activityType) {
@@ -771,8 +830,21 @@ export const useActivityDetails = ({
                     : ''
                 return formattedDate
             }
+            case 'MANDATE_APPROVAL_FAILED': {
+                return `Mandate Name: ${mandateDetails?.mandatename ?? ''}`
+            }
             default:
-                return `Unexcepted Error`
+                return ``
+        }
+    }
+
+    const cardActivitymoreText2 = (activityType: string) => {
+        switch (activityType) {
+            case 'MANDATE_APPROVAL_FAILED': {
+                return `Mandate Amount: ${mandateDetails?.amount ?? ''}`
+            }
+            default:
+                return ``
         }
     }
 
@@ -796,5 +868,6 @@ export const useActivityDetails = ({
         activityClosureSchedule,
         getClosureScheduleActivity,
         cardActivitymoreText1,
+        cardActivitymoreText2,
     }
 }

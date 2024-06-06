@@ -48,7 +48,6 @@ export const AuthenticateClient = () => {
             },
         })
     }
-
     return (
         <Stack sx={{ height: '100dvh' }}>
             <UploadChequeDialog

@@ -659,3 +659,36 @@ export interface IExitLoadDetail {
     lockedUnits: number
     avaialableUnits: number
 }
+
+export interface IGetMandateDetailsById {
+    amount: number
+    mandatetype: string
+    mandatename: string
+    accountno: string
+    accounttype: string
+    ifsccode: string
+    micrcode: string | null
+    startdate: string
+    enddate: string
+    addedon: string
+    isdeleted: boolean
+    status: string
+    updatedon: string
+    isMandateSuccess: boolean
+    requestString: string
+    responseString: string
+    bseclientRegistrationId: string
+    customerId: string
+    mandateStatus: string
+    bseRegisteredMandateid: number
+    mandateId: number
+    customerBankId: string
+    isMandateUploadedToBse: boolean
+    mandateDocId: string | null
+    signedMandateDocId: string | null
+    updatedby: string
+    createdby: string
+    approveddate: string | null
+    dateofupload: string | null
+    bseclientRegistration: string | null
+}

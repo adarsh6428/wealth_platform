@@ -103,6 +103,7 @@ import {
     TransactionsPage,
 } from './modules/mutualFunds'
 
+import { Notification } from './modules/notification'
 import { AuthStatus } from './modules/static'
 import {
     AddClientProvider,
@@ -177,6 +178,12 @@ function App() {
                                                         path="/:agentId/agent-profile"
                                                         element={
                                                             <AgentMainProfile />
+                                                        }
+                                                    />
+                                                    <Route
+                                                        path="/:agentId/notification"
+                                                        element={
+                                                            <Notification />
                                                         }
                                                     />
                                                     <Route

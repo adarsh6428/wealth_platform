@@ -1,11 +1,13 @@
 import {
     AddCircleOutline,
     DashboardOutlined,
+    NotificationsNoneOutlined,
     Person,
     School,
     Storefront,
 } from '@mui/icons-material'
 import {
+    Badge,
     BottomNavigation,
     BottomNavigationAction,
     Box,
@@ -100,16 +102,22 @@ const HomeHeader = () => {
             </Box>
 
             <Box className="icon-container">
-                {/* 
+                {/*                 
                 // TODO: To be integrated
                 <IconButton>
                     <CurrencyRupeeOutlined />
-                </IconButton>
-                <Badge max={99} color="error">
+                </IconButton> */}
+                <Badge
+                    max={99}
+                    color="error"
+                    onClick={() => {
+                        navigate(`/${userLoggedInData?.userid}/notification`)
+                    }}
+                >
                     <IconButton>
                         <NotificationsNoneOutlined />
                     </IconButton>
-                </Badge> */}
+                </Badge>
                 <IconButton onClick={handleClick}>
                     <Person />
                 </IconButton>
@@ -276,6 +284,7 @@ const modulesWithNoAppBarInMobile = [
     '/login',
     '/prospect-profile',
     '/productivity',
+    '/notification',
 ]
 const modulesWithNoAppBarInDesktop = ['/login']
 export function AppLayout() {

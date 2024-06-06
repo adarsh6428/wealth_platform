@@ -11,10 +11,10 @@ import {
 } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-    FinalPremium,
     IFeatureList,
+    IFinalPremium,
+    IProductSuggestionsData,
     Nullable,
-    ProductSuggestionsData,
 } from 'src/utilities'
 
 export const OffersCard = ({
@@ -22,9 +22,9 @@ export const OffersCard = ({
     setSelectedProductData,
     healthFeaturesPreferencesList,
 }: {
-    data: ProductSuggestionsData
+    data: IProductSuggestionsData
     setSelectedProductData: React.Dispatch<
-        React.SetStateAction<Nullable<ProductSuggestionsData>>
+        React.SetStateAction<Nullable<IProductSuggestionsData>>
     >
     healthFeaturesPreferencesList: Nullable<IFeatureList[]>
 }) => {
@@ -33,8 +33,8 @@ export const OffersCard = ({
     const maxItems = 4
     const limitedFeatures = data.features.slice(0, maxItems)
 
-    const premiumData: FinalPremium[] = data.finalPremiumTable
-    console.log(premiumData)
+    const premiumData: IFinalPremium[] = data.finalPremiumTable
+    // console.log(premiumData)
 
     return (
         <OffersCardStyles key={data.productID}>
@@ -44,14 +44,14 @@ export const OffersCard = ({
                     <Box
                         component="img"
                         src="https://picsum.photos/100/50"
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 2, width: '100px', height: '50px' }}
                     />
 
                     <Typography
                         variant="body1"
                         className="card-title-block-heading"
                     >
-                        {data.productName}
+                        {`${data.productName} - ${data.suggestionName}`}
                     </Typography>
                 </Stack>
 

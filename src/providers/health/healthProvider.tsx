@@ -7,8 +7,8 @@ import { authAxios, getApiUrl } from 'src/http'
 import { useInsureGroup } from 'src/modules/healthInsurance/hooks'
 import {
     IFeatureList,
+    IProductSuggestionsData,
     Nullable,
-    ProductSuggestionsData,
     healthFormSetup,
 } from 'src/utilities'
 import {
@@ -29,9 +29,9 @@ export const HealthProvider = () => {
     >(healthInitialApiObject)
 
     const [healthProductSuggestionList, setHealthProductSuggestionList] =
-        useState<Nullable<ProductSuggestionsData[]>>(null)
+        useState<Nullable<IProductSuggestionsData[]>>(null)
     const [selectedProductData, setSelectedProductData] =
-        useState<Nullable<ProductSuggestionsData>>(null)
+        useState<Nullable<IProductSuggestionsData>>(null)
 
     // Get the Features List
     const [healthFeaturesPreferencesList, setHealthFeaturesPreferencesList] =

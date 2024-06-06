@@ -29,7 +29,7 @@ export const useFilterOfferList = ({
                         schema
                             .required('Enter Sum Assured')
                             .min(
-                                500000, // TODO: Confirm the minValue
+                                50000,
                                 'Sum Assured must be greater than or equal to 500000'
                             )
                             .typeError('Enter Sum Assured'),
@@ -54,7 +54,6 @@ export const useFilterOfferList = ({
                 newPolicyDetails: IHealthApiSetObjectState['PolicyDetails']
             ) => {
                 updateHealthObject('PolicyDetails', newPolicyDetails)
-                // TODO: Refetch the API if necessary
             }
 
             // Sum Assured
@@ -110,9 +109,6 @@ export const useFilterOfferList = ({
             // TODO: add insurer filter
 
             onCloseDialog()
-
-            // TODO: This refetch is not working
-            // debugger
         })()
     }
 

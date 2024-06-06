@@ -3,51 +3,30 @@ import {
     Box,
     Button,
     Container,
-    Divider,
     IconButton,
     Stack,
     Typography,
     styled,
-    useTheme,
 } from '@mui/material'
+import { FormProvider } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useViewPort } from 'src/hooks'
 import { useHealthContext } from 'src/providers'
-import { Addons, PlanDetailsHeader, Riders } from '.'
+import { Addons, CustomInputs, PlanDetailsHeader, Riders } from '.'
+import { useCustomiseHealth } from '../../hooks'
 import { HealthHeader } from '../Common'
 
 export const CustomiseHealthPlan = () => {
-    const theme = useTheme()
     const navigate = useNavigate()
     const { customerId } = useParams()
     const { isDesktop } = useViewPort()
-    const { apiHealthData, selectedProductData } = useHealthContext()
+    const { selectedProductData } = useHealthContext()
 
-    // const selectedCoverType =
-    //     apiHealthData?.PolicyDetails.find(
-    //         (item) => item.key === '@COVERAGETYPE'
-    //     )?.value || ''
+    const { filteredInputFields, customInputsForm, isInputsApiLoading } =
+        useCustomiseHealth()
 
-    // TODO: To update the Customise health plan options
-    // const location = useLocation()
-    // const searchParams = new URLSearchParams(location.search)
-    // const productID = searchParams.get('productID')
-
-    // const { healthProductSuggestion } = useHealthApiRequest()
-    // const healthOfferPlan = healthProductSuggestion.find(
-    //     (item) => item.ProductID.toString() === productID
-    // )
-
-    // TODO: Update the component
-    const DividerElement = () => (
-        <Divider
-            sx={{
-                background: theme.palette.divider,
-                marginTop: '15px',
-                marginBottom: '15px',
-            }}
-        />
-    )
+    // TODO: Integrate the custom inputs suggestions api
+    // TODO: dont miss dependency -> it is used for show hide inputs / options in data
 
     return (
         <HealthCashlessHospitalStyle>
@@ -57,63 +36,75 @@ export const CustomiseHealthPlan = () => {
                     marginBottom: isDesktop ? 0 : 10,
                 }}
             >
-                <Box>
-                    <Stack className="page-title-block">
-                        <Box
-                            className="img-filler"
-                            component="img"
-                            src="https://picsum.photos/100/50"
-                        />
+                <FormProvider {...customInputsForm}>
+                    <Box>
+                        <Stack className="page-title-block">
+                            <Box
+                                className="img-filler"
+                                component="img"
+                                src="https://picsum.photos/100/50"
+                            />
 
-                        <Typography variant="h6" flex={1}>
-                            Family Health Protector
-                        </Typography>
-                    </Stack>
-
-                    <PlanDetailsHeader
-                        // TODO: to pass custom data for years
-                        // TODO: Fix UI overflow
-                        // TODO: Send the selected plan name
-                        sumAssuredPlan={selectedProductData?.sumAssured ?? ''}
-                    />
-
-                    <Riders ridersList={selectedProductData?.riders ?? []} />
-
-                    <Addons />
-                </Box>
-
-                <Stack className="footer-container">
-                    <IconButton
-                        onClick={() =>
-                            navigate(
-                                `/${customerId}/health-insurance/premium-breakup`
-                            )
-                        }
-                        sx={{
-                            padding: 0,
-                        }}
-                    >
-                        <InfoOutlined />
-                    </IconButton>
-                    <Box sx={{ flex: 1 }}>
-                        <Stack className="footer-text">
-                            <Typography variant="body2">₹13,403 / M</Typography>
-                            <Typography variant="body2" fontSize="11px">
-                                (inc.taxes)
+                            <Typography variant="h6" flex={1}>
+                                {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`}
                             </Typography>
                         </Stack>
-                        <Typography variant="body2" fontSize="11px">
-                            Payable Premium
-                        </Typography>
+
+                        <PlanDetailsHeader />
+
+                        {(filteredInputFields?.length ?? 0) > 0 ? (
+                            <CustomInputs
+                                filteredInputFields={filteredInputFields}
+                            />
+                        ) : null}
+
+                        {/* // TODO: handle the riders selection */}
+                        <Riders
+                            ridersList={selectedProductData?.riders ?? []}
+                        />
+                        <Addons />
                     </Box>
-                    <Button
-                        variant="contained"
-                        color="info"
-                        onClick={() => navigate('/')}
-                    >
-                        Gen. Quote
-                    </Button>
-                </Stack>
+
+                    <Stack className="footer-container">
+                        <IconButton
+                            onClick={() =>
+                                navigate(
+                                    `/${customerId}/health-insurance/premium-breakup`
+                                )
+                            }
+                            sx={{
+                                padding: 0,
+                            }}
+                        >
+                            <InfoOutlined />
+                        </IconButton>
+                        <Box sx={{ flex: 1 }}>
+                            <Stack className="footer-text">
+                                {/* // TODO: Fix the premium values */}
+                                <Typography variant="body2">
+                                    ₹13,403 / M
+                                </Typography>
+                                <Typography variant="body2" fontSize="11px">
+                                    (inc.taxes)
+                                </Typography>
+                            </Stack>
+                            <Typography variant="body2" fontSize="11px">
+                                Payable Premium
+                            </Typography>
+                        </Box>
+                        <Button
+                            variant="contained"
+                            color="info"
+                            onClick={() =>
+                                customInputsForm.handleSubmit((values) =>
+                                    console.log(values)
+                                )()
+                            }
+                        >
+                            Gen. Quote
+                        </Button>
+                    </Stack>
+                </FormProvider>
             </Container>
         </HealthCashlessHospitalStyle>
     )
@@ -131,17 +122,6 @@ const HealthCashlessHospitalStyle = styled(Stack)(({ theme }) => ({
         fontSize: theme.spacing(3),
         fontWeight: '700',
         lineHeight: '34px',
-    },
-    '.plan-term-container': {
-        display: 'flex',
-        flexDirection: 'row',
-        flexWrap: 'nowrap',
-        textAlign: 'center',
-        gap: theme.spacing(0.5),
-        padding: theme.spacing(1.5),
-        marginTop: theme.spacing(1),
-        borderRadius: theme.spacing(1),
-        backgroundColor: theme.palette.primary.dark,
     },
     '.price-text': {
         fontSize: '11px',

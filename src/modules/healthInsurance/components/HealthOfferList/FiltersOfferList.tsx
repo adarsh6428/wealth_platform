@@ -21,7 +21,11 @@ import {
 } from 'src/components'
 import { useViewPort } from 'src/hooks'
 import { IHealthApiSetObjectState } from 'src/providers'
-import { SumAssuredOptions, WaitingPeriodOptions } from '../../health.constants'
+import {
+    SumAssuredOptions,
+    WaitingPeriodOptions,
+    insuranceTypeValue,
+} from '../../health.constants'
 import { useFilterOfferList } from '../../hooks'
 
 export const OfferListFilters = ({
@@ -60,8 +64,7 @@ export const OfferListFilters = ({
             <HealthFilterStyle>
                 <DialogTitle component={Stack} className="dialog-title">
                     <Typography variant="h6" flex={1} className="text-content">
-                        {/* // TODO: Fix the insuranceType name */}
-                        {`Filter - ${insuranceType} Health Coverage`}
+                        {`Filter - ${insuranceTypeValue[insuranceType as 'ACC' | 'INDM' | 'CI']} Health Coverage`}
                     </Typography>
 
                     <IconButton onClick={() => onCloseDialog()}>

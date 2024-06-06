@@ -1,16 +1,15 @@
 import { AxiosError, AxiosResponse } from 'axios'
 import { useState } from 'react'
 import { useQuery } from 'react-query'
-import { useLocation } from 'react-router-dom'
 import { authAxios, getApiUrl } from 'src/http'
 import { useHealthContext } from 'src/providers'
+import { IProductInputApiMaster, Nullable } from 'src/utilities'
 
 export const useHealthApiRequest = () => {
     const { apiHealthData, setHealthProductSuggestionList } = useHealthContext()
 
     const customProductSuggestion = useQuery(
-        // TODO: update the dependency array to refetch
-        ['healthGetProductSuggestion'],
+        ['healthGetProductSuggestion', apiHealthData],
         (): Promise<AxiosResponse> =>
             authAxios.post(
                 getApiUrl('healthGetProductSuggestion'),
@@ -42,34 +41,36 @@ export const useHealthApiRequest = () => {
 }
 
 export const useCustomHealthProductRequest = () => {
-    const { apiHealthData } = useHealthContext()
-    const [healthProductInput, setHealthProductInput] = useState()
-
-    const location = useLocation()
-    const searchParams = new URLSearchParams(location.search)
-    const productID = searchParams.get('productID')
+    const { selectedProductData } = useHealthContext()
+    const [healthProductInput, setHealthProductInput] =
+        useState<Nullable<IProductInputApiMaster>>(null)
 
     const customHealthProductRequest = useQuery(
         ['healthProductInput'],
         (): Promise<AxiosResponse> =>
             authAxios.get(
                 getApiUrl('healthProductInput', {
-                    productID: productID ?? '',
-                }),
-                {
-                    headers: {
-                        APIKey: apiHealthData?.APIKey,
-                    },
-                }
+                    productID: selectedProductData?.productID.toString() ?? '',
+                })
             ),
 
         {
             onSuccess: (res) => {
-                setHealthProductInput(res.data)
+                const customInputsData = res.data.response.inputs.find(
+                    (item: { key: number | undefined }) =>
+                        item.key === selectedProductData?.productID
+                )
+                const parseCustomInputsData = JSON.parse(
+                    customInputsData.value ?? ''
+                )
+                setHealthProductInput(
+                    parseCustomInputsData.Responce as IProductInputApiMaster
+                )
             },
             onError: (err: AxiosError) => {
                 console.log(err)
             },
+            enabled: !!selectedProductData?.suggestionCode,
         }
     )
 

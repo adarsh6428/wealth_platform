@@ -31,30 +31,29 @@ export const HealthInsuranceOtherDetails = () => {
     const navigate = useNavigate()
     const { customerId, insuranceType } = useParams()
 
-    const updateHealthObject = useHealthApiValues()
-    const { apiHealthData } = useHealthContext()
-
     const form = useFormContext()
+    const formDiseaesStatus = form.watch('insuredMembersDiseases')
 
-    const { customerData } = useCustomerContext()
     const { familyDetails } = useClientFamily()
-    const formStatus = form.watch('insuredMembersDiseases')
+    const { apiHealthData } = useHealthContext()
+    const { customerData } = useCustomerContext()
+    const updateHealthObject = useHealthApiValues()
 
     const handleDiseasesSelect = (value: string) => {
-        const currentObj = formStatus?.find(
+        const currentObj = formDiseaesStatus?.find(
             (item: { diseaseName: string }) => item.diseaseName === value
         )
         if (currentObj) {
             form.setValue(
                 'insuredMembersDiseases',
-                formStatus?.filter(
+                formDiseaesStatus?.filter(
                     (item: { diseaseName: string }) =>
                         item.diseaseName !== value
                 )
             )
         } else {
             form.setValue('insuredMembersDiseases', [
-                ...(formStatus ?? []),
+                ...(formDiseaesStatus ?? []),
                 {
                     diseaseName: value,
                     diseaseStartMonth: null,
@@ -64,10 +63,12 @@ export const HealthInsuranceOtherDetails = () => {
         }
     }
 
+    // const [searchParams, setSearchParams] = useSearchParams()
+
     const handleHealthFormSubmit = () => {
         form.handleSubmit((values) => {
+            // TODO: maybe have to handle data in future, so save in provider or URL
             // Update the Coverage Type on health obj
-            // TODO: maybe have to handle data in future, so save in provider
             const updatedValueCoverage = values.coverType
             let updatedPolicyDetails = apiHealthData?.PolicyDetails.map(
                 (entry) =>
@@ -88,6 +89,8 @@ export const HealthInsuranceOtherDetails = () => {
                     : entry
             ) as IHealthApiSetObjectState['PolicyDetails']
             updateHealthObject('PolicyDetails', updatedPolicyDetails)
+
+            // setSearchParams()
             navigate(`/${customerId}/health-insurance/${insuranceType}/plans`)
         })()
     }
@@ -163,6 +166,7 @@ export const HealthInsuranceOtherDetails = () => {
                         To-be insured members suffering from any of the
                         following diseases?
                     </Box>
+
                     <Card sx={{ p: 1 }}>
                         {diseases.map((dis, i) => (
                             <Stack
@@ -175,7 +179,7 @@ export const HealthInsuranceOtherDetails = () => {
                                         <Checkbox
                                             value={dis.value}
                                             checked={
-                                                !!formStatus?.find(
+                                                !!formDiseaesStatus?.find(
                                                     (item: {
                                                         diseaseName: string
                                                     }) =>
@@ -189,16 +193,16 @@ export const HealthInsuranceOtherDetails = () => {
                                         />
                                     }
                                     disabled={
-                                        (formStatus?.length > 0 &&
+                                        (formDiseaesStatus?.length > 0 &&
                                             dis.label === 'None of Above' &&
-                                            !formStatus?.find(
+                                            !formDiseaesStatus?.find(
                                                 (item: {
                                                     diseaseName: string
                                                 }) =>
                                                     item.diseaseName ===
                                                     'None of Above'
                                             )) ||
-                                        (formStatus?.find(
+                                        (formDiseaesStatus?.find(
                                             (item: { diseaseName: string }) =>
                                                 item.diseaseName ===
                                                 'None of Above'
@@ -218,14 +222,14 @@ export const HealthInsuranceOtherDetails = () => {
                                         },
                                     }}
                                 />
-                                {formStatus?.find(
+                                {formDiseaesStatus?.find(
                                     (item: { diseaseName: string }) =>
                                         item.diseaseName === dis.label &&
                                         item.diseaseName !== 'None of Above'
                                 ) ? (
                                     <Stack gap={1} mb={2}>
                                         <DateInput
-                                            name={`insuredMembersDiseases.${formStatus?.findIndex(
+                                            name={`insuredMembersDiseases.${formDiseaesStatus?.findIndex(
                                                 (item: {
                                                     diseaseName: string
                                                 }) =>
@@ -240,7 +244,7 @@ export const HealthInsuranceOtherDetails = () => {
                                             maxDate={new Date()}
                                         />
                                         <TextInput
-                                            name={`insuredMembersDiseases.${formStatus?.findIndex(
+                                            name={`insuredMembersDiseases.${formDiseaesStatus?.findIndex(
                                                 (item: {
                                                     diseaseName: string
                                                 }) =>
@@ -269,6 +273,7 @@ export const HealthInsuranceOtherDetails = () => {
                             </Typography>
                         ) : null}
                     </Card>
+
                     <Stack className="footer-btn">
                         <Button
                             sx={{ flex: 1 }}

@@ -63,6 +63,7 @@ export const HealthPlanDetails = () => {
                 customTitle="Plan Details"
                 customSubTitle={`${customerData?.firstName}'s Health Coverage`}
                 secondary={<Share />}
+                // TODO: What's on Share icon?
             />
             {/* // TODO: Fix the ternary condition, if we have new product suggestion api
              */}
@@ -85,7 +86,7 @@ export const HealthPlanDetails = () => {
                         />
 
                         <Typography variant="h6" flex={1}>
-                            {selectedProductData?.productName}
+                            {`${selectedProductData?.productName} - ${selectedProductData?.suggestionName}`}
                         </Typography>
                     </Stack>
 
@@ -242,13 +243,13 @@ export const HealthPlanDetails = () => {
                         color="info"
                         onClick={() =>
                             navigate(
-                                `/${customerId}/health-insurance/customise-health-plan?productID=${suggestionCode ?? ''}`
+                                `/${customerId}/health-insurance/customise-health-plan?productId=${selectedProductData?.productID ?? ''}`
                             )
                         }
                     >
                         {`Purchase at ₹${planBasePremium?.[0]?.BASE_PREM.toLocaleString()} / M`}
                     </Button>
-                    <Typography className="footersubtitle">
+                    <Typography variant="body2" className="footersubtitle">
                         {`₹${((planBasePremium?.[0]?.BASE_PREM ?? 0) * 12).toLocaleString()} / Y`}
                     </Typography>
                 </Stack>

@@ -11,6 +11,7 @@ import {
     Typography,
     styled,
 } from '@mui/material'
+import { subYears } from 'date-fns'
 import { Fragment } from 'react'
 import { FormProvider, useFormContext } from 'react-hook-form'
 import { DateInput } from 'src/components'
@@ -23,10 +24,20 @@ import {
     useInsureGroup,
 } from '../../hooks'
 
+interface InsuredInput {
+    key: string
+    value: string | undefined
+}
+
+interface SelectedCheckbox {
+    InsuredInputs: InsuredInput[]
+}
+
 export function HealthMemberCover() {
     const form = useFormContext()
     const { isDesktop } = useViewPort()
     const insureGroup = useInsureGroup()
+    const { setActiveStep } = useHealthContext()
     const updateHealthObject = useHealthApiValues()
 
     const handleDuplicate = (index: number, i: number) => {
@@ -59,75 +70,58 @@ export function HealthMemberCover() {
         form.setValue('insurerMemberGroup', currentValues)
     }
 
-    const { setActiveStep } = useHealthContext()
-
-    interface InsuredInput {
-        key: string
-        value: string | undefined
-    }
-
-    interface SelectedCheckbox {
-        InsuredInputs: InsuredInput[]
-    }
-
     const handleOfferSelected = async () => {
         const triggerSuccessInsurerMember =
             await form.trigger('insurerMemberGroup')
+
         if (triggerSuccessInsurerMember) {
             const selectedCheckboxes: SelectedCheckbox[] = []
             const insurerMemberGroup = form.watch(
                 'insurerMemberGroup'
             ) as typeof insureGroup
-            if (insurerMemberGroup) {
-                insurerMemberGroup.forEach((group) => {
-                    if (group.isActive && group.insurerMember) {
-                        group.insurerMember.forEach((member) => {
-                            if (member.isActive) {
-                                const age = calculateAge(member.dob ?? '')
-                                const dob = member.dob
-                                    ? new Date(member.dob)
-                                    : null
-                                const formattedDOB = dob
-                                    ? `${dob.getDate()}-${
-                                          dob.getMonth() + 1
-                                      }-${dob.getFullYear()}`
-                                    : ''
-                                const insuredInputs: InsuredInput[] = [
-                                    {
-                                        key: '@INSUREDDOB',
-                                        value: formattedDOB,
-                                    },
-                                    {
-                                        key: '@INSUREDGENDER',
-                                        value:
-                                            member.memberType === 'gmother' ||
-                                            member.memberType === 'mother' ||
-                                            member.memberType === 'daughter' ||
-                                            member.memberType === 'motherinlaw'
-                                                ? 'F'
-                                                : 'M',
-                                    },
-                                    {
-                                        key: '@INSUREDCATEGORY',
-                                        value: age < 18 ? 'C' : 'A',
-                                    },
-                                    {
-                                        key: '@INSURED_RD_CI_SA', // Redudant
-                                        value: '',
-                                        // group.label === 'User'
-                                        //     ? 'SELF'
-                                        //     : group.label,
-                                    },
-                                ]
-                                selectedCheckboxes.push({
-                                    InsuredInputs: insuredInputs,
-                                })
-                            }
+
+            insurerMemberGroup?.forEach((group) => {
+                group.insurerMember?.forEach((member) => {
+                    if (member.isActive) {
+                        const dob = member.dob ? new Date(member.dob) : null
+                        const formattedDOB = dob
+                            ? `${dob.getDate()}-${dob.getMonth() + 1}-${dob.getFullYear()}`
+                            : ''
+                        const gender = [
+                            'gmother',
+                            'mother',
+                            'daughter',
+                            'motherinlaw',
+                        ].includes(member.memberType ?? '')
+                            ? 'F'
+                            : 'M'
+                        const category =
+                            calculateAge(member.dob ?? '') < 18 ? 'C' : 'A'
+
+                        const insuredInputs = [
+                            { key: '@INSUREDDOB', value: formattedDOB },
+                            { key: '@INSUREDGENDER', value: gender },
+                            { key: '@INSUREDCATEGORY', value: category },
+                            { key: '@INSURED_RD_CI_SA', value: '' }, // Needs clarification
+                        ]
+
+                        selectedCheckboxes.push({
+                            InsuredInputs: insuredInputs,
                         })
                     }
                 })
-            }
+            })
 
+            let count = 0
+            insurerMemberGroup?.forEach((category) => {
+                category.insurerMember?.forEach((element) => {
+                    if (element.isActive) {
+                        count += 1
+                    }
+                })
+            })
+
+            form.setValue('coverType', count === 1 ? 'INDI' : 'INFF')
             updateHealthObject('InsuredDetails', selectedCheckboxes)
             setActiveStep(EHealthInsuranceMemberSteps.otherDetails)
         }
@@ -142,7 +136,7 @@ export function HealthMemberCover() {
                             Members to be insured?
                         </Typography>
                     </Box>
-                    <Box key="insurer-opt" className="cover-form-container">
+                    <Box className="cover-form-container">
                         {(
                             form.watch(
                                 'insurerMemberGroup'
@@ -168,11 +162,15 @@ export function HealthMemberCover() {
                                             label={member.label}
                                         />
 
-                                        {/* // TODO: Min Date for Members? */}
                                         {group.insurerCategory && (
                                             <DateInput
                                                 name={`insurerMemberGroup.${index}.insurerMember.${i}.dob`}
                                                 disabled={!member.isActive}
+                                                // disabled={
+                                                // TODO: Use this condition for dev
+                                                //     !member.isActive ||
+                                                //     member.label === 'You'
+                                                // }
                                                 value={
                                                     member.dob
                                                         ? new Date(member.dob)
@@ -181,6 +179,10 @@ export function HealthMemberCover() {
                                                 className="date-group"
                                                 placeholder="Date of Birth"
                                                 closeOnSelect
+                                                minDate={subYears(
+                                                    new Date(),
+                                                    100
+                                                )}
                                                 disableFuture
                                             />
                                         )}

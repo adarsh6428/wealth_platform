@@ -1,4 +1,4 @@
-export interface ProductSuggestionsData {
+export interface IProductSuggestionsData {
     status: string
     productID: number
     productName: string
@@ -6,17 +6,17 @@ export interface ProductSuggestionsData {
     addOns: string[]
     riders: string[]
     optionalPackage: string[]
-    productFeatures: string | null // To be used on product page
+    productFeatures: string | null
     features: string[]
     errorMessage: string[]
     suggestionCode: string
     suggestionName: string
     policyTerm: string
     sumAssured: string
-    finalPremiumTable: FinalPremium[]
+    finalPremiumTable: IFinalPremium[]
 }
 
-export interface FinalPremium {
+export interface IFinalPremium {
     BASE_PREM: number
     BASE_PREM_UW: number
     EMPLOYEE_DISC_AMOUNT: number
@@ -59,4 +59,221 @@ export interface IFeatureList {
     featureName: string
     description: string
     sequence: string
+}
+
+export interface IProductInputApiMaster {
+    CoverType: ICoverTypeInput[]
+    Insured_Category: IInsuredCategory[]
+    InputKeyword: IInputKeyword[]
+    FamilyCombination: string[]
+    Insured_Relationship: IInsuredRelationship[]
+    RelationshipMaster: IRelationshipMaster[]
+    Age_Master: IAgeMaster[]
+    PolicyKeyword: IPolicyKeyword[]
+    InputKeywordDefaultValues: IInputKeywordDefaultValues[]
+    ProductRiderMap: IProductRiderMap[]
+    RiderInputs: IRiderInputs[]
+    TBL_HI_ADDON: ITBLHIADDON[]
+    TBL_HI_PROD_GEOGRAPHY: ITblHiProdGeography[]
+}
+
+interface ICoverTypeInput {
+    ID: number
+    CategoryTypeId: number
+    CategoryTypeName: string
+    TypeName: string
+    TypeCode: string
+    DefaultCalc: string
+    AddedDate: string
+    UpdatedDate: string
+    ProductId: number
+}
+
+interface IInsuredCategory {
+    ID: number
+    mCategory: string
+    Member_Description: string
+    Min_Count: number
+    Max_Count: number
+    MinAge: number | null
+    MaxAge: number | null
+    Parent_category: string
+    Section: string
+    Display: boolean
+    AddedDate: string
+    family_combo: boolean
+    CoverageType: string
+}
+
+interface IInputKeywordValue {
+    Id: number
+    Keyword: string
+    ValueField: string
+    TextField: string
+    Dependencies: string
+}
+
+interface IInputKeyword {
+    IsMapped: boolean | null
+    Id: number
+    ProductId: number
+    Sequence: number
+    KeywordName: string | null
+    Keyword: string
+    FieldType: string
+    KeywordType: string | null
+    ConditionJS: string
+    FieldCaption: string
+    CategoryId: string
+    ControlType: string | null
+    ColWidth: number | null
+    ParentControl: string | null
+    Dependencies: string
+    DefaultValue: string
+    IsMandatory: boolean
+    AddOnsType: string | null
+    KeywordValues: IInputKeywordValue[]
+}
+
+interface IInsuredRelationship {
+    ID: number
+    RelationshipName: string
+    Category: string
+    Gender: string
+    Relationship_ID: string
+    Cross_Relationship_IDs: string | null
+}
+
+interface IRelationshipMaster {
+    ID: number
+    RelationshipDisplayName: string
+    Category: string
+    Gender: string
+    AddedDate: string
+    UpdatedDate: string
+    RelationshipId: string
+}
+
+interface IAgeMaster {
+    AgeMasterId: number
+    ProductId: number
+    FromPt: number | null
+    ToPt: number | null
+    FromPpt: number | null
+    ToPpt: number | null
+    FromPtPptId: number | null
+    ToPtPptId: number | null
+    OptionId: string
+    FromSA: number | null
+    ToSA: number | null
+    FromAnnualPremium: number | null
+    ToAnnualPremium: number | null
+    CategoryId: string
+    MinEntryAge: number
+    MinEntryReference: string
+    MaxEntryAge: number
+    MinMaturityAge: number | null
+    MaxMaturityAge: number | null
+    Relationship_ID: string | null
+}
+
+export interface IPolicyKeywordValue {
+    Id: number
+    Keyword: string
+    ValueField: string
+    TextField: string
+    Dependencies: string
+}
+
+export interface IPolicyKeyword {
+    IsMapped: boolean
+    Id: number
+    ProductId: number
+    Sequence: number
+    KeywordName: string | null
+    Keyword: string
+    FieldType: string
+    KeywordType: string
+    ConditionJS: string
+    FieldCaption: string
+    CategoryId: string
+    ControlType: string | null
+    ColWidth: number | null
+    ParentControl: string | null
+    Dependencies: string
+    DefaultValue: string
+    ControlGivenTo: string
+    IsMandatory: boolean
+    AddOnsType: string
+    KeywordValues: IPolicyKeywordValue[]
+}
+
+interface IInputKeywordDefaultValues {
+    Id: number
+    Keyword: string
+    ValueField: string
+    TextField: string
+    Dependencies: string | null
+}
+
+interface IProductRiderMap {
+    ProductName: string
+    ShortForm: string
+    ProductId: number
+    RiderId: number
+    CoverageType: string
+    CalculationType: string
+}
+
+interface IRiderInputsValue {
+    Id: number
+    Keyword: string
+    ValueField: string
+    TextField: string
+    Dependencies: string | null
+}
+
+interface IRiderInputs {
+    IsMapped: boolean
+    Id: number
+    ProductId: number
+    Sequence: number
+    KeywordName: string | null
+    Keyword: string
+    FieldType: string
+    KeywordType: string
+    ConditionJS: string
+    FieldCaption: string
+    CategoryId: string
+    ControlType: string
+    ColWidth: number | null
+    ParentControl: string | null
+    Dependencies: string
+    DefaultValue: string | null
+    IsMandatory: boolean
+    AddOnsType: string | null
+    KeywordValues: IRiderInputsValue[]
+}
+
+interface ITBLHIADDON {
+    ID: number
+    ProductId: number
+    AddOnsId: number | null
+    RiderId: number
+    AllWomen: boolean
+    OptionId: string
+    Eligibility: string | null
+    IsIndividual: boolean | null
+    EligibilityJS: string | null
+}
+
+interface ITblHiProdGeography {
+    ID: number
+    ProductId: number
+    GEOGRAPHY: string
+    StateCityID: number | null
+    StateId: string
+    AddedDate: string
+    UpdatedDate: string
+    Pincode: number
 }

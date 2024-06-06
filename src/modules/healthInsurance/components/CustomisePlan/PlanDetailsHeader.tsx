@@ -1,15 +1,14 @@
 import {
+    Box,
     Card,
     Divider,
     FormControlLabel,
-    OutlinedInput,
     Radio,
     RadioGroup,
     Typography,
+    styled,
     useTheme,
 } from '@mui/material'
-import { useState } from 'react'
-import { InputWrapper } from 'src/components'
 
 const RadioOptionLabel = ({
     term,
@@ -37,22 +36,21 @@ const RadioOptionLabel = ({
     </>
 )
 
-export const PlanDetailsHeader = ({
-    sumAssuredPlan,
-}: {
-    sumAssuredPlan: string
-}) => {
+export const PlanDetailsHeader = () => {
     const theme = useTheme()
-    const [sumAssured, setSumAssured] = useState<number>(
-        parseInt(sumAssuredPlan, 10)
-    )
+    // TODO: to pass custom data for years
+    // TODO: Fix UI overflow
 
-    const handleSumAssuredInput = (event: { target: { value: string } }) => {
-        const inputValue = event.target.value
-        const numericValue = inputValue.replace(/[^\d]/g, '')
-        const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
-        setSumAssured(parsedValue)
-    }
+    // const [sumAssured, setSumAssured] = useState<number>(
+    //     parseInt(sumAssuredPlan, 10)
+    // )
+
+    // const handleSumAssuredInput = (event: { target: { value: string } }) => {
+    //     const inputValue = event.target.value
+    //     const numericValue = inputValue.replace(/[^\d]/g, '')
+    //     const parsedValue = numericValue === '' ? 0 : parseInt(numericValue, 10)
+    //     setSumAssured(parsedValue)
+    // }
 
     return (
         <Card className="customise-plan-card">
@@ -60,8 +58,8 @@ export const PlanDetailsHeader = ({
                 Plan Details
             </Typography>
 
-            {/* // TODO: To allow custom Sum Assured? */}
-            <InputWrapper label="Sum Assured">
+            {/* // Redudant Sum Assured, to be removed */}
+            {/* <InputWrapper label="Sum Assured">
                 <OutlinedInput
                     type="text"
                     sx={{
@@ -70,59 +68,76 @@ export const PlanDetailsHeader = ({
                     onChange={handleSumAssuredInput}
                     value={`₹ ${sumAssured.toLocaleString('en-IN')}`}
                 />
-            </InputWrapper>
+            </InputWrapper> */}
 
             <Typography variant="h6">Plan Term</Typography>
-
-            <RadioGroup className="plan-term-container" name="plan-term">
-                <FormControlLabel
-                    value="1st"
-                    control={<Radio color="secondary" />}
-                    label={<RadioOptionLabel term="1 Year" premium="100000" />}
-                    sx={{ flex: 1, m: 0 }}
-                    labelPlacement="bottom"
-                />
-                <Divider
-                    flexItem
-                    sx={{
-                        background: theme.palette.divider,
-                        borderWidth: '1px',
-                    }}
-                />
-                <FormControlLabel
-                    value="2nd"
-                    control={<Radio color="secondary" />}
-                    label={
-                        <RadioOptionLabel
-                            term="2 Year"
-                            premium="200000"
-                            discount="50000"
-                        />
-                    }
-                    sx={{ flex: 1, m: 0 }}
-                    labelPlacement="bottom"
-                />
-                <Divider
-                    flexItem
-                    sx={{
-                        background: theme.palette.divider,
-                        borderWidth: '1px',
-                    }}
-                />
-                <FormControlLabel
-                    value="3rd"
-                    control={<Radio color="secondary" />}
-                    label={
-                        <RadioOptionLabel
-                            term="3 Year"
-                            premium="300000"
-                            discount="100000"
-                        />
-                    }
-                    sx={{ flex: 1, m: 0 }}
-                    labelPlacement="bottom"
-                />
-            </RadioGroup>
+            <CustomTermPlanStyles>
+                <RadioGroup className="plan-term-container" name="plan-term">
+                    <FormControlLabel
+                        value="1st"
+                        control={<Radio color="secondary" />}
+                        label={
+                            <RadioOptionLabel term="1 Year" premium="100000" />
+                        }
+                        sx={{ flex: 1, m: 0 }}
+                        labelPlacement="bottom"
+                    />
+                    <Divider
+                        flexItem
+                        sx={{
+                            background: theme.palette.divider,
+                            borderWidth: '1px',
+                        }}
+                    />
+                    <FormControlLabel
+                        value="2nd"
+                        control={<Radio color="secondary" />}
+                        label={
+                            <RadioOptionLabel
+                                term="2 Year"
+                                premium="20000000"
+                                discount="5000000"
+                            />
+                        }
+                        sx={{ flex: 1, m: 0 }}
+                        labelPlacement="bottom"
+                    />
+                    <Divider
+                        flexItem
+                        sx={{
+                            background: theme.palette.divider,
+                            borderWidth: '1px',
+                        }}
+                    />
+                    <FormControlLabel
+                        value="3rd"
+                        control={<Radio color="secondary" />}
+                        label={
+                            <RadioOptionLabel
+                                term="3 Year"
+                                premium="300000"
+                                discount="100000"
+                            />
+                        }
+                        sx={{ flex: 1, m: 0 }}
+                        labelPlacement="bottom"
+                    />
+                </RadioGroup>
+            </CustomTermPlanStyles>
         </Card>
     )
 }
+
+const CustomTermPlanStyles = styled(Box)(({ theme }) => ({
+    '.plan-term-container': {
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        textAlign: 'center',
+        gap: theme.spacing(0.5),
+        padding: theme.spacing(1.5),
+        marginTop: theme.spacing(1),
+        borderRadius: theme.spacing(1),
+        backgroundColor: theme.palette.primary.dark,
+    },
+}))

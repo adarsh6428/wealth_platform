@@ -84,45 +84,16 @@ export const useControlChange = ({
             queryMasterList: IPQueryConditionMaster[],
             pFormDefaultValues: Record<string, string | number> | undefined
         ) => {
-            const handler = {
-                set(target, property, value) {
-                    if (!(property in target)) {
-                        console.trace(
-                            `Property '${property}' has been added with value: ${value}`
-                        )
-                    } else {
-                        console.trace(
-                            `Property '${property}' has been changed to: ${value}`
-                        )
-                    }
-                    target[property] = value
-                    return true
-                },
-                deleteProperty(target, property) {
-                    if (property in target) {
-                        console.trace(`Property '${property}' has been removed`)
-                        delete target[property]
-                        return true
-                    }
-                    return false
-                },
-            }
-
             let updatedPFormObj = JSON.parse(JSON.stringify(pFormObj))
-            updatedPFormObj.show = new Proxy(updatedPFormObj.show, handler)
+            // let updatedPFormObj = addMutationTracker(
+            //     JSON.parse(JSON.stringify(pFormObj))
+            // )
 
             if (!queryMasterList?.length) return updatedPFormObj
 
             const onHide = (queryMaster: IPQueryConditionMaster) => {
                 const targetControlId = queryMaster.ControlIdAction
                 updatedPFormObj.show[targetControlId] = false
-
-                // console.log(
-                //     'onhide',
-                //     targetControlId,
-                //     updatedPFormObj.show[targetControlId],
-                //     updatedPFormObj.show
-                // )
                 const defaultValue = pFormDefaultValues?.[targetControlId]
                 if (defaultValue !== undefined) {
                     updatedPFormObj.val[targetControlId] = defaultValue
@@ -131,11 +102,6 @@ export const useControlChange = ({
             const handleCopy = (queryMaster: IPQueryConditionMaster) => {
                 const targetControlId = queryMaster.ControlIdAction
                 const sourceControlId = queryMaster.PrePopulateValue
-                console.log(
-                    { sourceControlId, targetControlId },
-                    updatedPFormObj.val[sourceControlId ?? ''],
-                    updatedPFormObj.val[targetControlId ?? '']
-                )
                 if (!sourceControlId) return
                 const value = updatedPFormObj.val[sourceControlId]
                 if (value === undefined) return
@@ -198,18 +164,17 @@ export const useControlChange = ({
                                     break
                             }
                         } else {
-                            // console.log('result is false', queryMaster)
-                            // // Do something when result is false
-                            // if (queryMaster.Action.includes('hide')) {
-                            //     updatedPFormObj.show[
-                            //         queryMaster.ControlIdAction
-                            //     ] = true
-                            // }
-                            // if (queryMaster.Action.includes('disable')) {
-                            //     updatedPFormObj.enable[
-                            //         queryMaster.ControlIdAction
-                            //     ] = true
-                            // }
+                            // Do something when result is false
+                            if (queryMaster.Action.includes('hide')) {
+                                updatedPFormObj.show[
+                                    queryMaster.ControlIdAction
+                                ] = true
+                            }
+                            if (queryMaster.Action.includes('disable')) {
+                                updatedPFormObj.enable[
+                                    queryMaster.ControlIdAction
+                                ] = true
+                            }
                         }
                     }
                 })
@@ -220,7 +185,6 @@ export const useControlChange = ({
 
         // for single field change
         const handleControlChange = (ControlId: string) => {
-            console.log('handlecontrolchange', ControlId)
             const queryMasterList = pQueryConditionMasterObj?.[ControlId]
             if (!queryMasterList?.length) return
             const values = form.getValues()
@@ -250,7 +214,10 @@ export const useControlChange = ({
                     RequiredFieldCondition,
                 }
             })
-            console.log({ updatedFormData })
+            console.log(
+                'resetting form inside control change with',
+                pFormObj.val
+            )
             form.reset(pFormObj.val, {
                 keepErrors: true,
                 keepTouched: true,
@@ -273,6 +240,11 @@ export const useControlChange = ({
                 )
                 setPValueOptionsByControlId(updatedPValueByControlId)
             }
+            console.log(
+                { updatedFormData },
+                'setting form through control change'
+            )
+
             setPForm(updatedFormData)
 
             // logic to fire change handlers for the fields whose value is updated in query condition master execution
@@ -346,6 +318,11 @@ export const useControlChange = ({
                             queryMasterList,
                             pFormDefaultValuesParam
                         )
+                        // console.log(
+                        //     'aakhri',
+                        //     pFormObj.show['Drd_Iam'],
+                        //     field.ControlId
+                        // )
                     } catch (error) {
                         console.error('error in bulk change', error)
                     }
@@ -390,6 +367,12 @@ export const useControlChange = ({
                 )
                 setPValueOptionsByControlId(updatedPValueByControlId)
             }
+            console.log(
+                { updatedFormData },
+                'setting form through bulk change',
+                pFormObj,
+                pFormParam
+            )
             setPForm(updatedFormData)
         }
 
@@ -409,3 +392,38 @@ export const useControlChange = ({
 
     return { handleBulkChangeAction, handleControlChange }
 }
+
+// const handler = {
+//     set(target, property, value) {
+//         if (!(property in target)) {
+//             console.trace(
+//                 `Property '${property}' has been added with value: ${value}`
+//             )
+//         } else {
+//             console.trace(
+//                 `Property '${property}' has been changed to: ${value}`
+//             )
+//         }
+//         target[property] = value
+//         return true
+//     },
+//     deleteProperty(target, property) {
+//         if (property in target) {
+//             console.trace(`Property '${property}' has been removed`)
+//             delete target[property]
+//             return true
+//         }
+//         return false
+//     },
+// }
+
+// export const addMutationTracker = (obj, deep = false) => {
+//     if (deep) return new Proxy(obj, handler)
+//     Object.keys(obj).forEach((key) => {
+//         if (typeof obj[key] === 'object') {
+//             obj[key] = addMutationTracker(obj[key], true)
+//         }
+//     })
+
+//     return new Proxy(obj, handler)
+// }

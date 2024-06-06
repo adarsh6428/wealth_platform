@@ -101,7 +101,7 @@ export const RenderForm = () => {
                                         fontSize={18}
                                         variant="h6"
                                     >
-                                        {`${title} +  (${page.ControlId})`}
+                                        {title}
                                     </Typography>
                                     <Typography
                                         sx={{

@@ -31,6 +31,8 @@ export const FormCard = ({
     // extracting the fields of particular group
     const currentFields = fieldsByParentId?.[group.ControlId] ?? []
 
+    console.log({ currentFields })
+
     return (
         <Card
             sx={{
@@ -46,7 +48,8 @@ export const FormCard = ({
                 justifyContent="space-between"
             >
                 <Typography my={1} fontSize={18} variant="h6">
-                    {`${group.Caption} +  (${group.ControlId})`}
+                    {/* {`${group.Caption} (${group.ControlId})`} */}
+                    {group.Caption}
                 </Typography>
                 <IconButton>
                     <ExpandMore

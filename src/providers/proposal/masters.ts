@@ -13,7 +13,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '0',
         ProductId: 0,
-        Query: '--',
+        Query: ' val.DrdSameAddress == "Y" ? val.TxtPAddress1 = val.TxtAddress1 : ""; val.DrdCommunityAddressPH == "Y" ? val.TxtAddress1PH = val.TxtAddress1 : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPAddress1").val($("#TxtAddress1").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtAddress1PH").val($("#TxtAddress1").val()) : "";',
@@ -28,7 +28,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: ' val.DrdSameAddress == "Y" ? val.TxtPAddress2 = val.TxtAddress2 : ""; val.DrdCommunityAddressPH == "Y" ? val.TxtAddress2PH = val.TxtAddress2 : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPAddress2").val($("#TxtAddress2").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtAddress2PH").val($("#TxtAddress2").val()) : "";',
@@ -43,7 +43,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: ' val.DrdSameAddress == "Y" ? val.TxtPAddress3 = val.TxtAddress3 : ""; val.DrdCommunityAddressPH == "Y" ? val.TxtAddress3PH = val.TxtAddress3 : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPAddress3").val($("#TxtAddress3").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtAddress3PH").val($("#TxtAddress3").val()) : "";',
@@ -58,7 +58,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: ' val.DrdSameAddress == "Y" ? val.TxtPAddress4 = val.TxtAddress4 : ""; val.DrdCommunityAddressPH == "Y" ? val.TxtAddress4PH = val.TxtAddress4 : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPAddress4").val($("#TxtAddress4").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtAddress4PH").val($("#TxtAddress4").val()) : "";',
@@ -73,7 +73,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: ' val.DrdSameAddress == "Y" ? val.TxtPPlace = val.TxtPlace : ""; val.DrdCommunityAddressPH == "Y" ? val.TxtPlacePH = val.TxtPlace : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPPlace").val($("#TxtPlace").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtPlacePH").val($("#TxtPlace").val()) : "";',
@@ -191,7 +191,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_DiagnosedBefore60 == "N"', //--
         UserId: null,
         prevQuery: '$("#radioDrd_DiagnosedBefore60N").is(\':checked\')',
     },
@@ -275,7 +275,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_TaxResidentOfCountry == "N"', //--
         UserId: null,
         prevQuery: '$("#radioDrd_TaxResidentOfCountryN").is(\':checked\')',
     },
@@ -1845,7 +1845,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_HIandLIDeclined === "N"',
         UserId: null,
         prevQuery: '$("#radioDrd_HIandLIDeclinedN").is(\':checked\')',
     },
@@ -1887,7 +1887,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtPincodePH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"',
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1902,7 +1902,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress1PH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1917,7 +1917,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress2PH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1932,7 +1932,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress3PH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1947,7 +1947,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress4PH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1962,7 +1962,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtPlacePH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1977,7 +1977,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtCityPH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -1992,7 +1992,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'DrdStatePH',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == \'Y\'',
@@ -2361,7 +2361,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'Self',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdIsProposerSame === "Y"', //--
         UserId: null,
         prevQuery: "$('#checkboxDrdIsProposerSame').is(':checked')",
     },
@@ -2448,7 +2448,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: ' --attr',
+        Query: 'val.Drd_ITAssesseePH === "Y"', // --atr
         UserId: null,
         prevQuery: '$("#Drd_ITAssesseePH").val()!="Y"',
     },
@@ -2505,7 +2505,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'DrdNationality',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2520,7 +2520,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'Drd_CountryOfResidence',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2535,7 +2535,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'Drd_Citizenship',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2550,7 +2550,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtPincode',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2565,7 +2565,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress1',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2580,7 +2580,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress2',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2595,7 +2595,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress3',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2610,7 +2610,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtAddress4',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2625,7 +2625,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtPlace',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2640,7 +2640,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtCity',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2655,7 +2655,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'DrdState',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2670,7 +2670,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtDeliverAddress',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2685,7 +2685,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'TxtPreferredTime',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2700,7 +2700,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: 'Drd_PrefferedLocation',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH === "Y"', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y"',
@@ -2715,7 +2715,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_DiagnosedBefore60PH === "N"', //--
         UserId: null,
         prevQuery: '$("#radioDrd_DiagnosedBefore60PHN").is(":checked")',
     },
@@ -4425,7 +4425,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Txt_PayerName = val.TxtFirstName + val.TxtLastName; enable.Txt_PayerName = false  : val.Drd_PremiumPaidBy == "P" ?  val.Txt_PayerName = val.TxtPHFirstName + val.TxtPHLastName; enable.Txt_PayerName = false : val.Txt_PayerName = "";enable.Txt_PayerName = true  ', //--
         UserId: null,
         prevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Txt_PayerName").val($("#TxtFirstName").val()+" "+$("#TxtLastName").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ?$("#Txt_PayerName").val($("#TxtPHFirstName").val()+" "+$("#TxtPHLastName").val()).attr("disabled",true).trigger("onfocus"):$("#Txt_PayerName").val("").removeAttr("disabled");',
@@ -4455,7 +4455,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_PayerGender = val.DrdGender ; enable.Drd_PayerGender  == false : val.Drd_PremiumPaidBy == "P" ? val.Drd_PayerGender = val.DrdPHGender ; enable.Drd_PayerGender  == false : val.Drd_PayerGender = -1 ; enable.Drd_PayerGender = true', //--
         UserId: null,
         prevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Drd_PayerGender").val($("#DrdGender input:checked").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ? $("#Drd_PayerGender").val($("#DrdPHGender input:checked").val()).attr("disabled",true).trigger("onfocus"): $("#Drd_PayerGender").val("-1").attr("selected","selected").removeAttr("disabled").trigger("onfocus");',
@@ -4485,7 +4485,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPAddress1PH = val.TxtAddress1PH : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPAddress1PH").val($("#TxtAddress1PH").val()) : "";',
@@ -4500,7 +4500,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPAddress2PH = val.TxtAddress2PH : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPAddress2PH").val($("#TxtAddress2PH").val()) : "";',
@@ -4515,7 +4515,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPAddress3PH = val.TxtAddress3PH : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPAddress3PH").val($("#TxtAddress3PH").val()) : "";',
@@ -4530,7 +4530,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPAddress4PH = val.TxtAddress4PH : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPAddress4PH").val($("#TxtAddress4PH").val()) : "";',
@@ -4545,7 +4545,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPPlacePH = val.TxtPlacePH : "" ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPPlacePH").val($("#TxtPlacePH").val()) : "";',
@@ -4560,7 +4560,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" && val.DrdSameAddressPHY == "Y" ? change("DrdSameAddressPHY") : ""; ', // --
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" && $("#controldivDrdSameAddressPH").find("input:checked").val() == "Y"?$("#radioDrdSameAddressPHY").trigger("change"):"";',
@@ -4590,7 +4590,8 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdCommunityAddressPH == "Y" ? change("DrdCommunityAddressPHY") : "";', // --
+
         UserId: null,
         prevQuery:
             '$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#radioDrdCommunityAddressPHY").trigger("change") : "";',
@@ -4710,7 +4711,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_ProposalType == "Minor"', // --
         UserId: null,
         prevQuery: '$("#Drd_ProposalType").val()=="Minor"',
     },
@@ -4724,7 +4725,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_ProposalType == "Minor"', // --
         UserId: null,
         prevQuery: '$("#Drd_ProposalType").val()=="Minor"',
     },
@@ -4783,7 +4784,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_ProposalType == "JL" || val.Drd_ProposalType == "N"', // --
         UserId: null,
         prevQuery:
             '$("#Drd_ProposalType").val()=="JL" || $("#Drd_ProposalType").val()=="N"',
@@ -4910,7 +4911,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_TaxResidentOfCountryPH === "N"', //--
         UserId: null,
         prevQuery: '$("#radioDrd_TaxResidentOfCountryPHN").is(\':checked\')',
     },
@@ -5022,7 +5023,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_ProposalType === "HUF"',
         UserId: null,
         prevQuery: '$("#Drd_ProposalType").val()=="HUF"',
     },
@@ -5096,7 +5097,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Txt_Premium > 50000 ? val.Drd_ITAssessee = "Y" ; enable.Drd_ITAssessee = false ; change("Drd_ITAssessee") : "" ', //--
         UserId: null,
         prevQuery:
             '$("#Txt_Premium").val() > 50000 ? $("#Drd_ITAssessee").val("Y").attr("selected","selected").attr("disabled",true).trigger("change") : ""',
@@ -5244,7 +5245,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddress == "Y" ? val.TxtPCity = val.TxtCity : val.DrdCommunityAddressPH == "Y" ? val.TxtCityPH = val.TxtCity', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPCity").val($("#TxtCity").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtCityPH").val($("#TxtCity").val()) : "";',
@@ -5259,7 +5260,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPPincodePH = val.TxtPincodePH : "";', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPPincodePH").val($("#TxtPincodePH").val()) : "";',
@@ -5274,7 +5275,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.TxtPCityPH = val.TxtCityPH : "";', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#TxtPCityPH").val($("#TxtCityPH").val()) : "";',
@@ -5289,7 +5290,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddressPH == "Y" ? val.DrdPStatePH = val.DrdStatePH : "";', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddressPH").find("input:checked").val() == "Y" ? $("#DrdPStatePH").val($("#DrdStatePH").val()) : "";',
@@ -5334,7 +5335,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Txt_PayerAddress = val.TxtAddress1 + "," + val.TxtAddress2 + "," + val.TxtAddress3 + "," + val.TxtAddress4 + "," + val.TxtPlace + "," + val.TxtCity + "," + val.TxtPincode ; enable.Txt_PayerAddress = false : val.Drd_PremiumPaidBy == "P" ? val.Txt_PayerAddress = val.TxtAddress1PH + "," + val.TxtAddress2PH + "," + val.TxtAddress3PH + "," + val.TxtAddress4PH + "," + val.TxtPlacePH + "," + val.TxtCityPH + "," + val.TxtPincodePH ; enable.Txt_PayerAddress = false : val.Txt_PayerAddress = ""; enable.Txt_PayerAddress = true', //--
         UserId: null,
         prevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Txt_PayerAddress").val($("#TxtAddress1").val() + "," + $("#TxtAddress2").val() + "," + $("#TxtAddress3").val() + "," + $("#TxtAddress4").val() + "," +  $("#TxtPlace").val() + "," +$("#TxtCity").val() + "," + $("#TxtPincode").val()).attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ? $("#Txt_PayerAddress").val($("#TxtAddress1PH").val() + "," + $("#TxtAddress2PH").val() + "," + $("#TxtAddress3PH").val() + "," + $("#TxtAddress4PH").val() + "," +  $("#TxtPlacePH").val() + "," +$("#TxtCityPH").val() + "," + $("#TxtPincodePH").val()).attr("disabled",true).trigger("onfocus"):$("#Txt_PayerAddress").val("").removeAttr("disabled");',
@@ -5439,7 +5440,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_PremiumPaidBy == "PI" ? val.Drd_RelationshipToPI = "Self" ; enable.Drd_RelationshipToPI = false : val.Drd_PremiumPaidBy == "P" ? val.Drd_RelationshipToPI = "Self" ; enable.Drd_RelationshipToPI = false : val.Drd_RelationshipToPI = "-1"; enable.Drd_RelationshipToPI = true', // -- doubt
         UserId: null,
         prevQuery:
             '$("#Drd_PremiumPaidBy").val()=="PI" ? $("#Drd_RelationshipToPI").val("Self").attr("selected","selected").attr("disabled",true).trigger("onfocus"):$("#Drd_PremiumPaidBy").val()=="P" ?$("#Drd_RelationshipToPI").val("Self").attr("selected","selected").attr("disabled",true).trigger("onfocus"):$("#Drd_RelationshipToPI").val("-1").attr("selected","selected").removeAttr("disabled")',
@@ -5574,7 +5575,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_CountryOfResidence != "IN" ? val.DrdSameAddress = "N" ; change("DrdSameAddress") : "" ; val.Drd_CountryOfResidence != "IN" ? show.DrdSameAddress = false : show.DrdSameAddress = true;   ', // -- doubt
         UserId: null,
         prevQuery:
             '$("#Drd_CountryOfResidence").val() != "IN" ? $("input[name=radioDrdSameAddress][value=\'N\']").prop("checked",true).trigger("change"):"";$("#Drd_CountryOfResidence").val() != "IN" ? $("#controldivDrdSameAddress").addClass("hide"):$("#controldivDrdSameAddress").removeClass("hide");$("#TxtPincode").blur();',
@@ -5589,7 +5590,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_CountryOfResidencePH != "IN" ? val.DrdSameAddressPH = "N" ; change("DrdSameAddressPH") : "" ; val.Drd_CountryOfResidencePH != "IN" ? show.DrdSameAddress = false : show.DrdSameAddress = true;   ', // -- doubt
         UserId: null,
         prevQuery:
             '$("#Drd_CountryOfResidencePH").val() != "IN" ? $("input[name=radioDrdSameAddressPH][value=\'N\']").prop("checked",true).trigger("change"):"";$("#Drd_CountryOfResidencePH").val() != "IN" ? $("#controldivDrdSameAddressPH").addClass("hide"):$("#controldivDrdSameAddressPH").removeClass("hide");$("#TxtPincodePH").blur();',
@@ -5660,7 +5661,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: '',
         UserId: null,
         prevQuery:
             '$("#Drd_ProposalType").val()=="Minor"?$("#Drd_PremiumPaidBy option[value=\'PI\']").remove():""',
@@ -5780,7 +5781,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_ProposalType == "Minor"', // --
         UserId: null,
         prevQuery: '$("#Drd_ProposalType").val()=="Minor"',
     },
@@ -5868,7 +5869,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_CountryOfResidence == "IN" ? val.TxtPincode == "" ; enable.TxtPincode = true; change(TxtPincode) : val.TxtPincode == "" ; enable.TxtPincode = true; change(TxtPincode)', // -- doubt
         UserId: null,
         prevQuery:
             '$("#Drd_CountryOfResidence").val() != "IN" ? $("#TxtPincode").attr("pattern", "^[a-zA-Z0-9]*$").val("").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change"): $("#TxtPincode").attr("pattern", "^[0-9]*$").val("").removeAttr("disabled").removeClass("disabled").trigger("onfocus").trigger("change")',
@@ -5883,7 +5884,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.Drd_CountryOfResidence == "IN" ? val.Txt_AlternateMobile = "";change("Txt_AlternateMobile") :  val.Txt_AlternateMobile = "";change("Txt_AlternateMobile")', // doubt
         UserId: null,
         prevQuery:
             '$("#Drd_CountryOfResidence").val() == "IN" ? $("#Txt_AlternateMobile").attr("maxlength", "10").val("").trigger("onfocus").trigger("change"): $("#Txt_AlternateMobile").attr("maxlength", "15").val("").trigger("onfocus").trigger("change")',
@@ -5898,7 +5899,7 @@ export const DummyNewPQueryConditionMaster: (IPQueryConditionMaster & {
         PrePopulate: false,
         PrePopulateValue: '0',
         ProductId: 0,
-        Query: '--',
+        Query: 'val.DrdSameAddress == "Y" ? val.TxtPAddress1 = val.TxtAddress1 : "", val.DrdCommunityAddressPH == "Y" ? val.TxtAddress1PH = val.TxtAddress1 : ""', //--
         UserId: null,
         prevQuery:
             '$("#controldivDrdSameAddress").find("input:checked").val() == "Y" ? $("#TxtPAddress1").val($("#TxtAddress1").val()) : "";$("#controldivDrdCommunityAddressPH").find("input:checked").val() == "Y" ? $("#TxtAddress1PH").val($("#TxtAddress1").val()) : "";',

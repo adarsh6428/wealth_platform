@@ -31,7 +31,7 @@ export const FormCard = ({
     // extracting the fields of particular group
     const currentFields = fieldsByParentId?.[group.ControlId] ?? []
 
-    console.log({ currentFields })
+    // console.log({ currentFields })
 
     return (
         <Card

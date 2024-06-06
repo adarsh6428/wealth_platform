@@ -59,6 +59,7 @@ export const useControlChange = ({
             }
 
             const { show, enable, required, val, options } = pFormObj
+            const IsProposerSame = true
             let result = false
             try {
                 if (query.includes('##')) {

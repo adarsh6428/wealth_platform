@@ -1,11 +1,13 @@
 import { MoreVert } from '@mui/icons-material'
 import { Box, Container, Stack } from '@mui/material'
 import { FormStepper, Header } from 'src/components'
+import { useCustomerContext } from 'src/providers'
 import { useProposalContext } from 'src/providers/proposal'
 import { RenderForm } from './RenderForm'
 
 export const ProposalForm = () => {
     const { activeStep, setActiveStep, stepGroups } = useProposalContext()
+    const { customerData } = useCustomerContext()
     if (!stepGroups) return
     return (
         <Container sx={{ px: 0 }}>
@@ -15,7 +17,7 @@ export const ProposalForm = () => {
                     options={{
                         text: {
                             title: 'Proposal Form',
-                            subtitle: '#249829-39401 |  Rohan Sharma',
+                            subtitle: `#${customerData?.mobileNo} | ${customerData?.fullName}`,
                         },
                         icon: {
                             primary: (

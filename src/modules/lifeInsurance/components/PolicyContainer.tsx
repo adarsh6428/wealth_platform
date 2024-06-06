@@ -16,7 +16,7 @@ import {
 } from '@mui/material'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ButtonContainer, Header } from 'src/components'
-import { useCountryContext } from 'src/providers'
+import { useCountryContext, useCustomerContext } from 'src/providers'
 import { useLifePolicyContext } from 'src/providers/lifeInsurancePolicy/context'
 import { sortOptions } from '..'
 import { InsurancePlanCard } from './InsurancePlanCard'
@@ -28,12 +28,13 @@ export const LifeOffersHeader = () => {
     const navigate = useNavigate()
     const { customerId } = useParams()
     const [searchParams] = useSearchParams()
+    const { customerData } = useCustomerContext()
     return (
         <Header
             options={{
                 text: {
                     title: 'Life Insurance',
-                    subtitle: 'Rohan Sharma - 22F - Non Smoking - 20L',
+                    subtitle: `${customerData?.fullName} - 22${customerData?.gender.toUpperCase()} - ${customerData?.smokingStatus ? 'Smoker' : 'Non Smoker'} - 20L`,
                 },
                 icon: {
                     primary: <ArrowBack />,

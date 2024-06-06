@@ -157,7 +157,6 @@ export interface ISavedInfo {
 
 export interface IPQueryConditionMaster {
     Id: number
-    ConditionGrpType: null | string
     FKProposalType_ID: number
     ControlIdChange: string
     ControlIdAction: string
@@ -166,7 +165,6 @@ export interface IPQueryConditionMaster {
     PrePopulateValue: null | string
     Query: string
     ProductId: number
-    UserId: null | string
 }
 export interface IPFormObj {
     show: Record<string, boolean>

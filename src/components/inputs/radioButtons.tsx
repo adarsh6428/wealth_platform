@@ -85,7 +85,7 @@ export const StyledRadioGroup = styled(RadioGroup)<RadioGroupProps>(
             },
             margin: 0,
             padding: theme.spacing(0, 2, 0, 0),
-            borderRadius: 2,
+            borderRadius: 8,
             '& checked': {
                 color: '#1CC7F4',
             },
